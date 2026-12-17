@@ -16,11 +16,11 @@
 
 package com.davils.kiro.application.core.navigation.route.internal
 
-import com.davils.kiro.application.core.navigation.route.Parameter
-import com.davils.kiro.application.core.navigation.route.ParameterReader
-import com.davils.kiro.application.core.navigation.route.ParameterWriter
+import com.davils.kiro.application.core.navigation.guard.RouteGuard
 import com.davils.kiro.application.core.navigation.route.Presentation
 import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.core.navigation.route.Section
+import com.davils.kiro.application.core.navigation.stack.EntryContext
 import kotlin.reflect.KClass
 
 internal class DestinationSpec<R : Route, C : Any>(
@@ -29,8 +29,9 @@ internal class DestinationSpec<R : Route, C : Any>(
     val routeClass: KClass<R>,
     val controllerClass: KClass<C>,
     val presentation: Presentation,
-    val parameters: List<Parameter<*>>,
-    val encoder: (ParameterWriter.(R) -> Unit)?,
-    val decoder: (ParameterReader.() -> R)?,
+    val codec: CodecSpec<R>,
     val title: ((R) -> String)?,
+    val controller: ((EntryContext<R>) -> C)?,
+    val guards: List<RouteGuard>,
+    val sections: List<Section>,
 )

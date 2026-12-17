@@ -30,6 +30,7 @@ import com.davils.kiro.application.core.navigation.fixture.ServerPage
 import com.davils.kiro.application.core.navigation.fixture.ServerRoute
 import com.davils.kiro.application.core.navigation.fixture.codesOf
 import com.davils.kiro.application.core.navigation.fixture.scalarTexts
+import com.davils.kiro.application.core.navigation.guard.GuardDecision
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -207,6 +208,9 @@ class DestinationTest : FunSpec({
                 { builder.encode { _ -> } },
                 { builder.decode { HomeRoute } },
                 { val _ = builder.query(name = "a", type = ParameterTypes.Int) },
+                { builder.controller { _ -> } },
+                { builder.guard { _ -> GuardDecision.Allow } },
+                { builder.sections { } },
             ).forEach { change -> shouldThrow<IllegalStateException> { change() } }
         }
 

@@ -20,5 +20,7 @@ module com.davils.kiro.application.core {
 
     exports com.davils.kiro.application.core.kontext;
     exports com.davils.kiro.application.core.navigation;
+    exports com.davils.kiro.application.core.navigation.guard;
     exports com.davils.kiro.application.core.navigation.route;
+    exports com.davils.kiro.application.core.navigation.stack;
 }

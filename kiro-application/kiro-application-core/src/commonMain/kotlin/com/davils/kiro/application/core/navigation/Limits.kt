@@ -148,7 +148,7 @@ public object Limits {
     public const val MAX_ROLE_LENGTH: Int = 256
 
     /**
-     * The most route guards of one destination.
+     * The most route guards of one destination, and the most leave guards of one entry.
      *
      * @since 1.0.0
      */
@@ -167,6 +167,20 @@ public object Limits {
      * @since 1.0.0
      */
     public const val MAX_RESULTS: Int = 16
+
+    /**
+     * The most close handlers of one entry.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_CLOSE_HANDLERS: Int = 16
+
+    /**
+     * The longest title of an entry, in characters.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_TITLE_LENGTH: Int = 256
 
     /**
      * The longest timeout of the navigation.

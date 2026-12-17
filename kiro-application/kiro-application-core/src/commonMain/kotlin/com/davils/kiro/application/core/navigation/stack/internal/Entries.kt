@@ -1,0 +1,118 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.core.navigation.stack.internal
+
+import com.davils.kiro.application.core.navigation.guard.LeaveReason
+import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.core.navigation.stack.Entry
+import com.davils.kiro.application.core.navigation.stack.EntryContext
+import com.davils.kiro.application.core.navigation.stack.NavigationResult
+import com.davils.kiro.application.core.navigation.stack.NavigationStage
+import com.davils.kiro.application.core.navigation.stack.PageRouter
+import com.davils.kore.core.failure.attempted
+import com.davils.kore.core.outcome.Outcome
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.withTimeoutOrNull
+
+internal class Entries(private val environment: RouterEnvironment) {
+    suspend fun create(target: Target, pages: PageRouterImpl): Result<Entry> {
+        val entry = Entry(target = target, scope = childScope())
+        val opened = target.open(Contexts(entry = entry, pages = pages))
+        val failure = opened.fold(
+            onSuccess = { controller ->
+                entry.state.controller.value = controller
+                sectionFailureOf(entry)
+            },
+            onFailure = { cause -> cause },
+        )
+        if (failure == null) return Result.success(entry)
+        close(entry = entry, reason = LeaveReason.Abandoned)
+        return Result.failure(failure)
+    }
+
+    suspend fun opened(target: Target, pages: PageRouterImpl): Outcome<Entry, NavigationResult> {
+        val created = create(target = target, pages = pages)
+        return created.fold(
+            onSuccess = { entry -> Outcome.Success(entry) },
+            onFailure = { cause ->
+                Outcome.Failure(NavigationResult.Failed(stage = NavigationStage.Controller, cause = cause))
+            },
+        )
+    }
+
+    suspend fun openedAll(targets: List<Target>, pages: PageRouterImpl): Outcome<List<Entry>, NavigationResult> {
+        val created = ArrayList<Entry>(targets.size)
+        targets.forEach { target ->
+            when (val outcome = opened(target = target, pages = pages)) {
+                is Outcome.Failure -> {
+                    abandon(created)
+                    return outcome
+                }
+
+                is Outcome.Success -> {
+                    created += outcome.value
+                }
+            }
+        }
+        return Outcome.Success(created)
+    }
+
+    suspend fun close(entry: Entry, reason: LeaveReason) {
+        val state = entry.state
+        if (!state.close()) return
+        state.sections.value?.close(reason)
+        val closers = state.closers.value
+        closers.asReversed().forEach { closer -> runCloser(entry = entry, closer = closer, reason = reason) }
+        val results = state.results.value
+        state.waiters.value.forEach { waiter -> waiter.deliver(results) }
+        entry.scope.cancel()
+        environment.observer.closed(entry = entry, reason = reason)
+    }
+
+    private suspend fun abandon(created: List<Entry>) {
+        created.asReversed().forEach { entry -> close(entry = entry, reason = LeaveReason.Abandoned) }
+    }
+
+    private suspend fun runCloser(entry: Entry, closer: suspend (LeaveReason) -> Unit, reason: LeaveReason) {
+        val result = withTimeoutOrNull(environment.timeouts.close) { attempted { closer(reason) } }
+        val failure = result?.exceptionOrNull()
+        val isFailed = result == null || failure != null
+        if (isFailed) environment.observer.closeFailed(entry = entry, cause = failure)
+    }
+
+    private suspend fun sectionFailureOf(entry: Entry): Throwable? {
+        val sections = entry.destination.sections
+        if (sections.isEmpty()) return null
+        val sectionEnvironment = environment.within(entry.scope)
+        val routers = sections.map { section -> section to PageRouterImpl(sectionEnvironment) }
+        entry.state.sections.value = SectionRouterImpl(routers)
+        return routers.firstNotNullOfOrNull { [section, router] -> router.seed(section.target) }
+    }
+
+    private fun childScope(): CoroutineScope {
+        val context = environment.scope.coroutineContext
+        return CoroutineScope(context + SupervisorJob(context[Job]))
+    }
+
+    private class Contexts(private val entry: Entry, private val pages: PageRouter) : ContextSource {
+        override fun <R : Route> contextOf(route: R): EntryContext<R> =
+            EntryContextImpl(route = route, entry = entry, pages = pages)
+    }
+}

@@ -1,0 +1,58 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.core.navigation.stack.internal
+
+import com.davils.kiro.application.core.navigation.Limits
+import com.davils.kiro.application.core.navigation.guard.LeaveGuard
+import com.davils.kiro.application.core.navigation.guard.LeaveReason
+import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.core.navigation.stack.Entry
+import com.davils.kiro.application.core.navigation.stack.EntryContext
+import com.davils.kiro.application.core.navigation.stack.PageRouter
+import com.davils.kiro.application.core.navigation.stack.ResultKey
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.DisposableHandle
+
+internal class EntryContextImpl<R : Route>(
+    override val route: R,
+    override val entry: Entry,
+    override val pages: PageRouter,
+) : EntryContext<R> {
+    override val scope: CoroutineScope get() = entry.scope
+
+    override fun title(text: String) {
+        require(text.length <= Limits.MAX_TITLE_LENGTH) {
+            "The title is longer than ${Limits.MAX_TITLE_LENGTH} characters"
+        }
+        entry.state.title.value = text
+    }
+
+    override fun leaveGuard(guard: LeaveGuard): DisposableHandle {
+        entry.state.addLeaveGuard(guard)
+        return DisposableHandle { entry.state.removeLeaveGuard(guard) }
+    }
+
+    override fun <T : Any> setResult(key: ResultKey<T>, value: T) {
+        entry.state.setResult(key = key, value = value)
+    }
+
+    override fun onClose(handler: suspend (reason: LeaveReason) -> Unit) {
+        entry.state.addCloser(handler)
+    }
+
+    override fun toString(): String = "EntryContext(${entry.destination.id})"
+}

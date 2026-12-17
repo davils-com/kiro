@@ -16,7 +16,10 @@
 
 package com.davils.kiro.application.core.navigation.route
 
+import com.davils.kiro.application.core.navigation.guard.RouteGuard
+import com.davils.kiro.application.core.navigation.route.internal.CodecSpec
 import com.davils.kiro.application.core.navigation.route.internal.DestinationSpec
+import com.davils.kiro.application.core.navigation.stack.EntryContext
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlin.reflect.KClass
@@ -42,6 +45,9 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
     private var encoder: (ParameterWriter.(R) -> Unit)? = null
     private var decoder: (ParameterReader.() -> R)? = null
     private var title: ((R) -> String)? = null
+    private var controller: ((EntryContext<R>) -> C)? = null
+    private val guards: MutableList<RouteGuard> = mutableListOf()
+    private var sections: List<Section> = emptyList()
 
     override val subject: String get() = "destination"
 
@@ -128,6 +134,49 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
         title = block
     }
 
+    /**
+     * Declares how the controller of an entry is created, replacing a factory declared before. Required unless the
+     * controller class is [Unit].
+     *
+     * The factory runs contained when the entry is created, before the stack changes: an exception fails the
+     * navigation with `Failed` and leaves the stack as it was. The controller lives as long as the entry; when it is
+     * a [com.davils.kiro.application.core.navigation.guard.LeaveGuard], it is asked before the entry is closed.
+     *
+     * @param factory creates the controller from the context of the entry.
+     * @throws IllegalStateException if the destination was built already.
+     * @since 1.0.0
+     */
+    public fun controller(factory: (context: EntryContext<R>) -> C) {
+        checkOpen()
+        controller = factory
+    }
+
+    /**
+     * Adds [guard], which is asked before an entry of the destination is created, after the guards added before;
+     * at most [com.davils.kiro.application.core.navigation.Limits.MAX_GUARDS].
+     *
+     * @param guard the guard.
+     * @throws IllegalStateException if the destination was built already.
+     * @since 1.0.0
+     */
+    public fun guard(guard: RouteGuard) {
+        checkOpen()
+        guards += guard
+    }
+
+    /**
+     * Declares the sections of the destination, replacing sections declared before.
+     *
+     * @param block declares the sections.
+     * @throws IllegalStateException if the destination was built already.
+     * @since 1.0.0
+     */
+    public fun sections(block: SectionsBuilder.() -> Unit) {
+        checkOpen()
+        val builder = SectionsBuilder().apply(block)
+        sections = builder.sections.toList()
+    }
+
     override fun assemble(): Destination<R, C> = Destination(
         DestinationSpec(
             id = id,
@@ -135,10 +184,11 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
             routeClass = routeClass,
             controllerClass = controllerClass,
             presentation = presentation,
-            parameters = parameters,
-            encoder = encoder,
-            decoder = decoder,
+            codec = CodecSpec(parameters = parameters, encoder = encoder, decoder = decoder),
             title = title,
+            controller = controller,
+            guards = guards.toList(),
+            sections = sections,
         ),
     )
 

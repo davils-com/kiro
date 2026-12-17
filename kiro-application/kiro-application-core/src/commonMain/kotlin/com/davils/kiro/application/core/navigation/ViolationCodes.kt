@@ -79,4 +79,46 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val TOO_MANY: ViolationCode = ViolationCode("kiro.application.navigation.too-many")
+
+    /**
+     * A destination whose entries need a controller declares none.
+     *
+     * @since 1.0.0
+     */
+    public val MISSING_CONTROLLER: ViolationCode = ViolationCode("kiro.application.navigation.missing-controller")
+
+    /**
+     * Two sections of a destination open the same destination.
+     *
+     * @since 1.0.0
+     */
+    public val DUPLICATE_SECTION: ViolationCode = ViolationCode("kiro.application.navigation.duplicate-section")
+
+    /**
+     * A section opens a destination that has sections itself.
+     *
+     * @since 1.0.0
+     */
+    public val NESTED_SECTIONS: ViolationCode = ViolationCode("kiro.application.navigation.nested-sections")
+
+    /**
+     * A destination with sections, or a section, is presented as a dialog or a sheet instead of a page.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_PRESENTATION: ViolationCode = ViolationCode("kiro.application.navigation.invalid-presentation")
+
+    /**
+     * A timeout is not positive or longer than [Limits.MAX_TIMEOUT].
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_TIMEOUT: ViolationCode = ViolationCode("kiro.application.navigation.invalid-timeout")
+
+    /**
+     * Two destinations of a navigation have the same id or the same class of routes.
+     *
+     * @since 1.0.0
+     */
+    public val DUPLICATE_DESTINATION: ViolationCode = ViolationCode("kiro.application.navigation.duplicate-destination")
 }

@@ -20,8 +20,12 @@ package com.davils.kiro.application.core.navigation.route
 
 import com.davils.kiro.application.core.navigation.Limits
 import com.davils.kiro.application.core.navigation.ViolationCodes
+import com.davils.kiro.application.core.navigation.guard.RouteGuard
 import com.davils.kiro.application.core.navigation.internal.Names
 import com.davils.kiro.application.core.navigation.route.internal.DestinationSpec
+import com.davils.kiro.application.core.navigation.stack.EntryContext
+import com.davils.kiro.application.core.navigation.stack.internal.ContextSource
+import com.davils.kiro.application.core.navigation.stack.internal.Target
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.failure.isolated
@@ -32,6 +36,10 @@ import kotlin.reflect.KClass
 import kotlin.reflect.safeCast
 
 private const val MISSING_DECODER: String = "The destination has no decoder"
+
+private const val MISSING_CONTROLLER: String = "The destination has no controller"
+
+private const val PAGE_MESSAGE: String = "must be shown as a page when it has sections"
 
 /**
  * A destination of the navigation: what a route of the class [R] opens, with its path, codec, presentation and the
@@ -75,10 +83,22 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
     public val presentation: Presentation = spec.presentation
 
     private val parsedPath: PathTemplate? = PathTemplate.parseOrNull(spec.path)
-    private val encoder: (ParameterWriter.(R) -> Unit)? = spec.encoder
-    private val hasDecoder: Boolean = spec.decoder != null
-    private val decoder: ParameterReader.() -> R = spec.decoder ?: { throw NoSuchElementException(MISSING_DECODER) }
+    private val encoder: (ParameterWriter.(R) -> Unit)? = spec.codec.encoder
+    private val hasDecoder: Boolean = spec.codec.decoder != null
+    private val decoder: ParameterReader.() -> R =
+        spec.codec.decoder ?: { throw NoSuchElementException(MISSING_DECODER) }
     private val title: ((R) -> String)? = spec.title
+    private val hasController: Boolean = spec.controller != null || controllerClass == Unit::class
+    private val controller: (EntryContext<R>) -> C = spec.controller ?: unitController()
+
+    internal val guards: List<RouteGuard> = spec.guards.immutableList()
+
+    /**
+     * The sections of this destination, in the order they are shown; empty for a destination without sections.
+     *
+     * @since 1.0.0
+     */
+    public val sections: List<Section> = spec.sections.immutableList()
 
     /**
      * The path template of this destination.
@@ -92,7 +112,7 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
      *
      * @since 1.0.0
      */
-    public val parameters: List<Parameter<*>> = spec.parameters.immutableList()
+    public val parameters: List<Parameter<*>> = spec.codec.parameters.immutableList()
 
     /**
      * Writes [route] as a link with the encoder of this destination.
@@ -143,6 +163,13 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
         return written.getOrNull() ?: id
     }
 
+    internal fun targetOf(route: Route): Target? = routeClass.safeCast(route)?.let { typed -> Target.of(this, typed) }
+
+    internal fun open(route: R, contexts: ContextSource): Result<C> {
+        val context = contexts.contextOf(route)
+        return isolated { controller(context) }
+    }
+
     override fun ValidationScope.validate() {
         if (!Names.DESTINATION.matches(id)) fail(::id, "must be a dotted name in lower case", ViolationCodes.INVALID_ID)
         if (parsedPath == null) fail(::path, "must be a path template", ViolationCodes.INVALID_PATH)
@@ -150,6 +177,10 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
         if (!hasDecoder) fail("must declare a decoder", ViolationCodes.MISSING_DECODER)
         val isEncoderMissing = parameters.isNotEmpty() && encoder == null
         if (isEncoderMissing) fail("must declare an encoder for its parameters", ViolationCodes.MISSING_ENCODER)
+        if (!hasController) fail("must declare a controller", ViolationCodes.MISSING_CONTROLLER)
+        val hasTooManyGuards = guards.size > Limits.MAX_GUARDS
+        if (hasTooManyGuards) fail("must have at most ${Limits.MAX_GUARDS} guards", ViolationCodes.TOO_MANY)
+        validateSections()
     }
 
     /**
@@ -177,6 +208,28 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
         val pathNames = pathParameters.map { parameter -> parameter.name }
         val isBound = parsedPath == null || pathNames.toSet() == parsedPath.parameterNames.toSet()
         if (!isBound) fail(::parameters, "must match the placeholders of the path", ViolationCodes.UNBOUND_PARAMETER)
+    }
+
+    private fun ValidationScope.validateSections() {
+        if (sections.size > Limits.MAX_SECTIONS) {
+            fail(::sections, "must hold at most ${Limits.MAX_SECTIONS} sections", ViolationCodes.TOO_MANY)
+        }
+        val destinations = sections.map { section -> section.destination }
+        val distinct = destinations.distinctBy { destination -> destination.id }
+        if (distinct.size != destinations.size) {
+            fail(::sections, "must open a different destination in each section", ViolationCodes.DUPLICATE_SECTION)
+        }
+        val isNested = destinations.any { destination -> destination.sections.isNotEmpty() }
+        if (isNested) fail(::sections, "must not have sections of their own", ViolationCodes.NESTED_SECTIONS)
+        val isPage = presentation == Presentation.Page || sections.isEmpty()
+        if (!isPage) fail(::presentation, PAGE_MESSAGE, ViolationCodes.INVALID_PRESENTATION)
+        val arePages = destinations.all { destination -> destination.presentation == Presentation.Page }
+        if (!arePages) fail(::sections, "must be shown as pages", ViolationCodes.INVALID_PRESENTATION)
+    }
+
+    private fun unitController(): (EntryContext<R>) -> C {
+        val unit = controllerClass.safeCast(Unit) ?: return { _ -> throw IllegalStateException(MISSING_CONTROLLER) }
+        return { _ -> unit }
     }
 
     private fun valuesOf(values: Map<Parameter<*>, String>, kind: ParameterKind): Map<String, String> =
