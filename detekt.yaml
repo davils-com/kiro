@@ -108,16 +108,18 @@ ktlint:
     active: false
 
 potential-bugs:
-  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
-  DontDowncastCollectionTypes:
-    active: true
-    excludes: *testSources
   # Tests included: a test never needs lateinit either.
   LateinitUsage:
     active: true
     excludes: []
   UnnamedParameterUse:
     active: true
+
+standard-library:
+  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
+  DontDowncastCollectionTypes:
+    active: true
+    excludes: *testSources
 
 style:
   ForbiddenComment:
