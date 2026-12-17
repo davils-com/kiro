@@ -9,6 +9,7 @@ knot = "4.0.0"
 konfetti = "2.1.1"
 kollect = "3.0.0"
 kontext = "2.0.0"
+kaddon = "1.0.0"
 
 # compose
 compose = "1.13.0"
@@ -64,6 +65,10 @@ kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
 # kontext: the container of the plugin Kontext
 kontext-core = { module = "com.davils:kontext-core", version.ref = "kontext" }
 kontext-testing = { module = "com.davils:kontext-testing", version.ref = "kontext" }
+
+# kaddon: the addon system the addons of kiro-application-core are built on, and the test hosts of their tests
+kaddon-core = { module = "com.davils:kaddon-core", version.ref = "kaddon" }
+kaddon-testing = { module = "com.davils:kaddon-testing", version.ref = "kaddon" }
 
 # compose: Compose Foundation, the base of every component; never Material
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }

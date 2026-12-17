@@ -34,6 +34,7 @@ dependencies {
     commonMainApi(libs.konfetti.core)
     commonMainApi(libs.kollect.core)
     commonMainApi(libs.kontext.core)
+    commonMainApi(libs.kaddon.core)
     commonMainApi(libs.kotlinx.coroutines.core)
 }
 
@@ -43,4 +44,5 @@ configurations.matching { configuration -> configuration.name in testConfigurati
     dependencies.add(project.dependencies.create(libs.kore.testing.get()))
     dependencies.add(project.dependencies.create(libs.konfetti.testing.get()))
     dependencies.add(project.dependencies.create(libs.kontext.testing.get()))
+    dependencies.add(project.dependencies.create(libs.kaddon.testing.get()))
 }
