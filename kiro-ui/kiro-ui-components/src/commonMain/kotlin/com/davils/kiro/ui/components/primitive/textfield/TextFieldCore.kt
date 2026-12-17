@@ -20,19 +20,28 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
 import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.input.InputTextStyle
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
+
+private val secureKeyboard: KeyboardOptions = KeyboardOptions(
+    keyboardType = KeyboardType.Password,
+    autoCorrectEnabled = false,
+)
 
 @Composable
 internal fun TextFieldCore(
@@ -47,25 +56,48 @@ internal fun TextFieldCore(
 ) {
     val textStyle = style.textStyle.copy(color = LocalContentColor.current)
     val alignment = alignmentOf(isSingleLine)
+    val field = rememberValueField(value = text.value, onValueChange = text.onValueChange)
+    val cursor = SolidColor(style.cursorColor)
+    val decorator = TextFieldDecorator { innerTextField ->
+        Box(modifier = Modifier.padding(padding), contentAlignment = alignment) {
+            text.placeholder?.takeIf { text.value.isEmpty() }?.let { placeholder ->
+                Text(text = placeholder, style = textStyle, color = style.placeholderColor)
+            }
+            innerTextField()
+        }
+    }
     CompositionLocalProvider(LocalTextSelectionColors provides style.selectionColors) {
-        BasicTextField(
-            value = text.value,
-            onValueChange = text.onValueChange,
-            modifier = modifier,
-            enabled = enabled,
-            readOnly = options.isReadOnly,
-            textStyle = textStyle,
-            keyboardOptions = options.keyboardOptions,
-            singleLine = isSingleLine,
-            visualTransformation = transformationOf(options.isSecure),
-            interactionSource = interactionSource,
-            cursorBrush = SolidColor(style.cursorColor),
-        ) { field ->
-            Box(modifier = Modifier.padding(padding), contentAlignment = alignment) {
-                text.placeholder?.takeIf { text.value.isEmpty() }?.let { placeholder ->
-                    Text(text = placeholder, style = textStyle, color = style.placeholderColor)
-                }
-                field()
+        when (options.isSecure) {
+            true -> {
+                BasicSecureTextField(
+                    state = field.state,
+                    modifier = modifier,
+                    enabled = enabled,
+                    readOnly = options.isReadOnly,
+                    inputTransformation = field,
+                    textStyle = textStyle,
+                    keyboardOptions = secureKeyboard.merge(options.keyboardOptions),
+                    interactionSource = interactionSource,
+                    cursorBrush = cursor,
+                    decorator = decorator,
+                    textObfuscationMode = TextObfuscationMode.Hidden,
+                )
+            }
+
+            false -> {
+                BasicTextField(
+                    state = field.state,
+                    modifier = modifier,
+                    enabled = enabled,
+                    readOnly = options.isReadOnly,
+                    inputTransformation = field,
+                    textStyle = textStyle,
+                    keyboardOptions = options.keyboardOptions,
+                    lineLimits = lineLimitsOf(isSingleLine),
+                    interactionSource = interactionSource,
+                    cursorBrush = cursor,
+                    decorator = decorator,
+                )
             }
         }
     }
@@ -76,7 +108,7 @@ private fun alignmentOf(isSingleLine: Boolean): Alignment {
     return Alignment.TopStart
 }
 
-private fun transformationOf(isSecure: Boolean): VisualTransformation {
-    if (isSecure) return PasswordVisualTransformation()
-    return VisualTransformation.None
+private fun lineLimitsOf(isSingleLine: Boolean): TextFieldLineLimits {
+    if (isSingleLine) return TextFieldLineLimits.SingleLine
+    return TextFieldLineLimits.MultiLine()
 }

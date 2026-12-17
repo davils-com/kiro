@@ -31,6 +31,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
@@ -52,6 +54,7 @@ import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.motion.fadeBy
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
+import com.davils.kiro.ui.components.primitive.textfield.rememberValueField
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.state.InteractionState
 import com.davils.kiro.ui.core.state.resolve
@@ -99,31 +102,38 @@ public fun InputOtp(
     val isFocused by source.collectIsFocusedAsState()
     val active = minOf(a = value.length, b = length - 1).takeIf { isFocused }
     val slots = OtpSlots(value = value, active = active, isInvalid = isInvalid)
-    BasicTextField(
-        value = value,
-        onValueChange = { text -> onValueChange(text.take(length)) },
-        modifier = modifier.alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha)),
-        enabled = enabled,
-        textStyle = style.textStyle.copy(color = Color.Transparent),
-        singleLine = true,
-        interactionSource = source,
-        cursorBrush = SolidColor(Color.Transparent),
-    ) { field ->
+    val field = rememberValueField(value = value, onValueChange = onValueChange, maxLength = length)
+    val decorator = TextFieldDecorator { innerTextField ->
         Row(horizontalArrangement = Arrangement.spacedBy(style.gap), verticalAlignment = Alignment.CenterVertically) {
             parts.forEach { part ->
                 when (part) {
-                    is InputOtpPart.Group -> OtpGroup(slots = part.slots, state = slots, style = style)
+                    is InputOtpPart.Group -> {
+                        OtpGroup(slots = part.slots, state = slots, style = style)
+                    }
 
-                    InputOtpPart.Separator -> CompositionLocalProvider(
-                        LocalIconStyle provides IconStyle(size = style.separatorSize),
-                    ) {
-                        Icon(icon = style.separatorIcon, contentDescription = null)
+                    InputOtpPart.Separator -> {
+                        CompositionLocalProvider(
+                            LocalIconStyle provides IconStyle(size = style.separatorSize),
+                        ) {
+                            Icon(icon = style.separatorIcon, contentDescription = null)
+                        }
                     }
                 }
             }
-            Box(modifier = Modifier.size(0.dp)) { field() }
+            Box(modifier = Modifier.size(0.dp)) { innerTextField() }
         }
     }
+    BasicTextField(
+        state = field.state,
+        modifier = modifier.alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha)),
+        enabled = enabled,
+        inputTransformation = field,
+        textStyle = style.textStyle.copy(color = Color.Transparent),
+        lineLimits = TextFieldLineLimits.SingleLine,
+        interactionSource = source,
+        cursorBrush = SolidColor(Color.Transparent),
+        decorator = decorator,
+    )
 }
 
 @Composable
