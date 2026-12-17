@@ -1646,12 +1646,6 @@ public final class com/davils/kiro/ui/motion/export/FrameExportKt {
 	public static synthetic fun renderFrames-dxtic5Y$default (Lcom/davils/kiro/ui/motion/scene/Scene;JJJILcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/motion/export/ExportOptions;ILjava/lang/Object;)Lkotlin/sequences/Sequence;
 }
 
-public final class com/davils/kiro/ui/motion/host/ComposableSingletons$MotionCanvasKt {
-	public static final field INSTANCE Lcom/davils/kiro/ui/motion/host/ComposableSingletons$MotionCanvasKt;
-	public fun <init> ()V
-	public final fun getLambda$-1856095552$com_davils_kiro_ui_motion ()Lkotlin/jvm/functions/Function3;
-}
-
 public final class com/davils/kiro/ui/motion/host/MotionCanvasKt {
 	public static final fun MotionCanvas (Lcom/davils/kiro/ui/motion/scene/Scene;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/motion/time/ArtPlayback;Lcom/davils/kiro/ui/motion/input/ArtInputs;Lcom/davils/kiro/ui/motion/host/MotionStyle;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }

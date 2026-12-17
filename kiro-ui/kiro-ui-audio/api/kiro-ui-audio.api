@@ -282,12 +282,6 @@ public final class com/davils/kiro/ui/audio/ambient/Baseline : java/lang/Enum {
 	public static fun values ()[Lcom/davils/kiro/ui/audio/ambient/Baseline;
 }
 
-public final class com/davils/kiro/ui/audio/ambient/ComposableSingletons$RadialSpectrumKt {
-	public static final field INSTANCE Lcom/davils/kiro/ui/audio/ambient/ComposableSingletons$RadialSpectrumKt;
-	public fun <init> ()V
-	public final fun getLambda$1834015340$com_davils_kiro_ui_audio ()Lkotlin/jvm/functions/Function3;
-}
-
 public final class com/davils/kiro/ui/audio/ambient/RadialSpectrumKt {
 	public static final fun RadialSpectrum (Lcom/davils/kiro/ui/audio/signal/AudioSpectrum;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/audio/ambient/RadialSpectrumStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }

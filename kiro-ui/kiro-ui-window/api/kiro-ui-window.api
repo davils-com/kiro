@@ -36,7 +36,7 @@ public final class com/davils/kiro/ui/window/ChromeWindowStyle {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kiro/ui/window/ChromeWindowStyles {
+public abstract interface class com/davils/kiro/ui/window/ChromeWindowStyles {
 	public static final field Companion Lcom/davils/kiro/ui/window/ChromeWindowStyles$Companion;
 	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;)Lcom/davils/kiro/ui/window/ChromeWindowStyle;
 }
@@ -110,7 +110,7 @@ public final class com/davils/kiro/ui/window/action/NotificationBellKt {
 	public static final fun NotificationBell (ILkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/runtime/Composer;II)V
 }
 
-public abstract interface com/davils/kiro/ui/window/action/TitleBarBadge {
+public abstract interface class com/davils/kiro/ui/window/action/TitleBarBadge {
 }
 
 public final class com/davils/kiro/ui/window/action/TitleBarBadge$Count : com/davils/kiro/ui/window/action/TitleBarBadge {
@@ -167,7 +167,7 @@ public final class com/davils/kiro/ui/window/application/DesktopEnvironment {
 	public static synthetic fun prepare$default (Lcom/davils/kiro/ui/window/application/DesktopEnvironment;Ljava/lang/String;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;ILjava/lang/Object;)V
 }
 
-public abstract interface com/davils/kiro/ui/window/application/DesktopHandlers {
+public abstract interface class com/davils/kiro/ui/window/application/DesktopHandlers {
 	public abstract fun setAboutHandler (Lkotlin/jvm/functions/Function0;)V
 	public abstract fun setOpenFilesHandler (Lkotlin/jvm/functions/Function1;)V
 	public abstract fun setOpenUriHandler (Lkotlin/jvm/functions/Function1;)V
@@ -176,7 +176,7 @@ public abstract interface com/davils/kiro/ui/window/application/DesktopHandlers 
 	public abstract fun setSettingsHandler (Lkotlin/jvm/functions/Function0;)V
 }
 
-public abstract interface com/davils/kiro/ui/window/application/DockApi {
+public abstract interface class com/davils/kiro/ui/window/application/DockApi {
 	public abstract fun requestAttention (Z)V
 	public abstract fun setBadge (Ljava/lang/String;)V
 	public abstract fun setIcon (Ljava/awt/Image;)V
@@ -265,7 +265,7 @@ public final class com/davils/kiro/ui/window/controls/WindowButton : java/lang/E
 	public static fun values ()[Lcom/davils/kiro/ui/window/controls/WindowButton;
 }
 
-public abstract interface com/davils/kiro/ui/window/controls/WindowControls {
+public abstract interface class com/davils/kiro/ui/window/controls/WindowControls {
 	public abstract fun Content (Lcom/davils/kiro/ui/window/titlebar/WindowActions;Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;Landroidx/compose/runtime/Composer;I)V
 	public abstract fun getPlacement ()Lcom/davils/kiro/ui/window/controls/ControlPlacement;
 }
@@ -304,7 +304,7 @@ public final class com/davils/kiro/ui/window/frame/CaptionInsets$Companion {
 	public final fun getNone ()Lcom/davils/kiro/ui/window/frame/CaptionInsets;
 }
 
-public abstract interface com/davils/kiro/ui/window/frame/WindowFrameApi {
+public abstract interface class com/davils/kiro/ui/window/frame/WindowFrameApi {
 	public abstract fun decorate-D5KLDUw (FZ)Lcom/davils/kiro/ui/window/frame/CaptionInsets;
 	public abstract fun extendIntoTitleBar ()V
 	public abstract fun hitTest (Z)V
@@ -320,7 +320,7 @@ public final class com/davils/kiro/ui/window/host/LocalWindowHostKt {
 	public static final fun getLocalWindowHost ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
-public abstract interface com/davils/kiro/ui/window/host/WindowHost {
+public abstract interface class com/davils/kiro/ui/window/host/WindowHost {
 	public abstract fun Open (Lcom/davils/kiro/ui/window/host/WindowSpec;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;I)V
 	public abstract fun isDecorationSupported ()Z
 }
@@ -356,7 +356,7 @@ public final class com/davils/kiro/ui/window/screen/Screen {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kiro/ui/window/screen/ScreenApi {
+public abstract interface class com/davils/kiro/ui/window/screen/ScreenApi {
 	public static final field Companion Lcom/davils/kiro/ui/window/screen/ScreenApi$Companion;
 	public abstract fun screens ()Ljava/util/List;
 }
@@ -496,7 +496,7 @@ public final class com/davils/kiro/ui/window/splash/SplashWindowStyle {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kiro/ui/window/splash/SplashWindowStyles {
+public abstract interface class com/davils/kiro/ui/window/splash/SplashWindowStyles {
 	public static final field Companion Lcom/davils/kiro/ui/window/splash/SplashWindowStyles$Companion;
 	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/window/splash/SplashWindowStyle;
 }
@@ -552,7 +552,7 @@ public final class com/davils/kiro/ui/window/splash/centered/CenteredSplashStyle
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kiro/ui/window/splash/centered/CenteredSplashStyles {
+public abstract interface class com/davils/kiro/ui/window/splash/centered/CenteredSplashStyles {
 	public static final field Companion Lcom/davils/kiro/ui/window/splash/centered/CenteredSplashStyles$Companion;
 	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/window/splash/centered/CenteredSplashStyle;
 }
@@ -609,7 +609,7 @@ public final class com/davils/kiro/ui/window/splash/checklist/ChecklistSplashSty
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kiro/ui/window/splash/checklist/ChecklistSplashStyles {
+public abstract interface class com/davils/kiro/ui/window/splash/checklist/ChecklistSplashStyles {
 	public static final field Companion Lcom/davils/kiro/ui/window/splash/checklist/ChecklistSplashStyles$Companion;
 	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/window/splash/checklist/ChecklistSplashStyle;
 }
@@ -655,7 +655,7 @@ public final class com/davils/kiro/ui/window/splash/hero/HeroSplashStyle {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kiro/ui/window/splash/hero/HeroSplashStyles {
+public abstract interface class com/davils/kiro/ui/window/splash/hero/HeroSplashStyles {
 	public static final field Companion Lcom/davils/kiro/ui/window/splash/hero/HeroSplashStyles$Companion;
 	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/window/splash/hero/HeroSplashStyle;
 }
@@ -699,7 +699,7 @@ public final class com/davils/kiro/ui/window/splash/minimal/MinimalSplashStyle {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kiro/ui/window/splash/minimal/MinimalSplashStyles {
+public abstract interface class com/davils/kiro/ui/window/splash/minimal/MinimalSplashStyles {
 	public static final field Companion Lcom/davils/kiro/ui/window/splash/minimal/MinimalSplashStyles$Companion;
 	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/window/splash/minimal/MinimalSplashStyle;
 }
@@ -756,7 +756,7 @@ public final class com/davils/kiro/ui/window/splash/split/SplitSplashStyle {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kiro/ui/window/splash/split/SplitSplashStyles {
+public abstract interface class com/davils/kiro/ui/window/splash/split/SplitSplashStyles {
 	public static final field Companion Lcom/davils/kiro/ui/window/splash/split/SplitSplashStyles$Companion;
 	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/window/splash/split/SplitSplashStyle;
 }
@@ -869,7 +869,7 @@ public final class com/davils/kiro/ui/window/titlebar/TitleBarKt {
 	public static final fun TitleBar (Lcom/davils/kiro/ui/window/titlebar/WindowActions;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
-public abstract interface com/davils/kiro/ui/window/titlebar/TitleBarScope {
+public abstract interface class com/davils/kiro/ui/window/titlebar/TitleBarScope {
 	public abstract fun center (Lkotlin/jvm/functions/Function3;)V
 	public abstract fun end (Lkotlin/jvm/functions/Function3;)V
 	public abstract fun start (Lkotlin/jvm/functions/Function3;)V
@@ -910,7 +910,7 @@ public final class com/davils/kiro/ui/window/titlebar/TitleBarStyle {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface com/davils/kiro/ui/window/titlebar/TitleBarStyles {
+public abstract interface class com/davils/kiro/ui/window/titlebar/TitleBarStyles {
 	public static final field Companion Lcom/davils/kiro/ui/window/titlebar/TitleBarStyles$Companion;
 	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;)Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;
 }
@@ -933,14 +933,14 @@ public final class com/davils/kiro/ui/window/titlebar/TitlePlacement : java/lang
 	public static fun values ()[Lcom/davils/kiro/ui/window/titlebar/TitlePlacement;
 }
 
-public abstract interface com/davils/kiro/ui/window/titlebar/WindowActions {
+public abstract interface class com/davils/kiro/ui/window/titlebar/WindowActions {
 	public abstract fun close ()V
 	public abstract fun isMaximized ()Z
 	public abstract fun minimize ()V
 	public abstract fun toggleMaximize ()V
 }
 
-public abstract interface com/davils/kiro/ui/window/titlebar/WindowTitleBarScope : com/davils/kiro/ui/window/titlebar/TitleBarScope, androidx/compose/ui/window/FrameWindowScope {
+public abstract interface class com/davils/kiro/ui/window/titlebar/WindowTitleBarScope : com/davils/kiro/ui/window/titlebar/TitleBarScope, androidx/compose/ui/window/FrameWindowScope {
 }
 
 public final class com/davils/kiro/ui/window/titlebar/WindowTitleKt {
@@ -951,7 +951,7 @@ public final class com/davils/kiro/ui/window/tray/LocalTrayHostKt {
 	public static final fun getLocalTrayHost ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
-public abstract interface com/davils/kiro/ui/window/tray/TrayHost {
+public abstract interface class com/davils/kiro/ui/window/tray/TrayHost {
 	public abstract fun Show (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/ui/window/tray/TraySpec;Landroidx/compose/runtime/Composer;I)V
 	public abstract fun isSupported ()Z
 }

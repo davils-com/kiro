@@ -386,12 +386,6 @@ public final class com/davils/kiro/ui/components/avatar/AvatarStylesKt {
 	public static final fun getAvatarStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
 }
 
-public final class com/davils/kiro/ui/components/avatar/ComposableSingletons$AvatarKt {
-	public static final field INSTANCE Lcom/davils/kiro/ui/components/avatar/ComposableSingletons$AvatarKt;
-	public fun <init> ()V
-	public final fun getLambda$1504947077$com_davils_kiro_ui_components ()Lkotlin/jvm/functions/Function3;
-}
-
 public final class com/davils/kiro/ui/components/badge/BadgeKt {
 	public static final fun Badge (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/badge/BadgeVariant;Lkotlin/jvm/functions/Function0;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
