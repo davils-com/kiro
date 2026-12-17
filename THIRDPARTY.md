@@ -4,7 +4,7 @@ The published artifacts of Kiro contain the following third-party material.
 
 | Material | Contained in | Source | License |
 |---|---|---|---|
-| The icons of Lucide 1.71.0, generated from their SVGs | `kiro-ui-icons` | [lucide.dev](https://lucide.dev) | ISC, see below |
+| The icons of Lucide 1.94.0, generated from their SVGs | `kiro-ui-icons` | [lucide.dev](https://lucide.dev) | ISC, see below |
 | Inter | `kiro-ui-core` | [rsms/inter](https://github.com/rsms/inter) | SIL Open Font License 1.1 |
 | Archivo | `kiro-ui-core` | [Omnibus-Type/Archivo](https://github.com/Omnibus-Type/Archivo) | SIL Open Font License 1.1 |
 | Geist Mono | `kiro-ui-core` | [vercel/geist-font](https://github.com/vercel/geist-font) | SIL Open Font License 1.1 |

@@ -16,6 +16,8 @@
 
 package com.davils.kiro.ui.icons.lucide
 
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.icons.toGeometry
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -23,14 +25,15 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 
-private const val NON_DEPRECATED_ICONS: Int = 2027
+private const val NON_DEPRECATED_ICONS: Int = 2180
 
+@OptIn(ExperimentalTestApi::class)
 class LucideTest : FunSpec({
     val entries = Lucide.entries
     val names = entries.map { entry -> entry.icon.name }
 
     context("entries") {
-        test("lists every icon of Lucide 1.71.0 that is not deprecated") {
+        test("lists every icon of Lucide 1.94.0 that is not deprecated") {
             entries.size shouldBe NON_DEPRECATED_ICONS
         }
 
@@ -70,12 +73,14 @@ class LucideTest : FunSpec({
         }
 
         test("all parse into paths that draw something") {
-            val empty = entries.filter { entry ->
-                val geometry = entry.icon.toGeometry()
-                geometry.shapes.isEmpty() || geometry.shapes.any { shape -> shape.path.isEmpty }
-            }
+            runComposeUiTest {
+                val empty = entries.filter { entry ->
+                    val geometry = entry.icon.toGeometry()
+                    geometry.shapes.isEmpty() || geometry.shapes.any { shape -> shape.path.isEmpty }
+                }
 
-            empty.shouldBeEmpty()
+                empty.shouldBeEmpty()
+            }
         }
     }
 })
