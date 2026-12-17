@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.application.core.fixture
+module com.davils.kiro.application.core {
+    requires transitive com.davils.kaddon.core;
+    requires transitive com.davils.kontext.core;
 
-internal class Seen(val atStart: List<String>, val laterAtStart: String?, val earlierAtStart: String?)
+    exports com.davils.kiro.application.core.kontext;
+}

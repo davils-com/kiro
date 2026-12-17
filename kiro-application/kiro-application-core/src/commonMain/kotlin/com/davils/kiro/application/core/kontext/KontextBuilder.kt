@@ -16,7 +16,10 @@
 
 package com.davils.kiro.application.core.kontext
 
-import com.davils.kiro.application.core.plugin.Plugin
+import com.davils.kaddon.core.addon.Addon
+import com.davils.kaddon.core.addon.AddonId
+import com.davils.kaddon.core.addon.AddonSetup
+import com.davils.kaddon.core.addon.Dependency
 import com.davils.kontext.core.Container
 import com.davils.kontext.core.Module
 import com.davils.kontext.core.Profile
@@ -24,7 +27,7 @@ import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 
 /**
- * Describes the container of the plugin [Kontext]: its profile, its modules and the plugins whose instances it holds.
+ * Describes the container of the addon [Kontext]: its profile, its modules and the addons whose instances it holds.
  *
  * Not thread-safe: a builder is used only while its block runs.
  *
@@ -62,21 +65,31 @@ public class KontextBuilder internal constructor() : ValidatingBuilder<KontextCo
     }
 
     /**
-     * Declares the instance of [plugin] in the container as a single of type [I]; the container then starts after
-     * the plugin, and the application refuses to be described without it. Every plugin is bound once.
+     * Binds the instance of [addon] into the container: [Kontext] requires [addon], so it starts after it, the host
+     * refuses to be described without it, and unloading [addon] unloads or refuses [Kontext] first. Once [addon]
+     * started, [declaration] runs with its instance; by default it declares the instance as a single of type [I].
+     * Every addon is bound once.
      *
-     * @param I the instance of the plugin.
-     * @param plugin the plugin.
+     * @param I the instance of the addon.
+     * @param addon the addon.
+     * @param declaration declares what the container offers of the instance.
      * @since 1.0.0
      */
-    public inline fun <reified I : Any> bind(plugin: Plugin<*, *, I>) {
-        bound(plugin) { instance -> val _ = declare(instance) }
+    public inline fun <reified I : Any> bind(
+        addon: Addon<*, *, I>,
+        noinline declaration: suspend Container.(instance: I) -> Unit = { instance -> val _ = declare(instance) },
+    ) {
+        bound(id = addon.id, dependency = { requires(addon) }, declaration = declaration)
     }
 
     @PublishedApi
-    internal fun <I : Any> bound(plugin: Plugin<*, *, I>, declaration: suspend Container.(I) -> Unit) {
+    internal fun <I : Any> bound(
+        id: AddonId,
+        dependency: AddonSetup<*, *>.() -> Dependency<I>,
+        declaration: suspend Container.(I) -> Unit,
+    ) {
         checkOpen()
-        bindings += Binding(plugin, declaration)
+        bindings += Binding(id = id, dependency = dependency, declaration = declaration)
     }
 
     override fun assemble(): KontextConfiguration = KontextConfiguration(

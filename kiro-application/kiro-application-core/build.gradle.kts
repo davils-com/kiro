@@ -20,19 +20,13 @@ plugins {
 
 kreate {
     project {
-        description = "The application framework of Kiro for the desktop and the web: kiro { } with plugins in the " +
-            "manner of Ktor, their dependencies, contributions and the pipeline through which every plugin sees " +
-            "every other one, the lifecycle, the coordinated shutdown, failure handling and the container of kontext."
+        description = "The addons of Kiro on Kaddon for desktop and web applications: the Kontext addon, which " +
+            "opens the container of kontext with the telemetry of its host and binds the instances of other addons."
     }
 }
 
 dependencies {
     commonMainApi(libs.kore.core)
-    commonMainApi(libs.kore.kheck)
-    commonMainApi(libs.knot.shutdown)
-    commonMainApi(libs.knot.failure)
-    commonMainApi(libs.konfetti.core)
-    commonMainApi(libs.kollect.core)
     commonMainApi(libs.kontext.core)
     commonMainApi(libs.kaddon.core)
     commonMainApi(libs.kotlinx.coroutines.core)
@@ -41,8 +35,6 @@ dependencies {
 val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
-    dependencies.add(project.dependencies.create(libs.kore.testing.get()))
-    dependencies.add(project.dependencies.create(libs.konfetti.testing.get()))
     dependencies.add(project.dependencies.create(libs.kontext.testing.get()))
     dependencies.add(project.dependencies.create(libs.kaddon.testing.get()))
 }

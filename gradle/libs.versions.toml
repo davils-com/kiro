@@ -6,8 +6,6 @@ kreate = "5.12.0"
 # davils
 kore = "3.4.1"
 knot = "4.0.0"
-konfetti = "2.1.1"
-kollect = "3.0.0"
 kontext = "2.0.0"
 kaddon = "1.0.0"
 
@@ -44,25 +42,13 @@ tooling-guava = "33.8.0-jre"
 tooling-lz4 = "1.16.0"
 
 [libraries]
-# kore: the foundation of every module, the logging API of kiro-application-core and the test support of its tests
+# kore: the foundation of every module
 kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
-kore-kheck = { module = "com.davils:kore-kheck", version.ref = "kore" }
-kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
 
-# knot: the detection of the desktop platform in kiro-ui-components, the coordinated shutdown and the failure handling
-# of an application
+# knot: the detection of the desktop platform in kiro-ui-components
 knot-platform = { module = "com.davils:knot-platform", version.ref = "knot" }
-knot-shutdown = { module = "com.davils:knot-shutdown", version.ref = "knot" }
-knot-failure = { module = "com.davils:knot-failure", version.ref = "knot" }
 
-# konfetti: the event bus of an application
-konfetti-core = { module = "com.davils:konfetti-core", version.ref = "konfetti" }
-konfetti-testing = { module = "com.davils:konfetti-testing", version.ref = "konfetti" }
-
-# kollect: the meters and the tracer of an application
-kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
-
-# kontext: the container of the plugin Kontext
+# kontext: the container of the addon Kontext and the test support of its tests
 kontext-core = { module = "com.davils:kontext-core", version.ref = "kontext" }
 kontext-testing = { module = "com.davils:kontext-testing", version.ref = "kontext" }
 
@@ -86,7 +72,7 @@ skiko-runtime-macos-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-ma
 skiko-runtime-windows-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-windows-x64", version.ref = "skiko" }
 skiko-runtime-windows-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-windows-arm64", version.ref = "skiko" }
 
-# coroutines: the scopes and jobs of an application, the Swing dispatcher of the gallery and the test dispatcher of the
+# coroutines: the start and the stop of the addon Kontext, the Swing dispatcher of the gallery and the test dispatcher of the
 # Compose tests
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }

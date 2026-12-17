@@ -26,7 +26,7 @@ import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 
 /**
- * The validated configuration of the plugin [Kontext].
+ * The validated configuration of the addon [Kontext].
  *
  * Immutable and thread-safe.
  *
@@ -48,9 +48,9 @@ public class KontextConfiguration internal constructor(
     internal val bindings: List<Binding<*>> = bindings.immutableList()
 
     override fun ValidationScope.validate() {
-        val plugins = bindings.map { binding -> binding.plugin }
-        val isDistinct = plugins.distinct().size == plugins.size
-        if (!isDistinct) fail(::bindings, "must bind every plugin once", ViolationCodes.DUPLICATE_BINDING)
+        val ids = bindings.map { binding -> binding.id }
+        val isDistinct = ids.distinct().size == ids.size
+        if (!isDistinct) fail(::bindings, "must bind every addon once", ViolationCodes.DUPLICATE_BINDING)
     }
 
     override fun toString(): String =

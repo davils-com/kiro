@@ -14,8 +14,17 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.application.core
+package com.davils.kiro.application.core.kontext.fixture
 
-private const val UNNAMED_TYPE: String = "Throwable"
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
-internal fun typeName(cause: Throwable): String = cause::class.simpleName ?: UNNAMED_TYPE
+internal class Closes {
+    private val counted: MutableStateFlow<Int> = MutableStateFlow(0)
+
+    val count: Int get() = counted.value
+
+    fun closed() {
+        counted.update { current -> current + 1 }
+    }
+}

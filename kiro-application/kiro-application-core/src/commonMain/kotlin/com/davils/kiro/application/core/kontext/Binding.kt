@@ -16,16 +16,20 @@
 
 package com.davils.kiro.application.core.kontext
 
-import com.davils.kiro.application.core.plugin.Dependency
-import com.davils.kiro.application.core.plugin.Plugin
-import com.davils.kiro.application.core.plugin.PluginSetup
+import com.davils.kaddon.core.addon.AddonId
+import com.davils.kaddon.core.addon.AddonSetup
+import com.davils.kaddon.core.addon.Dependency
 import com.davils.kontext.core.Container
 
 @PublishedApi
-internal class Binding<I : Any>(val plugin: Plugin<*, *, I>, private val declaration: suspend Container.(I) -> Unit) {
-    fun requiredBy(setup: PluginSetup<*, *>): Bound<I> = Bound(setup.requires(plugin), declaration)
+internal class Binding<I : Any>(
+    val id: AddonId,
+    private val dependency: AddonSetup<*, *>.() -> Dependency<I>,
+    private val declaration: suspend Container.(I) -> Unit,
+) {
+    fun requiredBy(setup: AddonSetup<*, *>): Bound<I> = Bound(setup.dependency(), declaration)
 
-    override fun toString(): String = "Binding(${plugin.name})"
+    override fun toString(): String = "Binding($id)"
 
     class Bound<I : Any>(
         private val dependency: Dependency<I>,

@@ -14,16 +14,6 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.application.core.fixture
+package com.davils.kiro.application.core.kontext.fixture
 
-import com.davils.kiro.application.core.ApplicationEvent
-import com.davils.konfetti.core.EventBus
-import com.davils.konfetti.testing.EventRecorder
-import kotlinx.coroutines.CoroutineScope
-
-internal fun recorderOf(scope: CoroutineScope, bus: EventBus): EventRecorder<ApplicationEvent> {
-    val recorder = EventRecorder<ApplicationEvent>()
-    val topic = bus.declare(ApplicationEvent.TOPIC).getOrThrow()
-    topic.consume(name = "test", owner = scope) { handle(recorder::record) }
-    return recorder
-}
+internal class Ledger(val name: String)

@@ -25,7 +25,7 @@ import com.davils.kore.core.validation.violation.ViolationCode
  */
 public object ViolationCodes {
     /**
-     * A plugin is bound more than once.
+     * An addon is bound more than once.
      *
      * @since 1.0.0
      */

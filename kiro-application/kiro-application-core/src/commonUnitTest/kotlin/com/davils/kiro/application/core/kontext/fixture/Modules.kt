@@ -17,18 +17,8 @@
 package com.davils.kiro.application.core.kontext.fixture
 
 import com.davils.kiro.application.core.kontext.Profiles
-import com.davils.kiro.application.core.plugin.Plugin
-import com.davils.kiro.application.core.plugin.Unconfigured
-import com.davils.kiro.application.core.plugin.UnconfiguredBuilder
-import com.davils.kiro.application.core.plugin.createPlugin
 import com.davils.kontext.core.Module
 import com.davils.kontext.core.module
-
-internal const val GATEWAY: String = "gateway.example"
-
-internal val Gateways: Plugin<UnconfiguredBuilder, Unconfigured, Gateway> = createPlugin(name = "gateways") {
-    start { Gateway(GATEWAY) }
-}
 
 internal val payments: Module = module("test.payments") {
     variant(Profiles.LIVE) {
@@ -41,3 +31,11 @@ internal val payments: Module = module("test.payments") {
 }
 
 internal val gateways: Module = module("test.gateways") { single { Gateway("other.example") } }
+
+internal val broken: Module = module("test.broken") {
+    single(eager = true, close = { _: Ledger -> error("broken") }) { Ledger("broken") }
+}
+
+internal fun closing(closes: Closes): Module = module("test.closing") {
+    single(eager = true, close = { counted: Closes -> counted.closed() }) { closes }
+}
