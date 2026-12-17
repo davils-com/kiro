@@ -212,11 +212,47 @@ final class <#A: com.davils.kore.core.dsl/ValidatingBuilder<#B>, #B: com.davils.
     final fun toString(): kotlin/String // com.davils.kiro.application.core.plugin/Plugin.toString|toString(){}[0]
 }
 
+final class <#A: kotlin/Any> com.davils.kiro.application.core.kontext/Binding { // com.davils.kiro.application.core.kontext/Binding|null[0]
+    constructor <init>(com.davils.kiro.application.core.plugin/Plugin<*, *, #A>, kotlin.coroutines/SuspendFunction2<com.davils.kontext.core/Container, #A, kotlin/Unit>) // com.davils.kiro.application.core.kontext/Binding.<init>|<init>(com.davils.kiro.application.core.plugin.Plugin<*,*,1:0>;kotlin.coroutines.SuspendFunction2<com.davils.kontext.core.Container,1:0,kotlin.Unit>){}[0]
+
+    final val plugin // com.davils.kiro.application.core.kontext/Binding.plugin|{}plugin[0]
+        final fun <get-plugin>(): com.davils.kiro.application.core.plugin/Plugin<*, *, #A> // com.davils.kiro.application.core.kontext/Binding.plugin.<get-plugin>|<get-plugin>(){}[0]
+
+    final fun requiredBy(com.davils.kiro.application.core.plugin/PluginSetup<*, *>): com.davils.kiro.application.core.kontext/Binding.Bound<#A> // com.davils.kiro.application.core.kontext/Binding.requiredBy|requiredBy(com.davils.kiro.application.core.plugin.PluginSetup<*,*>){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.kontext/Binding.toString|toString(){}[0]
+
+    final class <#A1: kotlin/Any> Bound { // com.davils.kiro.application.core.kontext/Binding.Bound|null[0]
+        constructor <init>(com.davils.kiro.application.core.plugin/Dependency<#A1>, kotlin.coroutines/SuspendFunction2<com.davils.kontext.core/Container, #A1, kotlin/Unit>) // com.davils.kiro.application.core.kontext/Binding.Bound.<init>|<init>(com.davils.kiro.application.core.plugin.Dependency<1:0>;kotlin.coroutines.SuspendFunction2<com.davils.kontext.core.Container,1:0,kotlin.Unit>){}[0]
+
+        final suspend fun declareIn(com.davils.kontext.core/Container) // com.davils.kiro.application.core.kontext/Binding.Bound.declareIn|declareIn(com.davils.kontext.core.Container){}[0]
+    }
+}
+
 final class <#A: kotlin/Any> com.davils.kiro.application.core.plugin/ContributionKey { // com.davils.kiro.application.core.plugin/ContributionKey|null[0]
     final val name // com.davils.kiro.application.core.plugin/ContributionKey.name|{}name[0]
         final fun <get-name>(): kotlin/String // com.davils.kiro.application.core.plugin/ContributionKey.name.<get-name>|<get-name>(){}[0]
 
     final fun toString(): kotlin/String // com.davils.kiro.application.core.plugin/ContributionKey.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.core.kontext/KontextBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.core.kontext/KontextConfiguration> { // com.davils.kiro.application.core.kontext/KontextBuilder|null[0]
+    final var profile // com.davils.kiro.application.core.kontext/KontextBuilder.profile|{}profile[0]
+        final fun <get-profile>(): com.davils.kontext.core/Profile // com.davils.kiro.application.core.kontext/KontextBuilder.profile.<get-profile>|<get-profile>(){}[0]
+        final fun <set-profile>(com.davils.kontext.core/Profile) // com.davils.kiro.application.core.kontext/KontextBuilder.profile.<set-profile>|<set-profile>(com.davils.kontext.core.Profile){}[0]
+
+    final fun <#A1: kotlin/Any> bound(com.davils.kiro.application.core.plugin/Plugin<*, *, #A1>, kotlin.coroutines/SuspendFunction2<com.davils.kontext.core/Container, #A1, kotlin/Unit>) // com.davils.kiro.application.core.kontext/KontextBuilder.bound|bound(com.davils.kiro.application.core.plugin.Plugin<*,*,0:0>;kotlin.coroutines.SuspendFunction2<com.davils.kontext.core.Container,0:0,kotlin.Unit>){0§<kotlin.Any>}[0]
+    final fun modules(kotlin/Array<out com.davils.kontext.core/Module>...) // com.davils.kiro.application.core.kontext/KontextBuilder.modules|modules(kotlin.Array<out|com.davils.kontext.core.Module>...){}[0]
+    final inline fun <#A1: reified kotlin/Any> bind(com.davils.kiro.application.core.plugin/Plugin<*, *, #A1>) // com.davils.kiro.application.core.kontext/KontextBuilder.bind|bind(com.davils.kiro.application.core.plugin.Plugin<*,*,0:0>){0§<kotlin.Any>}[0]
+}
+
+final class com.davils.kiro.application.core.kontext/KontextConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.core.kontext/KontextConfiguration|null[0]
+    final val modules // com.davils.kiro.application.core.kontext/KontextConfiguration.modules|{}modules[0]
+        final fun <get-modules>(): kotlin.collections/List<com.davils.kontext.core/Module> // com.davils.kiro.application.core.kontext/KontextConfiguration.modules.<get-modules>|<get-modules>(){}[0]
+    final val profile // com.davils.kiro.application.core.kontext/KontextConfiguration.profile|{}profile[0]
+        final fun <get-profile>(): com.davils.kontext.core/Profile // com.davils.kiro.application.core.kontext/KontextConfiguration.profile.<get-profile>|<get-profile>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.core.kontext/KontextConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.kontext/KontextConfiguration.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.application.core.plugin/UnconfiguredBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.core.plugin/Unconfigured> // com.davils.kiro.application.core.plugin/UnconfiguredBuilder|null[0]
@@ -370,6 +406,18 @@ final class com.davils.kiro.application.core/TimeoutsBuilder : com.davils.kore.c
     }
 }
 
+final object com.davils.kiro.application.core.kontext/Profiles { // com.davils.kiro.application.core.kontext/Profiles|null[0]
+    final val LIVE // com.davils.kiro.application.core.kontext/Profiles.LIVE|{}LIVE[0]
+        final fun <get-LIVE>(): com.davils.kontext.core/Profile // com.davils.kiro.application.core.kontext/Profiles.LIVE.<get-LIVE>|<get-LIVE>(){}[0]
+    final val MOCK // com.davils.kiro.application.core.kontext/Profiles.MOCK|{}MOCK[0]
+        final fun <get-MOCK>(): com.davils.kontext.core/Profile // com.davils.kiro.application.core.kontext/Profiles.MOCK.<get-MOCK>|<get-MOCK>(){}[0]
+}
+
+final object com.davils.kiro.application.core.kontext/ViolationCodes { // com.davils.kiro.application.core.kontext/ViolationCodes|null[0]
+    final val DUPLICATE_BINDING // com.davils.kiro.application.core.kontext/ViolationCodes.DUPLICATE_BINDING|{}DUPLICATE_BINDING[0]
+        final fun <get-DUPLICATE_BINDING>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.kontext/ViolationCodes.DUPLICATE_BINDING.<get-DUPLICATE_BINDING>|<get-DUPLICATE_BINDING>(){}[0]
+}
+
 final object com.davils.kiro.application.core.plugin/Unconfigured : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.core.plugin/Unconfigured|null[0]
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.core.plugin/Unconfigured.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.core.plugin/Unconfigured.toString|toString(){}[0]
@@ -413,6 +461,9 @@ final object com.davils.kiro.application.core/ViolationCodes { // com.davils.kir
     final val TOO_MANY_PLUGINS // com.davils.kiro.application.core/ViolationCodes.TOO_MANY_PLUGINS|{}TOO_MANY_PLUGINS[0]
         final fun <get-TOO_MANY_PLUGINS>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core/ViolationCodes.TOO_MANY_PLUGINS.<get-TOO_MANY_PLUGINS>|<get-TOO_MANY_PLUGINS>(){}[0]
 }
+
+final val com.davils.kiro.application.core.kontext/Kontext // com.davils.kiro.application.core.kontext/Kontext|{}Kontext[0]
+    final fun <get-Kontext>(): com.davils.kiro.application.core.plugin/Plugin<com.davils.kiro.application.core.kontext/KontextBuilder, com.davils.kiro.application.core.kontext/KontextConfiguration, com.davils.kontext.core/Container> // com.davils.kiro.application.core.kontext/Kontext.<get-Kontext>|<get-Kontext>(){}[0]
 
 final fun <#A: com.davils.kore.core.dsl/ValidatingBuilder<#B>, #B: com.davils.kore.core.validation/Validatable, #C: kotlin/Any> com.davils.kiro.application.core.plugin/pluginOf(kotlin/String, kotlin.reflect/KClass<#C>, kotlin/Function0<#A>, kotlin/Function1<com.davils.kiro.application.core.plugin/PluginSetup<#B, #C>, kotlin/Unit>): com.davils.kiro.application.core.plugin/Plugin<#A, #B, #C> // com.davils.kiro.application.core.plugin/pluginOf|pluginOf(kotlin.String;kotlin.reflect.KClass<0:2>;kotlin.Function0<0:0>;kotlin.Function1<com.davils.kiro.application.core.plugin.PluginSetup<0:1,0:2>,kotlin.Unit>){0§<com.davils.kore.core.dsl.ValidatingBuilder<0:1>>;1§<com.davils.kore.core.validation.Validatable>;2§<kotlin.Any>}[0]
 final fun <#A: kotlin/Any> com.davils.kiro.application.core.plugin/contributionKeyOf(kotlin/String, kotlin.reflect/KClass<#A>): com.davils.kiro.application.core.plugin/ContributionKey<#A> // com.davils.kiro.application.core.plugin/contributionKeyOf|contributionKeyOf(kotlin.String;kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]

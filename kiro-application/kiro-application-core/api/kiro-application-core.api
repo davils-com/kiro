@@ -243,6 +243,48 @@ public final class com/davils/kiro/application/core/ViolationCodes {
 	public final fun getTOO_MANY_PLUGINS-J_S2PC0 ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/application/core/kontext/Binding {
+	public fun <init> (Lcom/davils/kiro/application/core/plugin/Plugin;Lkotlin/jvm/functions/Function3;)V
+	public final fun getPlugin ()Lcom/davils/kiro/application/core/plugin/Plugin;
+	public final fun requiredBy (Lcom/davils/kiro/application/core/plugin/PluginSetup;)Lcom/davils/kiro/application/core/kontext/Binding$Bound;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/kontext/Binding$Bound {
+	public fun <init> (Lcom/davils/kiro/application/core/plugin/Dependency;Lkotlin/jvm/functions/Function3;)V
+	public final fun declareIn (Lcom/davils/kontext/core/Container;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/kontext/KontextBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun bound (Lcom/davils/kiro/application/core/plugin/Plugin;Lkotlin/jvm/functions/Function3;)V
+	public final fun getProfile-xuI1QKg ()Ljava/lang/String;
+	public final fun modules ([Lcom/davils/kontext/core/Module;)V
+	public final fun setProfile-SmeBmlo (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/application/core/kontext/KontextConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getModules ()Ljava/util/List;
+	public final fun getProfile-xuI1QKg ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/core/kontext/KontextKt {
+	public static final fun getKontext ()Lcom/davils/kiro/application/core/plugin/Plugin;
+}
+
+public final class com/davils/kiro/application/core/kontext/Profiles {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/kontext/Profiles;
+	public final fun getLIVE-xuI1QKg ()Ljava/lang/String;
+	public final fun getMOCK-xuI1QKg ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/kontext/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/kontext/ViolationCodes;
+	public final fun getDUPLICATE_BINDING-J_S2PC0 ()Ljava/lang/String;
+}
+
 public final class com/davils/kiro/application/core/plugin/ContributionKey {
 	public final fun getName ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;

@@ -39,6 +39,7 @@ private const val RUN_SOURCE: String = "kiro.application.run"
  *         name = "atlas"
  *         version = "1.0.0"
  *     }
+ *     install(Kontext) { modules(storage) }
  *     install(Greeter) { greeting = "Hello" }
  * }
  * application.run()

@@ -22,7 +22,7 @@ kreate {
     project {
         description = "The application framework of Kiro for the desktop and the web: kiro { } with plugins in the " +
             "manner of Ktor, their dependencies, contributions and the pipeline through which every plugin sees " +
-            "every other one, the lifecycle, the coordinated shutdown and failure handling."
+            "every other one, the lifecycle, the coordinated shutdown, failure handling and the container of kontext."
     }
 }
 
@@ -33,6 +33,7 @@ dependencies {
     commonMainApi(libs.knot.failure)
     commonMainApi(libs.konfetti.core)
     commonMainApi(libs.kollect.core)
+    commonMainApi(libs.kontext.core)
     commonMainApi(libs.kotlinx.coroutines.core)
 }
 
