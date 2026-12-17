@@ -72,13 +72,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Native menus from the menu DSL in `kiro-ui-components`.** The internal opt-in `nativeEntriesOf`, the
   `NativeMenuEntry` entries and `NativeEntries` translate a `MenuScope` into a menu that the operating system draws,
   so that the tray and the dock of `kiro-ui-window` reuse the entries of a Kiro menu.
+- **The application framework of Kiro in `kiro-application-core`**, for desktop and web applications on the JVM and on
+  WebAssembly, without a user interface of its own. `kiro { }` describes an application in the manner of Ktor and
+  validates it as a whole; `run()` starts it and waits until it has stopped.
+  - Plugins made with `createPlugin`, each with a validated configuration, `requires` and `optional` dependencies that
+    decide the order of the start, contributions under a `ContributionKey`, a `start`, work after every start and
+    tasks in the phases of the shutdown of Knot. Missing plugins, cycles, duplicates and broken setups are reported
+    together, with a violation code each.
+  - The `Pipeline` of a plugin: the identity of the application, a scope of its own under a supervisor, the dispatcher,
+    the event bus, the meters, the tracer, the clock, the randomness, the shutdown, the failure handler, a logger of
+    its own and the `PluginLookup`, through which every plugin finds every other plugin that has started.
+  - Hardening: a timeout for the start and for the work after it, plugins that started are withdrawn in reverse order
+    when a later one fails, a failure in the scope of a running plugin becomes an `ApplicationEvent.PluginFailed` and
+    a report to the failure handler instead of ending the application, and limits on plugins, contributions, names and
+    timeouts.
+  - The `Kontext` plugin, a container of Kontext with the telemetry of the application, into which plugins are bound
+    and which closes in the release phase of the shutdown.
 
 ### Changed
 
-- **The shuffle of the audio player draws from `SecureEntropy` of Kore 2.5.0**, by Fisher and Yates, instead of
+- **The shuffle of the audio player draws from `SecureEntropy` of Kore**, by Fisher and Yates, instead of
   sorting by random UUIDs.
-- **`DesktopPlatform.current()` asks Knot 1.2.0** for the operating system; the platforms it reports are unchanged.
-- **Built with Kreate 5.5.2 and Gradle 9.9.2 on Kore 2.5.0.**
+- **`DesktopPlatform.current()` asks Knot** for the operating system; the platforms it reports are unchanged.
+- **Built with Kreate 5.12.0 and Gradle 9.9.4 on Kotlin 2.5.0, Kore 3.4.1, Knot 4.0.0 and Compose Multiplatform
+  1.13.0**, in the pipeline of kotlin-workflow 2.2.0 on Linux, Windows and macOS.
 
 ### Fixed
 

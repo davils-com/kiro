@@ -1,7 +1,8 @@
 # Kiro
 
 Kiro is the user interface framework of Davils: themed components for Compose Multiplatform on the JVM and on
-WebAssembly (`wasmJs`), built on Compose Foundation, without Material. It is published under the
+WebAssembly (`wasmJs`), built on Compose Foundation, without Material, and an application framework with plugins in the
+manner of Ktor. It is published under the
 [Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
@@ -12,6 +13,7 @@ WebAssembly (`wasmJs`), built on Compose Foundation, without Material. It is pub
 | `kiro-ui-audio` | `com.davils:kiro-ui-audio` | Audio players as a bar, a card, a full view and a mini player, tinted by their cover, and audio visualizers: level meters, goniometer, oscilloscope, spectrum analyzer, spectrogram, desktop visualizers, waveform and timeline clips |
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
+| `kiro-application-core` | `com.davils:kiro-application-core` | The application framework for desktop and web: `kiro { }`, plugins with dependencies, contributions and a shared pipeline, a coordinated start and shutdown, and the `Kontext` plugin |
 
 ## Every detail is yours
 
@@ -100,6 +102,53 @@ fun main() {
 The window keeps the native frame where the JetBrains Runtime offers it and draws its own frame elsewhere; its title
 stays in the middle of the window. `SplitSplash`, `CenteredSplash`, `ChecklistSplash`, `MinimalSplash` and
 `HeroSplash` show the start of an application in a `SplashWindow`.
+
+## Application framework
+
+`kiro-application-core` describes an application as a set of plugins, in the manner of Ktor. It has no user interface
+of its own and runs on the JVM and on WebAssembly.
+
+```kotlin
+class Greeter(private val logger: Logger) {
+    fun greet() {
+        logger.info { "A greeting was sent" }
+    }
+}
+
+val Greetings = createPlugin<Greeter>(name = "greetings") {
+    start { Greeter(logger) }
+}
+
+val Welcome = createPlugin<Unit>(name = "welcome") {
+    val greetings = requires(Greetings)
+    start { }
+    started { greetings.get().greet() }
+}
+
+suspend fun main() {
+    coroutineScope {
+        val application = kiro(scope = this) {
+            identity {
+                name = "atlas"
+                version = "1.0.0"
+            }
+            install(Welcome)
+            install(Greetings)
+            install(Kontext) { bind(Greetings) }
+        }
+        application.run()
+    }
+}
+```
+
+- `kiro { }` checks the whole description at once: the identity, every configuration, missing plugins, cycles,
+  duplicates and broken setups throw one `ValidationException` that names each problem.
+- A plugin starts after the plugins it `requires`. While it starts, its pipeline sees the plugins that started before
+  it; in `started { }` and afterwards it sees all of them through `plugins`.
+- Every plugin gets a scope of its own. A failure in it is reported as `ApplicationEvent.PluginFailed` and to the
+  failure handler, and the application keeps running. A start that fails or takes longer than its timeout withdraws
+  the plugins that started, in reverse order.
+- `run()` returns the report of the shutdown, which runs the tasks of the plugins in the phases of Knot.
 
 ## Gallery
 
