@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.width
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalContentColor
@@ -54,11 +56,9 @@ private const val LABEL: String = "Save"
 class ButtonTest : FunSpec({
     context("clicks") {
         test("calls onClick and describes itself as a button") {
-            var clicks = 0
-
-            runComposeUiTest {
+            val clicks = runCountingComposeUiTest { count ->
                 setContent {
-                    Themed { Button(onClick = { clicks++ }, modifier = Modifier.testTag(TAG)) { Text(LABEL) } }
+                    Themed { Button(onClick = { count() }, modifier = Modifier.testTag(TAG)) { Text(LABEL) } }
                 }
 
                 val node = onNodeWithTag(TAG).performClick()
@@ -69,13 +69,11 @@ class ButtonTest : FunSpec({
         }
 
         test("ignores clicks while disabled") {
-            var clicks = 0
-
-            runComposeUiTest {
+            val clicks = runCountingComposeUiTest { count ->
                 setContent {
                     Themed {
                         Button(
-                            onClick = { clicks++ },
+                            onClick = { count() },
                             modifier = Modifier.testTag(TAG),
                             enabled = false,
                         ) { Text(LABEL) }
@@ -128,10 +126,8 @@ class ButtonTest : FunSpec({
 
     context("content") {
         test("colors its content with the content color of the variant") {
-            var color = Color.Unspecified
-
-            runComposeUiTest {
-                setContent { Themed { Button(onClick = {}) { color = LocalContentColor.current } } }
+            val color = runRecordingComposeUiTest(initial = Color.Unspecified) { record ->
+                setContent { Themed { Button(onClick = {}) { record(LocalContentColor.current) } } }
             }
 
             color shouldBe Theme.light().colors.primaryForeground
@@ -140,13 +136,11 @@ class ButtonTest : FunSpec({
 
     context("interaction") {
         test("reacts to hover, press and keyboard focus") {
-            var clicks = 0
-
-            runComposeUiTest {
+            val clicks = runCountingComposeUiTest { count ->
                 setContent {
                     Themed {
                         Button(
-                            onClick = { clicks++ },
+                            onClick = { count() },
                             modifier = Modifier.testTag(TAG),
                             variant = ButtonVariant.Link,
                         ) {

@@ -36,6 +36,7 @@ import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -79,13 +80,10 @@ class AttachmentTest : FunSpec({
 
     context("attachment") {
         test("lays out media, content and actions in a row and reacts to clicks") {
-            var opened = 0
-            var removed = 0
-
-            runComposeUiTest {
+            val clicks = runLoggingComposeUiTest<String> { log ->
                 setContent {
                     Themed {
-                        Attachment(modifier = Modifier.testTag(TAG), onClick = { opened++ }) {
+                        Attachment(modifier = Modifier.testTag(TAG), onClick = { log(FILE) }) {
                             AttachmentMedia { Text("PDF") }
                             AttachmentContent {
                                 AttachmentTitle(text = FILE)
@@ -93,7 +91,7 @@ class AttachmentTest : FunSpec({
                             }
                             AttachmentActions {
                                 AttachmentAction(
-                                    onClick = { removed++ },
+                                    onClick = { log(REMOVE) },
                                     icon = Lucide.X,
                                     contentDescription = REMOVE,
                                 )
@@ -108,8 +106,8 @@ class AttachmentTest : FunSpec({
                 onNodeWithContentDescription(REMOVE).performClick()
             }
 
-            opened shouldBe 1
-            removed shouldBe 1
+            clicks.count { click -> click == FILE } shouldBe 1
+            clicks.count { click -> click == REMOVE } shouldBe 1
         }
 
         test("shows every state, shimmering while it is busy") {

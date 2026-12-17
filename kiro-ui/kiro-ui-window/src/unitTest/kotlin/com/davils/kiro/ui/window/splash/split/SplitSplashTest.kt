@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.fixture.Themed
 import com.davils.kiro.ui.window.fixture.reducedMotion
+import com.davils.kiro.ui.window.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.window.splash.BACKGROUND
 import com.davils.kiro.ui.window.splash.CLOSE
 import com.davils.kiro.ui.window.splash.CONFIGURING
@@ -161,13 +162,15 @@ class SplitSplashTest : FunSpec({
 
     context("failure") {
         test("names the failed step, shows the message and closes or retries on request") {
-            var closed = 0
-            var retried = 0
-
-            runComposeUiTest {
+            val requests = runLoggingComposeUiTest<String> { log ->
                 setContent {
                     Themed {
-                        SplitSplash(splash = failed, modifier = bounds, onClose = { closed++ }, onRetry = { retried++ })
+                        SplitSplash(
+                            splash = failed,
+                            modifier = bounds,
+                            onClose = { log(CLOSE) },
+                            onRetry = { log(RETRY) },
+                        )
                     }
                 }
 
@@ -180,8 +183,8 @@ class SplitSplashTest : FunSpec({
                 onNodeWithText(RETRY).performClick()
             }
 
-            closed shouldBe 1
-            retried shouldBe 1
+            requests.count { request -> request == CLOSE } shouldBe 1
+            requests.count { request -> request == RETRY } shouldBe 1
         }
 
         test("offers no retry without a handler") {

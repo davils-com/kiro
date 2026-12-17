@@ -18,13 +18,10 @@ package com.davils.kiro.ui.motion.art.grid
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.export.ExportOptions
 import com.davils.kiro.ui.motion.export.renderFrame
 import com.davils.kiro.ui.motion.fixture.ArtCase
@@ -36,6 +33,7 @@ import com.davils.kiro.ui.motion.fixture.drawEmpty
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.fingerprint
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.save
 import com.davils.kiro.ui.motion.fixture.textMeasurer
 import com.davils.kiro.ui.motion.fixture.valueChecks
@@ -68,7 +66,6 @@ private fun MatrixArt.glyphs(
     options = ExportOptions(density = Density(density), textMeasurer = textMeasurer()),
 )
 
-@OptIn(ExperimentalTestApi::class)
 class MatrixArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultMatrixArtStyle(theme)
@@ -145,13 +142,7 @@ class MatrixArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: MatrixArtStyle? = null
-        runComposeUiTest {
-            setContent {
-                ThemeProvider(theme = theme) { resolved = matrixArtStyle() }
-            }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { matrixArtStyle() }
 
         resolved?.copy(textStyle = style.textStyle) shouldBe style
     }

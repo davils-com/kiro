@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
@@ -65,13 +66,11 @@ private fun ComposeUiTest.advanceUntilGone(text: String) {
 class ContextMenuTest : FunSpec({
     context("context menu") {
         test("opens where the area was right-clicked") {
-            var clicked = ""
-
-            runComposeUiTest {
+            val clicked = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         ContextMenu(
-                            menu = { item(label = BACK, onClick = { clicked = BACK }) },
+                            menu = { item(label = BACK, onClick = { record(BACK) }) },
                             modifier = Modifier.size(200.dp).testTag(TAG),
                         ) {
                             Text(AREA)

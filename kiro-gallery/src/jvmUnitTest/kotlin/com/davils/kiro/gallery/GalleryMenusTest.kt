@@ -28,27 +28,33 @@ import io.kotest.matchers.shouldBe
 
 private const val ZOOM: Int = 125
 
+private fun quitsOf(test: (menus: GalleryMenus) -> Unit): Int {
+    var quits = 0
+    test(GalleryMenus(onQuit = { quits += 1 }))
+    return quits
+}
+
 @OptIn(ExperimentalTestApi::class)
 class GalleryMenusTest : FunSpec({
     context("gallery menus") {
         test("describe file, edit and view menus that keep their state and quit") {
-            var quits = 0
-            val menus = GalleryMenus(onQuit = { quits++ })
+            val quits = quitsOf { menus ->
+                shown(content = { Menubar(content = menus::describe) }) {
+                    click("Edit")
+                    click("Undo")
+                    click("View")
+                    click("Status Bar")
+                    click("$ZOOM %")
+                    onNodeWithText("Zoom").assertExists()
+                    first("File").performMouseInput { moveTo(center) }
+                    waitForIdle()
+                    click("Quit")
+                }
 
-            shown(content = { Menubar(content = menus::describe) }) {
-                click("Edit")
-                click("Undo")
-                click("View")
-                click("Status Bar")
-                click("$ZOOM %")
-                onNodeWithText("Zoom").assertExists()
-                first("File").performMouseInput { moveTo(center) }
-                waitForIdle()
-                click("Quit")
+                menus.isStatusBarVisible shouldBe false
+                menus.zoom shouldBe ZOOM
             }
 
-            menus.isStatusBarVisible shouldBe false
-            menus.zoom shouldBe ZOOM
             quits shouldBe 1
         }
     }

@@ -29,6 +29,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
@@ -44,9 +45,7 @@ class OverlayPopupTest : FunSpec({
     context("opening") {
         test("starts its content afresh when it reopens while it is still closing") {
             var isOpen by mutableStateOf(true)
-            var created = 0
-
-            runComposeUiTest {
+            val created = runCountingComposeUiTest { count ->
                 setContent {
                     Themed {
                         Box {
@@ -56,7 +55,7 @@ class OverlayPopupTest : FunSpec({
                                 isFocusable = false,
                                 onDismiss = {},
                             ) {
-                                remember { created += 1 }
+                                remember { count() }
                                 Box(modifier = Modifier.size(10.dp))
                             }
                         }

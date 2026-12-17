@@ -32,6 +32,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -95,10 +96,8 @@ class CommandNavigationTest : FunSpec({
     context("pages") {
         test("opens nested pages, runs an item and walks back with backspace and escape") {
             val state = CommandState()
-            var ran = ""
-
-            runComposeUiTest {
-                setContent { Themed(theme = reducedMotion) { Command(state = state) { workspace { ran = it } } } }
+            val ran = runRecordingComposeUiTest(initial = "") { record ->
+                setContent { Themed(theme = reducedMotion) { Command(state = state) { workspace { record(it) } } } }
 
                 onNodeWithText(DEVICES).performClick()
                 waitForIdle()
@@ -130,16 +129,14 @@ class CommandNavigationTest : FunSpec({
         test("focuses the search, closes after a pick and forgets the search") {
             var isOpen by mutableStateOf(true)
             val state = CommandState()
-            var ran = ""
-
-            runComposeUiTest {
+            val ran = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         CommandDialog(
                             open = isOpen,
                             onOpenChange = { isOpen = it },
                             state = state,
-                        ) { workspace { ran = it } }
+                        ) { workspace { record(it) } }
                     }
                 }
 

@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -95,12 +96,10 @@ class ToastInteractionTest : FunSpec({
 
         test("closes with the close button and runs the exit before it removes the toast") {
             val toaster = ToasterState()
-            var isClosed = false
-
-            runComposeUiTest {
+            val isClosed = runRecordingComposeUiTest(initial = false) { record ->
                 setContent { Themed(theme = reducedMotion) { Toaster(toaster = toaster, isCloseButtonShown = true) } }
 
-                toaster.show(title = CLOSED, duration = null, onDismiss = { isClosed = true })
+                toaster.show(title = CLOSED, duration = null, onDismiss = { record(true) })
                 waitForIdle()
                 onNodeWithContentDescription("Close").performClick()
                 mainClock.advanceTimeBy(SETTLE)

@@ -24,10 +24,10 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -53,14 +53,12 @@ class MenubarTest : FunSpec({
 
     context("menubar") {
         test("opens a menu by click, switches by hover and runs an item") {
-            var clicked = ""
-
-            runComposeUiTest {
+            val clicked = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         Menubar {
-                            menu(label = FILE) { item(label = NEW_TAB, onClick = { clicked = NEW_TAB }) }
-                            menu(label = EDIT) { item(label = UNDO, onClick = { clicked = UNDO }) }
+                            menu(label = FILE) { item(label = NEW_TAB, onClick = { record(NEW_TAB) }) }
+                            menu(label = EDIT) { item(label = UNDO, onClick = { record(UNDO) }) }
                             menu(label = "Help", enabled = false) { item(label = "About", onClick = {}) }
                         }
                     }
@@ -79,14 +77,12 @@ class MenubarTest : FunSpec({
         }
 
         test("moves between menus and items with the keyboard") {
-            var clicked = ""
-
-            runComposeUiTest {
+            val clicked = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         Menubar {
-                            menu(label = FILE) { item(label = NEW_TAB, onClick = { clicked = NEW_TAB }) }
-                            menu(label = EDIT) { item(label = UNDO, onClick = { clicked = UNDO }) }
+                            menu(label = FILE) { item(label = NEW_TAB, onClick = { record(NEW_TAB) }) }
+                            menu(label = EDIT) { item(label = UNDO, onClick = { record(UNDO) }) }
                         }
                     }
                 }

@@ -17,11 +17,8 @@
 package com.davils.kiro.ui.motion.art.field
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.ValueCase
@@ -31,6 +28,7 @@ import com.davils.kiro.ui.motion.fixture.drawEmpty
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.print
 import com.davils.kiro.ui.motion.fixture.render
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.valueChecks
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -39,7 +37,6 @@ import io.kotest.matchers.shouldNotBe
 
 private const val FEW: Int = 8
 
-@OptIn(ExperimentalTestApi::class)
 class LowPolyArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultLowPolyArtStyle(theme)
@@ -107,11 +104,7 @@ class LowPolyArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: LowPolyArtStyle? = null
-        runComposeUiTest {
-            setContent { ThemeProvider(theme = theme) { resolved = lowPolyArtStyle() } }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { lowPolyArtStyle() }
 
         resolved shouldBe style
     }

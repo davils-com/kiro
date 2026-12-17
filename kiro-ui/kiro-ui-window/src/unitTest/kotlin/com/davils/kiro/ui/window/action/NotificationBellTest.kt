@@ -25,6 +25,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Search
 import com.davils.kiro.ui.window.fixture.Themed
+import com.davils.kiro.ui.window.fixture.runCountingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -32,10 +33,8 @@ import io.kotest.matchers.shouldBe
 class NotificationBellTest : FunSpec({
     context("notification bell") {
         test("shows the number of unread notifications and reacts to a click") {
-            var clicks = 0
-
-            runComposeUiTest {
-                setContent { Themed { NotificationBell(count = 3, onClick = { clicks++ }) } }
+            val clicks = runCountingComposeUiTest { count ->
+                setContent { Themed { NotificationBell(count = 3, onClick = { count() }) } }
 
                 onNodeWithText("3").assertIsDisplayed()
                 onNodeWithContentDescription("Notifications").performClick()

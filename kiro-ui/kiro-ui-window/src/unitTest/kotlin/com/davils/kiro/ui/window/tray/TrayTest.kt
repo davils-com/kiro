@@ -33,6 +33,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.menubar.native.NativeMenuEntry
 import com.davils.kiro.ui.window.fixture.RecordingApplication
+import com.davils.kiro.ui.window.fixture.runCountingComposeUiTest
+import com.davils.kiro.ui.window.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.window.testing.TrayHostMock
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
@@ -86,12 +88,11 @@ class TrayTest : FunSpec({
 
         test("follows the theme of the system off macOS") {
             val host = TrayHostMock()
-            var expected: Painter? = null
             var ticks by mutableIntStateOf(0)
 
-            runComposeUiTest {
+            val expected = runRecordingComposeUiTest<Painter?>(initial = null) { record ->
                 setContent {
-                    expected = icon.painterFor(platform = DesktopPlatform.Linux, isDark = isSystemInDarkTheme())
+                    record(icon.painterFor(platform = DesktopPlatform.Linux, isDark = isSystemInDarkTheme()))
                     CompositionLocalProvider(LocalTrayHost provides host) {
                         with(RecordingApplication()) {
                             if (ticks >= 0) {
@@ -156,14 +157,13 @@ class TrayTest : FunSpec({
 
         test("calls onUnsupported once and shows nothing on a desktop without a tray") {
             val host = TrayHostMock(isSupported = false)
-            var calls = 0
             var tooltip by mutableStateOf("One")
 
-            runComposeUiTest {
+            val calls = runCountingComposeUiTest { count ->
                 setContent {
                     CompositionLocalProvider(LocalTrayHost provides host) {
                         with(RecordingApplication()) {
-                            Tray(icon = icon, tooltip = tooltip, menu = {}, onUnsupported = { calls += 1 })
+                            Tray(icon = icon, tooltip = tooltip, menu = {}, onUnsupported = { count() })
                         }
                     }
                 }

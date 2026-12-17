@@ -39,6 +39,7 @@ import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
+import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.assertions.throwables.shouldThrow
@@ -104,9 +105,7 @@ class InputGroupTest : FunSpec({
 
     context("group") {
         test("lays out inline addons around the input and focuses it from an addon") {
-            var copies = 0
-
-            runComposeUiTest {
+            val copies = runCountingComposeUiTest { count ->
                 setContent {
                     Themed {
                         var value by remember { mutableStateOf("") }
@@ -114,7 +113,7 @@ class InputGroupTest : FunSpec({
                             addon { InputGroupText(modifier = Modifier.testTag(ADDON)) { Text("https://") } }
                             input(value = value, onValueChange = { value = it }, placeholder = "example.com")
                             addon(align = InputGroupAlign.InlineEnd) {
-                                InputGroupButton(onClick = { copies++ }, modifier = Modifier.testTag(COPY)) {
+                                InputGroupButton(onClick = { count() }, modifier = Modifier.testTag(COPY)) {
                                     Text("Copy")
                                 }
                             }

@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.calendar.Calendar
 import com.davils.kiro.ui.components.calendar.CalendarOptions
@@ -47,6 +46,7 @@ import com.davils.kiro.ui.components.field.FieldSet
 import com.davils.kiro.ui.components.field.FieldTitle
 import com.davils.kiro.ui.components.field.fieldStyle
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.input.Textarea
@@ -274,9 +274,7 @@ class FormRecompositionTest : FunSpec({
     context("form components") {
         test("take every argument explicitly and recompose with changed and unchanged arguments") {
             var round by mutableIntStateOf(0)
-            var rendered = -1
-
-            runComposeUiTest {
+            val rendered = runRecordingComposeUiTest(initial = -1) { record ->
                 setContent {
                     Themed {
                         Column {
@@ -296,7 +294,7 @@ class FormRecompositionTest : FunSpec({
                             Choices(label = stable, isOdd = isNever, tick = round)
                             Ranges(label = stable, isOdd = isNever, value = stable.length.toFloat(), tick = round)
                             Fields(label = stable, isOdd = isNever, day = stable.length, tick = round)
-                            rendered = round
+                            record(round)
                         }
                     }
                 }

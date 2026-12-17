@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.accordion.Accordion
 import com.davils.kiro.ui.components.accordion.accordionStyle
@@ -51,6 +50,7 @@ import com.davils.kiro.ui.components.datatable.DataTableColumn
 import com.davils.kiro.ui.components.datatable.dataTableStyle
 import com.davils.kiro.ui.components.datatable.rememberDataTableState
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.pagination.Pagination
 import com.davils.kiro.ui.components.pagination.PaginationEllipsis
 import com.davils.kiro.ui.components.pagination.PaginationLink
@@ -188,9 +188,7 @@ class StructureRecompositionTest : FunSpec({
     context("structure components") {
         test("take every argument explicitly and recompose with changed and unchanged arguments") {
             var round by mutableIntStateOf(0)
-            var rendered = -1
-
-            runComposeUiTest {
+            val rendered = runRecordingComposeUiTest(initial = -1) { record ->
                 setContent {
                     Themed {
                         Column {
@@ -207,7 +205,7 @@ class StructureRecompositionTest : FunSpec({
                             Disclosures(label = stable, isOdd = isNever, tick = round)
                             Navigation(label = stable, isOdd = isNever, tick = round)
                             Layouts(label = stable, isOdd = isNever, tick = round)
-                            rendered = round
+                            record(round)
                         }
                     }
                 }

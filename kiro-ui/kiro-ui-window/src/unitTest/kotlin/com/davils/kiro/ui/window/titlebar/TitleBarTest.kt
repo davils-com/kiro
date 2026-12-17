@@ -42,6 +42,7 @@ import com.davils.kiro.ui.window.controls.WindowButton
 import com.davils.kiro.ui.window.fixture.RecordingActions
 import com.davils.kiro.ui.window.fixture.TAG
 import com.davils.kiro.ui.window.fixture.Themed
+import com.davils.kiro.ui.window.fixture.runRecordingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -101,8 +102,7 @@ class TitleBarTest : FunSpec({
 
         test("keeps the window buttons on the side of the platform in every direction") {
             val sides = listOf(LayoutDirection.Ltr, LayoutDirection.Rtl).map { direction ->
-                var close = 0.dp
-                runComposeUiTest {
+                runRecordingComposeUiTest(initial = 0.dp) { record ->
                     setContent {
                         Themed {
                             CompositionLocalProvider(LocalLayoutDirection provides direction) {
@@ -114,9 +114,8 @@ class TitleBarTest : FunSpec({
                             }
                         }
                     }
-                    close = onNodeWithContentDescription(CLOSE).getBoundsInRoot().right
+                    record(onNodeWithContentDescription(CLOSE).getBoundsInRoot().right)
                 }
-                close
             }
 
             sides shouldBe listOf(800.dp, 800.dp)

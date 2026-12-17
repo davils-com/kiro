@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.motion.art.Art
@@ -94,6 +95,7 @@ internal fun frameOf(render: Render): ArtFrame = ArtFrame(
 
 internal fun textMeasurer(): TextMeasurer = TextMeasurer(
     defaultFontFamilyResolver = createFontFamilyResolver(),
+    defaultLocaleList = LocaleList("en-US"),
     defaultDensity = Density(density = 1f),
     defaultLayoutDirection = LayoutDirection.Ltr,
 )

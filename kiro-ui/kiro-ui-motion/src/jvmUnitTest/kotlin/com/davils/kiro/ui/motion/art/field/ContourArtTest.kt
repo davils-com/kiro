@@ -17,15 +17,13 @@
 package com.davils.kiro.ui.motion.art.field
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.artChecks
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -33,7 +31,6 @@ import io.kotest.matchers.string.shouldStartWith
 
 private const val FEW_LEVELS: Int = 5
 
-@OptIn(ExperimentalTestApi::class)
 class ContourArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultContourArtStyle(theme)
@@ -64,10 +61,7 @@ class ContourArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: ContourArtStyle? = null
-        runComposeUiTest {
-            setContent { ThemeProvider(theme = theme) { resolved = contourArtStyle() } }
-        }
+        val resolved = resolvedIn(theme = theme) { contourArtStyle() }
 
         resolved shouldBe style
     }

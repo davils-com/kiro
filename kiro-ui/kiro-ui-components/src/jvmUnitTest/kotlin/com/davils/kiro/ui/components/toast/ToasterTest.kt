@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -46,27 +47,33 @@ private const val GAP: Int = 14
 private const val VISIBLE: Int = 3
 private const val MISSING: Long = 99L
 
+private fun countingDismissals(test: (onDismiss: () -> Unit, dismissed: () -> Int) -> Unit) {
+    var dismissed = 0
+    test({ dismissed += 1 }) { dismissed }
+}
+
 @OptIn(ExperimentalTestApi::class)
 class ToasterTest : FunSpec({
     context("toaster") {
         test("shows, updates and dismisses toasts") {
             val toaster = ToasterState()
 
-            var dismissed = 0
-            val first = toaster.show(title = "First", onDismiss = { dismissed++ })
-            val loading = toaster.show(title = "Loading", type = ToastType.Loading)
-            toaster.update(loading) { copy(title = "Done", type = ToastType.Success, duration = 4.seconds) }
-            toaster.dismiss(first)
-            toaster.dismiss(ToastId(MISSING))
+            countingDismissals { onDismiss, dismissed ->
+                val first = toaster.show(title = "First", onDismiss = onDismiss)
+                val loading = toaster.show(title = "Loading", type = ToastType.Loading)
+                toaster.update(loading) { copy(title = "Done", type = ToastType.Success, duration = 4.seconds) }
+                toaster.dismiss(first)
+                toaster.dismiss(ToastId(MISSING))
 
-            toaster.isLeaving(first) shouldBe true
-            toaster.remove(first)
-            toaster.remove(first)
-            toaster.toasts.map { toast -> toast.title } shouldBe listOf("Done")
-            toaster.toasts.single().duration shouldBe 4.seconds
-            dismissed shouldBe 1
-            toaster.dismissAll()
-            toaster.isLeaving(loading) shouldBe true
+                toaster.isLeaving(first) shouldBe true
+                toaster.remove(first)
+                toaster.remove(first)
+                toaster.toasts.map { toast -> toast.title } shouldBe listOf("Done")
+                toaster.toasts.single().duration shouldBe 4.seconds
+                dismissed() shouldBe 1
+                toaster.dismissAll()
+                toaster.isLeaving(loading) shouldBe true
+            }
         }
 
         test("styles are 356 wide popover cards with a 14 gap") {
@@ -146,9 +153,7 @@ class ToasterTest : FunSpec({
     context("host") {
         test("shows toasts until they time out and runs their action") {
             val toaster = ToasterState()
-            var isUndone = false
-
-            runComposeUiTest {
+            val isUndone = runRecordingComposeUiTest(initial = false) { record ->
                 setContent {
                     Themed(theme = reducedMotion) { Toaster(toaster = toaster) }
                 }
@@ -156,7 +161,7 @@ class ToasterTest : FunSpec({
                 toaster.show(
                     title = SAVED,
                     description = "Sunday, December 03",
-                    action = ToastAction(label = "Undo") { isUndone = true },
+                    action = ToastAction(label = "Undo") { record(true) },
                 )
                 toaster.show(title = "Saving", type = ToastType.Loading)
                 waitForIdle()

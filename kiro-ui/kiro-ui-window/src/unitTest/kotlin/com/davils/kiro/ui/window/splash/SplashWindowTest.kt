@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -37,6 +38,7 @@ import androidx.compose.ui.window.WindowPosition
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.fixture.Themed
+import com.davils.kiro.ui.window.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.window.host.LocalWindowHost
 import com.davils.kiro.ui.window.host.WindowSpec
 import com.davils.kiro.ui.window.testing.DetachedWindowHost
@@ -48,6 +50,13 @@ private const val TITLE: String = "kiro"
 private const val LOADING: String = "Loading"
 
 private val silent: NativeSplash = NativeSplash {}
+
+@OptIn(ExperimentalTestApi::class)
+private fun runClosingComposeUiTest(test: ComposeUiTest.(close: () -> Unit, closed: () -> Int) -> Unit): Int {
+    var closes = 0
+    runComposeUiTest { test({ closes += 1 }) { closes } }
+    return closes
+}
 
 @OptIn(ExperimentalTestApi::class)
 class SplashWindowTest : FunSpec({
@@ -104,42 +113,39 @@ class SplashWindowTest : FunSpec({
 
         test("hands the close request to the window") {
             val host = DetachedWindowHost()
-            var closed = 0
-
-            runComposeUiTest {
+            val closed = runCountingComposeUiTest { count ->
                 setContent {
                     Themed {
                         CompositionLocalProvider(LocalWindowHost provides host, LocalNativeSplash provides silent) {
-                            SplashWindow(onCloseRequest = { closed++ }, title = TITLE) { Text(LOADING) }
+                            SplashWindow(onCloseRequest = { count() }, title = TITLE) { Text(LOADING) }
                         }
                     }
                 }
                 waitForIdle()
+                host.opened.single().onCloseRequest()
             }
 
-            host.opened.single().onCloseRequest()
             closed shouldBe 1
         }
     }
 
     context("native splash") {
         test("closes the splash image of the runtime once after the first frame") {
-            var closes = 0
             var count by mutableIntStateOf(0)
 
-            runComposeUiTest {
+            val closes = runClosingComposeUiTest { close, closed ->
                 setContent {
                     Themed {
                         CompositionLocalProvider(
                             LocalWindowHost provides DetachedWindowHost(),
-                            LocalNativeSplash provides NativeSplash { closes++ },
+                            LocalNativeSplash provides NativeSplash { close() },
                         ) {
                             SplashWindow(onCloseRequest = {}, title = TITLE) { Text("$LOADING $count") }
                         }
                     }
                 }
                 waitForIdle()
-                closes shouldBe 1
+                closed() shouldBe 1
 
                 count = 1
                 waitForIdle()

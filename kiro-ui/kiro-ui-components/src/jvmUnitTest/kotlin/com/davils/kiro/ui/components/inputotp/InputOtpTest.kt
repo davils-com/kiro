@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -68,9 +69,7 @@ class InputOtpTest : FunSpec({
 
     context("input otp") {
         test("fills its slots and stops at the length") {
-            var code = ""
-
-            runComposeUiTest {
+            val code = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed {
                         var value by remember { mutableStateOf("") }
@@ -78,7 +77,7 @@ class InputOtpTest : FunSpec({
                             value = value,
                             onValueChange = { typed ->
                                 value = typed
-                                code = typed
+                                record(typed)
                             },
                             length = 6,
                             modifier = Modifier.testTag(TAG),

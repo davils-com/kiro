@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -41,6 +42,25 @@ private const val LABEL: String = "Scroll to end"
 private const val ITEMS: Int = 12
 
 @OptIn(ExperimentalTestApi::class)
+private fun runScrollerTest(count: () -> Int, test: ComposeUiTest.(scroller: MessageScrollerState) -> Unit) {
+    var state: MessageScrollerState? = null
+
+    runComposeUiTest {
+        setContent {
+            Themed(theme = reducedMotion) {
+                val scroller = rememberMessageScrollerState()
+                state = scroller
+                MessageScroller(modifier = Modifier.size(width = 300.dp, height = 200.dp), state = scroller) {
+                    repeat(count()) { Box(Modifier.fillMaxWidth().height(40.dp)) }
+                }
+            }
+        }
+
+        test(requireNotNull(state))
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
 class MessageScrollerTest : FunSpec({
     context("styles") {
         test("space the messages with gap-6 and place the button bottom-4") {
@@ -55,20 +75,8 @@ class MessageScrollerTest : FunSpec({
     context("message scroller") {
         test("follows new messages and offers a way back to the end") {
             var count by mutableIntStateOf(ITEMS)
-            var state: MessageScrollerState? = null
 
-            runComposeUiTest {
-                setContent {
-                    Themed(theme = reducedMotion) {
-                        val scroller = rememberMessageScrollerState()
-                        state = scroller
-                        MessageScroller(modifier = Modifier.size(width = 300.dp, height = 200.dp), state = scroller) {
-                            repeat(count) { Box(Modifier.fillMaxWidth().height(40.dp)) }
-                        }
-                    }
-                }
-
-                val scroller = requireNotNull(state)
+            runScrollerTest(count = { count }) { scroller ->
                 waitForIdle()
                 scroller.isAtEnd shouldBe true
                 onNodeWithContentDescription(LABEL).assertDoesNotExist()

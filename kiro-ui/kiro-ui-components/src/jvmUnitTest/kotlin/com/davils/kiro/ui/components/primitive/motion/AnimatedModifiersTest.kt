@@ -27,9 +27,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
+import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -44,10 +44,9 @@ class AnimatedModifiersTest : FunSpec({
         test("follows the width and the height without composing again") {
             val width = mutableStateOf(40.dp)
             val height = mutableStateOf(20.dp)
-            var compositions = 0
-            runComposeUiTest {
+            val compositions = runCountingComposeUiTest { count ->
                 setContent {
-                    SideEffect { compositions++ }
+                    SideEffect { count() }
                     Box(modifier = Modifier.testTag(TAG).animatedWidth(width).animatedHeight(height)) {
                         Box(modifier = Modifier.size(100.dp))
                     }
@@ -59,8 +58,9 @@ class AnimatedModifiersTest : FunSpec({
                 val node = onNodeWithTag(TAG)
                 node.assertWidthIsEqualTo(WIDTH)
                 node.assertHeightIsEqualTo(HEIGHT)
-                compositions shouldBe 1
             }
+
+            compositions shouldBe 1
         }
     }
 
@@ -68,10 +68,9 @@ class AnimatedModifiersTest : FunSpec({
         test("fades and turns without composing again") {
             val alpha = mutableFloatStateOf(1f)
             val turn = mutableFloatStateOf(0f)
-            var compositions = 0
-            runComposeUiTest {
+            val compositions = runCountingComposeUiTest { count ->
                 setContent {
-                    SideEffect { compositions++ }
+                    SideEffect { count() }
                     Box(
                         modifier = Modifier
                             .testTag(TAG)
@@ -83,9 +82,9 @@ class AnimatedModifiersTest : FunSpec({
                 alpha.floatValue = HALF
                 turn.floatValue = QUARTER_TURN
                 waitForIdle()
-
-                compositions shouldBe 1
             }
+
+            compositions shouldBe 1
         }
     }
 })

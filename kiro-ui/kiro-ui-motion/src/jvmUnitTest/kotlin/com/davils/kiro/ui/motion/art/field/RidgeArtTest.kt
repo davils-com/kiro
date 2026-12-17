@@ -17,10 +17,7 @@
 package com.davils.kiro.ui.motion.art.field
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.artChecks
@@ -28,6 +25,7 @@ import com.davils.kiro.ui.motion.fixture.colorCount
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.print
 import com.davils.kiro.ui.motion.fixture.render
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.save
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
@@ -41,7 +39,6 @@ private const val BELOW: Float = 3f
 private const val WIDE_WIDTH: Int = 1200
 private const val WIDE_HEIGHT: Int = 600
 
-@OptIn(ExperimentalTestApi::class)
 class RidgeArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultRidgeArtStyle(theme)
@@ -93,10 +90,7 @@ class RidgeArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: RidgeArtStyle? = null
-        runComposeUiTest {
-            setContent { ThemeProvider(theme = theme) { resolved = ridgeArtStyle() } }
-        }
+        val resolved = resolvedIn(theme = theme) { ridgeArtStyle() }
 
         resolved shouldBe style
     }

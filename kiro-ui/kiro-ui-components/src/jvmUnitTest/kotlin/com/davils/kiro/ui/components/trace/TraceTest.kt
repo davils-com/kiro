@@ -23,8 +23,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
@@ -50,9 +50,7 @@ class TraceTest : FunSpec({
     context("trace") {
         test("shows lines in every state and expands details") {
             var isExpanded by mutableStateOf(false)
-            var opened = ""
-
-            runComposeUiTest {
+            val opened = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed {
                         Trace {
@@ -62,7 +60,7 @@ class TraceTest : FunSpec({
                             }
                             TraceLine(
                                 status = TraceStatus.Error,
-                                onClick = { opened = "error" },
+                                onClick = { record("error") },
                             ) { TraceTitle(text = FAILED) }
                             TraceLine(status = TraceStatus.Pending) { TraceIcon { Text("•") } }
                             TraceCollapsible(expanded = isExpanded, onExpandedChange = { isExpanded = it }) {

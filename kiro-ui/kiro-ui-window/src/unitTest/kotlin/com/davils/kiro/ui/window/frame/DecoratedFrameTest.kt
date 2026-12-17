@@ -37,6 +37,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.ChromeWindow
 import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.fixture.Themed
+import com.davils.kiro.ui.window.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.window.host.LocalWindowHost
 import com.davils.kiro.ui.window.testing.DetachedWindowHost
 import com.davils.kiro.ui.window.testing.WindowFrameMock
@@ -85,9 +86,7 @@ class DecoratedFrameTest : FunSpec({
         test("tells the system which pointer events a control of the bar handles") {
             val api = WindowFrameMock()
             val host = DetachedWindowHost(api = api, isDecorationSupported = true)
-            var clicks = 0
-
-            runComposeUiTest {
+            val clicks = runCountingComposeUiTest { count ->
                 setContent {
                     Themed {
                         CompositionLocalProvider(LocalWindowHost provides host) {
@@ -96,7 +95,7 @@ class DecoratedFrameTest : FunSpec({
                                 title = TITLE,
                                 platform = DesktopPlatform.Windows,
                                 titleBar = {
-                                    start { Button(onClick = { clicks += 1 }) { Text("Menu") } }
+                                    start { Button(onClick = { count() }) { Text("Menu") } }
                                     center { WindowTitle(TITLE) }
                                 },
                             ) {}

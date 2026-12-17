@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.sidebar.Sidebar
 import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.sidebar.SidebarContent
@@ -116,16 +117,14 @@ class SidebarTreeTest : FunSpec({
 
         test("opens nested branches, selects leaves and walks the tree with the keyboard") {
             val state = SidebarTreeState<String>(selected = KIDE)
-            var opened = ""
-
-            runComposeUiTest {
+            val opened = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         SidebarProvider(
                             state = SidebarState(),
                             modifier = Modifier.size(width = 400.dp, height = 300.dp),
                         ) {
-                            Sidebar { SidebarContent { SidebarTree(state = state) { workspace { opened = it } } } }
+                            Sidebar { SidebarContent { SidebarTree(state = state) { workspace { record(it) } } } }
                         }
                     }
                 }
@@ -157,14 +156,12 @@ class SidebarTreeTest : FunSpec({
 
         test("collapses to icons with flyout menus for branches") {
             val state = SidebarTreeState<String>()
-            var opened = ""
-
-            runComposeUiTest {
+            val opened = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         SidebarProvider(state = SidebarState(isInitiallyOpen = false)) {
                             Sidebar(collapsible = SidebarCollapsible.Icon) {
-                                SidebarContent { SidebarTree(state = state) { workspace { opened = it } } }
+                                SidebarContent { SidebarTree(state = state) { workspace { record(it) } } }
                             }
                         }
                     }

@@ -44,6 +44,7 @@ import com.davils.kiro.ui.components.empty.EmptyTitle
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.progress.Progress
 import com.davils.kiro.ui.components.progress.ProgressStyles
 import com.davils.kiro.ui.components.text.Text
@@ -107,10 +108,8 @@ class LayoutComponentsTest : FunSpec({
 
     context("direction") {
         test("sets the layout direction of its content") {
-            var direction = LayoutDirection.Ltr
-
-            runComposeUiTest {
-                setContent { Direction(direction = LayoutDirection.Rtl) { direction = LocalLayoutDirection.current } }
+            val direction = runRecordingComposeUiTest(initial = LayoutDirection.Ltr) { record ->
+                setContent { Direction(direction = LayoutDirection.Rtl) { record(LocalLayoutDirection.current) } }
             }
 
             direction shouldBe LayoutDirection.Rtl

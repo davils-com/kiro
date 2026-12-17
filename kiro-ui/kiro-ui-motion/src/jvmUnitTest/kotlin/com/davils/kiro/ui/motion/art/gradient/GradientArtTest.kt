@@ -17,10 +17,7 @@
 package com.davils.kiro.ui.motion.art.gradient
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.ValueCase
@@ -31,6 +28,7 @@ import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.fingerprint
 import com.davils.kiro.ui.motion.fixture.print
 import com.davils.kiro.ui.motion.fixture.render
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.save
 import com.davils.kiro.ui.motion.fixture.valueChecks
 import io.kotest.core.spec.style.FunSpec
@@ -44,7 +42,6 @@ private const val FEW: Int = 8
 private const val SHEET_WIDTH: Int = 480
 private const val SHEET_HEIGHT: Int = 300
 
-@OptIn(ExperimentalTestApi::class)
 class GradientArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultGradientArtStyle(theme)
@@ -113,11 +110,7 @@ class GradientArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: GradientArtStyle? = null
-        runComposeUiTest {
-            setContent { ThemeProvider(theme = theme) { resolved = gradientArtStyle() } }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { gradientArtStyle() }
 
         resolved shouldBe style
     }

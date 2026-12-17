@@ -34,6 +34,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -89,12 +90,10 @@ class BrandMarkTest : FunSpec({
 
         test("ends its gradient dark in the light theme and bright in the dark theme") {
             val ends = listOf(Theme.light(), Theme.dark()).map { theme ->
-                var end = Color.Unspecified
-                runComposeUiTest {
+                runRecordingComposeUiTest(initial = Color.Unspecified) { record ->
                     val pixels = markPixels(theme = theme, modifier = Modifier.size(64.dp))
-                    end = pixels.lowestPainted()
+                    record(pixels.lowestPainted())
                 }
-                end
             }
             val (light, dark) = ends
 

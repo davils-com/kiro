@@ -18,7 +18,6 @@
 
 package com.davils.kiro.ui.motion.typewriter
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,10 +35,10 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.TAG
 import com.davils.kiro.ui.motion.fixture.Themed
 import com.davils.kiro.ui.motion.fixture.reducedMotion
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
@@ -100,6 +99,20 @@ private fun printOf(setup: Typed, at: Long): Int {
     return print
 }
 
+private fun widthOf(setup: Typed, at: Long): Dp {
+    var measured = Dp.Unspecified
+    typed(setup = setup) {
+        advance(milliseconds = at)
+        measured = width()
+    }
+    return measured
+}
+
+private fun typedCounting(setup: (onFinished: () -> Unit) -> Typed, check: ComposeUiTest.(calls: () -> Int) -> Unit) {
+    var calls = 0
+    typed(setup = setup { calls += 1 }) { check { calls } }
+}
+
 class TypewriterTextTest : FunSpec({
     test("types character by character while it announces the whole phrase once") {
         typed {
@@ -128,30 +141,28 @@ class TypewriterTextTest : FunSpec({
     }
 
     test("calls back once when a script that ends has played") {
-        var calls = 0
-        typed(setup = Typed(onFinished = { calls += 1 })) {
+        typedCounting(setup = { onFinished -> Typed(onFinished = onFinished) }) { calls ->
             advance(milliseconds = 500)
-            calls shouldBe 0
+            calls() shouldBe 0
             advance(milliseconds = 1000)
             advance(milliseconds = 1000)
-            calls shouldBe 1
+            calls() shouldBe 1
         }
-        var cycled = 0
-        typed(setup = Typed(script = typewriterCycle(phrases = listOf("A")), onFinished = { cycled += 1 })) {
+        val cycle = typewriterCycle(phrases = listOf("A"))
+        typedCounting(setup = { onFinished -> Typed(script = cycle, onFinished = onFinished) }) { cycled ->
             advance(milliseconds = 5000)
-            cycled shouldBe 0
+            cycled() shouldBe 0
         }
     }
 
     test("shows the finished text at once under reduced motion") {
-        var calls = 0
-        typed(setup = Typed(theme = reducedMotion, onFinished = { calls += 1 })) {
+        typedCounting(setup = { onFinished -> Typed(theme = reducedMotion, onFinished = onFinished) }) { calls ->
             advance(milliseconds = 16)
             val first = print()
             announced() shouldBe PHRASE
             advance(milliseconds = 700)
             print() shouldBe first
-            calls shouldBe 1
+            calls() shouldBe 1
         }
         typed(setup = Typed(style = style.copy(isAnimated = false), script = typewriterCycle(listOf("A", "B")))) {
             advance(milliseconds = 16)
@@ -187,35 +198,21 @@ class TypewriterTextTest : FunSpec({
     }
 
     test("reserves the space of its phrase unless its style says otherwise") {
-        var reserved = Dp.Unspecified
-        var growing = Dp.Unspecified
-        typed {
-            advance(milliseconds = 16)
-            reserved = width()
-        }
-        typed(setup = Typed(style = style.copy(isSpaceReserved = false))) {
-            advance(milliseconds = 16)
-            growing = width()
-        }
+        val reserved = widthOf(setup = Typed(), at = 16)
+        val growing = widthOf(setup = Typed(style = style.copy(isSpaceReserved = false)), at = 16)
 
         reserved shouldBeGreaterThan growing
     }
 
     test("takes its style from the components of the theme") {
         val theme = Theme.light()
-        var resolved: Pair<TypewriterStyle, Theme>? = null
-        var custom: Pair<TypewriterStyle, Theme>? = null
         val changed = theme.copy(
             components = theme.components.with(TypewriterStyleKey) { _, _ ->
                 TypewriterStyles { current -> defaultTypewriterStyle(current).copy(jitter = 0f) }
             },
         )
-        runComposeUiTest {
-            setContent {
-                Resolve(theme = theme) { resolved = it }
-                Resolve(theme = changed) { custom = it }
-            }
-        }
+        val resolved = resolvedIn(theme = theme) { typewriterStyle() to Theme.current }
+        val custom = resolvedIn(theme = changed) { typewriterStyle() to Theme.current }
 
         resolved?.let { (style, current) -> style shouldBe defaultTypewriterStyle(current) }
         custom?.let { (style, current) -> style shouldBe defaultTypewriterStyle(current).copy(jitter = 0f) }
@@ -250,8 +247,3 @@ class TypewriterTextTest : FunSpec({
         style.toString() shouldStartWith "TypewriterStyle(textStyle="
     }
 })
-
-@Composable
-private fun Resolve(theme: Theme, onStyle: (Pair<TypewriterStyle, Theme>) -> Unit) {
-    ThemeProvider(theme = theme) { onStyle(typewriterStyle() to Theme.current) }
-}

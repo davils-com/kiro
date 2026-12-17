@@ -51,6 +51,14 @@ private fun frameOf(
     onClose = onClose,
 )
 
+private fun isClosedByCloseRequest(): Boolean {
+    var isClosed = false
+
+    frameOf(floating(), onClose = { isClosed = true }).close()
+
+    return isClosed
+}
+
 class ChromeFrameTest : FunSpec({
     context("preparing") {
         test("limits the window to the minimum size and keeps its own title bar off macOS") {
@@ -85,11 +93,7 @@ class ChromeFrameTest : FunSpec({
         }
 
         test("closes through the close request") {
-            var isClosed = false
-
-            frameOf(floating(), onClose = { isClosed = true }).close()
-
-            isClosed shouldBe true
+            isClosedByCloseRequest() shouldBe true
         }
     }
 

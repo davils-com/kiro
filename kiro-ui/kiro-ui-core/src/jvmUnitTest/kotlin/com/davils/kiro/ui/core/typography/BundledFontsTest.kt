@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import com.davils.kiro.ui.core.observed
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldNotBe
@@ -47,12 +48,7 @@ private fun widthOf(family: @Composable (FontFamilies) -> FontFamily, weight: Fo
 class BundledFontsTest : FunSpec({
     context("families") {
         test("are loaded from the fonts that ship with Kiro, not the generic families") {
-            var families: FontFamilies? = null
-
-            @OptIn(ExperimentalTestApi::class)
-            runComposeUiTest {
-                setContent { families = bundledFontFamilies() }
-            }
+            val families = observed<FontFamilies?>(initial = null) { observe -> observe(bundledFontFamilies()) }
 
             families?.sans shouldNotBe FontFamily.SansSerif
             families?.mono shouldNotBe FontFamily.Monospace

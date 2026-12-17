@@ -18,10 +18,7 @@ package com.davils.kiro.ui.motion.art.field
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.artChecks
@@ -30,6 +27,7 @@ import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.fingerprint
 import com.davils.kiro.ui.motion.fixture.print
 import com.davils.kiro.ui.motion.fixture.render
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.input.ArtInputs
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
@@ -43,7 +41,6 @@ private const val POINTER_Y: Float = 100f
 private const val ANGLE: Float = 40f
 private const val FEW: Int = 8
 
-@OptIn(ExperimentalTestApi::class)
 class HalftoneArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultHalftoneArtStyle(theme)
@@ -93,10 +90,7 @@ class HalftoneArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: HalftoneArtStyle? = null
-        runComposeUiTest {
-            setContent { ThemeProvider(theme = theme) { resolved = halftoneArtStyle() } }
-        }
+        val resolved = resolvedIn(theme = theme) { halftoneArtStyle() }
 
         resolved shouldBe style
     }

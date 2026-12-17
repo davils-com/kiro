@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.attachment.Attachment
 import com.davils.kiro.ui.components.attachment.AttachmentContent
@@ -56,6 +55,7 @@ import com.davils.kiro.ui.components.chart.PieChart
 import com.davils.kiro.ui.components.chart.chartStyle
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.message.Message
 import com.davils.kiro.ui.components.message.MessageAlign
 import com.davils.kiro.ui.components.message.MessageFooter
@@ -191,9 +191,7 @@ class ContentRecompositionTest : FunSpec({
     context("content components") {
         test("take every argument explicitly and recompose with changed and unchanged arguments") {
             var round by mutableIntStateOf(0)
-            var rendered = -1
-
-            runComposeUiTest {
+            val rendered = runRecordingComposeUiTest(initial = -1) { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         Column {
@@ -203,7 +201,7 @@ class ContentRecompositionTest : FunSpec({
                             Conversation(label = FIXED, isOdd = false, tick = round)
                             Insights(label = label, isOdd = isOdd, tick = round)
                             Insights(label = FIXED, isOdd = false, tick = round)
-                            rendered = round
+                            record(round)
                         }
                     }
                 }

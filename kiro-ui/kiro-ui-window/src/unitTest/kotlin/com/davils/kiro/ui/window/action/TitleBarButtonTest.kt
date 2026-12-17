@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Search
 import com.davils.kiro.ui.window.fixture.Themed
+import com.davils.kiro.ui.window.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.window.titlebar.titleBarStyle
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -39,15 +40,13 @@ private const val SEARCH: String = "Search"
 @OptIn(ExperimentalTestApi::class)
 class TitleBarButtonTest : FunSpec({
     test("runs its action") {
-        var clicks = 0
-
-        runComposeUiTest {
+        val clicks = runCountingComposeUiTest { count ->
             setContent {
                 Themed {
                     TitleBarButton(
                         icon = Lucide.Search,
                         contentDescription = SEARCH,
-                        onClick = { clicks += 1 },
+                        onClick = { count() },
                     )
                 }
             }

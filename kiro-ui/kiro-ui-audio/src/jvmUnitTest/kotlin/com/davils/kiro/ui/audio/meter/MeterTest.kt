@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.audio.fixture.TAG
 import com.davils.kiro.ui.audio.fixture.Themed
 import com.davils.kiro.ui.audio.fixture.reducedMotion
+import com.davils.kiro.ui.audio.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.audio.fixture.stereo
 import com.davils.kiro.ui.audio.fixture.surround
 import com.davils.kiro.ui.audio.signal.AudioLevels
@@ -98,9 +99,8 @@ class MeterTest : FunSpec({
     }
 
     test("asks to reset the clip indicators by a tap and by accessibility") {
-        var resets = 0
-        runComposeUiTest {
-            setContent { Themed { LevelMeter(levels = stereo, onResetClip = { resets += 1 }) } }
+        val resets = runCountingComposeUiTest { count ->
+            setContent { Themed { LevelMeter(levels = stereo, onResetClip = { count() }) } }
             onNodeWithContentDescription(METER).performClick()
             onNodeWithContentDescription(METER).performSemanticsAction(SemanticsActions.OnClick)
         }

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
+import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.message.MessageAlign
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -122,15 +123,13 @@ class BubbleTest : FunSpec({
         }
 
         test("renders every variant with reactions on both sides and handles clicks") {
-            var clicked = 0
-
-            runComposeUiTest {
+            val clicked = runCountingComposeUiTest { count ->
                 setContent {
                     Themed(theme = dark) {
                         BubbleGroup(modifier = Modifier.width(400.dp)) {
                             variants.forEach { variant ->
                                 Bubble(variant = variant) {
-                                    BubbleContent(onClick = { clicked++ }) { Text("Bubble $variant") }
+                                    BubbleContent(onClick = { count() }) { Text("Bubble $variant") }
                                     BubbleReactions { Text("+1") }
                                     BubbleReactions(
                                         side = BubbleReactionsSide.Top,

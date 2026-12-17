@@ -17,15 +17,13 @@
 package com.davils.kiro.ui.motion.shader.grain
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.later
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.quality.QualityLevel
 import com.davils.kiro.ui.motion.shader.ShaderBackend
 import com.davils.kiro.ui.motion.shader.ShaderSubject
@@ -36,7 +34,6 @@ import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldStartWith
 import kotlin.time.Duration
 
-@OptIn(ExperimentalTestApi::class)
 class GrainArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultGrainArtStyle(theme)
@@ -82,10 +79,7 @@ class GrainArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: GrainArtStyle? = null
-        runComposeUiTest {
-            setContent { ThemeProvider(theme = theme) { resolved = grainArtStyle() } }
-        }
+        val resolved = resolvedIn(theme = theme) { grainArtStyle() }
 
         resolved shouldBe style
     }

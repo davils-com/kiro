@@ -37,26 +37,37 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
 @OptIn(ExperimentalTestApi::class)
+private fun themeAfterTurningDark(): Theme? {
+    var isDark by mutableStateOf(false)
+    var current: Theme? = null
+
+    runComposeUiTest {
+        setContent {
+            val selected = when (isDark) {
+                true -> Theme.dark()
+                false -> Theme.light()
+            }
+            Forwarding(theme = selected) { current = Theme.current }
+        }
+        isDark = true
+        waitForIdle()
+    }
+
+    return current
+}
+
 class ThemeTest : FunSpec({
     context("current") {
         test("is the light theme without a provider") {
-            var current: Theme? = null
-
-            runComposeUiTest {
-                setContent { current = Theme.current }
-            }
+            val current = observed<Theme?>(initial = null) { observe -> observe(Theme.current) }
 
             current shouldBe Theme.light()
         }
 
         test("is the theme of the nearest provider") {
-            var current: Theme? = null
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = Theme.light()) {
-                        ThemeProvider(theme = Theme.dark()) { current = Theme.current }
-                    }
+            val current = observed<Theme?>(initial = null) { observe ->
+                ThemeProvider(theme = Theme.light()) {
+                    ThemeProvider(theme = Theme.dark()) { observe(Theme.current) }
                 }
             }
 
@@ -66,12 +77,8 @@ class ThemeTest : FunSpec({
 
     context("ThemeProvider") {
         test("provides the given theme with the bundled fonts loaded") {
-            var current: Theme? = null
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = Theme.dark()) { current = Theme.current }
-                }
+            val current = observed<Theme?>(initial = null) { observe ->
+                ThemeProvider(theme = Theme.dark()) { observe(Theme.current) }
             }
 
             val provided = requireNotNull(current)
@@ -81,39 +88,26 @@ class ThemeTest : FunSpec({
 
         test("keeps the font families of a theme that brings its own") {
             val system = Theme.light().copy(typography = Theme.light().typography.copy(families = FontFamilies.System))
-            var current: Theme? = null
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = system) { current = Theme.current }
-                }
+            val current = observed<Theme?>(initial = null) { observe ->
+                ThemeProvider(theme = system) { observe(Theme.current) }
             }
 
             current shouldBe system
         }
 
         test("makes the foreground the content color") {
-            var color = Color.Unspecified
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = Theme.dark()) { color = LocalContentColor.current }
-                }
+            val color = observed(initial = Color.Unspecified) { observe ->
+                ThemeProvider(theme = Theme.dark()) { observe(LocalContentColor.current) }
             }
 
             color shouldBe Theme.dark().colors.foreground
         }
 
         test("sets body text in the sans family at the base size") {
-            var style = TextStyle.Default
-            var family: FontFamily? = null
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = Theme.light()) {
-                        style = LocalTextStyle.current
-                        family = Theme.current.typography.families.sans
-                    }
+            val initial: Pair<TextStyle, FontFamily?> = TextStyle.Default to null
+            val (style, family) = observed(initial = initial) { observe ->
+                ThemeProvider(theme = Theme.light()) {
+                    observe(LocalTextStyle.current to Theme.current.typography.families.sans)
                 }
             }
 
@@ -124,44 +118,23 @@ class ThemeTest : FunSpec({
 
         test("shapes text for the languages of the theme") {
             val german = Theme.light().copy(localeList = LocaleList("de-DE"))
-            var style = TextStyle.Default
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = german) { style = LocalTextStyle.current }
-                }
+            val style = observed(initial = TextStyle.Default) { observe ->
+                ThemeProvider(theme = german) { observe(LocalTextStyle.current) }
             }
 
             style.localeList shouldBe LocaleList("de-DE")
         }
 
         test("tracks the input modality of its content") {
-            var hasModality = false
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = Theme.light()) { hasModality = LocalInputModality.current != null }
-                }
+            val hasModality = observed(initial = false) { observe ->
+                ThemeProvider(theme = Theme.light()) { observe(LocalInputModality.current != null) }
             }
 
             hasModality shouldBe true
         }
 
         test("recomposes its content when the theme changes") {
-            var isDark by mutableStateOf(false)
-            var current: Theme? = null
-
-            runComposeUiTest {
-                setContent {
-                    val selected = when (isDark) {
-                        true -> Theme.dark()
-                        false -> Theme.light()
-                    }
-                    Forwarding(theme = selected) { current = Theme.current }
-                }
-                isDark = true
-                waitForIdle()
-            }
+            val current = themeAfterTurningDark()
 
             current?.isDark shouldBe true
         }
@@ -169,15 +142,9 @@ class ThemeTest : FunSpec({
 
     context("ApplicationThemeProvider") {
         test("provides the theme without tracking the input modality") {
-            var current: Theme? = null
-            var hasModality = true
-
-            runComposeUiTest {
-                setContent {
-                    ApplicationThemeProvider(theme = Theme.dark()) {
-                        current = Theme.current
-                        hasModality = LocalInputModality.current != null
-                    }
+            val (current, hasModality) = observed<Pair<Theme?, Boolean>>(initial = null to true) { observe ->
+                ApplicationThemeProvider(theme = Theme.dark()) {
+                    observe(Theme.current to (LocalInputModality.current != null))
                 }
             }
 

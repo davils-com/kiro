@@ -37,6 +37,7 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -78,9 +79,7 @@ class SidebarTest : FunSpec({
     context("sidebar") {
         test("shows its parts and slides away with the trigger") {
             val state = SidebarState()
-            var clicked = ""
-
-            runComposeUiTest {
+            val clicked = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         SidebarProvider(state = state) {
@@ -102,7 +101,7 @@ class SidebarTest : FunSpec({
                                             SidebarMenu {
                                                 SidebarMenuItem {
                                                     SidebarMenuButton(
-                                                        onClick = { clicked = HOME },
+                                                        onClick = { record(HOME) },
                                                         isActive = true,
                                                         tooltip = HOME,
                                                     ) {
@@ -121,7 +120,7 @@ class SidebarTest : FunSpec({
                                                 }
                                                 SidebarMenuItem {
                                                     SidebarMenuButton(
-                                                        onClick = { clicked = INBOX },
+                                                        onClick = { record(INBOX) },
                                                         isOutlined = true,
                                                         size = SidebarMenuButtonSize.Sm,
                                                     ) {

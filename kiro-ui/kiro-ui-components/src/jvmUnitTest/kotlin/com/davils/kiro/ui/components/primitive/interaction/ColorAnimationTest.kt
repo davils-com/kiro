@@ -23,7 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -57,10 +57,8 @@ class ColorAnimationTest : FunSpec({
     context("animate color") {
         test("reaches its new target") {
             var target by mutableStateOf(Color.Transparent)
-            var shown = Color.Unspecified
-
-            runComposeUiTest {
-                setContent { shown = animateColor(targetValue = target, animationSpec = snap()).value }
+            val shown = runRecordingComposeUiTest(initial = Color.Unspecified) { record ->
+                setContent { record(animateColor(targetValue = target, animationSpec = snap()).value) }
                 target = Color.Blue
                 waitForIdle()
             }

@@ -44,7 +44,7 @@ private fun ComposeUiTest.slide(name: String, to: Float) {
     val slider = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress) and
         hasAnyAncestor(hasContentDescription(name))
     val node = onAllNodes(slider).onFirst()
-    node.performSemanticsAction(SemanticsActions.SetProgress) { set -> set(to) }
+    node.performSemanticsAction(SemanticsActions.SetProgress) { set -> val _ = set(to) }
     waitForIdle()
 }
 

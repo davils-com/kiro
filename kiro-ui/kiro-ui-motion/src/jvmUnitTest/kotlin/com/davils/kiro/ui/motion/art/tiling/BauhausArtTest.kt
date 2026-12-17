@@ -17,11 +17,8 @@
 package com.davils.kiro.ui.motion.art.tiling
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.ValueCase
@@ -31,6 +28,7 @@ import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.fingerprint
 import com.davils.kiro.ui.motion.fixture.print
 import com.davils.kiro.ui.motion.fixture.render
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.save
 import com.davils.kiro.ui.motion.fixture.valueChecks
 import io.kotest.core.spec.style.FunSpec
@@ -42,7 +40,6 @@ import kotlin.time.Duration
 
 private const val FEW_STRIPES: Int = 5
 
-@OptIn(ExperimentalTestApi::class)
 class BauhausArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultBauhausArtStyle(theme)
@@ -116,13 +113,7 @@ class BauhausArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: BauhausArtStyle? = null
-        runComposeUiTest {
-            setContent {
-                ThemeProvider(theme = theme) { resolved = bauhausArtStyle() }
-            }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { bauhausArtStyle() }
 
         resolved shouldBe style
     }

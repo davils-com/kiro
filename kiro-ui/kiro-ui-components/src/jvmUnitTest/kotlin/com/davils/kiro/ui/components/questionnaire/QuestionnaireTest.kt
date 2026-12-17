@@ -29,10 +29,10 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
@@ -72,13 +72,11 @@ class QuestionnaireTest : FunSpec({
 
     context("questionnaire") {
         test("walks through single, multiple and text questions and submits the answers") {
-            var submitted: Map<QuestionKey, Answer> = emptyMap()
-
-            runComposeUiTest {
+            val submitted = runRecordingComposeUiTest<Map<QuestionKey, Answer>>(initial = emptyMap()) { record ->
                 setContent {
                     Themed {
                         val state = rememberQuestionnaireState(role, tools, note)
-                        Questionnaire(state = state, onSubmit = { answers -> submitted = answers }) {
+                        Questionnaire(state = state, onSubmit = { answers -> record(answers) }) {
                             QuestionnaireProgress()
                             QuestionnaireItem(key = role.key) {
                                 QuestionnaireTitle(text = ROLE)
@@ -149,13 +147,11 @@ class QuestionnaireTest : FunSpec({
         }
 
         test("submits from the submit button on the last question") {
-            var submitted: Map<QuestionKey, Answer>? = null
-
-            runComposeUiTest {
+            val submitted = runRecordingComposeUiTest<Map<QuestionKey, Answer>?>(initial = null) { record ->
                 setContent {
                     Themed(theme = Theme.dark()) {
                         val state = rememberQuestionnaireState(tools)
-                        Questionnaire(state = state, onSubmit = { answers -> submitted = answers }) {
+                        Questionnaire(state = state, onSubmit = { answers -> record(answers) }) {
                             QuestionnaireItem(key = tools.key) {
                                 QuestionnaireTitle(text = TOOLS)
                                 QuestionnaireChoices {

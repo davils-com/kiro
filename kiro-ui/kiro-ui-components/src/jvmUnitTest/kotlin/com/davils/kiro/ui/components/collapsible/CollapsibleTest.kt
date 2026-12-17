@@ -33,6 +33,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
@@ -73,12 +74,10 @@ class CollapsibleTest : FunSpec({
         }
 
         test("ignores toggles when it is disabled") {
-            var changes = 0
-
-            runComposeUiTest {
+            val changes = runCountingComposeUiTest { count ->
                 setContent {
                     Themed {
-                        Collapsible(expanded = false, onExpandedChange = { changes++ }, enabled = false) {
+                        Collapsible(expanded = false, onExpandedChange = { count() }, enabled = false) {
                             CollapsibleTrigger(modifier = Modifier.testTag(TAG)) { Text("Toggle") }
                             toggle()
                         }

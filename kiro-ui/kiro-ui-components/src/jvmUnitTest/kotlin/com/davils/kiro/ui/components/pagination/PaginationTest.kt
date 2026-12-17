@@ -21,9 +21,9 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
@@ -43,17 +43,15 @@ class PaginationTest : FunSpec({
 
     context("pagination") {
         test("moves between pages") {
-            var page = 2
-
-            runComposeUiTest {
+            val moves = runLoggingComposeUiTest<(Int) -> Int> { log ->
                 setContent {
                     Themed {
                         Pagination {
-                            PaginationPrevious(onClick = { page-- })
-                            PaginationLink(onClick = { page = 1 }) { Text("1") }
+                            PaginationPrevious(onClick = { log { page -> page - 1 } })
+                            PaginationLink(onClick = { log { 1 } }) { Text("1") }
                             PaginationLink(onClick = {}, isActive = true) { Text("2") }
                             PaginationEllipsis(contentDescription = "More pages")
-                            PaginationNext(onClick = { page++ })
+                            PaginationNext(onClick = { log { page -> page + 1 } })
                         }
                     }
                 }
@@ -65,7 +63,7 @@ class PaginationTest : FunSpec({
                 onNodeWithContentDescription("More pages").assertExists()
             }
 
-            page shouldBe 1
+            moves.fold(initial = 2) { page, move -> move(page) } shouldBe 1
         }
     }
 })

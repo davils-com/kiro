@@ -26,10 +26,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
@@ -54,9 +54,7 @@ class ScrollAreaTest : FunSpec({
 
     context("scroll area") {
         test("scrolls content that is larger than its viewport") {
-            var offset = 0
-
-            runComposeUiTest {
+            val offset = runRecordingComposeUiTest(initial = 0) { record ->
                 setContent {
                     Themed {
                         Column {
@@ -66,7 +64,7 @@ class ScrollAreaTest : FunSpec({
                             }
                             LaunchedEffect(state) {
                                 state.scrollTo(state.maxValue)
-                                offset = state.value
+                                record(state.value)
                             }
                             ScrollArea(
                                 modifier = Modifier.size(120.dp).testTag(OTHER),

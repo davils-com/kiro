@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -73,6 +72,7 @@ import com.davils.kiro.ui.components.empty.EmptyMediaVariant
 import com.davils.kiro.ui.components.empty.EmptyTitle
 import com.davils.kiro.ui.components.empty.emptyStyle
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.item.Item
 import com.davils.kiro.ui.components.item.ItemActions
 import com.davils.kiro.ui.components.item.ItemContent
@@ -233,9 +233,7 @@ class RecompositionTest : FunSpec({
     context("components") {
         test("take every argument explicitly and recompose with changed and unchanged arguments") {
             var round by mutableIntStateOf(0)
-            var rendered = -1
-
-            runComposeUiTest {
+            val rendered = runRecordingComposeUiTest(initial = -1) { record ->
                 setContent {
                     Themed {
                         val isOdd = round % 2 == 1
@@ -254,7 +252,7 @@ class RecompositionTest : FunSpec({
                         Panels(label = stable, tick = round)
                         People(label = stable, tick = round)
                         Groups(label = stable, isOdd = isNever, value = stable.length.toFloat(), tick = round)
-                        rendered = round
+                        record(round)
                     }
                 }
                 repeat(ROUNDS) {

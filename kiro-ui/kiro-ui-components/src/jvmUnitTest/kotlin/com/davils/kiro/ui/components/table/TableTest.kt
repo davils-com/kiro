@@ -31,6 +31,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.assertions.throwables.shouldThrow
@@ -71,9 +72,7 @@ class TableTest : FunSpec({
 
     context("table") {
         test("aligns its columns across rows and clicks rows") {
-            var clicked = ""
-
-            runComposeUiTest {
+            val clicked = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed {
                         Table(modifier = Modifier.width(WIDE.dp)) {
@@ -81,7 +80,7 @@ class TableTest : FunSpec({
                                 cell { Text("Invoice", modifier = Modifier.testTag(TAG)) }
                                 cell(alignment = Alignment.End) { Text("Amount") }
                             }
-                            row(onClick = { clicked = INVOICE }) {
+                            row(onClick = { record(INVOICE) }) {
                                 cell { Text(INVOICE) }
                                 cell(alignment = Alignment.End) { Text("$250.00") }
                             }

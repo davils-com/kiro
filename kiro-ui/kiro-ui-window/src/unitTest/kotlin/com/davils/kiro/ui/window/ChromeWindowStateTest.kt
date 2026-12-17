@@ -17,13 +17,13 @@
 package com.davils.kiro.ui.window
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
+import com.davils.kiro.ui.window.fixture.runRecordingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -58,15 +58,14 @@ class ChromeWindowStateTest : FunSpec({
 
     context("remembering") {
         test("starts from the given window and restore bounds") {
-            runComposeUiTest {
-                val window = window()
-                var remembered: ChromeWindowState? = null
-                setContent { remembered = rememberChromeWindowState(window, restored) }
+            val window = window()
+            val remembered = runRecordingComposeUiTest<ChromeWindowState?>(initial = null) { record ->
+                setContent { record(rememberChromeWindowState(window, restored)) }
                 waitForIdle()
-
-                remembered?.window shouldBe window
-                remembered?.restoreBounds shouldBe restored
             }
+
+            remembered?.window shouldBe window
+            remembered?.restoreBounds shouldBe restored
         }
     }
 })

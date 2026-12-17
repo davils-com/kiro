@@ -30,6 +30,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.fixture.Themed
+import com.davils.kiro.ui.window.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.window.host.LocalWindowHost
 import com.davils.kiro.ui.window.testing.DetachedWindowHost
 import com.davils.kore.core.annotation.DavilsInternal
@@ -43,14 +44,12 @@ class ChromeWindowHostTest : FunSpec({
     context("chrome window") {
         test("opens a framed window with the title in its bar and closes on request") {
             val host = DetachedWindowHost()
-            var isClosed = false
-
-            runComposeUiTest {
+            val isClosed = runRecordingComposeUiTest(initial = false) { record ->
                 setContent {
                     Themed {
                         CompositionLocalProvider(LocalWindowHost provides host) {
                             ChromeWindow(
-                                onCloseRequest = { isClosed = true },
+                                onCloseRequest = { record(true) },
                                 title = TITLE,
                                 platform = DesktopPlatform.Windows,
                             ) { Text("Content") }
@@ -70,13 +69,11 @@ class ChromeWindowHostTest : FunSpec({
 
     context("theme") {
         test("carries the theme of the application into the window") {
-            var current: Theme? = null
-
-            runComposeUiTest {
+            val current = runRecordingComposeUiTest<Theme?>(initial = null) { record ->
                 setContent {
                     ApplicationThemeProvider(theme = Theme.dark()) {
                         CompositionLocalProvider(LocalWindowHost provides DetachedWindowHost()) {
-                            ChromeWindow(onCloseRequest = {}, title = TITLE) { current = Theme.current }
+                            ChromeWindow(onCloseRequest = {}, title = TITLE) { record(Theme.current) }
                         }
                     }
                 }

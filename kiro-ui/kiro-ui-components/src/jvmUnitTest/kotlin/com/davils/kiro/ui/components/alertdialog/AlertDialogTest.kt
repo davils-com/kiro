@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -52,9 +53,7 @@ class AlertDialogTest : FunSpec({
     context("alert dialog") {
         test("confirms with its action and cancels with its cancel button") {
             var isOpen by mutableStateOf(true)
-            var isConfirmed = false
-
-            runComposeUiTest {
+            val isConfirmed = runRecordingComposeUiTest(initial = false) { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         Column {
@@ -75,7 +74,7 @@ class AlertDialogTest : FunSpec({
                                 AlertDialogFooter {
                                     AlertDialogCancel(onClick = { isOpen = false }) { Text("Cancel") }
                                     AlertDialogAction(onClick = {
-                                        isConfirmed = true
+                                        record(true)
                                         isOpen = false
                                     }) { Text(CONTINUE) }
                                 }

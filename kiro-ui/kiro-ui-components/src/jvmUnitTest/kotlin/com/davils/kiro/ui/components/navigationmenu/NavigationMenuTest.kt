@@ -28,6 +28,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
@@ -58,22 +59,20 @@ class NavigationMenuTest : FunSpec({
 
     context("navigation menu") {
         test("opens a panel on hover and follows the pointer to the next trigger") {
-            var visited = ""
-
-            runComposeUiTest {
+            val visited = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         NavigationMenu {
                             item(label = GETTING_STARTED) {
                                 NavigationMenuLink(
-                                    onClick = { visited = INTRODUCTION },
+                                    onClick = { record(INTRODUCTION) },
                                     isActive = true,
                                 ) { Text(INTRODUCTION) }
                             }
                             item(label = COMPONENTS) {
-                                NavigationMenuLink(onClick = { visited = ALERT }) { Text(ALERT) }
+                                NavigationMenuLink(onClick = { record(ALERT) }) { Text(ALERT) }
                             }
-                            link(label = "Docs", onClick = { visited = "Docs" })
+                            link(label = "Docs", onClick = { record("Docs") })
                         }
                     }
                 }
@@ -118,17 +117,15 @@ class NavigationMenuTest : FunSpec({
         }
 
         test("opens a menu with nested sub menus three levels deep") {
-            var picked = ""
-
-            runComposeUiTest {
+            val picked = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         NavigationMenu {
                             menu(label = PRODUCTS) {
-                                item(label = "Overview", onClick = { picked = "Overview" })
+                                item(label = "Overview", onClick = { record("Overview") })
                                 sub(label = SWITCHING) {
                                     sub(label = CAMPUS) {
-                                        item(label = ACCESS, onClick = { picked = ACCESS })
+                                        item(label = ACCESS, onClick = { record(ACCESS) })
                                     }
                                 }
                             }

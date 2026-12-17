@@ -29,6 +29,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
@@ -39,6 +40,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.ThemeProvider
+import com.davils.kiro.ui.core.observed
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -61,6 +63,20 @@ private fun FocusedTarget(onFocusVisible: (Boolean) -> Unit) {
 }
 
 @OptIn(ExperimentalTestApi::class)
+private fun focusVisibility(
+    around: @Composable (content: @Composable () -> Unit) -> Unit,
+    check: ComposeUiTest.(isFocusVisible: () -> Boolean) -> Unit,
+) {
+    var isFocusVisible = false
+
+    runComposeUiTest {
+        setContent {
+            around { FocusedTarget { visible -> isFocusVisible = visible } }
+        }
+        check { isFocusVisible }
+    }
+}
+
 class InputModalityTest : FunSpec({
     context("modality") {
         test("starts with the pointer and follows the last input") {
@@ -76,46 +92,38 @@ class InputModalityTest : FunSpec({
 
     context("focus visible") {
         test("shows focus once the keyboard is used and hides it after a pointer press") {
-            var isFocusVisible = false
+            val themed: @Composable (@Composable () -> Unit) -> Unit = { content ->
+                ThemeProvider(theme = Theme.light(), content = content)
+            }
 
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = Theme.light()) { FocusedTarget { visible -> isFocusVisible = visible } }
-                }
+            focusVisibility(around = themed) { isFocusVisible ->
                 waitForIdle()
-                isFocusVisible shouldBe false
+                isFocusVisible() shouldBe false
 
                 onNodeWithTag(TAG).performKeyInput { pressKey(Key.A) }
                 waitForIdle()
-                isFocusVisible shouldBe true
+                isFocusVisible() shouldBe true
 
                 onNodeWithTag(TAG).performMouseInput { click() }
                 waitForIdle()
-                isFocusVisible shouldBe false
+                isFocusVisible() shouldBe false
             }
         }
 
         test("follows the focus alone outside a theme") {
-            var isFocusVisible = false
-
-            runComposeUiTest {
-                setContent { FocusedTarget { visible -> isFocusVisible = visible } }
+            focusVisibility(around = { content -> content() }) { isFocusVisible ->
                 waitForIdle()
 
-                isFocusVisible shouldBe true
+                isFocusVisible() shouldBe true
             }
         }
 
         test("is tracked once for nested themes") {
-            var outer: InputModality? = null
-            var inner: InputModality? = null
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = Theme.light()) {
-                        outer = LocalInputModality.current
-                        ThemeProvider(theme = Theme.dark()) { inner = LocalInputModality.current }
-                    }
+            val initial: Pair<InputModality?, InputModality?> = null to null
+            val (outer, inner) = observed(initial = initial) { observe ->
+                ThemeProvider(theme = Theme.light()) {
+                    val nearest = LocalInputModality.current
+                    ThemeProvider(theme = Theme.dark()) { observe(nearest to LocalInputModality.current) }
                 }
             }
 

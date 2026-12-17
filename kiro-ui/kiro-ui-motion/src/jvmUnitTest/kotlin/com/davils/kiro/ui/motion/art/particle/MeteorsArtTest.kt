@@ -17,10 +17,7 @@
 package com.davils.kiro.ui.motion.art.particle
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.ValueCase
@@ -28,12 +25,12 @@ import com.davils.kiro.ui.motion.fixture.artChecks
 import com.davils.kiro.ui.motion.fixture.drawEmpty
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.valueChecks
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
-@OptIn(ExperimentalTestApi::class)
 class MeteorsArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultMeteorsArtStyle(theme)
@@ -90,11 +87,7 @@ class MeteorsArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: MeteorsArtStyle? = null
-        runComposeUiTest {
-            setContent { ThemeProvider(theme = theme) { resolved = meteorsArtStyle() } }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { meteorsArtStyle() }
 
         resolved shouldBe style
     }

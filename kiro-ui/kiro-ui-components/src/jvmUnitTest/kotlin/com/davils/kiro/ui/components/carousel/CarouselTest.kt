@@ -39,6 +39,7 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.assertions.throwables.shouldThrow
@@ -63,9 +64,7 @@ class CarouselTest : FunSpec({
 
     context("carousel") {
         test("moves between slides with its buttons") {
-            var page = -1
-
-            runComposeUiTest {
+            val page = runRecordingComposeUiTest(initial = -1) { record ->
                 setContent {
                     Themed {
                         val state = rememberPagerState(pageCount = { SLIDES })
@@ -76,7 +75,7 @@ class CarouselTest : FunSpec({
                         ) { index ->
                             Text("Slide $index")
                         }
-                        page = state.currentPage
+                        record(state.currentPage)
                     }
                 }
 

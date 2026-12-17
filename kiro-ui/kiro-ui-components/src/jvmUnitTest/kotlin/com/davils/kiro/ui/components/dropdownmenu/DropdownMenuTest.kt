@@ -30,13 +30,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.menu.MenuItemVariant
 import com.davils.kiro.ui.components.menu.MenuStyles
 import com.davils.kiro.ui.components.text.Text
@@ -71,9 +71,7 @@ class DropdownMenuTest : FunSpec({
     context("dropdown menu") {
         test("runs an item and closes") {
             var isOpen by mutableStateOf(false)
-            var clicked = ""
-
-            runComposeUiTest {
+            val clicked = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         DropdownMenu(
@@ -84,7 +82,7 @@ class DropdownMenuTest : FunSpec({
                             label(text = "My Account")
                             item(
                                 label = PROFILE,
-                                onClick = { clicked = PROFILE },
+                                onClick = { record(PROFILE) },
                                 icon = Lucide.User,
                                 shortcut = "⇧⌘P",
                             )
@@ -115,9 +113,7 @@ class DropdownMenuTest : FunSpec({
             var isOpen by mutableStateOf(true)
             var isBar by mutableStateOf(false)
             var position by mutableStateOf("top")
-            var invited = ""
-
-            runComposeUiTest {
+            val invited = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         Direction(direction = LayoutDirection.Ltr) {
@@ -139,7 +135,7 @@ class DropdownMenuTest : FunSpec({
                                     onSelect = { position = it },
                                 )
                                 sub(label = INVITE) {
-                                    item(label = EMAIL, onClick = { invited = EMAIL })
+                                    item(label = EMAIL, onClick = { record(EMAIL) })
                                 }
                             }
                         }
@@ -173,15 +169,13 @@ class DropdownMenuTest : FunSpec({
 
         test("walks three levels deep with the keyboard and closes the whole chain on a pick") {
             var isOpen by mutableStateOf(true)
-            var picked = ""
-
-            runComposeUiTest {
+            val picked = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         DropdownMenu(expanded = isOpen, onExpandedChange = { isOpen = it }, trigger = { Text(OPEN) }) {
                             sub(label = INVITE) {
                                 sub(label = MORE) {
-                                    item(label = TEAMS, onClick = { picked = TEAMS })
+                                    item(label = TEAMS, onClick = { record(TEAMS) })
                                 }
                             }
                         }

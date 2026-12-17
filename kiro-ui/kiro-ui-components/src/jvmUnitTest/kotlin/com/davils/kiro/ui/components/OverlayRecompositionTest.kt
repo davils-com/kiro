@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.alertdialog.AlertDialog
 import com.davils.kiro.ui.components.alertdialog.AlertDialogAction
 import com.davils.kiro.ui.components.alertdialog.AlertDialogCancel
@@ -57,6 +56,7 @@ import com.davils.kiro.ui.components.drawer.drawerStyle
 import com.davils.kiro.ui.components.dropdownmenu.DropdownMenu
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.hovercard.HoverCard
 import com.davils.kiro.ui.components.hovercard.hoverCardStyle
 import com.davils.kiro.ui.components.menu.menuStyle
@@ -276,9 +276,7 @@ class OverlayRecompositionTest : FunSpec({
     context("overlay components") {
         test("take every argument explicitly and recompose with changed and unchanged arguments") {
             var round by mutableIntStateOf(0)
-            var rendered = -1
-
-            runComposeUiTest {
+            val rendered = runRecordingComposeUiTest(initial = -1) { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         Column {
@@ -298,7 +296,7 @@ class OverlayRecompositionTest : FunSpec({
                             Pickers(label = stable, isOdd = isNever, tick = round)
                             Modals(label = stable, isOdd = isNever, tick = round)
                             Shells(label = stable, isOdd = isNever, tick = round)
-                            rendered = round
+                            record(round)
                         }
                     }
                 }

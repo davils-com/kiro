@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
+import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.icons.Icon
@@ -111,12 +112,10 @@ class ItemTest : FunSpec({
         }
 
         test("acts like a link with onClick and reacts to hover") {
-            var clicks = 0
-
-            runComposeUiTest {
+            val clicks = runCountingComposeUiTest { count ->
                 setContent {
                     Themed {
-                        Item(modifier = Modifier.testTag(TAG), onClick = { clicks++ }) {
+                        Item(modifier = Modifier.testTag(TAG), onClick = { count() }) {
                             ItemContent { ItemTitle(text = "Open") }
                         }
                     }

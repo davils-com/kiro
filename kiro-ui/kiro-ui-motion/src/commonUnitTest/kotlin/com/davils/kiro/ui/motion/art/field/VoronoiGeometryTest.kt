@@ -51,6 +51,16 @@ private fun areaOf(shard: VoronoiShard): Float {
     return twice / 2f
 }
 
+private fun centerOf(shard: VoronoiShard): Pair<Float, Float> {
+    var x = 0f
+    var y = 0f
+    for (corner in 0 until shard.size) {
+        x += shard.points[corner * 2] / shard.size
+        y += shard.points[corner * 2 + 1] / shard.size
+    }
+    return x to y
+}
+
 class VoronoiGeometryTest : FunSpec({
     val seeds = floatArrayOf(LEFT_SEED, MIDDLE, RIGHT_SEED, MIDDLE)
 
@@ -114,19 +124,13 @@ class VoronoiGeometryTest : FunSpec({
             unitOf(x = index, seed = 1) * side
         }
         val shard = VoronoiShard()
-        var total = 0f
-        for (index in 0 until MANY) {
+        val areas = (0 until MANY).map { index ->
             shard.reset(left = 0f, top = 0f, right = WIDE, bottom = HIGH)
             shardOf(index = index, seeds = many, count = MANY, shard = shard)
-            total += areaOf(shard)
-            var x = 0f
-            var y = 0f
-            for (corner in 0 until shard.size) {
-                x += shard.points[corner * 2] / shard.size
-                y += shard.points[corner * 2 + 1] / shard.size
-            }
+            val (x, y) = centerOf(shard)
             nearestOf(x = x, y = y, seeds = many, count = MANY) shouldBe index
+            areaOf(shard)
         }
-        total shouldBe (WIDE * HIGH plusOrMinus WIDE * HIGH * AREA_SLACK)
+        areas.sum() shouldBe (WIDE * HIGH plusOrMinus WIDE * HIGH * AREA_SLACK)
     }
 })

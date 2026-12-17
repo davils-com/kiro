@@ -18,11 +18,8 @@ package com.davils.kiro.ui.motion.art.field
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.ValueCase
@@ -30,6 +27,7 @@ import com.davils.kiro.ui.motion.fixture.artChecks
 import com.davils.kiro.ui.motion.fixture.drawEmpty
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.valueChecks
 import com.davils.kiro.ui.motion.input.ArtInputs
 import io.kotest.core.spec.style.FunSpec
@@ -39,7 +37,6 @@ import io.kotest.matchers.shouldNotBe
 private const val POINTER_X: Float = 120f
 private const val POINTER_Y: Float = 80f
 
-@OptIn(ExperimentalTestApi::class)
 class VoronoiArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultVoronoiArtStyle(theme)
@@ -101,11 +98,7 @@ class VoronoiArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: VoronoiArtStyle? = null
-        runComposeUiTest {
-            setContent { ThemeProvider(theme = theme) { resolved = voronoiArtStyle() } }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { voronoiArtStyle() }
 
         resolved shouldBe style
     }

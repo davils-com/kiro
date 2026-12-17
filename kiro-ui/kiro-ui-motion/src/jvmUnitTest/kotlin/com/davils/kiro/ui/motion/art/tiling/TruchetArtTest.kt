@@ -19,17 +19,15 @@ package com.davils.kiro.ui.motion.art.tiling
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.ValueCase
 import com.davils.kiro.ui.motion.fixture.artChecks
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.valueChecks
 import com.davils.kiro.ui.motion.input.ArtInputs
 import com.davils.kiro.ui.motion.quality.QualityLevel
@@ -43,7 +41,6 @@ private const val WIDE_BAND: Int = 9
 private const val NEAR: Float = 60f
 private const val FAR: Float = 5000f
 
-@OptIn(ExperimentalTestApi::class)
 class TruchetArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultTruchetArtStyle(theme)
@@ -117,13 +114,7 @@ class TruchetArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: TruchetArtStyle? = null
-        runComposeUiTest {
-            setContent {
-                ThemeProvider(theme = theme) { resolved = truchetArtStyle() }
-            }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { truchetArtStyle() }
 
         resolved shouldBe style
     }

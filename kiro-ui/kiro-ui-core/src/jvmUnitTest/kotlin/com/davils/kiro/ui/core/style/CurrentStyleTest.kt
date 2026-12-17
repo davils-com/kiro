@@ -17,25 +17,19 @@
 package com.davils.kiro.ui.core.style
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.ThemeProvider
+import com.davils.kiro.ui.core.observed
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
 private val accentKey: StyleKey<Color> = StyleKey(name = "accent") { theme -> theme.colors.accent }
 
-@OptIn(ExperimentalTestApi::class)
 class CurrentStyleTest : FunSpec({
     context("current") {
         test("is the default of the key for the theme of the composition") {
-            var style = Color.Unspecified
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = Theme.dark()) { style = accentKey.current }
-                }
+            val style = observed(initial = Color.Unspecified) { observe ->
+                ThemeProvider(theme = Theme.dark()) { observe(accentKey.current) }
             }
 
             style shouldBe Theme.dark().colors.accent
@@ -43,12 +37,8 @@ class CurrentStyleTest : FunSpec({
 
         test("follows the overrides of the theme") {
             val theme = Theme.light().copy(components = ComponentStyles.Default.with(accentKey) { _, _ -> Color.Red })
-            var style = Color.Unspecified
-
-            runComposeUiTest {
-                setContent {
-                    ThemeProvider(theme = theme) { style = accentKey.current }
-                }
+            val style = observed(initial = Color.Unspecified) { observe ->
+                ThemeProvider(theme = theme) { observe(accentKey.current) }
             }
 
             style shouldBe Color.Red

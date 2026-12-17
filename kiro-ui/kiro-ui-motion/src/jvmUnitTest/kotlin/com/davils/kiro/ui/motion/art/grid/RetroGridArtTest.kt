@@ -17,11 +17,8 @@
 package com.davils.kiro.ui.motion.art.grid
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.ValueCase
@@ -30,6 +27,7 @@ import com.davils.kiro.ui.motion.fixture.colors
 import com.davils.kiro.ui.motion.fixture.drawEmpty
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.valueChecks
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -40,7 +38,6 @@ import kotlin.time.Duration
 private const val LOW_HORIZON: Float = 0.7f
 private const val WIDE: Float = 120f
 
-@OptIn(ExperimentalTestApi::class)
 class RetroGridArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultRetroGridArtStyle(theme)
@@ -116,13 +113,7 @@ class RetroGridArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: RetroGridArtStyle? = null
-        runComposeUiTest {
-            setContent {
-                ThemeProvider(theme = theme) { resolved = retroGridArtStyle() }
-            }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { retroGridArtStyle() }
 
         resolved shouldBe style
     }

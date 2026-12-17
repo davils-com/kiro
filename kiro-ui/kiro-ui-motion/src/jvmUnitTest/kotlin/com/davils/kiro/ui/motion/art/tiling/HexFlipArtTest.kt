@@ -17,11 +17,8 @@
 package com.davils.kiro.ui.motion.art.tiling
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.ValueCase
@@ -29,6 +26,7 @@ import com.davils.kiro.ui.motion.fixture.artChecks
 import com.davils.kiro.ui.motion.fixture.colors
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.valueChecks
 import com.davils.kiro.ui.motion.quality.QualityLevel
 import io.kotest.core.spec.style.FunSpec
@@ -39,7 +37,6 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val LARGE_STEPS: Int = 10
 
-@OptIn(ExperimentalTestApi::class)
 class HexFlipArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultHexFlipArtStyle(theme)
@@ -117,13 +114,7 @@ class HexFlipArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: HexFlipArtStyle? = null
-        runComposeUiTest {
-            setContent {
-                ThemeProvider(theme = theme) { resolved = hexFlipArtStyle() }
-            }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { hexFlipArtStyle() }
 
         resolved shouldBe style
     }

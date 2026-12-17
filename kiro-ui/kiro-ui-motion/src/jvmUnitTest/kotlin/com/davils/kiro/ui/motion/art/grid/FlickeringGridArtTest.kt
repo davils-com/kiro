@@ -17,10 +17,7 @@
 package com.davils.kiro.ui.motion.art.grid
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.ValueCase
@@ -28,6 +25,7 @@ import com.davils.kiro.ui.motion.fixture.artChecks
 import com.davils.kiro.ui.motion.fixture.drawEmpty
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.valueChecks
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -37,7 +35,6 @@ import kotlin.time.Duration
 private const val FEW_CELLS: Int = 50
 private const val TWO_LEVELS: Int = 2
 
-@OptIn(ExperimentalTestApi::class)
 class FlickeringGridArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultFlickeringGridArtStyle(theme)
@@ -105,13 +102,7 @@ class FlickeringGridArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: FlickeringGridArtStyle? = null
-        runComposeUiTest {
-            setContent {
-                ThemeProvider(theme = theme) { resolved = flickeringGridArtStyle() }
-            }
-            waitForIdle()
-        }
+        val resolved = resolvedIn(theme = theme) { flickeringGridArtStyle() }
 
         resolved shouldBe style
     }

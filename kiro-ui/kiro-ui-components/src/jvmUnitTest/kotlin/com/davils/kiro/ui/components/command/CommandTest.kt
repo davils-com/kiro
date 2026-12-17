@@ -30,6 +30,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.User
@@ -81,21 +82,19 @@ class CommandTest : FunSpec({
 
     context("command") {
         test("filters by label and keyword and runs the highlighted item") {
-            var ran = ""
-
-            runComposeUiTest {
+            val ran = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed {
                         Command {
                             group(heading = "Suggestions") {
-                                item(label = CALENDAR, onSelect = { ran = CALENDAR }, keywords = listOf("schedule"))
+                                item(label = CALENDAR, onSelect = { record(CALENDAR) }, keywords = listOf("schedule"))
                                 item(label = "Calculator", onSelect = {}, enabled = false)
                             }
                             separator()
                             group(heading = "Settings") {
                                 item(
                                     label = PROFILE,
-                                    onSelect = { ran = PROFILE },
+                                    onSelect = { record(PROFILE) },
                                     icon = Lucide.User,
                                     shortcut = "⌘P",
                                 )

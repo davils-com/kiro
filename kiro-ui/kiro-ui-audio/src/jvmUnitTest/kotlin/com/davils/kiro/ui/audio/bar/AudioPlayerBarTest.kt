@@ -31,6 +31,7 @@ import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.fixture.TAG
 import com.davils.kiro.ui.audio.fixture.Themed
 import com.davils.kiro.ui.audio.fixture.reducedMotion
+import com.davils.kiro.ui.audio.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.audio.fixture.tracks
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
@@ -42,14 +43,13 @@ private const val COVER: String = "cover"
 class AudioPlayerBarTest : FunSpec({
     test("plays, pauses and opens the queue in both themes") {
         listOf(reducedMotion, Theme.dark()).forEach { theme ->
-            var isQueueOpened = false
             val state = AudioPlayerState(queue = tracks)
             state.apply(AudioAction.Play)
 
-            runComposeUiTest {
+            val isQueueOpened = runRecordingComposeUiTest(initial = false) { record ->
                 setContent {
                     Themed(theme = theme) {
-                        AudioPlayerBar(state = state, onAction = state::apply, onQueueClick = { isQueueOpened = true })
+                        AudioPlayerBar(state = state, onAction = state::apply, onQueueClick = { record(true) })
                     }
                 }
                 onAllNodesWithContentDescription("Queue")[0].performClick()

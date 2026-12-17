@@ -18,10 +18,7 @@ package com.davils.kiro.ui.motion.art.particle
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.motion.fixture.ArtCase
 import com.davils.kiro.ui.motion.fixture.Render
 import com.davils.kiro.ui.motion.fixture.artChecks
@@ -30,6 +27,7 @@ import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.fingerprint
 import com.davils.kiro.ui.motion.fixture.print
 import com.davils.kiro.ui.motion.fixture.render
+import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.save
 import com.davils.kiro.ui.motion.input.ArtInputs
 import io.kotest.core.spec.style.FunSpec
@@ -47,7 +45,6 @@ private const val FEW: Int = 8
 private const val SHEET_WIDTH: Int = 480
 private const val SHEET_HEIGHT: Int = 300
 
-@OptIn(ExperimentalTestApi::class)
 class FlowFieldArtTest : FunSpec({
     val theme = Theme.light()
     val style = defaultFlowFieldArtStyle(theme)
@@ -93,10 +90,7 @@ class FlowFieldArtTest : FunSpec({
     }
 
     test("resolves its style in a composition") {
-        var resolved: FlowFieldArtStyle? = null
-        runComposeUiTest {
-            setContent { ThemeProvider(theme = theme) { resolved = flowFieldArtStyle() } }
-        }
+        val resolved = resolvedIn(theme = theme) { flowFieldArtStyle() }
 
         resolved shouldBe style
     }

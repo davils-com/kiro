@@ -19,9 +19,9 @@ package com.davils.kiro.ui.components.menubar
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.menubar.fixture.DetachedWindowScope
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -30,14 +30,12 @@ import io.kotest.matchers.shouldBe
 class WindowMenubarTest : FunSpec({
     context("window menubar") {
         test("draws the menubar inside the window off macOS") {
-            var clicked = ""
-
-            runComposeUiTest {
+            val clicked = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         with(DetachedWindowScope) {
                             WindowMenubar(platform = DesktopPlatform.Linux) {
-                                menu(label = "File") { item(label = "Open", onClick = { clicked = "Open" }) }
+                                menu(label = "File") { item(label = "Open", onClick = { record("Open") }) }
                             }
                         }
                     }

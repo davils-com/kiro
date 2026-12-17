@@ -22,12 +22,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -64,14 +64,12 @@ class BreadcrumbTest : FunSpec({
 
     context("breadcrumb") {
         test("navigates through its links") {
-            var visited = ""
-
-            runComposeUiTest {
+            val visited = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed {
                         Direction(direction = LayoutDirection.Rtl) {
                             Breadcrumb {
-                                BreadcrumbItem { BreadcrumbLink(text = HOME, onClick = { visited = HOME }) }
+                                BreadcrumbItem { BreadcrumbLink(text = HOME, onClick = { record(HOME) }) }
                                 BreadcrumbSeparator()
                                 BreadcrumbItem { BreadcrumbEllipsis(contentDescription = MORE) }
                                 BreadcrumbSeparator()
@@ -91,18 +89,16 @@ class BreadcrumbTest : FunSpec({
         }
 
         test("opens the skipped levels from the ellipsis and goes back to one of them") {
-            var visited = ""
-
-            runComposeUiTest {
+            val visited = runRecordingComposeUiTest(initial = "") { record ->
                 setContent {
                     Themed(theme = reducedMotion) {
                         Breadcrumb {
-                            BreadcrumbItem { BreadcrumbLink(text = HOME, onClick = { visited = HOME }) }
+                            BreadcrumbItem { BreadcrumbLink(text = HOME, onClick = { record(HOME) }) }
                             BreadcrumbSeparator()
                             BreadcrumbItem {
                                 BreadcrumbEllipsis(contentDescription = MORE) {
-                                    item(label = DOCUMENTATION, onClick = { visited = DOCUMENTATION })
-                                    item(label = THEMES, onClick = { visited = THEMES })
+                                    item(label = DOCUMENTATION, onClick = { record(DOCUMENTATION) })
+                                    item(label = THEMES, onClick = { record(THEMES) })
                                 }
                             }
                             BreadcrumbSeparator()
