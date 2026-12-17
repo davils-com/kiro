@@ -120,6 +120,11 @@ standard-library:
   DontDowncastCollectionTypes:
     active: true
     excludes: *testSources
+  # The failure handler an application creates lives as long as the application; its shutdown drains and closes it.
+  MissingUseCall:
+    active: true
+    excludes:
+      - '**/application/core/Application.kt'
 
 style:
   ForbiddenComment:
@@ -235,6 +240,10 @@ naming:
       - 'Composable'
   FunctionNameMinLength:
     minimumFunctionNameLength: 2
+  # `val _ =` discards a result on purpose, such as whether an event reached a consumer; it names no property.
+  BooleanPropertyNaming:
+    active: true
+    allowedPattern: '^(is|has|are|_$)'
 
 complexity:
   # DSL builders and the factories of value types are wide by design: one function per option or overload.
@@ -252,6 +261,14 @@ complexity:
     allowedConstructorParameters: 10
     ignoreAnnotated:
       - 'Immutable'
+    # The pipeline of a plugin carries every service of the application, as one value per service.
+    excludes:
+      - '**/application/core/internal/plugin/PluginPipeline.kt'
+  # The pipeline is the one view a plugin has of its application: identity, scope, telemetry, shutdown and lookup.
+  ComplexInterface:
+    active: true
+    excludes:
+      - '**/application/core/plugin/Pipeline.kt'
   LabeledExpression:
     active: true
     ignoredLabels:

@@ -1,0 +1,317 @@
+public final class com/davils/kiro/application/core/Application {
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public final fun getIdentity ()Lcom/davils/kiro/application/core/ApplicationIdentity;
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getPlugins ()Ljava/util/List;
+	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun plugin (Lcom/davils/kiro/application/core/plugin/Plugin;)Ljava/lang/Object;
+	public final fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun stop (Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun stop$default (Lcom/davils/kiro/application/core/Application;Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/ApplicationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public final fun identity (Lkotlin/jvm/functions/Function1;)V
+	public final fun install (Lcom/davils/kiro/application/core/plugin/Plugin;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun install$default (Lcom/davils/kiro/application/core/ApplicationBuilder;Lcom/davils/kiro/application/core/plugin/Plugin;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun setShutdown (Lcom/davils/knot/shutdown/Shutdown;)V
+	public final fun telemetry (Lkotlin/jvm/functions/Function1;)V
+	public final fun timeouts (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kiro/application/core/ApplicationConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getApplicationIdentity ()Lcom/davils/kiro/application/core/ApplicationIdentity;
+	public final fun getPluginNames ()Ljava/util/List;
+	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public final fun getTelemetry ()Lcom/davils/kiro/application/core/Telemetry;
+	public final fun getTimeouts ()Lcom/davils/kiro/application/core/Timeouts;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/kiro/application/core/ApplicationEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kiro/application/core/ApplicationEvent$Companion;
+	public abstract fun getApplication ()Lcom/davils/kiro/application/core/ApplicationIdentity;
+}
+
+public final class com/davils/kiro/application/core/ApplicationEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kiro/application/core/ApplicationEvent$PluginFailed : com/davils/kiro/application/core/ApplicationEvent {
+	public fun <init> (Lcom/davils/kiro/application/core/ApplicationIdentity;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getApplication ()Lcom/davils/kiro/application/core/ApplicationIdentity;
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getPlugin ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/ApplicationEvent$StartFailed : com/davils/kiro/application/core/ApplicationEvent {
+	public fun <init> (Lcom/davils/kiro/application/core/ApplicationIdentity;Lcom/davils/kiro/application/core/StartFailure;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getApplication ()Lcom/davils/kiro/application/core/ApplicationIdentity;
+	public final fun getFailure ()Lcom/davils/kiro/application/core/StartFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/ApplicationEvent$Started : com/davils/kiro/application/core/ApplicationEvent {
+	public fun <init> (Lcom/davils/kiro/application/core/ApplicationIdentity;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getApplication ()Lcom/davils/kiro/application/core/ApplicationIdentity;
+	public final fun getPlugins ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/ApplicationEvent$Stopping : com/davils/kiro/application/core/ApplicationEvent {
+	public fun <init> (Lcom/davils/kiro/application/core/ApplicationIdentity;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getApplication ()Lcom/davils/kiro/application/core/ApplicationIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/ApplicationIdentity : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstance ()Lcom/davils/kore/core/identity/UuidV7;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/core/ApplicationIdentityBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setVersion (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/application/core/ApplicationState : java/lang/Enum {
+	public static final field Created Lcom/davils/kiro/application/core/ApplicationState;
+	public static final field Failed Lcom/davils/kiro/application/core/ApplicationState;
+	public static final field Running Lcom/davils/kiro/application/core/ApplicationState;
+	public static final field Starting Lcom/davils/kiro/application/core/ApplicationState;
+	public static final field Stopped Lcom/davils/kiro/application/core/ApplicationState;
+	public static final field Stopping Lcom/davils/kiro/application/core/ApplicationState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/ApplicationState;
+	public static fun values ()[Lcom/davils/kiro/application/core/ApplicationState;
+}
+
+public final class com/davils/kiro/application/core/ApplicationsKt {
+	public static final fun kiro (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kore/core/identity/generator/UuidGenerator;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/Application;
+	public static synthetic fun kiro$default (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kore/core/identity/generator/UuidGenerator;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/core/Application;
+	public static final fun run (Lcom/davils/kiro/application/core/Application;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/Limits {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/Limits;
+	public static final field MAX_APPLICATION_NAME_LENGTH I
+	public static final field MAX_CONTRIBUTIONS_PER_KEY I
+	public static final field MAX_PLUGINS I
+	public static final field MAX_PLUGIN_NAME_LENGTH I
+	public static final field MAX_VERSION_LENGTH I
+	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+}
+
+public abstract interface class com/davils/kiro/application/core/StartFailure {
+}
+
+public final class com/davils/kiro/application/core/StartFailure$AlreadyStarted : com/davils/kiro/application/core/StartFailure {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/StartFailure$AlreadyStarted;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/StartFailure$PluginFailed : com/davils/kiro/application/core/StartFailure {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getPlugin ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/StartFailure$ShutdownRefused : com/davils/kiro/application/core/StartFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlugin ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/StartFailure$ShuttingDown : com/davils/kiro/application/core/StartFailure {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/StartFailure$ShuttingDown;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/StartFailure$TimedOut : com/davils/kiro/application/core/StartFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kiro/application/core/StartPhase;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPhase ()Lcom/davils/kiro/application/core/StartPhase;
+	public final fun getPlugin ()Ljava/lang/String;
+	public final fun getTimeout-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/StartPhase : java/lang/Enum {
+	public static final field Start Lcom/davils/kiro/application/core/StartPhase;
+	public static final field Started Lcom/davils/kiro/application/core/StartPhase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/StartPhase;
+	public static fun values ()[Lcom/davils/kiro/application/core/StartPhase;
+}
+
+public final class com/davils/kiro/application/core/Telemetry : com/davils/kore/core/validation/Validatable {
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/core/TelemetryBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun setClock (Lkotlin/time/Clock;)V
+	public final fun setEntropy (Lcom/davils/kore/core/random/Entropy;)V
+	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
+	public final fun setFailures (Lcom/davils/knot/failure/FailureHandler;)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
+	public final fun setMeters (Lcom/davils/kollect/core/MeterRegistry;)V
+	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
+	public final fun setTracer (Lcom/davils/kollect/core/trace/Tracer;)V
+}
+
+public final class com/davils/kiro/application/core/Timeouts : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStart-UwyO8pc ()J
+	public final fun getStarted-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/core/TimeoutsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kiro/application/core/TimeoutsBuilder$Companion;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getStart-UwyO8pc ()J
+	public final fun getStarted-UwyO8pc ()J
+	public final fun setStart-LRDsOJo (J)V
+	public final fun setStarted-LRDsOJo (J)V
+}
+
+public final class com/davils/kiro/application/core/TimeoutsBuilder$Companion {
+	public final fun getDEFAULT_START-UwyO8pc ()J
+	public final fun getDEFAULT_STARTED-UwyO8pc ()J
+}
+
+public final class com/davils/kiro/application/core/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/ViolationCodes;
+	public final fun getDUPLICATE_PLUGIN-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_SETUP-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_VERSION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_IDENTITY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_PLUGIN-J_S2PC0 ()Ljava/lang/String;
+	public final fun getPLUGIN_CYCLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_CONTRIBUTIONS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_PLUGINS-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/plugin/ContributionKey {
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/plugin/ContributionKeysKt {
+	public static final fun contributionKeyOf (Ljava/lang/String;Lkotlin/reflect/KClass;)Lcom/davils/kiro/application/core/plugin/ContributionKey;
+}
+
+public abstract interface class com/davils/kiro/application/core/plugin/Contributions {
+	public abstract fun all ()Ljava/util/List;
+}
+
+public abstract interface class com/davils/kiro/application/core/plugin/Dependency {
+	public abstract fun get ()Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/application/core/plugin/Pipeline {
+	public abstract fun getClock ()Lkotlin/time/Clock;
+	public abstract fun getDispatcher ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public abstract fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public abstract fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public abstract fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public abstract fun getIdentity ()Lcom/davils/kiro/application/core/ApplicationIdentity;
+	public abstract fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public abstract fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public abstract fun getPlugins ()Lcom/davils/kiro/application/core/plugin/PluginLookup;
+	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public abstract fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public abstract fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public abstract fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+}
+
+public final class com/davils/kiro/application/core/plugin/Plugin {
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/plugin/PluginLookup {
+	public abstract fun find (Lcom/davils/kiro/application/core/plugin/Plugin;)Ljava/lang/Object;
+	public abstract fun getInstalled ()Ljava/util/List;
+	public abstract fun getStarted ()Ljava/util/List;
+	public abstract fun isInstalled (Lcom/davils/kiro/application/core/plugin/Plugin;)Z
+}
+
+public abstract interface class com/davils/kiro/application/core/plugin/PluginSetup {
+	public abstract fun collect (Lcom/davils/kiro/application/core/plugin/ContributionKey;)Lcom/davils/kiro/application/core/plugin/Contributions;
+	public abstract fun contribute (Lcom/davils/kiro/application/core/plugin/ContributionKey;Ljava/lang/Object;)V
+	public abstract fun getConfiguration ()Lcom/davils/kore/core/validation/Validatable;
+	public abstract fun getIdentity ()Lcom/davils/kiro/application/core/ApplicationIdentity;
+	public abstract fun optional (Lcom/davils/kiro/application/core/plugin/Plugin;)Lcom/davils/kiro/application/core/plugin/Dependency;
+	public abstract fun requires (Lcom/davils/kiro/application/core/plugin/Plugin;)Lcom/davils/kiro/application/core/plugin/Dependency;
+	public abstract fun shutdown (Lkotlin/jvm/functions/Function2;)V
+	public abstract fun start (Lkotlin/jvm/functions/Function2;)V
+	public abstract fun started (Lkotlin/jvm/functions/Function2;)V
+}
+
+public final class com/davils/kiro/application/core/plugin/PluginsKt {
+	public static final fun pluginOf (Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/plugin/Plugin;
+	public static final fun unconfiguredPluginOf (Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/plugin/Plugin;
+}
+
+public final class com/davils/kiro/application/core/plugin/Unconfigured : com/davils/kore/core/validation/Validatable {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/plugin/Unconfigured;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/core/plugin/UnconfiguredBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+}
+
