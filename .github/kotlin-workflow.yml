@@ -30,6 +30,7 @@ check:
       - ":kiro-ui:kiro-ui-audio:clean"
       - ":kiro-ui:kiro-ui-motion:clean"
       - ":kiro-ui:kiro-ui-window:clean"
+      - ":kiro-application:kiro-application-core:clean"
     tasks:
       - ":kiro-ui:kiro-ui-core:jvmJar"
       - ":kiro-ui:kiro-ui-icons:jvmJar"
@@ -37,6 +38,7 @@ check:
       - ":kiro-ui:kiro-ui-audio:jvmJar"
       - ":kiro-ui:kiro-ui-motion:jvmJar"
       - ":kiro-ui:kiro-ui-window:jar"
+      - ":kiro-application:kiro-application-core:jvmJar"
     artifacts:
       - "kiro-ui/kiro-ui-core/build/libs/*.jar"
       - "kiro-ui/kiro-ui-icons/build/libs/*.jar"
@@ -44,6 +46,7 @@ check:
       - "kiro-ui/kiro-ui-audio/build/libs/*.jar"
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
+      - "kiro-application/kiro-application-core/build/libs/*.jar"
 
 policy:
   # Compose Desktop renders through the native libraries of Skiko, so develop, main and a tag run on Windows and on
@@ -77,6 +80,7 @@ publish:
     - ":kiro-ui:kiro-ui-audio:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-motion:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-window:publishAllPublicationsToDavilsRepository"
+    - ":kiro-application:kiro-application-core:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # Kiro's own build makes every build without a release tag a snapshot.
@@ -135,6 +139,15 @@ release:
       - path: com/davils/kiro-ui-window
         artifact: kiro-ui-window
         task: ":kiro-ui:kiro-ui-window:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-core-jvm
+        artifact: kiro-application-core-jvm
+        task: ":kiro-application:kiro-application-core:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-core-wasm-js
+        artifact: kiro-application-core-wasm-js
+        task: ":kiro-application:kiro-application-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-core
+        artifact: kiro-application-core
+        task: ":kiro-application:kiro-application-core:publishKotlinMultiplatformPublicationToDavilsRepository"
   attest:
     subjects:
       - "kiro-ui/kiro-ui-core/build/libs/*.jar"
@@ -148,6 +161,8 @@ release:
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
       - "kiro-ui/kiro-ui-motion/build/libs/*.klib"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
+      - "kiro-application/kiro-application-core/build/libs/*.jar"
+      - "kiro-application/kiro-application-core/build/libs/*.klib"
   github-release:
     enabled: false
 
