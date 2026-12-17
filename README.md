@@ -1,8 +1,8 @@
 # Kiro
 
 Kiro is the user interface framework of Davils: themed components for Compose Multiplatform on the JVM and on
-WebAssembly (`wasmJs`), built on Compose Foundation, without Material, and an application framework with plugins in the
-manner of Ktor. It is published under the
+WebAssembly (`wasmJs`), built on Compose Foundation, without Material, and the addons of Kiro for desktop and web
+applications on [Kaddon](https://github.com/davils-com/kaddon). It is published under the
 [Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
@@ -13,7 +13,7 @@ manner of Ktor. It is published under the
 | `kiro-ui-audio` | `com.davils:kiro-ui-audio` | Audio players as a bar, a card, a full view and a mini player, tinted by their cover, and audio visualizers: level meters, goniometer, oscilloscope, spectrum analyzer, spectrogram, desktop visualizers, waveform and timeline clips |
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
-| `kiro-application-core` | `com.davils:kiro-application-core` | The application framework for desktop and web: `kiro { }`, plugins with dependencies, contributions and a shared pipeline, a coordinated start and shutdown, and the `Kontext` plugin |
+| `kiro-application-core` | `com.davils:kiro-application-core` | Kiro's addons on Kaddon for desktop and web applications: the `Kontext` addon |
 
 ## Every detail is yours
 
@@ -105,50 +105,51 @@ stays in the middle of the window. `SplitSplash`, `CenteredSplash`, `ChecklistSp
 
 ## Application framework
 
-`kiro-application-core` describes an application as a set of plugins, in the manner of Ktor. It has no user interface
-of its own and runs on the JVM and on WebAssembly.
+An application of Kiro is a host of [Kaddon](https://github.com/davils-com/kaddon): `kaddon { }` describes it, and the
+addons of Kiro in `kiro-application-core` are installed next to the addons of the application. The module has no user
+interface of its own and runs on the JVM and on WebAssembly.
 
 ```kotlin
-class Greeter(private val logger: Logger) {
-    fun greet() {
-        logger.info { "A greeting was sent" }
-    }
+class Ledger(val currency: String)
+
+class Invoices(private val ledger: Ledger)
+
+val Billing = createAddon<Ledger>(id = "com.acme.billing") {
+    start { Ledger(currency = "EUR") }
 }
 
-val Greetings = createPlugin<Greeter>(name = "greetings") {
-    start { Greeter(logger) }
-}
-
-val Welcome = createPlugin<Unit>(name = "welcome") {
-    val greetings = requires(Greetings)
-    start { }
-    started { greetings.get().greet() }
+val invoices = module("com.acme.invoices") {
+    singleAsync { Invoices(ledger = await<Ledger>()) }
 }
 
 suspend fun main() {
     coroutineScope {
-        val application = kiro(scope = this) {
+        kaddon(scope = this) {
             identity {
                 name = "atlas"
-                version = "1.0.0"
+                version = SemanticVersion.parse("1.0.0")
             }
-            install(Welcome)
-            install(Greetings)
-            install(Kontext) { bind(Greetings) }
-        }
-        application.run()
+            install(Billing)
+            install(Kontext) {
+                modules(invoices)
+                bind(Billing)
+            }
+        }.run()
     }
 }
 ```
 
-- `kiro { }` checks the whole description at once: the identity, every configuration, missing plugins, cycles,
-  duplicates and broken setups throw one `ValidationException` that names each problem.
-- A plugin starts after the plugins it `requires`. While it starts, its pipeline sees the plugins that started before
-  it; in `started { }` and afterwards it sees all of them through `plugins`.
-- Every plugin gets a scope of its own. A failure in it is reported as `ApplicationEvent.PluginFailed` and to the
-  failure handler, and the application keeps running. A start that fails or takes longer than its timeout withdraws
-  the plugins that started, in reverse order.
-- `run()` returns the report of the shutdown, which runs the tasks of the plugins in the phases of Knot.
+- `Kontext` opens a container of [Kontext](https://github.com/davils-com/kontext) with the tracer, the meters, the
+  event bus, the time source and the logger of the host. Its `profile` picks the live or the mock variants of a module.
+- `bind(Billing)` makes Kontext start after `Billing` and declares its instance as a single of its type; a block such
+  as `bind(Billing) { ledger -> declare(Invoices(ledger)) }` declares what the container should offer instead.
+  `bind<Ledger>(AddonId("com.acme.billing"))` binds an addon whose value is not shared, such as one loaded from an
+  archive, and fails the start when its instance is of another class.
+- The container closes once when Kontext stops: when the host stops or when Kontext is unloaded or reloaded. While it
+  binds an addon, unloading that addon is refused, or with `UnloadPolicy.Cascade` unloads Kontext first. A start that
+  fails closes the container again. Its health is up while the container runs.
+- Everything else, from the validation of the whole description to containment, timeouts, events and the shutdown in
+  the phases of Knot, comes from Kaddon.
 
 ## Gallery
 

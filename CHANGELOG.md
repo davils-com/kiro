@@ -72,22 +72,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Native menus from the menu DSL in `kiro-ui-components`.** The internal opt-in `nativeEntriesOf`, the
   `NativeMenuEntry` entries and `NativeEntries` translate a `MenuScope` into a menu that the operating system draws,
   so that the tray and the dock of `kiro-ui-window` reuse the entries of a Kiro menu.
-- **The application framework of Kiro in `kiro-application-core`**, for desktop and web applications on the JVM and on
-  WebAssembly, without a user interface of its own. `kiro { }` describes an application in the manner of Ktor and
-  validates it as a whole; `run()` starts it and waits until it has stopped.
-  - Plugins made with `createPlugin`, each with a validated configuration, `requires` and `optional` dependencies that
-    decide the order of the start, contributions under a `ContributionKey`, a `start`, work after every start and
-    tasks in the phases of the shutdown of Knot. Missing plugins, cycles, duplicates and broken setups are reported
-    together, with a violation code each.
-  - The `Pipeline` of a plugin: the identity of the application, a scope of its own under a supervisor, the dispatcher,
-    the event bus, the meters, the tracer, the clock, the randomness, the shutdown, the failure handler, a logger of
-    its own and the `PluginLookup`, through which every plugin finds every other plugin that has started.
-  - Hardening: a timeout for the start and for the work after it, plugins that started are withdrawn in reverse order
-    when a later one fails, a failure in the scope of a running plugin becomes an `ApplicationEvent.PluginFailed` and
-    a report to the failure handler instead of ending the application, and limits on plugins, contributions, names and
-    timeouts.
-  - The `Kontext` plugin, a container of Kontext with the telemetry of the application, into which plugins are bound
-    and which closes in the release phase of the shutdown.
+- **The addons of Kiro in `kiro-application-core`**, for desktop and web applications on the JVM and on WebAssembly,
+  without a user interface of their own, on Kaddon 1.0.0: an application describes its host with `kaddon { }` and
+  installs the addons of Kiro next to its own.
+  - The `Kontext` addon, `com.davils.kiro.kontext`, a container of Kontext with the tracer, the meters, the event bus,
+    the time source and the logger of its host and a profile that picks the live or the mock variants of a module.
+  - `bind` declares the instance of another addon in the container, by the value of the addon or by its id and the
+    class of its instance; Kontext starts after the addons it binds, and the host refuses a description without them.
+  - The container closes again when a declaration fails or the start is cancelled, closes once when Kontext stops,
+    whether the host stops or Kontext is unloaded or reloaded, and reports its health from its state.
+  - A named Java module, `com.davils.kiro.application.core`, which exports only the package of the addon.
 
 ### Changed
 

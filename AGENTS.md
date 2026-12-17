@@ -2,8 +2,8 @@
 
 Binding rules for every agent and every person working in this repository. Kiro is the user interface framework of
 Davils: themed components for Compose Multiplatform on the JVM and on WebAssembly (`wasmJs`), built on Compose
-Foundation and on [Kore](https://github.com/davils-com/kore), and an application framework for desktop and web
-applications with plugins in the manner of Ktor. It is published under the Apache License 2.0 and built to the same
+Foundation and on [Kore](https://github.com/davils-com/kore), and the addons of Kiro for desktop and web applications
+on [Kaddon](https://github.com/davils-com/kaddon). It is published under the Apache License 2.0 and built to the same
 standard as Kore. Where this file is silent, the rules of Kore apply.
 
 ## Repository
@@ -18,19 +18,23 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-ui/kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell, on the JVM only: the `ChromeWindow` with its title bar, the tray, the native application menu and dock, and the splash screens |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kiro.kotlin-library`, `kiro.ui-library` and `kiro.root`, and the Lucide generator |
 | `kiro-gallery` | - | The gallery: every component in a light and a dark theme with its source, as a desktop application and in the browser; never published |
-| `kiro-application/kiro-application-core` | `com.davils:kiro-application-core` | The application framework, without a user interface: `kiro { }` and `run()`, plugins in the manner of Ktor with configurations, dependencies, contributions and the shared `Pipeline` with its `PluginLookup`, the coordinated start with timeouts, the shutdown in the phases of Knot, the failure handler of Knot, events, meters and logging, and the `Kontext` plugin |
-| `kiro-application` (the other folders) | - | The stubs of the plugins and of i18n; not part of the build until they are planned, and nothing in them is touched before |
+| `kiro-application/kiro-application-core` | `com.davils:kiro-application-core` | Kiro's addons on Kaddon: the `Kontext` addon |
+| `kiro-application` (the other folders) | - | The stubs of later addons (`kiro-application-plugin-*`) and of i18n; not part of the build until they are planned, and nothing in them is touched before |
 
 The root package of a module is `com.davils.kiro.<module without kiro- and with dots>`, such as `com.davils.kiro.ui.core`,
-and its `Automatic-Module-Name` has the same name.
+and its `Automatic-Module-Name`, or for `kiro-application-core` the module of its `module-info.java`, has the same
+name.
 
 ## Targets
 
 Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`.
 
-- `kiro-application-core` has no user interface and no Compose. It applies `kiro.kotlin-library`, and its tests in
-  `src/commonUnitTest/kotlin` run on the JVM and under Node.js. A window, a viewport or anything else that draws comes
-  from a plugin module built on top of it, never from the core.
+- `kiro-application-core` has no user interface and no Compose. It applies `kiro.kotlin-library` and holds the addons
+  of Kiro on Kaddon. It is the one named Java module of Kiro: its `src/jvmMain/java/module-info.java` requires
+  `com.davils.kaddon.core` transitively and exports only the package of each addon, such as
+  `com.davils.kiro.application.core.kontext`. Its tests in `src/commonUnitTest/kotlin` run the addons on the test
+  hosts of `kaddon-testing`, on the JVM and under Node.js. A window, a viewport or anything else that draws comes from
+  an addon module built on top of it, never from the core.
 - An art of `kiro-ui-motion` follows one pattern: `XArt(style: XArtStyle? = null)` with its `XArtStyle`, `XArtStyles`,
   `XArtStyleKey` and `xArtStyle()`; every visible value, from a size to a period or an alpha, is a field of the style; a
   `null` colour takes the palette of the scene; randomness comes only from the seed of the frame; the parts that never
@@ -144,24 +148,25 @@ The test rules of Kore apply. In addition:
 
 ## Application framework
 
-`kiro-application-core` follows the plugin model of kortex, with a lookup added. These rules keep it fit for critical
-infrastructure:
+`kiro-application-core` holds the addons of Kiro; the addon system is [Kaddon](https://github.com/davils-com/kaddon).
+An application describes its host with `kaddon { }` of `kaddon-core` and installs the addons of Kiro next to its own,
+such as `install(Kontext) { … }`. These rules keep it fit for critical infrastructure:
 
-- **A plugin is a top-level value** made with `createPlugin`, with a strict name of at most
-  `Limits.MAX_PLUGIN_NAME_LENGTH` characters. It is its own key: plugins find each other only through the plugin
-  value, never by a name or a type.
-- **Order comes from `requires` only.** `optional` and the `PluginLookup` never order anything. During `start { }`
-  the lookup sees only the plugins that started before; work that needs every plugin goes into `started { }`.
-- **The setup only declares.** It records dependencies, contributions, shutdown tasks and the start; it never reaches
-  a dependency or a contribution, which fails the setup. Contributions are sealed once every setup ran.
-- **Every description is validated at once.** A new rule of a configuration gets a violation code in `ViolationCodes`
-  of its package, and a new limit goes into `Limits`, never into a private constant.
-- **Foreign code is contained.** Setups run in `isolated { }`, starts and the work after them in `attempted { }` under
-  the timeouts of the application, and the logger behind an `isolated` check of its level. A failure in the scope of a
-  running plugin reaches the failure handler and `ApplicationEvent.PluginFailed`, never the scope of the application.
-- **No unchecked casts.** An instance or a contribution is checked against the class its plugin or key recorded.
-- **Nothing leaks.** `toString`, events and log records show names, counts, states and the class of a cause, never a
-  configuration value, the message of an exception or a secret.
+- **The rules of the addon system are those of Kaddon** and of its AGENTS.md: order from `requires` only, a setup that
+  only declares, foreign code that runs contained, instances checked against their class instead of cast, and
+  nothing that leaks. Kiro builds no host, lookup, pipeline or lifecycle of its own; an addon of Kiro takes what it
+  needs from its `AddonContext`, and what Kaddon lacks is added to Kaddon.
+- **A Kiro addon is a top-level value** made with `createAddon`, with an id under `com.davils.kiro.`, such as
+  `com.davils.kiro.kontext`, in a package of its own below `com.davils.kiro.application.core` that `module-info.java`
+  exports. The root package holds nothing.
+- **Every description is validated at once.** A rule of the configuration of an addon gets a violation code in
+  `ViolationCodes` of its package.
+- **What an addon opens, its stop closes.** A resource of an addon is closed in `stop { }`, which Kaddon runs once
+  whether the host stops or the addon is unloaded or reloaded, never in a task of the shutdown as well. A start that
+  fails or is cancelled closes what it opened before the failure leaves it.
+- **Nothing leaks.** `toString` and log records show ids, profiles, counts and states, never a module, a declaration,
+  a setting or the message of an exception.
+- **The stubs become addons** of Kiro when they are planned, each in a round of its own.
 
 ## Gallery
 
