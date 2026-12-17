@@ -82,6 +82,24 @@ public class KontextBuilder internal constructor() : ValidatingBuilder<KontextCo
         bound(id = addon.id, dependency = { requires(addon) }, declaration = declaration)
     }
 
+    /**
+     * Binds the instance of the addon [id] into the container, for an addon whose value is not shared, such as one
+     * loaded from an archive. [Kontext] requires it as the other [bind] does; its instance is checked against [I]
+     * when [Kontext] starts, and the start fails when it is of another class. Every addon is bound once.
+     *
+     * @param I the class the instance of the addon must be of.
+     * @param id the id of the addon.
+     * @param declaration declares what the container offers of the instance; by default the instance as a single
+     *   of type [I].
+     * @since 1.0.0
+     */
+    public inline fun <reified I : Any> bind(
+        id: AddonId,
+        noinline declaration: suspend Container.(instance: I) -> Unit = { instance -> val _ = declare(instance) },
+    ) {
+        bound(id = id, dependency = { requires(id, I::class) }, declaration = declaration)
+    }
+
     @PublishedApi
     internal fun <I : Any> bound(
         id: AddonId,

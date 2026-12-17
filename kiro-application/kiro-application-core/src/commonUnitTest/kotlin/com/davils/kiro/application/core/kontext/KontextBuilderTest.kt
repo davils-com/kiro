@@ -31,10 +31,14 @@ private fun refusalsOf(configure: KontextBuilder.() -> Unit): List<Pair<String, 
 
 class KontextBuilderTest : FunSpec({
     context("the description of the container") {
-        test("refuses an addon bound twice") {
+        test("refuses an addon bound twice, by its value or by its id") {
             refusalsOf {
                 bind(Gateways)
                 bind(Gateways)
+            } shouldBe listOf("bindings" to ViolationCodes.DUPLICATE_BINDING)
+            refusalsOf {
+                bind(Gateways)
+                bind<Any>(Gateways.id)
             } shouldBe listOf("bindings" to ViolationCodes.DUPLICATE_BINDING)
         }
 

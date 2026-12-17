@@ -19,8 +19,10 @@ package com.davils.kiro.application.core.kontext
 import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kaddon.core.addon.createAddon
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kontext.core.Container
 import com.davils.kontext.core.container
+import com.davils.kontext.core.container.ContainerState
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
@@ -35,7 +37,7 @@ private const val ID: String = "com.davils.kiro.kontext"
  * a failure in a coroutine of the container reaches the failure handler of the host. When a declaration of a bound
  * addon fails or the start is cancelled, the container is closed again before the start fails. The container closes
  * when the addon stops, once, whether the host stops or the addon is unloaded or reloaded; a close that leaves
- * instances open makes the stop unclean.
+ * instances open makes the stop unclean. Its health is up while the container runs and down otherwise.
  *
  * Kiro never resolves from the container itself, and a caller on the dispatcher of the host resolves with the
  * suspending `await`, because `get` may wait for another thread on the JVM. Nothing global is created: the container
@@ -49,6 +51,7 @@ public val Kontext: Addon<KontextBuilder, KontextConfiguration, Container> =
     createAddon(id = ID, configuration = ::KontextBuilder) {
         val settings = configuration
         val bound = settings.bindings.map { binding -> binding.requiredBy(this) }
+        health { opened -> healthOf(opened) }
         stop { opened -> closed(opened) }
         start { opened(context = this, settings = settings, bound = bound) }
     }
@@ -75,6 +78,11 @@ private suspend fun opened(
         if (!isDeclared) withContext(NonCancellable) { val _ = opened.close() }
     }
     return opened
+}
+
+private fun healthOf(container: Container): HealthStatus {
+    val isRunning = container.state.value == ContainerState.Running
+    return HealthStatus.Up.takeIf { isRunning } ?: HealthStatus.Down
 }
 
 internal suspend fun closed(container: Container) {

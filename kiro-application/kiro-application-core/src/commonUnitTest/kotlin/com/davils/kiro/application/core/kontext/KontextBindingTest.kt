@@ -16,10 +16,13 @@
 
 package com.davils.kiro.application.core.kontext
 
+import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.testing.testHost
+import com.davils.kiro.application.core.kontext.fixture.GATEWAY
 import com.davils.kiro.application.core.kontext.fixture.Gateway
 import com.davils.kiro.application.core.kontext.fixture.Gateways
 import com.davils.kiro.application.core.kontext.fixture.LEDGER
+import com.davils.kiro.application.core.kontext.fixture.Ledger
 import com.davils.kiro.application.core.kontext.fixture.Ledgers
 import com.davils.kiro.application.core.kontext.fixture.withScope
 import com.davils.kore.core.outcome.failureOrNull
@@ -27,6 +30,8 @@ import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import com.davils.kaddon.core.ViolationCodes as HostCodes
 
 class KontextBindingTest : FunSpec({
@@ -50,6 +55,57 @@ class KontextBindingTest : FunSpec({
                     testHost(scope) { install(Kontext) { bind(Gateways) } }
                 }
                 refusal.report.errors.map { violation -> violation.code } shouldBe listOf(HostCodes.MISSING_ADDON)
+            }
+        }
+    }
+
+    context("a binding to the id of an addon") {
+        test("declares the instance of the addon when it is of the expected class") {
+            withScope { scope ->
+                val host = testHost(scope) {
+                    install(Ledgers)
+                    install(Kontext) { bind<Ledger>(Ledgers.id) }
+                }
+                host.start().failureOrNull() shouldBe null
+                val opened = checkNotNull(host.addons.find(Kontext))
+                opened.await<Ledger>() shouldBeSameInstanceAs host.addons.find(Ledgers)
+                val _ = host.stop()
+            }
+        }
+
+        test("fails the start of the addon when the instance is of another class") {
+            withScope { scope ->
+                val host = testHost(scope) {
+                    install(Ledgers)
+                    install(Kontext) { bind<Gateway>(Ledgers.id) }
+                }
+                val outcome = host.start()
+                val failure = outcome.failureOrNull().shouldBeInstanceOf<StartFailure.AddonFailed>()
+                failure.addon shouldBe Kontext.id
+                failure.cause shouldBe IllegalStateException::class
+                val _ = host.stop()
+            }
+        }
+
+        test("refuses a host that does not install the addon of the id") {
+            withScope { scope ->
+                val refusal = shouldThrow<ValidationException> {
+                    testHost(scope) { install(Kontext) { bind<Gateway>(Gateways.id) } }
+                }
+                refusal.report.errors.map { violation -> violation.code } shouldBe listOf(HostCodes.MISSING_ADDON)
+            }
+        }
+
+        test("orders the start as a binding to the value does") {
+            withScope { scope ->
+                val host = testHost(scope) {
+                    install(Kontext) { bind<Gateway>(Gateways.id) }
+                    install(Gateways)
+                }
+                host.start().failureOrNull() shouldBe null
+                val opened = checkNotNull(host.addons.find(Kontext))
+                opened.await<Gateway>().host shouldBe GATEWAY
+                val _ = host.stop()
             }
         }
     }
