@@ -40,3 +40,198 @@ public final class com/davils/kiro/application/core/kontext/ViolationCodes {
 	public final fun getDUPLICATE_BINDING-J_S2PC0 ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/application/core/navigation/Limits {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/Limits;
+	public static final field MAX_DESTINATIONS I
+	public static final field MAX_FORWARD I
+	public static final field MAX_GUARDS I
+	public static final field MAX_ID_LENGTH I
+	public static final field MAX_MENU_DEPTH I
+	public static final field MAX_MENU_ENTRIES I
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_PARAMETER_LENGTH I
+	public static final field MAX_PATH_LENGTH I
+	public static final field MAX_PATH_SEGMENTS I
+	public static final field MAX_PENDING I
+	public static final field MAX_QUERY_PARAMETERS I
+	public static final field MAX_REDIRECTS I
+	public static final field MAX_RESULTS I
+	public static final field MAX_ROLES I
+	public static final field MAX_ROLE_LENGTH I
+	public static final field MAX_SECTIONS I
+	public static final field MAX_SNAPSHOT_BYTES I
+	public static final field MAX_STACK_DEPTH I
+	public static final field MAX_WINDOWS I
+	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kiro/application/core/navigation/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/ViolationCodes;
+	public final fun getDUPLICATE_PARAMETER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_PARAMETER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_PATH-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_DECODER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_ENCODER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getUNBOUND_PARAMETER-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/Destination : com/davils/kore/core/validation/Validatable {
+	public final fun getControllerClass ()Lkotlin/reflect/KClass;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getParameters ()Ljava/util/List;
+	public final fun getPath ()Lcom/davils/kiro/application/core/navigation/route/PathTemplate;
+	public final fun getPresentation ()Lcom/davils/kiro/application/core/navigation/route/Presentation;
+	public final fun getRouteClass ()Lkotlin/reflect/KClass;
+	public final fun linkOf (Lcom/davils/kiro/application/core/navigation/route/Route;)Lcom/davils/kiro/application/core/navigation/route/RouteLink;
+	public final fun routeOf (Lcom/davils/kiro/application/core/navigation/route/RouteLink;)Lcom/davils/kiro/application/core/navigation/route/Route;
+	public final fun titleOf (Lcom/davils/kiro/application/core/navigation/route/Route;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/core/navigation/route/DestinationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun decode (Lkotlin/jvm/functions/Function1;)V
+	public final fun encode (Lkotlin/jvm/functions/Function2;)V
+	public final fun getPresentation ()Lcom/davils/kiro/application/core/navigation/route/Presentation;
+	public final fun parameter (Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/route/ParameterType;)Lcom/davils/kiro/application/core/navigation/route/Parameter;
+	public final fun query (Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/route/ParameterType;)Lcom/davils/kiro/application/core/navigation/route/Parameter;
+	public final fun setPresentation (Lcom/davils/kiro/application/core/navigation/route/Presentation;)V
+	public final fun title (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kiro/application/core/navigation/route/DestinationsKt {
+	public static final fun destinationOf (Ljava/lang/String;Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/navigation/route/Destination;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/LinkRefusal : java/lang/Enum {
+	public static final field ControlCharacter Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field DotSegment Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field DuplicateQueryParameter Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field EmptySegment Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field EncodedSeparator Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field Fragment Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field InvalidCharacter Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field InvalidEncoding Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field InvalidEscape Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field InvalidQuery Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field NotAbsolute Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field ParameterTooLong Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field TooLong Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field TooManyQueryParameters Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static final field TooManySegments Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public static fun values ()[Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/Parameter {
+	public final fun getKind ()Lcom/davils/kiro/application/core/navigation/route/ParameterKind;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Lcom/davils/kiro/application/core/navigation/route/ParameterType;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/ParameterKind : java/lang/Enum {
+	public static final field Path Lcom/davils/kiro/application/core/navigation/route/ParameterKind;
+	public static final field Query Lcom/davils/kiro/application/core/navigation/route/ParameterKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/route/ParameterKind;
+	public static fun values ()[Lcom/davils/kiro/application/core/navigation/route/ParameterKind;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/ParameterReader {
+	public final fun get (Lcom/davils/kiro/application/core/navigation/route/Parameter;)Ljava/lang/Object;
+	public final fun getOrNull (Lcom/davils/kiro/application/core/navigation/route/Parameter;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/route/ParameterType {
+	public abstract fun decode (Ljava/lang/String;)Ljava/lang/Object;
+	public abstract fun encode (Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun getValueClass ()Lkotlin/reflect/KClass;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/ParameterTypes {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/route/ParameterTypes;
+	public final fun customType (Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/navigation/route/ParameterType;
+	public final fun enumType (Lkotlin/reflect/KClass;Ljava/util/List;)Lcom/davils/kiro/application/core/navigation/route/ParameterType;
+	public final fun getBoolean ()Lcom/davils/kiro/application/core/navigation/route/ParameterType;
+	public final fun getInt ()Lcom/davils/kiro/application/core/navigation/route/ParameterType;
+	public final fun getLong ()Lcom/davils/kiro/application/core/navigation/route/ParameterType;
+	public final fun getText ()Lcom/davils/kiro/application/core/navigation/route/ParameterType;
+	public final fun getUuid ()Lcom/davils/kiro/application/core/navigation/route/ParameterType;
+	public final fun text (I)Lcom/davils/kiro/application/core/navigation/route/ParameterType;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/ParameterWriter {
+	public final fun set (Lcom/davils/kiro/application/core/navigation/route/Parameter;Ljava/lang/Object;)V
+}
+
+public final class com/davils/kiro/application/core/navigation/route/PathTemplate {
+	public static final field Companion Lcom/davils/kiro/application/core/navigation/route/PathTemplate$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getParameterNames ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/PathTemplate$Companion {
+	public final fun getROOT ()Lcom/davils/kiro/application/core/navigation/route/PathTemplate;
+	public final fun parse (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/route/PathTemplate;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/route/PathTemplate;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/route/Presentation {
+}
+
+public final class com/davils/kiro/application/core/navigation/route/Presentation$Dialog : com/davils/kiro/application/core/navigation/route/Presentation {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/route/Presentation$Dialog;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/Presentation$Page : com/davils/kiro/application/core/navigation/route/Presentation {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/route/Presentation$Page;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/Presentation$Sheet : com/davils/kiro/application/core/navigation/route/Presentation {
+	public fun <init> (Lcom/davils/kiro/application/core/navigation/route/SheetSide;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSide ()Lcom/davils/kiro/application/core/navigation/route/SheetSide;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/route/Route {
+}
+
+public final class com/davils/kiro/application/core/navigation/route/RouteLink {
+	public static final field Companion Lcom/davils/kiro/application/core/navigation/route/RouteLink$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getQuery ()Ljava/util/Map;
+	public final fun getSegments ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/RouteLink$Companion {
+	public final fun of (Ljava/util/List;Ljava/util/Map;)Lcom/davils/kore/core/outcome/Outcome;
+	public static synthetic fun of$default (Lcom/davils/kiro/application/core/navigation/route/RouteLink$Companion;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun parse (Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
+}
+
+public final class com/davils/kiro/application/core/navigation/route/SheetSide : java/lang/Enum {
+	public static final field Bottom Lcom/davils/kiro/application/core/navigation/route/SheetSide;
+	public static final field End Lcom/davils/kiro/application/core/navigation/route/SheetSide;
+	public static final field Start Lcom/davils/kiro/application/core/navigation/route/SheetSide;
+	public static final field Top Lcom/davils/kiro/application/core/navigation/route/SheetSide;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/route/SheetSide;
+	public static fun values ()[Lcom/davils/kiro/application/core/navigation/route/SheetSide;
+}
+

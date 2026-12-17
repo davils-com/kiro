@@ -1,0 +1,82 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.core.navigation
+
+import com.davils.kore.core.validation.violation.ViolationCode
+
+/**
+ * The violation codes of the descriptions of the navigation. Their values never change once released.
+ *
+ * @since 1.0.0
+ */
+public object ViolationCodes {
+    /**
+     * The id of a destination is no dotted name in lower case of at most [Limits.MAX_ID_LENGTH] characters.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_ID: ViolationCode = ViolationCode("kiro.application.navigation.invalid-id")
+
+    /**
+     * The path template of a destination breaks its grammar or a limit.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_PATH: ViolationCode = ViolationCode("kiro.application.navigation.invalid-path")
+
+    /**
+     * The name of a parameter is no name in lower case of at most [Limits.MAX_NAME_LENGTH] characters.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_PARAMETER: ViolationCode = ViolationCode("kiro.application.navigation.invalid-parameter")
+
+    /**
+     * Two parameters of a destination have the same name.
+     *
+     * @since 1.0.0
+     */
+    public val DUPLICATE_PARAMETER: ViolationCode = ViolationCode("kiro.application.navigation.duplicate-parameter")
+
+    /**
+     * A path parameter is missing from the path template, or a placeholder of the template has no path parameter.
+     *
+     * @since 1.0.0
+     */
+    public val UNBOUND_PARAMETER: ViolationCode = ViolationCode("kiro.application.navigation.unbound-parameter")
+
+    /**
+     * A destination has no decoder, which every destination needs to be opened from a link or a snapshot.
+     *
+     * @since 1.0.0
+     */
+    public val MISSING_DECODER: ViolationCode = ViolationCode("kiro.application.navigation.missing-decoder")
+
+    /**
+     * A destination with parameters has no encoder.
+     *
+     * @since 1.0.0
+     */
+    public val MISSING_ENCODER: ViolationCode = ViolationCode("kiro.application.navigation.missing-encoder")
+
+    /**
+     * A description holds more of something than a limit of [Limits] allows.
+     *
+     * @since 1.0.0
+     */
+    public val TOO_MANY: ViolationCode = ViolationCode("kiro.application.navigation.too-many")
+}

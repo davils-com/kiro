@@ -6,6 +6,120 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kiro-application-core>
+final enum class com.davils.kiro.application.core.navigation.route/LinkRefusal : kotlin/Enum<com.davils.kiro.application.core.navigation.route/LinkRefusal> { // com.davils.kiro.application.core.navigation.route/LinkRefusal|null[0]
+    enum entry ControlCharacter // com.davils.kiro.application.core.navigation.route/LinkRefusal.ControlCharacter|null[0]
+    enum entry DotSegment // com.davils.kiro.application.core.navigation.route/LinkRefusal.DotSegment|null[0]
+    enum entry DuplicateQueryParameter // com.davils.kiro.application.core.navigation.route/LinkRefusal.DuplicateQueryParameter|null[0]
+    enum entry EmptySegment // com.davils.kiro.application.core.navigation.route/LinkRefusal.EmptySegment|null[0]
+    enum entry EncodedSeparator // com.davils.kiro.application.core.navigation.route/LinkRefusal.EncodedSeparator|null[0]
+    enum entry Fragment // com.davils.kiro.application.core.navigation.route/LinkRefusal.Fragment|null[0]
+    enum entry InvalidCharacter // com.davils.kiro.application.core.navigation.route/LinkRefusal.InvalidCharacter|null[0]
+    enum entry InvalidEncoding // com.davils.kiro.application.core.navigation.route/LinkRefusal.InvalidEncoding|null[0]
+    enum entry InvalidEscape // com.davils.kiro.application.core.navigation.route/LinkRefusal.InvalidEscape|null[0]
+    enum entry InvalidQuery // com.davils.kiro.application.core.navigation.route/LinkRefusal.InvalidQuery|null[0]
+    enum entry NotAbsolute // com.davils.kiro.application.core.navigation.route/LinkRefusal.NotAbsolute|null[0]
+    enum entry ParameterTooLong // com.davils.kiro.application.core.navigation.route/LinkRefusal.ParameterTooLong|null[0]
+    enum entry TooLong // com.davils.kiro.application.core.navigation.route/LinkRefusal.TooLong|null[0]
+    enum entry TooManyQueryParameters // com.davils.kiro.application.core.navigation.route/LinkRefusal.TooManyQueryParameters|null[0]
+    enum entry TooManySegments // com.davils.kiro.application.core.navigation.route/LinkRefusal.TooManySegments|null[0]
+
+    final val entries // com.davils.kiro.application.core.navigation.route/LinkRefusal.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.navigation.route/LinkRefusal> // com.davils.kiro.application.core.navigation.route/LinkRefusal.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.navigation.route/LinkRefusal // com.davils.kiro.application.core.navigation.route/LinkRefusal.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.navigation.route/LinkRefusal> // com.davils.kiro.application.core.navigation.route/LinkRefusal.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.core.navigation.route/ParameterKind : kotlin/Enum<com.davils.kiro.application.core.navigation.route/ParameterKind> { // com.davils.kiro.application.core.navigation.route/ParameterKind|null[0]
+    enum entry Path // com.davils.kiro.application.core.navigation.route/ParameterKind.Path|null[0]
+    enum entry Query // com.davils.kiro.application.core.navigation.route/ParameterKind.Query|null[0]
+
+    final val entries // com.davils.kiro.application.core.navigation.route/ParameterKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.navigation.route/ParameterKind> // com.davils.kiro.application.core.navigation.route/ParameterKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.navigation.route/ParameterKind // com.davils.kiro.application.core.navigation.route/ParameterKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.navigation.route/ParameterKind> // com.davils.kiro.application.core.navigation.route/ParameterKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.core.navigation.route/SheetSide : kotlin/Enum<com.davils.kiro.application.core.navigation.route/SheetSide> { // com.davils.kiro.application.core.navigation.route/SheetSide|null[0]
+    enum entry Bottom // com.davils.kiro.application.core.navigation.route/SheetSide.Bottom|null[0]
+    enum entry End // com.davils.kiro.application.core.navigation.route/SheetSide.End|null[0]
+    enum entry Start // com.davils.kiro.application.core.navigation.route/SheetSide.Start|null[0]
+    enum entry Top // com.davils.kiro.application.core.navigation.route/SheetSide.Top|null[0]
+
+    final val entries // com.davils.kiro.application.core.navigation.route/SheetSide.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.navigation.route/SheetSide> // com.davils.kiro.application.core.navigation.route/SheetSide.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.navigation.route/SheetSide // com.davils.kiro.application.core.navigation.route/SheetSide.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.navigation.route/SheetSide> // com.davils.kiro.application.core.navigation.route/SheetSide.values|values#static(){}[0]
+}
+
+abstract interface <#A: kotlin/Any> com.davils.kiro.application.core.navigation.route/ParameterType { // com.davils.kiro.application.core.navigation.route/ParameterType|null[0]
+    abstract val name // com.davils.kiro.application.core.navigation.route/ParameterType.name|{}name[0]
+        abstract fun <get-name>(): kotlin/String // com.davils.kiro.application.core.navigation.route/ParameterType.name.<get-name>|<get-name>(){}[0]
+    abstract val valueClass // com.davils.kiro.application.core.navigation.route/ParameterType.valueClass|{}valueClass[0]
+        abstract fun <get-valueClass>(): kotlin.reflect/KClass<#A> // com.davils.kiro.application.core.navigation.route/ParameterType.valueClass.<get-valueClass>|<get-valueClass>(){}[0]
+
+    abstract fun decode(kotlin/String): #A? // com.davils.kiro.application.core.navigation.route/ParameterType.decode|decode(kotlin.String){}[0]
+    abstract fun encode(#A): kotlin/String? // com.davils.kiro.application.core.navigation.route/ParameterType.encode|encode(1:0){}[0]
+}
+
+abstract interface com.davils.kiro.application.core.navigation.route/Route // com.davils.kiro.application.core.navigation.route/Route|null[0]
+
+sealed interface com.davils.kiro.application.core.navigation.route/Presentation { // com.davils.kiro.application.core.navigation.route/Presentation|null[0]
+    final class Sheet : com.davils.kiro.application.core.navigation.route/Presentation { // com.davils.kiro.application.core.navigation.route/Presentation.Sheet|null[0]
+        constructor <init>(com.davils.kiro.application.core.navigation.route/SheetSide) // com.davils.kiro.application.core.navigation.route/Presentation.Sheet.<init>|<init>(com.davils.kiro.application.core.navigation.route.SheetSide){}[0]
+
+        final val side // com.davils.kiro.application.core.navigation.route/Presentation.Sheet.side|{}side[0]
+            final fun <get-side>(): com.davils.kiro.application.core.navigation.route/SheetSide // com.davils.kiro.application.core.navigation.route/Presentation.Sheet.side.<get-side>|<get-side>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.core.navigation.route/Presentation.Sheet.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.application.core.navigation.route/Presentation.Sheet.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.route/Presentation.Sheet.toString|toString(){}[0]
+    }
+
+    final object Dialog : com.davils.kiro.application.core.navigation.route/Presentation { // com.davils.kiro.application.core.navigation.route/Presentation.Dialog|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.route/Presentation.Dialog.toString|toString(){}[0]
+    }
+
+    final object Page : com.davils.kiro.application.core.navigation.route/Presentation { // com.davils.kiro.application.core.navigation.route/Presentation.Page|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.route/Presentation.Page.toString|toString(){}[0]
+    }
+}
+
+final class <#A: com.davils.kiro.application.core.navigation.route/Route, #B: kotlin/Any> com.davils.kiro.application.core.navigation.route/Destination : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.core.navigation.route/Destination|null[0]
+    final val controllerClass // com.davils.kiro.application.core.navigation.route/Destination.controllerClass|{}controllerClass[0]
+        final fun <get-controllerClass>(): kotlin.reflect/KClass<#B> // com.davils.kiro.application.core.navigation.route/Destination.controllerClass.<get-controllerClass>|<get-controllerClass>(){}[0]
+    final val id // com.davils.kiro.application.core.navigation.route/Destination.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.application.core.navigation.route/Destination.id.<get-id>|<get-id>(){}[0]
+    final val parameters // com.davils.kiro.application.core.navigation.route/Destination.parameters|{}parameters[0]
+        final fun <get-parameters>(): kotlin.collections/List<com.davils.kiro.application.core.navigation.route/Parameter<*>> // com.davils.kiro.application.core.navigation.route/Destination.parameters.<get-parameters>|<get-parameters>(){}[0]
+    final val path // com.davils.kiro.application.core.navigation.route/Destination.path|{}path[0]
+        final fun <get-path>(): com.davils.kiro.application.core.navigation.route/PathTemplate // com.davils.kiro.application.core.navigation.route/Destination.path.<get-path>|<get-path>(){}[0]
+    final val presentation // com.davils.kiro.application.core.navigation.route/Destination.presentation|{}presentation[0]
+        final fun <get-presentation>(): com.davils.kiro.application.core.navigation.route/Presentation // com.davils.kiro.application.core.navigation.route/Destination.presentation.<get-presentation>|<get-presentation>(){}[0]
+    final val routeClass // com.davils.kiro.application.core.navigation.route/Destination.routeClass|{}routeClass[0]
+        final fun <get-routeClass>(): kotlin.reflect/KClass<#A> // com.davils.kiro.application.core.navigation.route/Destination.routeClass.<get-routeClass>|<get-routeClass>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.core.navigation.route/Destination.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun linkOf(#A): com.davils.kiro.application.core.navigation.route/RouteLink? // com.davils.kiro.application.core.navigation.route/Destination.linkOf|linkOf(1:0){}[0]
+    final fun routeOf(com.davils.kiro.application.core.navigation.route/RouteLink): #A? // com.davils.kiro.application.core.navigation.route/Destination.routeOf|routeOf(com.davils.kiro.application.core.navigation.route.RouteLink){}[0]
+    final fun titleOf(#A): kotlin/String // com.davils.kiro.application.core.navigation.route/Destination.titleOf|titleOf(1:0){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.route/Destination.toString|toString(){}[0]
+}
+
+final class <#A: com.davils.kiro.application.core.navigation.route/Route, #B: kotlin/Any> com.davils.kiro.application.core.navigation.route/DestinationBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.core.navigation.route/Destination<#A, #B>> { // com.davils.kiro.application.core.navigation.route/DestinationBuilder|null[0]
+    final var presentation // com.davils.kiro.application.core.navigation.route/DestinationBuilder.presentation|{}presentation[0]
+        final fun <get-presentation>(): com.davils.kiro.application.core.navigation.route/Presentation // com.davils.kiro.application.core.navigation.route/DestinationBuilder.presentation.<get-presentation>|<get-presentation>(){}[0]
+        final fun <set-presentation>(com.davils.kiro.application.core.navigation.route/Presentation) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.presentation.<set-presentation>|<set-presentation>(com.davils.kiro.application.core.navigation.route.Presentation){}[0]
+
+    final fun <#A1: kotlin/Any> parameter(kotlin/String, com.davils.kiro.application.core.navigation.route/ParameterType<#A1>): com.davils.kiro.application.core.navigation.route/Parameter<#A1> // com.davils.kiro.application.core.navigation.route/DestinationBuilder.parameter|parameter(kotlin.String;com.davils.kiro.application.core.navigation.route.ParameterType<0:0>){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Any> query(kotlin/String, com.davils.kiro.application.core.navigation.route/ParameterType<#A1>): com.davils.kiro.application.core.navigation.route/Parameter<#A1> // com.davils.kiro.application.core.navigation.route/DestinationBuilder.query|query(kotlin.String;com.davils.kiro.application.core.navigation.route.ParameterType<0:0>){0§<kotlin.Any>}[0]
+    final fun decode(kotlin/Function1<com.davils.kiro.application.core.navigation.route/ParameterReader, #A>) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.decode|decode(kotlin.Function1<com.davils.kiro.application.core.navigation.route.ParameterReader,1:0>){}[0]
+    final fun encode(kotlin/Function2<com.davils.kiro.application.core.navigation.route/ParameterWriter, #A, kotlin/Unit>) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.encode|encode(kotlin.Function2<com.davils.kiro.application.core.navigation.route.ParameterWriter,1:0,kotlin.Unit>){}[0]
+    final fun title(kotlin/Function1<#A, kotlin/String>) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.title|title(kotlin.Function1<1:0,kotlin.String>){}[0]
+}
+
 final class <#A: kotlin/Any> com.davils.kiro.application.core.kontext/Binding { // com.davils.kiro.application.core.kontext/Binding|null[0]
     constructor <init>(com.davils.kaddon.core.addon/AddonId, kotlin/Function1<com.davils.kaddon.core.addon/AddonSetup<*, *>, com.davils.kaddon.core.addon/Dependency<#A>>, kotlin.coroutines/SuspendFunction2<com.davils.kontext.core/Container, #A, kotlin/Unit>) // com.davils.kiro.application.core.kontext/Binding.<init>|<init>(com.davils.kaddon.core.addon.AddonId;kotlin.Function1<com.davils.kaddon.core.addon.AddonSetup<*,*>,com.davils.kaddon.core.addon.Dependency<1:0>>;kotlin.coroutines.SuspendFunction2<com.davils.kontext.core.Container,1:0,kotlin.Unit>){}[0]
 
@@ -20,6 +134,17 @@ final class <#A: kotlin/Any> com.davils.kiro.application.core.kontext/Binding { 
 
         final suspend fun declareIn(com.davils.kontext.core/Container) // com.davils.kiro.application.core.kontext/Binding.Bound.declareIn|declareIn(com.davils.kontext.core.Container){}[0]
     }
+}
+
+final class <#A: kotlin/Any> com.davils.kiro.application.core.navigation.route/Parameter { // com.davils.kiro.application.core.navigation.route/Parameter|null[0]
+    final val kind // com.davils.kiro.application.core.navigation.route/Parameter.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kiro.application.core.navigation.route/ParameterKind // com.davils.kiro.application.core.navigation.route/Parameter.kind.<get-kind>|<get-kind>(){}[0]
+    final val name // com.davils.kiro.application.core.navigation.route/Parameter.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kiro.application.core.navigation.route/Parameter.name.<get-name>|<get-name>(){}[0]
+    final val type // com.davils.kiro.application.core.navigation.route/Parameter.type|{}type[0]
+        final fun <get-type>(): com.davils.kiro.application.core.navigation.route/ParameterType<#A> // com.davils.kiro.application.core.navigation.route/Parameter.type.<get-type>|<get-type>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.route/Parameter.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.application.core.kontext/KontextBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.core.kontext/KontextConfiguration> { // com.davils.kiro.application.core.kontext/KontextBuilder|null[0]
@@ -43,6 +168,52 @@ final class com.davils.kiro.application.core.kontext/KontextConfiguration : com.
     final fun toString(): kotlin/String // com.davils.kiro.application.core.kontext/KontextConfiguration.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.application.core.navigation.route/ParameterReader { // com.davils.kiro.application.core.navigation.route/ParameterReader|null[0]
+    final fun <#A1: kotlin/Any> get(com.davils.kiro.application.core.navigation.route/Parameter<#A1>): #A1 // com.davils.kiro.application.core.navigation.route/ParameterReader.get|get(com.davils.kiro.application.core.navigation.route.Parameter<0:0>){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Any> getOrNull(com.davils.kiro.application.core.navigation.route/Parameter<#A1>): #A1? // com.davils.kiro.application.core.navigation.route/ParameterReader.getOrNull|getOrNull(com.davils.kiro.application.core.navigation.route.Parameter<0:0>){0§<kotlin.Any>}[0]
+}
+
+final class com.davils.kiro.application.core.navigation.route/ParameterWriter { // com.davils.kiro.application.core.navigation.route/ParameterWriter|null[0]
+    final fun <#A1: kotlin/Any> set(com.davils.kiro.application.core.navigation.route/Parameter<#A1>, #A1) // com.davils.kiro.application.core.navigation.route/ParameterWriter.set|set(com.davils.kiro.application.core.navigation.route.Parameter<0:0>;0:0){0§<kotlin.Any>}[0]
+}
+
+final class com.davils.kiro.application.core.navigation.route/PathTemplate { // com.davils.kiro.application.core.navigation.route/PathTemplate|null[0]
+    final val parameterNames // com.davils.kiro.application.core.navigation.route/PathTemplate.parameterNames|{}parameterNames[0]
+        final fun <get-parameterNames>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.application.core.navigation.route/PathTemplate.parameterNames.<get-parameterNames>|<get-parameterNames>(){}[0]
+    final val text // com.davils.kiro.application.core.navigation.route/PathTemplate.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.application.core.navigation.route/PathTemplate.text.<get-text>|<get-text>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.core.navigation.route/PathTemplate.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.core.navigation.route/PathTemplate.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.route/PathTemplate.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.application.core.navigation.route/PathTemplate.Companion|null[0]
+        final val ROOT // com.davils.kiro.application.core.navigation.route/PathTemplate.Companion.ROOT|{}ROOT[0]
+            final fun <get-ROOT>(): com.davils.kiro.application.core.navigation.route/PathTemplate // com.davils.kiro.application.core.navigation.route/PathTemplate.Companion.ROOT.<get-ROOT>|<get-ROOT>(){}[0]
+
+        final fun parse(kotlin/String): com.davils.kiro.application.core.navigation.route/PathTemplate // com.davils.kiro.application.core.navigation.route/PathTemplate.Companion.parse|parse(kotlin.String){}[0]
+        final fun parseOrNull(kotlin/String): com.davils.kiro.application.core.navigation.route/PathTemplate? // com.davils.kiro.application.core.navigation.route/PathTemplate.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
+    }
+}
+
+final class com.davils.kiro.application.core.navigation.route/RouteLink { // com.davils.kiro.application.core.navigation.route/RouteLink|null[0]
+    final val query // com.davils.kiro.application.core.navigation.route/RouteLink.query|{}query[0]
+        final fun <get-query>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kiro.application.core.navigation.route/RouteLink.query.<get-query>|<get-query>(){}[0]
+    final val segments // com.davils.kiro.application.core.navigation.route/RouteLink.segments|{}segments[0]
+        final fun <get-segments>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.application.core.navigation.route/RouteLink.segments.<get-segments>|<get-segments>(){}[0]
+    final val text // com.davils.kiro.application.core.navigation.route/RouteLink.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.application.core.navigation.route/RouteLink.text.<get-text>|<get-text>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.core.navigation.route/RouteLink.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.core.navigation.route/RouteLink.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.route/RouteLink.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.application.core.navigation.route/RouteLink.Companion|null[0]
+        final fun of(kotlin.collections/List<kotlin/String>, kotlin.collections/Map<kotlin/String, kotlin/String> = ...): com.davils.kore.core.outcome/Outcome<com.davils.kiro.application.core.navigation.route/RouteLink, com.davils.kiro.application.core.navigation.route/LinkRefusal> // com.davils.kiro.application.core.navigation.route/RouteLink.Companion.of|of(kotlin.collections.List<kotlin.String>;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+        final fun parse(kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.kiro.application.core.navigation.route/RouteLink, com.davils.kiro.application.core.navigation.route/LinkRefusal> // com.davils.kiro.application.core.navigation.route/RouteLink.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
 final object com.davils.kiro.application.core.kontext/Profiles { // com.davils.kiro.application.core.kontext/Profiles|null[0]
     final val LIVE // com.davils.kiro.application.core.kontext/Profiles.LIVE|{}LIVE[0]
         final fun <get-LIVE>(): com.davils.kontext.core/Profile // com.davils.kiro.application.core.kontext/Profiles.LIVE.<get-LIVE>|<get-LIVE>(){}[0]
@@ -55,5 +226,92 @@ final object com.davils.kiro.application.core.kontext/ViolationCodes { // com.da
         final fun <get-DUPLICATE_BINDING>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.kontext/ViolationCodes.DUPLICATE_BINDING.<get-DUPLICATE_BINDING>|<get-DUPLICATE_BINDING>(){}[0]
 }
 
+final object com.davils.kiro.application.core.navigation.route/ParameterTypes { // com.davils.kiro.application.core.navigation.route/ParameterTypes|null[0]
+    final val Boolean // com.davils.kiro.application.core.navigation.route/ParameterTypes.Boolean|{}Boolean[0]
+        final fun <get-Boolean>(): com.davils.kiro.application.core.navigation.route/ParameterType<kotlin/Boolean> // com.davils.kiro.application.core.navigation.route/ParameterTypes.Boolean.<get-Boolean>|<get-Boolean>(){}[0]
+    final val Int // com.davils.kiro.application.core.navigation.route/ParameterTypes.Int|{}Int[0]
+        final fun <get-Int>(): com.davils.kiro.application.core.navigation.route/ParameterType<kotlin/Int> // com.davils.kiro.application.core.navigation.route/ParameterTypes.Int.<get-Int>|<get-Int>(){}[0]
+    final val Long // com.davils.kiro.application.core.navigation.route/ParameterTypes.Long|{}Long[0]
+        final fun <get-Long>(): com.davils.kiro.application.core.navigation.route/ParameterType<kotlin/Long> // com.davils.kiro.application.core.navigation.route/ParameterTypes.Long.<get-Long>|<get-Long>(){}[0]
+    final val Text // com.davils.kiro.application.core.navigation.route/ParameterTypes.Text|{}Text[0]
+        final fun <get-Text>(): com.davils.kiro.application.core.navigation.route/ParameterType<kotlin/String> // com.davils.kiro.application.core.navigation.route/ParameterTypes.Text.<get-Text>|<get-Text>(){}[0]
+    final val Uuid // com.davils.kiro.application.core.navigation.route/ParameterTypes.Uuid|{}Uuid[0]
+        final fun <get-Uuid>(): com.davils.kiro.application.core.navigation.route/ParameterType<com.davils.kore.core.identity/Uuid> // com.davils.kiro.application.core.navigation.route/ParameterTypes.Uuid.<get-Uuid>|<get-Uuid>(){}[0]
+
+    final fun <#A1: kotlin/Any> customType(kotlin/String, kotlin.reflect/KClass<#A1>, kotlin/Function1<#A1, kotlin/String?>, kotlin/Function1<kotlin/String, #A1?>): com.davils.kiro.application.core.navigation.route/ParameterType<#A1> // com.davils.kiro.application.core.navigation.route/ParameterTypes.customType|customType(kotlin.String;kotlin.reflect.KClass<0:0>;kotlin.Function1<0:0,kotlin.String?>;kotlin.Function1<kotlin.String,0:0?>){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Enum<#A1>> enumType(kotlin.reflect/KClass<#A1>, kotlin.collections/List<#A1>): com.davils.kiro.application.core.navigation.route/ParameterType<#A1> // com.davils.kiro.application.core.navigation.route/ParameterTypes.enumType|enumType(kotlin.reflect.KClass<0:0>;kotlin.collections.List<0:0>){0§<kotlin.Enum<0:0>>}[0]
+    final fun text(kotlin/Int): com.davils.kiro.application.core.navigation.route/ParameterType<kotlin/String> // com.davils.kiro.application.core.navigation.route/ParameterTypes.text|text(kotlin.Int){}[0]
+    final inline fun <#A1: reified kotlin/Any> custom(kotlin/String, noinline kotlin/Function1<#A1, kotlin/String?>, noinline kotlin/Function1<kotlin/String, #A1?>): com.davils.kiro.application.core.navigation.route/ParameterType<#A1> // com.davils.kiro.application.core.navigation.route/ParameterTypes.custom|custom(kotlin.String;kotlin.Function1<0:0,kotlin.String?>;kotlin.Function1<kotlin.String,0:0?>){0§<kotlin.Any>}[0]
+    final inline fun <#A1: reified kotlin/Enum<#A1>> enum(): com.davils.kiro.application.core.navigation.route/ParameterType<#A1> // com.davils.kiro.application.core.navigation.route/ParameterTypes.enum|enum(){0§<kotlin.Enum<0:0>>}[0]
+}
+
+final object com.davils.kiro.application.core.navigation/Limits { // com.davils.kiro.application.core.navigation/Limits|null[0]
+    final const val MAX_DESTINATIONS // com.davils.kiro.application.core.navigation/Limits.MAX_DESTINATIONS|{}MAX_DESTINATIONS[0]
+        final fun <get-MAX_DESTINATIONS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_DESTINATIONS.<get-MAX_DESTINATIONS>|<get-MAX_DESTINATIONS>(){}[0]
+    final const val MAX_FORWARD // com.davils.kiro.application.core.navigation/Limits.MAX_FORWARD|{}MAX_FORWARD[0]
+        final fun <get-MAX_FORWARD>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_FORWARD.<get-MAX_FORWARD>|<get-MAX_FORWARD>(){}[0]
+    final const val MAX_GUARDS // com.davils.kiro.application.core.navigation/Limits.MAX_GUARDS|{}MAX_GUARDS[0]
+        final fun <get-MAX_GUARDS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_GUARDS.<get-MAX_GUARDS>|<get-MAX_GUARDS>(){}[0]
+    final const val MAX_ID_LENGTH // com.davils.kiro.application.core.navigation/Limits.MAX_ID_LENGTH|{}MAX_ID_LENGTH[0]
+        final fun <get-MAX_ID_LENGTH>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_ID_LENGTH.<get-MAX_ID_LENGTH>|<get-MAX_ID_LENGTH>(){}[0]
+    final const val MAX_MENU_DEPTH // com.davils.kiro.application.core.navigation/Limits.MAX_MENU_DEPTH|{}MAX_MENU_DEPTH[0]
+        final fun <get-MAX_MENU_DEPTH>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_MENU_DEPTH.<get-MAX_MENU_DEPTH>|<get-MAX_MENU_DEPTH>(){}[0]
+    final const val MAX_MENU_ENTRIES // com.davils.kiro.application.core.navigation/Limits.MAX_MENU_ENTRIES|{}MAX_MENU_ENTRIES[0]
+        final fun <get-MAX_MENU_ENTRIES>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_MENU_ENTRIES.<get-MAX_MENU_ENTRIES>|<get-MAX_MENU_ENTRIES>(){}[0]
+    final const val MAX_NAME_LENGTH // com.davils.kiro.application.core.navigation/Limits.MAX_NAME_LENGTH|{}MAX_NAME_LENGTH[0]
+        final fun <get-MAX_NAME_LENGTH>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_NAME_LENGTH.<get-MAX_NAME_LENGTH>|<get-MAX_NAME_LENGTH>(){}[0]
+    final const val MAX_PARAMETER_LENGTH // com.davils.kiro.application.core.navigation/Limits.MAX_PARAMETER_LENGTH|{}MAX_PARAMETER_LENGTH[0]
+        final fun <get-MAX_PARAMETER_LENGTH>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_PARAMETER_LENGTH.<get-MAX_PARAMETER_LENGTH>|<get-MAX_PARAMETER_LENGTH>(){}[0]
+    final const val MAX_PATH_LENGTH // com.davils.kiro.application.core.navigation/Limits.MAX_PATH_LENGTH|{}MAX_PATH_LENGTH[0]
+        final fun <get-MAX_PATH_LENGTH>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_PATH_LENGTH.<get-MAX_PATH_LENGTH>|<get-MAX_PATH_LENGTH>(){}[0]
+    final const val MAX_PATH_SEGMENTS // com.davils.kiro.application.core.navigation/Limits.MAX_PATH_SEGMENTS|{}MAX_PATH_SEGMENTS[0]
+        final fun <get-MAX_PATH_SEGMENTS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_PATH_SEGMENTS.<get-MAX_PATH_SEGMENTS>|<get-MAX_PATH_SEGMENTS>(){}[0]
+    final const val MAX_PENDING // com.davils.kiro.application.core.navigation/Limits.MAX_PENDING|{}MAX_PENDING[0]
+        final fun <get-MAX_PENDING>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_PENDING.<get-MAX_PENDING>|<get-MAX_PENDING>(){}[0]
+    final const val MAX_QUERY_PARAMETERS // com.davils.kiro.application.core.navigation/Limits.MAX_QUERY_PARAMETERS|{}MAX_QUERY_PARAMETERS[0]
+        final fun <get-MAX_QUERY_PARAMETERS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_QUERY_PARAMETERS.<get-MAX_QUERY_PARAMETERS>|<get-MAX_QUERY_PARAMETERS>(){}[0]
+    final const val MAX_REDIRECTS // com.davils.kiro.application.core.navigation/Limits.MAX_REDIRECTS|{}MAX_REDIRECTS[0]
+        final fun <get-MAX_REDIRECTS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_REDIRECTS.<get-MAX_REDIRECTS>|<get-MAX_REDIRECTS>(){}[0]
+    final const val MAX_RESULTS // com.davils.kiro.application.core.navigation/Limits.MAX_RESULTS|{}MAX_RESULTS[0]
+        final fun <get-MAX_RESULTS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_RESULTS.<get-MAX_RESULTS>|<get-MAX_RESULTS>(){}[0]
+    final const val MAX_ROLES // com.davils.kiro.application.core.navigation/Limits.MAX_ROLES|{}MAX_ROLES[0]
+        final fun <get-MAX_ROLES>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_ROLES.<get-MAX_ROLES>|<get-MAX_ROLES>(){}[0]
+    final const val MAX_ROLE_LENGTH // com.davils.kiro.application.core.navigation/Limits.MAX_ROLE_LENGTH|{}MAX_ROLE_LENGTH[0]
+        final fun <get-MAX_ROLE_LENGTH>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_ROLE_LENGTH.<get-MAX_ROLE_LENGTH>|<get-MAX_ROLE_LENGTH>(){}[0]
+    final const val MAX_SECTIONS // com.davils.kiro.application.core.navigation/Limits.MAX_SECTIONS|{}MAX_SECTIONS[0]
+        final fun <get-MAX_SECTIONS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_SECTIONS.<get-MAX_SECTIONS>|<get-MAX_SECTIONS>(){}[0]
+    final const val MAX_SNAPSHOT_BYTES // com.davils.kiro.application.core.navigation/Limits.MAX_SNAPSHOT_BYTES|{}MAX_SNAPSHOT_BYTES[0]
+        final fun <get-MAX_SNAPSHOT_BYTES>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_SNAPSHOT_BYTES.<get-MAX_SNAPSHOT_BYTES>|<get-MAX_SNAPSHOT_BYTES>(){}[0]
+    final const val MAX_STACK_DEPTH // com.davils.kiro.application.core.navigation/Limits.MAX_STACK_DEPTH|{}MAX_STACK_DEPTH[0]
+        final fun <get-MAX_STACK_DEPTH>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_STACK_DEPTH.<get-MAX_STACK_DEPTH>|<get-MAX_STACK_DEPTH>(){}[0]
+    final const val MAX_WINDOWS // com.davils.kiro.application.core.navigation/Limits.MAX_WINDOWS|{}MAX_WINDOWS[0]
+        final fun <get-MAX_WINDOWS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_WINDOWS.<get-MAX_WINDOWS>|<get-MAX_WINDOWS>(){}[0]
+
+    final val MAX_TIMEOUT // com.davils.kiro.application.core.navigation/Limits.MAX_TIMEOUT|{}MAX_TIMEOUT[0]
+        final fun <get-MAX_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.core.navigation/Limits.MAX_TIMEOUT.<get-MAX_TIMEOUT>|<get-MAX_TIMEOUT>(){}[0]
+}
+
+final object com.davils.kiro.application.core.navigation/ViolationCodes { // com.davils.kiro.application.core.navigation/ViolationCodes|null[0]
+    final val DUPLICATE_PARAMETER // com.davils.kiro.application.core.navigation/ViolationCodes.DUPLICATE_PARAMETER|{}DUPLICATE_PARAMETER[0]
+        final fun <get-DUPLICATE_PARAMETER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.DUPLICATE_PARAMETER.<get-DUPLICATE_PARAMETER>|<get-DUPLICATE_PARAMETER>(){}[0]
+    final val INVALID_ID // com.davils.kiro.application.core.navigation/ViolationCodes.INVALID_ID|{}INVALID_ID[0]
+        final fun <get-INVALID_ID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.INVALID_ID.<get-INVALID_ID>|<get-INVALID_ID>(){}[0]
+    final val INVALID_PARAMETER // com.davils.kiro.application.core.navigation/ViolationCodes.INVALID_PARAMETER|{}INVALID_PARAMETER[0]
+        final fun <get-INVALID_PARAMETER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.INVALID_PARAMETER.<get-INVALID_PARAMETER>|<get-INVALID_PARAMETER>(){}[0]
+    final val INVALID_PATH // com.davils.kiro.application.core.navigation/ViolationCodes.INVALID_PATH|{}INVALID_PATH[0]
+        final fun <get-INVALID_PATH>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.INVALID_PATH.<get-INVALID_PATH>|<get-INVALID_PATH>(){}[0]
+    final val MISSING_DECODER // com.davils.kiro.application.core.navigation/ViolationCodes.MISSING_DECODER|{}MISSING_DECODER[0]
+        final fun <get-MISSING_DECODER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.MISSING_DECODER.<get-MISSING_DECODER>|<get-MISSING_DECODER>(){}[0]
+    final val MISSING_ENCODER // com.davils.kiro.application.core.navigation/ViolationCodes.MISSING_ENCODER|{}MISSING_ENCODER[0]
+        final fun <get-MISSING_ENCODER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.MISSING_ENCODER.<get-MISSING_ENCODER>|<get-MISSING_ENCODER>(){}[0]
+    final val TOO_MANY // com.davils.kiro.application.core.navigation/ViolationCodes.TOO_MANY|{}TOO_MANY[0]
+        final fun <get-TOO_MANY>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.TOO_MANY.<get-TOO_MANY>|<get-TOO_MANY>(){}[0]
+    final val UNBOUND_PARAMETER // com.davils.kiro.application.core.navigation/ViolationCodes.UNBOUND_PARAMETER|{}UNBOUND_PARAMETER[0]
+        final fun <get-UNBOUND_PARAMETER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.UNBOUND_PARAMETER.<get-UNBOUND_PARAMETER>|<get-UNBOUND_PARAMETER>(){}[0]
+}
+
 final val com.davils.kiro.application.core.kontext/Kontext // com.davils.kiro.application.core.kontext/Kontext|{}Kontext[0]
     final fun <get-Kontext>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.core.kontext/KontextBuilder, com.davils.kiro.application.core.kontext/KontextConfiguration, com.davils.kontext.core/Container> // com.davils.kiro.application.core.kontext/Kontext.<get-Kontext>|<get-Kontext>(){}[0]
+
+final fun <#A: com.davils.kiro.application.core.navigation.route/Route, #B: kotlin/Any> com.davils.kiro.application.core.navigation.route/destinationOf(kotlin/String, kotlin/String, kotlin.reflect/KClass<#A>, kotlin.reflect/KClass<#B>, kotlin/Function1<com.davils.kiro.application.core.navigation.route/DestinationBuilder<#A, #B>, kotlin/Unit>): com.davils.kiro.application.core.navigation.route/Destination<#A, #B> // com.davils.kiro.application.core.navigation.route/destinationOf|destinationOf(kotlin.String;kotlin.String;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<0:1>;kotlin.Function1<com.davils.kiro.application.core.navigation.route.DestinationBuilder<0:0,0:1>,kotlin.Unit>){0§<com.davils.kiro.application.core.navigation.route.Route>;1§<kotlin.Any>}[0]
+final inline fun <#A: reified com.davils.kiro.application.core.navigation.route/Route, #B: reified kotlin/Any> com.davils.kiro.application.core.navigation.route/destination(kotlin/String, kotlin/String, noinline kotlin/Function1<com.davils.kiro.application.core.navigation.route/DestinationBuilder<#A, #B>, kotlin/Unit>): com.davils.kiro.application.core.navigation.route/Destination<#A, #B> // com.davils.kiro.application.core.navigation.route/destination|destination(kotlin.String;kotlin.String;kotlin.Function1<com.davils.kiro.application.core.navigation.route.DestinationBuilder<0:0,0:1>,kotlin.Unit>){0§<com.davils.kiro.application.core.navigation.route.Route>;1§<kotlin.Any>}[0]
