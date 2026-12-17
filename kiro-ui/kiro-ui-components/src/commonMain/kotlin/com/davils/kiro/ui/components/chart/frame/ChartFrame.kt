@@ -153,8 +153,9 @@ private fun Modifier.hoverInput(onHover: (Offset?) -> Unit): Modifier = pointerI
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent()
-            val position = event.changes.firstOrNull()?.position
-            onHover(position.takeIf { event.type != PointerEventType.Exit })
+            val change = event.changes.firstOrNull()
+            val isResting = event.type == PointerEventType.Move && change?.position == change?.previousPosition
+            if (!isResting) onHover(change?.position.takeIf { event.type != PointerEventType.Exit })
         }
     }
 }
