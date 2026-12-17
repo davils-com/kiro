@@ -1,32 +1,51 @@
 [versions]
-kotlin = "2.4.21"
-kreate = "5.7.2"
-kore = "2.5.0"
-knot = "1.2.0"
-compose = "1.12.2"
-skiko = "0.150.2"
-coroutines = "1.11.0"
-datetime = "0.8.0"
-jbr-api = "1.9.0"
-lucide = "1.71.0"
-kotlinpoet = "2.4.0"
-serialization = "1.13.0"
-kotest = "6.2.7"
+# build
+kotlin = "2.5.0"
+kreate = "5.12.0"
 
-# classpath patches to fix vulnerabilities
-#noinspection UnusedVersionCatalogEntry
-tooling-jackson = "2.23.0"
-#noinspection UnusedVersionCatalogEntry
-tooling-bouncycastle = "1.87"
-
-[libraries]
-# kore
-kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
-
-# knot
-knot-platform = { module = "com.davils:knot-platform", version.ref = "knot" }
+# davils
+kore = "3.4.1"
+knot = "4.0.0"
 
 # compose
+compose = "1.13.0"
+skiko = "0.156.1"
+
+# kotlinx
+coroutines = "1.11.0"
+datetime = "0.8.0"
+serialization = "1.13.0"
+
+# jetbrains runtime
+jbr-api = "1.12.0"
+
+# lucide, read by kiro.lucide through findVersion
+lucide = "1.94.0"
+kotlinpoet = "2.4.0"
+
+# testing of build-logic
+kotest = "6.2.7"
+
+# classpath patches to fix vulnerabilities, read by kiro.tool-classpaths through findVersion
+#noinspection UnusedVersionCatalogEntry
+tooling-jackson = "2.23.1"
+#noinspection UnusedVersionCatalogEntry
+tooling-bouncycastle = "1.87"
+#noinspection UnusedVersionCatalogEntry
+tooling-opentelemetry = "1.69.0"
+#noinspection UnusedVersionCatalogEntry
+tooling-guava = "33.8.0-jre"
+#noinspection UnusedVersionCatalogEntry
+tooling-lz4 = "1.16.0"
+
+[libraries]
+# kore: the foundation of every module
+kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
+
+# knot: the detection of the desktop platform in kiro-ui-components
+knot-platform = { module = "com.davils:knot-platform", version.ref = "knot" }
+
+# compose: Compose Foundation, the base of every component; never Material
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
@@ -34,7 +53,7 @@ compose-animation = { module = "org.jetbrains.compose.animation:animation", vers
 compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
 
-# skiko
+# skiko: the native renderer of Compose Desktop for every platform the tests and the gallery run on
 skiko-runtime-linux-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-linux-x64", version.ref = "skiko" }
 skiko-runtime-linux-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-linux-arm64", version.ref = "skiko" }
 skiko-runtime-macos-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-macos-x64", version.ref = "skiko" }
@@ -42,20 +61,20 @@ skiko-runtime-macos-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-ma
 skiko-runtime-windows-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-windows-x64", version.ref = "skiko" }
 skiko-runtime-windows-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-windows-arm64", version.ref = "skiko" }
 
-# coroutines
+# coroutines: the Swing dispatcher of the gallery and the test dispatcher of the Compose tests
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 
-# datetime
+# datetime: the dates of the calendars and pickers
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 
-# jetbrains runtime
+# jetbrains runtime: the custom title bar of kiro-ui-window
 jbr-api = { module = "org.jetbrains.runtime:jbr-api", version.ref = "jbr-api" }
 
-# lucide
+# lucide: the release archive the icons of kiro-ui-icons are generated from
 lucide-icons = { module = "lucide-icons:lucide-icons", version.ref = "lucide" }
 
-# lucide generator
+# lucide generator: writes the icons and reads the metadata of the archive in build-logic
 kotlinpoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinpoet" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 
@@ -70,6 +89,7 @@ compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin"
 kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.plugin", version.ref = "kreate" }
 
 [bundles]
+# the classpath of build-logic: the plugins it applies and the Lucide generator
 build-logic = [
     "kotlin-gradle-plugin",
     "compose-compiler-gradle-plugin",
@@ -78,16 +98,19 @@ build-logic = [
     "kotlinpoet",
     "kotlinx-serialization-json",
 ]
+# the tests of build-logic
 build-logic-testing = [
     "kotest-runner-junit5",
     "kotest-assertions-core",
 ]
+# what every module of the user interface builds on
 compose = [
     "compose-runtime",
     "compose-ui",
     "compose-foundation",
     "compose-animation",
 ]
+# added to the JVM tests of every module with Compose by kiro.compose through findBundle
 compose-testing = [
     "compose-ui-test",
     "kotlinx-coroutines-test",
@@ -98,6 +121,7 @@ compose-testing = [
     "skiko-runtime-windows-x64",
     "skiko-runtime-windows-arm64",
 ]
+# the desktop runtime of the gallery
 gallery-desktop = [
     "kotlinx-coroutines-swing",
     "skiko-runtime-linux-x64",
