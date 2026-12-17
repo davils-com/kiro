@@ -16,6 +16,7 @@ skiko = "0.156.1"
 
 # kotlinx
 coroutines = "1.11.0"
+atomicfu = "0.33.0"
 datetime = "0.8.0"
 serialization = "1.13.0"
 
@@ -86,10 +87,14 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 
+# atomicfu: lifted by a constraint of kiro-ui-core, so Compose, the coroutines and Konnect share one version in every
+# module
+kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
+
 # datetime: the dates of the calendars and pickers
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 
-# jetbrains runtime: the custom title bar of kiro-ui-window
+# jetbrains runtime: the custom title bar of kiro-ui-window; kiro-ui-core lifts the version Compose Desktop brings to it
 jbr-api = { module = "org.jetbrains.runtime:jbr-api", version.ref = "jbr-api" }
 
 # lucide: the release archive the icons of kiro-ui-icons are generated from

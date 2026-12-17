@@ -28,4 +28,9 @@ dependencies {
     commonMainApi(libs.kore.core)
     commonMainApi(libs.bundles.compose)
     commonMainImplementation(libs.compose.resources)
+
+    constraints {
+        commonMainApi(libs.kotlinx.atomicfu)
+        jvmMainApi(libs.jbr.api)
+    }
 }
