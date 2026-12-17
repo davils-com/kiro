@@ -175,31 +175,39 @@ private fun Addon(addon: GroupAddon, style: InputGroupAddonStyle, focus: FocusRe
 }
 
 private fun addonModifierOf(align: InputGroupAlign, style: InputGroupAddonStyle): Modifier = when (align) {
-    InputGroupAlign.InlineStart -> Modifier.wrapContentHeight(unbounded = true).padding(
-        start = style.inlinePadding,
-        top = style.verticalPadding,
-        bottom = style.verticalPadding,
-    )
+    InputGroupAlign.InlineStart -> {
+        Modifier.wrapContentHeight(unbounded = true).padding(
+            start = style.inlinePadding,
+            top = style.verticalPadding,
+            bottom = style.verticalPadding,
+        )
+    }
 
-    InputGroupAlign.InlineEnd -> Modifier.wrapContentHeight(unbounded = true).padding(
-        end = style.inlinePadding,
-        top = style.verticalPadding,
-        bottom = style.verticalPadding,
-    )
+    InputGroupAlign.InlineEnd -> {
+        Modifier.wrapContentHeight(unbounded = true).padding(
+            end = style.inlinePadding,
+            top = style.verticalPadding,
+            bottom = style.verticalPadding,
+        )
+    }
 
-    InputGroupAlign.BlockStart -> Modifier.fillMaxWidth().padding(
-        start = style.blockHorizontalPadding,
-        end = style.blockHorizontalPadding,
-        top = style.blockPadding,
-        bottom = style.verticalPadding,
-    )
+    InputGroupAlign.BlockStart -> {
+        Modifier.fillMaxWidth().padding(
+            start = style.blockHorizontalPadding,
+            end = style.blockHorizontalPadding,
+            top = style.blockPadding,
+            bottom = style.verticalPadding,
+        )
+    }
 
-    InputGroupAlign.BlockEnd -> Modifier.fillMaxWidth().padding(
-        start = style.blockHorizontalPadding,
-        end = style.blockHorizontalPadding,
-        top = style.verticalPadding,
-        bottom = style.blockPadding,
-    )
+    InputGroupAlign.BlockEnd -> {
+        Modifier.fillMaxWidth().padding(
+            start = style.blockHorizontalPadding,
+            end = style.blockHorizontalPadding,
+            top = style.verticalPadding,
+            bottom = style.blockPadding,
+        )
+    }
 }
 
 private fun isFixedHeight(control: GroupControl, addons: List<GroupAddon>): Boolean {

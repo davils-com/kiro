@@ -39,11 +39,15 @@ private val mirroredMoves: Map<RovingMove, RovingMove> = mapOf(
 )
 
 internal fun rovingMoveOf(key: Key, orientation: Orientation, isReversed: Boolean): RovingMove? = when (orientation) {
-    Orientation.Horizontal -> horizontalMoves[key]?.let { move ->
-        mirroredMoves[move]?.takeIf { isReversed } ?: move
+    Orientation.Horizontal -> {
+        horizontalMoves[key]?.let { move ->
+            mirroredMoves[move]?.takeIf { isReversed } ?: move
+        }
     }
 
-    Orientation.Vertical -> verticalMoves[key]
+    Orientation.Vertical -> {
+        verticalMoves[key]
+    }
 }
 
 internal fun rovingTarget(move: RovingMove, current: Int, isEnabled: List<Boolean>): Int? {

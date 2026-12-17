@@ -85,19 +85,23 @@ private fun SectionView(
     onCloseAll: () -> Unit,
 ) {
     when (section) {
-        SearchSection.Separator -> Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(look.separatorColor))
+        SearchSection.Separator -> {
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(look.separatorColor))
+        }
 
-        is SearchSection.Group -> Column(modifier = Modifier.padding(look.groupPadding)) {
-            section.heading?.let { heading -> Heading(text = heading, look = look) }
-            section.entries.forEachIndexed { position, entry ->
-                val index = first + position
-                MenuRow(
-                    entry = entry,
-                    isHighlighted = controller.highlighted == index,
-                    style = look.item,
-                    onHover = { controller.highlighted = index },
-                    onActivate = { controller.activate(entries = entries, index = index, onCloseAll = onCloseAll) },
-                )
+        is SearchSection.Group -> {
+            Column(modifier = Modifier.padding(look.groupPadding)) {
+                section.heading?.let { heading -> Heading(text = heading, look = look) }
+                section.entries.forEachIndexed { position, entry ->
+                    val index = first + position
+                    MenuRow(
+                        entry = entry,
+                        isHighlighted = controller.highlighted == index,
+                        style = look.item,
+                        onHover = { controller.highlighted = index },
+                        onActivate = { controller.activate(entries = entries, index = index, onCloseAll = onCloseAll) },
+                    )
+                }
             }
         }
     }

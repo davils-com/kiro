@@ -138,28 +138,44 @@ internal class BauhausRenderer(private val style: BauhausArtStyle) : ArtRenderer
     private fun DrawScope.drawShape(shape: BauhausShape, color: Color) {
         val center = Offset(x = cell / 2f, y = cell / 2f)
         when (shape) {
-            BauhausShape.QuarterCircle -> drawQuarter(color = color, corner = Offset.Zero, start = 0f, radius = cell)
+            BauhausShape.QuarterCircle -> {
+                drawQuarter(color = color, corner = Offset.Zero, start = 0f, radius = cell)
+            }
 
-            BauhausShape.HalfCircle -> drawArc(
-                color = color,
-                startAngle = 0f,
-                sweepAngle = HALF,
-                useCenter = true,
-                topLeft = Offset(x = 0f, y = -cell / 2f),
-                size = Size(width = cell, height = cell),
-            )
+            BauhausShape.HalfCircle -> {
+                drawArc(
+                    color = color,
+                    startAngle = 0f,
+                    sweepAngle = HALF,
+                    useCenter = true,
+                    topLeft = Offset(x = 0f, y = -cell / 2f),
+                    size = Size(width = cell, height = cell),
+                )
+            }
 
-            BauhausShape.Circle -> drawCircle(color = color, radius = cell * style.circle, center = center)
+            BauhausShape.Circle -> {
+                drawCircle(color = color, radius = cell * style.circle, center = center)
+            }
 
-            BauhausShape.Ring -> drawCircle(color = color, radius = cell * style.ring, center = center, style = ring)
+            BauhausShape.Ring -> {
+                drawCircle(color = color, radius = cell * style.ring, center = center, style = ring)
+            }
 
-            BauhausShape.Triangle -> drawPath(path = trianglePath, color = color)
+            BauhausShape.Triangle -> {
+                drawPath(path = trianglePath, color = color)
+            }
 
-            BauhausShape.Stripes -> drawStripes(color)
+            BauhausShape.Stripes -> {
+                drawStripes(color)
+            }
 
-            BauhausShape.DoubleQuarter -> drawDoubleQuarter(color)
+            BauhausShape.DoubleQuarter -> {
+                drawDoubleQuarter(color)
+            }
 
-            BauhausShape.Dot -> drawCircle(color = color, radius = cell * style.dot, center = dotCenter())
+            BauhausShape.Dot -> {
+                drawCircle(color = color, radius = cell * style.dot, center = dotCenter())
+            }
         }
     }
 

@@ -159,14 +159,20 @@ private fun pointsOf(magnitudes: Samples, plot: Rect, style: SpectrumAnalyzerSty
 private fun pathOf(points: List<Offset>, plot: Rect, style: SpectrumAnalyzerStyle): Path {
     val path = Path()
     when (style.curve) {
-        SpectrumCurve.Smooth -> path.smoothThrough(points)
+        SpectrumCurve.Smooth -> {
+            path.smoothThrough(points)
+        }
 
-        SpectrumCurve.Linear -> path.straightThrough(points)
+        SpectrumCurve.Linear -> {
+            path.straightThrough(points)
+        }
 
-        SpectrumCurve.Steps -> path.stepsThrough(
-            points = points,
-            width = plot.width / points.size.coerceAtLeast(minimumValue = 1),
-        )
+        SpectrumCurve.Steps -> {
+            path.stepsThrough(
+                points = points,
+                width = plot.width / points.size.coerceAtLeast(minimumValue = 1),
+            )
+        }
     }
     return path
 }

@@ -48,40 +48,52 @@ internal fun nativeMenusOf(menus: List<MenubarMenu>): List<NativeMenuEntry.Menu>
 private fun nativeEntriesOf(entries: List<MenuEntry>): List<NativeMenuEntry> = entries.map(::nativeEntryOf)
 
 private fun nativeEntryOf(entry: MenuEntry): NativeMenuEntry = when (entry) {
-    is MenuEntry.Action -> NativeMenuEntry.Item(
-        label = entry.label,
-        isEnabled = entry.isEnabled,
-        shortcut = entry.shortcut?.let(ShortcutParser::parse),
-        onClick = entry.onClick,
-    )
+    is MenuEntry.Action -> {
+        NativeMenuEntry.Item(
+            label = entry.label,
+            isEnabled = entry.isEnabled,
+            shortcut = entry.shortcut?.let(ShortcutParser::parse),
+            onClick = entry.onClick,
+        )
+    }
 
-    is MenuEntry.Check -> NativeMenuEntry.Checkbox(
-        label = entry.label,
-        isChecked = entry.isChecked,
-        isEnabled = entry.isEnabled,
-        shortcut = entry.shortcut?.let(ShortcutParser::parse),
-        onCheckedChange = entry.onCheckedChange,
-    )
+    is MenuEntry.Check -> {
+        NativeMenuEntry.Checkbox(
+            label = entry.label,
+            isChecked = entry.isChecked,
+            isEnabled = entry.isEnabled,
+            shortcut = entry.shortcut?.let(ShortcutParser::parse),
+            onCheckedChange = entry.onCheckedChange,
+        )
+    }
 
-    is MenuEntry.Radio -> NativeMenuEntry.Radio(
-        label = entry.label,
-        isSelected = entry.isSelected,
-        isEnabled = entry.isEnabled,
-        onSelect = entry.onSelect,
-    )
+    is MenuEntry.Radio -> {
+        NativeMenuEntry.Radio(
+            label = entry.label,
+            isSelected = entry.isSelected,
+            isEnabled = entry.isEnabled,
+            onSelect = entry.onSelect,
+        )
+    }
 
-    is MenuEntry.Sub -> NativeMenuEntry.Menu(
-        label = entry.label,
-        isEnabled = entry.isEnabled,
-        entries = nativeEntriesOf(entry.entries),
-    )
+    is MenuEntry.Sub -> {
+        NativeMenuEntry.Menu(
+            label = entry.label,
+            isEnabled = entry.isEnabled,
+            entries = nativeEntriesOf(entry.entries),
+        )
+    }
 
-    is MenuEntry.Label -> NativeMenuEntry.Item(
-        label = entry.text,
-        isEnabled = false,
-        shortcut = null,
-        onClick = nothing,
-    )
+    is MenuEntry.Label -> {
+        NativeMenuEntry.Item(
+            label = entry.text,
+            isEnabled = false,
+            shortcut = null,
+            onClick = nothing,
+        )
+    }
 
-    MenuEntry.Separator -> NativeMenuEntry.Separator
+    MenuEntry.Separator -> {
+        NativeMenuEntry.Separator
+    }
 }

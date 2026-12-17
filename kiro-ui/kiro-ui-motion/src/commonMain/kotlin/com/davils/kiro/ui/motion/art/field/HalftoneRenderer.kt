@@ -110,16 +110,22 @@ internal class HalftoneRenderer(private val style: HalftoneArtStyle) : ArtRender
         val across = ((x - size.width * HALF) * gradientX + (y - size.height * HALF) * gradientY) / extent + HALF
         val color = colors[stepOf(fraction = across)]
         when (style.shape) {
-            HalftoneShape.Circle -> drawCircle(
-                color = color,
-                radius = diameter * HALF,
-                center = Offset(x = x, y = y),
-                alpha = style.alpha,
-            )
+            HalftoneShape.Circle -> {
+                drawCircle(
+                    color = color,
+                    radius = diameter * HALF,
+                    center = Offset(x = x, y = y),
+                    alpha = style.alpha,
+                )
+            }
 
-            HalftoneShape.Square -> polygon(x = x, y = y, radius = diameter * SQUARE_RADIUS, color = color)
+            HalftoneShape.Square -> {
+                polygon(x = x, y = y, radius = diameter * SQUARE_RADIUS, color = color)
+            }
 
-            HalftoneShape.Diamond -> polygon(x = x, y = y, radius = diameter * HALF, color = color)
+            HalftoneShape.Diamond -> {
+                polygon(x = x, y = y, radius = diameter * HALF, color = color)
+            }
         }
     }
 

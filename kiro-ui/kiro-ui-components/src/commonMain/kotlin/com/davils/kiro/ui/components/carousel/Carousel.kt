@@ -88,7 +88,7 @@ public fun Carousel(
     val sign = signOf(
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl && orientation == Orientation.Horizontal,
     )
-    val step = { delta: Int -> scope.launch { state.animateScrollToPage(state.currentPage + delta) } }
+    val step: (Int) -> Unit = { delta -> scope.launch { state.animateScrollToPage(state.currentPage + delta) } }
     val keys = Modifier.onPreviewKeyEvent { event ->
         val delta = keyDeltas[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
         delta?.let { amount -> step(amount * sign) }
@@ -97,17 +97,21 @@ public fun Carousel(
     val pageSize = PerViewPageSize(itemsPerView)
     Box(modifier = modifier.then(Modifier.semantics { isTraversalGroup = true }.then(keys).focusable())) {
         when (orientation) {
-            Orientation.Horizontal -> HorizontalPager(
-                state = state,
-                pageSize = pageSize,
-                pageSpacing = style.spacing,
-            ) { page -> item(page) }
+            Orientation.Horizontal -> {
+                HorizontalPager(
+                    state = state,
+                    pageSize = pageSize,
+                    pageSpacing = style.spacing,
+                ) { page -> item(page) }
+            }
 
-            Orientation.Vertical -> VerticalPager(
-                state = state,
-                pageSize = pageSize,
-                pageSpacing = style.spacing,
-            ) { page -> item(page) }
+            Orientation.Vertical -> {
+                VerticalPager(
+                    state = state,
+                    pageSize = pageSize,
+                    pageSpacing = style.spacing,
+                ) { page -> item(page) }
+            }
         }
         if (isNavigationShown) {
             NavigationButton(
@@ -160,17 +164,21 @@ private fun BoxScope.NavigationButton(
 }
 
 private fun positionOf(orientation: Orientation, isStart: Boolean, offset: Dp): ButtonPosition = when (orientation) {
-    Orientation.Horizontal -> ButtonPosition(
-        alignment = Alignment.CenterStart.takeIf { isStart } ?: Alignment.CenterEnd,
-        offset = DpOffset(x = -offset, y = 0.dp).takeIf { isStart } ?: DpOffset(x = offset, y = 0.dp),
-        rotation = 0f,
-    )
+    Orientation.Horizontal -> {
+        ButtonPosition(
+            alignment = Alignment.CenterStart.takeIf { isStart } ?: Alignment.CenterEnd,
+            offset = DpOffset(x = -offset, y = 0.dp).takeIf { isStart } ?: DpOffset(x = offset, y = 0.dp),
+            rotation = 0f,
+        )
+    }
 
-    Orientation.Vertical -> ButtonPosition(
-        alignment = Alignment.TopCenter.takeIf { isStart } ?: Alignment.BottomCenter,
-        offset = DpOffset(x = 0.dp, y = -offset).takeIf { isStart } ?: DpOffset(x = 0.dp, y = offset),
-        rotation = QUARTER_TURN,
-    )
+    Orientation.Vertical -> {
+        ButtonPosition(
+            alignment = Alignment.TopCenter.takeIf { isStart } ?: Alignment.BottomCenter,
+            offset = DpOffset(x = 0.dp, y = -offset).takeIf { isStart } ?: DpOffset(x = 0.dp, y = offset),
+            rotation = QUARTER_TURN,
+        )
+    }
 }
 
 private fun signOf(isReversed: Boolean): Int {

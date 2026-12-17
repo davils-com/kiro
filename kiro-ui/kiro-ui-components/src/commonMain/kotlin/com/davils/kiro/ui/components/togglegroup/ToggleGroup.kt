@@ -117,19 +117,19 @@ public fun <T> ToggleGroup(
     }
     val arranged = Arrangement.spacedBy(style.spacing)
     when (orientation) {
-        Orientation.Horizontal -> Row(
-            modifier = modifier.then(keys),
-            horizontalArrangement = arranged,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items()
+        Orientation.Horizontal -> {
+            Row(
+                modifier = modifier.then(keys),
+                horizontalArrangement = arranged,
+                verticalAlignment = Alignment.CenterVertically,
+            ) { items() }
         }
 
-        Orientation.Vertical -> Column(
-            modifier = modifier.width(IntrinsicSize.Max).then(keys),
-            verticalArrangement = arranged,
-        ) {
-            items()
+        Orientation.Vertical -> {
+            Column(
+                modifier = modifier.width(IntrinsicSize.Max).then(keys),
+                verticalArrangement = arranged,
+            ) { items() }
         }
     }
 }

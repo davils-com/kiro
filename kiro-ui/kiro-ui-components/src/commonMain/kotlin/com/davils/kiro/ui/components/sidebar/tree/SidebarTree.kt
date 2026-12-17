@@ -136,18 +136,22 @@ private fun <T> TreeNodeView(node: TreeNode<T>, depth: Int, context: TreeContext
         onDispose { context.focusers.remove(node.value) }
     }
     when (node) {
-        is TreeNode.Leaf<T> -> TreeRow(
-            node = node,
-            depth = depth,
-            isExpanded = null,
-            focus = focus,
-            context = context,
-        ) {
-            context.state.select(node.value)
-            node.onClick()
+        is TreeNode.Leaf<T> -> {
+            TreeRow(
+                node = node,
+                depth = depth,
+                isExpanded = null,
+                focus = focus,
+                context = context,
+            ) {
+                context.state.select(node.value)
+                node.onClick()
+            }
         }
 
-        is TreeNode.Branch<T> -> TreeBranch(branch = node, depth = depth, focus = focus, context = context)
+        is TreeNode.Branch<T> -> {
+            TreeBranch(branch = node, depth = depth, focus = focus, context = context)
+        }
     }
 }
 

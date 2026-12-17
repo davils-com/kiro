@@ -171,8 +171,8 @@ public fun QuestionnaireChoiceDescription(text: String, modifier: Modifier = Mod
 
 @Composable
 private fun ShortcutRegistration(context: QuestionnaireContext, shortcut: Char?, value: String, enabled: Boolean) {
-    DisposableEffect(context, shortcut, value, enabled) {
-        val key = shortcut?.lowercaseChar().takeIf { enabled }
+    val key = shortcut?.lowercaseChar().takeIf { enabled }
+    DisposableEffect(context, key, value) {
         key?.let { registered -> context.shortcuts[registered] = value }
         onDispose { key?.let { registered -> context.shortcuts.remove(registered) } }
     }

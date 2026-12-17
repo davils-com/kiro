@@ -34,19 +34,23 @@ internal fun GroupItem?.shapeOr(shape: Shape): Shape {
     val isStartRound = item.isFirst
     val isEndRound = item.isLast
     return when (item.orientation) {
-        Orientation.Horizontal -> RoundedCornerShape(
-            topStart = cornerOf(isStartRound, round),
-            bottomStart = cornerOf(isStartRound, round),
-            topEnd = cornerOf(isEndRound, round),
-            bottomEnd = cornerOf(isEndRound, round),
-        )
+        Orientation.Horizontal -> {
+            RoundedCornerShape(
+                topStart = cornerOf(isStartRound, round),
+                bottomStart = cornerOf(isStartRound, round),
+                topEnd = cornerOf(isEndRound, round),
+                bottomEnd = cornerOf(isEndRound, round),
+            )
+        }
 
-        Orientation.Vertical -> RoundedCornerShape(
-            topStart = cornerOf(isStartRound, round),
-            topEnd = cornerOf(isStartRound, round),
-            bottomStart = cornerOf(isEndRound, round),
-            bottomEnd = cornerOf(isEndRound, round),
-        )
+        Orientation.Vertical -> {
+            RoundedCornerShape(
+                topStart = cornerOf(isStartRound, round),
+                topEnd = cornerOf(isStartRound, round),
+                bottomStart = cornerOf(isEndRound, round),
+                bottomEnd = cornerOf(isEndRound, round),
+            )
+        }
     }
 }
 
@@ -62,15 +66,19 @@ private fun Modifier.overlapping(item: GroupItem, overlap: Dp): Modifier {
         val placeable = measurable.measure(constraints)
         val pixels = overlap.roundToPx()
         when (item.orientation) {
-            Orientation.Horizontal -> layout(
-                width = placeable.width - pixels,
-                height = placeable.height,
-            ) { placeable.placeRelative(x = -pixels, y = 0) }
+            Orientation.Horizontal -> {
+                layout(
+                    width = placeable.width - pixels,
+                    height = placeable.height,
+                ) { placeable.placeRelative(x = -pixels, y = 0) }
+            }
 
-            Orientation.Vertical -> layout(
-                width = placeable.width,
-                height = placeable.height - pixels,
-            ) { placeable.place(x = 0, y = -pixels) }
+            Orientation.Vertical -> {
+                layout(
+                    width = placeable.width,
+                    height = placeable.height - pixels,
+                ) { placeable.place(x = 0, y = -pixels) }
+            }
         }
     }
 }

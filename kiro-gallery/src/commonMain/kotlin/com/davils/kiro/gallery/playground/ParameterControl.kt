@@ -43,26 +43,32 @@ internal fun ParameterControl(
     onChange: (Setting) -> Unit,
 ) {
     when (val control = parameter.control) {
-        is Control.Slider -> LabeledSlider(
-            name = parameter.name,
-            value = (setting as? Setting.Amount)?.value ?: control.range.start,
-            valueText = parameter.valueCode(setting),
-            control = control,
-            modifier = modifier,
-        ) { amount -> onChange(Setting.Amount(value = amount)) }
+        is Control.Slider -> {
+            LabeledSlider(
+                name = parameter.name,
+                value = (setting as? Setting.Amount)?.value ?: control.range.start,
+                valueText = parameter.valueCode(setting),
+                control = control,
+                modifier = modifier,
+            ) { amount -> onChange(Setting.Amount(value = amount)) }
+        }
 
-        Control.Toggle -> ToggleControl(
-            name = parameter.name,
-            isOn = (setting as? Setting.Flag)?.isOn == true,
-            modifier = modifier,
-        ) { isOn -> onChange(Setting.Flag(isOn = isOn)) }
+        Control.Toggle -> {
+            ToggleControl(
+                name = parameter.name,
+                isOn = (setting as? Setting.Flag)?.isOn == true,
+                modifier = modifier,
+            ) { isOn -> onChange(Setting.Flag(isOn = isOn)) }
+        }
 
-        is Control.Menu -> MenuControl(
-            name = parameter.name,
-            index = (setting as? Setting.Pick)?.index ?: -1,
-            labels = control.labels,
-            modifier = modifier,
-        ) { index -> onChange(Setting.Pick(index = index)) }
+        is Control.Menu -> {
+            MenuControl(
+                name = parameter.name,
+                index = (setting as? Setting.Pick)?.index ?: -1,
+                labels = control.labels,
+                modifier = modifier,
+            ) { index -> onChange(Setting.Pick(index = index)) }
+        }
     }
 }
 

@@ -30,18 +30,15 @@ private const val DAYS_IN_WEEK: Int = 7
 private const val THURSDAY_OFFSET: Int = 3
 
 private val dayMoves: Map<Key, (LocalDate, DayOfWeek) -> LocalDate> = mapOf(
-    Key.DirectionLeft to { date, _ -> date.minus(DatePeriod(days = 1)) },
-    Key.DirectionRight to { date, _ -> date.plus(DatePeriod(days = 1)) },
-    Key.DirectionUp to { date, _ -> date.minus(DatePeriod(days = DAYS_IN_WEEK)) },
-    Key.DirectionDown to { date, _ -> date.plus(DatePeriod(days = DAYS_IN_WEEK)) },
-    Key.PageUp to { date, _ -> date.minus(DatePeriod(months = 1)) },
-    Key.PageDown to { date, _ -> date.plus(DatePeriod(months = 1)) },
+    Key.DirectionLeft to { date, _ -> date - DatePeriod(days = 1) },
+    Key.DirectionRight to { date, _ -> date + DatePeriod(days = 1) },
+    Key.DirectionUp to { date, _ -> date - DatePeriod(days = DAYS_IN_WEEK) },
+    Key.DirectionDown to { date, _ -> date + DatePeriod(days = DAYS_IN_WEEK) },
+    Key.PageUp to { date, _ -> date - DatePeriod(months = 1) },
+    Key.PageDown to { date, _ -> date + DatePeriod(months = 1) },
     Key.MoveHome to { date, first -> weekStartOf(date = date, firstDayOfWeek = first) },
     Key.MoveEnd to { date, first ->
-        weekStartOf(
-            date = date,
-            firstDayOfWeek = first,
-        ).plus(DatePeriod(days = DAYS_IN_WEEK - 1))
+        weekStartOf(date = date, firstDayOfWeek = first) + DatePeriod(days = DAYS_IN_WEEK - 1)
     },
 )
 
@@ -52,18 +49,18 @@ private val mirroredKeys: Map<Key, Key> = mapOf(
 
 internal fun weekStartOf(date: LocalDate, firstDayOfWeek: DayOfWeek): LocalDate {
     val offset = (date.dayOfWeek.isoDayNumber - firstDayOfWeek.isoDayNumber + DAYS_IN_WEEK) % DAYS_IN_WEEK
-    return date.minus(DatePeriod(days = offset))
+    return date - DatePeriod(days = offset)
 }
 
 internal fun weeksOf(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<LocalDate>> {
     val start = weekStartOf(date = month.firstDay, firstDayOfWeek = firstDayOfWeek)
-    val weeks = generateSequence(start) { week -> week.plus(DatePeriod(days = DAYS_IN_WEEK)) }
+    val weeks = generateSequence(start) { week -> week + DatePeriod(days = DAYS_IN_WEEK) }
     val shown = weeks.takeWhile { week -> week <= month.lastDay }
-    return shown.map { week -> List(DAYS_IN_WEEK) { day -> week.plus(DatePeriod(days = day)) } }.toList()
+    return shown.map { week -> List(DAYS_IN_WEEK) { day -> week + DatePeriod(days = day) } }.toList()
 }
 
 internal fun isoWeekOf(date: LocalDate): Int {
-    val thursday = date.plus(DatePeriod(days = THURSDAY_OFFSET - (date.dayOfWeek.isoDayNumber - 1)))
+    val thursday = date + DatePeriod(days = THURSDAY_OFFSET - (date.dayOfWeek.isoDayNumber - 1))
     return (thursday.dayOfYear - 1) / DAYS_IN_WEEK + 1
 }
 

@@ -52,17 +52,21 @@ internal fun <T> IconTree(
 private fun <T> IconNode(node: TreeNode<T>, state: SidebarTreeState<T>, style: SidebarStyle) {
     val isActive = state.selected == node.value || state.parents.isAncestor(of = state.selected, candidate = node.value)
     when (node) {
-        is TreeNode.Leaf<T> -> SidebarMenuButton(
-            onClick = {
-                state.select(node.value)
-                node.onClick()
-            },
-            isActive = isActive,
-            tooltip = node.label,
-            style = style,
-        ) { Glyph(node = node) }
+        is TreeNode.Leaf<T> -> {
+            SidebarMenuButton(
+                onClick = {
+                    state.select(node.value)
+                    node.onClick()
+                },
+                isActive = isActive,
+                tooltip = node.label,
+                style = style,
+            ) { Glyph(node = node) }
+        }
 
-        is TreeNode.Branch<T> -> Flyout(branch = node, state = state, isActive = isActive, style = style)
+        is TreeNode.Branch<T> -> {
+            Flyout(branch = node, state = state, isActive = isActive, style = style)
+        }
     }
 }
 
@@ -105,19 +109,23 @@ private fun <T> MenuScope.menuOf(nodes: List<TreeNode<T>>, state: SidebarTreeSta
 
 private fun <T> MenuScope.entryOf(node: TreeNode<T>, state: SidebarTreeState<T>) {
     when (node) {
-        is TreeNode.Leaf<T> -> item(
-            label = node.label,
-            onClick = {
-                state.select(node.value)
-                node.onClick()
-            },
-            icon = node.icon,
-        )
+        is TreeNode.Leaf<T> -> {
+            item(
+                label = node.label,
+                onClick = {
+                    state.select(node.value)
+                    node.onClick()
+                },
+                icon = node.icon,
+            )
+        }
 
-        is TreeNode.Branch<T> -> sub(
-            label = node.label,
-            icon = node.icon,
-        ) { menuOf(nodes = node.children, state = state) }
+        is TreeNode.Branch<T> -> {
+            sub(
+                label = node.label,
+                icon = node.icon,
+            ) { menuOf(nodes = node.children, state = state) }
+        }
     }
 }
 

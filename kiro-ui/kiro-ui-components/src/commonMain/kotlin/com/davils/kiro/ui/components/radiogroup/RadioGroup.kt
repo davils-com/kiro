@@ -106,16 +106,20 @@ public fun <T> RadioGroup(
     val arranged = Arrangement.spacedBy(style.groupGap)
     val grouped = modifier.selectableGroup().then(keys)
     when (orientation) {
-        Orientation.Vertical -> Column(modifier = grouped, verticalArrangement = arranged) {
-            group.content()
+        Orientation.Vertical -> {
+            Column(modifier = grouped, verticalArrangement = arranged) {
+                group.content()
+            }
         }
 
-        Orientation.Horizontal -> Row(
-            modifier = grouped,
-            horizontalArrangement = arranged,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            group.content()
+        Orientation.Horizontal -> {
+            Row(
+                modifier = grouped,
+                horizontalArrangement = arranged,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                group.content()
+            }
         }
     }
 }

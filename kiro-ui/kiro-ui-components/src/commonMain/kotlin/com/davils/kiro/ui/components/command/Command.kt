@@ -168,12 +168,16 @@ private fun openPage(controller: MenuController, items: List<CommandItem>, state
 
 private fun searchSectionsOf(sections: List<CommandSection>): List<SearchSection> = sections.map { section ->
     when (section) {
-        CommandSection.Separator -> SearchSection.Separator
+        CommandSection.Separator -> {
+            SearchSection.Separator
+        }
 
-        is CommandSection.Group -> SearchSection.Group(
-            heading = section.heading,
-            entries = section.items.map(::entryOf),
-        )
+        is CommandSection.Group -> {
+            SearchSection.Group(
+                heading = section.heading,
+                entries = section.items.map(::entryOf),
+            )
+        }
     }
 }
 

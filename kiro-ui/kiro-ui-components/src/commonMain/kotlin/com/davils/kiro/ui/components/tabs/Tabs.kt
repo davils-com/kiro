@@ -114,23 +114,22 @@ public fun <T> Tabs(
         }
     }
     when (orientation) {
-        Orientation.Horizontal -> Column(
-            modifier = modifier,
-            verticalArrangement = Arrangement.spacedBy(style.gap),
-        ) {
-            Row(
-                modifier = list,
-                horizontalArrangement = Arrangement.spacedBy(style.listGap),
-            ) { triggers(Modifier.weight(1f)) }
-            TabPanel(entry = entries.getOrNull(current), style = style)
+        Orientation.Horizontal -> {
+            Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(style.gap)) {
+                Row(modifier = list, horizontalArrangement = Arrangement.spacedBy(style.listGap)) {
+                    triggers(Modifier.weight(1f))
+                }
+                TabPanel(entry = entries.getOrNull(current), style = style)
+            }
         }
 
-        Orientation.Vertical -> Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(style.gap)) {
-            Column(
-                modifier = list,
-                verticalArrangement = Arrangement.spacedBy(style.listGap),
-            ) { triggers(Modifier.fillMaxWidth()) }
-            TabPanel(entry = entries.getOrNull(current), style = style)
+        Orientation.Vertical -> {
+            Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(style.gap)) {
+                Column(modifier = list, verticalArrangement = Arrangement.spacedBy(style.listGap)) {
+                    triggers(Modifier.fillMaxWidth())
+                }
+                TabPanel(entry = entries.getOrNull(current), style = style)
+            }
         }
     }
 }

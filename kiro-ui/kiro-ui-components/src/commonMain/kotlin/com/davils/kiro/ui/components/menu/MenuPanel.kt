@@ -206,43 +206,49 @@ private fun MenuEntryView(
     nesting: MenuNesting,
 ) {
     when (entry) {
-        is MenuEntry.Label -> Text(
-            text = entry.text,
-            modifier = Modifier.padding(
-                start = style.insetPadding.takeIf { entry.isInset } ?: style.itemHorizontalPadding,
-                end = style.itemHorizontalPadding,
-                top = style.itemVerticalPadding,
-                bottom = style.itemVerticalPadding,
-            ),
-            style = style.labelStyle,
-            color = style.labelColor,
-        )
-
-        MenuEntry.Separator -> Box(
-            modifier = Modifier
-                .bleed(style.panel.padding)
-                .padding(vertical = style.separatorSpacing)
-                .height(1.dp)
-                .background(style.separatorColor),
-        )
-
-        is MenuEntry.Interactive -> Box {
-            MenuRow(
-                entry = entry,
-                isHighlighted = controller.highlighted == index,
-                style = style,
-                onHover = { controller.hover(entries = entries, index = index) },
-                onActivate = { controller.activate(entries = entries, index = index, onCloseAll = onCloseAll) },
+        is MenuEntry.Label -> {
+            Text(
+                text = entry.text,
+                modifier = Modifier.padding(
+                    start = style.insetPadding.takeIf { entry.isInset } ?: style.itemHorizontalPadding,
+                    end = style.itemHorizontalPadding,
+                    top = style.itemVerticalPadding,
+                    bottom = style.itemVerticalPadding,
+                ),
+                style = style.labelStyle,
+                color = style.labelColor,
             )
-            if (entry is MenuEntry.Sub) {
-                SubPopup(
-                    sub = entry,
-                    isOpen = controller.openSub == index,
-                    controller = controller,
+        }
+
+        MenuEntry.Separator -> {
+            Box(
+                modifier = Modifier
+                    .bleed(style.panel.padding)
+                    .padding(vertical = style.separatorSpacing)
+                    .height(1.dp)
+                    .background(style.separatorColor),
+            )
+        }
+
+        is MenuEntry.Interactive -> {
+            Box {
+                MenuRow(
+                    entry = entry,
+                    isHighlighted = controller.highlighted == index,
                     style = style,
-                    onCloseAll = onCloseAll,
-                    nesting = nesting,
+                    onHover = { controller.hover(entries = entries, index = index) },
+                    onActivate = { controller.activate(entries = entries, index = index, onCloseAll = onCloseAll) },
                 )
+                if (entry is MenuEntry.Sub) {
+                    SubPopup(
+                        sub = entry,
+                        isOpen = controller.openSub == index,
+                        controller = controller,
+                        style = style,
+                        onCloseAll = onCloseAll,
+                        nesting = nesting,
+                    )
+                }
             }
         }
     }

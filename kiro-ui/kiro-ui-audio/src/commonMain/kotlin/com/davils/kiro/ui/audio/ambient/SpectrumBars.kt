@@ -133,21 +133,25 @@ private fun DrawScope.drawBars(
         val height = reach * level
         val left = slot * band + (slot - width) / 2f
         when (style.look) {
-            BarLook.Solid -> drawRoundRect(
-                brush = brush,
-                topLeft = Offset(x = left, y = base - height),
-                size = Size(width = width, height = height),
-                cornerRadius = radius,
-            )
+            BarLook.Solid -> {
+                drawRoundRect(
+                    brush = brush,
+                    topLeft = Offset(x = left, y = base - height),
+                    size = Size(width = width, height = height),
+                    cornerRadius = radius,
+                )
+            }
 
-            BarLook.Segmented -> drawBlocks(
-                left = left,
-                width = width,
-                base = base,
-                height = height,
-                brush = brush,
-                style = style,
-            )
+            BarLook.Segmented -> {
+                drawBlocks(
+                    left = left,
+                    width = width,
+                    base = base,
+                    height = height,
+                    brush = brush,
+                    style = style,
+                )
+            }
         }
         val hold = spectrum.holds?.get(band)
         if (withCaps && hold != null && style.capHeight.toPx() > 0f) {

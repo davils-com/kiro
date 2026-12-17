@@ -142,20 +142,24 @@ private fun DrawScope.drawTrace(scope: AudioScope, radius: Float, style: Goniome
     }
     val color = style.traceColor.copy(alpha = style.traceAlpha)
     when (style.trace) {
-        ScopeTrace.Dots -> drawPoints(
-            points = points,
-            pointMode = PointMode.Points,
-            color = color,
-            strokeWidth = style.dotSize.toPx(),
-            cap = StrokeCap.Round,
-        )
+        ScopeTrace.Dots -> {
+            drawPoints(
+                points = points,
+                pointMode = PointMode.Points,
+                color = color,
+                strokeWidth = style.dotSize.toPx(),
+                cap = StrokeCap.Round,
+            )
+        }
 
-        ScopeTrace.Lines -> drawPoints(
-            points = points,
-            pointMode = PointMode.Polygon,
-            color = color,
-            strokeWidth = style.lineWidth.toPx(),
-            cap = StrokeCap.Round,
-        )
+        ScopeTrace.Lines -> {
+            drawPoints(
+                points = points,
+                pointMode = PointMode.Polygon,
+                color = color,
+                strokeWidth = style.lineWidth.toPx(),
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }

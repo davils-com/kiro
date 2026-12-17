@@ -115,36 +115,58 @@ public class TimelineState(
      */
     public fun apply(action: TimelineAction) {
         when (action) {
-            is TimelineAction.Select -> selection = action.clip?.takeIf { id -> clips().any { clip -> clip.id == id } }
+            is TimelineAction.Select -> {
+                selection = action.clip?.takeIf { id -> clips().any { clip -> clip.id == id } }
+            }
 
-            is TimelineAction.Move -> change(
-                action.clip,
-            ) { clip -> clip.copy(start = action.start.coerceAtLeast(Duration.ZERO)) }
+            is TimelineAction.Move -> {
+                change(
+                    action.clip,
+                ) { clip -> clip.copy(start = action.start.coerceAtLeast(Duration.ZERO)) }
+            }
 
-            is TimelineAction.Trim -> change(
-                action.clip,
-            ) { clip -> trimmed(clip = clip, edge = action.edge, at = action.at) }
+            is TimelineAction.Trim -> {
+                change(
+                    action.clip,
+                ) { clip -> trimmed(clip = clip, edge = action.edge, at = action.at) }
+            }
 
-            is TimelineAction.Fade -> change(
-                action.clip,
-            ) { clip -> faded(clip = clip, edge = action.edge, length = action.length) }
+            is TimelineAction.Fade -> {
+                change(
+                    action.clip,
+                ) { clip -> faded(clip = clip, edge = action.edge, length = action.length) }
+            }
 
-            is TimelineAction.Gain -> change(action.clip) { clip -> clip.copy(gain = gained(action.gain)) }
+            is TimelineAction.Gain -> {
+                change(action.clip) { clip -> clip.copy(gain = gained(action.gain)) }
+            }
 
-            is TimelineAction.Seek -> playhead = action.position.coerceIn(
-                minimumValue = Duration.ZERO,
-                maximumValue = duration,
-            )
+            is TimelineAction.Seek -> {
+                playhead = action.position.coerceIn(
+                    minimumValue = Duration.ZERO,
+                    maximumValue = duration,
+                )
+            }
 
-            is TimelineAction.Zoom -> zoomTo(zoom = action.zoom, anchor = action.anchor)
+            is TimelineAction.Zoom -> {
+                zoomTo(zoom = action.zoom, anchor = action.anchor)
+            }
 
-            is TimelineAction.Scroll -> scroll = action.offset.coerceAtLeast(Duration.ZERO)
+            is TimelineAction.Scroll -> {
+                scroll = action.offset.coerceAtLeast(Duration.ZERO)
+            }
 
-            is TimelineAction.Mute -> switch(action.lane) { lane -> lane.copy(isMuted = !lane.isMuted) }
+            is TimelineAction.Mute -> {
+                switch(action.lane) { lane -> lane.copy(isMuted = !lane.isMuted) }
+            }
 
-            is TimelineAction.Solo -> switch(action.lane) { lane -> lane.copy(isSoloed = !lane.isSoloed) }
+            is TimelineAction.Solo -> {
+                switch(action.lane) { lane -> lane.copy(isSoloed = !lane.isSoloed) }
+            }
 
-            is TimelineAction.Arm -> switch(action.lane) { lane -> lane.copy(isArmed = !lane.isArmed) }
+            is TimelineAction.Arm -> {
+                switch(action.lane) { lane -> lane.copy(isArmed = !lane.isArmed) }
+            }
         }
     }
 
@@ -202,13 +224,17 @@ public class TimelineState(
     }
 
     private fun faded(clip: Clip, edge: ClipEdge, length: Duration): Clip = when (edge) {
-        ClipEdge.Start -> clip.copy(
-            fadeIn = length.coerceIn(minimumValue = Duration.ZERO, maximumValue = clip.length - clip.fadeOut),
-        )
+        ClipEdge.Start -> {
+            clip.copy(
+                fadeIn = length.coerceIn(minimumValue = Duration.ZERO, maximumValue = clip.length - clip.fadeOut),
+            )
+        }
 
-        ClipEdge.End -> clip.copy(
-            fadeOut = length.coerceIn(minimumValue = Duration.ZERO, maximumValue = clip.length - clip.fadeIn),
-        )
+        ClipEdge.End -> {
+            clip.copy(
+                fadeOut = length.coerceIn(minimumValue = Duration.ZERO, maximumValue = clip.length - clip.fadeIn),
+            )
+        }
     }
 
     private fun gained(gain: Decibels): Decibels =

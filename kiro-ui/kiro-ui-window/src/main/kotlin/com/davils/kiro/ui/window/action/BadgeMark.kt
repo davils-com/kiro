@@ -34,30 +34,34 @@ internal const val BADGE_TAG: String = "title-bar-badge"
 @Composable
 internal fun BadgeMark(badge: TitleBarBadge, style: TitleBarStyle, modifier: Modifier = Modifier) {
     when (badge) {
-        TitleBarBadge.Dot -> Box(
-            modifier = modifier.then(
-                Modifier
-                    .testTag(BADGE_TAG)
-                    .size(style.badgeDotSize)
-                    .background(style.badgeColor, CircleShape),
-            ),
-        )
-
-        is TitleBarBadge.Count -> Box(
-            modifier = modifier.then(
-                Modifier
-                    .testTag(BADGE_TAG)
-                    .defaultMinSize(minWidth = style.badgeMinSize, minHeight = style.badgeMinSize)
-                    .background(style.badgeColor, CircleShape)
-                    .padding(horizontal = style.badgePadding),
-            ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = style.labels.badge(badge.value, style.badgeLimit),
-                style = style.badgeTextStyle,
-                color = style.badgeContent,
+        TitleBarBadge.Dot -> {
+            Box(
+                modifier = modifier.then(
+                    Modifier
+                        .testTag(BADGE_TAG)
+                        .size(style.badgeDotSize)
+                        .background(style.badgeColor, CircleShape),
+                ),
             )
+        }
+
+        is TitleBarBadge.Count -> {
+            Box(
+                modifier = modifier.then(
+                    Modifier
+                        .testTag(BADGE_TAG)
+                        .defaultMinSize(minWidth = style.badgeMinSize, minHeight = style.badgeMinSize)
+                        .background(style.badgeColor, CircleShape)
+                        .padding(horizontal = style.badgePadding),
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = style.labels.badge(badge.value, style.badgeLimit),
+                    style = style.badgeTextStyle,
+                    color = style.badgeContent,
+                )
+            }
         }
     }
 }

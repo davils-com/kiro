@@ -31,18 +31,26 @@ internal fun shapeOf(physical: Physical, radius: Dp): Shape {
     val round = CornerSize(radius)
     val square = CornerSize(0.dp)
     return when (physical) {
-        Physical.Bottom -> RoundedCornerShape(
-            topStart = round,
-            topEnd = round,
-            bottomEnd = square,
-            bottomStart = square,
-        )
+        Physical.Bottom -> {
+            RoundedCornerShape(
+                topStart = round,
+                topEnd = round,
+                bottomEnd = square,
+                bottomStart = square,
+            )
+        }
 
-        Physical.Top -> RoundedCornerShape(topStart = square, topEnd = square, bottomEnd = round, bottomStart = round)
+        Physical.Top -> {
+            RoundedCornerShape(topStart = square, topEnd = square, bottomEnd = round, bottomStart = round)
+        }
 
-        Physical.Left -> RoundedCornerShape(topStart = square, topEnd = round, bottomEnd = round, bottomStart = square)
+        Physical.Left -> {
+            RoundedCornerShape(topStart = square, topEnd = round, bottomEnd = round, bottomStart = square)
+        }
 
-        Physical.Right -> RoundedCornerShape(topStart = round, topEnd = square, bottomEnd = square, bottomStart = round)
+        Physical.Right -> {
+            RoundedCornerShape(topStart = round, topEnd = square, bottomEnd = square, bottomStart = round)
+        }
     }
 }
 

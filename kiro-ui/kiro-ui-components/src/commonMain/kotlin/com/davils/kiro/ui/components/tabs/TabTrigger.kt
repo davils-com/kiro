@@ -131,17 +131,21 @@ private fun DrawScope.drawIndicator(color: Color, orientation: Orientation, styl
     val indicator = style.indicator ?: return
     val thickness = indicator.thickness.toPx()
     when (orientation) {
-        Orientation.Horizontal -> drawRect(
-            color = color,
-            topLeft = Offset(x = 0f, y = size.height + indicator.offset.toPx() - thickness),
-            size = Size(width = size.width, height = thickness),
-        )
+        Orientation.Horizontal -> {
+            drawRect(
+                color = color,
+                topLeft = Offset(x = 0f, y = size.height + indicator.offset.toPx() - thickness),
+                size = Size(width = size.width, height = thickness),
+            )
+        }
 
-        Orientation.Vertical -> drawRect(
-            color = color,
-            topLeft = Offset(x = size.width + indicator.verticalOffset.toPx() - thickness, y = 0f),
-            size = Size(width = thickness, height = size.height),
-        )
+        Orientation.Vertical -> {
+            drawRect(
+                color = color,
+                topLeft = Offset(x = size.width + indicator.verticalOffset.toPx() - thickness, y = 0f),
+                size = Size(width = thickness, height = size.height),
+            )
+        }
     }
 }
 

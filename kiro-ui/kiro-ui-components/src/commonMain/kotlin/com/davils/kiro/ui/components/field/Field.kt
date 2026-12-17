@@ -134,14 +134,20 @@ public fun Field(
             .fillMaxWidth()
             .semantics { isTraversalGroup = true }
         when (orientation) {
-            FieldOrientation.Vertical -> VerticalField(modifier = grouped, style = style, content = content)
+            FieldOrientation.Vertical -> {
+                VerticalField(modifier = grouped, style = style, content = content)
+            }
 
-            FieldOrientation.Horizontal -> HorizontalField(modifier = grouped, style = style, content = content)
+            FieldOrientation.Horizontal -> {
+                HorizontalField(modifier = grouped, style = style, content = content)
+            }
 
-            FieldOrientation.Responsive -> BoxWithConstraints(modifier = grouped) {
-                val isWide = maxWidth >= style.responsiveBreakpoint
-                if (isWide) HorizontalField(modifier = Modifier, style = style, content = content)
-                if (!isWide) VerticalField(modifier = Modifier, style = style, content = content)
+            FieldOrientation.Responsive -> {
+                BoxWithConstraints(modifier = grouped) {
+                    val isWide = maxWidth >= style.responsiveBreakpoint
+                    if (isWide) HorizontalField(modifier = Modifier, style = style, content = content)
+                    if (!isWide) VerticalField(modifier = Modifier, style = style, content = content)
+                }
             }
         }
     }

@@ -45,7 +45,7 @@ internal object ChartCurves {
     }
 
     private fun step(path: Path, points: List<Offset>) {
-        points.zipWithNext { from, to ->
+        points.zipWithNext().forEach { (from, to) ->
             val middle = (from.x + to.x) / 2
             path.lineTo(x = middle, y = from.y)
             path.lineTo(x = middle, y = to.y)

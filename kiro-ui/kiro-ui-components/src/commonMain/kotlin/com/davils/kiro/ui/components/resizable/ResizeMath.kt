@@ -43,7 +43,7 @@ internal fun resized(
 
 private fun spread(sizes: List<Float>, order: List<Int>, amount: Float, roomOf: (Int) -> Float): List<Float> {
     val updated = sizes.toMutableList()
-    order.fold(amount) { left, index ->
+    val _ = order.fold(amount) { left, index ->
         val taken = left.coerceIn(
             minimumValue = minOf(a = roomOf(index), b = 0f),
             maximumValue = maxOf(a = roomOf(index), b = 0f),

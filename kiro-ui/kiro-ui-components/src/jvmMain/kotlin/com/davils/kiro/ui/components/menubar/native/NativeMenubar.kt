@@ -47,33 +47,43 @@ internal object NativeMenubar {
     @Composable
     private fun MenuScope.Entry(entry: NativeMenuEntry) {
         when (entry) {
-            is NativeMenuEntry.Item -> Item(
-                text = entry.label,
-                enabled = entry.isEnabled,
-                shortcut = entry.shortcut,
-                onClick = entry.onClick,
-            )
-
-            is NativeMenuEntry.Checkbox -> CheckboxItem(
-                text = entry.label,
-                checked = entry.isChecked,
-                enabled = entry.isEnabled,
-                shortcut = entry.shortcut,
-                onCheckedChange = entry.onCheckedChange,
-            )
-
-            is NativeMenuEntry.Radio -> RadioButtonItem(
-                text = entry.label,
-                selected = entry.isSelected,
-                enabled = entry.isEnabled,
-                onClick = entry.onSelect,
-            )
-
-            is NativeMenuEntry.Menu -> Menu(text = entry.label, enabled = entry.isEnabled) {
-                Entries(scope = this, entries = entry.entries)
+            is NativeMenuEntry.Item -> {
+                Item(
+                    text = entry.label,
+                    enabled = entry.isEnabled,
+                    shortcut = entry.shortcut,
+                    onClick = entry.onClick,
+                )
             }
 
-            NativeMenuEntry.Separator -> Separator()
+            is NativeMenuEntry.Checkbox -> {
+                CheckboxItem(
+                    text = entry.label,
+                    checked = entry.isChecked,
+                    enabled = entry.isEnabled,
+                    shortcut = entry.shortcut,
+                    onCheckedChange = entry.onCheckedChange,
+                )
+            }
+
+            is NativeMenuEntry.Radio -> {
+                RadioButtonItem(
+                    text = entry.label,
+                    selected = entry.isSelected,
+                    enabled = entry.isEnabled,
+                    onClick = entry.onSelect,
+                )
+            }
+
+            is NativeMenuEntry.Menu -> {
+                Menu(text = entry.label, enabled = entry.isEnabled) {
+                    Entries(scope = this, entries = entry.entries)
+                }
+            }
+
+            NativeMenuEntry.Separator -> {
+                Separator()
+            }
         }
     }
 }

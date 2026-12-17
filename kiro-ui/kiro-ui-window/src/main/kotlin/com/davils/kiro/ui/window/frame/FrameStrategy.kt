@@ -32,19 +32,27 @@ internal fun frameStrategyOf(
 ): FrameStrategy {
     if (preference == FramePreference.Emulated) return FrameStrategy.Emulated
     return when (platform) {
-        DesktopPlatform.Windows -> decoratedOr(
-            isDecorationSupported = isDecorationSupported,
-            fallback = FrameStrategy.Emulated,
-        )
+        DesktopPlatform.Windows -> {
+            decoratedOr(
+                isDecorationSupported = isDecorationSupported,
+                fallback = FrameStrategy.Emulated,
+            )
+        }
 
-        DesktopPlatform.MacOs -> decoratedOr(
-            isDecorationSupported = isDecorationSupported,
-            fallback = FrameStrategy.FullContent,
-        )
+        DesktopPlatform.MacOs -> {
+            decoratedOr(
+                isDecorationSupported = isDecorationSupported,
+                fallback = FrameStrategy.FullContent,
+            )
+        }
 
-        DesktopPlatform.Linux -> FrameStrategy.Emulated
+        DesktopPlatform.Linux -> {
+            FrameStrategy.Emulated
+        }
 
-        DesktopPlatform.Other -> FrameStrategy.Emulated
+        DesktopPlatform.Other -> {
+            FrameStrategy.Emulated
+        }
     }
 }
 

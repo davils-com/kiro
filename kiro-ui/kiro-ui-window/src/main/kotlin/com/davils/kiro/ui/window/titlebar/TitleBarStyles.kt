@@ -161,19 +161,27 @@ private fun heightSteps(platform: DesktopPlatform): Float = when (platform) {
 }
 
 private fun Theme.controlsOf(platform: DesktopPlatform): WindowControls = when (platform) {
-    DesktopPlatform.MacOs -> MacOsControls(inset = spacing(steps = 19f))
+    DesktopPlatform.MacOs -> {
+        MacOsControls(inset = spacing(steps = 19f))
+    }
 
-    DesktopPlatform.Windows -> WindowsControls(
-        buttons = WindowButton.entries,
-        buttonWidth = spacing(steps = 11.5f),
-        glyphSize = spacing(steps = 2.5f),
-        strokeWidth = borders.thin,
-        restoreShift = RESTORE_SHIFT,
-    )
+    DesktopPlatform.Windows -> {
+        WindowsControls(
+            buttons = WindowButton.entries,
+            buttonWidth = spacing(steps = 11.5f),
+            glyphSize = spacing(steps = 2.5f),
+            strokeWidth = borders.thin,
+            restoreShift = RESTORE_SHIFT,
+        )
+    }
 
-    DesktopPlatform.Linux -> linuxControls()
+    DesktopPlatform.Linux -> {
+        linuxControls()
+    }
 
-    DesktopPlatform.Other -> linuxControls()
+    DesktopPlatform.Other -> {
+        linuxControls()
+    }
 }
 
 private fun Theme.linuxControls(): LinuxControls = LinuxControls(
