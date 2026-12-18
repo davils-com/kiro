@@ -60,6 +60,17 @@ internal fun auditorOf(seen: MutableStateFlow<List<String>>): Addon<Unconfigured
         start { }
     }
 
+internal fun watcherOf(seen: MutableStateFlow<List<String>>): Addon<UnconfiguredBuilder, Unconfigured, Unit> =
+    createAddon(id = "test.watch") {
+        intercept(NavigationPipelines.NAVIGATION, NavigationPipelines.SETTLED) { _ ->
+            seen.update { found -> found + "$context" }
+        }
+        intercept(NavigationPipelines.WINDOW, NavigationPipelines.SETTLED) { _ ->
+            seen.update { found -> found + "$context" }
+        }
+        start { }
+    }
+
 internal fun denierOf(names: Set<String>, denial: Denial): Addon<UnconfiguredBuilder, Unconfigured, Unit> =
     createAddon(id = "test.deny") {
         intercept(NavigationPipelines.NAVIGATION, NavigationPipelines.ADMIT) { request ->

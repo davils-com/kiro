@@ -267,6 +267,9 @@ complexity:
       # A window host passes every part of a ChromeWindow and of the content of a window through, as the window
       # functions of Compose do, and each part has a default.
       - '**/addon/navigation/host/Windows.kt'
+      # A menu sidebar passes the parts of a Sidebar through and takes the filter and the slots that a shell puts
+      # around its menu, such as a search, a count per group and an empty text; each part has a default.
+      - '**/addon/navigation/widget/MenuSidebar.kt'
   # The pipeline is the one view a plugin has of its application: identity, scope, telemetry, shutdown and lookup.
   # The frame seam is the one view the chrome has of a window of the operating system: its screen, the pointer, the
   # frame, the moves of the system and the focus.

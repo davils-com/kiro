@@ -16,6 +16,9 @@
 
 package com.davils.kiro.application.addon.navigation.widget
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -36,8 +39,10 @@ import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
+import com.davils.kiro.application.addon.navigation.bench.waitForGone
 import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.IconKey
+import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.entries
@@ -54,6 +59,15 @@ private const val CHARTS: String = "Charts"
 private const val SERVER_TWO: String = "Server two"
 
 private const val SERVERS: String = "Servers"
+
+private const val NOTHING: String = "Nothing found"
+
+private fun labelOf(node: MenuNode): String = when (node) {
+    is MenuNode.Item -> node.label
+    is MenuNode.Action -> node.label
+    is MenuNode.Group -> node.label
+    is MenuNode.Separator -> ""
+}
 
 private val disabledNavigation: NavigationBuilder.() -> Unit = {
     windows(MainWindow)
@@ -123,6 +137,69 @@ class MenuSidebarTest : FunSpec({
                 waitFor(SERVER_TWO)
                 onNodeWithText(SERVER_TWO).performClick()
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 2)) }
+            }
+        }
+
+        test("narrows the menu through its filter, opens what it shows and fills an empty menu from its slot") {
+            benchUiTest(navigation = menuNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                var query: String? by mutableStateOf("two")
+                setContent {
+                    Themed {
+                        MenuSidebar(
+                            menu = menu,
+                            filter = query?.let { needle -> { node -> labelOf(node).contains(needle) } },
+                            empty = { Text(NOTHING) },
+                        )
+                    }
+                }
+                waitFor(SERVER_TWO)
+                onNodeWithText(SERVERS).assertExists()
+                onNodeWithText("Home").assertDoesNotExist()
+                onNodeWithText(SERVER_ONE).assertDoesNotExist()
+                onNodeWithText("Open drawer").assertDoesNotExist()
+                query = SERVERS
+                waitFor(SERVER_ONE)
+                onNodeWithText("Home").assertDoesNotExist()
+                query = "no such entry"
+                waitFor(NOTHING)
+                onNodeWithText(SERVERS).assertDoesNotExist()
+                query = null
+                waitFor("Home")
+                onNodeWithText(NOTHING).assertDoesNotExist()
+                onNodeWithText(SERVER_ONE).performClick()
+                waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
+            }
+        }
+
+        test("shows its groups as branches that collapse, open at first and opened again by a filter") {
+            benchUiTest(navigation = menuNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                var query: String? by mutableStateOf(null)
+                setContent {
+                    Themed {
+                        MenuSidebar(
+                            menu = menu,
+                            groups = MenuSidebarGroups.Collapsible,
+                            filter = query?.let { needle -> { node -> labelOf(node).contains(needle) } },
+                            groupBadge = { group, count -> "${group.label} has $count" },
+                            empty = { Text(NOTHING) },
+                        )
+                    }
+                }
+                waitFor(SERVER_TWO)
+                onNodeWithText("Servers has 4").assertExists()
+                onNodeWithText("More has 2").assertExists()
+                onNodeWithText("Home").assertIsSelected()
+                onNodeWithText(SERVERS).performClick()
+                waitForGone(SERVER_ONE)
+                query = "one"
+                waitFor(SERVER_ONE)
+                onNodeWithText("Servers has 1").assertExists()
+                onNodeWithText(SERVER_ONE).performClick()
+                waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
+                query = "no such entry"
+                waitFor(NOTHING)
             }
         }
 

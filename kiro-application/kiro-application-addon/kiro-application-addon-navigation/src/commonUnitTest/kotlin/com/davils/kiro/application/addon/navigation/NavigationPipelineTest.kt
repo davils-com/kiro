@@ -28,6 +28,7 @@ import com.davils.kiro.application.addon.navigation.fixture.breakerOf
 import com.davils.kiro.application.addon.navigation.fixture.denierOf
 import com.davils.kiro.application.addon.navigation.fixture.hosted
 import com.davils.kiro.application.addon.navigation.fixture.router
+import com.davils.kiro.application.addon.navigation.fixture.watcherOf
 import com.davils.kiro.application.addon.navigation.guard.Denial
 import com.davils.kiro.application.addon.navigation.internal.PipelineFailure
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
@@ -83,12 +84,14 @@ class NavigationPipelineTest : FunSpec({
 
         test("deny what an intercepting addon denies") {
             hosted { scope ->
+                val seen = MutableStateFlow<List<String>>(emptyList())
                 val host = testHost(scope) {
                     install(Navigation) {
                         windows(Main, Spare)
                         destinations(Home, ServerPage)
                     }
                     install(denierOf(names = setOf(SERVERS, SPARE), denial = AUDITED))
+                    install(watcherOf(seen))
                 }
                 host.start().failureOrNull() shouldBe null
                 val router = host.router
@@ -100,6 +103,12 @@ class NavigationPipelineTest : FunSpec({
                     .open(Spare)
                     .shouldBeInstanceOf<WindowOpenResult.Denied>()
                     .denial shouldBe AUDITED
+                seen.value shouldBe listOf(
+                    "NavigationExchange(denial=, isSettled=true)",
+                    "WindowExchange(denial=, isSettled=true)",
+                    "NavigationExchange(denial=${AUDITED.code}, isSettled=false)",
+                    "WindowExchange(denial=${AUDITED.code}, isSettled=false)",
+                )
                 val _ = host.stop()
             }
         }

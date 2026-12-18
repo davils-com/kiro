@@ -30,8 +30,11 @@ import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.widget.internal.MenuBlock
 import com.davils.kiro.application.addon.navigation.widget.internal.TreeLooks
+import com.davils.kiro.application.addon.navigation.widget.internal.TreeView
 import com.davils.kiro.application.addon.navigation.widget.internal.activeIdOf
 import com.davils.kiro.application.addon.navigation.widget.internal.blocksOf
+import com.davils.kiro.application.addon.navigation.widget.internal.filteredOf
+import com.davils.kiro.application.addon.navigation.widget.internal.groupIdsOf
 import com.davils.kiro.ui.components.sidebar.Sidebar
 import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.sidebar.SidebarContent
@@ -45,10 +48,16 @@ import com.davils.kiro.ui.components.sidebar.tree.SidebarTree
 import com.davils.kiro.ui.components.sidebar.tree.SidebarTreeState
 
 /**
- * Shows the live [menu] in a `Sidebar`: the items and actions at its top in a tree of their own, each group of the top
- * as a labelled group with a tree of its children, nested groups as branches of the tree and separators of the top
- * and of a top group as lines. The active item of the window is selected, its groups expand to show it, and each item
- * shows its badge.
+ * Shows the live [menu] in a `Sidebar`. With [MenuSidebarGroups.Labelled] the items and actions at its top stand in a
+ * tree of their own, each group of the top is a labelled group with a tree of its children, and separators of the
+ * top are lines between them. With [MenuSidebarGroups.Collapsible] the whole menu is one tree in which every group is
+ * a branch that expands and collapses. Nested groups are always branches. The active item of the window is selected,
+ * its groups expand to show it, each item shows its badge and each branch the text of [groupBadge].
+ *
+ * A [filter] narrows the menu while it is set: a node for which it returns `true` is shown, a group with all its
+ * children; a group for which it returns `false` shows only its children that pass, and is left out when none does;
+ * a separator stays only between nodes that are shown. While a filter is set, every branch that shows a node expands,
+ * and [empty] takes the place of the menu when nothing is left.
  *
  * Selecting an item navigates through `MenuTree.select` and an action runs through `MenuTree.run`; when the router
  * refuses, the selection returns to the active item. A disabled item is drawn with the disabled opacity of
@@ -57,10 +66,15 @@ import com.davils.kiro.ui.components.sidebar.tree.SidebarTreeState
  * @param menu the menu.
  * @param modifier the modifier of the sidebar.
  * @param collapsible how the sidebar collapses.
+ * @param groups how the groups at the top of the menu are shown.
+ * @param filter which nodes to show, or `null` to show the whole menu.
  * @param icons turns the icon keys of the nodes into graphics.
  * @param badge the text of a badge.
+ * @param groupBadge the text at the end of a branch from the group and the count of the items and actions it shows,
+ *   or `null` for none, which is the default.
  * @param style the look of the sidebar.
  * @param header the content above the menu, or `null` for none.
+ * @param empty the content in place of the menu when nothing is shown, or `null` for none.
  * @param footer the content below the menu, or `null` for none.
  * @since 1.0.0
  */
@@ -69,54 +83,100 @@ public fun MenuSidebar(
     menu: MenuTree,
     modifier: Modifier = Modifier,
     collapsible: SidebarCollapsible = SidebarCollapsible.Offcanvas,
+    groups: MenuSidebarGroups = MenuSidebarGroups.Labelled,
+    filter: ((node: MenuNode) -> Boolean)? = null,
     icons: IconResolver = IconResolver.Lucide,
     badge: (badge: Badge) -> String = ::badgeText,
+    groupBadge: (group: MenuNode.Group, count: Int) -> String? = { _, _ -> null },
     style: MenuSidebarStyle = menuSidebarStyle(),
     header: (@Composable ColumnScope.() -> Unit)? = null,
+    empty: (@Composable ColumnScope.() -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val nodes by menu.nodes.collectAsState()
     val scope = rememberCoroutineScope()
     val sidebar = style.sidebar
-    val looks = TreeLooks(menu = menu, scope = scope, icons = icons, badge = badge, style = sidebar)
+    val looks = TreeLooks(
+        menu = menu,
+        scope = scope,
+        icons = icons,
+        badge = badge,
+        groupBadge = groupBadge,
+        style = sidebar,
+    )
+    val shown = filter?.let { found -> filteredOf(nodes = nodes, filter = found) } ?: nodes
     val active = activeIdOf(nodes)
     Sidebar(modifier = modifier, collapsible = collapsible, style = sidebar) {
         header?.let { content -> SidebarHeader(style = sidebar, content = content) }
         SidebarContent {
-            blocksOf(nodes).forEach { block -> key(block.key) { Block(block = block, active = active, looks = looks) } }
+            val fill = empty?.takeIf { shown.isEmpty() }
+            val view = TreeView(active = active, looks = looks, isFiltered = filter != null)
+            when (groups) {
+                MenuSidebarGroups.Labelled -> {
+                    fill?.let { content -> SidebarGroup(style = sidebar, content = content) }
+                    blocksOf(shown).forEach { block -> key(block.key) { Block(block = block, view = view) } }
+                }
+
+                MenuSidebarGroups.Collapsible -> {
+                    val state = rememberBranches(menu = menu, nodes = shown, view = view)
+                    SidebarGroup(style = sidebar) {
+                        fill?.invoke(this)
+                        Tree(nodes = shown, state = state, looks = looks)
+                    }
+                }
+            }
         }
         footer?.let { content -> SidebarFooter(style = sidebar, content = content) }
     }
 }
 
 @Composable
-private fun Block(block: MenuBlock, active: String?, looks: TreeLooks) {
+private fun Block(block: MenuBlock, view: TreeView) {
+    val style = view.looks.style
     when (block) {
         is MenuBlock.Separator -> {
-            SidebarSeparator(style = looks.style)
+            SidebarSeparator(style = style)
         }
 
         is MenuBlock.Loose -> {
-            SidebarGroup(style = looks.style) {
-                SidebarGroupContent(style = looks.style) { Tree(nodes = block.nodes, active = active, looks = looks) }
+            SidebarGroup(style = style) {
+                SidebarGroupContent(style = style) { Tree(nodes = block.nodes, view = view) }
             }
         }
 
         is MenuBlock.Group -> {
-            SidebarGroup(style = looks.style) {
-                SidebarGroupLabel(text = block.group.label, style = looks.style)
-                SidebarGroupContent(style = looks.style) {
-                    Tree(nodes = block.group.children, active = active, looks = looks)
-                }
+            SidebarGroup(style = style) {
+                SidebarGroupLabel(text = block.group.label, style = style)
+                SidebarGroupContent(style = style) { Tree(nodes = block.group.children, view = view) }
             }
         }
     }
 }
 
 @Composable
-private fun Tree(nodes: List<MenuNode>, active: String?, looks: TreeLooks) {
-    val state = remember { SidebarTreeState(selected = active) }
-    LaunchedEffect(active) { active?.let(state::select) }
+private fun rememberBranches(menu: MenuTree, nodes: List<MenuNode>, view: TreeView): SidebarTreeState<String> {
+    val state = remember(menu) { SidebarTreeState(selected = view.active, expanded = groupIdsOf(nodes)) }
+    Follow(nodes = nodes, state = state, view = view)
+    return state
+}
+
+@Composable
+private fun Tree(nodes: List<MenuNode>, view: TreeView) {
+    val state = remember { SidebarTreeState(selected = view.active) }
+    Follow(nodes = nodes, state = state, view = view)
+    Tree(nodes = nodes, state = state, looks = view.looks)
+}
+
+@Composable
+private fun Follow(nodes: List<MenuNode>, state: SidebarTreeState<String>, view: TreeView) {
+    val groups = groupIdsOf(nodes)
+    val opened = groups.takeIf { view.isFiltered }.orEmpty()
+    LaunchedEffect(state, view.active) { view.active?.let(state::select) }
+    LaunchedEffect(state, opened) { opened.forEach(state::expand) }
+}
+
+@Composable
+private fun Tree(nodes: List<MenuNode>, state: SidebarTreeState<String>, looks: TreeLooks) {
     SidebarTree(state = state, style = looks.style) {
         with(looks) { nodes.forEach { node -> add(node = node, state = state) } }
     }

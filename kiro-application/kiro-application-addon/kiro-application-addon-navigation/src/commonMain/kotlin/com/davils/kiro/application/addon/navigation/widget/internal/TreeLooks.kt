@@ -33,6 +33,7 @@ internal class TreeLooks(
     private val scope: CoroutineScope,
     private val icons: IconResolver,
     private val badge: (Badge) -> String,
+    private val groupBadge: (MenuNode.Group, Int) -> String?,
     val style: SidebarStyle,
 ) {
     fun SidebarTreeScope<String>.add(node: MenuNode, state: SidebarTreeState<String>) {
@@ -55,7 +56,12 @@ internal class TreeLooks(
             }
 
             is MenuNode.Group -> {
-                sub(value = node.id, label = node.label, icon = iconOf(node.icon)) {
+                sub(
+                    value = node.id,
+                    label = node.label,
+                    icon = iconOf(node.icon),
+                    badge = groupBadge(node, countOf(node)),
+                ) {
                     node.children.forEach { child -> add(node = child, state = state) }
                 }
             }

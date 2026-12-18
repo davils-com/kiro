@@ -75,7 +75,7 @@ internal fun looseOf(nodes: List<MenuNode>): List<MenuNode> {
     return kept.filterIndexed { index, node -> node !is MenuNode.Separator || isBetween(nodes = kept, index = index) }
 }
 
-private fun isBetween(nodes: List<MenuNode>, index: Int): Boolean {
+internal fun isBetween(nodes: List<MenuNode>, index: Int): Boolean {
     val before = nodes.getOrNull(index - 1)
     val after = nodes.drop(index + 1)
     val hasAfter = after.any { node -> node !is MenuNode.Separator }

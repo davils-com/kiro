@@ -1403,8 +1403,16 @@ public final class com/davils/kiro/application/addon/navigation/widget/MenuBarSt
 	public static final fun menuBarStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
 }
 
+public final class com/davils/kiro/application/addon/navigation/widget/MenuSidebarGroups : java/lang/Enum {
+	public static final field Collapsible Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarGroups;
+	public static final field Labelled Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarGroups;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarGroups;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarGroups;
+}
+
 public final class com/davils/kiro/application/addon/navigation/widget/MenuSidebarKt {
-	public static final fun MenuSidebar (Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sidebar/SidebarCollapsible;Lcom/davils/kiro/application/addon/navigation/widget/IconResolver;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun MenuSidebar (Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sidebar/SidebarCollapsible;Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarGroups;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/application/addon/navigation/widget/IconResolver;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle {

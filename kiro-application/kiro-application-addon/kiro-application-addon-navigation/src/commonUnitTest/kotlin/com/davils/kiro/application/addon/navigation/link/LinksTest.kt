@@ -77,6 +77,9 @@ class LinksTest : FunSpec({
                 result.isSuccess shouldBe true
                 window.routes() shouldBe listOf(HomeRoute, OverviewRoute, ServerRoute(id = 3))
                 links.linkOf(window)?.text shouldBe SERVER
+                val back = RouteLink.parse("/").getOrNull()
+                links.open(checkNotNull(back)).isSuccess shouldBe true
+                window.routes() shouldBe listOf(HomeRoute)
             }
         }
 
