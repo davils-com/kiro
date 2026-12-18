@@ -31,7 +31,7 @@ dependencies {
     commonMainApi(libs.kaddon.core)
     commonMainApi(libs.kotlinx.coroutines.core)
     commonMainApi(project(":kiro-ui:kiro-ui-components"))
-    commonMainImplementation(libs.compose.ui.backhandler)
+    commonMainImplementation(libs.compose.navigationevent)
     jvmMainApi(project(":kiro-ui:kiro-ui-window"))
 }
 

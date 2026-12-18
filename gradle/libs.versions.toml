@@ -12,6 +12,7 @@ kaddon = "1.0.0"
 # compose
 compose = "1.13.0"
 skiko = "0.156.1"
+navigationevent = "1.1.0"
 
 # kotlinx
 coroutines = "1.11.0"
@@ -64,9 +65,9 @@ compose-animation = { module = "org.jetbrains.compose.animation:animation", vers
 compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
 
-# backhandler: the system back of the outlets of kiro-application-addon-navigation, which Compose brings along but which
-# the module uses directly
-compose-ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "compose" }
+# navigationevent: the system back of kiro-application-addon-navigation through NavigationBackHandler, which replaces the
+# deprecated back handler of ui-backhandler; it is the version Compose 1.13.0 already brings along
+compose-navigationevent = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 
 # skiko: the native renderer of Compose Desktop for every platform the tests and the gallery run on
 skiko-runtime-linux-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-linux-x64", version.ref = "skiko" }
