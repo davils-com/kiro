@@ -1264,6 +1264,8 @@ final value class com.davils.kiro.application.core.navigation.stack/EntryId { //
 }
 
 final value class com.davils.kiro.application.core.navigation.window/WindowId { // com.davils.kiro.application.core.navigation.window/WindowId|null[0]
+    constructor <init>(com.davils.kore.core.identity/UuidV7) // com.davils.kiro.application.core.navigation.window/WindowId.<init>|<init>(com.davils.kore.core.identity.UuidV7){}[0]
+
     final val value // com.davils.kiro.application.core.navigation.window/WindowId.value|{}value[0]
         final fun <get-value>(): com.davils.kore.core.identity/UuidV7 // com.davils.kiro.application.core.navigation.window/WindowId.value.<get-value>|<get-value>(){}[0]
 

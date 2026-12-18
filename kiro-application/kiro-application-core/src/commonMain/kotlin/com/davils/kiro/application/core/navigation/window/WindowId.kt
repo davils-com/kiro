@@ -22,11 +22,15 @@ import kotlin.jvm.JvmInline
 /**
  * The id of a [WindowHandle], a random UUID of version 7, unique for the life of the application.
  *
+ * The [WindowRouter] gives each of its windows a new one. A window that the router did not open, such as a test double
+ * that renders a shell without a router, takes `WindowId(UuidV7.random())`; the router finds none of its windows by
+ * such an id.
+ *
  * @property value the UUID.
  * @since 1.0.0
  */
 @JvmInline
-public value class WindowId internal constructor(public val value: UuidV7) {
+public value class WindowId(public val value: UuidV7) {
     /**
      * Shows the UUID.
      *

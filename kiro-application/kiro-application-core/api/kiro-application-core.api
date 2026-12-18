@@ -1094,6 +1094,7 @@ public abstract interface class com/davils/kiro/application/core/navigation/wind
 
 public final class com/davils/kiro/application/core/navigation/window/WindowId {
 	public static final synthetic fun box-impl (Lcom/davils/kore/core/identity/UuidV7;)Lcom/davils/kiro/application/core/navigation/window/WindowId;
+	public static fun constructor-impl (Lcom/davils/kore/core/identity/UuidV7;)Lcom/davils/kore/core/identity/UuidV7;
 	public fun equals (Ljava/lang/Object;)Z
 	public static fun equals-impl (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/Object;)Z
 	public static final fun equals-impl0 (Lcom/davils/kore/core/identity/UuidV7;Lcom/davils/kore/core/identity/UuidV7;)Z
