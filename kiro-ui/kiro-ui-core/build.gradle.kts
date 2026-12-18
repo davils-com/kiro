@@ -31,6 +31,7 @@ dependencies {
 
     constraints {
         commonMainApi(libs.kotlinx.atomicfu)
+        commonMainApi(libs.kotlinx.serialization.core)
         jvmMainApi(libs.jbr.api)
     }
 }
