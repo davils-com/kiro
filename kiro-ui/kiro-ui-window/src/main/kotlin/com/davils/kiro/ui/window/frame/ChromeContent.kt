@@ -19,9 +19,12 @@
 package com.davils.kiro.ui.window.frame
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.FrameWindowScope
 import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
@@ -45,6 +48,10 @@ internal fun FrameWindowScope.ChromeContent(
             onClose = { close() },
         )
     }
+    val isFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(frame) { frame.followFocusRequests() }
+    LaunchedEffect(frame, isFocused) { frame.reportFocus(isFocused) }
+    DisposableEffect(frame) { onDispose { frame.reportFocus(isFocused = false) } }
     ThemeProvider(theme = setup.theme) {
         ChromeFrameLayout(
             frame = frame,

@@ -46,7 +46,7 @@ import com.davils.kore.core.annotation.DavilsInternal
  *
  * @param onCloseRequest called when the user asks to close the window.
  * @param title the title of the window, shown in the title bar and by the operating system in its switcher.
- * @param state the position, size and placement of the window.
+ * @param state the position, size and placement of the window, its focus and the requests to focus it.
  * @param options the icon, the visibility and the keyboard handlers of the window.
  * @param platform the operating system whose windows the window resembles.
  * @param style the style of the frame; the title bar takes the style of [titleBarStyle] for [platform], which a

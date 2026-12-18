@@ -29,11 +29,14 @@ import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.ui.window.frame.boundsOf
 
 /**
- * The state of a [ChromeWindow]: the [WindowState] of the operating system and the bounds a window returns to after
- * Kiro maximized it on its own.
+ * The state of a [ChromeWindow]: the [WindowState] of the operating system, the bounds a window returns to after
+ * Kiro maximized it on its own, and the keyboard focus of the window.
  *
  * Kiro maximizes a window on its own where the operating system would cover its task bar, and keeps the bounds of
  * the window from before in [restoreBounds].
+ *
+ * [isFocused] tells whether the user works in the window, such as for a router that follows the focused window, and
+ * [requestFocus] brings the window to the front.
  *
  * @param window the position, size and placement of the window.
  * @param restoreBounds the bounds a window maximized by Kiro returns to, or `null` if Kiro did not maximize it.
@@ -48,6 +51,16 @@ public class ChromeWindowState(public val window: WindowState = WindowState(), r
      */
     public var restoreBounds: DpRect? by mutableStateOf(restoreBounds)
         internal set
+
+    /**
+     * Whether the window has the keyboard focus of the operating system; `false` while the window is not shown.
+     *
+     * @since 1.0.0
+     */
+    public var isFocused: Boolean by mutableStateOf(false)
+        internal set
+
+    internal var isFocusRequested: Boolean by mutableStateOf(false)
 
     /**
      * Whether Kiro maximized the window on its own.
@@ -83,6 +96,17 @@ public class ChromeWindowState(public val window: WindowState = WindowState(), r
      */
     public val layout: WindowLayout
         get() = WindowLayout(bounds = floatingBounds, placement = placement)
+
+    /**
+     * Brings the window to the front, restores it if it is minimized and asks the operating system for the keyboard
+     * focus. A request made before the window is shown is carried out once it is; several requests made in between
+     * are carried out once.
+     *
+     * @since 1.0.0
+     */
+    public fun requestFocus() {
+        isFocusRequested = true
+    }
 }
 
 /**

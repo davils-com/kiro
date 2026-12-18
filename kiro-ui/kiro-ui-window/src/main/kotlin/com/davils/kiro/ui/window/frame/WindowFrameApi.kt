@@ -104,4 +104,18 @@ public interface WindowFrameApi {
      * @since 1.0.0
      */
     public fun startSystemMove()
+
+    /**
+     * Brings the window in front of the other windows of the desktop.
+     *
+     * @since 1.0.0
+     */
+    public fun toFront()
+
+    /**
+     * Asks the operating system to give the window the keyboard focus.
+     *
+     * @since 1.0.0
+     */
+    public fun requestFocus()
 }

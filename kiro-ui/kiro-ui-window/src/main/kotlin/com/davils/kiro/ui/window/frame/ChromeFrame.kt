@@ -21,6 +21,7 @@ package com.davils.kiro.ui.window.frame
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpRect
@@ -74,6 +75,15 @@ internal class ChromeFrame(
 
     override fun minimize() {
         state.isMinimized = true
+    }
+
+    suspend fun followFocusRequests() {
+        val requests = snapshotFlow { chrome.isFocusRequested }
+        requests.collect { isRequested -> if (isRequested) bringToFront() }
+    }
+
+    fun reportFocus(isFocused: Boolean) {
+        chrome.isFocused = isFocused
     }
 
     override fun close() {
@@ -150,6 +160,13 @@ internal class ChromeFrame(
         val restore = chrome.restoreBounds ?: return
         chrome.restoreBounds = null
         place(restoredBounds(pointer = pointer, maximized = boundsOf(state), restored = restore.size))
+    }
+
+    private fun bringToFront() {
+        chrome.isFocusRequested = false
+        state.isMinimized = false
+        api.toFront()
+        api.requestFocus()
     }
 
     private fun place(bounds: DpRect) {

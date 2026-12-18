@@ -30,7 +30,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 
 /**
  * A [WindowFrameApi] for tests: a scripted pointer, one screen with reserved edges and counters of what the chrome
- * asked of the frame.
+ * asked of the frame, from hit tests and moves to raising and focusing the window.
  *
  * @property pointer the position the next call of [pointer] returns, or `null` for an unknown pointer.
  * @param step how far the pointer moves after each call of [pointer].
@@ -99,6 +99,22 @@ public class WindowFrameMock(
     public var systemMoves: Int = 0
         private set
 
+    /**
+     * How often the chrome brought the window to the front.
+     *
+     * @since 1.0.0
+     */
+    public var raises: Int = 0
+        private set
+
+    /**
+     * How often the chrome asked for the keyboard focus.
+     *
+     * @since 1.0.0
+     */
+    public var focusRequests: Int = 0
+        private set
+
     override fun screenBounds(): DpRect = screen
 
     override fun screenInsets(): ScreenInsets = insets
@@ -131,5 +147,13 @@ public class WindowFrameMock(
 
     override fun startSystemMove() {
         systemMoves += 1
+    }
+
+    override fun toFront() {
+        raises += 1
+    }
+
+    override fun requestFocus() {
+        focusRequests += 1
     }
 }

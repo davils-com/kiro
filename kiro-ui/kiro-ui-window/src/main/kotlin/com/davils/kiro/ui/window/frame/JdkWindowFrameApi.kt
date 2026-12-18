@@ -98,4 +98,12 @@ internal class JdkWindowFrameApi(private val window: ComposeWindow) : WindowFram
     override fun startSystemMove() {
         JBR.getWindowMove().startMovingTogetherWithMouse(window, MouseEvent.BUTTON1)
     }
+
+    override fun toFront() {
+        window.toFront()
+    }
+
+    override fun requestFocus() {
+        window.requestFocus()
+    }
 }

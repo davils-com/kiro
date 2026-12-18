@@ -265,10 +265,13 @@ complexity:
     excludes:
       - '**/application/core/internal/plugin/PluginPipeline.kt'
   # The pipeline is the one view a plugin has of its application: identity, scope, telemetry, shutdown and lookup.
+  # The frame seam is the one view the chrome has of a window of the operating system: its screen, the pointer, the
+  # frame, the moves of the system and the focus.
   ComplexInterface:
     active: true
     excludes:
       - '**/application/core/plugin/Pipeline.kt'
+      - '**/ui/window/frame/WindowFrameApi.kt'
   LabeledExpression:
     active: true
     ignoredLabels:

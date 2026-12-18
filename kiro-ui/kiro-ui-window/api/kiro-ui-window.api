@@ -12,7 +12,10 @@ public final class com/davils/kiro/ui/window/ChromeWindowState {
 	public final fun getPlacement ()Landroidx/compose/ui/window/WindowPlacement;
 	public final fun getRestoreBounds ()Landroidx/compose/ui/unit/DpRect;
 	public final fun getWindow ()Landroidx/compose/ui/window/WindowState;
+	public final fun isFocused ()Z
 	public final fun isMaximized ()Z
+	public final fun requestFocus ()V
+	public final fun setFocused$com_davils_kiro_ui_window (Z)V
 	public final fun setRestoreBounds$com_davils_kiro_ui_window (Landroidx/compose/ui/unit/DpRect;)V
 }
 
@@ -311,9 +314,11 @@ public abstract interface class com/davils/kiro/ui/window/frame/WindowFrameApi {
 	public abstract fun isSystemMoveSupported ()Z
 	public abstract fun limit-EaSLcWc (J)V
 	public abstract fun pointer-Ctc3-3Q ()Landroidx/compose/ui/unit/DpOffset;
+	public abstract fun requestFocus ()V
 	public abstract fun screenBounds ()Landroidx/compose/ui/unit/DpRect;
 	public abstract fun screenInsets ()Lcom/davils/kiro/ui/window/screen/ScreenInsets;
 	public abstract fun startSystemMove ()V
+	public abstract fun toFront ()V
 }
 
 public final class com/davils/kiro/ui/window/host/LocalWindowHostKt {
@@ -849,9 +854,11 @@ public final class com/davils/kiro/ui/window/testing/WindowFrameMock : com/davil
 	public fun decorate-D5KLDUw (FZ)Lcom/davils/kiro/ui/window/frame/CaptionInsets;
 	public fun extendIntoTitleBar ()V
 	public final fun getDecoratedHeight-lTKBWiU ()Landroidx/compose/ui/unit/Dp;
+	public final fun getFocusRequests ()I
 	public final fun getHitTests ()Ljava/util/List;
 	public final fun getLimited-rqqXlrw ()Landroidx/compose/ui/unit/DpSize;
 	public final fun getPointer-Ctc3-3Q ()Landroidx/compose/ui/unit/DpOffset;
+	public final fun getRaises ()I
 	public final fun getSystemMoves ()I
 	public fun hitTest (Z)V
 	public final fun isDecoratedDark ()Z
@@ -859,10 +866,12 @@ public final class com/davils/kiro/ui/window/testing/WindowFrameMock : com/davil
 	public fun isSystemMoveSupported ()Z
 	public fun limit-EaSLcWc (J)V
 	public fun pointer-Ctc3-3Q ()Landroidx/compose/ui/unit/DpOffset;
+	public fun requestFocus ()V
 	public fun screenBounds ()Landroidx/compose/ui/unit/DpRect;
 	public fun screenInsets ()Lcom/davils/kiro/ui/window/screen/ScreenInsets;
 	public final fun setPointer-IXka2vM (Landroidx/compose/ui/unit/DpOffset;)V
 	public fun startSystemMove ()V
+	public fun toFront ()V
 }
 
 public final class com/davils/kiro/ui/window/titlebar/TitleBarKt {
