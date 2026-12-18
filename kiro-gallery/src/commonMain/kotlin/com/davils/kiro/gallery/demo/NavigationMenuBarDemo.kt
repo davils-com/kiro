@@ -29,7 +29,7 @@ import com.davils.kiro.gallery.demo.mail.MailDesk
 import com.davils.kiro.gallery.demo.mail.MailMenu
 
 @Composable
-internal fun MenuBarDemo() {
+internal fun NavigationMenuBarDemo() {
     MailDesk { router, window ->
         val menu = remember(window) { router.menuOf(window = window, key = MailMenu) }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {

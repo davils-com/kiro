@@ -140,7 +140,6 @@ internal val demos: List<GalleryDemo> = listOf(
         ),
     ),
     GalleryDemo(name = "Marker", category = GalleryCategory.Data) { MarkerDemo() },
-    GalleryDemo(name = "Menu Bar", category = GalleryCategory.Navigation) { MenuBarDemo() },
     GalleryDemo(name = "Menu Sidebar", category = GalleryCategory.Navigation) { MenuSidebarDemo() },
     GalleryDemo(name = "Menubar", category = GalleryCategory.Navigation) { MenubarDemo() },
     GalleryDemo(name = "Message", category = GalleryCategory.Conversation) { MessageDemo() },
@@ -148,6 +147,7 @@ internal val demos: List<GalleryDemo> = listOf(
     GalleryDemo(name = "Motion Playground", category = GalleryCategory.Motion) { MotionPlaygroundDemo() },
     GalleryDemo(name = "Native Select", category = GalleryCategory.Forms) { NativeSelectDemo() },
     GalleryDemo(name = "Navigation Menu", category = GalleryCategory.Navigation) { NavigationMenuDemo() },
+    GalleryDemo(name = "Navigation Menu Bar", category = GalleryCategory.Navigation) { NavigationMenuBarDemo() },
     GalleryDemo(name = "Outlet", category = GalleryCategory.Navigation) { OutletDemo() },
     GalleryDemo(name = "Pagination", category = GalleryCategory.Navigation) { PaginationDemo() },
     GalleryDemo(

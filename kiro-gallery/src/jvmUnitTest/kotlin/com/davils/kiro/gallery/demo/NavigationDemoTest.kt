@@ -60,7 +60,7 @@ class NavigationDemoTest : FunSpec({
                 click(ARCHIVE)
                 waitFor(ARCHIVED)
             }
-            shown(content = { MenuBarDemo() }) {
+            shown(content = { NavigationMenuBarDemo() }) {
                 waitFor("Mail")
                 click("Mail")
                 click(ARCHIVE)
