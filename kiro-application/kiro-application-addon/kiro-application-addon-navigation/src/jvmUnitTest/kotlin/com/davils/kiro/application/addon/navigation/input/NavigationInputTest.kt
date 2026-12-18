@@ -34,6 +34,7 @@ import com.davils.kiro.application.addon.navigation.bench.EditorRoute
 import com.davils.kiro.application.addon.navigation.bench.HomeRoute
 import com.davils.kiro.application.addon.navigation.bench.PickerRoute
 import com.davils.kiro.application.addon.navigation.bench.Primary
+import com.davils.kiro.application.addon.navigation.bench.PrimaryKey
 import com.davils.kiro.application.addon.navigation.bench.Secondary
 import com.davils.kiro.application.addon.navigation.bench.ServerPage
 import com.davils.kiro.application.addon.navigation.bench.ServerRoute
@@ -63,9 +64,9 @@ class NavigationInputTest : FunSpec({
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute) }
                 onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.DirectionRight) } }
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
-                onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.LeftBracket) } }
+                onNodeWithTag(TAG).performKeyInput { withKeyDown(PrimaryKey) { pressKey(Key.LeftBracket) } }
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute) }
-                onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.RightBracket) } }
+                onNodeWithTag(TAG).performKeyInput { withKeyDown(PrimaryKey) { pressKey(Key.RightBracket) } }
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
                 onNodeWithTag(TAG).performKeyInput { pressKey(Key.A) }
                 waitForIdle()
@@ -113,7 +114,7 @@ class NavigationInputTest : FunSpec({
                     }
                 }
                 onNodeWithTag(TAG).performKeyInput {
-                    withKeyDown(Key.CtrlLeft) {
+                    withKeyDown(PrimaryKey) {
                         withKeyDown(Key.ShiftLeft) {
                             pressKey(
                                 Key.S,
@@ -122,7 +123,7 @@ class NavigationInputTest : FunSpec({
                     }
                 }
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
-                onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.E) } }
+                onNodeWithTag(TAG).performKeyInput { withKeyDown(PrimaryKey) { pressKey(Key.E) } }
                 waitUntil(timeoutMillis = WAIT) { bench.routes().last() == EditorRoute }
                 onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.P) } }
                 waitUntil(timeoutMillis = WAIT) { bench.routes().last() == PickerRoute }

@@ -36,6 +36,9 @@ import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
+import com.davils.kiro.application.addon.navigation.input.shortcutText
+import com.davils.kiro.application.addon.navigation.menu.KeyModifier
+import com.davils.kiro.application.addon.navigation.menu.shortcut
 import com.davils.kiro.application.addon.navigation.widget.internal.FrameWindow
 import com.davils.kiro.application.addon.navigation.widget.internal.looseOf
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
@@ -65,7 +68,7 @@ class MenuBarTest : FunSpec({
                 setContent { Themed { MenuBar(menu = menu) } }
                 onNodeWithText("Servers").performClick()
                 waitFor(SERVER_ONE)
-                onNodeWithText("Ctrl+Shift+S").assertExists()
+                onNodeWithText(shortcutText(ServerShortcut)).assertExists()
                 onNodeWithText(SERVER_ONE).performClick()
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
                 onNodeWithText("Go").performClick()
@@ -102,7 +105,7 @@ class MenuBarTest : FunSpec({
                 setContent { Themed { MenuBar(menu = menu) } }
                 onNodeWithText("Go").performClick()
                 waitFor(SERVER_ONE)
-                onNodeWithText("Ctrl+Shift+S").assertExists()
+                onNodeWithText(shortcutText(ServerShortcut)).assertExists()
             }
         }
 
@@ -112,7 +115,7 @@ class MenuBarTest : FunSpec({
                 setContent { Themed { NoFrame.FrameWindow(platform = DesktopPlatform.Linux) { MenuBar(menu = menu) } } }
                 onNodeWithText("Go").performClick()
                 waitFor("Edit")
-                onNodeWithText("Ctrl+E").assertExists()
+                onNodeWithText(shortcutText(shortcut("E", KeyModifier.Primary))).assertExists()
             }
         }
     }

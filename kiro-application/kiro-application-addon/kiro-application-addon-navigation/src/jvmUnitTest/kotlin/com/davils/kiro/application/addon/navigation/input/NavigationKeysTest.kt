@@ -20,6 +20,7 @@ import com.davils.kiro.application.addon.navigation.bench.Secondary
 import com.davils.kiro.application.addon.navigation.bench.ServerShortcut
 import com.davils.kiro.application.addon.navigation.bench.benched
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
+import com.davils.kiro.application.addon.navigation.input.internal.isApplePlatform
 import com.davils.kiro.application.addon.navigation.menu.KeyModifier
 import com.davils.kiro.application.addon.navigation.menu.shortcut
 import io.kotest.core.spec.style.FunSpec
@@ -28,7 +29,8 @@ import io.kotest.matchers.shouldBe
 class NavigationKeysTest : FunSpec({
     context("the text of a shortcut") {
         test("follows the platform") {
-            shortcutText(ServerShortcut) shouldBe "Ctrl+Shift+S"
+            textOf(ServerShortcut, isApple = false) shouldBe "Ctrl+Shift+S"
+            shortcutText(ServerShortcut) shouldBe textOf(ServerShortcut, isApple = isApplePlatform())
             textOf(ServerShortcut, isApple = true) shouldBe "\u21E7\u2318S"
             textOf(shortcut("F2", KeyModifier.Control, KeyModifier.Alt, KeyModifier.Meta), isApple = false) shouldBe
                 "Ctrl+Alt+Meta+F2"

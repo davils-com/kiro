@@ -37,6 +37,7 @@ import com.davils.kiro.application.addon.navigation.bench.HomeRoute
 import com.davils.kiro.application.addon.navigation.bench.MainWindow
 import com.davils.kiro.application.addon.navigation.bench.PickerRoute
 import com.davils.kiro.application.addon.navigation.bench.Primary
+import com.davils.kiro.application.addon.navigation.bench.PrimaryKey
 import com.davils.kiro.application.addon.navigation.bench.Secondary
 import com.davils.kiro.application.addon.navigation.bench.ServerShortcut
 import com.davils.kiro.application.addon.navigation.bench.TAG
@@ -111,7 +112,7 @@ class ShortcutClaimTest : FunSpec({
                 }
                 waitForIdle()
                 onNodeWithTag(TAG).performKeyInput {
-                    withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.S) } }
+                    withKeyDown(PrimaryKey) { withKeyDown(Key.ShiftLeft) { pressKey(Key.S) } }
                 }
                 waitForIdle()
                 bench.routes() shouldBe listOf(HomeRoute)
