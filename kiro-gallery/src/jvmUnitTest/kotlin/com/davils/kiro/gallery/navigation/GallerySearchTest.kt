@@ -42,7 +42,7 @@ class GallerySearchTest : FunSpec({
         test("finds demos by name and by category") {
             val menus = matchesOf(nodes = nodes(), query = "menu").values.flatten()
             menus.map { item -> item.label } shouldBe
-                listOf("Context Menu", "Dropdown Menu", "Menubar", "Navigation Menu")
+                listOf("Context Menu", "Dropdown Menu", "Menu Bar", "Menu Sidebar", "Menubar", "Navigation Menu")
             matchesOf(nodes = nodes(), query = "conversation").keys.map { group -> group.label } shouldBe
                 listOf(GalleryCategory.Conversation.label)
         }
