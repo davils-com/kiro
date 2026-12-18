@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.host
 
 import com.davils.kiro.application.addon.navigation.fixture.Desk
 import com.davils.kiro.application.addon.navigation.fixture.FakeBrowser
+import com.davils.kiro.application.addon.navigation.fixture.HeldDispatcher
 import com.davils.kiro.application.addon.navigation.fixture.Visit
 import com.davils.kiro.application.addon.navigation.fixture.awaiting
 import com.davils.kiro.application.addon.navigation.fixture.desk
@@ -30,11 +31,19 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
+import kotlin.coroutines.ContinuationInterceptor
 
-internal class Browsing(val desk: Desk, val window: WindowHandle, val browser: FakeBrowser, val job: Job)
+internal class Browsing(
+    val desk: Desk,
+    val window: WindowHandle,
+    val browser: FakeBrowser,
+    val job: Job,
+    val history: HeldDispatcher,
+)
 
 internal fun WindowHandle.routes(): List<Route> = pages.stack.value.entries
     .map { entry -> entry.route }
@@ -50,8 +59,10 @@ internal suspend fun browsing(
         val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
         val browser = FakeBrowser(url = url, marker = marker)
         val history = BrowserHistory(links = linksOf(kindOf()), window = window, browser = browser, basePath = basePath)
-        val job = scope.launch { history.run() }
-        Browsing(desk = this, window = window, browser = browser, job = job).block()
+        val interceptor = checkNotNull(scope.coroutineContext[ContinuationInterceptor])
+        val dispatcher = HeldDispatcher(interceptor as CoroutineDispatcher)
+        val job = scope.launch(dispatcher) { history.run() }
+        Browsing(desk = this, window = window, browser = browser, job = job, history = dispatcher).block()
         job.cancelAndJoin()
         browser.listening shouldBe 0
     }

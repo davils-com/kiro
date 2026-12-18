@@ -106,6 +106,65 @@ class BrowserHistoryTest : FunSpec({
             }
         }
 
+        test("gives every page an entry of its own when several are opened before the history follows") {
+            browsing("/") {
+                browser.awaitVisits(Visit(marker = 0, url = "/"))
+                val pages = window.pages
+                history.hold()
+                val _ = pages.navigate(ServerPage, ServerRoute(id = 1)) {}
+                val _ = pages.navigate(ServerPage, ServerRoute(id = 2)) {}
+                history.release()
+                browser.awaitVisits(
+                    Visit(marker = 0, url = "/"),
+                    Visit(marker = 1, url = "/servers/1"),
+                    Visit(marker = 2, url = "/servers/2"),
+                )
+                browser.back()
+                window.pages.stack.awaiting { stack -> stack.top?.route == ServerRoute(id = 1) }
+                browser.position.value shouldBe 1
+            }
+        }
+
+        test("writes no address into another entry when the browser steps back twice before the first step is done") {
+            browsing("/") {
+                browser.awaitVisits(Visit(marker = 0, url = "/"))
+                val pages = window.pages
+                for (id in 1..2) {
+                    val _ = pages.navigate(ServerPage, ServerRoute(id = id.toLong())) {}
+                    browser.position.awaiting { found -> found == id }
+                }
+                val written = browser.visits.value
+                browser.back()
+                browser.back()
+                window.pages.stack.awaiting { stack -> stack.entries.size == 1 }
+                browser.position.value shouldBe 0
+                browser.visits.value shouldBe written
+                browser.forward()
+                browser.forward()
+                window.pages.stack.awaiting { stack -> stack.top?.route == ServerRoute(id = 2) }
+                browser.visits.value shouldBe written
+            }
+        }
+
+        test("returns to the page the guard keeps when the browser steps back twice and the guard refuses") {
+            val door = Door(LeaveDecision.Stay)
+            val editors = editorsWith(door)
+            browsing("/", editors) {
+                browser.awaitVisits(Visit(marker = 0, url = "/"))
+                val _ = window.pages.navigate(ServerPage, ServerRoute(id = 1)) {}
+                browser.position.awaiting { found -> found == 1 }
+                val _ = window.pages.navigate(editors, PROJECT) {}
+                browser.position.awaiting { found -> found == 2 }
+                val written = browser.visits.value
+                browser.back()
+                browser.back()
+                door.requests.awaiting { found -> found.size == 2 }
+                browser.position.awaiting { found -> found == 2 }
+                window.routes() shouldBe listOf(HomeRoute, ServerRoute(id = 1), PROJECT)
+                browser.visits.value shouldBe written
+            }
+        }
+
         test("restores the address when a leave guard refuses the step back") {
             val door = Door(LeaveDecision.Stay)
             val editors = editorsWith(door)

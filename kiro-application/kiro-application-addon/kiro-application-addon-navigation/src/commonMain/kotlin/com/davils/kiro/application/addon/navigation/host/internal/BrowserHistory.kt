@@ -18,10 +18,14 @@ package com.davils.kiro.application.addon.navigation.host.internal
 
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.application.addon.navigation.link.Links
+import com.davils.kiro.application.addon.navigation.route.Presentation
+import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.EntryId
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class BrowserHistory(
@@ -35,10 +39,14 @@ internal class BrowserHistory(
     private var expected: Int? = null
     private var depth: Int? = null
     private var written: String? = null
+    private val pending: MutableStateFlow<Int> = MutableStateFlow(0)
 
     suspend fun run() {
         val events = Channel<HistoryEvent>(Channel.UNLIMITED)
-        val stop = browser.listen { marker -> val _ = events.trySend(HistoryEvent.Popped(marker)) }
+        val stop = browser.listen { marker ->
+            pending.update { count -> count + 1 }
+            val _ = events.trySend(HistoryEvent.Popped(marker))
+        }
         try {
             start()
             coroutineScope {
@@ -71,20 +79,23 @@ internal class BrowserHistory(
     private fun reconcile() {
         val stack = window.pages.stack.value
         val top = stack.top
-        if (expected != null || top == null) return
+        if (expected != null || top == null || isPending()) return
         val previous = depth
         depth = stack.entries.size
         val earlier = trail.subList(fromIndex = 0, toIndex = current + 1).lastIndexOf(top.id)
+        val shown = stack.entries.indexOfLast { entry -> entry.id == trail[current] }
         val isDeeper = previous != null && stack.entries.size > previous
         when {
             earlier == current -> rewrite()
             earlier >= 0 -> traverse(delta = earlier - current)
-            isDeeper -> push(top.id)
+            shown >= 0 -> stack.entries.drop(shown + 1).forEach { entry -> push(entry) }
+            isDeeper -> push(top)
             !isDeeper -> replaced(top.id)
         }
     }
 
     private suspend fun popped(marker: Int?) {
+        pending.update { count -> count - 1 }
         val awaited = expected
         expected = null
         when {
@@ -110,7 +121,7 @@ internal class BrowserHistory(
             }
 
             false -> {
-                traverse(delta = before - marker)
+                restore(position = before)
             }
         }
     }
@@ -136,7 +147,7 @@ internal class BrowserHistory(
     private suspend fun arrived() {
         current += 1
         val isOpened = open()
-        if (!isOpened) return traverse(delta = -1)
+        if (!isOpened) return restore(position = current - 1)
         trim()
         trail += null
         written = null
@@ -156,20 +167,28 @@ internal class BrowserHistory(
         rewrite()
     }
 
-    private fun push(id: EntryId) {
+    private fun push(entry: Entry) {
         current += 1
         trim()
-        trail += id
-        val url = urlOf()
+        trail += entry.id
+        val url = urlOf(entry)
         written = url
         browser.push(marker = current, url = url)
     }
 
     private fun rewrite() {
         val url = urlOf()
-        if (url == written) return
+        if (url == written || isPending()) return
         written = url
         browser.replace(marker = current, url = url)
+    }
+
+    private fun restore(position: Int) {
+        if (isPending()) {
+            current = position
+            return
+        }
+        traverse(delta = position - current)
     }
 
     private fun traverse(delta: Int) {
@@ -179,6 +198,17 @@ internal class BrowserHistory(
     }
 
     private fun urlOf(): String = links.linkOf(window)?.let { link -> basePath + link.text } ?: browser.location
+
+    private fun urlOf(entry: Entry): String {
+        val entries = window.pages.stack.value.entries
+        if (entry == entries.last()) return urlOf()
+        val below = entries.subList(fromIndex = 0, toIndex = entries.indexOf(entry) + 1)
+        val page = below.lastOrNull { found -> found.destination.presentation == Presentation.Page }
+        val link = page?.run { target.linkOf() }
+        return link?.let { found -> basePath + found.text } ?: browser.location
+    }
+
+    private fun isPending(): Boolean = pending.value > 0
 
     private fun localOf(location: String): String {
         val isBased = basePath.isNotEmpty() && location.startsWith(basePath)
