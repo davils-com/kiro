@@ -28,6 +28,7 @@ dependencies {
     commonMainImplementation(project(":kiro-ui:kiro-ui-components"))
     commonMainImplementation(project(":kiro-ui:kiro-ui-audio"))
     commonMainImplementation(project(":kiro-ui:kiro-ui-motion"))
+    commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-navigation"))
     commonMainImplementation(libs.compose.resources)
     jvmMainImplementation(project(":kiro-ui:kiro-ui-window"))
     jvmMainImplementation(libs.bundles.gallery.desktop)
