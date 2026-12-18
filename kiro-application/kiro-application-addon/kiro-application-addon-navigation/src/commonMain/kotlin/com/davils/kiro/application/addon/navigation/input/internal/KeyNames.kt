@@ -54,10 +54,13 @@ private val named: Map<String, Key> = mapOf(
     "Plus" to Key.Plus,
 )
 
+private const val FIRST_EXTENDED: Int = 13
+
 private val keys: Map<String, Key> = buildMap {
     putAll(namesOf(first = 'A', keys = letters))
     putAll(namesOf(first = '0', keys = digits))
     functions.forEachIndexed { index, key -> put("F${index + 1}", key) }
+    extendedFunctionKeys().forEachIndexed { index, key -> put("F${index + FIRST_EXTENDED}", key) }
     putAll(named)
 }
 

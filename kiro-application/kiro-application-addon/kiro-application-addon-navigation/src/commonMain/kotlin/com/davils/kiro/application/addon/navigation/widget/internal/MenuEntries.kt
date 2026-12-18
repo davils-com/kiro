@@ -28,7 +28,7 @@ internal class MenuEntries(
     private val menu: MenuTree,
     private val scope: CoroutineScope,
     private val icons: IconResolver,
-    private val shortcut: (Shortcut) -> String,
+    private val shortcut: (Shortcut) -> String?,
 ) {
     fun add(scope: MenuScope, node: MenuNode) {
         when (node) {
@@ -68,4 +68,16 @@ internal class MenuEntries(
     private fun launch(block: suspend () -> Unit) {
         val _ = scope.launch { block() }
     }
+}
+
+internal fun looseOf(nodes: List<MenuNode>): List<MenuNode> {
+    val kept = nodes.filter { node -> node !is MenuNode.Group }
+    return kept.filterIndexed { index, node -> node !is MenuNode.Separator || isBetween(nodes = kept, index = index) }
+}
+
+private fun isBetween(nodes: List<MenuNode>, index: Int): Boolean {
+    val before = nodes.getOrNull(index - 1)
+    val after = nodes.drop(index + 1)
+    val hasAfter = after.any { node -> node !is MenuNode.Separator }
+    return before != null && before !is MenuNode.Separator && hasAfter
 }

@@ -51,8 +51,8 @@ import com.davils.kiro.ui.components.sidebar.tree.SidebarTreeState
  * shows its badge.
  *
  * Selecting an item navigates through `MenuTree.select` and an action runs through `MenuTree.run`; when the router
- * refuses, the selection returns to the active item. A disabled item does nothing. A separator deeper than a top group
- * is left out, because a tree of the sidebar has no lines.
+ * refuses, the selection returns to the active item. A disabled item is drawn with the disabled opacity of
+ * [MenuSidebarStyle.sidebar] and does nothing. A separator inside a group, at any depth, is a line of its tree.
  *
  * @param menu the menu.
  * @param modifier the modifier of the sidebar.
@@ -106,10 +106,7 @@ private fun Block(block: MenuBlock, active: String?, looks: TreeLooks) {
             SidebarGroup(style = looks.style) {
                 SidebarGroupLabel(text = block.group.label, style = looks.style)
                 SidebarGroupContent(style = looks.style) {
-                    block.runs.forEachIndexed { index, run ->
-                        if (index > 0) SidebarSeparator(style = looks.style)
-                        Tree(nodes = run, active = active, looks = looks)
-                    }
+                    Tree(nodes = block.group.children, active = active, looks = looks)
                 }
             }
         }

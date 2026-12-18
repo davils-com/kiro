@@ -26,8 +26,6 @@ internal sealed interface MenuBlock {
     }
 
     class Group(val group: MenuNode.Group) : MenuBlock {
-        val runs: List<List<MenuNode>> = runsOf(group.children)
-
         override val key: String get() = "group:${group.id}"
     }
 
@@ -62,20 +60,6 @@ internal fun blocksOf(nodes: List<MenuNode>): List<MenuBlock> {
     }
     flush()
     return blocks.toList()
-}
-
-internal fun runsOf(nodes: List<MenuNode>): List<List<MenuNode>> {
-    val runs = mutableListOf<List<MenuNode>>()
-    val run = mutableListOf<MenuNode>()
-    nodes.forEach { node ->
-        if (node is MenuNode.Separator) {
-            if (run.isNotEmpty()) runs += run.toList()
-            run.clear()
-        }
-        if (node !is MenuNode.Separator) run += node
-    }
-    if (run.isNotEmpty()) runs += run.toList()
-    return runs.toList()
 }
 
 internal fun activeIdOf(nodes: List<MenuNode>): String? = nodes.firstNotNullOfOrNull { node ->

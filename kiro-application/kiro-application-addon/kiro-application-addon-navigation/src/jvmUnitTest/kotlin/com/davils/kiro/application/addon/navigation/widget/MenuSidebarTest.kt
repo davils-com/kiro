@@ -17,13 +17,19 @@
 package com.davils.kiro.application.addon.navigation.widget
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.davils.kiro.application.addon.navigation.NavigationBuilder
+import com.davils.kiro.application.addon.navigation.bench.Charts
+import com.davils.kiro.application.addon.navigation.bench.Home
 import com.davils.kiro.application.addon.navigation.bench.HomeRoute
+import com.davils.kiro.application.addon.navigation.bench.MainWindow
 import com.davils.kiro.application.addon.navigation.bench.PickerRoute
 import com.davils.kiro.application.addon.navigation.bench.Primary
 import com.davils.kiro.application.addon.navigation.bench.SERVER_ONE
+import com.davils.kiro.application.addon.navigation.bench.ServerPage
 import com.davils.kiro.application.addon.navigation.bench.ServerRoute
 import com.davils.kiro.application.addon.navigation.bench.Themed
 import com.davils.kiro.application.addon.navigation.bench.WAIT
@@ -42,6 +48,28 @@ import io.kotest.matchers.shouldNotBe
 private const val SERVER: String = "server"
 
 private const val COUNT: Int = 4
+
+private const val CHARTS: String = "Charts"
+
+private const val SERVER_TWO: String = "Server two"
+
+private const val SERVERS: String = "Servers"
+
+private val disabledNavigation: NavigationBuilder.() -> Unit = {
+    windows(MainWindow)
+    destinations(Home, ServerPage)
+    menu(Primary) {
+        group(label = "Reports") {
+            item(destination = Charts, label = CHARTS)
+            separator()
+            group(label = SERVERS) {
+                item(ServerRoute(id = 1), label = SERVER_ONE)
+                separator()
+                item(ServerRoute(id = 2), label = SERVER_TWO)
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalTestApi::class)
 class MenuSidebarTest : FunSpec({
@@ -67,7 +95,7 @@ class MenuSidebarTest : FunSpec({
             benchUiTest(navigation = menuNavigation) { bench ->
                 val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
                 setContent { Themed { MenuSidebar(menu = menu) } }
-                onNodeWithText("Servers").assertExists()
+                onNodeWithText(SERVERS).assertExists()
                 onNodeWithText("3").assertExists()
                 onNodeWithText("Home").assertIsSelected()
                 onNodeWithText(SERVER_ONE).performClick()
@@ -77,9 +105,24 @@ class MenuSidebarTest : FunSpec({
                         .isSuccess
                 }
                 onNodeWithText("More").performClick()
-                waitFor("Server two")
+                waitFor(SERVER_TWO)
                 onNodeWithText("Pick").performClick()
                 waitUntil(timeoutMillis = WAIT) { bench.routes().last() == PickerRoute }
+            }
+        }
+
+        test("draws an item whose destination the window cannot show as disabled and leaves it alone") {
+            benchUiTest(navigation = disabledNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                setContent { Themed { MenuSidebar(menu = menu) } }
+                onNodeWithText(CHARTS).assertIsNotEnabled()
+                onNodeWithText(CHARTS).performClick()
+                waitForIdle()
+                bench.routes() shouldBe listOf(HomeRoute)
+                onNodeWithText(SERVERS).performClick()
+                waitFor(SERVER_TWO)
+                onNodeWithText(SERVER_TWO).performClick()
+                waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 2)) }
             }
         }
 

@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.input
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,6 +32,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.davils.kiro.application.addon.navigation.input.internal.ClaimedShortcuts
+import com.davils.kiro.application.addon.navigation.input.internal.LocalClaimedShortcuts
 import com.davils.kiro.application.addon.navigation.input.internal.mouseHistory
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
@@ -67,7 +70,10 @@ public fun NavigationInput(
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val keys = remember(pages, menus, scope) { NavigationKeys(pages = pages, menus = menus, scope = scope) }
+    val claimed = remember { ClaimedShortcuts() }
+    val keys = remember(pages, menus, scope) {
+        NavigationKeys(pages = pages, menus = menus, scope = scope, claimed = claimed)
+    }
     val stack by pages.stack.collectAsState()
     val focus = remember { FocusRequester() }
     val isBackHandled = isEnabled && isSystemBackEnabled && stack.hasBack && stack.overlays.isEmpty()
@@ -84,6 +90,6 @@ public fun NavigationInput(
     Box(
         modifier = modifier.then(bound),
     ) {
-        content()
+        CompositionLocalProvider(LocalClaimedShortcuts provides claimed, content = content)
     }
 }

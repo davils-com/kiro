@@ -17,30 +17,40 @@
 package com.davils.kiro.application.addon.navigation.widget
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import com.davils.kiro.application.addon.navigation.input.internal.LocalClaimedShortcuts
+import com.davils.kiro.application.addon.navigation.input.internal.acceleratedOf
+import com.davils.kiro.application.addon.navigation.input.internal.acceleratorTextOf
 import com.davils.kiro.application.addon.navigation.input.shortcutText
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.menu.Shortcut
 import com.davils.kiro.application.addon.navigation.widget.internal.MenuEntries
 import com.davils.kiro.application.addon.navigation.widget.internal.PlatformMenubar
+import com.davils.kiro.application.addon.navigation.widget.internal.isMenubarNative
+import com.davils.kiro.application.addon.navigation.widget.internal.looseOf
 
 /**
  * Shows the live [menu] as a menubar: on the desktop through the `WindowMenubar` of the window, which goes to the menu
  * bar of the system on macOS, and elsewhere as a `Menubar` in the window. Each group of the top becomes a menu, nested
- * groups become submenus and separators lines; the items and actions at the top, outside any group, go into a first
- * menu named [looseLabel]. Each item and action shows its shortcut.
+ * groups become submenus and separators lines; the items, actions and separators at the top, outside any group, go
+ * into a first menu named [looseLabel], where a separator stays when it lies between two of its entries. Each item and
+ * action shows its shortcut.
  *
  * Selecting an item navigates through `MenuTree.select` and an action runs through `MenuTree.run`; a disabled item is
- * shown disabled. The shortcuts are only shown here; `NavigationInput` binds them.
+ * shown disabled. `NavigationInput` binds the shortcuts. Where the menu bar of macOS draws the menus, it carries out
+ * the shortcuts it can show itself, a letter, a digit, an arrow, `Comma` or `Period` with at least one modifier, and
+ * the `NavigationInput` around the menubar leaves them to it, so that each shortcut runs once.
  *
  * @param menu the menu.
  * @param modifier the modifier of the menubar where it is drawn in the window.
  * @param icons turns the icon keys of the nodes into graphics.
- * @param shortcut the text of a shortcut.
+ * @param shortcut the text of a shortcut where the menubar is drawn in the window.
  * @param looseLabel the name of the menu of the items and actions outside any group.
  * @param style the look of the menubar where it is drawn in the window.
  * @since 1.0.0
@@ -56,9 +66,12 @@ public fun MenuBar(
 ) {
     val nodes by menu.nodes.collectAsState()
     val scope = rememberCoroutineScope()
-    val entries = MenuEntries(menu = menu, scope = scope, icons = icons, shortcut = shortcut)
-    val loose = nodes.filter { node -> node is MenuNode.Item || node is MenuNode.Action }
+    val isNative = isMenubarNative()
+    val text: (Shortcut) -> String? = ::acceleratorTextOf.takeIf { isNative } ?: shortcut
+    val entries = MenuEntries(menu = menu, scope = scope, icons = icons, shortcut = text)
+    val loose = looseOf(nodes)
     val groups = nodes.filterIsInstance<MenuNode.Group>()
+    NativeClaim(nodes = nodes, isNative = isNative)
     PlatformMenubar(modifier = modifier, style = style.menubar) {
         if (loose.isNotEmpty()) {
             menu(label = looseLabel) { loose.forEach { node -> entries.add(scope = this, node = node) } }
@@ -66,5 +79,17 @@ public fun MenuBar(
         groups.forEach { group ->
             menu(label = group.label) { group.children.forEach { node -> entries.add(scope = this, node = node) } }
         }
+    }
+}
+
+@Composable
+private fun NativeClaim(nodes: List<MenuNode>, isNative: Boolean) {
+    val claimed = LocalClaimedShortcuts.current
+    val owner = remember { Any() }
+    val accelerated = acceleratedOf(nodes)
+    val owned = accelerated.takeIf { isNative }.orEmpty()
+    DisposableEffect(claimed, owned) {
+        claimed?.claim(owner = owner, shortcuts = owned)
+        onDispose { claimed?.release(owner) }
     }
 }

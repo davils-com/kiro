@@ -26,3 +26,6 @@ import com.davils.kiro.ui.components.menubar.MenubarStyle
 internal actual fun PlatformMenubar(modifier: Modifier, style: MenubarStyle, content: MenubarScope.() -> Unit) {
     Menubar(modifier = modifier, style = style, content = content)
 }
+
+@Composable
+internal actual fun isMenubarNative(): Boolean = false

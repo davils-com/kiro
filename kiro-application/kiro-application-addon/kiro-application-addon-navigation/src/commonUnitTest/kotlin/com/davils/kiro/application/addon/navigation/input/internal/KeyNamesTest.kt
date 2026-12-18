@@ -35,7 +35,7 @@ class KeyNamesTest : FunSpec({
         }
 
         test("resolves nothing it does not know") {
-            keyOf("F13") shouldBe null
+            keyOf("F25") shouldBe null
             keyOf("a") shouldBe null
         }
     }

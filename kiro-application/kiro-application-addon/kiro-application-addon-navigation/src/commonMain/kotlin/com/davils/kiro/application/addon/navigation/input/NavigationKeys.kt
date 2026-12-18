@@ -25,6 +25,7 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import com.davils.kiro.application.addon.navigation.input.internal.ClaimedShortcuts
 import com.davils.kiro.application.addon.navigation.input.internal.isApplePlatform
 import com.davils.kiro.application.addon.navigation.input.internal.keyOf
 import com.davils.kiro.application.addon.navigation.menu.KeyModifier
@@ -39,7 +40,9 @@ import kotlinx.coroutines.launch
  * The keyboard shortcuts of a window: Alt+Left and the primary modifier with `[` go back in [pages], Alt+Right and the
  * primary modifier with `]` go forward, and the shortcut of every enabled item and every action of [menus] selects or
  * runs it. The primary modifier is Command on Apple platforms and Control elsewhere; a shortcut matches only with
- * exactly its modifiers pressed.
+ * exactly its modifiers pressed. The function keys `F13` to `F24` are bound on the desktop only, because Compose
+ * delivers them in the browser as an unknown key. A shortcut that the menu bar of macOS carries out for a `MenuBar`
+ * inside the same `NavigationInput` is left to that menu bar.
  *
  * [NavigationInput] applies it to its content; a window host can also hand its key events to [handle] directly, so
  * that the shortcuts work while nothing in the window has the focus.
@@ -49,12 +52,14 @@ import kotlinx.coroutines.launch
  * @property pages the page router the history keys act on.
  * @param menus the menus whose shortcuts are bound.
  * @param scope the scope the navigations of the keys run in.
+ * @param claimed the shortcuts that a menu bar of the system carries out itself.
  * @since 1.0.0
  */
-public class NavigationKeys(
+public class NavigationKeys internal constructor(
     public val pages: PageRouter,
     menus: List<MenuTree>,
     private val scope: CoroutineScope,
+    private val claimed: ClaimedShortcuts,
 ) {
     private val isApple: Boolean = isApplePlatform()
 
@@ -64,6 +69,21 @@ public class NavigationKeys(
      * @since 1.0.0
      */
     public val menus: List<MenuTree> = menus.toList()
+
+    /**
+     * Binds the history keys of [pages] and the shortcuts of [menus].
+     *
+     * @param pages the page router the history keys act on.
+     * @param menus the menus whose shortcuts are bound.
+     * @param scope the scope the navigations of the keys run in.
+     * @since 1.0.0
+     */
+    public constructor(pages: PageRouter, menus: List<MenuTree>, scope: CoroutineScope) : this(
+        pages = pages,
+        menus = menus,
+        scope = scope,
+        claimed = ClaimedShortcuts(),
+    )
 
     /**
      * Handles [event]: a key press that matches a shortcut launches its navigation in the scope and is consumed.
@@ -129,7 +149,7 @@ public class NavigationKeys(
     }
 
     private fun matches(shortcut: Shortcut?, key: Key, pressed: Set<KeyModifier>): Boolean {
-        val found = shortcut ?: return false
+        val found = shortcut?.takeUnless { candidate -> candidate in claimed } ?: return false
         val isKey = keyOf(found.key) == key
         return isKey && physicalOf(modifiers = found.modifiers, isApple = isApple) == pressed
     }

@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.widget.internal
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.menubar.Menubar
 import com.davils.kiro.ui.components.menubar.MenubarScope
 import com.davils.kiro.ui.components.menubar.MenubarStyle
@@ -30,5 +31,10 @@ internal actual fun PlatformMenubar(modifier: Modifier, style: MenubarStyle, con
         Menubar(modifier = modifier, style = style, content = content)
         return
     }
-    with(frame) { WindowMenubar(modifier = modifier, style = style, content = content) }
+    with(frame.scope) {
+        WindowMenubar(modifier = modifier, platform = frame.platform, style = style, content = content)
+    }
 }
+
+@Composable
+internal actual fun isMenubarNative(): Boolean = LocalFrameWindow.current?.platform == DesktopPlatform.MacOs

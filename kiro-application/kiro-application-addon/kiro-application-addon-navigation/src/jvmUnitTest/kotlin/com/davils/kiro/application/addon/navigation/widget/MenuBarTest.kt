@@ -19,20 +19,42 @@ package com.davils.kiro.application.addon.navigation.widget
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.davils.kiro.application.addon.navigation.NavigationBuilder
+import com.davils.kiro.application.addon.navigation.bench.Home
 import com.davils.kiro.application.addon.navigation.bench.HomeRoute
+import com.davils.kiro.application.addon.navigation.bench.MainWindow
 import com.davils.kiro.application.addon.navigation.bench.NoFrame
 import com.davils.kiro.application.addon.navigation.bench.PickerRoute
 import com.davils.kiro.application.addon.navigation.bench.Primary
 import com.davils.kiro.application.addon.navigation.bench.SERVER_ONE
 import com.davils.kiro.application.addon.navigation.bench.Secondary
+import com.davils.kiro.application.addon.navigation.bench.ServerPage
 import com.davils.kiro.application.addon.navigation.bench.ServerRoute
+import com.davils.kiro.application.addon.navigation.bench.ServerShortcut
 import com.davils.kiro.application.addon.navigation.bench.Themed
 import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.widget.internal.FrameWindow
+import com.davils.kiro.application.addon.navigation.widget.internal.looseOf
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
+
+private val looseNavigation: NavigationBuilder.() -> Unit = {
+    windows(MainWindow)
+    destinations(Home, ServerPage)
+    menu(Primary) {
+        separator()
+        item(destination = Home, label = "Home")
+        separator()
+        group(label = "Servers") { item(ServerRoute(id = 2), label = "Two") }
+        separator()
+        item(ServerRoute(id = 1), label = SERVER_ONE, shortcut = ServerShortcut)
+        separator()
+    }
+}
 
 @OptIn(ExperimentalTestApi::class)
 class MenuBarTest : FunSpec({
@@ -72,10 +94,22 @@ class MenuBarTest : FunSpec({
             }
         }
 
+        test("keeps the separators of the top that lie between two loose entries") {
+            benchUiTest(navigation = looseNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                val loose = looseOf(menu.nodes.value)
+                loose.map { node -> node::class.simpleName } shouldBe listOf("Item", "Separator", "Item")
+                setContent { Themed { MenuBar(menu = menu) } }
+                onNodeWithText("Go").performClick()
+                waitFor(SERVER_ONE)
+                onNodeWithText("Ctrl+Shift+S").assertExists()
+            }
+        }
+
         test("draws through the frame of the window when the host provides one") {
             benchUiTest(navigation = menuNavigation) { bench ->
                 val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Secondary))
-                setContent { Themed { NoFrame.FrameWindow { MenuBar(menu = menu) } } }
+                setContent { Themed { NoFrame.FrameWindow(platform = DesktopPlatform.Linux) { MenuBar(menu = menu) } } }
                 onNodeWithText("Go").performClick()
                 waitFor("Edit")
                 onNodeWithText("Ctrl+E").assertExists()

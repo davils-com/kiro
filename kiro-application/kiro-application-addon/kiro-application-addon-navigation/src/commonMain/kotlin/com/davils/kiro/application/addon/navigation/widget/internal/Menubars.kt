@@ -23,3 +23,6 @@ import com.davils.kiro.ui.components.menubar.MenubarStyle
 
 @Composable
 internal expect fun PlatformMenubar(modifier: Modifier, style: MenubarStyle, content: MenubarScope.() -> Unit)
+
+@Composable
+internal expect fun isMenubarNative(): Boolean

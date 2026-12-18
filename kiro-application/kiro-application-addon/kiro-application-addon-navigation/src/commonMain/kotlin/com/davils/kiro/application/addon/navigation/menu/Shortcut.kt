@@ -82,7 +82,7 @@ public class Shortcut internal constructor(public val key: String, modifiers: Se
         /**
          * The keys with a name: `Enter`, `Escape`, `Tab`, `Space`, `Backspace`, `Delete`, `Insert`, `Home`, `End`,
          * `PageUp`, `PageDown`, the arrows `Up`, `Down`, `Left` and `Right`, `Comma`, `Period`, `Slash`, `Minus`,
-         * `Plus` and `F1` to `F24`.
+         * `Plus` and `F1` to `F24`; `F13` to `F24` work on the desktop only.
          *
          * @since 1.0.0
          */

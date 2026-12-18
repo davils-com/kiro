@@ -19,12 +19,15 @@ package com.davils.kiro.application.addon.navigation.widget.internal
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.window.FrameWindowScope
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
 
-internal val LocalFrameWindow: ProvidableCompositionLocal<FrameWindowScope?> = staticCompositionLocalOf { null }
+internal val LocalFrameWindow: ProvidableCompositionLocal<MenubarFrame?> = staticCompositionLocalOf { null }
 
 @Composable
-internal fun FrameWindowScope.FrameWindow(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalFrameWindow provides this, content = content)
+internal fun FrameWindowScope.FrameWindow(platform: DesktopPlatform, content: @Composable () -> Unit) {
+    val frame = remember(this, platform) { MenubarFrame(scope = this, platform = platform) }
+    CompositionLocalProvider(LocalFrameWindow provides frame, content = content)
 }

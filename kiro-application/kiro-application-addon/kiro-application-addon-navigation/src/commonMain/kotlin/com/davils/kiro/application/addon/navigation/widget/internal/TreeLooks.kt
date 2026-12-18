@@ -35,31 +35,34 @@ internal class TreeLooks(
     private val badge: (Badge) -> String,
     val style: SidebarStyle,
 ) {
-    fun SidebarTreeScope<String>.add(node: MenuNode, state: SidebarTreeState<String>): Boolean = when (node) {
-        is MenuNode.Item -> {
-            val text = node.badge?.let(badge)
-            item(value = node.id, label = node.label, icon = iconOf(node.icon), badge = text) {
-                launch(state) { if (node.isEnabled) menu.select(node) }
+    fun SidebarTreeScope<String>.add(node: MenuNode, state: SidebarTreeState<String>) {
+        when (node) {
+            is MenuNode.Item -> {
+                val text = node.badge?.let(badge)
+                item(
+                    value = node.id,
+                    label = node.label,
+                    icon = iconOf(node.icon),
+                    badge = text,
+                    enabled = node.isEnabled,
+                ) { launch(state) { menu.select(node) } }
             }
-            true
-        }
 
-        is MenuNode.Action -> {
-            item(value = node.id, label = node.label, icon = iconOf(node.icon)) {
-                launch(state) { menu.run(node) }
+            is MenuNode.Action -> {
+                item(value = node.id, label = node.label, icon = iconOf(node.icon)) {
+                    launch(state) { menu.run(node) }
+                }
             }
-            true
-        }
 
-        is MenuNode.Group -> {
-            sub(value = node.id, label = node.label, icon = iconOf(node.icon)) {
-                node.children.forEach { child -> add(node = child, state = state) }
+            is MenuNode.Group -> {
+                sub(value = node.id, label = node.label, icon = iconOf(node.icon)) {
+                    node.children.forEach { child -> add(node = child, state = state) }
+                }
             }
-            true
-        }
 
-        is MenuNode.Separator -> {
-            false
+            is MenuNode.Separator -> {
+                separator()
+            }
         }
     }
 
