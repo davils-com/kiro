@@ -1,0 +1,151 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.core.navigation.menu
+
+import com.davils.kiro.application.core.navigation.menu.internal.MenuEntry
+import com.davils.kiro.application.core.navigation.route.Destination
+import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.core.navigation.route.internal.routeWithoutParameters
+import com.davils.kiro.application.core.navigation.stack.PageRouter
+import com.davils.kore.core.annotation.DavilsDsl
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * Describes the entries of a menu or of one of its groups, the block of [menu] and of [group].
+ *
+ * An item shows a destination and navigates there when it is selected; it is shown only to a principal that holds
+ * the roles of its destination and is active while its destination is the top page of the window. Not thread-safe;
+ * it lives for one description.
+ *
+ * @since 1.0.0
+ */
+@DavilsDsl
+public class MenuBuilder internal constructor() {
+    private val entries: MutableList<MenuEntry> = mutableListOf()
+
+    /**
+     * Adds an item that shows [destination] with the route it has without parameters; the item is active while the
+     * top page shows the destination with any route.
+     *
+     * @param destination the destination, without parameters.
+     * @param label the label; the title of the route when `null`.
+     * @param icon the icon.
+     * @param badge the badge, followed while the menu is shown.
+     * @param shortcut the keyboard shortcut.
+     * @since 1.0.0
+     */
+    public fun item(
+        destination: Destination<*, *>,
+        label: String? = null,
+        icon: IconKey? = null,
+        badge: StateFlow<Badge?>? = null,
+        shortcut: Shortcut? = null,
+    ) {
+        entries += MenuEntry.Item(
+            destination = destination,
+            route = destination.routeWithoutParameters(),
+            isExact = false,
+            label = label,
+            icon = icon,
+            badge = badge,
+            shortcut = shortcut,
+        )
+    }
+
+    /**
+     * Adds an item that shows [route]; the item is active while the top page shows exactly this route.
+     *
+     * @param route the route, of a destination of the navigation.
+     * @param label the label; the title of the route when `null`.
+     * @param icon the icon.
+     * @param badge the badge, followed while the menu is shown.
+     * @param shortcut the keyboard shortcut.
+     * @since 1.0.0
+     */
+    public fun item(
+        route: Route,
+        label: String? = null,
+        icon: IconKey? = null,
+        badge: StateFlow<Badge?>? = null,
+        shortcut: Shortcut? = null,
+    ) {
+        entries += MenuEntry.Item(
+            destination = null,
+            route = route,
+            isExact = true,
+            label = label,
+            icon = icon,
+            badge = badge,
+            shortcut = shortcut,
+        )
+    }
+
+    /**
+     * Adds a group of entries, such as a submenu of the menu bar or a section of a sidebar. A group without a
+     * visible entry is not shown.
+     *
+     * @param label the label.
+     * @param icon the icon.
+     * @param block describes the entries of the group.
+     * @since 1.0.0
+     */
+    public fun group(label: String, icon: IconKey? = null, block: MenuBuilder.() -> Unit) {
+        val builder = MenuBuilder()
+        builder.block()
+        entries += MenuEntry.Group(label = label, icon = icon, entries = builder.entries())
+    }
+
+    /**
+     * Adds a separator; separators at the start or the end of a group and next to each other are not shown.
+     *
+     * @since 1.0.0
+     */
+    public fun separator() {
+        entries += MenuEntry.Separator
+    }
+
+    /**
+     * Adds an action that runs [onSelect] instead of navigating, such as one that saves or quits.
+     *
+     * @param id the id, a dotted name in lower case, unique within the menu.
+     * @param label the label.
+     * @param icon the icon.
+     * @param shortcut the keyboard shortcut.
+     * @param roles the roles a principal needs to see the action.
+     * @param onSelect runs when the action is selected, with the page router of the window; a failure is contained.
+     * @since 1.0.0
+     */
+    public fun action(
+        id: String,
+        label: String,
+        icon: IconKey? = null,
+        shortcut: Shortcut? = null,
+        roles: Set<String> = emptySet(),
+        onSelect: suspend (PageRouter) -> Unit,
+    ) {
+        entries += MenuEntry.Action(
+            id = id,
+            label = label,
+            icon = icon,
+            shortcut = shortcut,
+            roles = roles.toSet(),
+            onSelect = onSelect,
+        )
+    }
+
+    internal fun entries(): List<MenuEntry> = entries.toList()
+}

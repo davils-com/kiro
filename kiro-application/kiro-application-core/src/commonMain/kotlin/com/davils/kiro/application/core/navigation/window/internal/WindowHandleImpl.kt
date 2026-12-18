@@ -53,7 +53,7 @@ internal class WindowHandleImpl(override val kind: WindowKind, environment: Wind
 
     val scope: CoroutineScope = childOf(environment.pages.scope)
 
-    private val routing: RouterEnvironment = environment.pages.copy(
+    val routing: RouterEnvironment = environment.pages.copy(
         scope = scope,
         destinations = WindowDestinations(base = environment.pages.destinations, kind = kind),
         observer = environment.observer.pagesOf(window = this, base = environment.pages.observer),

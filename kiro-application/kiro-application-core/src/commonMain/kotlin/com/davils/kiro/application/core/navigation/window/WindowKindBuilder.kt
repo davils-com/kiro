@@ -18,13 +18,13 @@ package com.davils.kiro.application.core.navigation.window
 
 import com.davils.kiro.application.core.navigation.guard.ConditionBuilder
 import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
+import com.davils.kiro.application.core.navigation.menu.MenuKey
 import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.route.Route
-import com.davils.kiro.application.core.navigation.route.RouteLink
+import com.davils.kiro.application.core.navigation.route.internal.routeWithoutParameters
 import com.davils.kiro.application.core.navigation.window.internal.WindowKindSpec
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
-import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -40,6 +40,7 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
     private var startRoute: Route? = null
     private val destinations: MutableSet<Destination<*, *>> = linkedSetOf()
     private val conditions: MutableList<RedirectCondition> = mutableListOf()
+    private val menus: MutableSet<MenuKey> = linkedSetOf()
 
     override val subject: String get() = "window kind"
 
@@ -91,7 +92,7 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
     public fun start(destination: Destination<*, *>) {
         checkOpen()
         start = destination
-        startRoute = routeWithoutParameters(destination)
+        startRoute = destination.routeWithoutParameters()
     }
 
     /**
@@ -121,6 +122,18 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
         conditions += ConditionBuilder.conditionOf(condition = condition, to = to, block = block)
     }
 
+    /**
+     * Limits the windows of the kind to the menus of [keys]; a window shows every menu of the navigation when this is
+     * never called.
+     *
+     * @param keys the keys of the menus.
+     * @since 1.0.0
+     */
+    public fun menus(vararg keys: MenuKey) {
+        checkOpen()
+        menus += keys
+    }
+
     override fun assemble(): WindowKind = WindowKind(
         WindowKindSpec(
             id = id,
@@ -130,14 +143,7 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
             instances = instances,
             onLastClosed = onLastClosed,
             conditions = conditions.toList(),
+            menus = menus.toSet(),
         ),
     )
-
-    private companion object {
-        fun routeWithoutParameters(destination: Destination<*, *>): Route? {
-            val segments = destination.path.fill(emptyMap()).takeIf { destination.parameters.isEmpty() }
-            val link = segments?.let { found -> RouteLink.of(found).getOrNull() }
-            return link?.let { found -> destination.routeOf(found) }
-        }
-    }
 }

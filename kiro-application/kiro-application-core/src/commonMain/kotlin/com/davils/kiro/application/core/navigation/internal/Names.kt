@@ -38,4 +38,9 @@ internal object Names {
         maxLength = Limits.MAX_NAME_LENGTH
         example = "servers.locked"
     }
+
+    fun isRole(role: String): Boolean {
+        val isWithinLimit = role.isNotEmpty() && role.length <= Limits.MAX_ROLE_LENGTH
+        return isWithinLimit && role.none { character -> character.isWhitespace() || character.isISOControl() }
+    }
 }

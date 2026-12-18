@@ -99,16 +99,23 @@ public final class com/davils/kiro/application/core/navigation/ViolationCodes {
 	public final fun getCONDITION_TARGET_NOT_A_PAGE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getCONDITION_TARGET_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getCONDITION_TARGET_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_ACTION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_DESTINATION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_PARAMETER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_SECTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_SHORTCUT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getFALLBACK_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ICON-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_ID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_LABEL-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_PARAMETER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_PATH-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_PRESENTATION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_ROLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_SHORTCUT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMENU_ITEM_NEEDS_ROUTE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMENU_TOO_DEEP-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_CONTROLLER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_DECODER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_ENCODER-J_S2PC0 ()Ljava/lang/String;
@@ -233,6 +240,144 @@ public final class com/davils/kiro/application/core/navigation/guard/NavigationR
 
 public abstract interface class com/davils/kiro/application/core/navigation/guard/RouteGuard {
 	public abstract fun check (Lcom/davils/kiro/application/core/navigation/guard/NavigationRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/menu/Badge {
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/Badge$Count : com/davils/kiro/application/core/navigation/menu/Badge {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/Badge$Dot : com/davils/kiro/application/core/navigation/menu/Badge {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/menu/Badge$Dot;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/Badge$Text : com/davils/kiro/application/core/navigation/menu/Badge {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/IconKey {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/KeyModifier : java/lang/Enum {
+	public static final field Alt Lcom/davils/kiro/application/core/navigation/menu/KeyModifier;
+	public static final field Control Lcom/davils/kiro/application/core/navigation/menu/KeyModifier;
+	public static final field Meta Lcom/davils/kiro/application/core/navigation/menu/KeyModifier;
+	public static final field Primary Lcom/davils/kiro/application/core/navigation/menu/KeyModifier;
+	public static final field Shift Lcom/davils/kiro/application/core/navigation/menu/KeyModifier;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/menu/KeyModifier;
+	public static fun values ()[Lcom/davils/kiro/application/core/navigation/menu/KeyModifier;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/Menu : com/davils/kore/core/validation/Validatable {
+	public final fun getKey ()Lcom/davils/kiro/application/core/navigation/menu/MenuKey;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/MenuBuilder {
+	public final fun action (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/menu/IconKey;Lcom/davils/kiro/application/core/navigation/menu/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun action$default (Lcom/davils/kiro/application/core/navigation/menu/MenuBuilder;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/menu/IconKey;Lcom/davils/kiro/application/core/navigation/menu/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final fun group (Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun group$default (Lcom/davils/kiro/application/core/navigation/menu/MenuBuilder;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun item (Lcom/davils/kiro/application/core/navigation/route/Destination;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/menu/Shortcut;)V
+	public final fun item (Lcom/davils/kiro/application/core/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/menu/Shortcut;)V
+	public static synthetic fun item$default (Lcom/davils/kiro/application/core/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/core/navigation/route/Destination;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/menu/Shortcut;ILjava/lang/Object;)V
+	public static synthetic fun item$default (Lcom/davils/kiro/application/core/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/core/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/menu/Shortcut;ILjava/lang/Object;)V
+	public final fun separator ()V
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/MenuKey {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/MenuKeysKt {
+	public static final fun menuKey (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/menu/MenuKey;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/menu/MenuNode {
+	public abstract fun getId ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/MenuNode$Action : com/davils/kiro/application/core/navigation/menu/MenuNode {
+	public final fun getIcon ()Lcom/davils/kiro/application/core/navigation/menu/IconKey;
+	public fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getShortcut ()Lcom/davils/kiro/application/core/navigation/menu/Shortcut;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/MenuNode$Group : com/davils/kiro/application/core/navigation/menu/MenuNode {
+	public final fun getChildren ()Ljava/util/List;
+	public final fun getIcon ()Lcom/davils/kiro/application/core/navigation/menu/IconKey;
+	public fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun isActive ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/MenuNode$Item : com/davils/kiro/application/core/navigation/menu/MenuNode {
+	public final fun getBadge ()Lcom/davils/kiro/application/core/navigation/menu/Badge;
+	public final fun getIcon ()Lcom/davils/kiro/application/core/navigation/menu/IconKey;
+	public fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getShortcut ()Lcom/davils/kiro/application/core/navigation/menu/Shortcut;
+	public final fun isActive ()Z
+	public final fun isEnabled ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/MenuNode$Separator : com/davils/kiro/application/core/navigation/menu/MenuNode {
+	public fun getId ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/menu/MenuTree {
+	public abstract fun getKey ()Lcom/davils/kiro/application/core/navigation/menu/MenuKey;
+	public abstract fun getNodes ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun run (Lcom/davils/kiro/application/core/navigation/menu/MenuNode$Action;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun select (Lcom/davils/kiro/application/core/navigation/menu/MenuNode$Item;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/MenusKt {
+	public static final fun menu (Lcom/davils/kiro/application/core/navigation/menu/MenuKey;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/navigation/menu/Menu;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/Shortcut {
+	public static final field Companion Lcom/davils/kiro/application/core/navigation/menu/Shortcut$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getModifiers ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/Shortcut$Companion {
+	public final fun getNAMED_KEYS ()Ljava/util/Set;
+}
+
+public final class com/davils/kiro/application/core/navigation/menu/ShortcutsKt {
+	public static final fun shortcut (Ljava/lang/String;[Lcom/davils/kiro/application/core/navigation/menu/KeyModifier;)Lcom/davils/kiro/application/core/navigation/menu/Shortcut;
 }
 
 public final class com/davils/kiro/application/core/navigation/route/Destination : com/davils/kore/core/validation/Validatable {
@@ -702,6 +847,7 @@ public final class com/davils/kiro/application/core/navigation/window/WindowKind
 	public final fun getDestinations ()Ljava/util/Set;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getInstances ()Lcom/davils/kiro/application/core/navigation/window/WindowInstances;
+	public final fun getMenus ()Ljava/util/Set;
 	public final fun getOnLastClosed ()Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;
 	public final fun getStart ()Lcom/davils/kiro/application/core/navigation/route/Destination;
 	public fun toString ()Ljava/lang/String;
@@ -713,6 +859,7 @@ public final class com/davils/kiro/application/core/navigation/window/WindowKind
 	public final fun destinations ([Lcom/davils/kiro/application/core/navigation/route/Destination;)V
 	public final fun getInstances ()Lcom/davils/kiro/application/core/navigation/window/WindowInstances;
 	public final fun getOnLastClosed ()Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;
+	public final fun menus ([Lcom/davils/kiro/application/core/navigation/menu/MenuKey;)V
 	public final fun redirectWhen (Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun redirectWhen$default (Lcom/davils/kiro/application/core/navigation/window/WindowKindBuilder;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun setInstances (Lcom/davils/kiro/application/core/navigation/window/WindowInstances;)V

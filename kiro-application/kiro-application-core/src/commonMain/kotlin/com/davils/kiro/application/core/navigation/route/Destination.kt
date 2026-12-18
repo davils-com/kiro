@@ -41,11 +41,6 @@ private const val MISSING_DECODER: String = "The destination has no decoder"
 
 private const val MISSING_CONTROLLER: String = "The destination has no controller"
 
-private fun isRole(role: String): Boolean {
-    val isWithinLimit = role.isNotEmpty() && role.length <= Limits.MAX_ROLE_LENGTH
-    return isWithinLimit && role.none { character -> character.isWhitespace() || character.isISOControl() }
-}
-
 private const val PAGE_MESSAGE: String = "must be shown as a page when it has sections"
 
 /**
@@ -254,7 +249,7 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
     private fun ValidationScope.validateRoles() {
         val hasTooManyRoles = roles.size > Limits.MAX_ROLES
         if (hasTooManyRoles) fail(::roles, "must hold at most ${Limits.MAX_ROLES} roles", ViolationCodes.TOO_MANY)
-        val areValid = roles.all { role -> isRole(role) }
+        val areValid = roles.all { role -> Names.isRole(role) }
         if (!areValid) fail(::roles, "must be roles without whitespace", ViolationCodes.INVALID_ROLE)
     }
 

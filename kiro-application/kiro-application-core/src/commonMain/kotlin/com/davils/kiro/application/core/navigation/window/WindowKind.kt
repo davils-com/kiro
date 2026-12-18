@@ -22,6 +22,7 @@ import com.davils.kiro.application.core.navigation.Limits
 import com.davils.kiro.application.core.navigation.ViolationCodes
 import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.core.navigation.internal.Names
+import com.davils.kiro.application.core.navigation.menu.MenuKey
 import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.route.Presentation
 import com.davils.kiro.application.core.navigation.route.Route
@@ -86,6 +87,15 @@ public class WindowKind internal constructor(spec: WindowKindSpec) : Validatable
      * @since 1.0.0
      */
     public val onLastClosed: LastWindowPolicy = spec.onLastClosed
+
+    /**
+     * The menus the windows of the kind show; every menu of the navigation when it is empty.
+     *
+     * @since 1.0.0
+     */
+    public val menus: Set<MenuKey> = spec.menus.immutableSet()
+
+    internal fun shows(menu: MenuKey): Boolean = menus.isEmpty() || menu in menus
 
     internal fun allows(destination: Destination<*, *>): Boolean = allowed.isEmpty() || destination in allowed
 

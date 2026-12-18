@@ -189,4 +189,53 @@ public object ViolationCodes {
      */
     public val CONDITION_TARGET_REQUIRES_ROLE: ViolationCode =
         ViolationCode("kiro.application.navigation.condition-target-requires-role")
+
+    /**
+     * A menu nests groups deeper than [Limits.MAX_MENU_DEPTH] levels.
+     *
+     * @since 1.0.0
+     */
+    public val MENU_TOO_DEEP: ViolationCode = ViolationCode("kiro.application.navigation.menu-too-deep")
+
+    /**
+     * A menu item names a destination with parameters without a route.
+     *
+     * @since 1.0.0
+     */
+    public val MENU_ITEM_NEEDS_ROUTE: ViolationCode = ViolationCode("kiro.application.navigation.menu-item-needs-route")
+
+    /**
+     * A menu entry has a blank label or one longer than [Limits.MAX_TITLE_LENGTH] characters.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_LABEL: ViolationCode = ViolationCode("kiro.application.navigation.invalid-label")
+
+    /**
+     * An icon key is no dotted name in lower case.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_ICON: ViolationCode = ViolationCode("kiro.application.navigation.invalid-icon")
+
+    /**
+     * A menu names two actions with the same id.
+     *
+     * @since 1.0.0
+     */
+    public val DUPLICATE_ACTION: ViolationCode = ViolationCode("kiro.application.navigation.duplicate-action")
+
+    /**
+     * A shortcut binds a key that is no letter, no digit and none of the named keys.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_SHORTCUT: ViolationCode = ViolationCode("kiro.application.navigation.invalid-shortcut")
+
+    /**
+     * A menu binds the same shortcut twice.
+     *
+     * @since 1.0.0
+     */
+    public val DUPLICATE_SHORTCUT: ViolationCode = ViolationCode("kiro.application.navigation.duplicate-shortcut")
 }
