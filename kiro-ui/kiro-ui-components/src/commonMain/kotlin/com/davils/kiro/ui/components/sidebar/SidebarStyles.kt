@@ -34,6 +34,8 @@ import com.davils.kiro.ui.icons.lucide.PanelLeft
 
 private const val LABEL_ALPHA: Float = 0.7f
 
+private const val DISABLED_ALPHA: Float = 0.5f
+
 /**
  * Resolves the [SidebarStyle] of a [Sidebar] and its parts for a theme.
  *
@@ -131,5 +133,6 @@ internal fun defaultSidebarStyle(theme: Theme): SidebarStyle {
         brandTitleStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.SemiBold),
         brandSubtitleStyle = theme.textStyleOf(size = scale.xs),
         brandSubtitleColor = sidebar.foreground.copy(alpha = LABEL_ALPHA),
+        disabledAlpha = DISABLED_ALPHA,
     )
 }

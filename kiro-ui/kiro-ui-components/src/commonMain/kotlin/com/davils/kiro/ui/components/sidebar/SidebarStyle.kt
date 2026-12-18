@@ -73,6 +73,7 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property brandTitleStyle the style of the title of a [SidebarBrand].
  * @property brandSubtitleStyle the style of the subtitle of a [SidebarBrand].
  * @property brandSubtitleColor the color of the subtitle of a [SidebarBrand].
+ * @property disabledAlpha the opacity of a tree item that is not enabled, from `0` to `1`.
  * @since 1.0.0
  */
 @Immutable
@@ -118,6 +119,7 @@ public class SidebarStyle(
     public val brandTitleStyle: TextStyle,
     public val brandSubtitleStyle: TextStyle,
     public val brandSubtitleColor: Color,
+    public val disabledAlpha: Float,
 ) {
     /**
      * Returns a copy of this [SidebarStyle] with the given values replaced and every other value kept.
@@ -163,6 +165,7 @@ public class SidebarStyle(
      * @param brandTitleStyle the new value of [brandTitleStyle].
      * @param brandSubtitleStyle the new value of [brandSubtitleStyle].
      * @param brandSubtitleColor the new value of [brandSubtitleColor].
+     * @param disabledAlpha the new value of [disabledAlpha].
      * @return the copy.
      * @since 1.0.0
      */
@@ -208,6 +211,7 @@ public class SidebarStyle(
         brandTitleStyle: TextStyle = this.brandTitleStyle,
         brandSubtitleStyle: TextStyle = this.brandSubtitleStyle,
         brandSubtitleColor: Color = this.brandSubtitleColor,
+        disabledAlpha: Float = this.disabledAlpha,
     ): SidebarStyle = SidebarStyle(
         width = width,
         iconWidth = iconWidth,
@@ -250,6 +254,7 @@ public class SidebarStyle(
         brandTitleStyle = brandTitleStyle,
         brandSubtitleStyle = brandSubtitleStyle,
         brandSubtitleColor = brandSubtitleColor,
+        disabledAlpha = disabledAlpha,
     )
 
     override fun equals(other: Any?): Boolean = other is SidebarStyle && values() == other.values()
@@ -297,7 +302,8 @@ public class SidebarStyle(
         "brandContent=$brandContent, " +
         "brandTitleStyle=$brandTitleStyle, " +
         "brandSubtitleStyle=$brandSubtitleStyle, " +
-        "brandSubtitleColor=$brandSubtitleColor)"
+        "brandSubtitleColor=$brandSubtitleColor, " +
+        "disabledAlpha=$disabledAlpha)"
 
     private fun values(): List<Any?> = listOf(
         width,
@@ -341,5 +347,6 @@ public class SidebarStyle(
         brandTitleStyle,
         brandSubtitleStyle,
         brandSubtitleColor,
+        disabledAlpha,
     )
 }

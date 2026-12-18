@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.components.sidebar
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +34,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -111,8 +113,7 @@ public fun SidebarMenuButton(
         SidebarButtonRow(
             onClick = onClick,
             modifier = modifier.then(collapsedSize(isCollapsed = isCollapsed, height = height)),
-            isActive = isActive,
-            isOutlined = isOutlined,
+            look = ButtonRowLook(isActive = isActive, isOutlined = isOutlined),
             height = height,
             textStyle = text,
             style = style,
@@ -184,7 +185,7 @@ public fun SidebarGroupAction(
                 .size(style.actionSize)
                 .surface(shape = style.buttonShape, color = container)
                 .hoverable(interactionSource = source)
-                .then(pressable(source = source, onClick = onClick))
+                .then(pressable(source = source, isEnabled = true, onClick = onClick))
                 .semantics { this.contentDescription = contentDescription },
         ),
         contentAlignment = Alignment.Center,
@@ -259,16 +260,20 @@ public fun SidebarMenuSkeleton(
 internal fun SidebarButtonRow(
     onClick: () -> Unit,
     modifier: Modifier,
-    isActive: Boolean,
-    isOutlined: Boolean,
+    look: ButtonRowLook,
     height: Dp,
     textStyle: TextStyle,
     style: SidebarStyle,
     content: @Composable InlineScope.() -> Unit,
 ) {
+    val isActive = look.isActive
+    val isOutlined = look.isOutlined
+    val isEnabled = look.isEnabled
     val source = remember { MutableInteractionSource() }
     val state = source.collectInteractionState(isSelected = isActive)
-    val isLit = state.isHovered || state.isPressed || isActive
+    val isTouched = state.isHovered || state.isPressed
+    val isReacting = isTouched && isEnabled
+    val isLit = isReacting || isActive
     val ring = ringOf(state = state, isOutlined = isOutlined, isLit = isLit, style = style)
     val container = containerOf(isLit = isLit, isOutlined = isOutlined, style = style)
     Row(
@@ -280,7 +285,8 @@ internal fun SidebarButtonRow(
                 .clipToBounds()
                 .semantics { selected = isActive }
                 .hoverable(interactionSource = source)
-                .then(pressable(source = source, onClick = onClick))
+                .then(pressable(source = source, isEnabled = isEnabled, onClick = onClick))
+                .then(dimmed(isEnabled = isEnabled, style = style))
                 .padding(horizontal = style.buttonPadding),
         ),
         horizontalArrangement = Arrangement.spacedBy(style.buttonGap),
@@ -325,6 +331,19 @@ private fun ringOf(state: InteractionState, isOutlined: Boolean, isLit: Boolean,
     return Border(width = 1.dp, color = style.accent.takeIf { isLit } ?: style.border).takeIf { isOutlined }
 }
 
-private fun pressable(source: MutableInteractionSource, onClick: () -> Unit): Modifier = Modifier
-    .pressableCursor()
-    .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick)
+private fun pressable(source: MutableInteractionSource, isEnabled: Boolean, onClick: () -> Unit): Modifier {
+    val click = Modifier.clickable(
+        interactionSource = source,
+        indication = null,
+        enabled = isEnabled,
+        role = Role.Button,
+        onClick = onClick,
+    )
+    if (!isEnabled) return Modifier.focusable(interactionSource = source).then(click)
+    return Modifier.pressableCursor().then(click)
+}
+
+private fun dimmed(isEnabled: Boolean, style: SidebarStyle): Modifier {
+    if (isEnabled) return Modifier
+    return Modifier.alpha(style.disabledAlpha)
+}

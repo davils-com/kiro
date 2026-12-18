@@ -23,7 +23,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 
 internal class TreeKeys<T>(
-    private val nodes: List<TreeNode<T>>,
+    private val items: List<TreeItem<T>>,
     private val state: SidebarTreeState<T>,
     private val focused: T?,
     isReversed: Boolean,
@@ -42,7 +42,7 @@ internal class TreeKeys<T>(
 
     fun handle(event: KeyEvent): Boolean {
         val move = moves[event.key]?.takeIf { event.type == KeyEventType.KeyDown } ?: return false
-        val visible = visibleOf(nodes = nodes, expanded = state.expanded)
+        val visible = visibleOf(items = items, expanded = state.expanded)
         val index = visible.indexOfFirst { node -> node.value == focused }
         return index >= 0 && move(index, visible)
     }
@@ -55,7 +55,7 @@ internal class TreeKeys<T>(
     private fun inward(node: TreeNode<T>): Boolean = (node as? TreeNode.Branch<T>)?.let(::enter) == true
 
     private fun enter(branch: TreeNode.Branch<T>): Boolean {
-        if (state.isExpanded(branch.value)) return focus(branch.children.firstOrNull())
+        if (state.isExpanded(branch.value)) return focus(branch.children.nodes().firstOrNull())
         state.expand(branch.value)
         return true
     }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.InlineScope
 import com.davils.kiro.ui.components.dropdownmenu.DropdownMenu
@@ -33,18 +34,32 @@ import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.sidebar.SidebarMenuButton
+import com.davils.kiro.ui.components.sidebar.SidebarSeparator
 import com.davils.kiro.ui.components.sidebar.SidebarStyle
 import com.davils.kiro.ui.components.text.Text
 
 @Composable
 internal fun <T> IconTree(
-    nodes: List<TreeNode<T>>,
+    items: List<TreeItem<T>>,
     state: SidebarTreeState<T>,
     modifier: Modifier,
     style: SidebarStyle,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(style.subGap)) {
-        nodes.forEach { node -> key(node.value) { IconNode(node = node, state = state, style = style) } }
+        items.forEach { item -> IconItem(item = item, state = state, style = style) }
+    }
+}
+
+@Composable
+private fun <T> IconItem(item: TreeItem<T>, state: SidebarTreeState<T>, style: SidebarStyle) {
+    when (item) {
+        is TreeNode<T> -> {
+            key(item.value) { IconNode(node = item, state = state, style = style) }
+        }
+
+        is TreeSeparator<T> -> {
+            key(item) { SidebarSeparator(style = style) }
+        }
     }
 }
 
@@ -55,9 +70,12 @@ private fun <T> IconNode(node: TreeNode<T>, state: SidebarTreeState<T>, style: S
         is TreeNode.Leaf<T> -> {
             SidebarMenuButton(
                 onClick = {
-                    state.select(node.value)
-                    node.onClick()
+                    if (node.isEnabled) {
+                        state.select(node.value)
+                        node.onClick()
+                    }
                 },
+                modifier = dimmed(isEnabled = node.isEnabled, style = style),
                 isActive = isActive,
                 tooltip = node.label,
                 style = style,
@@ -89,7 +107,7 @@ private fun <T> Flyout(
         placement = Placement(side = Side.End, align = Align.Start),
     ) {
         label(text = branch.label)
-        menuOf(nodes = branch.children, state = state)
+        menuOf(items = branch.children, state = state)
     }
 }
 
@@ -103,11 +121,18 @@ private fun <T> InlineScope.Glyph(node: TreeNode<T>) {
     Icon(icon = icon, placement = IconPlacement.Inline)
 }
 
-private fun <T> MenuScope.menuOf(nodes: List<TreeNode<T>>, state: SidebarTreeState<T>) {
-    nodes.forEach { node -> entryOf(node = node, state = state) }
+private fun <T> MenuScope.menuOf(items: List<TreeItem<T>>, state: SidebarTreeState<T>) {
+    items.forEach { item -> entryOf(item = item, state = state) }
 }
 
-private fun <T> MenuScope.entryOf(node: TreeNode<T>, state: SidebarTreeState<T>) {
+private fun <T> MenuScope.entryOf(item: TreeItem<T>, state: SidebarTreeState<T>) {
+    when (item) {
+        is TreeNode<T> -> nodeOf(node = item, state = state)
+        is TreeSeparator<T> -> separator()
+    }
+}
+
+private fun <T> MenuScope.nodeOf(node: TreeNode<T>, state: SidebarTreeState<T>) {
     when (node) {
         is TreeNode.Leaf<T> -> {
             item(
@@ -116,6 +141,7 @@ private fun <T> MenuScope.entryOf(node: TreeNode<T>, state: SidebarTreeState<T>)
                     state.select(node.value)
                     node.onClick()
                 },
+                enabled = node.isEnabled,
                 icon = node.icon,
             )
         }
@@ -124,7 +150,7 @@ private fun <T> MenuScope.entryOf(node: TreeNode<T>, state: SidebarTreeState<T>)
             sub(
                 label = node.label,
                 icon = node.icon,
-            ) { menuOf(nodes = node.children, state = state) }
+            ) { menuOf(items = node.children, state = state) }
         }
     }
 }
@@ -132,4 +158,9 @@ private fun <T> MenuScope.entryOf(node: TreeNode<T>, state: SidebarTreeState<T>)
 private fun <T> Map<T, T>.isAncestor(of: T?, candidate: T): Boolean {
     val start = of ?: return false
     return generateSequence(this[start]) { parent -> this[parent] }.any { parent -> parent == candidate }
+}
+
+private fun dimmed(isEnabled: Boolean, style: SidebarStyle): Modifier {
+    if (isEnabled) return Modifier
+    return Modifier.alpha(style.disabledAlpha)
 }

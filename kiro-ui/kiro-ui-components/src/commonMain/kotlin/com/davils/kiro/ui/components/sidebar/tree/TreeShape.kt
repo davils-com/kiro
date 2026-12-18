@@ -16,28 +16,29 @@
 
 package com.davils.kiro.ui.components.sidebar.tree
 
-internal fun <T> parentsOf(nodes: List<TreeNode<T>>, parent: T? = null): Map<T, T> = nodes.fold(
+internal fun <T> parentsOf(items: List<TreeItem<T>>, parent: T? = null): Map<T, T> = items.nodes().fold(
     emptyMap(),
 ) { parents, node ->
     val own = parent?.let { above -> mapOf(node.value to above) }.orEmpty()
     parents + own + childParentsOf(node)
 }
 
-internal fun <T> branchesOf(nodes: List<TreeNode<T>>): Set<T> {
-    val branches = nodes.mapNotNull { node -> node as? TreeNode.Branch<T> }
+internal fun <T> branchesOf(items: List<TreeItem<T>>): Set<T> {
+    val branches = items.mapNotNull { item -> item as? TreeNode.Branch<T> }
     return branches.fold(emptySet()) { found, branch -> found + branch.value + branchesOf(branch.children) }
 }
 
-internal fun <T> visibleOf(nodes: List<TreeNode<T>>, expanded: Set<T>): List<TreeNode<T>> = nodes.flatMap { node ->
-    listOf(node) + visibleOf(nodes = openChildrenOf(node = node, expanded = expanded), expanded = expanded)
-}
+internal fun <T> visibleOf(items: List<TreeItem<T>>, expanded: Set<T>): List<TreeNode<T>> =
+    items.nodes().flatMap { node ->
+        listOf(node) + visibleOf(items = openChildrenOf(node = node, expanded = expanded), expanded = expanded)
+    }
 
 private fun <T> childParentsOf(node: TreeNode<T>): Map<T, T> {
     if (node !is TreeNode.Branch<T>) return emptyMap()
-    return parentsOf(nodes = node.children, parent = node.value)
+    return parentsOf(items = node.children, parent = node.value)
 }
 
-private fun <T> openChildrenOf(node: TreeNode<T>, expanded: Set<T>): List<TreeNode<T>> {
+private fun <T> openChildrenOf(node: TreeNode<T>, expanded: Set<T>): List<TreeItem<T>> {
     if (node !is TreeNode.Branch<T> || node.value !in expanded) return emptyList()
     return node.children
 }

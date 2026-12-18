@@ -26,16 +26,25 @@ import com.davils.kiro.ui.icons.IconGraphic
  */
 public interface SidebarTreeScope<T> {
     /**
-     * Adds an item that is selected when it is clicked.
+     * Adds an item that is selected when it is clicked. An item that is not enabled is drawn with the disabled
+     * opacity of the style, keeps the focus of the keyboard and is neither selected nor clicked.
      *
      * @param value the value that identifies the item; it must be unique in the tree.
      * @param label the text of the item.
      * @param icon the icon in front of the label, or `null` for none.
      * @param badge the short text at the end of the item, or `null` for none.
+     * @param enabled whether the item can be selected and clicked.
      * @param onClick called when the item is clicked, after it is selected.
      * @since 1.0.0
      */
-    public fun item(value: T, label: String, icon: IconGraphic? = null, badge: String? = null, onClick: () -> Unit = {})
+    public fun item(
+        value: T,
+        label: String,
+        icon: IconGraphic? = null,
+        badge: String? = null,
+        enabled: Boolean = true,
+        onClick: () -> Unit = {},
+    )
 
     /**
      * Adds a branch that expands and collapses when it is clicked and holds the nodes that [content] declares.
@@ -54,4 +63,11 @@ public interface SidebarTreeScope<T> {
         badge: String? = null,
         content: SidebarTreeScope<T>.() -> Unit,
     )
+
+    /**
+     * Adds a line between the nodes before and after it, in the border color of the sidebar; the keyboard skips it.
+     *
+     * @since 1.0.0
+     */
+    public fun separator()
 }

@@ -19,13 +19,27 @@ package com.davils.kiro.ui.components.sidebar.tree
 import com.davils.kiro.ui.icons.IconGraphic
 
 internal class TreeScope<T> : SidebarTreeScope<T> {
-    private val collected = mutableListOf<TreeNode<T>>()
+    private val collected = mutableListOf<TreeItem<T>>()
 
-    val nodes: List<TreeNode<T>>
+    val items: List<TreeItem<T>>
         get() = collected.toList()
 
-    override fun item(value: T, label: String, icon: IconGraphic?, badge: String?, onClick: () -> Unit) {
-        collected += TreeNode.Leaf(value = value, label = label, icon = icon, badge = badge, onClick = onClick)
+    override fun item(
+        value: T,
+        label: String,
+        icon: IconGraphic?,
+        badge: String?,
+        enabled: Boolean,
+        onClick: () -> Unit,
+    ) {
+        collected += TreeNode.Leaf(
+            value = value,
+            label = label,
+            icon = icon,
+            badge = badge,
+            isEnabled = enabled,
+            onClick = onClick,
+        )
     }
 
     override fun sub(
@@ -35,7 +49,11 @@ internal class TreeScope<T> : SidebarTreeScope<T> {
         badge: String?,
         content: SidebarTreeScope<T>.() -> Unit,
     ) {
-        val children = TreeScope<T>().apply(content).nodes
+        val children = TreeScope<T>().apply(content).items
         collected += TreeNode.Branch(value = value, label = label, icon = icon, badge = badge, children = children)
+    }
+
+    override fun separator() {
+        collected += TreeSeparator(position = collected.size)
     }
 }

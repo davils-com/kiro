@@ -52,8 +52,10 @@ import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.motion.fadeTransition
 import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.primitive.motion.turnBy
+import com.davils.kiro.ui.components.sidebar.ButtonRowLook
 import com.davils.kiro.ui.components.sidebar.LocalIconCollapsed
 import com.davils.kiro.ui.components.sidebar.SidebarButtonRow
+import com.davils.kiro.ui.components.sidebar.SidebarSeparator
 import com.davils.kiro.ui.components.sidebar.SidebarStyle
 import com.davils.kiro.ui.components.sidebar.sidebarStyle
 import com.davils.kiro.ui.components.sidebar.startLine
@@ -87,36 +89,36 @@ public fun <T> SidebarTree(
     style: SidebarStyle = sidebarStyle(),
     content: SidebarTreeScope<T>.() -> Unit,
 ) {
-    val nodes = TreeScope<T>().apply(content).nodes
+    val items = TreeScope<T>().apply(content).items
     SideEffect {
-        state.parents = parentsOf(nodes)
-        state.branches = branchesOf(nodes)
+        state.parents = parentsOf(items)
+        state.branches = branchesOf(items)
     }
     LaunchedEffect(state) {
-        state.parents = parentsOf(nodes)
+        state.parents = parentsOf(items)
         state.selected?.let(state::reveal)
     }
     Crossfade(targetState = LocalIconCollapsed.current, animationSpec = theme.fadeTransition()) { isCollapsed ->
-        TreeBody(isCollapsed = isCollapsed, nodes = nodes, state = state, modifier = modifier, style = style)
+        TreeBody(isCollapsed = isCollapsed, items = items, state = state, modifier = modifier, style = style)
     }
 }
 
 @Composable
 private fun <T> TreeBody(
     isCollapsed: Boolean,
-    nodes: List<TreeNode<T>>,
+    items: List<TreeItem<T>>,
     state: SidebarTreeState<T>,
     modifier: Modifier,
     style: SidebarStyle,
 ) {
     if (isCollapsed) {
-        IconTree(nodes = nodes, state = state, modifier = modifier, style = style)
+        IconTree(items = items, state = state, modifier = modifier, style = style)
         return
     }
     val focusers = remember { mutableMapOf<T, FocusRequester>() }
     var focused by remember { mutableStateOf<T?>(null) }
     val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val keys = TreeKeys(nodes = nodes, state = state, focused = focused, isReversed = isReversed) { value ->
+    val keys = TreeKeys(items = items, state = state, focused = focused, isReversed = isReversed) { value ->
         focusers[value]?.requestFocus()
     }
     val context = TreeContext(state = state, style = style, focusers = focusers) { value -> focused = value }
@@ -124,7 +126,20 @@ private fun <T> TreeBody(
         modifier = modifier.fillMaxWidth().onPreviewKeyEvent(keys::handle),
         verticalArrangement = Arrangement.spacedBy(style.subGap),
     ) {
-        nodes.forEach { node -> key(node.value) { TreeNodeView(node = node, depth = 0, context = context) } }
+        items.forEach { item -> TreeItemView(item = item, depth = 0, context = context) }
+    }
+}
+
+@Composable
+private fun <T> TreeItemView(item: TreeItem<T>, depth: Int, context: TreeContext<T>) {
+    when (item) {
+        is TreeNode<T> -> {
+            key(item.value) { TreeNodeView(node = item, depth = depth, context = context) }
+        }
+
+        is TreeSeparator<T> -> {
+            key(item) { SidebarSeparator(style = context.style) }
+        }
     }
 }
 
@@ -143,6 +158,7 @@ private fun <T> TreeNodeView(node: TreeNode<T>, depth: Int, context: TreeContext
                 isExpanded = null,
                 focus = focus,
                 context = context,
+                isEnabled = node.isEnabled,
             ) {
                 context.state.select(node.value)
                 node.onClick()
@@ -191,9 +207,7 @@ private fun <T> TreeBranch(branch: TreeNode.Branch<T>, depth: Int, focus: FocusR
                     .padding(start = style.subPadding),
                 verticalArrangement = Arrangement.spacedBy(style.subGap),
             ) {
-                branch.children.forEach { child ->
-                    key(child.value) { TreeNodeView(node = child, depth = depth + 1, context = context) }
-                }
+                branch.children.forEach { child -> TreeItemView(item = child, depth = depth + 1, context = context) }
             }
         }
     }
@@ -206,6 +220,7 @@ private fun <T> TreeRow(
     isExpanded: Boolean?,
     focus: FocusRequester,
     context: TreeContext<T>,
+    isEnabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val style = context.style
@@ -214,8 +229,11 @@ private fun <T> TreeRow(
         modifier = Modifier
             .focusRequester(focus)
             .onFocusChanged { state -> if (state.isFocused) context.onFocused(node.value) },
-        isActive = context.state.selected == node.value,
-        isOutlined = false,
+        look = ButtonRowLook(
+            isActive = context.state.selected == node.value,
+            isOutlined = false,
+            isEnabled = isEnabled,
+        ),
         height = style.subHeight.takeIf { depth > 0 } ?: ROW_HEIGHT,
         textStyle = style.textStyle,
         style = style,

@@ -20,7 +20,7 @@ import androidx.compose.runtime.Immutable
 import com.davils.kiro.ui.icons.IconGraphic
 
 @Immutable
-internal sealed interface TreeNode<T> {
+internal sealed interface TreeNode<T> : TreeItem<T> {
     val value: T
     val label: String
     val icon: IconGraphic?
@@ -32,6 +32,7 @@ internal sealed interface TreeNode<T> {
         override val label: String,
         override val icon: IconGraphic?,
         override val badge: String?,
+        val isEnabled: Boolean,
         val onClick: () -> Unit,
     ) : TreeNode<T>
 
@@ -41,6 +42,6 @@ internal sealed interface TreeNode<T> {
         override val label: String,
         override val icon: IconGraphic?,
         override val badge: String?,
-        val children: List<TreeNode<T>>,
+        val children: List<TreeItem<T>>,
     ) : TreeNode<T>
 }

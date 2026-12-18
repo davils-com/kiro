@@ -21,7 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -53,6 +55,19 @@ private const val ARCHIVE: String = "Archive"
 private const val LEGACY: String = "legacy"
 private const val FILLER: Int = 30
 private const val SETTLE: Long = 2_000L
+private const val LOCKED: String = "Locked"
+private const val NEXT: String = "Next"
+
+private fun SidebarTreeScope<String>.guarded(onOpen: (String) -> Unit) {
+    item(value = HOME, label = HOME, icon = Lucide.House) { onOpen(HOME) }
+    separator()
+    item(value = LOCKED, label = LOCKED, icon = Lucide.Folder, enabled = false) { onOpen(LOCKED) }
+    sub(value = PROJECTS, label = PROJECTS, icon = Lucide.Folder) {
+        item(value = KIDE, label = KIDE) { onOpen(KIDE) }
+        separator()
+        item(value = NEXT, label = NEXT, enabled = false) { onOpen(NEXT) }
+    }
+}
 
 private fun SidebarTreeScope<String>.workspace(onOpen: (String) -> Unit) {
     item(value = HOME, label = HOME, icon = Lucide.House, badge = "3") { onOpen(HOME) }
@@ -176,6 +191,61 @@ class SidebarTreeTest : FunSpec({
 
             opened shouldBe KIDE
             state.selected shouldBe KIDE
+        }
+
+        test("leaves a disabled item unselected and draws separators that the keyboard skips") {
+            val state = SidebarTreeState<String>(selected = KIDE)
+            val opened = runRecordingComposeUiTest(initial = "") { record ->
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        SidebarProvider(
+                            state = SidebarState(),
+                            modifier = Modifier.size(width = 400.dp, height = 300.dp),
+                        ) {
+                            Sidebar { SidebarContent { SidebarTree(state = state) { guarded { record(it) } } } }
+                        }
+                    }
+                }
+
+                onNodeWithText(LOCKED).assertIsNotEnabled()
+                onNodeWithText(LOCKED).performClick()
+                onNodeWithText(NEXT).performClick()
+                waitForIdle()
+                state.selected shouldBe KIDE
+                val home = onNodeWithText(HOME)
+                home.requestFocus()
+                home.performKeyInput { pressKey(Key.DirectionDown) }
+                waitForIdle()
+                onNodeWithText(LOCKED).assertIsFocused()
+            }
+
+            opened shouldBe ""
+        }
+
+        test("keeps disabled items and separators while collapsed to icons") {
+            val state = SidebarTreeState<String>()
+            val opened = runRecordingComposeUiTest(initial = "") { record ->
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        SidebarProvider(state = SidebarState(isInitiallyOpen = false)) {
+                            Sidebar(collapsible = SidebarCollapsible.Icon) {
+                                SidebarContent { SidebarTree(state = state) { guarded { record(it) } } }
+                            }
+                        }
+                    }
+                }
+
+                onAllNodes(hasClickAction())[1].performClick()
+                waitForIdle()
+                state.selected shouldBe null
+                onAllNodes(hasClickAction())[2].performClick()
+                waitForIdle()
+                onNodeWithText(NEXT).assertIsNotEnabled()
+                onNodeWithText(KIDE).performClick()
+                waitForIdle()
+            }
+
+            opened shouldBe KIDE
         }
 
         test("scrolls an expanded branch into view") {
