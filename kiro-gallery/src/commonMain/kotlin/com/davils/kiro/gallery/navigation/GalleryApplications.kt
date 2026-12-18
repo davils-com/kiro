@@ -18,13 +18,13 @@ package com.davils.kiro.gallery.navigation
 
 import com.davils.kheck.core.sink.console.console
 import com.davils.kheck.core.terminal.ConsoleTarget
+import com.davils.kiro.application.addon.logging.logging
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
+import com.davils.kiro.application.addon.process.process
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kiro
-import com.davils.kiro.application.logging.logging
-import com.davils.kiro.application.process.process
 
 internal fun galleryApplication(platform: WindowPlatform = WindowPlatform.MULTIPLE): Application = kiro {
     identity {

@@ -49,11 +49,11 @@ import kotlin.coroutines.EmptyCoroutineContext
  *
  * What reaches outside of the application is a plugin that the application enables:
  *
- * - `logging { }` of `kiro-application-logging` writes the log with kheck. Without it the application logs through
- *   `kore-kheck` into nothing.
- * - `process { }` of `kiro-application-process` ties the application to the process of the JVM or to the window of the
- *   browser. Without it nothing runs the shutdown when the process ends, such as on `SIGTERM`, and an exception that no
- *   thread handled never reaches the failure handler. An application in production enables it.
+ * - `logging { }` of `kiro-application-addon-logging` writes the log with kheck. Without it the application logs
+ *   through `kore-kheck` into nothing.
+ * - `process { }` of `kiro-application-addon-process` ties the application to the process of the JVM or to the window
+ *   of the browser. Without it nothing runs the shutdown when the process ends, such as on `SIGTERM`, and an exception
+ *   that no thread handled never reaches the failure handler. An application in production enables it.
  *
  * Every problem of the description is reported at once, and a description that is refused, or whose blocks throw,
  * leaves nothing behind: the tie to the process is released and every coroutine ends. The blocks run while this

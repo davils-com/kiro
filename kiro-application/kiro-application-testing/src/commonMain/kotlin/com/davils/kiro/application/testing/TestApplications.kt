@@ -36,8 +36,8 @@ import kotlinx.coroutines.Dispatchers
  * application.stop()
  * ```
  *
- * A test of the tie to the process of the JVM enables `process(runtime)` of `kiro-application-process` with a runtime
- * that only records, such as `RecordingShutdownRuntime` of `knot-testing`.
+ * A test of the tie to the process of the JVM enables `process(runtime)` of `kiro-application-addon-process` with a
+ * runtime that only records, such as `RecordingShutdownRuntime` of `knot-testing`.
  *
  * @param scope the scope the application runs in.
  * @param dispatcher the dispatcher of the application and of its addons.

@@ -69,7 +69,7 @@ public class ApplicationBuilder internal constructor() : ValidatingBuilder<Appli
 
     /**
      * Enables the logging of the application through [provider]; without one the application writes no log. An
-     * application calls `logging { }` of `kiro-application-logging` instead, which runs kheck.
+     * application calls `logging { }` of `kiro-application-addon-logging` instead, which runs kheck.
      *
      * @param provider opens the logging.
      * @since 1.0.0
@@ -91,8 +91,8 @@ public class ApplicationBuilder internal constructor() : ValidatingBuilder<Appli
 
     /**
      * Ties the application to what it runs in through [provider]; without one the application touches nothing outside
-     * of itself. An application calls `process { }` of `kiro-application-process` instead, which ties it to the process
-     * of the JVM or to the window of the browser.
+     * of itself. An application calls `process { }` of `kiro-application-addon-process` instead, which ties it to the
+     * process of the JVM or to the window of the browser.
      *
      * @param provider makes the tie.
      * @since 1.0.0

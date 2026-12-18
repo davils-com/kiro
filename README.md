@@ -14,8 +14,8 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
 | `kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` of an application, with its coordinated shutdown and its failure handler, and the `Kontext` addon on Kaddon, without a user interface |
-| `kiro-application-logging` | `com.davils:kiro-application-logging` | The logging plugin: `logging { }` in `kiro { }` runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
-| `kiro-application-process` | `com.davils:kiro-application-process` | The process plugin: `process { }` in `kiro { }` ties the application to the process of the JVM or to the window of the browser |
+| `kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The logging addon: `logging { }` in `kiro { }` runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
+| `kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The process addon: `process { }` in `kiro { }` ties the application to the process of the JVM or to the window of the browser |
 | `kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: typed routes, destinations with their content, the stack and the guards of every window, menus, links and snapshots, and the shells, widgets and hosts that show them on the desktop and in the browser |
 | `kiro-application-testing` | `com.davils:kiro-application-testing` | Test support: a test application, and test doubles for the navigation: a test host, recording routers, scripted guards, a fake window platform and a snapshot store in memory |
 
@@ -152,8 +152,9 @@ suspend fun main() {
 
 - **The shutdown and the failure handler cannot be switched off or replaced.** `shutdown { }` and `failure { }` only
   tune them, and a fatal failure always runs the shutdown.
-- **The tie to the process is a plugin.** `process()` of `kiro-application-process` makes it, and `process { }` tunes it
-  on the JVM. An application in production enables it; the record "The application was assembled" shows whether it is.
+- **The tie to the process is a plugin.** `process()` of `kiro-application-addon-process` makes it, and `process { }`
+  tunes it on the JVM. An application in production enables it; the record "The application was assembled" shows whether
+  it is.
 
   | | Without `process()` | With `process()` |
   |---|---|---|
@@ -164,7 +165,7 @@ suspend fun main() {
 
   Closing a page in the browser runs no shutdown, because a browser does not wait for it. `application.exit()` shuts the
   application down and ends the process of the JVM with the exit code of the shutdown.
-- **The logging is a plugin.** `logging { }` of `kiro-application-logging` runs kheck behind the application, its
+- **The logging is a plugin.** `logging { }` of `kiro-application-addon-logging` runs kheck behind the application, its
   shutdown, its failure handler, its event bus, its host and every addon, and closes last. Without it the application
   writes no log.
 - **Every problem is reported at once**, also when a block replaces what the application sets itself, such as the

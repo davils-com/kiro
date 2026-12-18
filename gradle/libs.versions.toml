@@ -62,7 +62,7 @@ knot-testing = { module = "com.davils:knot-testing", version.ref = "knot" }
 konfetti-core = { module = "com.davils:konfetti-core", version.ref = "konfetti" }
 kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
 
-# kheck: the logging engine of the plugin kiro-application-logging, and the capturing sinks of its tests
+# kheck: the logging engine of kiro-application-addon-logging, and the capturing sinks of its tests
 kheck-core = { module = "com.davils:kheck-core", version.ref = "kheck" }
 kheck-testing = { module = "com.davils:kheck-testing", version.ref = "kheck" }
 

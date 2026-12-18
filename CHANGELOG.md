@@ -79,10 +79,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The coordinated shutdown and the failure handler of Knot are always there. `shutdown { }` and `failure { }` tune
     them, and a block that replaces what the application sets itself is refused with `kiro.application.reserved`.
   - Every problem of every block is reported at once, and a refused description leaves nothing behind.
-- **The logging plugin in `kiro-application-logging`**: `logging { }` in `kiro { }` runs kheck 3.0.0 behind every logger
-  of the application and closes it after the host stopped. `LoggingProvider` is the seam for another logging.
-- **The process plugin in `kiro-application-process`**: `process { }` in `kiro { }` ties the application to what it runs
-  in. Without it an application touches nothing outside of itself.
+- **The logging addon in `kiro-application-addon-logging`**: `logging { }` in `kiro { }` runs kheck 3.0.0 behind every
+  logger of the application and closes it after the host stopped. `LoggingProvider` is the seam for another logging.
+- **The process addon in `kiro-application-addon-process`**: `process { }` in `kiro { }` ties the application to what it
+  runs in. Without it an application touches nothing outside of itself.
   - On the JVM: a shutdown hook, a watchdog, the report of every exception that no thread handled, an exit after the
     report of a fatal failure, and `Application.exit`, which ends the process with the exit code of the shutdown.
   - In the browser: the errors and the unhandled rejections of the window reach the failure handler.
@@ -99,7 +99,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     close.
   - A named Java module, `com.davils.kiro.application.core`, which exports no internal package.
 - **The `Navigation` addon in `kiro-application-addon-navigation`**, `com.davils.kiro.navigation`, on the JVM and on
-  WebAssembly, the first module in the folder `kiro-application-addon`:
+  WebAssembly:
   - Typed routes and destinations as top-level values, each with an explicit path template, typed path and query
     parameters, a title, a controller and its `content { }`, shown as a page, a dialog or a sheet, with sections and
     results.
