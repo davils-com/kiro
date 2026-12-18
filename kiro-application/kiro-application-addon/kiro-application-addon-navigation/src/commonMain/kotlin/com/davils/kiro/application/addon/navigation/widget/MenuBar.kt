@@ -1,0 +1,70 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.navigation.widget
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import com.davils.kiro.application.addon.navigation.input.shortcutText
+import com.davils.kiro.application.addon.navigation.menu.MenuNode
+import com.davils.kiro.application.addon.navigation.menu.MenuTree
+import com.davils.kiro.application.addon.navigation.menu.Shortcut
+import com.davils.kiro.application.addon.navigation.widget.internal.MenuEntries
+import com.davils.kiro.application.addon.navigation.widget.internal.PlatformMenubar
+
+/**
+ * Shows the live [menu] as a menubar: on the desktop through the `WindowMenubar` of the window, which goes to the menu
+ * bar of the system on macOS, and elsewhere as a `Menubar` in the window. Each group of the top becomes a menu, nested
+ * groups become submenus and separators lines; the items and actions at the top, outside any group, go into a first
+ * menu named [looseLabel]. Each item and action shows its shortcut.
+ *
+ * Selecting an item navigates through `MenuTree.select` and an action runs through `MenuTree.run`; a disabled item is
+ * shown disabled. The shortcuts are only shown here; `NavigationInput` binds them.
+ *
+ * @param menu the menu.
+ * @param modifier the modifier of the menubar where it is drawn in the window.
+ * @param icons turns the icon keys of the nodes into graphics.
+ * @param shortcut the text of a shortcut.
+ * @param looseLabel the name of the menu of the items and actions outside any group.
+ * @param style the look of the menubar where it is drawn in the window.
+ * @since 1.0.0
+ */
+@Composable
+public fun MenuBar(
+    menu: MenuTree,
+    modifier: Modifier = Modifier,
+    icons: IconResolver = IconResolver.Lucide,
+    shortcut: (shortcut: Shortcut) -> String = ::shortcutText,
+    looseLabel: String = "Go",
+    style: MenuBarStyle = menuBarStyle(),
+) {
+    val nodes by menu.nodes.collectAsState()
+    val scope = rememberCoroutineScope()
+    val entries = MenuEntries(menu = menu, scope = scope, icons = icons, shortcut = shortcut)
+    val loose = nodes.filter { node -> node is MenuNode.Item || node is MenuNode.Action }
+    val groups = nodes.filterIsInstance<MenuNode.Group>()
+    PlatformMenubar(modifier = modifier, style = style.menubar) {
+        if (loose.isNotEmpty()) {
+            menu(label = looseLabel) { loose.forEach { node -> entries.add(scope = this, node = node) } }
+        }
+        groups.forEach { group ->
+            menu(label = group.label) { group.children.forEach { node -> entries.add(scope = this, node = node) } }
+        }
+    }
+}

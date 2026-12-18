@@ -1,0 +1,71 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.navigation.widget.internal
+
+import com.davils.kiro.application.addon.navigation.menu.MenuNode
+import com.davils.kiro.application.addon.navigation.menu.MenuTree
+import com.davils.kiro.application.addon.navigation.menu.Shortcut
+import com.davils.kiro.application.addon.navigation.widget.IconResolver
+import com.davils.kiro.ui.components.menu.MenuScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+internal class MenuEntries(
+    private val menu: MenuTree,
+    private val scope: CoroutineScope,
+    private val icons: IconResolver,
+    private val shortcut: (Shortcut) -> String,
+) {
+    fun add(scope: MenuScope, node: MenuNode) {
+        when (node) {
+            is MenuNode.Item -> {
+                scope.item(
+                    label = node.label,
+                    onClick = { launch { val _ = menu.select(node) } },
+                    enabled = node.isEnabled,
+                    icon = node.icon?.let(icons::resolve),
+                    shortcut = node.shortcut?.let(shortcut),
+                )
+            }
+
+            is MenuNode.Action -> {
+                scope.item(
+                    label = node.label,
+                    onClick = { launch { val _ = menu.run(node) } },
+                    icon = node.icon?.let(icons::resolve),
+                    shortcut = node.shortcut?.let(shortcut),
+                )
+            }
+
+            is MenuNode.Group -> {
+                scope.sub(label = node.label, icon = node.icon?.let(icons::resolve)) {
+                    node.children.forEach { child -> add(scope = this, node = child) }
+                }
+            }
+
+            is MenuNode.Separator -> {
+                scope.separator()
+            }
+        }
+    }
+
+    override fun toString(): String = "MenuEntries(${menu.key.id})"
+
+    private fun launch(block: suspend () -> Unit) {
+        val _ = scope.launch { block() }
+    }
+}

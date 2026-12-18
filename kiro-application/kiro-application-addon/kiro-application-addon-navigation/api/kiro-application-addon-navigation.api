@@ -388,6 +388,23 @@ public abstract interface class com/davils/kiro/application/addon/navigation/gua
 	public abstract fun check (Lcom/davils/kiro/application/addon/navigation/guard/NavigationRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class com/davils/kiro/application/addon/navigation/input/NavigationInputKt {
+	public static final fun NavigationInput (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Ljava/util/List;ZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/input/NavigationKeys {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Ljava/util/List;Lkotlinx/coroutines/CoroutineScope;)V
+	public final fun getMenus ()Ljava/util/List;
+	public final fun getPages ()Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;
+	public final fun handle-ZmokQxo (Ljava/lang/Object;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/input/ShortcutsKt {
+	public static final fun shortcutText (Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;)Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kiro/application/addon/navigation/link/LinkResult {
 	public abstract fun isSuccess ()Z
 }
@@ -613,6 +630,85 @@ public final class com/davils/kiro/application/addon/navigation/menu/ShortcutsKt
 	public static final fun shortcut (Ljava/lang/String;[Lcom/davils/kiro/application/addon/navigation/menu/KeyModifier;)Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;
 }
 
+public final class com/davils/kiro/application/addon/navigation/outlet/CurrentEntryKt {
+	public static final fun currentEntry (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/stack/Entry;
+}
+
+public final class com/davils/kiro/application/addon/navigation/outlet/LeaveDialogKt {
+	public static final fun LeaveDialog (Lcom/davils/kiro/application/addon/navigation/guard/LeaveRequest;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonVariant;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun copy (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonVariant;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonVariant;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDialog ()Lcom/davils/kiro/ui/components/dialog/DialogStyle;
+	public final fun getLeaveLabel ()Ljava/lang/String;
+	public final fun getLeaveVariant ()Lcom/davils/kiro/ui/components/button/ButtonVariant;
+	public final fun getSize ()Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;
+	public final fun getStayLabel ()Ljava/lang/String;
+	public final fun getStayVariant ()Lcom/davils/kiro/ui/components/button/ButtonVariant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyles {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyles;
+}
+
+public final class com/davils/kiro/application/addon/navigation/outlet/LeaveDialogStylesKt {
+	public static final fun getLeaveDialogStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun leaveDialogStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/outlet/LeaveGuardKt {
+	public static final fun LeaveGuard (ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/outlet/OutletKt {
+	public static final fun Outlet (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyle;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/outlet/OutletStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLandroidx/compose/animation/core/Easing;FFFJLcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/sheet/SheetStyle;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-eof8NYg (JLandroidx/compose/animation/core/Easing;FFFJLcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/sheet/SheetStyle;Z)Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyle;
+	public static synthetic fun copy-eof8NYg$default (Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyle;JLandroidx/compose/animation/core/Easing;FFFJLcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/sheet/SheetStyle;ZILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDialog ()Lcom/davils/kiro/ui/components/dialog/DialogStyle;
+	public final fun getDuration-UwyO8pc ()J
+	public final fun getEasing ()Landroidx/compose/animation/core/Easing;
+	public final fun getInitialAlpha ()F
+	public final fun getInitialScale ()F
+	public final fun getOverlayExit-UwyO8pc ()J
+	public final fun getSheet ()Lcom/davils/kiro/ui/components/sheet/SheetStyle;
+	public final fun getSlideFraction ()F
+	public fun hashCode ()I
+	public final fun isCloseButtonShown ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/outlet/OutletStyles {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/outlet/OutletStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyles;
+}
+
+public final class com/davils/kiro/application/addon/navigation/outlet/OutletStylesKt {
+	public static final fun getOutletStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun outletStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/outlet/OutletStyle;
+}
+
 public final class com/davils/kiro/application/addon/navigation/route/Destination : com/davils/kore/core/validation/Validatable {
 	public static final field $stable I
 	public final fun getContent ()Lkotlin/jvm/functions/Function3;
@@ -802,6 +898,90 @@ public final class com/davils/kiro/application/addon/navigation/route/SheetSide 
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/route/SheetSide;
 	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/route/SheetSide;
+}
+
+public final class com/davils/kiro/application/addon/navigation/shell/OutletsKt {
+	public static final fun Outlet (Lcom/davils/kiro/application/addon/navigation/shell/ShellScope;Landroidx/compose/runtime/Composer;I)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/shell/PlainShell : com/davils/kiro/application/addon/navigation/shell/Shell {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;)V
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun Content (Lcom/davils/kiro/application/addon/navigation/shell/ShellScope;Landroidx/compose/runtime/Composer;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStyle ()Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/shell/Shell {
+	public abstract fun Content (Lcom/davils/kiro/application/addon/navigation/shell/ShellScope;Landroidx/compose/runtime/Composer;I)V
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/shell/ShellScope {
+	public abstract fun Outlet (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun getPages ()Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;
+	public abstract fun getWindow ()Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;
+	public abstract fun menu (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;)Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;
+}
+
+public final class com/davils/kiro/application/addon/navigation/shell/ShellStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JFFLcom/davils/kiro/ui/core/style/Border;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-yHVYTEw (JFFLcom/davils/kiro/ui/core/style/Border;)Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;
+	public static synthetic fun copy-yHVYTEw$default (Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;JFFLcom/davils/kiro/ui/core/style/Border;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackground-0d7_KjU ()J
+	public final fun getDivider ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getToolbarGap-D9Ej5fM ()F
+	public final fun getToolbarPadding-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/shell/ShellStyles {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/shell/ShellStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/shell/ShellStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/application/addon/navigation/shell/ShellStyles;
+}
+
+public final class com/davils/kiro/application/addon/navigation/shell/ShellStylesKt {
+	public static final fun getShellStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun shellStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/shell/SidebarShell : com/davils/kiro/application/addon/navigation/shell/Shell {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;)V
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun Content (Lcom/davils/kiro/application/addon/navigation/shell/ShellScope;Landroidx/compose/runtime/Composer;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMenu ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
+	public final fun getStyle ()Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/shell/TabbedShell : com/davils/kiro/application/addon/navigation/shell/Shell {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;)V
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun Content (Lcom/davils/kiro/application/addon/navigation/shell/ShellScope;Landroidx/compose/runtime/Composer;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMenu ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
+	public final fun getStyle ()Lcom/davils/kiro/application/addon/navigation/shell/ShellStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/shell/WindowContentKt {
+	public static final fun WindowContent (Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Landroidx/compose/ui/Modifier;Ljava/util/Set;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+	public static final fun WindowContent (Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/stack/BackStack {
@@ -1093,6 +1273,170 @@ public final class com/davils/kiro/application/addon/navigation/state/WindowSnap
 	public final fun getKind ()Ljava/lang/String;
 	public final fun getLinks ()Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/BadgesKt {
+	public static final fun badgeText (Lcom/davils/kiro/application/addon/navigation/menu/Badge;)Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbKt {
+	public static final fun HistoryBreadcrumb (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyle {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;I)V
+	public final fun copy (Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;I)Lcom/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyle;Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;IILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBreadcrumb ()Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;
+	public final fun getMaxItems ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyles {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyles;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStylesKt {
+	public static final fun getHistoryBreadcrumbStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun historyBreadcrumbStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/widget/HistoryBreadcrumbStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/HistoryButtonStyle {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;)V
+	public final fun copy (Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;)Lcom/davils/kiro/application/addon/navigation/widget/HistoryButtonStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/application/addon/navigation/widget/HistoryButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/widget/HistoryButtonStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getButton ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getForwardIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/widget/HistoryButtonStyles {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/widget/HistoryButtonStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/navigation/widget/HistoryButtonStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/HistoryButtonStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/application/addon/navigation/widget/HistoryButtonStyles;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/HistoryButtonStylesKt {
+	public static final fun getHistoryButtonStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun historyButtonStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/widget/HistoryButtonStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/HistoryButtonsKt {
+	public static final fun BackButton (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/widget/HistoryButtonStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ForwardButton (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/widget/HistoryButtonStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/widget/IconResolver {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/widget/IconResolver$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/application/addon/navigation/menu/IconKey;)Lcom/davils/kiro/ui/icons/IconGraphic;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/IconResolver$Companion {
+	public final fun getLucide ()Lcom/davils/kiro/application/addon/navigation/widget/IconResolver;
+	public final fun getNone ()Lcom/davils/kiro/application/addon/navigation/widget/IconResolver;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/MenuBarKt {
+	public static final fun MenuBar (Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/navigation/widget/IconResolver;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/MenuBarStyle {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/menubar/MenubarStyle;)V
+	public final fun copy (Lcom/davils/kiro/ui/components/menubar/MenubarStyle;)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;Lcom/davils/kiro/ui/components/menubar/MenubarStyle;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMenubar ()Lcom/davils/kiro/ui/components/menubar/MenubarStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/widget/MenuBarStyles {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/MenuBarStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyles;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/MenuBarStylesKt {
+	public static final fun getMenuBarStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun menuBarStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/MenuSidebarKt {
+	public static final fun MenuSidebar (Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sidebar/SidebarCollapsible;Lcom/davils/kiro/application/addon/navigation/widget/IconResolver;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/sidebar/SidebarStyle;)V
+	public final fun copy (Lcom/davils/kiro/ui/components/sidebar/SidebarStyle;)Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle;Lcom/davils/kiro/ui/components/sidebar/SidebarStyle;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSidebar ()Lcom/davils/kiro/ui/components/sidebar/SidebarStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/widget/MenuSidebarStyles {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/MenuSidebarStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyles;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/MenuSidebarStylesKt {
+	public static final fun getMenuSidebarStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun menuSidebarStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/widget/MenuSidebarStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/SectionTabsKt {
+	public static final fun SectionTabs (Lcom/davils/kiro/application/addon/navigation/stack/SectionRouter;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/application/addon/navigation/widget/SectionTabsStyle;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/SectionTabsStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/tabs/TabsStyle;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-3ABfNKs (Lcom/davils/kiro/ui/components/tabs/TabsStyle;F)Lcom/davils/kiro/application/addon/navigation/widget/SectionTabsStyle;
+	public static synthetic fun copy-3ABfNKs$default (Lcom/davils/kiro/application/addon/navigation/widget/SectionTabsStyle;Lcom/davils/kiro/ui/components/tabs/TabsStyle;FILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/widget/SectionTabsStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getTabs ()Lcom/davils/kiro/ui/components/tabs/TabsStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/widget/SectionTabsStyles {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/widget/SectionTabsStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/navigation/widget/SectionTabsStyle;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/SectionTabsStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/application/addon/navigation/widget/SectionTabsStyles;
+}
+
+public final class com/davils/kiro/application/addon/navigation/widget/SectionTabsStylesKt {
+	public static final fun getSectionTabsStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun sectionTabsStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/widget/SectionTabsStyle;
 }
 
 public final class com/davils/kiro/application/addon/navigation/window/LastWindowPolicy : java/lang/Enum {

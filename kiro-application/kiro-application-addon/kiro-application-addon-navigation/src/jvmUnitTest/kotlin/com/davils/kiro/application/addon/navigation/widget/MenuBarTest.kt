@@ -1,0 +1,85 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.navigation.widget
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.davils.kiro.application.addon.navigation.bench.HomeRoute
+import com.davils.kiro.application.addon.navigation.bench.NoFrame
+import com.davils.kiro.application.addon.navigation.bench.PickerRoute
+import com.davils.kiro.application.addon.navigation.bench.Primary
+import com.davils.kiro.application.addon.navigation.bench.SERVER_ONE
+import com.davils.kiro.application.addon.navigation.bench.Secondary
+import com.davils.kiro.application.addon.navigation.bench.ServerRoute
+import com.davils.kiro.application.addon.navigation.bench.Themed
+import com.davils.kiro.application.addon.navigation.bench.WAIT
+import com.davils.kiro.application.addon.navigation.bench.benchUiTest
+import com.davils.kiro.application.addon.navigation.bench.menuNavigation
+import com.davils.kiro.application.addon.navigation.bench.waitFor
+import com.davils.kiro.application.addon.navigation.widget.internal.FrameWindow
+import io.kotest.core.spec.style.FunSpec
+
+@OptIn(ExperimentalTestApi::class)
+class MenuBarTest : FunSpec({
+    context("a menu bar") {
+        test("puts the loose items into a first menu and each group into a menu of its own") {
+            benchUiTest(navigation = menuNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                setContent { Themed { MenuBar(menu = menu) } }
+                onNodeWithText("Servers").performClick()
+                waitFor(SERVER_ONE)
+                onNodeWithText("Ctrl+Shift+S").assertExists()
+                onNodeWithText(SERVER_ONE).performClick()
+                waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
+                onNodeWithText("Go").performClick()
+                waitFor("Pick")
+                onNodeWithText("Alt+P").assertExists()
+                onNodeWithText("Pick").performClick()
+                waitUntil(timeoutMillis = WAIT) { bench.routes().last() == PickerRoute }
+            }
+        }
+
+        test("takes the name of the loose menu and the text of the shortcuts from its parameters") {
+            benchUiTest(navigation = menuNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                setContent {
+                    Themed {
+                        MenuBar(
+                            menu = menu,
+                            icons = IconResolver.None,
+                            looseLabel = "Start",
+                            shortcut = { found -> "Key ${found.key}" },
+                        )
+                    }
+                }
+                onNodeWithText("Start").performClick()
+                waitFor("Key P")
+            }
+        }
+
+        test("draws through the frame of the window when the host provides one") {
+            benchUiTest(navigation = menuNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Secondary))
+                setContent { Themed { NoFrame.FrameWindow { MenuBar(menu = menu) } } }
+                onNodeWithText("Go").performClick()
+                waitFor("Edit")
+                onNodeWithText("Ctrl+E").assertExists()
+            }
+        }
+    }
+})
