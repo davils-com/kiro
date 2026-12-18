@@ -24,6 +24,7 @@ import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.version.SemanticVersion
+import com.davils.kore.kheck.Logger
 import kotlinx.coroutines.CoroutineScope
 
 private const val NAME: String = "kiro-gallery"
@@ -33,8 +34,10 @@ private val VERSION: SemanticVersion = SemanticVersion(major = 1, minor = 0, pat
 internal fun navigationHost(
     scope: CoroutineScope,
     platform: WindowPlatform = WindowPlatform.MULTIPLE,
+    logger: Logger = Logger.None,
     configure: NavigationBuilder.() -> Unit,
 ): Host = kaddon(scope = scope) {
+    this.logger = logger
     identity {
         name = NAME
         version = VERSION
