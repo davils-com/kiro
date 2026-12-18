@@ -25,7 +25,11 @@ private val arrows: Set<String> = setOf("Left", "Right", "Up", "Down")
 
 private val symbols: Map<String, String> = mapOf("Comma" to ",", "Period" to ".")
 
-private val accelerated: Set<String> = (('A'..'Z') + ('0'..'9')).map(Char::toString).toSet() + arrows + symbols.keys
+private val accelerated: Set<String> = buildSet {
+    addAll((('A'..'Z') + ('0'..'9')).map(Char::toString).toSet())
+    addAll(arrows)
+    addAll(symbols.keys)
+}
 
 internal fun acceleratorTextOf(shortcut: Shortcut): String? {
     val modifiers = physicalOf(modifiers = shortcut.modifiers, isApple = true)

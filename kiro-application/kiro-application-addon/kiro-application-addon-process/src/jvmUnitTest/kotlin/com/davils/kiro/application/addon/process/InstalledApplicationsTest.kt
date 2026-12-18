@@ -20,6 +20,7 @@ import com.davils.kaddon.core.HostState
 import com.davils.kiro.application.addon.process.fixture.named
 import com.davils.kiro.application.addon.process.fixture.originOf
 import com.davils.kiro.application.addon.process.fixture.withScope
+import com.davils.kiro.application.core.ViolationCodes
 import com.davils.kiro.application.core.kiro
 import com.davils.knot.shutdown.ShutdownReason
 import com.davils.knot.shutdown.exit.ExitCode
@@ -45,6 +46,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlin.time.Duration.Companion.seconds
 
+private const val BROKEN: String = "broken"
+
 private const val HOOK: String = "knot-shutdown-studio"
 
 class InstalledApplicationsTest : FunSpec({
@@ -55,14 +58,16 @@ class InstalledApplicationsTest : FunSpec({
                 shouldThrow<ValidationException> {
                     kiro(scope) {
                         named()
-                        process()
-                        kaddon { shutdown = null }
+                        kaddon {
+                            install(Process)
+                            shutdown = null
+                        }
                     }
                 }
                 ShutdownRuntime.Platform.uncaughtHandler() shouldBe before
                 val application = kiro(scope) {
                     named()
-                    process()
+                    kaddon { install(Process) }
                 }
                 ShutdownRuntime.Platform.uncaughtHandler() shouldNotBe before
                 val _ = application.stop()
@@ -77,9 +82,13 @@ class InstalledApplicationsTest : FunSpec({
                 val before = ShutdownRuntime.Platform.uncaughtHandler()
                 val application = kiro(scope) {
                     named()
-                    process {
-                        hasExitHook = false
-                        escalation = Escalation.None
+                    kaddon {
+                        install(Process) {
+                            jvm {
+                                hasExitHook = false
+                                escalation = Escalation.None
+                            }
+                        }
                     }
                 }
                 ShutdownRuntime.Platform.uncaughtHandler() shouldNotBe before
@@ -93,7 +102,7 @@ class InstalledApplicationsTest : FunSpec({
                 val runtime = RecordingShutdownRuntime()
                 val application = kiro(scope) {
                     named()
-                    process(runtime)
+                    kaddon { install(Process) { jvm(runtime) } }
                 }
                 application.start().failureOrNull() shouldBe null
                 runtime.hookNames shouldContain HOOK
@@ -109,11 +118,11 @@ class InstalledApplicationsTest : FunSpec({
                 val sink = RecordingFailureSink()
                 val application = kiro(scope) {
                     named()
-                    process(runtime)
+                    kaddon { install(Process) { jvm(runtime) } }
                     failure { sinks { sink("crashes", sink) } }
                 }
                 application.start().failureOrNull() shouldBe null
-                runtime.crash(IllegalStateException("broken"), origin = "worker")
+                runtime.crash(IllegalStateException(BROKEN), origin = "worker")
                 application.failures.drain()
                 val origin = sink.originOf()
                 origin.subject shouldBe "worker"
@@ -129,17 +138,46 @@ class InstalledApplicationsTest : FunSpec({
                 val sink = RecordingFailureSink()
                 val application = kiro(scope) {
                     named()
-                    process(runtime)
+                    kaddon { install(Process) { jvm(runtime) } }
                     failure {
                         classify { fatal<IllegalStateException>() }
                         sinks { sink("crashes", sink) }
                     }
                 }
                 application.start().failureOrNull() shouldBe null
-                runtime.crash(IllegalStateException("broken"))
+                runtime.crash(IllegalStateException(BROKEN))
                 eventually(5.seconds) { runtime.exits shouldBe listOf(ExitCode.SOFTWARE) }
                 sink.reports.size shouldBe 1
                 application.host.state.value shouldBe HostState.Stopped
+            }
+        }
+
+        test("ends the process after a fatal failure before the application started") {
+            withScope { scope ->
+                val runtime = RecordingShutdownRuntime()
+                val _ = kiro(scope) {
+                    named()
+                    kaddon { install(Process) { jvm(runtime) } }
+                    failure { classify { fatal<IllegalStateException>() } }
+                }
+                runtime.crash(IllegalStateException(BROKEN))
+                eventually(5.seconds) { runtime.exits shouldBe listOf(ExitCode.SOFTWARE) }
+            }
+        }
+
+        test("gives the process back when it is unloaded and takes it again when it is loaded") {
+            withScope { scope ->
+                val runtime = RecordingShutdownRuntime()
+                val application = kiro(scope) {
+                    named()
+                    kaddon { install(Process) { jvm(runtime) } }
+                }
+                application.start().failureOrNull() shouldBe null
+                application.host.unload(Process.id).failureOrNull() shouldBe null
+                eventually(5.seconds) { runtime.hookNames shouldBe emptySet() }
+                application.host.load(Process) { jvm(runtime) }.failureOrNull() shouldBe null
+                runtime.hookNames shouldContain HOOK
+                val _ = application.stop()
             }
         }
 
@@ -149,7 +187,7 @@ class InstalledApplicationsTest : FunSpec({
                 val started = CompletableDeferred<Unit>()
                 val application = kiro(scope) {
                     named()
-                    process(runtime) { escalation = Escalation.Halt(after = 2.seconds) }
+                    kaddon { install(Process) { jvm(runtime) { escalation = Escalation.Halt(after = 2.seconds) } } }
                     shutdown {
                         gracePeriod = 3.seconds
                         announce {
@@ -176,7 +214,7 @@ class InstalledApplicationsTest : FunSpec({
                 val runtime = RecordingShutdownRuntime()
                 val application = kiro(scope) {
                     named()
-                    process(runtime)
+                    kaddon { install(Process) { jvm(runtime) } }
                 }
                 shouldThrow<ProcessExit> { application.exit() }
                 runtime.exits shouldBe listOf(ExitCode.SUCCESS)
@@ -189,27 +227,31 @@ class InstalledApplicationsTest : FunSpec({
                 val refused = shouldThrow<ValidationException> {
                     kiro(scope) {
                         named()
-                        process(runtime) { fatalErrors = FatalErrorPolicy.Exit() }
-                        failure { degradedAt = 0 }
+                        kaddon { install(Process) { jvm(runtime) { fatalErrors = FatalErrorPolicy.Exit() } } }
                     }
                 }
-                refused.report.violations.map { found -> found.path.toString() } shouldBe
-                    listOf("process.fatalErrors", "failure.degradedAt")
+                val violation = refused.report.violations.single()
+                violation.path.toString() shouldBe "addons[\"com.davils.kiro.process\"].fatalErrors"
+                violation.code shouldBe ViolationCodes.RESERVED
                 runtime.hookNames shouldBe emptySet()
                 runtime.uncaughtHandler() shouldBe null
             }
         }
 
-        test("reports a wrong escalation under the block of the process") {
+        test("reports a wrong escalation under its id") {
             withScope { scope ->
                 val refused = shouldThrow<ValidationException> {
                     kiro(scope) {
                         named()
-                        process(RecordingShutdownRuntime()) { escalation = Escalation.Halt(after = 0.seconds) }
+                        kaddon {
+                            install(Process) {
+                                jvm(RecordingShutdownRuntime()) { escalation = Escalation.Halt(after = 0.seconds) }
+                            }
+                        }
                     }
                 }
                 val violation = refused.report.violations.single()
-                violation.path.toString() shouldBe "process.escalation"
+                violation.path.toString() shouldBe "addons[\"com.davils.kiro.process\"].escalation"
             }
         }
 
@@ -218,7 +260,7 @@ class InstalledApplicationsTest : FunSpec({
                 val runtime = RecordingShutdownRuntime()
                 val application = kiro(scope) {
                     named()
-                    process(runtime)
+                    kaddon { install(Process) { jvm(runtime) } }
                 }
                 val process = checkNotNull(application.process)
                 process.release()
@@ -233,7 +275,7 @@ class InstalledApplicationsTest : FunSpec({
             withScope { scope ->
                 val application = kiro(scope) { named() }
                 val refused = shouldThrow<IllegalStateException> { application.exit() }
-                refused.message shouldBe "Only an application that enables process { } ends its process"
+                refused.message shouldBe "Only an application that installs Process ends its process"
                 application.shutdown.isStarted shouldBe false
                 val _ = application.stop()
             }

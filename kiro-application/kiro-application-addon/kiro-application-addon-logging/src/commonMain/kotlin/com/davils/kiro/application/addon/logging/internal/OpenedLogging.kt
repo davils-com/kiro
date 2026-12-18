@@ -19,15 +19,13 @@ package com.davils.kiro.application.addon.logging.internal
 import com.davils.kheck.core.Logging
 import com.davils.kheck.core.LoggingMeters
 import com.davils.kiro.application.core.logging.ApplicationLogging
-import com.davils.knot.shutdown.log.FailureLogging
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kore.kheck.Logger
 import kotlin.time.Duration
 
-internal class KheckLogging(
+internal class OpenedLogging(
     private val logging: Logging,
     registry: MeterRegistry,
-    override val failures: FailureLogging,
     override val closeTimeout: Duration,
 ) : ApplicationLogging {
     private val meters: LoggingMeters = logging.bindTo(registry)

@@ -23,6 +23,7 @@ import com.davils.knot.shutdown.process.FatalErrorPolicy
 import com.davils.knot.shutdown.process.ProcessInstallationBuilder
 import com.davils.knot.shutdown.process.ShutdownRuntime
 import com.davils.knot.shutdown.process.install
+import com.davils.kore.core.validation.validateOrThrow
 
 internal class InstalledProvider(
     private val runtime: ShutdownRuntime,
@@ -31,13 +32,9 @@ internal class InstalledProvider(
     override fun bind(context: ProcessContext): ApplicationProcess {
         val installation = context.shutdown.install(runtime) {
             configure()
-            if (fatalErrors !== FatalErrorPolicy.Ignore) context.reserved(FATAL_ERRORS)
+            val _ = FatalErrors(fatalErrors).validateOrThrow("process")
             fatalErrors = FatalErrorPolicy.Ignore
         }
         return InstalledProcess(installation = installation, runtime = runtime)
-    }
-
-    private companion object {
-        const val FATAL_ERRORS: String = "fatalErrors"
     }
 }

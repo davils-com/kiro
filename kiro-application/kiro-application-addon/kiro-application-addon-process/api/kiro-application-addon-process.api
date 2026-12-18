@@ -1,11 +1,20 @@
-public final class com/davils/kiro/application/addon/process/ApplicationProcessesKt {
-	public static final fun process (Lcom/davils/kiro/application/core/ApplicationBuilder;)V
-}
-
 public final class com/davils/kiro/application/addon/process/InstalledApplicationsKt {
 	public static final fun exit (Lcom/davils/kiro/application/core/Application;Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun exit$default (Lcom/davils/kiro/application/core/Application;Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-	public static final fun process (Lcom/davils/kiro/application/core/ApplicationBuilder;Lcom/davils/knot/shutdown/process/ShutdownRuntime;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun process$default (Lcom/davils/kiro/application/core/ApplicationBuilder;Lcom/davils/knot/shutdown/process/ShutdownRuntime;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun jvm (Lcom/davils/kiro/application/addon/process/ProcessBuilder;Lcom/davils/knot/shutdown/process/ShutdownRuntime;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun jvm$default (Lcom/davils/kiro/application/addon/process/ProcessBuilder;Lcom/davils/knot/shutdown/process/ShutdownRuntime;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class com/davils/kiro/application/addon/process/ProcessBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+}
+
+public final class com/davils/kiro/application/addon/process/ProcessConfiguration : com/davils/kore/core/validation/Validatable {
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/process/ProcessKt {
+	public static final fun getProcess ()Lcom/davils/kaddon/core/addon/Addon;
 }
 

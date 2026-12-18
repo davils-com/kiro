@@ -17,21 +17,22 @@
 package com.davils.kiro.application.core.process
 
 /**
- * Ties an application to what it runs in, such as the process of the JVM or the window of a browser, for
- * [ApplicationBuilder.process][com.davils.kiro.application.core.ApplicationBuilder.process].
+ * Ties an application to what it runs in, such as the process of the JVM or the window of a browser; the extension an
+ * addon hands [ApplicationProcesses].
  *
  * @since 1.0.0
  */
 public interface ProcessProvider {
     /**
-     * Ties the application to its process, once, after its shutdown was described and before its failure handler is.
+     * Ties the application to its process, once. The application calls it as soon as its host is described, and while
+     * an addon that brings the tie is loaded, before that addon starts.
      *
      * The description may still be refused afterwards; the application then calls [ApplicationProcess.release].
      *
      * @param context what the application offers.
      * @return the tie, which the application releases.
      * @throws com.davils.kore.core.validation.report.ValidationException if the tie is described wrongly; its
-     *   violations join the report of the application under `process`.
+     *   violations join the report of the application under the addon.
      * @since 1.0.0
      */
     public fun bind(context: ProcessContext): ApplicationProcess

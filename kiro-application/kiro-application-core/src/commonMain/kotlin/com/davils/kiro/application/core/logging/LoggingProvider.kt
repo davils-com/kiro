@@ -17,20 +17,19 @@
 package com.davils.kiro.application.core.logging
 
 /**
- * Opens the logging of an application, for
- * [ApplicationBuilder.logging][com.davils.kiro.application.core.ApplicationBuilder.logging].
+ * Opens the logging of an application; the extension an addon hands [ApplicationLoggings].
  *
  * @since 1.0.0
  */
 public interface LoggingProvider {
     /**
-     * Opens the logging, once, before the shutdown, the failure handler and the host of the application exist, so that
-     * all of them log to it.
+     * Opens the logging, once. The application calls it as soon as its host is described, and while an addon that
+     * brings the logging is loaded, before that addon starts.
      *
      * @param context what the application offers the logging.
      * @return the open logging, which the application closes.
      * @throws com.davils.kore.core.validation.report.ValidationException if the logging is described wrongly; its
-     *   violations join the report of the application under `logging`.
+     *   violations join the report of the application under the addon.
      * @since 1.0.0
      */
     public fun open(context: LoggingContext): ApplicationLogging

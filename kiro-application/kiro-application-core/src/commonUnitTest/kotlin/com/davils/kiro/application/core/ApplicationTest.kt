@@ -21,6 +21,7 @@ import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kiro.application.core.fixture.NAME
+import com.davils.kiro.application.core.fixture.awaitChildrenOf
 import com.davils.kiro.application.core.fixture.ownJob
 import com.davils.kiro.application.core.fixture.studio
 import com.davils.kiro.application.core.kontext.fixture.withScope
@@ -29,7 +30,7 @@ import com.davils.kollect.core.meterRegistry
 import com.davils.konfetti.core.eventBus
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
-import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.shouldBe
@@ -135,15 +136,15 @@ class ApplicationTest : FunSpec({
                 val own = application.host.scope.ownJob
                 val _ = application.stop()
                 own.join()
+                awaitChildrenOf(scope)
                 scope.isActive shouldBe true
-                scope.ownJob.children.toList() shouldBe emptyList()
             }
         }
 
-        test("writes no log unless a logging is enabled") {
+        test("writes no log unless an addon brings a logging") {
             withScope { scope ->
                 val application = studio(scope)
-                application.logger shouldBeSameInstanceAs Logger.None
+                application.logger.isEnabled(LogLevel.Error) shouldBe false
                 val _ = application.stop()
             }
         }

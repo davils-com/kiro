@@ -1,5 +1,22 @@
-public final class com/davils/kiro/application/addon/logging/ApplicationLoggingsKt {
-	public static final fun logging-exY8QGI (Lcom/davils/kiro/application/core/ApplicationBuilder;Lcom/davils/knot/shutdown/log/FailureLogging;JLkotlin/jvm/functions/Function1;)V
-	public static synthetic fun logging-exY8QGI$default (Lcom/davils/kiro/application/core/ApplicationBuilder;Lcom/davils/knot/shutdown/log/FailureLogging;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+public final class com/davils/kiro/application/addon/logging/LoggingBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getCloseTimeout-UwyO8pc ()J
+	public final fun kheck (Lkotlin/jvm/functions/Function1;)V
+	public final fun setCloseTimeout-LRDsOJo (J)V
+}
+
+public final class com/davils/kiro/application/addon/logging/LoggingConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getCloseTimeout-UwyO8pc ()J
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/logging/LoggingKt {
+	public static final fun getLogging ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kiro/application/addon/logging/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/logging/ViolationCodes;
+	public final fun getINVALID_CLOSE_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
 }
 

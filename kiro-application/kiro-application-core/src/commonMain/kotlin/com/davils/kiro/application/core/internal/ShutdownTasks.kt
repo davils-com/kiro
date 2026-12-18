@@ -16,7 +16,6 @@
 
 package com.davils.kiro.application.core.internal
 
-import com.davils.kiro.application.core.logging.ApplicationLogging
 import com.davils.knot.failure.failures
 import com.davils.knot.shutdown.ShutdownPhase
 import com.davils.knot.shutdown.eventBus
@@ -24,50 +23,37 @@ import com.davils.kore.core.validation.violation.ViolationPath
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-internal class ShutdownTasks(
-    private val name: String,
-    private val wiring: Wiring,
-    private val refusals: Refusals,
-) {
-    private val logging: ApplicationLogging = wiring.signals.logging
-
-    fun register() {
-        registerSignals()
-        if (logging !== SilentLogging) registerLogging()
+internal class ShutdownTasks(private val name: String, private val wiring: Wiring, private val refusals: Refusals) {
+    fun register(logging: LoggingSlot) {
+        val _ = refusals.contained(ViolationPath.named(Plan.SHUTDOWN)) {
+            registerSignals()
+            registerLogging(logging)
+        }
     }
 
     private fun registerSignals() {
         val signals = wiring.signals
-        val _ = refusals.contained(ViolationPath.named(Plan.SHUTDOWN)) {
-            val registration = wiring.shutdown.register {
-                if (signals.isOwningEvents) eventBus(bus = signals.events, name = "kiro.$name.events")
-                failures(handler = wiring.failures, name = "kiro.$name.failures")
-            }
-            registration.getOrThrow()
+        val registration = wiring.shutdown.register {
+            if (signals.isOwningEvents) eventBus(bus = signals.events, name = "kiro.$name.events")
+            failures(handler = wiring.failures, name = "kiro.$name.failures")
         }
+        val _ = registration.getOrThrow()
     }
 
-    private fun registerLogging() {
-        val flushing = wiring.shutdown.configuration.tasks
-            .filter { task -> task.phase == ShutdownPhase.Flush }
+    private fun registerLogging(logging: LoggingSlot) {
+        val configuration = wiring.shutdown.configuration
+        val flushing = configuration.tasks.filter { task -> task.phase == ShutdownPhase.Flush }
         val earlier = flushing.map { task -> task.name.value } + "kaddon.$name.finish"
-        val _ = refusals.contained(ViolationPath.named(Plan.LOGGING)) {
-            val registration = wiring.shutdown.register {
-                flush {
-                    task("kiro.$name.logging") {
-                        timeout = logging.closeTimeout + MARGIN
-                        earlier.forEach { task -> after(task) }
-                        action { logging.close(budgetOf(remaining)) }
-                    }
+        val registration = wiring.shutdown.register {
+            flush {
+                task("kiro.$name.logging") {
+                    timeout = configuration.gracePeriod
+                    earlier.forEach { task -> after(task) }
+                    action { logging.close(budget = remaining - MARGIN) }
                 }
             }
-            registration.getOrThrow()
         }
-    }
-
-    private fun budgetOf(remaining: Duration): Duration {
-        val budget = minOf(a = logging.closeTimeout, b = remaining - MARGIN)
-        return budget.coerceAtLeast(Duration.ZERO)
+        val _ = registration.getOrThrow()
     }
 
     private companion object {

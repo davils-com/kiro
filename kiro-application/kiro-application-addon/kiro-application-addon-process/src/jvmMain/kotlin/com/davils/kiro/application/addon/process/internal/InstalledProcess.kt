@@ -18,22 +18,22 @@ package com.davils.kiro.application.addon.process.internal
 
 import com.davils.kiro.application.core.process.ApplicationProcess
 import com.davils.knot.failure.FailureHandler
-import com.davils.knot.failure.FailureHandlerBuilder
-import com.davils.knot.failure.exitThrough
 import com.davils.knot.failure.installUncaughtHandler
+import com.davils.knot.shutdown.ShutdownReason
 import com.davils.knot.shutdown.process.ProcessInstallation
 import com.davils.knot.shutdown.process.ShutdownRuntime
+import com.davils.knot.shutdown.report.ShutdownReport
 
 internal class InstalledProcess(val installation: ProcessInstallation, private val runtime: ShutdownRuntime) :
     ApplicationProcess {
     private var reporting: AutoCloseable? = null
 
-    override fun endOnFatal(builder: FailureHandlerBuilder) {
-        builder.exitThrough(installation)
-    }
-
     override fun report(failures: FailureHandler) {
         reporting = failures.installUncaughtHandler(runtime)
+    }
+
+    override suspend fun ended(report: ShutdownReport) {
+        if (report.reason is ShutdownReason.FatalError) installation.exit()
     }
 
     override fun release() {

@@ -22,10 +22,9 @@ import com.davils.kaddon.core.TelemetryBuilder
 import com.davils.kiro.application.core.internal.Plan
 import com.davils.kiro.application.core.internal.Problem
 import com.davils.kiro.application.core.internal.Refusals
-import com.davils.kiro.application.core.logging.LoggingProvider
-import com.davils.kiro.application.core.process.ProcessProvider
 import com.davils.knot.failure.FailureHandlerBuilder
 import com.davils.knot.shutdown.ShutdownBuilder
+import com.davils.knot.shutdown.log.FailureLogging
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import com.davils.kore.core.validation.violation.ViolationPath
@@ -44,6 +43,19 @@ public class ApplicationBuilder internal constructor() : ValidatingBuilder<Appli
     internal val plan: Plan = Plan()
 
     override val subject: String get() = "application"
+
+    /**
+     * How much of a failure the shutdown and the failure handler show in the log; [FailureLogging.Type] by default,
+     * because the message of a failure may hold secrets or personal data.
+     *
+     * @since 1.0.0
+     */
+    public var failureDetail: FailureLogging
+        get() = plan.failureDetail
+        set(value) {
+            checkOpen()
+            plan.failureDetail = value
+        }
 
     /**
      * Declares the identity of the application, which its host, its shutdown and its telemetry carry; required.
@@ -68,17 +80,6 @@ public class ApplicationBuilder internal constructor() : ValidatingBuilder<Appli
     }
 
     /**
-     * Enables the logging of the application through [provider]; without one the application writes no log. An
-     * application calls `logging { }` of `kiro-application-addon-logging` instead, which runs kheck.
-     *
-     * @param provider opens the logging.
-     * @since 1.0.0
-     */
-    public fun logging(provider: LoggingProvider) {
-        once(Plan.LOGGING) { plan.logging = provider }
-    }
-
-    /**
      * Tunes the coordinated shutdown of the application: its budgets, its exit codes and the tasks of the application.
      * Its name, its telemetry and its logging are those of the application and cannot be changed here.
      *
@@ -87,18 +88,6 @@ public class ApplicationBuilder internal constructor() : ValidatingBuilder<Appli
      */
     public fun shutdown(block: ShutdownBuilder.() -> Unit) {
         once(Plan.SHUTDOWN) { plan.shutdown = block }
-    }
-
-    /**
-     * Ties the application to what it runs in through [provider]; without one the application touches nothing outside
-     * of itself. An application calls `process { }` of `kiro-application-addon-process` instead, which ties it to the
-     * process of the JVM or to the window of the browser.
-     *
-     * @param provider makes the tie.
-     * @since 1.0.0
-     */
-    public fun process(provider: ProcessProvider) {
-        once(Plan.PROCESS) { plan.process = provider }
     }
 
     /**
@@ -114,9 +103,9 @@ public class ApplicationBuilder internal constructor() : ValidatingBuilder<Appli
     }
 
     /**
-     * Describes the host of the application: the addons it starts with, their settings, the services it offers them and
-     * its timeouts and limits. Its identity, its telemetry, its logger and its shutdown are those of the application
-     * and cannot be changed here.
+     * Describes the host of the application: the addons it starts with, among them the logging and the tie to the
+     * process, their settings, the services it offers them and its timeouts and limits. Its identity, its telemetry,
+     * its logger and its shutdown are those of the application and cannot be changed here.
      *
      * @param block the host.
      * @since 1.0.0
@@ -129,10 +118,7 @@ public class ApplicationBuilder internal constructor() : ValidatingBuilder<Appli
         refusals.all.forEach { refusal -> adopt(violations = refusal.violations, path = refusal.path) }
     }
 
-    override fun assemble(): ApplicationConfiguration = ApplicationConfiguration(
-        isLogged = plan.logging != null,
-        isBound = plan.process != null,
-    )
+    override fun assemble(): ApplicationConfiguration = ApplicationConfiguration(plan.failureDetail)
 
     private fun once(name: String, declare: () -> Unit) {
         checkOpen()

@@ -16,30 +16,33 @@
 
 package com.davils.kiro.application.addon.logging.internal
 
-import com.davils.kheck.core.LoggingBuilder
+import com.davils.kheck.core.Logging
 import com.davils.kheck.core.logging
+import com.davils.kiro.application.addon.logging.LoggingConfiguration
 import com.davils.kiro.application.core.logging.ApplicationLogging
 import com.davils.kiro.application.core.logging.LoggingContext
 import com.davils.kiro.application.core.logging.LoggingProvider
-import com.davils.knot.shutdown.log.FailureLogging
-import kotlin.time.Duration
+import kotlinx.coroutines.CompletableDeferred
 
-internal class KheckLoggingProvider(
-    private val failures: FailureLogging,
-    private val closeTimeout: Duration,
-    private val configure: LoggingBuilder.() -> Unit,
-) : LoggingProvider {
+internal class KheckLoggingProvider(private val configuration: LoggingConfiguration) : LoggingProvider {
+    private val opening: CompletableDeferred<Logging> = CompletableDeferred()
+
     override fun open(context: LoggingContext): ApplicationLogging {
-        val opened = logging(scope = context.scope, dispatcher = context.dispatcher) {
-            clock = context.clock
-            timeSource = context.timeSource
-            configure()
-        }
-        return KheckLogging(
-            logging = opened,
+        val opened = runCatching { engineOf(context) }
+        val _ = opened.fold(onSuccess = opening::complete, onFailure = opening::completeExceptionally)
+        return OpenedLogging(
+            logging = opened.getOrThrow(),
             registry = context.meters,
-            failures = failures,
-            closeTimeout = closeTimeout,
+            closeTimeout = configuration.closeTimeout,
         )
     }
+
+    suspend fun opened(): Logging = opening.await()
+
+    private fun engineOf(context: LoggingContext): Logging =
+        logging(scope = context.scope, dispatcher = context.dispatcher) {
+            clock = context.clock
+            timeSource = context.timeSource
+            configuration.configure(this)
+        }
 }

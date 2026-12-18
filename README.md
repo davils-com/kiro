@@ -14,8 +14,8 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
 | `kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` of an application, with its coordinated shutdown and its failure handler, and the `Kontext` addon on Kaddon, without a user interface |
-| `kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The logging addon: `logging { }` in `kiro { }` runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
-| `kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The process addon: `process { }` in `kiro { }` ties the application to the process of the JVM or to the window of the browser |
+| `kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon: runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
+| `kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon: ties the application to the process of the JVM or to the window of the browser |
 | `kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: typed routes, destinations with their content, the stack and the guards of every window, menus, links and snapshots, and the shells, widgets and hosts that show them on the desktop and in the browser |
 | `kiro-application-testing` | `com.davils:kiro-application-testing` | Test support: a test application, and test doubles for the navigation: a test host, recording routers, scripted guards, a fake window platform and a snapshot store in memory |
 
@@ -134,11 +134,11 @@ suspend fun main() {
             name = "atlas"
             version = SemanticVersion.parse("1.0.0")
         }
-        logging { console() }
-        process()
         shutdown { gracePeriod = 20.seconds }
         failure { sinks { sink("disk", crashReports) } }
         kaddon {
+            install(Logging) { kheck { console() } }
+            install(Process)
             install(Billing)
             install(Kontext) {
                 modules(invoices)
@@ -152,11 +152,11 @@ suspend fun main() {
 
 - **The shutdown and the failure handler cannot be switched off or replaced.** `shutdown { }` and `failure { }` only
   tune them, and a fatal failure always runs the shutdown.
-- **The tie to the process is a plugin.** `process()` of `kiro-application-addon-process` makes it, and `process { }`
-  tunes it on the JVM. An application in production enables it; the record "The application was assembled" shows whether
-  it is.
+- **`Process` ties the application to its process.** It is an addon like any other; `install(Process) { jvm { … } }`
+  tunes it on the JVM. An application in production installs it; the record "The application was assembled" shows
+  whether it did.
 
-  | | Without `process()` | With `process()` |
+  | | Without `Process` | With `Process` |
   |---|---|---|
   | The process of the JVM ends, such as on `SIGTERM` | No shutdown runs | The shutdown runs |
   | The shutdown hangs on the JVM | Nothing ends it | A watchdog halts the process |
@@ -165,14 +165,16 @@ suspend fun main() {
 
   Closing a page in the browser runs no shutdown, because a browser does not wait for it. `application.exit()` shuts the
   application down and ends the process of the JVM with the exit code of the shutdown.
-- **The logging is a plugin.** `logging { }` of `kiro-application-addon-logging` runs kheck behind the application, its
-  shutdown, its failure handler, its event bus, its host and every addon, and closes last. Without it the application
-  writes no log.
+- **`Logging` runs kheck** behind the application, its shutdown, its failure handler, its event bus, its host and every
+  addon, and closes last. Without it the application writes no log. Its instance is the logging of kheck, so
+  `application.host.addons.find(Logging)?.levels?.set("com.acme", LogLevel.Debug)` changes a level while it runs.
+- **Both take effect before `kiro { }` returns**, whatever the order of the addons is, and can be unloaded, loaded and
+  reloaded while the host runs like every other addon.
 - **Every problem is reported at once**, also when a block replaces what the application sets itself, such as the
-  shutdown of the host, and a refused description leaves nothing behind.
+  shutdown of the host, and a refused description leaves nothing behind. Only what `kheck { }` and `jvm { }` describe is
+  checked after everything else was found valid.
 - `run()` starts the application and waits for the end of its shutdown; `start()` and `stop()` do the two steps apart,
-  such as around the windows of a desktop application. At most one application of a process enables `process()`.
-
+  such as around the windows of a desktop application. At most one application of a process installs `Process`.
 
 - `Kontext` opens a container of [Kontext](https://github.com/davils-com/kontext) with the tracer, the meters, the
   event bus, the time source and the logger of the host. Its `profile` picks the live or the mock variants of a module.
@@ -242,8 +244,8 @@ fun main() {
             name = "console"
             version = SemanticVersion.parse("1.0.0")
         }
-        process()
         kaddon {
+            install(Process)
             install(Navigation) {
                 console()
                 snapshots(store = FileSnapshotStore(path))
@@ -276,8 +278,8 @@ fun main() {
             name = "console"
             version = SemanticVersion.parse("1.0.0")
         }
-        process()
         kaddon {
+            install(Process)
             install(Navigation) {
                 console()
                 platform = WebWindowPlatform(basePath = "/console")

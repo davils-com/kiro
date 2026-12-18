@@ -20,8 +20,8 @@ plugins {
 
 kreate {
     project {
-        description = "The logging addon of an application of Kiro: logging { } in kiro { } runs the engine of kheck " +
-            "behind every logger of the application and closes it last in its shutdown."
+        description = "The Logging addon of Kiro, which runs the engine of kheck behind every logger of an application " +
+            "and closes it last in its shutdown."
     }
 }
 

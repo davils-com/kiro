@@ -20,17 +20,19 @@ import com.davils.kiro.application.core.process.ApplicationProcess
 import com.davils.kiro.application.core.process.ProcessContext
 import com.davils.kiro.application.core.process.ProcessProvider
 import com.davils.knot.failure.FailureHandler
-import com.davils.knot.failure.FailureHandlerBuilder
+import com.davils.knot.shutdown.report.ShutdownReport
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 internal class RecordingProcess(
-    private val reserved: String? = null,
+    private val bindFailure: Throwable? = null,
     private val releaseFailure: Throwable? = null,
 ) : ProcessProvider, ApplicationProcess {
     private val recorded: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
 
-    val steps: List<String> get() = recorded.value
+    val steps: StateFlow<List<String>> = recorded.asStateFlow()
 
     var context: ProcessContext? = null
         private set
@@ -38,20 +40,24 @@ internal class RecordingProcess(
     var failures: FailureHandler? = null
         private set
 
+    var report: ShutdownReport? = null
+        private set
+
     override fun bind(context: ProcessContext): ApplicationProcess {
+        bindFailure?.let { cause -> throw cause }
         this.context = context
         record("bind")
-        reserved?.let(context::reserved)
         return this
-    }
-
-    override fun endOnFatal(builder: FailureHandlerBuilder) {
-        record("end-on-fatal")
     }
 
     override fun report(failures: FailureHandler) {
         this.failures = failures
         record("report")
+    }
+
+    override suspend fun ended(report: ShutdownReport) {
+        this.report = report
+        record("ended")
     }
 
     override fun release() {

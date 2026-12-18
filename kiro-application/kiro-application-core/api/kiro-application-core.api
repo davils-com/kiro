@@ -14,17 +14,16 @@ public final class com/davils/kiro/application/core/Application {
 public final class com/davils/kiro/application/core/ApplicationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun failure (Lkotlin/jvm/functions/Function1;)V
+	public final fun getFailureDetail ()Lcom/davils/knot/shutdown/log/FailureLogging;
 	public final fun identity (Lkotlin/jvm/functions/Function1;)V
 	public final fun kaddon (Lkotlin/jvm/functions/Function1;)V
-	public final fun logging (Lcom/davils/kiro/application/core/logging/LoggingProvider;)V
-	public final fun process (Lcom/davils/kiro/application/core/process/ProcessProvider;)V
+	public final fun setFailureDetail (Lcom/davils/knot/shutdown/log/FailureLogging;)V
 	public final fun shutdown (Lkotlin/jvm/functions/Function1;)V
 	public final fun telemetry (Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class com/davils/kiro/application/core/ApplicationConfiguration : com/davils/kore/core/validation/Validatable {
-	public final fun isBound ()Z
-	public final fun isLogged ()Z
+	public final fun getFailureDetail ()Lcom/davils/knot/shutdown/log/FailureLogging;
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
 }
@@ -85,8 +84,11 @@ public final class com/davils/kiro/application/core/kontext/ViolationCodes {
 public abstract interface class com/davils/kiro/application/core/logging/ApplicationLogging {
 	public abstract fun close-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getCloseTimeout-UwyO8pc ()J
-	public abstract fun getFailures ()Lcom/davils/knot/shutdown/log/FailureLogging;
 	public abstract fun getLogger ()Lcom/davils/kore/kheck/Logger;
+}
+
+public final class com/davils/kiro/application/core/logging/ApplicationLoggingsKt {
+	public static final fun getApplicationLoggings ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
 
 public final class com/davils/kiro/application/core/logging/LoggingContext {
@@ -103,14 +105,17 @@ public abstract interface class com/davils/kiro/application/core/logging/Logging
 }
 
 public abstract interface class com/davils/kiro/application/core/process/ApplicationProcess {
-	public fun endOnFatal (Lcom/davils/knot/failure/FailureHandlerBuilder;)V
+	public fun ended (Lcom/davils/knot/shutdown/report/ShutdownReport;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun release ()V
 	public abstract fun report (Lcom/davils/knot/failure/FailureHandler;)V
 }
 
+public final class com/davils/kiro/application/core/process/ApplicationProcessesKt {
+	public static final fun getApplicationProcesses ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
 public final class com/davils/kiro/application/core/process/ProcessContext {
 	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
-	public final fun reserved (Ljava/lang/String;)V
 	public fun toString ()Ljava/lang/String;
 }
 

@@ -16,7 +16,6 @@
 
 package com.davils.kiro.application.core.internal
 
-import com.davils.kiro.application.core.process.ApplicationProcess
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.failure.FailureHandlerBuilder
 import com.davils.knot.failure.failures
@@ -28,7 +27,6 @@ internal class Reporting(
     private val plan: Plan,
     private val signals: Signals,
     private val stopping: Shutdown,
-    private val process: ApplicationProcess?,
     private val scope: CoroutineScope,
     private val refusals: Refusals,
 ) {
@@ -46,8 +44,8 @@ internal class Reporting(
         tracer = signals.tracer
         clock = signals.clock
         logging {
-            logger = signals.logging.logger
-            failures = signals.logging.failures
+            logger = signals.logger
+            failures = signals.failureDetail
         }
         plan.failure.invoke(this)
         refusals.reserve(
@@ -61,6 +59,5 @@ internal class Reporting(
             ),
         )
         shutdown = stopping
-        process?.endOnFatal(this)
     }
 }

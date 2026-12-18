@@ -47,18 +47,21 @@ import kotlin.coroutines.EmptyCoroutineContext
  * not, and they cannot be switched off or replaced: [ApplicationBuilder.shutdown] and [ApplicationBuilder.failure] only
  * tune them. A fatal failure always runs the shutdown.
  *
- * What reaches outside of the application is a plugin that the application enables:
+ * What reaches outside of the application comes from an addon, installed in [ApplicationBuilder.kaddon] like any other:
  *
- * - `logging { }` of `kiro-application-addon-logging` writes the log with kheck. Without it the application logs
+ * - `install(Logging)` of `kiro-application-addon-logging` writes the log with kheck. Without it the application logs
  *   through `kore-kheck` into nothing.
- * - `process { }` of `kiro-application-addon-process` ties the application to the process of the JVM or to the window
- *   of the browser. Without it nothing runs the shutdown when the process ends, such as on `SIGTERM`, and an exception
- *   that no thread handled never reaches the failure handler. An application in production enables it.
+ * - `install(Process)` of `kiro-application-addon-process` ties the application to the process of the JVM or to the
+ *   window of the browser. Without it nothing runs the shutdown when the process ends, such as on `SIGTERM`, and an
+ *   exception that no thread handled never reaches the failure handler. An application in production installs it.
  *
- * Every problem of the description is reported at once, and a description that is refused, or whose blocks throw,
- * leaves nothing behind: the tie to the process is released and every coroutine ends. The blocks run while this
- * function runs, in the order identity, telemetry, logging, shutdown, process, failure and kaddon, whatever order they
- * are written in.
+ * Both take effect before this function returns, although the addons themselves start with [Application.start].
+ *
+ * Every problem of the description is reported at once, except that an addon that brings the logging or the tie to the
+ * process is opened only once everything else is valid; what it refuses then is reported under its id. A description
+ * that is refused, or whose blocks throw, leaves nothing behind: the process is released and every coroutine ends. The
+ * blocks run while this function runs, in the order identity, telemetry, shutdown, failure and kaddon, whatever order
+ * they are written in.
  *
  * The shutdown runs in [scope], everything else in a child of it that ends once the shutdown ended, so [scope] must
  * outlive the application and is never cancelled by it.

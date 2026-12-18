@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.core
 
+import com.davils.knot.shutdown.log.FailureLogging
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 
@@ -24,21 +25,17 @@ import com.davils.kore.core.validation.ValidationScope
  *
  * Immutable and thread-safe.
  *
- * @property isLogged whether a logging is enabled; without one the application writes no log.
- * @property isBound whether the application is tied to its process; without a tie it touches nothing outside of itself.
+ * @property failureDetail how much of a failure the shutdown and the failure handler show in the log.
  * @since 1.0.0
  */
-public class ApplicationConfiguration internal constructor(
-    public val isLogged: Boolean,
-    public val isBound: Boolean,
-) : Validatable {
+public class ApplicationConfiguration internal constructor(public val failureDetail: FailureLogging) : Validatable {
     override fun ValidationScope.validate(): Unit = Unit
 
     /**
-     * Shows whether a logging is enabled and whether the application is tied to its process.
+     * Shows how much of a failure the log shows.
      *
      * @return the configuration as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "ApplicationConfiguration(isLogged=$isLogged, isBound=$isBound)"
+    override fun toString(): String = "ApplicationConfiguration(failureDetail=$failureDetail)"
 }

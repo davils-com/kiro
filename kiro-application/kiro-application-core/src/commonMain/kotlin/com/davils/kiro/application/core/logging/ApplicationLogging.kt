@@ -16,7 +16,6 @@
 
 package com.davils.kiro.application.core.logging
 
-import com.davils.knot.shutdown.log.FailureLogging
 import com.davils.kore.kheck.Logger
 import kotlin.time.Duration
 
@@ -34,13 +33,6 @@ public interface ApplicationLogging {
     public val logger: Logger
 
     /**
-     * How much of a failure the shutdown and the failure handler show in the log.
-     *
-     * @since 1.0.0
-     */
-    public val failures: FailureLogging
-
-    /**
      * The longest the application waits for [close] in its shutdown; above zero and finite.
      *
      * @since 1.0.0
@@ -49,7 +41,8 @@ public interface ApplicationLogging {
 
     /**
      * Writes what is waiting and closes the logging. The application calls it as the last task of its shutdown, after
-     * its host and every task of the application that flushes ended, or when its description is refused.
+     * its host and every task of the application that flushes ended, when its description is refused or when the addon
+     * is unloaded.
      *
      * @param timeout the longest wait, never longer than the shutdown still has.
      * @since 1.0.0

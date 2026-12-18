@@ -21,30 +21,42 @@ import com.davils.kore.core.failure.isolated
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.Logger
 import com.davils.kore.kheck.log
+import com.davils.kore.kheck.record.LogEventBuilder
 
 private const val NAME: String = "kiro.application"
 
 internal class ApplicationLog(root: Logger) {
-    private val logger: Logger = isolated { root.child(NAME) }.getOrDefault(Logger.None)
+    private val logger: Logger = root.child(NAME)
 
     fun assembled(host: Host, isBound: Boolean) {
-        val _ = isolated {
-            logger.log(LogLevel.Info) {
-                field(name = "application", value = host.identity.name)
-                field(name = "version", value = host.identity.version.toString())
-                field(name = "addons", value = host.handles.value.size)
-                field(name = "process", value = isBound)
-                "The application was assembled"
-            }
+        write(LogLevel.Info) {
+            field(name = "application", value = host.identity.name)
+            field(name = "version", value = host.identity.version.toString())
+            field(name = "addons", value = host.handles.value.size - OWN_ADDONS)
+            field(name = "process", value = isBound)
+            "The application was assembled"
         }
     }
 
-    fun releaseFailed(cause: Throwable) {
-        val _ = isolated {
-            logger.log(LogLevel.Warn) {
-                field(name = "cause", value = cause::class.simpleName.orEmpty())
-                "The process could not be released"
-            }
+    fun dropped(records: Int) {
+        write(LogLevel.Warn) {
+            field(name = "records", value = records)
+            "Records were dropped before the logging opened"
         }
+    }
+
+    fun processFailed(cause: Throwable) {
+        write(LogLevel.Warn) {
+            field(name = "cause", value = cause::class.simpleName.orEmpty())
+            "The tie to the process failed while the application let go of it"
+        }
+    }
+
+    private inline fun write(level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
+        val _ = isolated { logger.log(level) { event() } }
+    }
+
+    private companion object {
+        const val OWN_ADDONS: Int = 1
     }
 }

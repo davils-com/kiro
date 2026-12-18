@@ -6,4 +6,12 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kiro-application-addon-process>
-final fun (com.davils.kiro.application.core/ApplicationBuilder).com.davils.kiro.application.addon.process/process() // com.davils.kiro.application.addon.process/process|process@com.davils.kiro.application.core.ApplicationBuilder(){}[0]
+final class com.davils.kiro.application.addon.process/ProcessBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.process/ProcessConfiguration> // com.davils.kiro.application.addon.process/ProcessBuilder|null[0]
+
+final class com.davils.kiro.application.addon.process/ProcessConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.process/ProcessConfiguration|null[0]
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.process/ProcessConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.process/ProcessConfiguration.toString|toString(){}[0]
+}
+
+final val com.davils.kiro.application.addon.process/Process // com.davils.kiro.application.addon.process/Process|{}Process[0]
+    final fun <get-Process>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.process/ProcessBuilder, com.davils.kiro.application.addon.process/ProcessConfiguration, com.davils.kiro.application.core.process/ApplicationProcess> // com.davils.kiro.application.addon.process/Process.<get-Process>|<get-Process>(){}[0]

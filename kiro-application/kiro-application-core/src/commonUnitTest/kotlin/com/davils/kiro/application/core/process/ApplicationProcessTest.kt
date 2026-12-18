@@ -16,25 +16,36 @@
 
 package com.davils.kiro.application.core.process
 
-import com.davils.kiro.application.core.ViolationCodes
+import com.davils.kaddon.core.addon.AddonId
+import com.davils.kaddon.testing.testHost
+import com.davils.kiro.application.core.fixture.PROCESS_ID
 import com.davils.kiro.application.core.fixture.RecordingLogging
 import com.davils.kiro.application.core.fixture.RecordingProcess
 import com.davils.kiro.application.core.fixture.awaitChildrenOf
+import com.davils.kiro.application.core.fixture.loggingAddon
 import com.davils.kiro.application.core.fixture.named
 import com.davils.kiro.application.core.fixture.ownJob
 import com.davils.kiro.application.core.fixture.problemsOf
+import com.davils.kiro.application.core.fixture.processAddon
+import com.davils.kiro.application.core.fixture.refusal
 import com.davils.kiro.application.core.fixture.studio
 import com.davils.kiro.application.core.kontext.fixture.withScope
 import com.davils.knot.failure.FailureOrigin
 import com.davils.knot.shutdown.ShutdownReason
-import com.davils.kore.core.validation.violation.ViolationCode
+import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.validation.report.ValidationException
+import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.matchers.maps.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import kotlin.time.Duration.Companion.seconds
+
+private const val BIND: String = "bind"
+
+private const val REPORT: String = "report"
 
 private const val RELEASE: String = "release"
 
@@ -46,103 +57,61 @@ private fun RecordingLogging.processField(): String {
 }
 
 class ApplicationProcessTest : FunSpec({
-    context("the tie of an application to its process") {
-        test("is made after the shutdown and before the failure handler, and given back once the shutdown ended") {
+    context("the tie an addon brings") {
+        test("is made before anything starts and given back once the shutdown ended") {
             withScope { scope ->
                 val process = RecordingProcess()
                 val application = studio(scope) {
-                    failure { process.record("failure") }
-                    process(process)
-                    shutdown {
-                        process.record("shutdown")
-                        flush { task("last") { action { process.record("last") } } }
-                    }
+                    kaddon { install(processAddon(process)) }
+                    shutdown { flush { task("last") { action { process.record("last") } } } }
                 }
                 application.process shouldBeSameInstanceAs process
                 process.context?.shutdown shouldBeSameInstanceAs application.shutdown
                 process.failures shouldBeSameInstanceAs application.failures
-                process.steps shouldBe listOf("shutdown", "bind", "failure", "end-on-fatal", "report")
-                val _ = application.stop()
+                process.steps.value shouldBe listOf(BIND, REPORT)
+                val report = application.stop()
                 val own = application.host.scope.ownJob
                 own.join()
-                process.steps.takeLast(2) shouldBe listOf("last", RELEASE)
+                process.steps.value shouldBe listOf(BIND, REPORT, "last", "ended", RELEASE)
+                process.report shouldBeSameInstanceAs report
+                application.process shouldBe null
             }
         }
 
-        test("is given back when the description is refused") {
+        test("learns of a fatal failure from the report of the shutdown, also before the application started") {
             withScope { scope ->
                 val process = RecordingProcess()
-                val _ = problemsOf(scope) { process(process) }
-                process.steps.last() shouldBe RELEASE
-            }
-        }
-
-        test("is given back when a block throws") {
-            withScope { scope ->
-                val process = RecordingProcess()
-                shouldThrow<IllegalStateException> {
-                    studio(scope) {
-                        process(process)
-                        kaddon { error("broken") }
-                    }
+                val application = studio(scope) {
+                    kaddon { install(processAddon(process)) }
+                    failure { classify { fatal<IllegalStateException>() } }
                 }
-                process.steps.last() shouldBe RELEASE
-                awaitChildrenOf(scope)
+                application.failures.submit(IllegalStateException("broken"), FailureOrigin.Job("import"))
+                val own = application.host.scope.ownJob
+                own.join()
+                process.report?.reason.shouldBeInstanceOf<ShutdownReason.FatalError>()
             }
         }
 
         test("cannot hold up the end of the application when it fails to give the process back") {
             withScope { scope ->
                 val logging = RecordingLogging()
+                val process = RecordingProcess(releaseFailure = IllegalStateException(SECRET))
                 val application = studio(scope) {
-                    logging(logging)
-                    process(RecordingProcess(releaseFailure = IllegalStateException(SECRET)))
+                    kaddon {
+                        install(loggingAddon(logging))
+                        install(processAddon(process))
+                    }
                 }
-                val _ = application.stop()
-                val own = application.host.scope.ownJob
-                own.join()
-                val failed = logging.logger.records.single { record ->
-                    record.message == "The process could not be released"
+                application.start().failureOrNull() shouldBe null
+                application.host.unload(AddonId(PROCESS_ID)).failureOrNull() shouldBe null
+                eventually(5.seconds) {
+                    val failed = logging.logger.records.single { record ->
+                        record.message == "The tie to the process failed while the application let go of it"
+                    }
+                    "${failed.fields["cause"]}" shouldBe "\"IllegalStateException\""
                 }
-                "${failed.fields["cause"]}" shouldBe "\"IllegalStateException\""
+                application.stop().isClean shouldBe true
                 logging.logger.records.none { record -> "$record".contains(SECRET) } shouldBe true
-            }
-        }
-
-        test("refuses a value that the application decides, together with the problems of other blocks") {
-            withScope { scope ->
-                val problems = problemsOf(scope) {
-                    named()
-                    process(RecordingProcess(reserved = "fatalErrors"))
-                    failure { degradedAt = 0 }
-                }
-                problems shouldContainExactly mapOf(
-                    "process.fatalErrors" to ViolationCodes.RESERVED.value,
-                    "failure.degradedAt" to "knot.failure.invalid-limit",
-                )
-            }
-        }
-
-        test("is made once") {
-            withScope { scope ->
-                val problems = problemsOf(scope) {
-                    named()
-                    process(RecordingProcess())
-                    process(RecordingProcess())
-                }
-                problems shouldContainExactly mapOf("process" to ViolationCode.DUPLICATE.value)
-            }
-        }
-
-        test("leaves the shutdown of a fatal failure in place when it declares nothing beyond it") {
-            withScope { scope ->
-                val application = studio(scope) {
-                    process(RecordingProcess())
-                    failure { classify { fatal<IllegalStateException>() } }
-                }
-                application.failures.submit(IllegalStateException("broken"), FailureOrigin.Job("import"))
-                val report = application.shutdown.awaitTermination()
-                report.reason.shouldBeInstanceOf<ShutdownReason.FatalError>()
             }
         }
 
@@ -150,28 +119,106 @@ class ApplicationProcessTest : FunSpec({
             withScope { scope ->
                 val tied = RecordingLogging()
                 val bound = studio(scope) {
-                    logging(tied)
-                    process(RecordingProcess())
+                    kaddon {
+                        install(loggingAddon(tied))
+                        install(processAddon(RecordingProcess()))
+                    }
                 }
                 tied.processField() shouldBe "true"
                 val _ = bound.stop()
                 val loose = RecordingLogging()
-                val unbound = studio(scope) { logging(loose) }
+                val unbound = studio(scope) { kaddon { install(loggingAddon(loose)) } }
                 loose.processField() shouldBe "false"
                 unbound.process shouldBe null
                 val _ = unbound.stop()
             }
         }
-    }
 
-    context("what the application offers the tie") {
-        test("shows the shutdown") {
+        test("shows the shutdown it is offered") {
             withScope { scope ->
                 val process = RecordingProcess()
-                val application = studio(scope) { process(process) }
+                val application = studio(scope) { kaddon { install(processAddon(process)) } }
                 val context = checkNotNull(process.context)
                 context.toString() shouldStartWith "ProcessContext(Shutdown("
                 val _ = application.stop()
+            }
+        }
+    }
+
+    context("an addon that brings a tie") {
+        test("is refused under its id for what it finds when it binds, and leaves nothing behind") {
+            withScope { scope ->
+                val problems = problemsOf(scope) {
+                    named()
+                    kaddon { install(processAddon(RecordingProcess(bindFailure = refusal()))) }
+                }
+                problems.keys shouldBe setOf("addons[\"$PROCESS_ID\"].sinks")
+                awaitChildrenOf(scope)
+            }
+        }
+
+        test("never binds when the rest of the description is refused") {
+            withScope { scope ->
+                val process = RecordingProcess()
+                val _ = problemsOf(scope) { kaddon { install(processAddon(process)) } }
+                process.steps.value shouldBe emptyList()
+            }
+        }
+
+        test("gives the process back when a task of the application takes a name of its own") {
+            withScope { scope ->
+                val process = RecordingProcess()
+                val _ = problemsOf(scope) {
+                    named()
+                    shutdown { release { task("kiro.studio.failures-close") { action {} } } }
+                    kaddon { install(processAddon(process)) }
+                }
+                process.steps.value.last() shouldBe RELEASE
+            }
+        }
+
+        test("is refused next to another one and in a host without an application") {
+            withScope { scope ->
+                val problems = problemsOf(scope) {
+                    named()
+                    kaddon {
+                        install(processAddon(RecordingProcess()))
+                        install(processAddon(RecordingProcess(), id = "com.acme.other"))
+                    }
+                }
+                problems.keys shouldBe setOf("addons[\"com.acme.other\"]")
+                shouldThrow<ValidationException> { testHost(scope) { install(processAddon(RecordingProcess())) } }
+            }
+        }
+    }
+
+    context("a tie that changes while the host runs") {
+        test("is released when it is unloaded and made when it is loaded") {
+            withScope { scope ->
+                val first = RecordingProcess()
+                val application = studio(scope) { kaddon { install(processAddon(first)) } }
+                application.start().failureOrNull() shouldBe null
+                application.host.unload(AddonId(PROCESS_ID)).failureOrNull() shouldBe null
+                eventually(5.seconds) { first.steps.value.last() shouldBe RELEASE }
+                val second = RecordingProcess()
+                application.host.load(processAddon(second)).failureOrNull() shouldBe null
+                eventually(5.seconds) { application.process shouldBeSameInstanceAs second }
+                val _ = application.stop()
+                val own = application.host.scope.ownJob
+                own.join()
+                first.steps.value shouldBe listOf(BIND, REPORT, RELEASE)
+                second.steps.value shouldBe listOf(BIND, REPORT, "ended", RELEASE)
+            }
+        }
+
+        test("leaves the application untied when the new one cannot bind") {
+            withScope { scope ->
+                val application = studio(scope)
+                application.start().failureOrNull() shouldBe null
+                val broken = RecordingProcess(bindFailure = IllegalStateException("broken"))
+                val _ = application.host.load(processAddon(broken))
+                application.process shouldBe null
+                application.stop().isClean shouldBe true
             }
         }
     }

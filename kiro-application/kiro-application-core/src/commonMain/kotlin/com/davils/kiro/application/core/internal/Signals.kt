@@ -17,18 +17,20 @@
 package com.davils.kiro.application.core.internal
 
 import com.davils.kaddon.core.TelemetryBuilder
-import com.davils.kiro.application.core.logging.ApplicationLogging
+import com.davils.knot.shutdown.log.FailureLogging
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.trace.Tracer
 import com.davils.konfetti.core.EventBus
+import com.davils.kore.kheck.Logger
 import kotlin.time.Clock
 import kotlin.time.TimeSource
 
 internal class Signals(
     telemetry: TelemetryBuilder,
     val meters: MeterRegistry,
-    val logging: ApplicationLogging,
     val events: EventBus,
+    val logger: Logger,
+    val failureDetail: FailureLogging,
 ) {
     val tracer: Tracer = telemetry.tracer
     val clock: Clock = telemetry.clock

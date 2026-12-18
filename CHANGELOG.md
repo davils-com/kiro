@@ -79,14 +79,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The coordinated shutdown and the failure handler of Knot are always there. `shutdown { }` and `failure { }` tune
     them, and a block that replaces what the application sets itself is refused with `kiro.application.reserved`.
   - Every problem of every block is reported at once, and a refused description leaves nothing behind.
-- **The logging addon in `kiro-application-addon-logging`**: `logging { }` in `kiro { }` runs kheck 3.0.0 behind every
-  logger of the application and closes it after the host stopped. `LoggingProvider` is the seam for another logging.
-- **The process addon in `kiro-application-addon-process`**: `process { }` in `kiro { }` ties the application to what it
-  runs in. Without it an application touches nothing outside of itself.
+- **The `Logging` addon in `kiro-application-addon-logging`**, `com.davils.kiro.logging`: runs kheck 3.0.0 behind every
+  logger of the application, from the first record on and until the host stopped. Its instance is the logging of kheck,
+  its health that of kheck.
+- **The `Process` addon in `kiro-application-addon-process`**, `com.davils.kiro.process`: ties the application to what
+  it runs in. Without it an application touches nothing outside of itself.
   - On the JVM: a shutdown hook, a watchdog, the report of every exception that no thread handled, an exit after the
     report of a fatal failure, and `Application.exit`, which ends the process with the exit code of the shutdown.
   - In the browser: the errors and the unhandled rejections of the window reach the failure handler.
-  - `ProcessProvider` is the seam for another tie.
+- **The extension points `ApplicationLoggings` and `ApplicationProcesses` in `kiro-application-core`**, through which an
+  addon brings another logging or another tie. The application opens what they hold before anything starts and follows
+  them while the host runs.
 - **The `Kontext` addon in `kiro-application-core`**, without a user interface of its own, installed in the `kaddon { }`
   of an application next to its own addons.
   - The `Kontext` addon, `com.davils.kiro.kontext`, a container of Kontext with the tracer, the meters, the event bus,

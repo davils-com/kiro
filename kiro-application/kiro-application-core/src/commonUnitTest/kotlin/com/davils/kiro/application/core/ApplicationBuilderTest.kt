@@ -24,6 +24,7 @@ import com.davils.kiro.application.core.fixture.named
 import com.davils.kiro.application.core.fixture.problemsOf
 import com.davils.kiro.application.core.kontext.fixture.withScope
 import com.davils.knot.failure.failures
+import com.davils.knot.shutdown.log.FailureLogging
 import com.davils.knot.shutdown.shutdown
 import com.davils.kollect.core.meterRegistry
 import com.davils.kollect.core.trace.Tracer
@@ -220,9 +221,9 @@ class ApplicationBuilderTest : FunSpec({
     }
 
     context("the validated description") {
-        test("tells which plugins are enabled") {
-            val configuration = ApplicationConfiguration(isLogged = true, isBound = false)
-            configuration.toString() shouldBe "ApplicationConfiguration(isLogged=true, isBound=false)"
+        test("tells how much of a failure the log shows") {
+            val configuration = ApplicationConfiguration(FailureLogging.Full)
+            configuration.toString() shouldBe "ApplicationConfiguration(failureDetail=Full)"
         }
     }
 })

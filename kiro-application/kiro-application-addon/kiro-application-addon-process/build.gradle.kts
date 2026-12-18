@@ -20,8 +20,8 @@ plugins {
 
 kreate {
     project {
-        description = "The process addon of an application of Kiro: process { } in kiro { } ties its shutdown and " +
-            "its failure handler to the process of the JVM or to the window of the browser."
+        description = "The Process addon of Kiro, which ties the shutdown and the failure handler of an application to " +
+            "the process of the JVM or to the window of the browser."
     }
 }
 

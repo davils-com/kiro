@@ -14,19 +14,20 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.application.core.internal
+package com.davils.kiro.application.addon.logging
 
-import com.davils.kiro.application.core.logging.ApplicationLogging
-import com.davils.knot.shutdown.log.FailureLogging
-import com.davils.kore.kheck.Logger
-import kotlin.time.Duration
+import com.davils.kore.core.validation.violation.ViolationCode
 
-internal object SilentLogging : ApplicationLogging {
-    override val logger: Logger get() = Logger.None
-
-    override val failures: FailureLogging get() = FailureLogging.Type
-
-    override val closeTimeout: Duration get() = Duration.ZERO
-
-    override suspend fun close(timeout: Duration): Unit = Unit
+/**
+ * The stable codes of the violations the configuration of [Logging] reports, next to those of kheck.
+ *
+ * @since 1.0.0
+ */
+public object ViolationCodes {
+    /**
+     * The timeout of the close is zero, negative or infinite.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_CLOSE_TIMEOUT: ViolationCode = ViolationCode("kiro.application.logging.invalid-close-timeout")
 }

@@ -6,4 +6,26 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kiro-application-addon-logging>
-final fun (com.davils.kiro.application.core/ApplicationBuilder).com.davils.kiro.application.addon.logging/logging(com.davils.knot.shutdown.log/FailureLogging = ..., kotlin.time/Duration = ..., kotlin/Function1<com.davils.kheck.core/LoggingBuilder, kotlin/Unit>) // com.davils.kiro.application.addon.logging/logging|logging@com.davils.kiro.application.core.ApplicationBuilder(com.davils.knot.shutdown.log.FailureLogging;kotlin.time.Duration;kotlin.Function1<com.davils.kheck.core.LoggingBuilder,kotlin.Unit>){}[0]
+final class com.davils.kiro.application.addon.logging/LoggingBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.logging/LoggingConfiguration> { // com.davils.kiro.application.addon.logging/LoggingBuilder|null[0]
+    final var closeTimeout // com.davils.kiro.application.addon.logging/LoggingBuilder.closeTimeout|{}closeTimeout[0]
+        final fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.logging/LoggingBuilder.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
+        final fun <set-closeTimeout>(kotlin.time/Duration) // com.davils.kiro.application.addon.logging/LoggingBuilder.closeTimeout.<set-closeTimeout>|<set-closeTimeout>(kotlin.time.Duration){}[0]
+
+    final fun kheck(kotlin/Function1<com.davils.kheck.core/LoggingBuilder, kotlin/Unit>) // com.davils.kiro.application.addon.logging/LoggingBuilder.kheck|kheck(kotlin.Function1<com.davils.kheck.core.LoggingBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kiro.application.addon.logging/LoggingConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.logging/LoggingConfiguration|null[0]
+    final val closeTimeout // com.davils.kiro.application.addon.logging/LoggingConfiguration.closeTimeout|{}closeTimeout[0]
+        final fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.logging/LoggingConfiguration.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.logging/LoggingConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.logging/LoggingConfiguration.toString|toString(){}[0]
+}
+
+final object com.davils.kiro.application.addon.logging/ViolationCodes { // com.davils.kiro.application.addon.logging/ViolationCodes|null[0]
+    final val INVALID_CLOSE_TIMEOUT // com.davils.kiro.application.addon.logging/ViolationCodes.INVALID_CLOSE_TIMEOUT|{}INVALID_CLOSE_TIMEOUT[0]
+        final fun <get-INVALID_CLOSE_TIMEOUT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.logging/ViolationCodes.INVALID_CLOSE_TIMEOUT.<get-INVALID_CLOSE_TIMEOUT>|<get-INVALID_CLOSE_TIMEOUT>(){}[0]
+}
+
+final val com.davils.kiro.application.addon.logging/Logging // com.davils.kiro.application.addon.logging/Logging|{}Logging[0]
+    final fun <get-Logging>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.logging/LoggingBuilder, com.davils.kiro.application.addon.logging/LoggingConfiguration, com.davils.kheck.core/Logging> // com.davils.kiro.application.addon.logging/Logging.<get-Logging>|<get-Logging>(){}[0]

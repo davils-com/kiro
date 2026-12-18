@@ -20,7 +20,6 @@ import com.davils.kaddon.testing.RecordingLogger
 import com.davils.kiro.application.core.logging.ApplicationLogging
 import com.davils.kiro.application.core.logging.LoggingContext
 import com.davils.kiro.application.core.logging.LoggingProvider
-import com.davils.knot.shutdown.log.FailureLogging
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
@@ -28,7 +27,7 @@ import kotlin.time.Duration.Companion.seconds
 
 internal class RecordingLogging(
     override val closeTimeout: Duration = 3.seconds,
-    override val failures: FailureLogging = FailureLogging.Type,
+    private val openFailure: Throwable? = null,
 ) : LoggingProvider, ApplicationLogging {
     val contexts: MutableStateFlow<List<LoggingContext>> = MutableStateFlow(emptyList())
 
@@ -41,6 +40,7 @@ internal class RecordingLogging(
     val messages: List<String> get() = logger.records.map { record -> record.message }
 
     override fun open(context: LoggingContext): ApplicationLogging {
+        openFailure?.let { cause -> throw cause }
         contexts.update { found -> found + context }
         return this
     }

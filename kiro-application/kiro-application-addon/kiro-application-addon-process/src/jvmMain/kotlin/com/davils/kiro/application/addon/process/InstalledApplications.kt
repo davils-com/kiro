@@ -19,15 +19,14 @@ package com.davils.kiro.application.addon.process
 import com.davils.kiro.application.addon.process.internal.InstalledProcess
 import com.davils.kiro.application.addon.process.internal.InstalledProvider
 import com.davils.kiro.application.core.Application
-import com.davils.kiro.application.core.ApplicationBuilder
 import com.davils.knot.shutdown.ShutdownReason
 import com.davils.knot.shutdown.process.ProcessInstallationBuilder
 import com.davils.knot.shutdown.process.ShutdownRuntime
 
 /**
- * Ties the application to the process of the JVM, as `process()` describes, and tunes the tie with [block].
+ * Tunes the tie to the process of the JVM, at most once.
  *
- * Which failures are fatal is decided by [ApplicationBuilder.failure]. A
+ * Which failures are fatal is decided by the failure handler of the application. A
  * [FatalErrorPolicy.Exit][com.davils.knot.shutdown.process.FatalErrorPolicy.Exit] is refused, because it would end the
  * process before the report of the failure is written.
  *
@@ -36,11 +35,11 @@ import com.davils.knot.shutdown.process.ShutdownRuntime
  * @param block the shutdown hook and the escalation of the watchdog.
  * @since 1.0.0
  */
-public fun ApplicationBuilder.process(
+public fun ProcessBuilder.jvm(
     runtime: ShutdownRuntime = ShutdownRuntime.Platform,
     block: ProcessInstallationBuilder.() -> Unit = {},
 ) {
-    process(InstalledProvider(runtime = runtime, configure = block))
+    bindTo(InstalledProvider(runtime = runtime, configure = block))
 }
 
 /**
@@ -49,12 +48,12 @@ public fun ApplicationBuilder.process(
  *
  * @param reason why the application ends.
  * @return never.
- * @throws IllegalStateException if the application is not tied to its process with `process { }`.
+ * @throws IllegalStateException if the application does not install [Process].
  * @since 1.0.0
  */
 public suspend fun Application.exit(reason: ShutdownReason = ShutdownReason.Requested()): Nothing {
     val installed = checkNotNull(process as? InstalledProcess) {
-        "Only an application that enables process { } ends its process"
+        "Only an application that installs Process ends its process"
     }
     installed.installation.exit(reason)
 }

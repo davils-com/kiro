@@ -19,6 +19,7 @@ package com.davils.kiro.application.core
 import com.davils.kaddon.core.Host
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.run
+import com.davils.kiro.application.core.internal.ProcessSlot
 import com.davils.kiro.application.core.process.ApplicationProcess
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.shutdown.Shutdown
@@ -36,14 +37,14 @@ import com.davils.kore.kheck.Logger
  * Thread-safe.
  *
  * @property host the host of the addons of the application.
- * @property logger the root of every logger of the application, which writes nothing unless a logging is enabled.
- * @property process the tie of the application to its process, or null when none is enabled.
+ * @property logger the root of every logger of the application, which writes nothing unless an addon brings a logging.
+ * @param slot holds the tie of the application to its process.
  * @since 1.0.0
  */
 public class Application internal constructor(
     public val host: Host,
     public val logger: Logger,
-    public val process: ApplicationProcess?,
+    private val slot: ProcessSlot,
 ) {
     /**
      * The coordinated shutdown of the application. A component registers its tasks here.
@@ -58,6 +59,13 @@ public class Application internal constructor(
      * @since 1.0.0
      */
     public val failures: FailureHandler get() = host.failures
+
+    /**
+     * The tie of the application to its process, or `null` while no addon brings one.
+     *
+     * @since 1.0.0
+     */
+    public val process: ApplicationProcess? get() = slot.process
 
     /**
      * Starts the addons of the application, such as before the windows of a desktop application open.

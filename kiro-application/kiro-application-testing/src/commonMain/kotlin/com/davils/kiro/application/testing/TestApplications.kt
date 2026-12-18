@@ -26,7 +26,7 @@ import kotlinx.coroutines.Dispatchers
 
 /**
  * Creates an application for a test: [kiro] with the identity of [TestHosts]. It has its shutdown and its failure
- * handler as in production and is tied to no process, unless [configure] enables that.
+ * handler as in production and is tied to no process, unless [configure] installs that.
  *
  * ```
  * val application = testApplication(scope) {
@@ -36,8 +36,8 @@ import kotlinx.coroutines.Dispatchers
  * application.stop()
  * ```
  *
- * A test of the tie to the process of the JVM enables `process(runtime)` of `kiro-application-addon-process` with a
- * runtime that only records, such as `RecordingShutdownRuntime` of `knot-testing`.
+ * A test of the tie to the process of the JVM installs `Process` of `kiro-application-addon-process` with
+ * `jvm(runtime)` and a runtime that only records, such as `RecordingShutdownRuntime` of `knot-testing`.
  *
  * @param scope the scope the application runs in.
  * @param dispatcher the dispatcher of the application and of its addons.

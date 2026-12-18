@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.addon.process.internal
 
+import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.addon.process.fixture.named
 import com.davils.kiro.application.addon.process.fixture.originOf
 import com.davils.kiro.application.addon.process.fixture.withScope
@@ -35,7 +36,7 @@ class WindowProcessTest : FunSpec({
                 val sink = RecordingFailureSink()
                 val application = kiro(scope) {
                     named()
-                    process(WindowProvider(errors))
+                    kaddon { install(Process) { bindTo(WindowProvider(errors)) } }
                     failure { sinks { sink("crashes", sink) } }
                 }
                 errors.raise?.invoke("error", IllegalStateException("broken"))
@@ -54,7 +55,7 @@ class WindowProcessTest : FunSpec({
                 val errors = FakeErrors()
                 val application = kiro(scope) {
                     named()
-                    process(WindowProvider(errors))
+                    kaddon { install(Process) { bindTo(WindowProvider(errors)) } }
                     failure { classify { fatal<IllegalStateException>() } }
                 }
                 errors.raise?.invoke("unhandledrejection", IllegalStateException("broken"))

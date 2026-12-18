@@ -18,11 +18,11 @@ package com.davils.kiro.gallery.navigation
 
 import com.davils.kheck.core.sink.console.console
 import com.davils.kheck.core.terminal.ConsoleTarget
-import com.davils.kiro.application.addon.logging.logging
+import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
-import com.davils.kiro.application.addon.process.process
+import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kiro
 
@@ -31,9 +31,9 @@ internal fun galleryApplication(platform: WindowPlatform = WindowPlatform.MULTIP
         name = GALLERY_NAME
         version = GALLERY_VERSION
     }
-    logging { console { target = ConsoleTarget.StandardError } }
-    process()
     kaddon {
+        install(Logging) { kheck { console { target = ConsoleTarget.StandardError } } }
+        install(Process)
         install(Navigation) {
             this.platform = platform
             gallery()

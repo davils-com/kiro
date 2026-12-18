@@ -71,9 +71,11 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
         val found = contents.value
         val entries = Menu.flattened(menuList.value.flatMap { menu -> menu.entries })
         val items = entries.filterIsInstance<MenuEntry.Item>()
-        val referenced = found.kinds.flatMap { kind -> kind.destinations + kind.start } +
-            listOfNotNull(configuration.fallback?.destination) +
-            items.mapNotNull { item -> item.destination }
+        val referenced = buildList {
+            found.kinds.flatMapTo(this) { kind -> kind.destinations + kind.start }
+            addAll(listOfNotNull(this@Catalog.configuration.fallback?.destination))
+            items.mapNotNullTo(this) { item -> item.destination }
+        }
         return referenced.all { destination -> found.index.isKnown(destination) }
     }
 

@@ -19,26 +19,22 @@ package com.davils.kiro.application.core.internal
 import com.davils.kaddon.core.HostBuilder
 import com.davils.kaddon.core.HostIdentityBuilder
 import com.davils.kaddon.core.TelemetryBuilder
-import com.davils.kiro.application.core.logging.LoggingProvider
-import com.davils.kiro.application.core.process.ProcessProvider
 import com.davils.knot.failure.FailureHandlerBuilder
 import com.davils.knot.shutdown.ShutdownBuilder
+import com.davils.knot.shutdown.log.FailureLogging
 
 internal class Plan {
     var identity: (HostIdentityBuilder.() -> Unit)? = null
     var telemetry: TelemetryBuilder.() -> Unit = {}
-    var logging: LoggingProvider? = null
     var shutdown: ShutdownBuilder.() -> Unit = {}
-    var process: ProcessProvider? = null
     var failure: FailureHandlerBuilder.() -> Unit = {}
+    var failureDetail: FailureLogging = FailureLogging.Type
     var kaddon: HostBuilder.() -> Unit = {}
 
     companion object {
         const val IDENTITY: String = "identity"
         const val TELEMETRY: String = "telemetry"
-        const val LOGGING: String = "logging"
         const val SHUTDOWN: String = "shutdown"
-        const val PROCESS: String = "process"
         const val FAILURE: String = "failure"
         const val KADDON: String = "kaddon"
     }

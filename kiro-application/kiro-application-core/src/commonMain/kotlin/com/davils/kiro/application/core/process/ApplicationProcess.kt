@@ -17,7 +17,7 @@
 package com.davils.kiro.application.core.process
 
 import com.davils.knot.failure.FailureHandler
-import com.davils.knot.failure.FailureHandlerBuilder
+import com.davils.knot.shutdown.report.ShutdownReport
 
 /**
  * The tie of an application to its process, as a [ProcessProvider] made it.
@@ -25,15 +25,6 @@ import com.davils.knot.failure.FailureHandlerBuilder
  * @since 1.0.0
  */
 public interface ApplicationProcess {
-    /**
-     * Declares what a fatal failure does beyond the shutdown, such as ending the process. Without a declaration a fatal
-     * failure runs the shutdown of the application, as it does without a tie.
-     *
-     * @param builder the description of the failure handler, after the block of the application ran.
-     * @since 1.0.0
-     */
-    public fun endOnFatal(builder: FailureHandlerBuilder): Unit = Unit
-
     /**
      * Hands every failure of the process that no code handled to [failures] from now on, until [release].
      *
@@ -43,8 +34,19 @@ public interface ApplicationProcess {
     public fun report(failures: FailureHandler)
 
     /**
-     * Gives the process back. The application calls it once its shutdown ended or when its description is refused; a
-     * second call changes nothing. What it throws is logged and never holds up the end of the application.
+     * Learns that the shutdown of the application ended, before [release], such as to end the process after a fatal
+     * failure; it may never return. A fatal failure runs the shutdown only after its crash report was written. Nothing
+     * happens by default.
+     *
+     * @param report how the shutdown ended and why it ran.
+     * @since 1.0.0
+     */
+    public suspend fun ended(report: ShutdownReport): Unit = Unit
+
+    /**
+     * Gives the process back. The application calls it once its shutdown ended, when its description is refused and
+     * when the addon is unloaded; a second call changes nothing. What it throws is logged and never holds up the end of
+     * the application.
      *
      * @since 1.0.0
      */

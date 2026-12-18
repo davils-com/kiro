@@ -18,10 +18,10 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-ui/kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell, on the JVM only: the `ChromeWindow` with its title bar, the tray, the native application menu and dock, and the splash screens |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kiro.kotlin-library`, `kiro.ui-library` and `kiro.root`, and the Lucide generator |
 | `kiro-gallery` | - | The gallery: every component in a light and a dark theme with its source, as a desktop application and in the browser; never published |
-| `kiro-application/kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` with the shutdown, the failure handler and the seams of the plugins of an application, and the `Kontext` addon on Kaddon, without a user interface |
+| `kiro-application/kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` with the shutdown, the failure handler and the extension points of an application, and the `Kontext` addon on Kaddon, without a user interface |
 | `kiro-application/kiro-application-addon` | - | The parent folder of the addons of Kiro outside of the core; a folder only, not a module |
-| `kiro-application/kiro-application-addon/kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The logging addon, a plugin of `kiro { }` that runs kheck |
-| `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The process addon, a plugin of `kiro { }` that ties an application to the process of the JVM or to the window of the browser through Knot |
+| `kiro-application/kiro-application-addon/kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon, which runs kheck |
+| `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon, which ties an application to the process of the JVM or to the window of the browser through Knot |
 | `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
 | `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | `testApplication`, and the test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory |
 | `kiro-application/kiro-application-i18n` | - | The stub of i18n; not part of the build until it is planned, and nothing in it is touched before |
@@ -35,17 +35,17 @@ name.
 Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`.
 
 - `kiro-application-core` has no user interface, no Compose and no code of a platform. It applies `kiro.kotlin-library`
-  and holds `kiro { }` in its root package, the seams of the plugins in `logging` and `process` and the `Kontext` addon.
-  It is the one named Java module of Kiro: its `src/jvmMain/java/module-info.java` requires `com.davils.kaddon.core`
-  transitively and exports the root package, `logging`, `process` and the package of the addon, never `internal`. Its
-  tests in `src/commonUnitTest/kotlin` run on the JVM and under Node.js. A window, a viewport or anything else that
-  draws comes from an addon module in `kiro-application-addon`, never from the core.
+  and holds `kiro { }` in its root package, the extension points of an application in `logging` and `process` and the
+  `Kontext` addon. It is the one named Java module of Kiro: its `src/jvmMain/java/module-info.java` requires
+  `com.davils.kaddon.core` transitively and exports the root package, `logging`, `process` and the package of the addon,
+  never `internal`. Its tests in `src/commonUnitTest/kotlin` run on the JVM and under Node.js. A window, a viewport or
+  anything else that draws comes from an addon module in `kiro-application-addon`, never from the core.
 - `kiro-application-addon-logging` applies `kiro.kotlin-library` and is the only module that depends on kheck. Every
   other module logs through `kore-kheck` alone.
 - `kiro-application-addon-process` applies `kiro.kotlin-library`. The process of the JVM is bound in `src/jvmMain`, the
   window of the browser in `src/wasmJsMain` behind the internal `ErrorSource`, so that its logic is tested on the JVM
-  with a fake window. `process()` is common, `process { }` with the options of Knot exists on the JVM only. The tests of
-  the process use `RecordingShutdownRuntime` of `knot-testing`.
+  with a fake window. `install(Process)` is common, `jvm { }` with the options of Knot exists on the JVM only. The tests
+  of the process use `RecordingShutdownRuntime` of `knot-testing`.
 - `kiro-application-testing` applies `kiro.ui-library` and is used by the JVM tests of the navigation and by the tests
   of applications; it holds only test doubles.
 - An art of `kiro-ui-motion` follows one pattern: `XArt(style: XArtStyle? = null)` with its `XArtStyle`, `XArtStyles`,
@@ -163,37 +163,37 @@ The test rules of Kore apply. In addition:
 
 ## Application framework
 
-The addons of Kiro are `Kontext` in `kiro-application-core` and the modules of `kiro-application-addon`. They come in
-two kinds. `Kontext` and `Navigation` are addons of the host, installed in `kaddon { }`; `logging { }` and `process { }`
-are plugins of the application, enabled in `kiro { }` itself, because they reach what exists before the host does. The
-addon system is [Kaddon](https://github.com/davils-com/kaddon). An application describes itself with `kiro { }` and
-installs the addons of Kiro next to its own in its `kaddon { }`, such as `install(Kontext) { … }` and
-`install(Navigation) { … }`. These rules keep them fit for critical infrastructure:
+The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation`, `Logging` and `Process` in the modules of
+`kiro-application-addon`; the addon system is [Kaddon](https://github.com/davils-com/kaddon). An application describes
+itself with `kiro { }` and installs the addons of Kiro next to its own in its `kaddon { }`, such as
+`install(Navigation) { … }` and `install(Process)`. There is no other kind of addon and no block of `kiro { }` for one.
+These rules keep them fit for critical infrastructure:
 
 - **`kiro { }` only wires.** It creates the event bus, the meters, the shutdown and the failure handler, hands them to
   one host of Kaddon and takes the builders of Kaddon and Knot as they are, never a copy of one. The host, its
   pipelines and its lifecycle stay in Kaddon; `Application` delegates to it.
 - **The shutdown and the failure handler are always there.** No option switches them off or replaces them, and a block
   that overwrites a value the application sets is refused with `ViolationCodes.RESERVED`, never ignored.
-- **What reaches outside of the application is a plugin.** A plugin is an addon module of `kiro-application-addon` with
-  an extension of `ApplicationBuilder`, named after its block, such as `logging { }` and `process { }`, over a typed
-  seam of the core. A seam is a plain interface, never a `fun interface`, because a block would otherwise resolve to the
-  function that takes the seam. There is no general contract for plugins.
-- **Only `process { }` touches the process of the JVM and the window of the browser**, through Knot; the core never
-  does. It is bound after the shutdown and before the failure handler, and released when the description is refused and
-  when the shutdown ended. `FatalErrorPolicy.Exit` is refused, because the failure handler ends the process after the
-  report was written. The record "The application was assembled" shows whether the tie is there.
-- **The logging is a plugin behind `LoggingProvider`**, not an addon of the host: it opens before the shutdown and the
-  failure handler exist and closes in the phase `Flush` after the task `kaddon.<name>.finish` of Kaddon, whose name a
-  test guards. Without a plugin every logger is `Logger.None`.
+- **What must exist before the addons start comes through an extension point.** `kiro { }` installs the internal addon
+  `com.davils.kiro.application`, which declares `ApplicationLoggings` and `ApplicationProcesses`, each for one
+  extension. Kaddon fills them once the host is built, so the application opens the logging and binds the process before
+  `kiro { }` returns, and follows the points while the host runs. Until then every part logs through `LogRelay`, which
+  keeps at most 256 records and hands them on.
+- **`Logging` and `Process` are the exception to "its stop closes".** They only contribute; the application opens and
+  closes what they bring. The logging closes in the phase `Flush` after the task `kaddon.<name>.finish` of Kaddon, whose
+  name a test guards, because the host still logs after its addons stopped.
+- **Only `Process` touches the process of the JVM and the window of the browser**, through Knot; the core never does.
+  The failure handler runs the shutdown on a fatal failure, and once it ended `ApplicationProcess.ended` ends the
+  process, so the crash report is always written first; `FatalErrorPolicy.Exit` is refused for the same reason. The
+  record "The application was assembled" shows whether the tie is there.
 - **The rules of the addon system are those of Kaddon** and of its AGENTS.md: order from `requires` only, a setup that
   only declares, foreign code that runs contained, instances checked against their class instead of cast, and
   nothing that leaks. Kiro builds no host, lookup, pipeline or lifecycle of its own; an addon of Kiro takes what it
   needs from its `AddonContext`, and what Kaddon lacks is added to Kaddon.
-- **An addon of the host is a top-level value** made with `createAddon`, with an id under `com.davils.kiro.`, such as
+- **A Kiro addon is a top-level value** made with `createAddon`, with an id under `com.davils.kiro.`, such as
   `com.davils.kiro.kontext` and `com.davils.kiro.navigation`. In the core it lives in a package of its own below
   `com.davils.kiro.application.core` that `module-info.java` exports, and the root package holds only `kiro { }`; an
-  addon module of `kiro-application-addon` holds one addon or one plugin in its root package, such as
+  addon module of `kiro-application-addon` holds one addon in its root package, such as
   `com.davils.kiro.application.addon.navigation`.
 - **Every description is validated at once.** A rule of the configuration of an addon gets a violation code in
   `ViolationCodes` of its package.

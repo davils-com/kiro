@@ -9,8 +9,6 @@
 abstract interface com.davils.kiro.application.core.logging/ApplicationLogging { // com.davils.kiro.application.core.logging/ApplicationLogging|null[0]
     abstract val closeTimeout // com.davils.kiro.application.core.logging/ApplicationLogging.closeTimeout|{}closeTimeout[0]
         abstract fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kiro.application.core.logging/ApplicationLogging.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
-    abstract val failures // com.davils.kiro.application.core.logging/ApplicationLogging.failures|{}failures[0]
-        abstract fun <get-failures>(): com.davils.knot.shutdown.log/FailureLogging // com.davils.kiro.application.core.logging/ApplicationLogging.failures.<get-failures>|<get-failures>(){}[0]
     abstract val logger // com.davils.kiro.application.core.logging/ApplicationLogging.logger|{}logger[0]
         abstract fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kiro.application.core.logging/ApplicationLogging.logger.<get-logger>|<get-logger>(){}[0]
 
@@ -24,7 +22,7 @@ abstract interface com.davils.kiro.application.core.logging/LoggingProvider { //
 abstract interface com.davils.kiro.application.core.process/ApplicationProcess { // com.davils.kiro.application.core.process/ApplicationProcess|null[0]
     abstract fun release() // com.davils.kiro.application.core.process/ApplicationProcess.release|release(){}[0]
     abstract fun report(com.davils.knot.failure/FailureHandler) // com.davils.kiro.application.core.process/ApplicationProcess.report|report(com.davils.knot.failure.FailureHandler){}[0]
-    open fun endOnFatal(com.davils.knot.failure/FailureHandlerBuilder) // com.davils.kiro.application.core.process/ApplicationProcess.endOnFatal|endOnFatal(com.davils.knot.failure.FailureHandlerBuilder){}[0]
+    open suspend fun ended(com.davils.knot.shutdown.report/ShutdownReport) // com.davils.kiro.application.core.process/ApplicationProcess.ended|ended(com.davils.knot.shutdown.report.ShutdownReport){}[0]
 }
 
 abstract interface com.davils.kiro.application.core.process/ProcessProvider { // com.davils.kiro.application.core.process/ProcessProvider|null[0]
@@ -87,7 +85,6 @@ final class com.davils.kiro.application.core.process/ProcessContext { // com.dav
     final val shutdown // com.davils.kiro.application.core.process/ProcessContext.shutdown|{}shutdown[0]
         final fun <get-shutdown>(): com.davils.knot.shutdown/Shutdown // com.davils.kiro.application.core.process/ProcessContext.shutdown.<get-shutdown>|<get-shutdown>(){}[0]
 
-    final fun reserved(kotlin/String) // com.davils.kiro.application.core.process/ProcessContext.reserved|reserved(kotlin.String){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.core.process/ProcessContext.toString|toString(){}[0]
 }
 
@@ -110,20 +107,20 @@ final class com.davils.kiro.application.core/Application { // com.davils.kiro.ap
 }
 
 final class com.davils.kiro.application.core/ApplicationBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.core/ApplicationConfiguration> { // com.davils.kiro.application.core/ApplicationBuilder|null[0]
+    final var failureDetail // com.davils.kiro.application.core/ApplicationBuilder.failureDetail|{}failureDetail[0]
+        final fun <get-failureDetail>(): com.davils.knot.shutdown.log/FailureLogging // com.davils.kiro.application.core/ApplicationBuilder.failureDetail.<get-failureDetail>|<get-failureDetail>(){}[0]
+        final fun <set-failureDetail>(com.davils.knot.shutdown.log/FailureLogging) // com.davils.kiro.application.core/ApplicationBuilder.failureDetail.<set-failureDetail>|<set-failureDetail>(com.davils.knot.shutdown.log.FailureLogging){}[0]
+
     final fun failure(kotlin/Function1<com.davils.knot.failure/FailureHandlerBuilder, kotlin/Unit>) // com.davils.kiro.application.core/ApplicationBuilder.failure|failure(kotlin.Function1<com.davils.knot.failure.FailureHandlerBuilder,kotlin.Unit>){}[0]
     final fun identity(kotlin/Function1<com.davils.kaddon.core/HostIdentityBuilder, kotlin/Unit>) // com.davils.kiro.application.core/ApplicationBuilder.identity|identity(kotlin.Function1<com.davils.kaddon.core.HostIdentityBuilder,kotlin.Unit>){}[0]
     final fun kaddon(kotlin/Function1<com.davils.kaddon.core/HostBuilder, kotlin/Unit>) // com.davils.kiro.application.core/ApplicationBuilder.kaddon|kaddon(kotlin.Function1<com.davils.kaddon.core.HostBuilder,kotlin.Unit>){}[0]
-    final fun logging(com.davils.kiro.application.core.logging/LoggingProvider) // com.davils.kiro.application.core/ApplicationBuilder.logging|logging(com.davils.kiro.application.core.logging.LoggingProvider){}[0]
-    final fun process(com.davils.kiro.application.core.process/ProcessProvider) // com.davils.kiro.application.core/ApplicationBuilder.process|process(com.davils.kiro.application.core.process.ProcessProvider){}[0]
     final fun shutdown(kotlin/Function1<com.davils.knot.shutdown/ShutdownBuilder, kotlin/Unit>) // com.davils.kiro.application.core/ApplicationBuilder.shutdown|shutdown(kotlin.Function1<com.davils.knot.shutdown.ShutdownBuilder,kotlin.Unit>){}[0]
     final fun telemetry(kotlin/Function1<com.davils.kaddon.core/TelemetryBuilder, kotlin/Unit>) // com.davils.kiro.application.core/ApplicationBuilder.telemetry|telemetry(kotlin.Function1<com.davils.kaddon.core.TelemetryBuilder,kotlin.Unit>){}[0]
 }
 
 final class com.davils.kiro.application.core/ApplicationConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.core/ApplicationConfiguration|null[0]
-    final val isBound // com.davils.kiro.application.core/ApplicationConfiguration.isBound|{}isBound[0]
-        final fun <get-isBound>(): kotlin/Boolean // com.davils.kiro.application.core/ApplicationConfiguration.isBound.<get-isBound>|<get-isBound>(){}[0]
-    final val isLogged // com.davils.kiro.application.core/ApplicationConfiguration.isLogged|{}isLogged[0]
-        final fun <get-isLogged>(): kotlin/Boolean // com.davils.kiro.application.core/ApplicationConfiguration.isLogged.<get-isLogged>|<get-isLogged>(){}[0]
+    final val failureDetail // com.davils.kiro.application.core/ApplicationConfiguration.failureDetail|{}failureDetail[0]
+        final fun <get-failureDetail>(): com.davils.knot.shutdown.log/FailureLogging // com.davils.kiro.application.core/ApplicationConfiguration.failureDetail.<get-failureDetail>|<get-failureDetail>(){}[0]
 
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.core/ApplicationConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.core/ApplicationConfiguration.toString|toString(){}[0]
@@ -150,5 +147,9 @@ final object com.davils.kiro.application.core/ViolationCodes { // com.davils.kir
 
 final val com.davils.kiro.application.core.kontext/Kontext // com.davils.kiro.application.core.kontext/Kontext|{}Kontext[0]
     final fun <get-Kontext>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.core.kontext/KontextBuilder, com.davils.kiro.application.core.kontext/KontextConfiguration, com.davils.kontext.core/Container> // com.davils.kiro.application.core.kontext/Kontext.<get-Kontext>|<get-Kontext>(){}[0]
+final val com.davils.kiro.application.core.logging/ApplicationLoggings // com.davils.kiro.application.core.logging/ApplicationLoggings|{}ApplicationLoggings[0]
+    final fun <get-ApplicationLoggings>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.logging/LoggingProvider> // com.davils.kiro.application.core.logging/ApplicationLoggings.<get-ApplicationLoggings>|<get-ApplicationLoggings>(){}[0]
+final val com.davils.kiro.application.core.process/ApplicationProcesses // com.davils.kiro.application.core.process/ApplicationProcesses|{}ApplicationProcesses[0]
+    final fun <get-ApplicationProcesses>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.process/ProcessProvider> // com.davils.kiro.application.core.process/ApplicationProcesses.<get-ApplicationProcesses>|<get-ApplicationProcesses>(){}[0]
 
 final fun com.davils.kiro.application.core/kiro(kotlinx.coroutines/CoroutineScope = ..., kotlinx.coroutines/CoroutineDispatcher = ..., com.davils.kore.core.identity.generator/UuidGenerator<com.davils.kore.core.identity/UuidV7> = ..., kotlin/Function1<com.davils.kiro.application.core/ApplicationBuilder, kotlin/Unit>): com.davils.kiro.application.core/Application // com.davils.kiro.application.core/kiro|kiro(kotlinx.coroutines.CoroutineScope;kotlinx.coroutines.CoroutineDispatcher;com.davils.kore.core.identity.generator.UuidGenerator<com.davils.kore.core.identity.UuidV7>;kotlin.Function1<com.davils.kiro.application.core.ApplicationBuilder,kotlin.Unit>){}[0]

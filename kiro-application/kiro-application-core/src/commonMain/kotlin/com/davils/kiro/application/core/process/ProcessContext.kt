@@ -21,27 +21,12 @@ import com.davils.knot.shutdown.Shutdown
 /**
  * What an application offers the tie that a [ProcessProvider] makes.
  *
- * Used only while [ProcessProvider.bind] runs.
+ * Immutable and thread-safe.
  *
  * @property shutdown the coordinated shutdown of the application.
  * @since 1.0.0
  */
-public class ProcessContext internal constructor(
-    public val shutdown: Shutdown,
-    private val refuse: (property: String) -> Unit,
-) {
-    /**
-     * Reports that the block of the tie replaced [property], which the application decides itself. The description is
-     * refused with [RESERVED][com.davils.kiro.application.core.ViolationCodes.RESERVED] under `process`, together with
-     * every other problem.
-     *
-     * @param property the name of the value, such as `fatalErrors`.
-     * @since 1.0.0
-     */
-    public fun reserved(property: String) {
-        refuse(property)
-    }
-
+public class ProcessContext internal constructor(public val shutdown: Shutdown) {
     /**
      * Shows the shutdown.
      *

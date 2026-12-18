@@ -19,25 +19,20 @@ package com.davils.kiro.application.core.internal
 import com.davils.kaddon.core.Host
 import com.davils.kaddon.core.HostBuilder
 import com.davils.kaddon.core.TelemetryBuilder
+import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.core.Application
-import com.davils.kiro.application.core.logging.ApplicationLogging
 import com.davils.kiro.application.core.logging.LoggingContext
-import com.davils.kiro.application.core.process.ApplicationProcess
 import com.davils.kiro.application.core.process.ProcessContext
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.shutdown.Shutdown
 import com.davils.knot.shutdown.ShutdownBuilder
 import com.davils.knot.shutdown.shutdown
-import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.meterRegistry
 import com.davils.konfetti.core.EventBus
 import com.davils.konfetti.core.eventBus
-import com.davils.kore.core.failure.attempted
-import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.identity.UuidV7
 import com.davils.kore.core.identity.generator.UuidGenerator
 import com.davils.kore.core.validation.violation.ViolationPath
-import com.davils.kore.kheck.Logger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -57,8 +52,11 @@ internal class Composition(
     private val scope: CoroutineScope =
         CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext[Job]))
     private var name: String = ShutdownBuilder.DEFAULT_NAME
-    private var logging: ApplicationLogging = SilentLogging
-    private var process: ApplicationProcess? = null
+    private val relay: LogRelay = LogRelay()
+    private val log: ApplicationLog = ApplicationLog(relay.logger)
+    private val points: ApplicationPoints = ApplicationPoints()
+    private var logging: LoggingSlot? = null
+    private var process: ProcessSlot? = null
     private var handler: FailureHandler? = null
     private var host: Host? = null
     private var isFinished: Boolean = false
@@ -72,45 +70,81 @@ internal class Composition(
                 declareIdentity()
                 val wired = wired()
                 wiring = wired
+                install(points.addon)
                 describe(wired)
             }
         }
         val isMisplaced = host != null && plan.identity == null
         if (isMisplaced) refusals.add(path = ViolationPath.named(Plan.IDENTITY), problem = Problem.MISPLACED_IDENTITY)
-        val wired = wiring ?: return
-        if (refusals.isEmpty) ShutdownTasks(name = name, wiring = wired, refusals = refusals).register()
+        wiring?.takeIf { refusals.isEmpty }?.let(::extended)
     }
 
     fun finish(): Application {
-        val composed = checkNotNull(host) { "Only a valid description is finished" }
+        val composed = checkNotNull(host) { UNFINISHED }
+        val bound = checkNotNull(process) { UNFINISHED }
         isFinished = true
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) { release(after = composed.shutdown) }
-        ApplicationLog(logging.logger).assembled(host = composed, isBound = process != null)
-        return Application(host = composed, logger = logging.logger, process = process)
+        follow(composed.shutdown)
+        log.assembled(host = composed, isBound = bound.process != null)
+        return Application(host = composed, logger = relay.logger, slot = bound)
     }
 
     fun settle() {
         if (isFinished) return
-        releaseProcess()
+        process?.release()
         handler?.close()
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val _ = attempted { logging.close(logging.closeTimeout) }
+            logging?.close()
             scope.cancel()
+        }
+    }
+
+    private fun extended(wiring: Wiring) {
+        val signals = wiring.signals
+        val context = LoggingContext(
+            scope = scope,
+            dispatcher = dispatcher,
+            meters = signals.meters,
+            clock = signals.clock,
+            timeSource = signals.timeSource,
+        )
+        val writing = LoggingSlot(relay = relay, log = log, context = context)
+        val tied = ProcessSlot(log = log, context = ProcessContext(wiring.shutdown), failures = wiring.failures)
+        logging = writing
+        process = tied
+        val isLogged = contribute(points.loggings, writing::open)
+        if (!isLogged) relay.detach()
+        val _ = contribute(points.processes, tied::bind)
+        if (refusals.isEmpty) ShutdownTasks(name = name, wiring = wiring, refusals = refusals).register(writing)
+    }
+
+    private fun <T : Any> contribute(extensions: Extensions<T>, use: (T) -> Unit): Boolean {
+        val extension = extensions.values.value.firstOrNull() ?: return false
+        val path = ViolationPath.named(ADDONS).key(extension.addon.value)
+        return refusals.contained(path) { use(extension.value) } != null
+    }
+
+    private fun follow(shutdown: Shutdown) {
+        val _ = scope.launch {
+            points.loggings.values.collect { found ->
+                if (!shutdown.isStarted) logging?.follow(found.firstOrNull()?.value)
+            }
+        }
+        val _ = scope.launch {
+            points.processes.values.collect { found ->
+                if (!shutdown.isStarted) process?.follow(found.firstOrNull()?.value)
+            }
         }
     }
 
     private suspend fun release(after: Shutdown) {
         try {
-            val _ = after.awaitTermination()
+            val report = after.awaitTermination()
+            process?.ended(report)
         } finally {
-            releaseProcess()
+            process?.release()
             scope.cancel()
         }
-    }
-
-    private fun releaseProcess() {
-        val released = isolated { process?.release() }
-        released.onFailure(ApplicationLog(logging.logger)::releaseFailed)
     }
 
     private fun HostBuilder.declareIdentity() {
@@ -128,7 +162,7 @@ internal class Composition(
     }
 
     private fun HostBuilder.describe(wiring: Wiring) {
-        val root = wiring.signals.logging.logger
+        val root = wiring.signals.logger
         shutdown = wiring.shutdown
         logger = root
         plan.kaddon.invoke(this)
@@ -143,46 +177,31 @@ internal class Composition(
         refusals.reserve(block = Plan.TELEMETRY, kept = mapOf("failures" to (failures == null)))
         val signals = signals()
         val stopping = shutdownOf(signals)
-        val bound = boundTo(stopping)
-        process = bound
         val reporting = Reporting(
             plan = plan,
             signals = signals,
             stopping = stopping,
-            process = bound,
             scope = scope,
             refusals = refusals,
         )
         handler = reporting.failures
-        bound?.report(reporting.failures)
         events = signals.events
         meters = signals.meters
         failures = reporting.failures
         return Wiring(signals = signals, shutdown = stopping, failures = reporting.failures)
     }
 
-    private fun TelemetryBuilder.signals(): Signals {
-        val registry = meters ?: meterRegistry(clock = clock, timeSource = timeSource)
-        logging = openedLogging(registry)
-        return Signals(telemetry = this, meters = registry, logging = logging, events = events ?: ownEvents())
-    }
-
-    private fun TelemetryBuilder.openedLogging(registry: MeterRegistry): ApplicationLogging {
-        val provider = plan.logging ?: return SilentLogging
-        val context = LoggingContext(
-            scope = scope,
-            dispatcher = dispatcher,
-            meters = registry,
-            clock = clock,
-            timeSource = timeSource,
-        )
-        return refusals.contained(ViolationPath.named(Plan.LOGGING)) { provider.open(context) } ?: SilentLogging
-    }
+    private fun TelemetryBuilder.signals(): Signals = Signals(
+        telemetry = this,
+        meters = meters ?: meterRegistry(clock = clock, timeSource = timeSource),
+        events = events ?: ownEvents(),
+        logger = relay.logger,
+        failureDetail = plan.failureDetail,
+    )
 
     private fun TelemetryBuilder.ownEvents(): EventBus {
         val source = timeSource
-        val root = logging.logger
-        val branch = isolated { root.child(EVENTS_LOGGER) }.getOrDefault(Logger.None)
+        val branch = relay.logger.child(EVENTS_LOGGER)
         return eventBus(scope) {
             timeSource = source
             logging { logger = branch }
@@ -207,8 +226,8 @@ internal class Composition(
         clock = signals.clock
         timeSource = signals.timeSource
         logging {
-            logger = signals.logging.logger
-            failures = signals.logging.failures
+            logger = signals.logger
+            failures = signals.failureDetail
         }
         plan.shutdown.invoke(this)
         refusals.reserve(
@@ -224,11 +243,8 @@ internal class Composition(
         )
     }
 
-    private fun boundTo(shutdown: Shutdown): ApplicationProcess? {
-        val provider = plan.process ?: return null
-        val context = ProcessContext(shutdown) { property ->
-            refusals.reserve(block = Plan.PROCESS, kept = mapOf(property to false))
-        }
-        return refusals.contained(ViolationPath.named(Plan.PROCESS)) { provider.bind(context) }
+    private companion object {
+        const val ADDONS: String = "addons"
+        const val UNFINISHED: String = "Only a valid description is finished"
     }
 }
