@@ -322,8 +322,24 @@ class WindowRouterTest : FunSpec({
                 val second = router.open(main).shouldBeInstanceOf<WindowOpenResult.Opened>().window
                 router.close(first)
                 exits.value shouldBe 0
+                closings.value shouldBe 0
                 router.close(second)
                 exits.value shouldBe 1
+                closings.value shouldBe 1
+            }
+        }
+
+        test("announces the last windows the user closes before they close, and no window closed by force") {
+            val tray = kindOf { onLastClosed = LastWindowPolicy.KeepRunning }
+            desk {
+                router.open(tray).isSuccess shouldBe true
+                router.open(tray).isSuccess shouldBe true
+                router.closeAll(LeaveReason.Exit) shouldBe WindowCloseResult.Closed
+                closings.value shouldBe 1
+                router.open(tray).isSuccess shouldBe true
+                router.closeByForce(router.handles, LeaveReason.Withdrawn)
+                closings.value shouldBe 1
+                exits.value shouldBe 0
             }
         }
 

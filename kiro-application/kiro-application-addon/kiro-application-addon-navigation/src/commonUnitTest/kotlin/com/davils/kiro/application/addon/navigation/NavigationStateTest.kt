@@ -34,6 +34,7 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.ParameterTypes
 import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
+import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
@@ -155,6 +156,30 @@ class NavigationStateTest : FunSpec({
                     ServerRoute(id = 5),
                 )
                 second.router.save() shouldBe true
+                val _ = second.stop()
+            }
+        }
+
+        test("keeps the window the user closed last when no window is open as it stops") {
+            hosted { scope ->
+                val store = MemoryStore()
+                val first = started(scope = scope, store = store)
+                val windows = first.router.windows
+                val window = windows.windows
+                    .awaiting { found -> found.size == 1 }
+                    .single()
+                window.pages.navigate(ServerPage, ServerRoute(id = 7)).isSuccess shouldBe true
+                windows.close(window) shouldBe WindowCloseResult.Closed
+                first.router.snapshot().windows shouldBe emptyList()
+                val _ = first.stop()
+                val saved = store.text.value.orEmpty()
+                saved.lines().takeLast(2) shouldBe listOf("link /", "link /servers/7")
+                val second = started(scope = scope, store = store)
+                val restored = second.router.windows.windows
+                    .awaiting { found -> found.size == 1 }
+                    .single()
+                restored.pages.stack.value.entries
+                    .map { entry -> entry.route } shouldBe listOf(HomeRoute, ServerRoute(id = 7))
                 val _ = second.stop()
             }
         }

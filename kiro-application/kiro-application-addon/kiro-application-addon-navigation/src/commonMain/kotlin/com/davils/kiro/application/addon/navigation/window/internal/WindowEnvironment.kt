@@ -27,5 +27,6 @@ internal class WindowEnvironment(
     val pipeline: WindowPipeline = WindowPipeline.DIRECT,
     val observer: WindowObserver = WindowObserver.NONE,
     val exit: suspend () -> Unit = {},
+    val closingLast: () -> Unit = {},
     val conditions: List<RedirectCondition> = emptyList(),
 )

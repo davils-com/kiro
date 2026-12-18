@@ -75,7 +75,8 @@ public interface Router {
     public fun snapshot(): NavigationSnapshot
 
     /**
-     * Captures a snapshot and keeps it in the snapshot store, which the addon also does when it stops.
+     * Keeps a snapshot in the snapshot store, which the addon also does when it stops: a snapshot of the open windows,
+     * or, while none is open, the one captured just before the user closed the last of them.
      *
      * @return whether the store kept it; `false` without a store, when the store failed or took longer than
      *   [Timeouts.store].

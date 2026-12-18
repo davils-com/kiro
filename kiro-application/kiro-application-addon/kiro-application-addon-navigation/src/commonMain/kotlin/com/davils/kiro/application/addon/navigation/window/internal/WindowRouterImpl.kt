@@ -217,6 +217,8 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
     private suspend fun removed(windows: List<WindowHandleImpl>, reason: LeaveReason, isGuarded: Boolean) {
         if (windows.isEmpty()) return
         withContext(NonCancellable) {
+            val isLast = isGuarded && opened.value.all { window -> window in windows }
+            if (isLast) environment.closingLast()
             lock.withLock {
                 opened.update { found -> found - windows.toSet() }
                 focus.update { current -> current.takeUnless { window -> window in windows } ?: handles.lastOrNull() }

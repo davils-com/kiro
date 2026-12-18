@@ -41,6 +41,7 @@ internal class Desk(
     val journal: Journal,
     val log: WindowLog,
     val exits: MutableStateFlow<Int>,
+    val closings: MutableStateFlow<Int>,
     val destinations: List<Destination<*, *>>,
     val fallback: Target?,
 ) {
@@ -61,6 +62,7 @@ internal suspend fun desk(
         val journal = Journal()
         val log = WindowLog()
         val exits = MutableStateFlow(0)
+        val closings = MutableStateFlow(0)
         val known = listOf(Home, ServerPage) + destinations
         val pages = RouterEnvironment(
             scope = scope,
@@ -77,6 +79,7 @@ internal suspend fun desk(
             pipeline = options.pipeline,
             observer = log,
             exit = { exits.update { count -> count + 1 } },
+            closingLast = { closings.update { count -> count + 1 } },
             conditions = options.conditions,
         )
         val desk = Desk(
@@ -85,6 +88,7 @@ internal suspend fun desk(
             journal = journal,
             log = log,
             exits = exits,
+            closings = closings,
             destinations = known,
             fallback = options.access.fallback,
         )

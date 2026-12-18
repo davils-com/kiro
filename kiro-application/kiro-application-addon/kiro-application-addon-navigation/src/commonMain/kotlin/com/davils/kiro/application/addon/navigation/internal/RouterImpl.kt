@@ -88,6 +88,7 @@ internal class RouterImpl(
             pipeline = WindowAdapter(pipeline = window, timeout = timeouts.pipeline, telemetry = telemetry),
             observer = telemetry,
             exit = ::exit,
+            closingLast = ::retain,
             conditions = configuration.conditions,
         ),
     )
@@ -98,6 +99,7 @@ internal class RouterImpl(
         fallback = configuration.fallback,
     )
     private val trees: MutableStateFlow<Map<TreeKey, MenuTreeImpl>> = MutableStateFlow(emptyMap())
+    private val retained: MutableStateFlow<NavigationSnapshot?> = MutableStateFlow(null)
 
     override val windows: WindowRouter = router
 
@@ -171,7 +173,8 @@ internal class RouterImpl(
 
     override suspend fun save(): Boolean {
         val store = configuration.store ?: return false
-        val text = snapshot().text
+        val current = snapshot()
+        val text = (retained.value.takeIf { current.windows.isEmpty() } ?: current).text
         val saved = withTimeoutOrNull(timeouts.store) { attempted { store.save(text) } }
         if (saved?.isSuccess != true) {
             telemetry.storeFailed(
@@ -215,6 +218,10 @@ internal class RouterImpl(
                 emptyList()
             },
         )
+    }
+
+    private fun retain() {
+        retained.value = snapshot()
     }
 
     private fun exit() {
