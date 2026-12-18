@@ -32,6 +32,7 @@ check:
       - ":kiro-ui:kiro-ui-window:clean"
       - ":kiro-application:kiro-application-core:clean"
       - ":kiro-application:kiro-application-testing:clean"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:clean"
     tasks:
       - ":kiro-ui:kiro-ui-core:jvmJar"
       - ":kiro-ui:kiro-ui-icons:jvmJar"
@@ -41,6 +42,7 @@ check:
       - ":kiro-ui:kiro-ui-window:jar"
       - ":kiro-application:kiro-application-core:jvmJar"
       - ":kiro-application:kiro-application-testing:jvmJar"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:jvmJar"
     artifacts:
       - "kiro-ui/kiro-ui-core/build/libs/*.jar"
       - "kiro-ui/kiro-ui-icons/build/libs/*.jar"
@@ -50,6 +52,7 @@ check:
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.jar"
       - "kiro-application/kiro-application-testing/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-navigation/build/libs/*.jar"
 
 policy:
   # Compose Desktop renders through the native libraries of Skiko, so develop, main and a tag run on Windows and on
@@ -85,6 +88,7 @@ publish:
     - ":kiro-ui:kiro-ui-window:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-core:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-testing:publishAllPublicationsToDavilsRepository"
+    - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # Kiro's own build makes every build without a release tag a snapshot.
@@ -161,6 +165,15 @@ release:
       - path: com/davils/kiro-application-testing
         artifact: kiro-application-testing
         task: ":kiro-application:kiro-application-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-navigation-jvm
+        artifact: kiro-application-addon-navigation-jvm
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-navigation-wasm-js
+        artifact: kiro-application-addon-navigation-wasm-js
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-navigation
+        artifact: kiro-application-addon-navigation
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:publishKotlinMultiplatformPublicationToDavilsRepository"
   attest:
     subjects:
       - "kiro-ui/kiro-ui-core/build/libs/*.jar"
@@ -178,6 +191,8 @@ release:
       - "kiro-application/kiro-application-core/build/libs/*.klib"
       - "kiro-application/kiro-application-testing/build/libs/*.jar"
       - "kiro-application/kiro-application-testing/build/libs/*.klib"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-navigation/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-navigation/build/libs/*.klib"
   github-release:
     enabled: false
 
