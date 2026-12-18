@@ -20,6 +20,7 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonSetup
 import com.davils.kaddon.core.addon.Dependency
 import com.davils.kontext.core.Container
+import com.davils.kore.core.failure.attempted
 
 @PublishedApi
 internal class Binding<I : Any>(
@@ -27,16 +28,23 @@ internal class Binding<I : Any>(
     private val dependency: AddonSetup<*, *>.() -> Dependency<I>,
     private val declaration: suspend Container.(I) -> Unit,
 ) {
-    fun requiredBy(setup: AddonSetup<*, *>): Bound<I> = Bound(setup.dependency(), declaration)
+    fun requiredBy(setup: AddonSetup<*, *>): Bound<I> = Bound(
+        id = id,
+        dependency = setup.dependency(),
+        declaration = declaration,
+    )
 
     override fun toString(): String = "Binding($id)"
 
     class Bound<I : Any>(
+        private val id: AddonId,
         private val dependency: Dependency<I>,
         private val declaration: suspend Container.(I) -> Unit,
     ) {
-        suspend fun declareIn(container: Container) {
-            container.declaration(dependency.get())
+        suspend fun declareIn(container: Container, onFailure: (addon: AddonId, cause: Throwable) -> Unit) {
+            val declared = attempted { container.declaration(dependency.get()) }
+            declared.onFailure { cause -> onFailure(id, cause) }
+            declared.getOrThrow()
         }
     }
 }

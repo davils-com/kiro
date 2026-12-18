@@ -39,6 +39,9 @@ private const val ID: String = "com.davils.kiro.kontext"
  * when the addon stops, once, whether the host stops or the addon is unloaded or reloaded; a close that leaves
  * instances open makes the stop unclean. Its health is up while the container runs and down otherwise.
  *
+ * The addon logs the profile and the size of the container it opened, a bound addon whose instance could not be
+ * declared and how many instances failed to close, always without the message of a failure.
+ *
  * Kiro never resolves from the container itself, and a caller on the dispatcher of the host resolves with the
  * suspending `await`, because `get` may wait for another thread on the JVM. Nothing global is created: the container
  * belongs to its host alone.
@@ -52,7 +55,7 @@ public val Kontext: Addon<KontextBuilder, KontextConfiguration, Container> =
         val settings = configuration
         val bound = settings.bindings.map { binding -> binding.requiredBy(this) }
         health { opened -> healthOf(opened) }
-        stop { opened -> closed(opened) }
+        stop { opened -> closed(opened, onUnclean = ContainerLog(this)::closeFailed) }
         start { opened(context = this, settings = settings, bound = bound) }
     }
 
@@ -70,10 +73,12 @@ private suspend fun opened(
         coroutineContext = context.scope.coroutineContext + context.dispatcher
         modules(settings.modules)
     }
+    val log = ContainerLog(context)
     var isDeclared = false
     try {
-        bound.forEach { binding -> binding.declareIn(opened) }
+        bound.forEach { binding -> binding.declareIn(container = opened, onFailure = log::bindingFailed) }
         isDeclared = true
+        log.opened(settings)
     } finally {
         if (!isDeclared) withContext(NonCancellable) { val _ = opened.close() }
     }
@@ -85,7 +90,8 @@ private fun healthOf(container: Container): HealthStatus {
     return HealthStatus.Up.takeIf { isRunning } ?: HealthStatus.Down
 }
 
-internal suspend fun closed(container: Container) {
+internal suspend fun closed(container: Container, onUnclean: (instances: Int) -> Unit = {}) {
     val report = container.close()
+    if (!report.isClean) onUnclean(report.failures.size)
     check(report.isClean) { "${report.failures.size} instances of the container failed to close" }
 }

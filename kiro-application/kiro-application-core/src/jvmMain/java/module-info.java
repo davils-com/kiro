@@ -18,5 +18,8 @@ module com.davils.kiro.application.core {
     requires transitive com.davils.kaddon.core;
     requires transitive com.davils.kontext.core;
 
+    exports com.davils.kiro.application.core;
     exports com.davils.kiro.application.core.kontext;
+    exports com.davils.kiro.application.core.logging;
+    exports com.davils.kiro.application.core.process;
 }

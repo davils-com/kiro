@@ -1,0 +1,98 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.core
+
+import com.davils.kaddon.core.Host
+import com.davils.kaddon.core.StartFailure
+import com.davils.kaddon.core.run
+import com.davils.kiro.application.core.process.ApplicationProcess
+import com.davils.knot.failure.FailureHandler
+import com.davils.knot.shutdown.Shutdown
+import com.davils.knot.shutdown.ShutdownReason
+import com.davils.knot.shutdown.report.ShutdownReport
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.kheck.Logger
+
+/**
+ * An application of Kiro, as [kiro] describes it: a [host] of Kaddon with the coordinated [shutdown] and the [failures]
+ * every application has.
+ *
+ * It has no lifecycle of its own: it starts and stops its [host], whose state is that of the application.
+ *
+ * Thread-safe.
+ *
+ * @property host the host of the addons of the application.
+ * @property logger the root of every logger of the application, which writes nothing unless a logging is enabled.
+ * @property process the tie of the application to its process, or null when none is enabled.
+ * @since 1.0.0
+ */
+public class Application internal constructor(
+    public val host: Host,
+    public val logger: Logger,
+    public val process: ApplicationProcess?,
+) {
+    /**
+     * The coordinated shutdown of the application. A component registers its tasks here.
+     *
+     * @since 1.0.0
+     */
+    public val shutdown: Shutdown get() = host.shutdown
+
+    /**
+     * The failure handler of the application, for a failure that the application catches and wants reported.
+     *
+     * @since 1.0.0
+     */
+    public val failures: FailureHandler get() = host.failures
+
+    /**
+     * Starts the addons of the application, such as before the windows of a desktop application open.
+     *
+     * When it fails, every addon that had started is stopped again; the application still holds its logging and
+     * its tie to the process until [stop] releases them.
+     *
+     * @return success once the application runs, or why it does not.
+     * @since 1.0.0
+     */
+    public suspend fun start(): Outcome<Unit, StartFailure> = host.start()
+
+    /**
+     * Starts the application and waits until its shutdown ended. When the start fails, the shutdown runs at once and
+     * the failure is returned.
+     *
+     * @return the report of the shutdown, or why the application did not start.
+     * @since 1.0.0
+     */
+    public suspend fun run(): Outcome<ShutdownReport, StartFailure> = host.run()
+
+    /**
+     * Shuts the application down and waits until the shutdown ended. A second call waits for the same shutdown.
+     *
+     * @param reason why the application stops.
+     * @return the report of the shutdown.
+     * @since 1.0.0
+     */
+    public suspend fun stop(reason: ShutdownReason = ShutdownReason.Requested()): ShutdownReport = host.stop(reason)
+
+    /**
+     * Shows the identity and the state of the application.
+     *
+     * @return the application as text.
+     * @since 1.0.0
+     */
+    override fun toString(): String = "Application(${host.identity}, ${host.state.value})"
+}
