@@ -21,10 +21,12 @@ import com.davils.kiro.application.addon.navigation.route.ParameterTypes
 import com.davils.kiro.application.addon.navigation.route.destination
 
 internal val Home: Destination<HomeRoute, Unit> = destination(id = "home", path = "") {
+    content { _ -> }
     decode { HomeRoute }
 }
 
 internal val ServerPage: Destination<ServerRoute, Unit> = destination(id = "servers.detail", path = "servers/{id}") {
+    content { _ -> }
     val id = parameter(name = "id", type = ParameterTypes.Long)
     encode { server -> set(id, server.id) }
     decode { ServerRoute(id = get(id)) }
@@ -32,6 +34,7 @@ internal val ServerPage: Destination<ServerRoute, Unit> = destination(id = "serv
 }
 
 internal val Search: Destination<SearchRoute, Unit> = destination(id = "search", path = "search/{text}") {
+    content { _ -> }
     val text = parameter(name = "text", type = ParameterTypes.Text)
     val page = query(name = "page", type = ParameterTypes.Int)
     encode { search ->
@@ -42,6 +45,7 @@ internal val Search: Destination<SearchRoute, Unit> = destination(id = "search",
 }
 
 internal val Modes: Destination<ModeRoute, Unit> = destination(id = "modes", path = "modes/{mode}") {
+    content { _ -> }
     val mode = parameter(name = "mode", type = ParameterTypes.enum<Mode>())
     encode { route -> set(mode, route.mode) }
     decode { ModeRoute(mode = get(mode)) }

@@ -19,7 +19,6 @@ package com.davils.kiro.application.addon.navigation.route.internal
 import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.Section
-import com.davils.kiro.application.addon.navigation.stack.EntryContext
 import kotlin.reflect.KClass
 
 internal class DestinationSpec<R : Route, C : Any>(
@@ -30,7 +29,7 @@ internal class DestinationSpec<R : Route, C : Any>(
     val presentation: Presentation,
     val codec: CodecSpec<R>,
     val title: ((R) -> String)?,
-    val controller: ((EntryContext<R>) -> C)?,
+    val entry: EntrySpec<R, C>,
     val admission: AdmissionSpec,
     val sections: List<Section>,
 )

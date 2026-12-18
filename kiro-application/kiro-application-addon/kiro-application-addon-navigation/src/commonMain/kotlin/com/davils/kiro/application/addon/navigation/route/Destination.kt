@@ -18,6 +18,7 @@
 
 package com.davils.kiro.application.addon.navigation.route
 
+import androidx.compose.runtime.Composable
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.ViolationCodes
 import com.davils.kiro.application.addon.navigation.guard.RouteGuard
@@ -45,7 +46,8 @@ private const val PAGE_MESSAGE: String = "must be shown as a page when it has se
 
 /**
  * A destination of the navigation: what a route of the class [R] opens, with its path, codec, presentation and the
- * controller of type [C] each of its entries gets. Made by [destination] as a top-level value, like an addon.
+ * controller of type [C] each of its entries gets and the content it shows. Made by [destination] as a top-level
+ * value, like an addon.
  *
  * The [id] is the stable key of the destination in links and snapshots; it never changes once released. A
  * destination is compared by identity and is immutable and thread-safe. Its `toString` shows its id only.
@@ -90,8 +92,16 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
     private val decoder: ParameterReader.() -> R =
         spec.codec.decoder ?: { throw NoSuchElementException(MISSING_DECODER) }
     private val title: ((R) -> String)? = spec.title
-    private val hasController: Boolean = spec.controller != null || controllerClass == Unit::class
-    private val controller: (EntryContext<R>) -> C = spec.controller ?: unitController()
+    private val hasController: Boolean = spec.entry.controller != null || controllerClass == Unit::class
+    private val controller: (EntryContext<R>) -> C = spec.entry.controller ?: unitController()
+    private val hasContent: Boolean = spec.entry.content != null
+
+    /**
+     * What an entry of this destination shows, called by the outlet of a window with the controller of the entry.
+     *
+     * @since 1.0.0
+     */
+    public val content: @Composable (controller: C) -> Unit = spec.entry.content ?: { _ -> }
 
     internal val guards: List<RouteGuard> = spec.admission.guards.immutableList()
 
@@ -190,6 +200,7 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
         val isEncoderMissing = parameters.isNotEmpty() && encoder == null
         if (isEncoderMissing) fail("must declare an encoder for its parameters", ViolationCodes.MISSING_ENCODER)
         if (!hasController) fail("must declare a controller", ViolationCodes.MISSING_CONTROLLER)
+        if (!hasContent) fail("must declare its content", ViolationCodes.MISSING_CONTENT)
         val hasTooManyGuards = guards.size > Limits.MAX_GUARDS
         if (hasTooManyGuards) fail("must have at most ${Limits.MAX_GUARDS} guards", ViolationCodes.TOO_MANY)
         validateSections()

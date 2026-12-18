@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.addon.navigation.route
 
+import androidx.compose.runtime.Composable
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.ViolationCodes
 import com.davils.kiro.application.addon.navigation.fixture.Home
@@ -96,6 +97,7 @@ class DestinationTest : FunSpec({
 
         test("contain the failures of the codec") {
             val throwing = destination<ProjectRoute, Unit>(id = PROJECTS, path = PROJECT_PATH) {
+                content { _ -> }
                 val _ = parameter(name = "name", type = ParameterTypes.text(maxLength = 4))
                 encode { _ -> error(SECRET) }
                 decode { error(SECRET) }
@@ -108,6 +110,7 @@ class DestinationTest : FunSpec({
 
         test("fail a link when a path parameter is unwritten or a value is refused") {
             val partial = destination<ProjectRoute, Unit>(id = PROJECTS, path = PROJECT_PATH) {
+                content { _ -> }
                 val name = parameter(name = "name", type = ParameterTypes.text(maxLength = 4))
                 encode { project -> if (project.name.isNotEmpty()) set(name, project.name) }
                 decode { ProjectRoute(get(name)) }
@@ -121,6 +124,7 @@ class DestinationTest : FunSpec({
         test("refuse a parameter of another destination") {
             val captured = mutableListOf<Parameter<Long>>()
             val _ = destination<ServerRoute, Unit>(id = "other", path = "other/{id}") {
+                content { _ -> }
                 val id = parameter(name = "id", type = ParameterTypes.Long)
                 captured += id
                 encode { route -> set(id, route.id) }
@@ -128,6 +132,7 @@ class DestinationTest : FunSpec({
             }
             val other = captured.single()
             val foreign = destination<ServerRoute, Unit>(id = PROJECTS, path = PROJECTS) {
+                content { _ -> }
                 encode { route -> set(other, route.id) }
                 decode { ServerRoute(get(other)) }
             }
@@ -154,13 +159,29 @@ class DestinationTest : FunSpec({
         }
 
         test("refuses an invalid id and an invalid path") {
-            codesOf { destination<HomeRoute, Unit>(id = "Home", path = "/") { decode { HomeRoute } } } shouldBe
-                setOf(ViolationCodes.INVALID_ID, ViolationCodes.INVALID_PATH)
+            codesOf {
+                destination<HomeRoute, Unit>(id = "Home", path = "/") {
+                    content { _ -> }
+                    decode { HomeRoute }
+                }
+            } shouldBe setOf(ViolationCodes.INVALID_ID, ViolationCodes.INVALID_PATH)
+        }
+
+        test("refuses a destination without content and keeps the content it declares") {
+            codesOf { destination<HomeRoute, Unit>(id = "home", path = "") { decode { HomeRoute } } } shouldBe
+                setOf(ViolationCodes.MISSING_CONTENT)
+            val shown: @Composable (Unit) -> Unit = { _ -> }
+            val home = destination<HomeRoute, Unit>(id = "home", path = "") {
+                content(shown)
+                decode { HomeRoute }
+            }
+            home.content shouldBe shown
         }
 
         test("refuses a missing codec") {
             codesOf {
                 destination<ServerRoute, Unit>(id = "servers", path = "servers/{id}") {
+                    content { _ -> }
                     val _ = parameter(name = "id", type = ParameterTypes.Long)
                 }
             } shouldBe setOf(ViolationCodes.MISSING_DECODER, ViolationCodes.MISSING_ENCODER)
@@ -169,6 +190,7 @@ class DestinationTest : FunSpec({
         test("refuses parameters that are invalid, doubled or unbound") {
             val codes = codesOf {
                 destination<ServerRoute, Unit>(id = "servers", path = "servers/{id}/{other}") {
+                    content { _ -> }
                     val id = parameter(name = "id", type = ParameterTypes.Long)
                     val _ = query(name = "id", type = ParameterTypes.Long)
                     val _ = query(name = "Bad", type = ParameterTypes.Long)
@@ -184,6 +206,7 @@ class DestinationTest : FunSpec({
         test("refuses too many parameters") {
             codesOf {
                 destination<HomeRoute, Unit>(id = "home", path = "") {
+                    content { _ -> }
                     repeat(Limits.MAX_QUERY_PARAMETERS + 1) { index ->
                         val _ = query(name = "p$index", type = ParameterTypes.Int)
                     }
@@ -201,6 +224,7 @@ class DestinationTest : FunSpec({
                 controllerClass = Unit::class,
             )
             builder.decode { HomeRoute }
+            builder.content { _ -> }
             val _ = builder.build()
             listOf<() -> Unit>(
                 { builder.presentation = Presentation.Dialog },
@@ -209,6 +233,7 @@ class DestinationTest : FunSpec({
                 { builder.decode { HomeRoute } },
                 { val _ = builder.query(name = "a", type = ParameterTypes.Int) },
                 { builder.controller { _ -> } },
+                { builder.content { _ -> } },
                 { builder.guard { _ -> GuardDecision.Allow } },
                 { builder.sections { } },
             ).forEach { change -> shouldThrow<IllegalStateException> { change() } }

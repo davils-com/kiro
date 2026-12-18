@@ -70,6 +70,7 @@ private val HOSTILE: List<String> = listOf(
 
 private fun serversGuardedBy(guard: RouteGuard): Destination<ServerRoute, Unit> =
     destination(id = "servers.detail", path = "servers/{id}") {
+        content { _ -> }
         val id = parameter(name = "id", type = ParameterTypes.Long)
         encode { server -> set(id, server.id) }
         decode { ServerRoute(id = get(id)) }

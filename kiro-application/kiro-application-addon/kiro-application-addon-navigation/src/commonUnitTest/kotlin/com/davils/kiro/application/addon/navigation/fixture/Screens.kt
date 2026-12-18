@@ -38,6 +38,7 @@ internal inline fun <reified R : Route, reified C : Any> screen(
     sample: R,
     noinline block: DestinationBuilder<R, C>.() -> Unit = {},
 ): Destination<R, C> = destination(id = id, path = id) {
+    content { _ -> }
     decode { sample }
     block()
 }

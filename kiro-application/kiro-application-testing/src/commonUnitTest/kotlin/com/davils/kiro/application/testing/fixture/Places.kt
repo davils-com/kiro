@@ -30,10 +30,12 @@ import com.davils.kiro.application.addon.navigation.window.windowKind
 import kotlinx.coroutines.DisposableHandle
 
 internal val Home: Destination<HomeRoute, Unit> = destination(id = "home", path = "") {
+    content { _ -> }
     decode { HomeRoute }
 }
 
 internal val ServerPage: Destination<ServerRoute, Unit> = destination(id = "servers.detail", path = "servers/{id}") {
+    content { _ -> }
     val id = parameter(name = "id", type = ParameterTypes.Long)
     encode { server -> set(id, server.id) }
     decode { ServerRoute(id = get(id)) }
@@ -41,6 +43,7 @@ internal val ServerPage: Destination<ServerRoute, Unit> = destination(id = "serv
 }
 
 internal val Picker: Destination<PickerRoute, Unit> = destination(id = "picker", path = "picker") {
+    content { _ -> }
     decode { PickerRoute }
     presentation = Presentation.Dialog
 }
@@ -51,6 +54,7 @@ internal val ServerWindow: WindowKind = windowKind(id = "server") { start(Server
 
 internal fun guardedServers(guard: RouteGuard): Destination<ServerRoute, Unit> =
     destination(id = "servers.detail", path = "servers/{id}") {
+        content { _ -> }
         val id = parameter(name = "id", type = ParameterTypes.Long)
         encode { server -> set(id, server.id) }
         decode { ServerRoute(id = get(id)) }
@@ -59,6 +63,7 @@ internal fun guardedServers(guard: RouteGuard): Destination<ServerRoute, Unit> =
 
 internal fun editor(guard: LeaveGuard): Destination<EditorRoute, DisposableHandle> =
     destination(id = "editor", path = "editor") {
+        content { _ -> }
         decode { EditorRoute }
         controller { context -> context.leaveGuard(guard) }
     }

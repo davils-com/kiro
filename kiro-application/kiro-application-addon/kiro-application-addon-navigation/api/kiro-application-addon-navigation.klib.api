@@ -729,6 +729,8 @@ sealed interface com.davils.kiro.application.addon.navigation.window/WindowOpenR
 }
 
 final class <#A: com.davils.kiro.application.addon.navigation.route/Route, #B: kotlin/Any> com.davils.kiro.application.addon.navigation.route/Destination : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.navigation.route/Destination|null[0]
+    final val content // com.davils.kiro.application.addon.navigation.route/Destination.content|{}content[0]
+        final fun <get-content>(): kotlin/Function3<#B, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit> // com.davils.kiro.application.addon.navigation.route/Destination.content.<get-content>|<get-content>(){}[0]
     final val controllerClass // com.davils.kiro.application.addon.navigation.route/Destination.controllerClass|{}controllerClass[0]
         final fun <get-controllerClass>(): kotlin.reflect/KClass<#B> // com.davils.kiro.application.addon.navigation.route/Destination.controllerClass.<get-controllerClass>|<get-controllerClass>(){}[0]
     final val id // com.davils.kiro.application.addon.navigation.route/Destination.id|{}id[0]
@@ -760,6 +762,7 @@ final class <#A: com.davils.kiro.application.addon.navigation.route/Route, #B: k
 
     final fun <#A1: kotlin/Any> parameter(kotlin/String, com.davils.kiro.application.addon.navigation.route/ParameterType<#A1>): com.davils.kiro.application.addon.navigation.route/Parameter<#A1> // com.davils.kiro.application.addon.navigation.route/DestinationBuilder.parameter|parameter(kotlin.String;com.davils.kiro.application.addon.navigation.route.ParameterType<0:0>){0§<kotlin.Any>}[0]
     final fun <#A1: kotlin/Any> query(kotlin/String, com.davils.kiro.application.addon.navigation.route/ParameterType<#A1>): com.davils.kiro.application.addon.navigation.route/Parameter<#A1> // com.davils.kiro.application.addon.navigation.route/DestinationBuilder.query|query(kotlin.String;com.davils.kiro.application.addon.navigation.route.ParameterType<0:0>){0§<kotlin.Any>}[0]
+    final fun content(kotlin/Function3<#B, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>) // com.davils.kiro.application.addon.navigation.route/DestinationBuilder.content|content(kotlin.Function3<1:1,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>){}[0]
     final fun controller(kotlin/Function1<com.davils.kiro.application.addon.navigation.stack/EntryContext<#A>, #B>) // com.davils.kiro.application.addon.navigation.route/DestinationBuilder.controller|controller(kotlin.Function1<com.davils.kiro.application.addon.navigation.stack.EntryContext<1:0>,1:1>){}[0]
     final fun decode(kotlin/Function1<com.davils.kiro.application.addon.navigation.route/ParameterReader, #A>) // com.davils.kiro.application.addon.navigation.route/DestinationBuilder.decode|decode(kotlin.Function1<com.davils.kiro.application.addon.navigation.route.ParameterReader,1:0>){}[0]
     final fun encode(kotlin/Function2<com.davils.kiro.application.addon.navigation.route/ParameterWriter, #A, kotlin/Unit>) // com.davils.kiro.application.addon.navigation.route/DestinationBuilder.encode|encode(kotlin.Function2<com.davils.kiro.application.addon.navigation.route.ParameterWriter,1:0,kotlin.Unit>){}[0]
@@ -1495,6 +1498,8 @@ final object com.davils.kiro.application.addon.navigation/ViolationCodes { // co
         final fun <get-MENU_ITEM_NEEDS_ROUTE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.navigation/ViolationCodes.MENU_ITEM_NEEDS_ROUTE.<get-MENU_ITEM_NEEDS_ROUTE>|<get-MENU_ITEM_NEEDS_ROUTE>(){}[0]
     final val MENU_TOO_DEEP // com.davils.kiro.application.addon.navigation/ViolationCodes.MENU_TOO_DEEP|{}MENU_TOO_DEEP[0]
         final fun <get-MENU_TOO_DEEP>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.navigation/ViolationCodes.MENU_TOO_DEEP.<get-MENU_TOO_DEEP>|<get-MENU_TOO_DEEP>(){}[0]
+    final val MISSING_CONTENT // com.davils.kiro.application.addon.navigation/ViolationCodes.MISSING_CONTENT|{}MISSING_CONTENT[0]
+        final fun <get-MISSING_CONTENT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.navigation/ViolationCodes.MISSING_CONTENT.<get-MISSING_CONTENT>|<get-MISSING_CONTENT>(){}[0]
     final val MISSING_CONTROLLER // com.davils.kiro.application.addon.navigation/ViolationCodes.MISSING_CONTROLLER|{}MISSING_CONTROLLER[0]
         final fun <get-MISSING_CONTROLLER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.navigation/ViolationCodes.MISSING_CONTROLLER.<get-MISSING_CONTROLLER>|<get-MISSING_CONTROLLER>(){}[0]
     final val MISSING_DECODER // com.davils.kiro.application.addon.navigation/ViolationCodes.MISSING_DECODER|{}MISSING_DECODER[0]

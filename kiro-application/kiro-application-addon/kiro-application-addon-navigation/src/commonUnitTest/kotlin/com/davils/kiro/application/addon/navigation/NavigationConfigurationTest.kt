@@ -84,6 +84,7 @@ class NavigationConfigurationTest : FunSpec({
 
         test("declares every destination, route class and path shape once") {
             val named = destination<ProjectRoute, Unit>(id = "servers.named", path = "servers/{name}") {
+                content { _ -> }
                 val name = parameter(name = "name", type = ParameterTypes.Text)
                 encode { project -> set(name, project.name) }
                 decode { ProjectRoute(name = get(name)) }

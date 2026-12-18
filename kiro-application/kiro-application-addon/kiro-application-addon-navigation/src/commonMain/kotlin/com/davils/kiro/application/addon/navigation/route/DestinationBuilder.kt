@@ -16,12 +16,14 @@
 
 package com.davils.kiro.application.addon.navigation.route
 
+import androidx.compose.runtime.Composable
 import com.davils.kiro.application.addon.navigation.guard.ConditionBuilder
 import com.davils.kiro.application.addon.navigation.guard.RouteGuard
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.addon.navigation.route.internal.AdmissionSpec
 import com.davils.kiro.application.addon.navigation.route.internal.CodecSpec
 import com.davils.kiro.application.addon.navigation.route.internal.DestinationSpec
+import com.davils.kiro.application.addon.navigation.route.internal.EntrySpec
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
@@ -29,7 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.reflect.KClass
 
 /**
- * Describes a [Destination]: its parameters, its codec, its presentation and its title.
+ * Describes a [Destination]: its parameters, its codec, its presentation, its title, its controller and its content.
  *
  * Every rule is checked when the destination is built, and every problem is reported together. Not thread-safe; it
  * lives for one call of [destination].
@@ -50,6 +52,7 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
     private var decoder: (ParameterReader.() -> R)? = null
     private var title: ((R) -> String)? = null
     private var controller: ((EntryContext<R>) -> C)? = null
+    private var content: (@Composable (C) -> Unit)? = null
     private val guards: MutableList<RouteGuard> = mutableListOf()
     private var sections: List<Section> = emptyList()
     private val roles: MutableSet<String> = linkedSetOf()
@@ -158,6 +161,22 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
     }
 
     /**
+     * Declares what an entry of the destination shows, replacing content declared before. Required for every
+     * destination.
+     *
+     * The outlet of a window calls it with the controller of the entry, inside the frame of the entry: a page fills
+     * the outlet, a dialog or a sheet fills its overlay.
+     *
+     * @param block shows an entry from its controller.
+     * @throws IllegalStateException if the destination was built already.
+     * @since 1.0.0
+     */
+    public fun content(block: @Composable (controller: C) -> Unit) {
+        checkOpen()
+        content = block
+    }
+
+    /**
      * Adds [guard], which is asked before an entry of the destination is created, after the guards added before;
      * at most [com.davils.kiro.application.addon.navigation.Limits.MAX_GUARDS].
      *
@@ -225,7 +244,7 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
             presentation = presentation,
             codec = CodecSpec(parameters = parameters, encoder = encoder, decoder = decoder),
             title = title,
-            controller = controller,
+            entry = EntrySpec(controller = controller, content = content),
             admission = AdmissionSpec(
                 guards = guards.toList(),
                 roles = roles.toSet(),

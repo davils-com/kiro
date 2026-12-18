@@ -244,6 +244,7 @@ public final class com/davils/kiro/application/addon/navigation/ViolationCodes {
 	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMENU_ITEM_NEEDS_ROUTE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMENU_TOO_DEEP-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_CONTENT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_CONTROLLER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_DECODER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_ENCODER-J_S2PC0 ()Ljava/lang/String;
@@ -614,6 +615,7 @@ public final class com/davils/kiro/application/addon/navigation/menu/ShortcutsKt
 
 public final class com/davils/kiro/application/addon/navigation/route/Destination : com/davils/kore/core/validation/Validatable {
 	public static final field $stable I
+	public final fun getContent ()Lkotlin/jvm/functions/Function3;
 	public final fun getControllerClass ()Lkotlin/reflect/KClass;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getParameters ()Ljava/util/List;
@@ -632,6 +634,7 @@ public final class com/davils/kiro/application/addon/navigation/route/Destinatio
 public final class com/davils/kiro/application/addon/navigation/route/DestinationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public static final field $stable I
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun content (Lkotlin/jvm/functions/Function3;)V
 	public final fun controller (Lkotlin/jvm/functions/Function1;)V
 	public final fun decode (Lkotlin/jvm/functions/Function1;)V
 	public final fun encode (Lkotlin/jvm/functions/Function2;)V

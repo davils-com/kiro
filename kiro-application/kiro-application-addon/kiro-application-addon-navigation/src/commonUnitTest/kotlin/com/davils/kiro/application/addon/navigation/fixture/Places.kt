@@ -22,5 +22,6 @@ import com.davils.kiro.application.addon.navigation.route.destination
 internal val Servers: Destination<OverviewRoute, Unit> = screen(id = "servers", sample = OverviewRoute)
 
 internal val Help: Destination<FilesRoute, Unit> = destination(id = "help", path = "search/help") {
+    content { _ -> }
     decode { FilesRoute }
 }

@@ -88,6 +88,13 @@ public object ViolationCodes {
     public val MISSING_CONTROLLER: ViolationCode = ViolationCode("kiro.application.navigation.missing-controller")
 
     /**
+     * A destination declares no content.
+     *
+     * @since 1.0.0
+     */
+    public val MISSING_CONTENT: ViolationCode = ViolationCode("kiro.application.navigation.missing-content")
+
+    /**
      * Two sections of a destination open the same destination.
      *
      * @since 1.0.0
