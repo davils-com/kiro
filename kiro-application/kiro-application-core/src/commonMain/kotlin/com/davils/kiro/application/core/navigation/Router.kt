@@ -19,9 +19,11 @@ package com.davils.kiro.application.core.navigation
 import com.davils.kiro.application.core.navigation.link.Links
 import com.davils.kiro.application.core.navigation.menu.MenuKey
 import com.davils.kiro.application.core.navigation.menu.MenuTree
+import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.state.NavigationSnapshot
 import com.davils.kiro.application.core.navigation.window.WindowHandle
 import com.davils.kiro.application.core.navigation.window.WindowRouter
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The navigation of a host, the instance of the addon [Navigation]: its windows, its links, its menus and its
@@ -45,6 +47,14 @@ public interface Router {
      * @since 1.0.0
      */
     public val links: Links
+
+    /**
+     * The destinations the router knows now: those of its configuration and those other addons contribute, live as
+     * addons are loaded and unloaded.
+     *
+     * @since 1.0.0
+     */
+    public val destinations: StateFlow<List<Destination<*, *>>>
 
     /**
      * Returns the live menu of [key] as [window] shows it, the same tree for every call while the window is open.

@@ -35,7 +35,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 internal class Entries(private val environment: RouterEnvironment) {
     suspend fun create(target: Target, pages: PageRouterImpl): Result<Entry> {
-        val entry = Entry(target = target, scope = childScope())
+        val entry = Entry(target = target, scope = childScope(), pages = pages, window = environment.window)
         val opened = target.open(Contexts(entry = entry, pages = pages, window = environment.window))
         val failure = opened.fold(
             onSuccess = { controller ->

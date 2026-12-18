@@ -335,6 +335,8 @@ abstract interface com.davils.kiro.application.core.navigation.window/WindowRout
 }
 
 abstract interface com.davils.kiro.application.core.navigation/Router { // com.davils.kiro.application.core.navigation/Router|null[0]
+    abstract val destinations // com.davils.kiro.application.core.navigation/Router.destinations|{}destinations[0]
+        abstract fun <get-destinations>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.core.navigation.route/Destination<*, *>>> // com.davils.kiro.application.core.navigation/Router.destinations.<get-destinations>|<get-destinations>(){}[0]
     abstract val links // com.davils.kiro.application.core.navigation/Router.links|{}links[0]
         abstract fun <get-links>(): com.davils.kiro.application.core.navigation.link/Links // com.davils.kiro.application.core.navigation/Router.links.<get-links>|<get-links>(){}[0]
     abstract val windows // com.davils.kiro.application.core.navigation/Router.windows|{}windows[0]
@@ -1040,6 +1042,8 @@ final class com.davils.kiro.application.core.navigation.stack/BackStack { // com
 }
 
 final class com.davils.kiro.application.core.navigation.stack/Entry { // com.davils.kiro.application.core.navigation.stack/Entry|null[0]
+    final val context // com.davils.kiro.application.core.navigation.stack/Entry.context|{}context[0]
+        final fun <get-context>(): com.davils.kiro.application.core.navigation.stack/EntryContext<com.davils.kiro.application.core.navigation.route/Route> // com.davils.kiro.application.core.navigation.stack/Entry.context.<get-context>|<get-context>(){}[0]
     final val destination // com.davils.kiro.application.core.navigation.stack/Entry.destination|{}destination[0]
         final fun <get-destination>(): com.davils.kiro.application.core.navigation.route/Destination<*, *> // com.davils.kiro.application.core.navigation.stack/Entry.destination.<get-destination>|<get-destination>(){}[0]
     final val id // com.davils.kiro.application.core.navigation.stack/Entry.id|{}id[0]

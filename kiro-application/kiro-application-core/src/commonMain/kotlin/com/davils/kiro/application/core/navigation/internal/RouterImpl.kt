@@ -52,6 +52,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
@@ -99,6 +100,8 @@ internal class RouterImpl(
     private val trees: MutableStateFlow<Map<TreeKey, MenuTreeImpl>> = MutableStateFlow(emptyMap())
 
     override val windows: WindowRouter = router
+
+    override val destinations: StateFlow<List<Destination<*, *>>> = catalog.destinations
 
     override val links: Links = LinksImpl(
         resolver = { catalog.resolver },

@@ -25,12 +25,14 @@ import com.davils.kiro.application.core.navigation.fixture.HomeRoute
 import com.davils.kiro.application.core.navigation.fixture.PROJECT
 import com.davils.kiro.application.core.navigation.fixture.Panel
 import com.davils.kiro.application.core.navigation.fixture.ProjectRoute
+import com.davils.kiro.application.core.navigation.fixture.ServerRoute
 import com.davils.kiro.application.core.navigation.fixture.bench
 import com.davils.kiro.application.core.navigation.fixture.panelsOf
 import com.davils.kiro.application.core.navigation.fixture.projectsGuardedBy
 import com.davils.kiro.application.core.navigation.fixture.screen
 import com.davils.kiro.application.core.navigation.guard.Denial
 import com.davils.kiro.application.core.navigation.guard.GuardDecision
+import com.davils.kiro.application.core.navigation.guard.LeaveDecision
 import com.davils.kiro.application.core.navigation.guard.LeaveReason
 import com.davils.kiro.application.core.navigation.route.Destination
 import io.kotest.assertions.throwables.shouldThrow
@@ -158,6 +160,22 @@ class EntryTest : FunSpec({
                 panel.context.title("Project")
                 entry.title.value shouldBe "Project"
                 shouldThrow<IllegalArgumentException> { panel.context.title("x".repeat(Limits.MAX_TITLE_LENGTH + 1)) }
+            }
+        }
+
+        test("is offered by the entry itself, so that a leave guard registered through it blocks a back") {
+            bench {
+                router.setStack(HomeRoute, ServerRoute(id = 1))
+                val entry = top
+                entry.context.route shouldBe ServerRoute(id = 1)
+                entry.context.entry shouldBeSameInstanceAs entry
+                entry.context.pages shouldBeSameInstanceAs router
+                entry.context.window shouldBe null
+                val handle = entry.context.leaveGuard(Door(LeaveDecision.Stay))
+                router.back().shouldBeInstanceOf<NavigationResult.Blocked>()
+                handle.dispose()
+                router.back().isSuccess shouldBe true
+                shouldThrow<IllegalStateException> { entry.context.leaveGuard(Door()) }
             }
         }
 

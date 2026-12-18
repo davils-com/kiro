@@ -18,8 +18,10 @@ package com.davils.kiro.application.core.navigation.stack
 
 import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.core.navigation.stack.internal.EntryContextImpl
 import com.davils.kiro.application.core.navigation.stack.internal.EntryState
 import com.davils.kiro.application.core.navigation.stack.internal.Target
+import com.davils.kiro.application.core.navigation.window.WindowHandle
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +36,12 @@ import kotlin.reflect.safeCast
  *
  * @since 1.0.0
  */
-public class Entry internal constructor(internal val target: Target, internal val scope: CoroutineScope) {
+public class Entry internal constructor(
+    internal val target: Target,
+    internal val scope: CoroutineScope,
+    pages: PageRouter,
+    window: WindowHandle?,
+) {
     internal val state: EntryState = EntryState(target.titleOf())
 
     /**
@@ -78,6 +85,16 @@ public class Entry internal constructor(internal val target: Target, internal va
      * @since 1.0.0
      */
     public val sections: SectionRouter? get() = state.sections.value
+
+    /**
+     * The context of the entry, the same one its controller receives: the user interface registers leave guards,
+     * close handlers, results and titles through it. Everything registered through it ends with the entry; after the
+     * entry closed, registering throws [IllegalStateException].
+     *
+     * @since 1.0.0
+     */
+    public val context: EntryContext<Route> =
+        EntryContextImpl(route = target.route, entry = this, pages = pages, window = window)
 
     /**
      * Returns the controller of the entry, checked against the controller class of [destination].

@@ -121,6 +121,7 @@ class NavigationAddonTest : FunSpec({
                     .open(ReportsKind)
                     .shouldBeInstanceOf<WindowOpenResult.Opened>()
                     .window
+                router.destinations.value shouldBe listOf(Reports, Home, Lock)
                 val tree = checkNotNull(router.menuOf(main, Sidebar))
                 router.menuOf(main, Sidebar) shouldBe tree
                 tree.nodes.value
@@ -132,6 +133,7 @@ class NavigationAddonTest : FunSpec({
                 main.pages.stack.awaiting { stack -> stack.top?.destination == Lock }
                 main.routes() shouldBe listOf(HomeRoute, FilesRoute)
                 tree.nodes.awaiting { nodes -> nodes.isEmpty() }
+                router.destinations.value shouldBe listOf(Home, Lock)
                 reports.state.value shouldBe WindowState.Closed
                 val _ = host.stop()
             }

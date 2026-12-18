@@ -202,6 +202,7 @@ public final class com/davils/kiro/application/core/navigation/NavigationPipelin
 }
 
 public abstract interface class com/davils/kiro/application/core/navigation/Router {
+	public abstract fun getDestinations ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getLinks ()Lcom/davils/kiro/application/core/navigation/link/Links;
 	public abstract fun getWindows ()Lcom/davils/kiro/application/core/navigation/window/WindowRouter;
 	public abstract fun menuOf (Lcom/davils/kiro/application/core/navigation/window/WindowHandle;Lcom/davils/kiro/application/core/navigation/menu/MenuKey;)Lcom/davils/kiro/application/core/navigation/menu/MenuTree;
@@ -799,6 +800,7 @@ public final class com/davils/kiro/application/core/navigation/stack/BackStack$C
 
 public final class com/davils/kiro/application/core/navigation/stack/Entry {
 	public final fun controllerOf (Lcom/davils/kiro/application/core/navigation/route/Destination;)Ljava/lang/Object;
+	public final fun getContext ()Lcom/davils/kiro/application/core/navigation/stack/EntryContext;
 	public final fun getDestination ()Lcom/davils/kiro/application/core/navigation/route/Destination;
 	public final fun getId-V5PzUsQ ()Lcom/davils/kore/core/identity/UuidV7;
 	public final fun getLifecycle ()Lkotlinx/coroutines/flow/StateFlow;

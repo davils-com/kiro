@@ -26,14 +26,20 @@ import com.davils.kiro.application.core.navigation.stack.internal.DestinationInd
 import com.davils.kiro.application.core.navigation.stack.internal.DestinationLookup
 import com.davils.kiro.application.core.navigation.window.WindowKind
 import com.davils.kiro.application.core.navigation.window.internal.KindLookup
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.immutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+@OptIn(DavilsInternal::class)
 internal class Catalog(private val configuration: NavigationConfiguration) : DestinationLookup, KindLookup {
     private val contents: MutableStateFlow<Contents> =
         MutableStateFlow(Contents(destinations = configuration.destinations, kinds = configuration.kinds))
     private val menuList: MutableStateFlow<List<Menu>> = MutableStateFlow(configuration.menus)
+    private val known: MutableStateFlow<List<Destination<*, *>>> = MutableStateFlow(configuration.destinations)
+
+    val destinations: StateFlow<List<Destination<*, *>>> = known.asStateFlow()
 
     val menus: StateFlow<List<Menu>> = menuList.asStateFlow()
 
@@ -46,10 +52,12 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
         val kindIds = configuration.kinds.map { kind -> kind.id }.toSet()
         val added = destinations.filterNot { destination -> destination.id in ids }
         val addedKinds = kinds.filterNot { kind -> kind.id in kindIds }
-        contents.value = Contents(
+        val updated = Contents(
             destinations = added + configuration.destinations,
             kinds = configuration.kinds + addedKinds,
         )
+        contents.value = updated
+        known.value = updated.destinations.immutableList()
         menuList.value = configuration.menus + menus
     }
 
