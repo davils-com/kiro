@@ -18,6 +18,7 @@ package com.davils.kiro.application.testing
 
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.application.testing.fixture.Home
@@ -31,6 +32,8 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
+private val GEOMETRY: WindowGeometry = WindowGeometry(x = 10, y = 20, width = 800, height = 600)
+
 class RecordingWindowRouterTest : FunSpec({
     context("an idle recording window router") {
         test("has no windows and answers every request as a platform without windows") {
@@ -43,13 +46,15 @@ class RecordingWindowRouterTest : FunSpec({
             windows.close(window) shouldBe WindowCloseResult.NotOpen
             windows.closeAll() shouldBe WindowCloseResult.Closed
             windows.focus(window) shouldBe false
+            windows.reportGeometry(window, GEOMETRY) shouldBe false
             windows.calls.value shouldBe listOf(
                 WindowCall.Open(kind = ServerWindow, route = ServerRoute(id = 2)),
                 WindowCall.Close(window),
                 WindowCall.CloseAll(LeaveReason.Exit),
                 WindowCall.Focus(window),
+                WindowCall.ReportGeometry(window = window, geometry = GEOMETRY),
             )
-            windows.toString() shouldBe "RecordingWindowRouter(calls=4, delegate=WindowRouter(idle))"
+            windows.toString() shouldBe "RecordingWindowRouter(calls=5, delegate=WindowRouter(idle))"
             windows.clear()
             windows.calls.value shouldBe emptyList()
         }
@@ -73,12 +78,15 @@ class RecordingWindowRouterTest : FunSpec({
                     .window
                 windows.focus(main) shouldBe true
                 windows.focused.value shouldBe main
+                windows.reportGeometry(main, GEOMETRY) shouldBe true
+                main.geometry.value shouldBe GEOMETRY
                 windows.close(server) shouldBe WindowCloseResult.Closed
                 server.state.value shouldBe WindowState.Closed
                 windows.closeAll(LeaveReason.Exit) shouldBe WindowCloseResult.Closed
                 windows.calls.value shouldBe listOf(
                     WindowCall.Open(kind = ServerWindow, route = null),
                     WindowCall.Focus(main),
+                    WindowCall.ReportGeometry(window = main, geometry = GEOMETRY),
                     WindowCall.Close(server),
                     WindowCall.CloseAll(LeaveReason.Exit),
                 )
@@ -110,6 +118,12 @@ class RecordingWindowRouterTest : FunSpec({
             WindowCall.CloseAll(LeaveReason.Exit) shouldNotBe WindowCall.CloseAll(LeaveReason.Revoked)
             WindowCall.CloseAll(LeaveReason.Exit).hashCode() shouldBe LeaveReason.Exit.hashCode()
             WindowCall.CloseAll(LeaveReason.Exit).toString() shouldBe "CloseAll(Exit)"
+            val report = WindowCall.ReportGeometry(window = main, geometry = GEOMETRY)
+            report shouldBe WindowCall.ReportGeometry(window = main, geometry = GEOMETRY)
+            report shouldNotBe WindowCall.ReportGeometry(window = other, geometry = GEOMETRY)
+            report shouldNotBe WindowCall.ReportGeometry(window = main, geometry = GEOMETRY.copy(x = 1))
+            report.hashCode() shouldBe WindowCall.ReportGeometry(window = main, geometry = GEOMETRY).hashCode()
+            report.toString() shouldBe "ReportGeometry(${main.id}, $GEOMETRY)"
         }
     }
 })

@@ -49,6 +49,8 @@ internal class RecordingHost : WindowHost {
 
     fun specOf(state: WindowState): WindowSpec = checkNotNull(open[state])
 
+    fun stateTitled(title: String): WindowState = open.values.single { spec -> spec.title == title }.state
+
     @Composable
     override fun Open(spec: WindowSpec, content: @Composable FrameWindowScope.(WindowFrameApi) -> Unit) {
         val frame = remember(spec.state) { frameOf(spec.state) }

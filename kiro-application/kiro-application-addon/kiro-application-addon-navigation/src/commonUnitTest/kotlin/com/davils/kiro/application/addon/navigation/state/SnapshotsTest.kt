@@ -37,7 +37,10 @@ import com.davils.kiro.application.addon.navigation.guard.Denial
 import com.davils.kiro.application.addon.navigation.guard.GuardDecision
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowInstances
+import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kore.core.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
@@ -49,7 +52,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 private const val NEWLINE: String = "\n"
 
-private const val HEADER: String = "kiro-navigation 1"
+private const val HEADER: String = "kiro-navigation 2"
 
 private const val FOCUS: String = "focus 0"
 
@@ -60,6 +63,8 @@ private const val ROOT: String = "link /"
 private const val SERVER: String = "link /servers/3"
 
 private const val SERVERS_ID: String = "servers"
+
+private const val FOCUS_SECOND: String = "focus 1"
 
 private const val SERVERS: String = "link /servers"
 
@@ -91,7 +96,7 @@ class SnapshotsTest : FunSpec({
             }
             text.value shouldBe textOf(
                 HEADER,
-                "focus 1",
+                FOCUS_SECOND,
                 MAIN,
                 ROOT,
                 SERVER,
@@ -110,6 +115,50 @@ class SnapshotsTest : FunSpec({
                 )
                 router.focused.value shouldBe restored[1]
                 snapshotsOf(main).toString() shouldBe "Snapshots(windows=3)"
+            }
+        }
+
+        test("keeps the geometry each window reported and opens a restored window with it") {
+            val main = kindOf()
+            val placed = WindowGeometry(x = 40, y = -20, width = 900, height = 700, mode = WindowMode.Maximized)
+            val text = MutableStateFlow("")
+            desk {
+                val first = router.open(main).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val second = router.open(main).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                first.geometry.value shouldBe null
+                router.reportGeometry(first, placed) shouldBe true
+                first.geometry.value shouldBe placed
+                text.value = snapshotsOf(main).capture().text
+                router.close(second)
+                router.reportGeometry(second, placed) shouldBe false
+            }
+            text.value shouldBe textOf(
+                HEADER,
+                FOCUS_SECOND,
+                MAIN,
+                "geometry maximized 40 -20 900 700",
+                ROOT,
+                MAIN,
+                ROOT,
+            )
+            desk {
+                val restored = snapshotsOf(main).restore(parsed(text.value))
+                restored.map { window -> window.geometry.value } shouldBe listOf(placed, null)
+            }
+        }
+
+        test("leaves the geometry of an open single window as it is") {
+            val single = kindOf { instances = WindowInstances.Single }
+            val placed = WindowGeometry(x = 1, y = 2, width = 3, height = 4)
+            desk {
+                val window = router.open(single).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val restored = snapshotsOf(single).restore(
+                    parsed(textOf(HEADER, FOCUS, MAIN, "geometry floating 9 9 9 9", ROOT, SERVER)),
+                )
+                restored shouldBe listOf(window)
+                window.geometry.value shouldBe null
+                router.reportGeometry(window, placed) shouldBe true
+                window.routes() shouldBe listOf(HomeRoute, ServerRoute(id = 3))
             }
         }
 
@@ -146,7 +195,7 @@ class SnapshotsTest : FunSpec({
 
         test("skips unknown kinds and cuts at unknown links") {
             val snapshot = parsed(
-                textOf(HEADER, "focus 1", "window gone", ROOT, MAIN, ROOT, "link /nowhere", SERVER),
+                textOf(HEADER, FOCUS_SECOND, "window gone", ROOT, MAIN, ROOT, "link /nowhere", SERVER),
             )
             desk {
                 val restored = snapshotsOf(kindOf()).restore(snapshot)

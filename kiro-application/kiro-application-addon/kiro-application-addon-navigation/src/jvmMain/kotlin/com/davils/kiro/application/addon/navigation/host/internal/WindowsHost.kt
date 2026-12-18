@@ -56,6 +56,7 @@ internal class WindowsHost(
         val text by window.title.collectAsState()
         val shown = title(window, text)
         FocusBridge(windows = router.windows, window = window, chrome = chrome)
+        GeometryReport(windows = router.windows, window = window, chrome = chrome)
         ChromeWindow(
             onCloseRequest = { val _ = scope.launch { val _ = router.windows.close(window) } },
             title = shown,

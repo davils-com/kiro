@@ -17,6 +17,8 @@
 package com.davils.kiro.application.addon.navigation.state
 
 import com.davils.kiro.application.addon.navigation.Limits
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
+import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kore.core.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -31,7 +33,11 @@ private const val SERVERS_TEXT: String = "servers"
 
 private fun textOf(vararg lines: String): String = lines.joinToString(separator = NEWLINE)
 
-private const val HEADER: String = "kiro-navigation 1"
+private const val HEADER: String = "kiro-navigation 2"
+
+private const val FIRST_HEADER: String = "kiro-navigation 1"
+
+private const val GEOMETRY: String = "geometry maximized -120 40 1280 860"
 
 private const val FOCUS: String = "focus 0"
 
@@ -63,10 +69,75 @@ class SnapshotFormatTest : FunSpec({
                 .map { link -> link.text } shouldBe listOf("/", "/servers/3")
             snapshot.text shouldBe text
             snapshot.toString() shouldBe "NavigationSnapshot(windows=2, links=3)"
-            snapshot.windows.first().toString() shouldBe "WindowSnapshot(main, links=2)"
+            snapshot.windows.first().toString() shouldBe "WindowSnapshot(main, links=2, geometry=none)"
             snapshot.toString() shouldNotContain SERVERS_TEXT
             val empty = NavigationSnapshot.parse(textOf(HEADER, FOCUS))
             empty.shouldBeInstanceOf<Outcome.Success<NavigationSnapshot>>().value.windows shouldBe emptyList()
+        }
+
+        test("keeps the geometry of a window") {
+            val text = textOf(HEADER, FOCUS, MAIN, GEOMETRY, ROOT, "window editors", "geometry floating 0 0 1 1", ROOT)
+            val snapshot = NavigationSnapshot
+                .parse(text)
+                .shouldBeInstanceOf<Outcome.Success<NavigationSnapshot>>()
+                .value
+            snapshot.windows.map { window -> window.geometry } shouldBe listOf(
+                WindowGeometry(x = -120, y = 40, width = 1280, height = 860, mode = WindowMode.Maximized),
+                WindowGeometry(x = 0, y = 0, width = 1, height = 1),
+            )
+            snapshot.text shouldBe text
+            snapshot.windows.first().toString() shouldBe
+                "WindowSnapshot(main, links=1, geometry=WindowGeometry(x=-120, y=40, width=1280, height=860, " +
+                "mode=Maximized))"
+            val extent = Limits.MAX_WINDOW_EXTENT
+            val farthest = "geometry fullscreen -$extent $extent $extent $extent"
+            val far = NavigationSnapshot
+                .parse(textOf(HEADER, FOCUS, MAIN, farthest, ROOT))
+                .shouldBeInstanceOf<Outcome.Success<NavigationSnapshot>>()
+                .value
+            far.windows.single().geometry shouldBe
+                WindowGeometry(x = -extent, y = extent, width = extent, height = extent, mode = WindowMode.Fullscreen)
+        }
+
+        test("reads the first version and writes the current one") {
+            val snapshot = NavigationSnapshot
+                .parse(textOf(FIRST_HEADER, FOCUS, MAIN, ROOT, SERVER))
+                .shouldBeInstanceOf<Outcome.Success<NavigationSnapshot>>()
+                .value
+            snapshot.windows.single().geometry shouldBe null
+            snapshot.windows.single().toString() shouldBe "WindowSnapshot(main, links=2, geometry=none)"
+            snapshot.text shouldBe textOf(HEADER, FOCUS, MAIN, ROOT, SERVER)
+            NavigationSnapshot.VERSION shouldBe 2
+            refusalOf(FIRST_HEADER, FOCUS, MAIN, GEOMETRY, ROOT) shouldBe SnapshotRefusal.Malformed
+        }
+
+        test("refuses a geometry that breaks the format") {
+            val extent = Limits.MAX_WINDOW_EXTENT
+            val broken = listOf(
+                "geometry floating 1 2 3",
+                "geometry floating 1 2 3 4 5",
+                "geometry minimized 1 2 3 4",
+                "geometry Floating 1 2 3 4",
+                "geometry floating 01 2 3 4",
+                "geometry floating +1 2 3 4",
+                "geometry floating -0 2 3 4",
+                "geometry floating 1 2 0 4",
+                "geometry floating 1 2 3 -4",
+                "geometry floating ${extent + 1} 2 3 4",
+                "geometry floating 1 -${extent + 1} 3 4",
+                "geometry floating 1 2 ${extent + 1} 4",
+                "geometry floating 1 2 3 99999999999",
+                "geometry floating 1  2 3 4",
+                "geometry floating 1 2 3 4 ",
+                "geometry ",
+            )
+            broken.forEach { line ->
+                refusalOf(HEADER, FOCUS, MAIN, line, ROOT) shouldBe SnapshotRefusal.InvalidGeometry
+            }
+            refusalOf(HEADER, FOCUS, MAIN, ROOT, GEOMETRY) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, MAIN, GEOMETRY, GEOMETRY, ROOT) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, MAIN, GEOMETRY) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, GEOMETRY, MAIN, ROOT) shouldBe SnapshotRefusal.Malformed
         }
 
         test("is refused when it breaks the format") {
@@ -81,7 +152,9 @@ class SnapshotFormatTest : FunSpec({
             refusalOf(HEADER) shouldBe SnapshotRefusal.Malformed
             refusalOf("") shouldBe SnapshotRefusal.Malformed
             refusalOf("kiro-navigation", FOCUS) shouldBe SnapshotRefusal.Malformed
-            refusalOf("kiro-navigation 2", FOCUS) shouldBe SnapshotRefusal.UnsupportedVersion
+            refusalOf("kiro-navigation 3", FOCUS) shouldBe SnapshotRefusal.UnsupportedVersion
+            refusalOf("kiro-navigation 0", FOCUS) shouldBe SnapshotRefusal.UnsupportedVersion
+            refusalOf("kiro-navigation 02", FOCUS) shouldBe SnapshotRefusal.UnsupportedVersion
             refusalOf(HEADER, FOCUS, "window Main", ROOT) shouldBe SnapshotRefusal.InvalidKind
             refusalOf(HEADER, FOCUS, MAIN, "link /a%2a") shouldBe SnapshotRefusal.InvalidLink
             refusalOf(HEADER, FOCUS, MAIN, "link servers") shouldBe SnapshotRefusal.InvalidLink

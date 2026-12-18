@@ -25,7 +25,9 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * The navigation itself draws nothing. A renderer, such as a desktop window or a browser tab, shows each handle of
  * [WindowRouter.windows], titles it with [title], brings it to the front on each of [focusRequests] and calls
- * [WindowRouter.close] when the user closes it. A shell only ever sees this interface, so it runs without the router.
+ * [WindowRouter.close] when the user closes it. A desktop renderer opens it at its [geometry], if it has one, and
+ * reports where the user moves it through [WindowRouter.reportGeometry]. A shell only ever sees this interface, so it
+ * runs without the router.
  *
  * Thread-safe.
  *
@@ -66,6 +68,14 @@ public interface WindowHandle {
      * @since 1.0.0
      */
     public val state: StateFlow<WindowState>
+
+    /**
+     * Where the window is on the desktop: the geometry its renderer reported last, or the one of the snapshot it was
+     * restored from until its renderer reports one; `null` while there is none, such as in a browser.
+     *
+     * @since 1.0.0
+     */
+    public val geometry: StateFlow<WindowGeometry?>
 
     /**
      * Each value asks the renderer to bring the window to the front and to give it the focus; a renderer that

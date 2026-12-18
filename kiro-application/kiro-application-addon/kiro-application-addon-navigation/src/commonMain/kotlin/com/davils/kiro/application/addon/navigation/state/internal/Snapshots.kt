@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.link.internal.LinkResolver
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.state.NavigationSnapshot
 import com.davils.kiro.application.addon.navigation.state.WindowSnapshot
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
@@ -67,7 +68,11 @@ internal class Snapshots(
         val kept = entries.take(origin + 1).takeIf { origin >= 0 } ?: entries
         val links = kept.map { entry -> entry.target.linkOf() }.takeWhileNotNull()
         return links.takeIf { found -> found.isNotEmpty() }?.let { found ->
-            WindowSnapshot(kind = handle.kind.id, links = found.take(Limits.MAX_STACK_DEPTH))
+            WindowSnapshot(
+                kind = handle.kind.id,
+                links = found.take(Limits.MAX_STACK_DEPTH),
+                geometry = handle.geometry.value,
+            )
         }
     }
 
@@ -79,11 +84,17 @@ internal class Snapshots(
         val attempts = listOf(targets, listOfNotNull(kind.startTarget()), listOfNotNull(fallback))
         return attempts
             .filter { attempt -> attempt.isNotEmpty() && kind.allows(attempt.last().destination) }
-            .firstNotNullOfOrNull { attempt -> opened(kind = kind, targets = attempt) }
+            .firstNotNullOfOrNull { attempt -> opened(kind = kind, targets = attempt, geometry = window.geometry) }
     }
 
-    private suspend fun opened(kind: WindowKind, targets: List<Target>): WindowHandle? =
-        when (val result = windows.openWith(kind = kind, targets = targets, navigation = NavigationKind.Restore)) {
+    private suspend fun opened(kind: WindowKind, targets: List<Target>, geometry: WindowGeometry?): WindowHandle? {
+        val result = windows.openWith(
+            kind = kind,
+            targets = targets,
+            navigation = NavigationKind.Restore,
+            geometry = geometry,
+        )
+        return when (result) {
             is WindowOpenResult.Opened -> result.window
 
             is WindowOpenResult.Focused -> result.window.takeIf { result.navigation?.isSuccess != false }
@@ -92,6 +103,7 @@ internal class Snapshots(
             is WindowOpenResult.External, WindowOpenResult.LimitReached,
             -> null
         }
+    }
 
     private fun <T : Any> List<T?>.takeWhileNotNull(): List<T> = takeWhile { item -> item != null }.filterNotNull()
 }

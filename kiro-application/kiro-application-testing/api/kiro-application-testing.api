@@ -1,8 +1,9 @@
 public final class com/davils/kiro/application/testing/FakeWindowHandle : com/davils/kiro/application/addon/navigation/window/WindowHandle {
 	public static final field $stable I
-	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/window/WindowKind;Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Ljava/lang/String;Lcom/davils/kore/core/identity/UuidV7;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/window/WindowKind;Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Ljava/lang/String;Lcom/davils/kore/core/identity/UuidV7;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/window/WindowKind;Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Ljava/lang/String;Lcom/davils/kore/core/identity/UuidV7;Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/window/WindowKind;Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Ljava/lang/String;Lcom/davils/kore/core/identity/UuidV7;Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getFocusRequests ()Lkotlinx/coroutines/flow/SharedFlow;
+	public fun getGeometry ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getId-TZZ35Mo ()Lcom/davils/kore/core/identity/UuidV7;
 	public fun getKind ()Lcom/davils/kiro/application/addon/navigation/window/WindowKind;
 	public fun getPages ()Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;
@@ -10,6 +11,7 @@ public final class com/davils/kiro/application/testing/FakeWindowHandle : com/da
 	public fun getTitle ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun requestFocus ()V
 	public fun toString ()Ljava/lang/String;
+	public final fun updateGeometry (Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;)V
 	public final fun updateState (Lcom/davils/kiro/application/addon/navigation/window/WindowState;)V
 	public final fun updateTitle (Ljava/lang/String;)V
 }
@@ -127,6 +129,7 @@ public final class com/davils/kiro/application/testing/RecordingWindowRouter : c
 	public fun getFocused ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getWindows ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun open (Lcom/davils/kiro/application/addon/navigation/window/WindowKind;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reportGeometry (Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;)Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -213,6 +216,16 @@ public final class com/davils/kiro/application/testing/WindowCall$Open : com/dav
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getKind ()Lcom/davils/kiro/application/addon/navigation/window/WindowKind;
 	public final fun getRoute ()Lcom/davils/kiro/application/addon/navigation/route/Route;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/testing/WindowCall$ReportGeometry : com/davils/kiro/application/testing/WindowCall {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGeometry ()Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;
+	public final fun getWindow ()Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

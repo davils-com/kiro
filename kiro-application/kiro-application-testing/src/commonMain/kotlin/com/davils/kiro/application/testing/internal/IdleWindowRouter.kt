@@ -19,6 +19,7 @@ package com.davils.kiro.application.testing.internal
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
@@ -39,6 +40,8 @@ internal object IdleWindowRouter : WindowRouter {
     override suspend fun closeAll(reason: LeaveReason): WindowCloseResult = WindowCloseResult.Closed
 
     override fun focus(window: WindowHandle): Boolean = false
+
+    override fun reportGeometry(window: WindowHandle, geometry: WindowGeometry): Boolean = false
 
     override fun toString(): String = "WindowRouter(idle)"
 }

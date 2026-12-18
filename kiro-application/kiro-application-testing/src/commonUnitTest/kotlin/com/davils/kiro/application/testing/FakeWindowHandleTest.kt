@@ -17,7 +17,9 @@
 package com.davils.kiro.application.testing
 
 import com.davils.kiro.application.addon.navigation.stack.BackStack
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowId
+import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.application.testing.fixture.Home
 import com.davils.kiro.application.testing.fixture.MainWindow
@@ -38,15 +40,23 @@ class FakeWindowHandleTest : FunSpec({
             window.kind shouldBe MainWindow
             window.title.value shouldBe ""
             window.state.value shouldBe WindowState.Open
+            window.geometry.value shouldBe null
             window.pages.stack.value shouldBe BackStack.EMPTY
             window.id shouldNotBe FakeWindowHandle(kind = MainWindow).id
             window.toString() shouldBe "FakeWindowHandle(main, ${window.id}, Open)"
         }
 
-        test("takes its title, state and id from the test") {
+        test("takes its title, state, geometry and id from the test") {
             val id = WindowId(UuidV7.random())
             val pages = RecordingPageRouter()
-            val window = FakeWindowHandle(kind = MainWindow, pages = pages, title = "Servers", id = id)
+            val geometry = WindowGeometry(x = 0, y = 0, width = 640, height = 480)
+            val window = FakeWindowHandle(
+                kind = MainWindow,
+                pages = pages,
+                title = "Servers",
+                id = id,
+                geometry = geometry,
+            )
 
             window.id shouldBe id
             window.pages shouldBe pages
@@ -55,6 +65,11 @@ class FakeWindowHandleTest : FunSpec({
             window.title.value shouldBe "Server 3"
             window.updateState(WindowState.Closing)
             window.state.value shouldBe WindowState.Closing
+            window.geometry.value shouldBe geometry
+            window.updateGeometry(geometry.copy(mode = WindowMode.Maximized))
+            window.geometry.value?.mode shouldBe WindowMode.Maximized
+            window.updateGeometry(null)
+            window.geometry.value shouldBe null
         }
 
         test("passes a focus request to those who collect them") {

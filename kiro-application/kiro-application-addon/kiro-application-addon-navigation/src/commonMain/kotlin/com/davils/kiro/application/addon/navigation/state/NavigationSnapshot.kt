@@ -27,12 +27,14 @@ import com.davils.kore.core.outcome.Outcome
  * The windows of the navigation and the links of their stacks, as a [SnapshotStore] keeps them between runs.
  *
  * Its [text] is a strict format of its own in printable ASCII, at most
- * [com.davils.kiro.application.addon.navigation.Limits.MAX_SNAPSHOT_BYTES] bytes, one item per line:
+ * [com.davils.kiro.application.addon.navigation.Limits.MAX_SNAPSHOT_BYTES] bytes, one item per line. Each window
+ * may follow its line with its geometry: its mode, then its left and top edge, its width and its height in whole dp.
  *
  * ```
- * kiro-navigation 1
+ * kiro-navigation 2
  * focus 0
  * window main
+ * geometry floating 120 80 1280 860
  * link /
  * link /servers/3
  * ```
@@ -74,11 +76,12 @@ public class NavigationSnapshot internal constructor(windows: List<WindowSnapsho
      */
     public companion object {
         /**
-         * The version of the format this release writes and reads.
+         * The version of the format this release writes. It reads this version and every one before; version `1`
+         * has no geometries.
          *
          * @since 1.0.0
          */
-        public const val VERSION: Int = 1
+        public const val VERSION: Int = 2
 
         /**
          * Parses [text] strictly; nothing in it is repaired.

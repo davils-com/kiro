@@ -18,6 +18,7 @@ package com.davils.kiro.application.testing
 
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 
@@ -88,5 +89,25 @@ public sealed interface WindowCall {
         override fun hashCode(): Int = window.hashCode()
 
         override fun toString(): String = "Focus(${window.id})"
+    }
+
+    /**
+     * A call of [com.davils.kiro.application.addon.navigation.window.WindowRouter.reportGeometry].
+     *
+     * @property window the window.
+     * @property geometry the geometry the renderer reported.
+     * @since 1.0.0
+     */
+    public class ReportGeometry(public val window: WindowHandle, public val geometry: WindowGeometry) : WindowCall {
+        override fun equals(other: Any?): Boolean =
+            other is ReportGeometry && other.window === window && other.geometry == geometry
+
+        override fun hashCode(): Int = window.hashCode() * HASH_FACTOR + geometry.hashCode()
+
+        override fun toString(): String = "ReportGeometry(${window.id}, $geometry)"
+
+        private companion object {
+            const val HASH_FACTOR: Int = 31
+        }
     }
 }

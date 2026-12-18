@@ -28,6 +28,7 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationStage
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowKind
@@ -69,12 +70,18 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         }
     }
 
-    suspend fun openWith(kind: WindowKind, targets: List<Target>, navigation: NavigationKind): WindowOpenResult {
+    suspend fun openWith(
+        kind: WindowKind,
+        targets: List<Target>,
+        navigation: NavigationKind,
+        geometry: WindowGeometry? = null,
+    ): WindowOpenResult {
         if (!environment.kinds.isKnown(kind)) return WindowOpenResult.Denied(Denial.UNKNOWN_WINDOW)
         return lock.withLock {
             val single = singleOf(kind)
+            val opening = Opening(kind = kind, targets = targets, navigation = navigation, geometry = geometry)
             single?.let { found -> replacedIn(window = found, targets = targets, navigation = navigation) }
-                ?: pipelined(Opening(kind = kind, targets = targets, navigation = navigation))
+                ?: pipelined(opening)
         }
     }
 
@@ -107,6 +114,12 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         val found = handleOf(window) ?: return false
         focus.value = found
         found.requestFocus()
+        return true
+    }
+
+    override fun reportGeometry(window: WindowHandle, geometry: WindowGeometry): Boolean {
+        val found = handleOf(window) ?: return false
+        found.place(geometry)
         return true
     }
 
@@ -182,7 +195,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
     }
 
     private suspend fun created(opening: Opening): WindowOpenResult {
-        val window = WindowHandleImpl(kind = opening.kind, environment = environment)
+        val window = WindowHandleImpl(kind = opening.kind, environment = environment, geometry = opening.geometry)
         val result = window.router.replace(targets = opening.targets, kind = opening.navigation)
         if (!result.isSuccess) {
             withContext(NonCancellable) { window.dispose(LeaveReason.Abandoned) }
@@ -230,5 +243,10 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         return lookup.targetOf(route)
     }
 
-    private class Opening(val kind: WindowKind, val targets: List<Target>, val navigation: NavigationKind)
+    private class Opening(
+        val kind: WindowKind,
+        val targets: List<Target>,
+        val navigation: NavigationKind,
+        val geometry: WindowGeometry? = null,
+    )
 }

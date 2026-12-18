@@ -153,6 +153,7 @@ final enum class com.davils.kiro.application.addon.navigation.stack/NavigationSt
 
 final enum class com.davils.kiro.application.addon.navigation.state/SnapshotRefusal : kotlin/Enum<com.davils.kiro.application.addon.navigation.state/SnapshotRefusal> { // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal|null[0]
     enum entry InvalidFocus // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.InvalidFocus|null[0]
+    enum entry InvalidGeometry // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.InvalidGeometry|null[0]
     enum entry InvalidKind // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.InvalidKind|null[0]
     enum entry InvalidLink // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.InvalidLink|null[0]
     enum entry Malformed // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal.Malformed|null[0]
@@ -188,6 +189,18 @@ final enum class com.davils.kiro.application.addon.navigation.window/WindowInsta
 
     final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.window/WindowInstances // com.davils.kiro.application.addon.navigation.window/WindowInstances.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.window/WindowInstances> // com.davils.kiro.application.addon.navigation.window/WindowInstances.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.navigation.window/WindowMode : kotlin/Enum<com.davils.kiro.application.addon.navigation.window/WindowMode> { // com.davils.kiro.application.addon.navigation.window/WindowMode|null[0]
+    enum entry Floating // com.davils.kiro.application.addon.navigation.window/WindowMode.Floating|null[0]
+    enum entry Fullscreen // com.davils.kiro.application.addon.navigation.window/WindowMode.Fullscreen|null[0]
+    enum entry Maximized // com.davils.kiro.application.addon.navigation.window/WindowMode.Maximized|null[0]
+
+    final val entries // com.davils.kiro.application.addon.navigation.window/WindowMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.navigation.window/WindowMode> // com.davils.kiro.application.addon.navigation.window/WindowMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.window/WindowMode // com.davils.kiro.application.addon.navigation.window/WindowMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.window/WindowMode> // com.davils.kiro.application.addon.navigation.window/WindowMode.values|values#static(){}[0]
 }
 
 final enum class com.davils.kiro.application.addon.navigation.window/WindowState : kotlin/Enum<com.davils.kiro.application.addon.navigation.window/WindowState> { // com.davils.kiro.application.addon.navigation.window/WindowState|null[0]
@@ -395,6 +408,8 @@ abstract interface com.davils.kiro.application.addon.navigation.state/SnapshotSt
 abstract interface com.davils.kiro.application.addon.navigation.window/WindowHandle { // com.davils.kiro.application.addon.navigation.window/WindowHandle|null[0]
     abstract val focusRequests // com.davils.kiro.application.addon.navigation.window/WindowHandle.focusRequests|{}focusRequests[0]
         abstract fun <get-focusRequests>(): kotlinx.coroutines.flow/SharedFlow<kotlin/Unit> // com.davils.kiro.application.addon.navigation.window/WindowHandle.focusRequests.<get-focusRequests>|<get-focusRequests>(){}[0]
+    abstract val geometry // com.davils.kiro.application.addon.navigation.window/WindowHandle.geometry|{}geometry[0]
+        abstract fun <get-geometry>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.navigation.window/WindowGeometry?> // com.davils.kiro.application.addon.navigation.window/WindowHandle.geometry.<get-geometry>|<get-geometry>(){}[0]
     abstract val id // com.davils.kiro.application.addon.navigation.window/WindowHandle.id|{}id[0]
         abstract fun <get-id>(): com.davils.kiro.application.addon.navigation.window/WindowId // com.davils.kiro.application.addon.navigation.window/WindowHandle.id.<get-id>|<get-id>(){}[0]
     abstract val kind // com.davils.kiro.application.addon.navigation.window/WindowHandle.kind|{}kind[0]
@@ -426,6 +441,7 @@ abstract interface com.davils.kiro.application.addon.navigation.window/WindowRou
         abstract fun <get-windows>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.addon.navigation.window/WindowHandle>> // com.davils.kiro.application.addon.navigation.window/WindowRouter.windows.<get-windows>|<get-windows>(){}[0]
 
     abstract fun focus(com.davils.kiro.application.addon.navigation.window/WindowHandle): kotlin/Boolean // com.davils.kiro.application.addon.navigation.window/WindowRouter.focus|focus(com.davils.kiro.application.addon.navigation.window.WindowHandle){}[0]
+    abstract fun reportGeometry(com.davils.kiro.application.addon.navigation.window/WindowHandle, com.davils.kiro.application.addon.navigation.window/WindowGeometry): kotlin/Boolean // com.davils.kiro.application.addon.navigation.window/WindowRouter.reportGeometry|reportGeometry(com.davils.kiro.application.addon.navigation.window.WindowHandle;com.davils.kiro.application.addon.navigation.window.WindowGeometry){}[0]
     abstract suspend fun close(com.davils.kiro.application.addon.navigation.window/WindowHandle): com.davils.kiro.application.addon.navigation.window/WindowCloseResult // com.davils.kiro.application.addon.navigation.window/WindowRouter.close|close(com.davils.kiro.application.addon.navigation.window.WindowHandle){}[0]
     abstract suspend fun closeAll(com.davils.kiro.application.addon.navigation.guard/LeaveReason = ...): com.davils.kiro.application.addon.navigation.window/WindowCloseResult // com.davils.kiro.application.addon.navigation.window/WindowRouter.closeAll|closeAll(com.davils.kiro.application.addon.navigation.guard.LeaveReason){}[0]
     abstract suspend fun open(com.davils.kiro.application.addon.navigation.window/WindowKind, com.davils.kiro.application.addon.navigation.route/Route? = ...): com.davils.kiro.application.addon.navigation.window/WindowOpenResult // com.davils.kiro.application.addon.navigation.window/WindowRouter.open|open(com.davils.kiro.application.addon.navigation.window.WindowKind;com.davils.kiro.application.addon.navigation.route.Route?){}[0]
@@ -1314,6 +1330,8 @@ final class com.davils.kiro.application.addon.navigation.state/NavigationSnapsho
 }
 
 final class com.davils.kiro.application.addon.navigation.state/WindowSnapshot { // com.davils.kiro.application.addon.navigation.state/WindowSnapshot|null[0]
+    final val geometry // com.davils.kiro.application.addon.navigation.state/WindowSnapshot.geometry|{}geometry[0]
+        final fun <get-geometry>(): com.davils.kiro.application.addon.navigation.window/WindowGeometry? // com.davils.kiro.application.addon.navigation.state/WindowSnapshot.geometry.<get-geometry>|<get-geometry>(){}[0]
     final val kind // com.davils.kiro.application.addon.navigation.state/WindowSnapshot.kind|{}kind[0]
         final fun <get-kind>(): kotlin/String // com.davils.kiro.application.addon.navigation.state/WindowSnapshot.kind.<get-kind>|<get-kind>(){}[0]
     final val links // com.davils.kiro.application.addon.navigation.state/WindowSnapshot.links|{}links[0]
@@ -1398,6 +1416,26 @@ final class com.davils.kiro.application.addon.navigation.window/WindowExchange {
 
     final fun deny(com.davils.kiro.application.addon.navigation.guard/Denial) // com.davils.kiro.application.addon.navigation.window/WindowExchange.deny|deny(com.davils.kiro.application.addon.navigation.guard.Denial){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.addon.navigation.window/WindowExchange.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.navigation.window/WindowGeometry { // com.davils.kiro.application.addon.navigation.window/WindowGeometry|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, com.davils.kiro.application.addon.navigation.window/WindowMode = ...) // com.davils.kiro.application.addon.navigation.window/WindowGeometry.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;com.davils.kiro.application.addon.navigation.window.WindowMode){}[0]
+
+    final val height // com.davils.kiro.application.addon.navigation.window/WindowGeometry.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/WindowGeometry.height.<get-height>|<get-height>(){}[0]
+    final val mode // com.davils.kiro.application.addon.navigation.window/WindowGeometry.mode|{}mode[0]
+        final fun <get-mode>(): com.davils.kiro.application.addon.navigation.window/WindowMode // com.davils.kiro.application.addon.navigation.window/WindowGeometry.mode.<get-mode>|<get-mode>(){}[0]
+    final val width // com.davils.kiro.application.addon.navigation.window/WindowGeometry.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/WindowGeometry.width.<get-width>|<get-width>(){}[0]
+    final val x // com.davils.kiro.application.addon.navigation.window/WindowGeometry.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/WindowGeometry.x.<get-x>|<get-x>(){}[0]
+    final val y // com.davils.kiro.application.addon.navigation.window/WindowGeometry.y|{}y[0]
+        final fun <get-y>(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/WindowGeometry.y.<get-y>|<get-y>(){}[0]
+
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., com.davils.kiro.application.addon.navigation.window/WindowMode = ...): com.davils.kiro.application.addon.navigation.window/WindowGeometry // com.davils.kiro.application.addon.navigation.window/WindowGeometry.copy|copy(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;com.davils.kiro.application.addon.navigation.window.WindowMode){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.navigation.window/WindowGeometry.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/WindowGeometry.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.navigation.window/WindowGeometry.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.application.addon.navigation.window/WindowKind : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.navigation.window/WindowKind|null[0]
@@ -1730,6 +1768,8 @@ final object com.davils.kiro.application.addon.navigation/Limits { // com.davils
         final fun <get-MAX_TITLE_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.navigation/Limits.MAX_TITLE_LENGTH.<get-MAX_TITLE_LENGTH>|<get-MAX_TITLE_LENGTH>(){}[0]
     final const val MAX_WINDOWS // com.davils.kiro.application.addon.navigation/Limits.MAX_WINDOWS|{}MAX_WINDOWS[0]
         final fun <get-MAX_WINDOWS>(): kotlin/Int // com.davils.kiro.application.addon.navigation/Limits.MAX_WINDOWS.<get-MAX_WINDOWS>|<get-MAX_WINDOWS>(){}[0]
+    final const val MAX_WINDOW_EXTENT // com.davils.kiro.application.addon.navigation/Limits.MAX_WINDOW_EXTENT|{}MAX_WINDOW_EXTENT[0]
+        final fun <get-MAX_WINDOW_EXTENT>(): kotlin/Int // com.davils.kiro.application.addon.navigation/Limits.MAX_WINDOW_EXTENT.<get-MAX_WINDOW_EXTENT>|<get-MAX_WINDOW_EXTENT>(){}[0]
 
     final val MAX_TIMEOUT // com.davils.kiro.application.addon.navigation/Limits.MAX_TIMEOUT|{}MAX_TIMEOUT[0]
         final fun <get-MAX_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.navigation/Limits.MAX_TIMEOUT.<get-MAX_TIMEOUT>|<get-MAX_TIMEOUT>(){}[0]
@@ -1927,6 +1967,7 @@ final val com.davils.kiro.application.addon.navigation.window/com_davils_kiro_ap
 final val com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowCloseResult_NotOpen$stableprop // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowCloseResult_NotOpen$stableprop|#static{}com_davils_kiro_application_addon_navigation_window_WindowCloseResult_NotOpen$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowCloseResult_Refused$stableprop // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowCloseResult_Refused$stableprop|#static{}com_davils_kiro_application_addon_navigation_window_WindowCloseResult_Refused$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowExchange$stableprop // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowExchange$stableprop|#static{}com_davils_kiro_application_addon_navigation_window_WindowExchange$stableprop[0]
+final val com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowGeometry$stableprop // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowGeometry$stableprop|#static{}com_davils_kiro_application_addon_navigation_window_WindowGeometry$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowKind$stableprop // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowKind$stableprop|#static{}com_davils_kiro_application_addon_navigation_window_WindowKind$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowKindBuilder$stableprop // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowKindBuilder$stableprop|#static{}com_davils_kiro_application_addon_navigation_window_WindowKindBuilder$stableprop[0]
 final val com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowOpenResult_Denied$stableprop // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowOpenResult_Denied$stableprop|#static{}com_davils_kiro_application_addon_navigation_window_WindowOpenResult_Denied$stableprop[0]
@@ -2085,6 +2126,7 @@ final fun com.davils.kiro.application.addon.navigation.window/com_davils_kiro_ap
 final fun com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowCloseResult_NotOpen$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowCloseResult_NotOpen$stableprop_getter|com_davils_kiro_application_addon_navigation_window_WindowCloseResult_NotOpen$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowCloseResult_Refused$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowCloseResult_Refused$stableprop_getter|com_davils_kiro_application_addon_navigation_window_WindowCloseResult_Refused$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowExchange$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowExchange$stableprop_getter|com_davils_kiro_application_addon_navigation_window_WindowExchange$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowGeometry$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowGeometry$stableprop_getter|com_davils_kiro_application_addon_navigation_window_WindowGeometry$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowKind$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowKind$stableprop_getter|com_davils_kiro_application_addon_navigation_window_WindowKind$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowKindBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowKindBuilder$stableprop_getter|com_davils_kiro_application_addon_navigation_window_WindowKindBuilder$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowOpenResult_Denied$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.navigation.window/com_davils_kiro_application_addon_navigation_window_WindowOpenResult_Denied$stableprop_getter|com_davils_kiro_application_addon_navigation_window_WindowOpenResult_Denied$stableprop_getter(){}[0]

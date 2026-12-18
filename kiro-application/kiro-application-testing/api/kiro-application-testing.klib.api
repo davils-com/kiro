@@ -116,13 +116,28 @@ sealed interface com.davils.kiro.application.testing/WindowCall { // com.davils.
         final fun hashCode(): kotlin/Int // com.davils.kiro.application.testing/WindowCall.Open.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.kiro.application.testing/WindowCall.Open.toString|toString(){}[0]
     }
+
+    final class ReportGeometry : com.davils.kiro.application.testing/WindowCall { // com.davils.kiro.application.testing/WindowCall.ReportGeometry|null[0]
+        constructor <init>(com.davils.kiro.application.addon.navigation.window/WindowHandle, com.davils.kiro.application.addon.navigation.window/WindowGeometry) // com.davils.kiro.application.testing/WindowCall.ReportGeometry.<init>|<init>(com.davils.kiro.application.addon.navigation.window.WindowHandle;com.davils.kiro.application.addon.navigation.window.WindowGeometry){}[0]
+
+        final val geometry // com.davils.kiro.application.testing/WindowCall.ReportGeometry.geometry|{}geometry[0]
+            final fun <get-geometry>(): com.davils.kiro.application.addon.navigation.window/WindowGeometry // com.davils.kiro.application.testing/WindowCall.ReportGeometry.geometry.<get-geometry>|<get-geometry>(){}[0]
+        final val window // com.davils.kiro.application.testing/WindowCall.ReportGeometry.window|{}window[0]
+            final fun <get-window>(): com.davils.kiro.application.addon.navigation.window/WindowHandle // com.davils.kiro.application.testing/WindowCall.ReportGeometry.window.<get-window>|<get-window>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.testing/WindowCall.ReportGeometry.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.application.testing/WindowCall.ReportGeometry.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.testing/WindowCall.ReportGeometry.toString|toString(){}[0]
+    }
 }
 
 final class com.davils.kiro.application.testing/FakeWindowHandle : com.davils.kiro.application.addon.navigation.window/WindowHandle { // com.davils.kiro.application.testing/FakeWindowHandle|null[0]
-    constructor <init>(com.davils.kiro.application.addon.navigation.window/WindowKind, com.davils.kiro.application.addon.navigation.stack/PageRouter = ..., kotlin/String = ..., com.davils.kiro.application.addon.navigation.window/WindowId = ...) // com.davils.kiro.application.testing/FakeWindowHandle.<init>|<init>(com.davils.kiro.application.addon.navigation.window.WindowKind;com.davils.kiro.application.addon.navigation.stack.PageRouter;kotlin.String;com.davils.kiro.application.addon.navigation.window.WindowId){}[0]
+    constructor <init>(com.davils.kiro.application.addon.navigation.window/WindowKind, com.davils.kiro.application.addon.navigation.stack/PageRouter = ..., kotlin/String = ..., com.davils.kiro.application.addon.navigation.window/WindowId = ..., com.davils.kiro.application.addon.navigation.window/WindowGeometry? = ...) // com.davils.kiro.application.testing/FakeWindowHandle.<init>|<init>(com.davils.kiro.application.addon.navigation.window.WindowKind;com.davils.kiro.application.addon.navigation.stack.PageRouter;kotlin.String;com.davils.kiro.application.addon.navigation.window.WindowId;com.davils.kiro.application.addon.navigation.window.WindowGeometry?){}[0]
 
     final val focusRequests // com.davils.kiro.application.testing/FakeWindowHandle.focusRequests|{}focusRequests[0]
         final fun <get-focusRequests>(): kotlinx.coroutines.flow/SharedFlow<kotlin/Unit> // com.davils.kiro.application.testing/FakeWindowHandle.focusRequests.<get-focusRequests>|<get-focusRequests>(){}[0]
+    final val geometry // com.davils.kiro.application.testing/FakeWindowHandle.geometry|{}geometry[0]
+        final fun <get-geometry>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.navigation.window/WindowGeometry?> // com.davils.kiro.application.testing/FakeWindowHandle.geometry.<get-geometry>|<get-geometry>(){}[0]
     final val id // com.davils.kiro.application.testing/FakeWindowHandle.id|{}id[0]
         final fun <get-id>(): com.davils.kiro.application.addon.navigation.window/WindowId // com.davils.kiro.application.testing/FakeWindowHandle.id.<get-id>|<get-id>(){}[0]
     final val kind // com.davils.kiro.application.testing/FakeWindowHandle.kind|{}kind[0]
@@ -136,6 +151,7 @@ final class com.davils.kiro.application.testing/FakeWindowHandle : com.davils.ki
 
     final fun requestFocus() // com.davils.kiro.application.testing/FakeWindowHandle.requestFocus|requestFocus(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.testing/FakeWindowHandle.toString|toString(){}[0]
+    final fun updateGeometry(com.davils.kiro.application.addon.navigation.window/WindowGeometry?) // com.davils.kiro.application.testing/FakeWindowHandle.updateGeometry|updateGeometry(com.davils.kiro.application.addon.navigation.window.WindowGeometry?){}[0]
     final fun updateState(com.davils.kiro.application.addon.navigation.window/WindowState) // com.davils.kiro.application.testing/FakeWindowHandle.updateState|updateState(com.davils.kiro.application.addon.navigation.window.WindowState){}[0]
     final fun updateTitle(kotlin/String) // com.davils.kiro.application.testing/FakeWindowHandle.updateTitle|updateTitle(kotlin.String){}[0]
 }
@@ -201,6 +217,7 @@ final class com.davils.kiro.application.testing/RecordingWindowRouter : com.davi
 
     final fun clear() // com.davils.kiro.application.testing/RecordingWindowRouter.clear|clear(){}[0]
     final fun focus(com.davils.kiro.application.addon.navigation.window/WindowHandle): kotlin/Boolean // com.davils.kiro.application.testing/RecordingWindowRouter.focus|focus(com.davils.kiro.application.addon.navigation.window.WindowHandle){}[0]
+    final fun reportGeometry(com.davils.kiro.application.addon.navigation.window/WindowHandle, com.davils.kiro.application.addon.navigation.window/WindowGeometry): kotlin/Boolean // com.davils.kiro.application.testing/RecordingWindowRouter.reportGeometry|reportGeometry(com.davils.kiro.application.addon.navigation.window.WindowHandle;com.davils.kiro.application.addon.navigation.window.WindowGeometry){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.testing/RecordingWindowRouter.toString|toString(){}[0]
     final suspend fun close(com.davils.kiro.application.addon.navigation.window/WindowHandle): com.davils.kiro.application.addon.navigation.window/WindowCloseResult // com.davils.kiro.application.testing/RecordingWindowRouter.close|close(com.davils.kiro.application.addon.navigation.window.WindowHandle){}[0]
     final suspend fun closeAll(com.davils.kiro.application.addon.navigation.guard/LeaveReason): com.davils.kiro.application.addon.navigation.window/WindowCloseResult // com.davils.kiro.application.testing/RecordingWindowRouter.closeAll|closeAll(com.davils.kiro.application.addon.navigation.guard.LeaveReason){}[0]
@@ -274,6 +291,7 @@ final val com.davils.kiro.application.testing/com_davils_kiro_application_testin
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_CloseAll$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_CloseAll$stableprop|#static{}com_davils_kiro_application_testing_WindowCall_CloseAll$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_Focus$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_Focus$stableprop|#static{}com_davils_kiro_application_testing_WindowCall_Focus$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_Open$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_Open$stableprop|#static{}com_davils_kiro_application_testing_WindowCall_Open$stableprop[0]
+final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_ReportGeometry$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_ReportGeometry$stableprop|#static{}com_davils_kiro_application_testing_WindowCall_ReportGeometry$stableprop[0]
 
 final fun com.davils.kiro.application.testing.internal/com_davils_kiro_application_testing_internal_Step_Answer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing.internal/com_davils_kiro_application_testing_internal_Step_Answer$stableprop_getter|com_davils_kiro_application_testing_internal_Step_Answer$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing.internal/com_davils_kiro_application_testing_internal_Step_Fail$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing.internal/com_davils_kiro_application_testing_internal_Step_Fail$stableprop_getter|com_davils_kiro_application_testing_internal_Step_Fail$stableprop_getter(){}[0]
@@ -296,4 +314,5 @@ final fun com.davils.kiro.application.testing/com_davils_kiro_application_testin
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_CloseAll$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_CloseAll$stableprop_getter|com_davils_kiro_application_testing_WindowCall_CloseAll$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_Focus$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_Focus$stableprop_getter|com_davils_kiro_application_testing_WindowCall_Focus$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_Open$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_Open$stableprop_getter|com_davils_kiro_application_testing_WindowCall_Open$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_ReportGeometry$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_WindowCall_ReportGeometry$stableprop_getter|com_davils_kiro_application_testing_WindowCall_ReportGeometry$stableprop_getter(){}[0]
 final suspend fun com.davils.kiro.application.testing/testNavigation(kotlinx.coroutines/CoroutineScope, kotlinx.coroutines/CoroutineDispatcher = ..., com.davils.kiro.application.testing/FakeWindowPlatform = ..., kotlin/Function1<com.davils.kaddon.core/HostBuilder, kotlin/Unit> = ..., kotlin/Function1<com.davils.kiro.application.addon.navigation/NavigationBuilder, kotlin/Unit>): com.davils.kiro.application.testing/TestNavigation // com.davils.kiro.application.testing/testNavigation|testNavigation(kotlinx.coroutines.CoroutineScope;kotlinx.coroutines.CoroutineDispatcher;com.davils.kiro.application.testing.FakeWindowPlatform;kotlin.Function1<com.davils.kaddon.core.HostBuilder,kotlin.Unit>;kotlin.Function1<com.davils.kiro.application.addon.navigation.NavigationBuilder,kotlin.Unit>){}[0]

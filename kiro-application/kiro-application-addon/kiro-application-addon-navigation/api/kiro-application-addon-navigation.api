@@ -24,6 +24,7 @@ public final class com/davils/kiro/application/addon/navigation/Limits {
 	public static final field MAX_STACK_DEPTH I
 	public static final field MAX_TITLE_LENGTH I
 	public static final field MAX_WINDOWS I
+	public static final field MAX_WINDOW_EXTENT I
 	public final fun getMAX_TIMEOUT-UwyO8pc ()J
 }
 
@@ -393,7 +394,7 @@ public final class com/davils/kiro/application/addon/navigation/host/Application
 }
 
 public final class com/davils/kiro/application/addon/navigation/host/WindowsKt {
-	public static final fun Windows (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/window/ChromeWindowStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Ljava/util/Set;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Windows-iRFG6Wk (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/window/ChromeWindowStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/window/screen/ScreenApi;JLjava/util/Set;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/input/NavigationInputKt {
@@ -1259,6 +1260,7 @@ public final class com/davils/kiro/application/addon/navigation/state/Navigation
 
 public final class com/davils/kiro/application/addon/navigation/state/SnapshotRefusal : java/lang/Enum {
 	public static final field InvalidFocus Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
+	public static final field InvalidGeometry Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
 	public static final field InvalidKind Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
 	public static final field InvalidLink Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
 	public static final field Malformed Lcom/davils/kiro/application/addon/navigation/state/SnapshotRefusal;
@@ -1278,6 +1280,7 @@ public abstract interface class com/davils/kiro/application/addon/navigation/sta
 
 public final class com/davils/kiro/application/addon/navigation/state/WindowSnapshot {
 	public static final field $stable I
+	public final fun getGeometry ()Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;
 	public final fun getKind ()Ljava/lang/String;
 	public final fun getLinks ()Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
@@ -1484,8 +1487,25 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowExc
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/application/addon/navigation/window/WindowGeometry {
+	public static final field $stable I
+	public fun <init> (IIIILcom/davils/kiro/application/addon/navigation/window/WindowMode;)V
+	public synthetic fun <init> (IIIILcom/davils/kiro/application/addon/navigation/window/WindowMode;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (IIIILcom/davils/kiro/application/addon/navigation/window/WindowMode;)Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;
+	public static synthetic fun copy$default (Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;IIIILcom/davils/kiro/application/addon/navigation/window/WindowMode;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()I
+	public final fun getMode ()Lcom/davils/kiro/application/addon/navigation/window/WindowMode;
+	public final fun getWidth ()I
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kiro/application/addon/navigation/window/WindowHandle {
 	public abstract fun getFocusRequests ()Lkotlinx/coroutines/flow/SharedFlow;
+	public abstract fun getGeometry ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getId-TZZ35Mo ()Lcom/davils/kore/core/identity/UuidV7;
 	public abstract fun getKind ()Lcom/davils/kiro/application/addon/navigation/window/WindowKind;
 	public abstract fun getPages ()Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;
@@ -1544,6 +1564,15 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowKin
 
 public final class com/davils/kiro/application/addon/navigation/window/WindowKindsKt {
 	public static final fun windowKind (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/navigation/window/WindowKind;
+}
+
+public final class com/davils/kiro/application/addon/navigation/window/WindowMode : java/lang/Enum {
+	public static final field Floating Lcom/davils/kiro/application/addon/navigation/window/WindowMode;
+	public static final field Fullscreen Lcom/davils/kiro/application/addon/navigation/window/WindowMode;
+	public static final field Maximized Lcom/davils/kiro/application/addon/navigation/window/WindowMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/window/WindowMode;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/window/WindowMode;
 }
 
 public abstract interface class com/davils/kiro/application/addon/navigation/window/WindowOpenResult {
@@ -1625,6 +1654,7 @@ public abstract interface class com/davils/kiro/application/addon/navigation/win
 	public abstract fun getWindows ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun open (Lcom/davils/kiro/application/addon/navigation/window/WindowKind;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun open$default (Lcom/davils/kiro/application/addon/navigation/window/WindowRouter;Lcom/davils/kiro/application/addon/navigation/window/WindowKind;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun reportGeometry (Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;)Z
 }
 
 public final class com/davils/kiro/application/addon/navigation/window/WindowState : java/lang/Enum {

@@ -37,8 +37,8 @@ public enum class SnapshotRefusal {
     UnsupportedVersion,
 
     /**
-     * The text breaks the format: a character beyond printable ASCII, an empty or unknown line, a line out of order
-     * or a window without a link.
+     * The text breaks the format: a character beyond printable ASCII, an empty or unknown line, a line out of order,
+     * a window without a link or a geometry in a text of version `1`.
      *
      * @since 1.0.0
      */
@@ -72,6 +72,15 @@ public enum class SnapshotRefusal {
      * @since 1.0.0
      */
     InvalidLink,
+
+    /**
+     * The geometry of a window names no [com.davils.kiro.application.addon.navigation.window.WindowMode], or one of
+     * its numbers is not written in its canonical form or lies beyond
+     * [com.davils.kiro.application.addon.navigation.Limits.MAX_WINDOW_EXTENT].
+     *
+     * @since 1.0.0
+     */
+    InvalidGeometry,
 
     /**
      * The focused window is no window of the snapshot.

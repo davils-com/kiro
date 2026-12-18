@@ -87,4 +87,15 @@ public interface WindowRouter {
      * @since 1.0.0
      */
     public fun focus(window: WindowHandle): Boolean
+
+    /**
+     * Records where the renderer of [window] shows it, so that a snapshot keeps it and a restored window opens there
+     * again; a desktop renderer calls it whenever the user moves, resizes, maximizes or restores the window.
+     *
+     * @param window the window.
+     * @param geometry where the window is now.
+     * @return whether the window is open.
+     * @since 1.0.0
+     */
+    public fun reportGeometry(window: WindowHandle, geometry: WindowGeometry): Boolean
 }

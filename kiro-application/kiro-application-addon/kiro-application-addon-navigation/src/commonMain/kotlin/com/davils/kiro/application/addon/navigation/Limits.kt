@@ -134,6 +134,13 @@ public object Limits {
     public const val MAX_SNAPSHOT_BYTES: Int = 64 * 1_024
 
     /**
+     * The largest distance of a window from the origin of the screens, and its largest width and height, in dp.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_WINDOW_EXTENT: Int = 100_000
+
+    /**
      * The most roles one destination requires.
      *
      * @since 1.0.0

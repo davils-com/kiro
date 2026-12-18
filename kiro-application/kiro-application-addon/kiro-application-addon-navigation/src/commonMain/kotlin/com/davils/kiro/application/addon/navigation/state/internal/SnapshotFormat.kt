@@ -22,24 +22,35 @@ import com.davils.kiro.application.addon.navigation.route.RouteLink
 import com.davils.kiro.application.addon.navigation.state.NavigationSnapshot
 import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
 import com.davils.kiro.application.addon.navigation.state.WindowSnapshot
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
+import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.getOrNull
 
 internal object SnapshotFormat {
     private const val MAGIC: String = "kiro-navigation "
-    private const val HEADER: String = MAGIC + NavigationSnapshot.VERSION
+    private const val FIRST_VERSION: Int = 1
     private const val FOCUS: String = "focus "
     private const val WINDOW: String = "window "
+    private const val GEOMETRY: String = "geometry "
     private const val LINK: String = "link "
     private const val NEWLINE: Char = '\n'
+    private const val SPACE: Char = ' '
     private const val MAX_FOCUS_DIGITS: Int = 2
+    private const val GEOMETRY_NUMBERS: Int = 4
     private const val FIRST_PRINTABLE: Char = ' '
     private const val LAST_PRINTABLE: Char = '~'
+    private val VERSIONS: IntRange = FIRST_VERSION..NavigationSnapshot.VERSION
+    private val POSITIONS: IntRange = -Limits.MAX_WINDOW_EXTENT..Limits.MAX_WINDOW_EXTENT
+    private val SIZES: IntRange = 1..Limits.MAX_WINDOW_EXTENT
+    private val MODES: Map<String, WindowMode> = WindowMode.entries.associateBy { mode -> mode.name.lowercase() }
 
     fun write(snapshot: NavigationSnapshot): String {
-        val lines = listOf(HEADER, FOCUS + snapshot.focus) +
+        val lines = listOf(MAGIC + NavigationSnapshot.VERSION, FOCUS + snapshot.focus) +
             snapshot.windows.flatMap { window ->
-                listOf(WINDOW + window.kind) + window.links.map { link -> LINK + link.text }
+                listOf(WINDOW + window.kind) +
+                    listOfNotNull(window.geometry?.let(::geometryLineOf)) +
+                    window.links.map { link -> LINK + link.text }
             }
         return lines.joinToString(separator = NEWLINE.toString())
     }
@@ -47,8 +58,17 @@ internal object SnapshotFormat {
     fun read(text: String): Outcome<NavigationSnapshot, SnapshotRefusal> {
         val lines = text.split(NEWLINE)
         val focus = focusOf(lines.getOrNull(1))
-        val refusal = framingRefusalOf(text) ?: SnapshotRefusal.Malformed.takeIf { focus == null }
-        return refusal?.let { found -> Outcome.Failure(found) } ?: windowsOf(lines.drop(2)).flatMapFocus(focus ?: 0)
+        val version = versionOf(text.substringBefore(NEWLINE))
+        val refusal = framingRefusalOf(text = text, version = version)
+            ?: SnapshotRefusal.Malformed.takeIf { focus == null }
+        val windows = refusal?.let { found -> Outcome.Failure(found) }
+            ?: windowsOf(lines = lines.drop(2), hasGeometry = version != null && version > FIRST_VERSION)
+        return windows.flatMapFocus(focus ?: 0)
+    }
+
+    private fun geometryLineOf(geometry: WindowGeometry): String {
+        val numbers = listOf(geometry.x, geometry.y, geometry.width, geometry.height)
+        return GEOMETRY + geometry.mode.name.lowercase() + SPACE + numbers.joinToString(separator = SPACE.toString())
     }
 
     private fun Outcome<List<WindowSnapshot>, SnapshotRefusal>.flatMapFocus(
@@ -67,13 +87,18 @@ internal object SnapshotFormat {
         }
     }
 
-    private fun framingRefusalOf(text: String): SnapshotRefusal? {
+    private fun versionOf(header: String): Int? {
+        val digits = header.removePrefix(MAGIC).takeIf { found -> found != header }
+        return VERSIONS.firstOrNull { version -> version.toString() == digits }
+    }
+
+    private fun framingRefusalOf(text: String, version: Int?): SnapshotRefusal? {
         val isPrintable = text.all { character -> character == NEWLINE || character in FIRST_PRINTABLE..LAST_PRINTABLE }
         val header = text.substringBefore(NEWLINE)
         return SnapshotRefusal.TooLarge.takeIf { text.length > Limits.MAX_SNAPSHOT_BYTES }
             ?: SnapshotRefusal.Malformed.takeUnless { isPrintable }
-            ?: SnapshotRefusal.UnsupportedVersion.takeIf { header != HEADER && header.startsWith(MAGIC) }
-            ?: SnapshotRefusal.Malformed.takeIf { header != HEADER }
+            ?: SnapshotRefusal.UnsupportedVersion.takeIf { version == null && header.startsWith(MAGIC) }
+            ?: SnapshotRefusal.Malformed.takeIf { version == null }
     }
 
     private fun focusOf(line: String?): Int? {
@@ -82,7 +107,7 @@ internal object SnapshotFormat {
         return digits?.toIntOrNull()?.takeIf { isNumber }
     }
 
-    private fun windowsOf(lines: List<String>): Outcome<List<WindowSnapshot>, SnapshotRefusal> {
+    private fun windowsOf(lines: List<String>, hasGeometry: Boolean): Outcome<List<WindowSnapshot>, SnapshotRefusal> {
         val isFramed = lines.firstOrNull()?.startsWith(WINDOW) ?: true
         val starts = lines.indices.filter { index -> lines[index].startsWith(WINDOW) }
         val ends = starts.drop(1) + lines.size
@@ -90,22 +115,47 @@ internal object SnapshotFormat {
         val refusal = SnapshotRefusal.Malformed.takeUnless { isFramed }
             ?: SnapshotRefusal.TooManyWindows.takeIf { blocks.size > Limits.MAX_WINDOWS }
         if (refusal != null) return Outcome.Failure(refusal)
-        val windows = blocks.map { block -> windowOf(block) }
+        val windows = blocks.map { block -> windowOf(block = block, hasGeometry = hasGeometry) }
         val failure = windows.firstNotNullOfOrNull { window -> window as? Outcome.Failure }
         return failure ?: Outcome.Success(windows.mapNotNull { window -> window.getOrNull() })
     }
 
-    private fun windowOf(block: List<String>): Outcome<WindowSnapshot, SnapshotRefusal> {
+    private fun windowOf(block: List<String>, hasGeometry: Boolean): Outcome<WindowSnapshot, SnapshotRefusal> {
         val kind = block.first().removePrefix(WINDOW)
-        val lines = block.drop(1)
+        val geometryLine = block.getOrNull(1)?.takeIf { line -> line.startsWith(GEOMETRY) }
+        val lines = block.drop(1 + listOfNotNull(geometryLine).size)
+        val geometry = geometryLine?.let { line -> geometryOf(line.removePrefix(GEOMETRY)) }
         val areLinks = lines.isNotEmpty() && lines.all { line -> line.startsWith(LINK) }
         val links = lines.map { line -> canonicalOf(line.removePrefix(LINK)) }
         val refusal = SnapshotRefusal.InvalidKind.takeUnless { Names.DESTINATION.matches(kind) }
             ?: SnapshotRefusal.Malformed.takeUnless { areLinks }
+            ?: SnapshotRefusal.Malformed.takeIf { geometryLine != null && !hasGeometry }
+            ?: SnapshotRefusal.InvalidGeometry.takeIf { geometryLine != null && geometry == null }
             ?: SnapshotRefusal.TooManyLinks.takeIf { links.size > Limits.MAX_STACK_DEPTH }
             ?: SnapshotRefusal.InvalidLink.takeIf { links.any { link -> link == null } }
         return refusal?.let { found -> Outcome.Failure(found) }
-            ?: Outcome.Success(WindowSnapshot(kind = kind, links = links.filterNotNull()))
+            ?: Outcome.Success(WindowSnapshot(kind = kind, links = links.filterNotNull(), geometry = geometry))
+    }
+
+    private fun geometryOf(text: String): WindowGeometry? {
+        val parts = text.split(SPACE)
+        val mode = MODES[parts.first()]
+        val numbers = parts.drop(1).map(::canonicalNumberOf)
+        val isComplete = numbers.size == GEOMETRY_NUMBERS && numbers.all { number -> number != null }
+        if (mode == null || !isComplete) return null
+        return geometryOf(values = numbers.filterNotNull(), mode = mode)
+    }
+
+    private fun geometryOf(values: List<Int>, mode: WindowMode): WindowGeometry? {
+        val (x, y, width, height) = values
+        val isInRange = x in POSITIONS && y in POSITIONS && width in SIZES && height in SIZES
+        if (!isInRange) return null
+        return WindowGeometry(x = x, y = y, width = width, height = height, mode = mode)
+    }
+
+    private fun canonicalNumberOf(text: String): Int? {
+        val number = text.toIntOrNull()
+        return number?.takeIf { found -> found.toString() == text }
     }
 
     private fun canonicalOf(text: String): RouteLink? {

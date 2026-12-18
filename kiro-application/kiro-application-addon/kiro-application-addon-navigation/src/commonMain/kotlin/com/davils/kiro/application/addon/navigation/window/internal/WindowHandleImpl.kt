@@ -24,6 +24,7 @@ import com.davils.kiro.application.addon.navigation.stack.internal.ConditionWatc
 import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.rootRouterOf
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.addon.navigation.window.WindowKind
@@ -43,8 +44,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-internal class WindowHandleImpl(override val kind: WindowKind, environment: WindowEnvironment) : WindowHandle {
+internal class WindowHandleImpl(
+    override val kind: WindowKind,
+    environment: WindowEnvironment,
+    geometry: WindowGeometry? = null,
+) : WindowHandle {
     private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
+    private val geometries: MutableStateFlow<WindowGeometry?> = MutableStateFlow(geometry)
     private val titles: MutableStateFlow<String> = MutableStateFlow("")
     private val requests: MutableSharedFlow<Unit> =
         MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -74,12 +80,18 @@ internal class WindowHandleImpl(override val kind: WindowKind, environment: Wind
 
     override val focusRequests: SharedFlow<Unit> = requests.asSharedFlow()
 
+    override val geometry: StateFlow<WindowGeometry?> = geometries.asStateFlow()
+
     init {
         scope.launch { router.stack.collectLatest(::follow) }
     }
 
     fun requestFocus() {
         val _ = requests.tryEmit(Unit)
+    }
+
+    fun place(geometry: WindowGeometry) {
+        geometries.value = geometry
     }
 
     fun beginClosing(): Boolean = states.compareAndSet(expect = WindowState.Open, update = WindowState.Closing)

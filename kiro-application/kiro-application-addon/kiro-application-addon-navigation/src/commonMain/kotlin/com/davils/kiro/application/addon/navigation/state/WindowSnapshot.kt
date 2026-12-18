@@ -19,16 +19,24 @@
 package com.davils.kiro.application.addon.navigation.state
 
 import com.davils.kiro.application.addon.navigation.route.RouteLink
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 
 /**
- * One window of a [NavigationSnapshot]: its kind and the links of its stack from the bottom up.
+ * One window of a [NavigationSnapshot]: its kind, the links of its stack from the bottom up and where it was on the
+ * desktop.
  *
  * @property kind the id of the window kind.
+ * @property geometry where the window was on the desktop, as its renderer reported it last; `null` when it reported
+ *   none, such as in a browser.
  * @since 1.0.0
  */
-public class WindowSnapshot internal constructor(public val kind: String, links: List<RouteLink>) {
+public class WindowSnapshot internal constructor(
+    public val kind: String,
+    links: List<RouteLink>,
+    public val geometry: WindowGeometry? = null,
+) {
     /**
      * The links of the stack, the bottom first.
      *
@@ -37,10 +45,10 @@ public class WindowSnapshot internal constructor(public val kind: String, links:
     public val links: List<RouteLink> = links.immutableList()
 
     /**
-     * Shows the kind and the count of the links, never a link.
+     * Shows the kind, the count of the links and the geometry, never a link.
      *
      * @return the window as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "WindowSnapshot($kind, links=${links.size})"
+    override fun toString(): String = "WindowSnapshot($kind, links=${links.size}, geometry=${geometry ?: "none"})"
 }

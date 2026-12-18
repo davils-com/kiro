@@ -23,6 +23,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
+import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kiro.application.addon.navigation.bench.EDITOR_PAGE
 import com.davils.kiro.application.addon.navigation.bench.Editor
 import com.davils.kiro.application.addon.navigation.bench.EditorRoute
@@ -31,13 +34,18 @@ import com.davils.kiro.application.addon.navigation.bench.ServerPage
 import com.davils.kiro.application.addon.navigation.bench.ServerRoute
 import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
+import com.davils.kiro.application.addon.navigation.bench.standardNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
 import com.davils.kiro.application.addon.navigation.stack.navigate
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
+import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.testing.MemorySnapshotStore
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.window.chromeWindowStyle
+import com.davils.kiro.ui.window.testing.ScreenMock
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -133,6 +141,61 @@ class WindowsTest : FunSpec({
                 waitForIdle()
                 desk.frameOf(second).focusRequests shouldBe secondBefore
                 desk.frameOf(first).focusRequests shouldBe before + 1
+            }
+        }
+
+        test("open a restored window where it was, keep it on the screens and report where the user moves it") {
+            val store = MemorySnapshotStore(
+                listOf(
+                    "kiro-navigation 2",
+                    "focus 0",
+                    "window main",
+                    "geometry floating 140 90 900 700",
+                    "link /",
+                    "window main",
+                    "geometry maximized 5000 3000 800 600",
+                    "link /",
+                    "link /servers/2",
+                ).joinToString(separator = "\n"),
+            )
+            val navigation: NavigationBuilder.() -> Unit = {
+                standardNavigation()
+                snapshots(store)
+            }
+            benchUiTest(navigation = navigation) { bench ->
+                val desk = Desk(bench.router)
+                setContent {
+                    desk.Show {
+                        Windows(
+                            router = router,
+                            shell = PageShell,
+                            platform = DesktopPlatform.Linux,
+                            screens = ScreenMock(),
+                            minimumVisible = DpSize(width = 100.dp, height = 100.dp),
+                        )
+                    }
+                }
+                waitUntil(timeoutMillis = WAIT) { desk.host.titles == listOf(HOME, "Server 2") }
+                val first = desk.host.stateTitled(HOME)
+                first.position shouldBe WindowPosition(x = 140.dp, y = 90.dp)
+                first.size shouldBe DpSize(width = 900.dp, height = 700.dp)
+                val second = bench.router.windows.windows.value
+                    .last()
+                    .geometry
+                val centered = WindowGeometry(x = 560, y = 232, width = 800, height = 600, mode = WindowMode.Maximized)
+                waitUntil(timeoutMillis = WAIT) { second.value == centered }
+                val moved = WindowGeometry(x = 140, y = 90, width = 1000, height = 720)
+                runOnIdle { first.size = DpSize(width = 1000.dp, height = 720.dp) }
+                waitUntil(timeoutMillis = WAIT) { bench.window.geometry.value == moved }
+                runOnIdle { first.placement = WindowPlacement.Fullscreen }
+                waitUntil(timeoutMillis = WAIT) {
+                    bench.window.geometry.value == moved.copy(mode = WindowMode.Fullscreen)
+                }
+                val captured = bench.router.snapshot()
+                captured.windows.map { window -> window.geometry?.mode } shouldBe listOf(
+                    WindowMode.Fullscreen,
+                    WindowMode.Maximized,
+                )
             }
         }
 

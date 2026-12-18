@@ -19,6 +19,7 @@ package com.davils.kiro.application.testing
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
+import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
@@ -41,7 +42,7 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * Without a delegate the router is idle: it has no windows and none is focused, opening a window is answered with
  * [WindowOpenResult.Unsupported], closing one with [WindowCloseResult.NotOpen], closing all with
- * [WindowCloseResult.Closed] and focusing one with `false`.
+ * [WindowCloseResult.Closed], and focusing one or reporting its geometry with `false`.
  *
  * Thread-safe.
  *
@@ -80,6 +81,11 @@ public class RecordingWindowRouter(private val delegate: WindowRouter = IdleWind
     override fun focus(window: WindowHandle): Boolean {
         log.add(WindowCall.Focus(window))
         return delegate.focus(window)
+    }
+
+    override fun reportGeometry(window: WindowHandle, geometry: WindowGeometry): Boolean {
+        log.add(WindowCall.ReportGeometry(window = window, geometry = geometry))
+        return delegate.reportGeometry(window = window, geometry = geometry)
     }
 
     /**
