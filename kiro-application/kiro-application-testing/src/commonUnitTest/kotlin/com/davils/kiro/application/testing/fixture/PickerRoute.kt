@@ -16,6 +16,6 @@
 
 package com.davils.kiro.application.testing.fixture
 
-import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.route.Route
 
 internal object PickerRoute : Route

@@ -18,8 +18,8 @@ package com.davils.kiro.application.testing
 
 import com.davils.kaddon.core.HostBuilder
 import com.davils.kaddon.testing.testHost
-import com.davils.kiro.application.core.navigation.Navigation
-import com.davils.kiro.application.core.navigation.NavigationBuilder
+import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kore.core.outcome.failureOrNull
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

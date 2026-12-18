@@ -16,7 +16,7 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.route.RouteLink
+import com.davils.kiro.application.addon.navigation.route.RouteLink
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe

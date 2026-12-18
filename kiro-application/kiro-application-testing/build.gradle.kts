@@ -15,7 +15,7 @@
  */
 
 plugins {
-    id("kiro.kotlin-library")
+    id("kiro.ui-library")
 }
 
 kreate {
@@ -27,6 +27,6 @@ kreate {
 }
 
 dependencies {
-    commonMainApi(project(":kiro-application:kiro-application-core"))
+    commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-navigation"))
     commonMainApi(libs.kaddon.testing)
 }

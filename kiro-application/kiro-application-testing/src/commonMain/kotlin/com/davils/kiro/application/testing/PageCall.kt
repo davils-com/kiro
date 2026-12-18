@@ -16,11 +16,11 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.route.Destination
-import com.davils.kiro.application.core.navigation.route.Route
-import com.davils.kiro.application.core.navigation.stack.EntryId
-import com.davils.kiro.application.core.navigation.stack.NavigationOptions
-import com.davils.kiro.application.core.navigation.stack.ResultKey
+import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.stack.EntryId
+import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
+import com.davils.kiro.application.addon.navigation.stack.ResultKey
 
 /**
  * A request that a [RecordingPageRouter] received, with the values it was called with.
@@ -32,7 +32,7 @@ import com.davils.kiro.application.core.navigation.stack.ResultKey
  */
 public sealed interface PageCall {
     /**
-     * A call of [com.davils.kiro.application.core.navigation.stack.PageRouter.navigate].
+     * A call of [com.davils.kiro.application.addon.navigation.stack.PageRouter.navigate].
      *
      * @property destination the destination the caller named, or `null` if it navigated by the route alone.
      * @property route the route.
@@ -53,7 +53,7 @@ public sealed interface PageCall {
     }
 
     /**
-     * A call of [com.davils.kiro.application.core.navigation.stack.PageRouter.navigateForResult].
+     * A call of [com.davils.kiro.application.addon.navigation.stack.PageRouter.navigateForResult].
      *
      * @property destination the destination.
      * @property route the route.
@@ -77,7 +77,7 @@ public sealed interface PageCall {
     }
 
     /**
-     * A call of [com.davils.kiro.application.core.navigation.stack.PageRouter.back].
+     * A call of [com.davils.kiro.application.addon.navigation.stack.PageRouter.back].
      *
      * @since 1.0.0
      */
@@ -92,7 +92,7 @@ public sealed interface PageCall {
     }
 
     /**
-     * A call of [com.davils.kiro.application.core.navigation.stack.PageRouter.forward].
+     * A call of [com.davils.kiro.application.addon.navigation.stack.PageRouter.forward].
      *
      * @since 1.0.0
      */
@@ -107,7 +107,7 @@ public sealed interface PageCall {
     }
 
     /**
-     * A call of [com.davils.kiro.application.core.navigation.stack.PageRouter.backTo].
+     * A call of [com.davils.kiro.application.addon.navigation.stack.PageRouter.backTo].
      *
      * @property id the id of the entry to go back to.
      * @since 1.0.0
@@ -121,7 +121,7 @@ public sealed interface PageCall {
     }
 
     /**
-     * A call of [com.davils.kiro.application.core.navigation.stack.PageRouter.setStack].
+     * A call of [com.davils.kiro.application.addon.navigation.stack.PageRouter.setStack].
      *
      * @param routes the routes of the new stack, from the bottom to the top.
      * @since 1.0.0

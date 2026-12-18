@@ -16,17 +16,17 @@
 
 package com.davils.kiro.application.testing.fixture
 
-import com.davils.kiro.application.core.navigation.guard.LeaveGuard
-import com.davils.kiro.application.core.navigation.guard.RouteGuard
-import com.davils.kiro.application.core.navigation.route.Destination
-import com.davils.kiro.application.core.navigation.route.ParameterTypes
-import com.davils.kiro.application.core.navigation.route.Presentation
-import com.davils.kiro.application.core.navigation.route.Route
-import com.davils.kiro.application.core.navigation.route.destination
-import com.davils.kiro.application.core.navigation.stack.PageRouter
-import com.davils.kiro.application.core.navigation.window.WindowHandle
-import com.davils.kiro.application.core.navigation.window.WindowKind
-import com.davils.kiro.application.core.navigation.window.windowKind
+import com.davils.kiro.application.addon.navigation.guard.LeaveGuard
+import com.davils.kiro.application.addon.navigation.guard.RouteGuard
+import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.route.ParameterTypes
+import com.davils.kiro.application.addon.navigation.route.Presentation
+import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.windowKind
 import kotlinx.coroutines.DisposableHandle
 
 internal val Home: Destination<HomeRoute, Unit> = destination(id = "home", path = "") {

@@ -16,10 +16,10 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.guard.LeaveReason
-import com.davils.kiro.application.core.navigation.route.Route
-import com.davils.kiro.application.core.navigation.window.WindowHandle
-import com.davils.kiro.application.core.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.guard.LeaveReason
+import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowKind
 
 /**
  * A request that a [RecordingWindowRouter] received, with the values it was called with.
@@ -31,7 +31,7 @@ import com.davils.kiro.application.core.navigation.window.WindowKind
  */
 public sealed interface WindowCall {
     /**
-     * A call of [com.davils.kiro.application.core.navigation.window.WindowRouter.open].
+     * A call of [com.davils.kiro.application.addon.navigation.window.WindowRouter.open].
      *
      * @property kind the kind of the window.
      * @property route the route the window was to show, or `null` for the start of its kind.
@@ -49,7 +49,7 @@ public sealed interface WindowCall {
     }
 
     /**
-     * A call of [com.davils.kiro.application.core.navigation.window.WindowRouter.close].
+     * A call of [com.davils.kiro.application.addon.navigation.window.WindowRouter.close].
      *
      * @property window the window.
      * @since 1.0.0
@@ -63,7 +63,7 @@ public sealed interface WindowCall {
     }
 
     /**
-     * A call of [com.davils.kiro.application.core.navigation.window.WindowRouter.closeAll].
+     * A call of [com.davils.kiro.application.addon.navigation.window.WindowRouter.closeAll].
      *
      * @property reason why the windows were to close.
      * @since 1.0.0
@@ -77,7 +77,7 @@ public sealed interface WindowCall {
     }
 
     /**
-     * A call of [com.davils.kiro.application.core.navigation.window.WindowRouter.focus].
+     * A call of [com.davils.kiro.application.addon.navigation.window.WindowRouter.focus].
      *
      * @property window the window.
      * @since 1.0.0

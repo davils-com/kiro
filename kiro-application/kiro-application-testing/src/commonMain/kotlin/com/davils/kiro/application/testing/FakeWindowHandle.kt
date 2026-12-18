@@ -16,11 +16,11 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.stack.PageRouter
-import com.davils.kiro.application.core.navigation.window.WindowHandle
-import com.davils.kiro.application.core.navigation.window.WindowId
-import com.davils.kiro.application.core.navigation.window.WindowKind
-import com.davils.kiro.application.core.navigation.window.WindowState
+import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowId
+import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow

@@ -16,9 +16,9 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.guard.GuardDecision
-import com.davils.kiro.application.core.navigation.guard.NavigationRequest
-import com.davils.kiro.application.core.navigation.guard.RouteGuard
+import com.davils.kiro.application.addon.navigation.guard.GuardDecision
+import com.davils.kiro.application.addon.navigation.guard.NavigationRequest
+import com.davils.kiro.application.addon.navigation.guard.RouteGuard
 import com.davils.kiro.application.testing.internal.Log
 import com.davils.kiro.application.testing.internal.Script
 import com.davils.kiro.application.testing.internal.Step

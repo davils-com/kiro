@@ -16,10 +16,10 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.guard.LeaveReason
-import com.davils.kiro.application.core.navigation.window.WindowCloseResult
-import com.davils.kiro.application.core.navigation.window.WindowOpenResult
-import com.davils.kiro.application.core.navigation.window.WindowState
+import com.davils.kiro.application.addon.navigation.guard.LeaveReason
+import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
+import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.application.testing.fixture.Home
 import com.davils.kiro.application.testing.fixture.MainWindow
 import com.davils.kiro.application.testing.fixture.ServerPage

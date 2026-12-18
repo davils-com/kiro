@@ -17,10 +17,10 @@
 package com.davils.kiro.application.testing
 
 import com.davils.kaddon.core.Host
-import com.davils.kiro.application.core.navigation.Navigation
-import com.davils.kiro.application.core.navigation.Router
-import com.davils.kiro.application.core.navigation.window.WindowHandle
-import com.davils.kiro.application.core.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.Router
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.knot.shutdown.report.ShutdownReport
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout

@@ -16,9 +16,9 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.stack.BackStack
-import com.davils.kiro.application.core.navigation.window.WindowId
-import com.davils.kiro.application.core.navigation.window.WindowState
+import com.davils.kiro.application.addon.navigation.stack.BackStack
+import com.davils.kiro.application.addon.navigation.window.WindowId
+import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.application.testing.fixture.Home
 import com.davils.kiro.application.testing.fixture.MainWindow
 import com.davils.kiro.application.testing.fixture.hosted

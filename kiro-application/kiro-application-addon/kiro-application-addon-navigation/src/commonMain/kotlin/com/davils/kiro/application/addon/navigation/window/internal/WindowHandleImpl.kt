@@ -1,0 +1,114 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.navigation.window.internal
+
+import com.davils.kiro.application.addon.navigation.guard.LeaveReason
+import com.davils.kiro.application.addon.navigation.guard.internal.PendingConfirmation
+import com.davils.kiro.application.addon.navigation.stack.BackStack
+import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.navigation.stack.internal.ConditionWatcher
+import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
+import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
+import com.davils.kiro.application.addon.navigation.stack.internal.rootRouterOf
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowId
+import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.WindowState
+import com.davils.kore.core.identity.UuidV7
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+internal class WindowHandleImpl(override val kind: WindowKind, environment: WindowEnvironment) : WindowHandle {
+    private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
+    private val titles: MutableStateFlow<String> = MutableStateFlow("")
+    private val requests: MutableSharedFlow<Unit> =
+        MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    override val id: WindowId = WindowId(UuidV7.random())
+
+    val scope: CoroutineScope = childOf(environment.pages.scope)
+
+    val routing: RouterEnvironment = environment.pages.copy(
+        scope = scope,
+        destinations = WindowDestinations(base = environment.pages.destinations, kind = kind),
+        observer = environment.observer.pagesOf(window = this, base = environment.pages.observer),
+        confirmation = PendingConfirmation(),
+        window = this,
+    )
+
+    val router: PageRouterImpl = rootRouterOf(routing)
+
+    val watcher: ConditionWatcher =
+        ConditionWatcher(router = router, environment = routing, fixed = environment.conditions + kind.conditions)
+
+    override val pages: PageRouter get() = router
+
+    override val title: StateFlow<String> = titles.asStateFlow()
+
+    override val state: StateFlow<WindowState> = states.asStateFlow()
+
+    override val focusRequests: SharedFlow<Unit> = requests.asSharedFlow()
+
+    init {
+        scope.launch { router.stack.collectLatest(::follow) }
+    }
+
+    fun requestFocus() {
+        val _ = requests.tryEmit(Unit)
+    }
+
+    fun beginClosing(): Boolean = states.compareAndSet(expect = WindowState.Open, update = WindowState.Closing)
+
+    fun stayOpen() {
+        val _ = states.compareAndSet(expect = WindowState.Closing, update = WindowState.Open)
+    }
+
+    suspend fun dispose(reason: LeaveReason) {
+        states.value = WindowState.Closed
+        router.closeAll(reason)
+        scope.cancel()
+    }
+
+    override fun toString(): String = "WindowHandle(${kind.id}, $id, ${states.value})"
+
+    private suspend fun follow(stack: BackStack) {
+        val title = stack.page?.title
+        if (title == null) {
+            titles.value = ""
+            return
+        }
+        title.collect { text -> titles.value = text }
+    }
+
+    private companion object {
+        fun childOf(parent: CoroutineScope): CoroutineScope {
+            val context = parent.coroutineContext
+            return CoroutineScope(context + SupervisorJob(context[Job]))
+        }
+    }
+}

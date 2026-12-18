@@ -16,7 +16,7 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.state.SnapshotStore
+import com.davils.kiro.application.addon.navigation.state.SnapshotStore
 import com.davils.kiro.application.testing.internal.Script
 import com.davils.kiro.application.testing.internal.Step
 import kotlinx.coroutines.flow.MutableStateFlow

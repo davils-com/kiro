@@ -16,8 +16,8 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.route.RouteLink
-import com.davils.kiro.application.core.navigation.window.WindowPlatform
+import com.davils.kiro.application.addon.navigation.route.RouteLink
+import com.davils.kiro.application.addon.navigation.window.WindowPlatform
 import com.davils.kiro.application.testing.internal.Log
 import kotlinx.coroutines.flow.StateFlow
 

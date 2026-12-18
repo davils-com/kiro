@@ -18,9 +18,9 @@ package com.davils.kiro.application.testing
 
 import com.davils.kaddon.core.HostState
 import com.davils.kaddon.core.addon.createAddon
-import com.davils.kiro.application.core.navigation.stack.navigate
-import com.davils.kiro.application.core.navigation.window.WindowOpenResult
-import com.davils.kiro.application.core.navigation.window.WindowState
+import com.davils.kiro.application.addon.navigation.stack.navigate
+import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.application.testing.fixture.Home
 import com.davils.kiro.application.testing.fixture.HomeRoute
 import com.davils.kiro.application.testing.fixture.MainWindow

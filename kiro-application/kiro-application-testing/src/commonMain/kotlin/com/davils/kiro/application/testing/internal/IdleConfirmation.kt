@@ -16,9 +16,9 @@
 
 package com.davils.kiro.application.testing.internal
 
-import com.davils.kiro.application.core.navigation.guard.LeaveConfirmation
-import com.davils.kiro.application.core.navigation.guard.LeaveDecision
-import com.davils.kiro.application.core.navigation.guard.LeaveRequest
+import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
+import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
+import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -16,7 +16,7 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.stack.navigate
+import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.application.testing.fixture.Home
 import com.davils.kiro.application.testing.fixture.HomeRoute
 import com.davils.kiro.application.testing.fixture.MainWindow

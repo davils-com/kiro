@@ -16,15 +16,15 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.guard.LeaveDecision
-import com.davils.kiro.application.core.navigation.stack.BackStack
-import com.davils.kiro.application.core.navigation.stack.Launch
-import com.davils.kiro.application.core.navigation.stack.NavigationOptions
-import com.davils.kiro.application.core.navigation.stack.NavigationResult
-import com.davils.kiro.application.core.navigation.stack.PageResult
-import com.davils.kiro.application.core.navigation.stack.ResultKey
-import com.davils.kiro.application.core.navigation.stack.resultKey
-import com.davils.kiro.application.core.navigation.stack.setStack
+import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
+import com.davils.kiro.application.addon.navigation.stack.BackStack
+import com.davils.kiro.application.addon.navigation.stack.Launch
+import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
+import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.PageResult
+import com.davils.kiro.application.addon.navigation.stack.ResultKey
+import com.davils.kiro.application.addon.navigation.stack.resultKey
+import com.davils.kiro.application.addon.navigation.stack.setStack
 import com.davils.kiro.application.testing.fixture.EditorRoute
 import com.davils.kiro.application.testing.fixture.Home
 import com.davils.kiro.application.testing.fixture.HomeRoute

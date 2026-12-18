@@ -16,9 +16,9 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.guard.LeaveDecision
-import com.davils.kiro.application.core.navigation.guard.LeaveGuard
-import com.davils.kiro.application.core.navigation.guard.LeaveRequest
+import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
+import com.davils.kiro.application.addon.navigation.guard.LeaveGuard
+import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.testing.internal.Log
 import com.davils.kiro.application.testing.internal.Script
 import com.davils.kiro.application.testing.internal.Step

@@ -16,16 +16,16 @@
 
 package com.davils.kiro.application.testing.internal
 
-import com.davils.kiro.application.core.navigation.guard.LeaveConfirmation
-import com.davils.kiro.application.core.navigation.route.Destination
-import com.davils.kiro.application.core.navigation.route.Route
-import com.davils.kiro.application.core.navigation.stack.BackStack
-import com.davils.kiro.application.core.navigation.stack.EntryId
-import com.davils.kiro.application.core.navigation.stack.NavigationOptions
-import com.davils.kiro.application.core.navigation.stack.NavigationResult
-import com.davils.kiro.application.core.navigation.stack.PageResult
-import com.davils.kiro.application.core.navigation.stack.PageRouter
-import com.davils.kiro.application.core.navigation.stack.ResultKey
+import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
+import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.stack.BackStack
+import com.davils.kiro.application.addon.navigation.stack.EntryId
+import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
+import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.PageResult
+import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.navigation.stack.ResultKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

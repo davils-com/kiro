@@ -19,12 +19,4 @@ module com.davils.kiro.application.core {
     requires transitive com.davils.kontext.core;
 
     exports com.davils.kiro.application.core.kontext;
-    exports com.davils.kiro.application.core.navigation;
-    exports com.davils.kiro.application.core.navigation.guard;
-    exports com.davils.kiro.application.core.navigation.link;
-    exports com.davils.kiro.application.core.navigation.menu;
-    exports com.davils.kiro.application.core.navigation.route;
-    exports com.davils.kiro.application.core.navigation.stack;
-    exports com.davils.kiro.application.core.navigation.state;
-    exports com.davils.kiro.application.core.navigation.window;
 }

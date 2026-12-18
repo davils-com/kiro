@@ -20,17 +20,25 @@ plugins {
 
 kreate {
     project {
-        description = "The navigation of Kiro on screen: the pages of the destinations, the outlet that shows the " +
-            "stack of a window, the shells and their menus, the windows of the desktop and the web window in sync " +
-            "with the history of the browser, all on the headless router of kiro-application-core."
+        description = "The navigation addon of Kiro on Kaddon: typed routes and destinations with their content, " +
+            "the stack of pages and the guards of every window, menus, links and snapshots, and on screen the " +
+            "outlet that shows the stack of a window, the shells and their menus and the inputs of the navigation."
     }
 }
 
 dependencies {
-    commonMainApi(project(":kiro-application:kiro-application-core"))
+    commonMainApi(libs.kore.core)
+    commonMainApi(libs.kaddon.core)
+    commonMainApi(libs.kotlinx.coroutines.core)
     commonMainApi(project(":kiro-ui:kiro-ui-components"))
     commonMainImplementation(libs.compose.ui.backhandler)
     jvmMainApi(project(":kiro-ui:kiro-ui-window"))
+}
+
+val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+
+configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
+    dependencies.add(project.dependencies.create(libs.kaddon.testing.get()))
 }
 
 configurations.matching { configuration -> configuration.name == "jvmUnitTestImplementation" }.configureEach {

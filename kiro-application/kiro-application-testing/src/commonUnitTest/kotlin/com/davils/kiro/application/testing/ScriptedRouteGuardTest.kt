@@ -16,11 +16,11 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.guard.Denial
-import com.davils.kiro.application.core.navigation.guard.GuardDecision
-import com.davils.kiro.application.core.navigation.guard.NavigationKind
-import com.davils.kiro.application.core.navigation.stack.NavigationResult
-import com.davils.kiro.application.core.navigation.stack.NavigationStage
+import com.davils.kiro.application.addon.navigation.guard.Denial
+import com.davils.kiro.application.addon.navigation.guard.GuardDecision
+import com.davils.kiro.application.addon.navigation.guard.NavigationKind
+import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.NavigationStage
 import com.davils.kiro.application.testing.fixture.Home
 import com.davils.kiro.application.testing.fixture.HomeRoute
 import com.davils.kiro.application.testing.fixture.MainWindow

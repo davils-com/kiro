@@ -16,13 +16,13 @@
 
 package com.davils.kiro.application.testing
 
-import com.davils.kiro.application.core.navigation.guard.LeaveReason
-import com.davils.kiro.application.core.navigation.route.Route
-import com.davils.kiro.application.core.navigation.window.WindowCloseResult
-import com.davils.kiro.application.core.navigation.window.WindowHandle
-import com.davils.kiro.application.core.navigation.window.WindowKind
-import com.davils.kiro.application.core.navigation.window.WindowOpenResult
-import com.davils.kiro.application.core.navigation.window.WindowRouter
+import com.davils.kiro.application.addon.navigation.guard.LeaveReason
+import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.testing.internal.IdleWindowRouter
 import com.davils.kiro.application.testing.internal.Log
 import kotlinx.coroutines.flow.StateFlow
