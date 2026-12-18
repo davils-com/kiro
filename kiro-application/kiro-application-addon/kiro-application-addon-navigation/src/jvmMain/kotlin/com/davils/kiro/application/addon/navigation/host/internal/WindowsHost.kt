@@ -76,6 +76,4 @@ internal class WindowsHost(
             }
         }
     }
-
-    override fun toString(): String = "WindowsHost($platform)"
 }
