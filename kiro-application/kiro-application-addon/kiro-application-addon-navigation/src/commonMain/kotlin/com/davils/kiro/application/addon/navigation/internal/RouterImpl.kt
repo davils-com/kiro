@@ -181,7 +181,7 @@ internal class RouterImpl(
         if (saved?.isSuccess != true) {
             telemetry.storeFailed(
                 operation = SAVE,
-                cause = saved?.exceptionOrNull()?.let { it::class },
+                cause = saved?.exceptionOrNull(),
             )
         }
         return saved?.isSuccess == true
@@ -205,7 +205,7 @@ internal class RouterImpl(
         if (loaded?.isSuccess != true) {
             telemetry.storeFailed(
                 operation = LOAD,
-                cause = loaded?.exceptionOrNull()?.let { it::class },
+                cause = loaded?.exceptionOrNull(),
             )
         }
         val text = loaded?.getOrNull() ?: return emptyList()

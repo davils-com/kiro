@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.window.internal
 
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
+import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.internal.NavigationObserver
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 
@@ -24,6 +25,8 @@ internal interface WindowObserver {
     fun opened(window: WindowHandle, count: Int) = Unit
 
     fun closed(window: WindowHandle, reason: LeaveReason, count: Int) = Unit
+
+    fun externalFailed(destination: Destination<*, *>, cause: Throwable) = Unit
 
     fun pagesOf(window: WindowHandle, base: NavigationObserver): NavigationObserver = base
 

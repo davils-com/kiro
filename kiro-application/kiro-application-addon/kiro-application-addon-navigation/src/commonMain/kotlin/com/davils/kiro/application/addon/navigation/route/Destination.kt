@@ -179,10 +179,11 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
      * @return the title.
      * @since 1.0.0
      */
-    public fun titleOf(route: R): String {
-        val titled = title ?: return id
-        val written = isolated { titled(route) }
-        return written.getOrNull() ?: id
+    public fun titleOf(route: R): String = titled(route).getOrDefault(id)
+
+    internal fun titled(route: R): Result<String> {
+        val written = title ?: return Result.success(id)
+        return isolated { written(route) }
     }
 
     internal fun targetOf(route: Route): Target? = routeClass.safeCast(route)?.let { typed -> Target.of(this, typed) }

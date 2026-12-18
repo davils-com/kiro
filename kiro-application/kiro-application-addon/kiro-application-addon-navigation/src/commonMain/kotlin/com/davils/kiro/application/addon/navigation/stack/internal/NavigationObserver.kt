@@ -32,6 +32,8 @@ internal interface NavigationObserver {
 
     fun revoked(entries: List<Entry>)
 
+    fun contained(call: ForeignCall, destination: Destination<*, *>?, cause: Throwable?) = Unit
+
     fun withdrawn(entries: List<Entry>) = Unit
 
     fun guarded(destination: Destination<*, *>, elapsed: Duration) = Unit

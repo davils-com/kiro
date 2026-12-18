@@ -42,7 +42,9 @@ public class Entry internal constructor(
     pages: PageRouter,
     window: WindowHandle?,
 ) {
-    internal val state: EntryState = EntryState(target.titleOf())
+    internal val titled: Result<String> = target.titled()
+
+    internal val state: EntryState = EntryState(titled.getOrDefault(target.destination.id))
 
     /**
      * The id of the entry.

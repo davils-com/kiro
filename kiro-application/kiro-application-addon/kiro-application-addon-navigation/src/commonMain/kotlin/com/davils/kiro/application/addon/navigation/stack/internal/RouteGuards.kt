@@ -124,6 +124,13 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
         val result = withTimeoutOrNull(environment.timing.timeouts.guard) { attempted { guard.check(request) } }
         environment.observer.guarded(destination = request.destination, elapsed = mark.elapsedNow())
         val stage = NavigationStage.RouteGuard
+        if (result?.isSuccess != true) {
+            environment.observer.contained(
+                call = ForeignCall.RouteGuard,
+                destination = request.destination,
+                cause = result?.exceptionOrNull(),
+            )
+        }
         return result?.fold(
             onSuccess = { decision -> Outcome.Success(decision) },
             onFailure = { cause -> Outcome.Failure(NavigationResult.Failed(stage = stage, cause = cause)) },

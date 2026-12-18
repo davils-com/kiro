@@ -36,6 +36,11 @@ private const val ID: String = "com.davils.kiro.navigation"
  * `kiro.navigation.stack.depth`, in the spans `kiro.navigation.navigate` and `kiro.navigation.window` and to the
  * logger of the addon, and never shows a route, a link or a title.
  *
+ * Code of the application that fails inside the navigation, such as a guard, a controller, a close handler, a menu
+ * action, a title, a badge or the snapshot store, is contained: the navigation fails closed and goes on. What it threw
+ * is reported to the failure handler of the host with an origin of the kind `navigation`, so it reaches the crash
+ * reports and, when it is classified as fatal, shuts the host down; what ran out of its time is logged only.
+ *
  * When the addon stops, it saves a snapshot of the open windows, or of the windows the user closed last when none is
  * open, such as after the last window closed the application, and closes every window by force with
  * [com.davils.kiro.application.addon.navigation.guard.LeaveReason.Exit]. When the last window of a kind with

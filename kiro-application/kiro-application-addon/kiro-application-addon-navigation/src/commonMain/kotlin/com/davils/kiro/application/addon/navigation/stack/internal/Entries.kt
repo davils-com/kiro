@@ -37,6 +37,8 @@ internal class Entries(private val environment: RouterEnvironment) {
     suspend fun create(target: Target, pages: PageRouterImpl): Result<Entry> {
         val entry = Entry(target = target, scope = childScope(), pages = pages, window = environment.window)
         val opened = target.open(Contexts(entry = entry, pages = pages, window = environment.window))
+        entry.titled.onFailure { cause -> contained(call = ForeignCall.Title, entry = entry, cause = cause) }
+        opened.onFailure { cause -> contained(call = ForeignCall.Controller, entry = entry, cause = cause) }
         val failure = opened.fold(
             onSuccess = { controller ->
                 entry.state.controller.value = controller
@@ -113,6 +115,10 @@ internal class Entries(private val environment: RouterEnvironment) {
         val routers = sections.map { section -> section to PageRouterImpl(sectionEnvironment) }
         entry.state.sections.value = SectionRouterImpl(routers)
         return routers.firstNotNullOfOrNull { [section, router] -> router.seed(section.target) }
+    }
+
+    private fun contained(call: ForeignCall, entry: Entry, cause: Throwable) {
+        environment.observer.contained(call = call, destination = entry.destination, cause = cause)
     }
 
     private fun childScope(): CoroutineScope {

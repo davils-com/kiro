@@ -41,13 +41,19 @@ internal class LeaveGuards(private val environment: RouterEnvironment) {
     private suspend fun checked(guard: LeaveGuard, request: LeaveRequest): NavigationResult? {
         val stage = NavigationStage.LeaveGuard
         val result = withTimeoutOrNull(environment.timing.timeouts.leave) { attempted { guard.check(request) } }
-            ?: return NavigationResult.TimedOut(stage)
-        return result.fold(
+        if (result?.isSuccess != true) {
+            environment.observer.contained(
+                call = ForeignCall.LeaveGuard,
+                destination = request.entry.destination,
+                cause = result?.exceptionOrNull(),
+            )
+        }
+        return result?.fold(
             onSuccess = { decision ->
                 NavigationResult.Blocked(request.entry).takeIf { decision == LeaveDecision.Stay }
             },
             onFailure = { cause -> NavigationResult.Failed(stage = stage, cause = cause) },
-        )
+        ) ?: NavigationResult.TimedOut(stage).takeIf { result == null }
     }
 
     private fun guardsOf(entry: Entry): List<LeaveGuard> {

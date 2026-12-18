@@ -210,7 +210,11 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     private suspend fun external(target: Target): WindowOpenResult {
         val link = target.linkOf() ?: return WindowOpenResult.Unsupported
-        val isOpened = attempted { environment.platform.openExternal(link) }.getOrDefault(false)
+        val opened = attempted { environment.platform.openExternal(link) }
+        opened.onFailure { cause ->
+            environment.observer.externalFailed(destination = target.destination, cause = cause)
+        }
+        val isOpened = opened.getOrDefault(false)
         return WindowOpenResult.External(link).takeIf { isOpened } ?: WindowOpenResult.Unsupported
     }
 

@@ -24,12 +24,12 @@ internal class Target private constructor(
     val destination: Destination<*, *>,
     val route: Route,
     private val opener: (ContextSource) -> Result<Any>,
-    private val titler: () -> String,
+    private val titler: () -> Result<String>,
     private val linker: () -> RouteLink?,
 ) {
     fun open(contexts: ContextSource): Result<Any> = opener(contexts)
 
-    fun titleOf(): String = titler()
+    fun titled(): Result<String> = titler()
 
     fun linkOf(): RouteLink? = linker()
 
@@ -42,7 +42,7 @@ internal class Target private constructor(
             destination = destination,
             route = route,
             opener = { contexts -> destination.open(route = route, contexts = contexts) },
-            titler = { destination.titleOf(route) },
+            titler = { destination.titled(route) },
             linker = { destination.linkOf(route) },
         )
     }

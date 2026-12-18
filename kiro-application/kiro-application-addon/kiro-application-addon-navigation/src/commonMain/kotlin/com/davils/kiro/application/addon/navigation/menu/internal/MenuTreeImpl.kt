@@ -21,10 +21,12 @@ import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
+import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.Launch
 import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.internal.ForeignCall
 import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
@@ -58,7 +60,12 @@ internal class MenuTreeImpl(
                 refresh()
                 val badges: List<Flow<Any?>> = itemsOf(entriesOf(found)).mapNotNull { item -> item.badge }
                 val triggers: List<Flow<Any?>> = listOf(pages.stack, environment.principal) + badges
-                val contained = triggers.map { trigger -> trigger.catch { _ -> emit(Unit) } }
+                val contained = triggers.map { trigger ->
+                    trigger.catch { cause ->
+                        contained(call = ForeignCall.Badge, destination = null, cause = cause)
+                        emit(Unit)
+                    }
+                }
                 contained.merge().collect { _ -> refresh() }
             }
         }
@@ -76,7 +83,10 @@ internal class MenuTreeImpl(
         val principal = environment.principal.value
         val isOwn = Menu.flattened(entriesOf(menus.value)).any { found -> found === entry }
         val isPermitted = entry.roles.isEmpty() || principal?.hasAllRoles(entry.roles) == true
-        return isOwn && isPermitted && attempted { entry.onSelect(pages) }.isSuccess
+        if (!isOwn || !isPermitted) return false
+        val selected = attempted { entry.onSelect(pages) }
+        selected.onFailure { cause -> contained(call = ForeignCall.MenuAction, destination = null, cause = cause) }
+        return selected.isSuccess
     }
 
     override fun toString(): String = "MenuTree(${key.id}, entries=${entriesOf(menus.value).size})"
@@ -119,18 +129,31 @@ internal class MenuTreeImpl(
         val top = view.top
         val isShown = top != null && destination != null && top.destination === destination
         val isActive = isShown && (!item.isExact || top.route == target?.route)
-        val title = target?.let { found -> isolated { found.titleOf() }.getOrNull() }
+        val badge = isolated { item.badge?.value }
+        badge.onFailure { cause -> contained(call = ForeignCall.Badge, destination = destination, cause = cause) }
         val node = MenuNode.Item(
             id = id,
-            label = item.label ?: title ?: destination?.id.orEmpty(),
+            label = item.label ?: target?.let(::titleOf) ?: destination?.id.orEmpty(),
             icon = item.icon,
-            badge = isolated { item.badge?.value }.getOrNull(),
+            badge = badge.getOrNull(),
             shortcut = item.shortcut,
             isActive = isActive,
             isEnabled = target != null && isKnown,
             entry = item,
         )
         return node.takeIf { isVisible }
+    }
+
+    private fun titleOf(target: Target): String? {
+        val titled = target.titled()
+        titled.onFailure { cause ->
+            contained(call = ForeignCall.Title, destination = target.destination, cause = cause)
+        }
+        return titled.getOrNull()
+    }
+
+    private fun contained(call: ForeignCall, destination: Destination<*, *>?, cause: Throwable) {
+        environment.observer.contained(call = call, destination = destination, cause = cause)
     }
 
     private fun groupOf(group: MenuEntry.Group, id: String, view: View): MenuNode.Group? {

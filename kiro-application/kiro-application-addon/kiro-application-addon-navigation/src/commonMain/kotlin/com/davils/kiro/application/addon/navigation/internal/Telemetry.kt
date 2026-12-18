@@ -25,12 +25,14 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.LinkRefusal
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.internal.ForeignCall
 import com.davils.kiro.application.addon.navigation.stack.internal.NavigationObserver
 import com.davils.kiro.application.addon.navigation.state.SnapshotRefusal
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.WindowRequest
 import com.davils.kiro.application.addon.navigation.window.internal.WindowObserver
+import com.davils.knot.failure.FailureOrigin
 import com.davils.kollect.core.trace.Span
 import com.davils.kollect.core.trace.SpanOutcome
 import com.davils.konfetti.core.publish.Emitter
@@ -38,7 +40,6 @@ import com.davils.kore.core.failure.isolated
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.log
 import com.davils.kore.kheck.record.LogEventBuilder
-import kotlin.reflect.KClass
 import kotlin.time.Duration
 
 internal class Telemetry(private val context: AddonContext) : WindowObserver, LinkObserver {
@@ -95,12 +96,17 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         }
     }
 
-    fun storeFailed(operation: String, cause: KClass<out Throwable>?) {
+    fun storeFailed(operation: String, cause: Throwable?) {
         write(LogLevel.Warn) {
             field(name = OPERATION, value = operation)
-            field(name = CAUSE, value = cause?.simpleName ?: TIMEOUT)
+            field(name = CAUSE, value = shownCause(cause))
             "The snapshot store failed"
         }
+        report(call = "store-$operation", cause = cause)
+    }
+
+    override fun externalFailed(destination: Destination<*, *>, cause: Throwable) {
+        contained(call = ForeignCall.ExternalLink, window = null, destination = destination, cause = cause)
     }
 
     fun navigating(request: NavigationRequest): Span {
@@ -134,6 +140,28 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
     }
 
     override fun toString(): String = "Telemetry(${context.id.value})"
+
+    private fun contained(
+        call: ForeignCall,
+        window: WindowHandle?,
+        destination: Destination<*, *>?,
+        cause: Throwable?,
+    ) {
+        report(call = call.label, cause = cause)
+        if (call.isFrequent) return
+        write(LogLevel.Warn) {
+            window?.let { found -> window(found) }
+            destination?.let { found -> field(name = DESTINATION, value = found.id) }
+            field(name = CALL, value = call.label)
+            field(name = CAUSE, value = shownCause(cause))
+            "Code of the application failed and was contained"
+        }
+    }
+
+    private fun report(call: String, cause: Throwable?) {
+        val failure = cause ?: return
+        context.failures.submit(failure, FailureOrigin.Component(kind = ORIGIN, name = call))
+    }
 
     private fun emit(event: () -> NavigationEvent) {
         val _ = emitter.emit(event)
@@ -193,9 +221,14 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
             write(LogLevel.Warn) {
                 window(window)
                 field(name = DESTINATION, value = entry.destination.id)
-                field(name = CAUSE, value = cause?.let { found -> found::class.simpleName } ?: TIMEOUT)
+                field(name = CAUSE, value = shownCause(cause))
                 "The close of an entry failed"
             }
+            report(call = CLOSE_HANDLER, cause = cause)
+        }
+
+        override fun contained(call: ForeignCall, destination: Destination<*, *>?, cause: Throwable?) {
+            contained(call = call, window = window, destination = destination, cause = cause)
         }
 
         override fun revoked(entries: List<Entry>) {
@@ -225,9 +258,10 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         override fun conditionFailed(cause: Throwable) {
             write(LogLevel.Warn) {
                 window(window)
-                field(name = CAUSE, value = cause::class.simpleName)
+                field(name = CAUSE, value = shownCause(cause))
                 "The condition of a reactive redirect failed"
             }
+            report(call = CONDITION, cause = cause)
         }
 
         override fun toString(): String = "Pages(${window.id})"
@@ -285,9 +319,18 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         const val CAUSE: String = "cause"
         const val TIMEOUT: String = "timeout"
         const val PIPELINE: String = "pipeline"
+        const val CALL: String = "call"
+        const val ORIGIN: String = "navigation"
+        const val CLOSE_HANDLER: String = "close-handler"
+        const val CONDITION: String = "condition"
         const val DESTINATION: String = "destination"
         const val DENIAL: String = "denial"
         const val ENTRIES: String = "entries"
+
+        fun shownCause(cause: Throwable?): String {
+            val failure = cause ?: return TIMEOUT
+            return failure::class.simpleName.orEmpty()
+        }
 
         fun labelOf(result: NavigationResult): String = when (result) {
             is NavigationResult.Navigated -> "navigated"

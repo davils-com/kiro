@@ -30,6 +30,8 @@ kreate {
 dependencies {
     commonMainApi(libs.kore.core)
     commonMainApi(libs.kaddon.core)
+    commonMainImplementation(libs.kore.kheck)
+    commonMainImplementation(libs.knot.failure)
     commonMainApi(libs.kotlinx.coroutines.core)
     commonMainApi(project(":kiro-ui:kiro-ui-components"))
     commonMainImplementation(libs.compose.navigationevent)
