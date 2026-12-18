@@ -43,7 +43,7 @@ internal class GalleryShell(private val appearance: Appearance, private val wind
             val _ = scope.launch { val _ = windows.open(kind = MainWindow, route = route) }
         }
         SidebarProvider(state = rememberSidebarState(), modifier = Modifier.background(theme.colors.background)) {
-            menu?.let { found -> GallerySidebar(menu = found, pages = pages, appearance = appearance) }
+            menu?.let { found -> GallerySidebar(menu = found, appearance = appearance) }
             SidebarInset {
                 GalleryHeader(pages = pages, onNewWindow = onNewWindow)
                 Separator()

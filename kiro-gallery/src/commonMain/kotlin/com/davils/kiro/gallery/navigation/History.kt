@@ -16,23 +16,13 @@
 
 package com.davils.kiro.gallery.navigation
 
-import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.stack.Launch
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.gallery.page.GalleryDemo
 
-internal suspend fun PageRouter.trimmed() {
-    val entries = stack.value.entries
-    val first = entries.firstOrNull() ?: return
-    if (entries.size < Limits.MAX_STACK_DEPTH) return
-    val _ = backTo(first.id)
-}
-
-internal suspend fun PageRouter.openDemo(demo: GalleryDemo): NavigationResult {
-    trimmed()
-    return navigate(Demo, routeOf(demo)) { launch = Launch.SingleTop }
-}
+internal suspend fun PageRouter.openDemo(demo: GalleryDemo): NavigationResult =
+    navigate(Demo, routeOf(demo)) { launch = Launch.SingleTop }
 
 internal suspend fun PageRouter.openHome(): NavigationResult = navigate(Home, HomeRoute) { launch = Launch.Reset }

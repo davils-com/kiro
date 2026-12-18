@@ -33,12 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
-import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.widget.IconResolver
 import com.davils.kiro.gallery.demo.demos
 import com.davils.kiro.gallery.navigation.activeIdOf
 import com.davils.kiro.gallery.navigation.matchesOf
-import com.davils.kiro.gallery.navigation.trimmed
 import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.components.label.Label
 import com.davils.kiro.ui.components.sidebar.Sidebar
@@ -57,19 +55,14 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun GallerySidebar(menu: MenuTree, pages: PageRouter, appearance: Appearance) {
+internal fun GallerySidebar(menu: MenuTree, appearance: Appearance) {
     var query by remember { mutableStateOf("") }
     val nodes by menu.nodes.collectAsState()
     val scope = rememberCoroutineScope()
     val matches = matchesOf(nodes = nodes, query = query)
     val active = activeIdOf(nodes)
     val tree = remember(menu) { SidebarTreeState(selected = active, expanded = groupIdsOf(nodes)) }
-    val open = { item: MenuNode.Item ->
-        val _ = scope.launch {
-            pages.trimmed()
-            val _ = menu.select(item)
-        }
-    }
+    val open = { item: MenuNode.Item -> val _ = scope.launch { val _ = menu.select(item) } }
     LaunchedEffect(query) { if (query.isNotBlank()) tree.expandAll() }
     LaunchedEffect(active) { active?.let(tree::select) }
     Sidebar {

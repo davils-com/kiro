@@ -18,6 +18,7 @@ package com.davils.kiro.gallery.navigation
 
 import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kiro.application.addon.navigation.menu.IconKey
+import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.gallery.demo.demos
 import com.davils.kiro.gallery.page.GalleryCategory
 
@@ -25,6 +26,7 @@ internal fun NavigationBuilder.gallery() {
     windows(MainWindow)
     destinations(Home, Demo, Missing)
     fallback(Missing, MissingRoute)
+    overflow = StackOverflow.DropOldest
     menu(DemoMenu) {
         val byCategory = demos.groupBy { demo -> demo.category }
         GalleryCategory.entries.forEach { category ->

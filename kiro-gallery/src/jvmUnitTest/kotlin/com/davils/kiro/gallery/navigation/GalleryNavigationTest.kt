@@ -25,7 +25,6 @@ import com.davils.kiro.gallery.fixture.withGallery
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.first
@@ -104,7 +103,9 @@ class GalleryNavigationTest : FunSpec({
                 val results = (0 until count).map { index -> pages.openDemo(demos[index % demos.size]) }
 
                 results.all { result -> result.isSuccess } shouldBe true
-                pages.stack.value.entries.size shouldBeLessThanOrEqual Limits.MAX_STACK_DEPTH
+                val entries = pages.stack.value.entries
+                entries.size shouldBe Limits.MAX_STACK_DEPTH
+                entries.first().destination shouldBe Home
             }
         }
 
