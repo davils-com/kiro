@@ -36,7 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The gallery of Kiro in `kiro-gallery`**, which shows every component in the light and the dark theme with the
   source of its demo, as a desktop application and in the browser. A demo can show several sections, each with its own
   box and its own code, as the Audio Player page does for the four players. The Audio Visualizer and Audio Timeline
-  pages feed the visualizers with a song the gallery synthesizes and analyzes itself.
+  pages feed the visualizers with a song the gallery synthesizes and analyzes itself. The gallery runs on Kaddon with
+  the navigation addon: every demo has a deep link, several windows on the desktop, an address in the browser, a
+  sidebar of `MenuSidebar` with a search, demos of the navigation and a log of its host on standard error.
 - **The motion engine of Kiro in `kiro-ui-motion`**, generative art for the JVM and WebAssembly:
   - Scenes of layers with opacity, blend mode, transform, parallax, mask and their own time, drawn by `MotionCanvas`,
     which records the still parts of every art once, pauses while the window is unfocused or hidden, caps its frame
@@ -72,8 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Native menus from the menu DSL in `kiro-ui-components`.** The internal opt-in `nativeEntriesOf`, the
   `NativeMenuEntry` entries and `NativeEntries` translate a `MenuScope` into a menu that the operating system draws,
   so that the tray and the dock of `kiro-ui-window` reuse the entries of a Kiro menu.
-- **The addons of Kiro in `kiro-application-core`**, for desktop and web applications on the JVM and on WebAssembly,
-  without a user interface of their own, on Kaddon 1.0.0: an application describes its host with `kaddon { }` and
+- **The `Kontext` addon in `kiro-application-core`**, for desktop and web applications on the JVM and on WebAssembly,
+  without a user interface of its own, on Kaddon 1.0.0: an application describes its host with `kaddon { }` and
   installs the addons of Kiro next to its own.
   - The `Kontext` addon, `com.davils.kiro.kontext`, a container of Kontext with the tracer, the meters, the event bus,
     the time source and the logger of its host and a profile that picks the live or the mock variants of a module.
@@ -82,6 +84,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The container closes again when a declaration fails or the start is cancelled, closes once when Kontext stops,
     whether the host stops or Kontext is unloaded or reloaded, and reports its health from its state.
   - A named Java module, `com.davils.kiro.application.core`, which exports only the package of the addon.
+- **The `Navigation` addon in `kiro-application-addon-navigation`**, `com.davils.kiro.navigation`, on the JVM and on
+  WebAssembly, the first module in the folder `kiro-application-addon`:
+  - Typed routes and destinations as top-level values, each with an explicit path template, typed path and query
+    parameters, a title, a controller and its `content { }`, shown as a page, a dialog or a sheet, with sections and
+    results.
+  - A stack of pages per window behind a serial queue, with forward history, `PopUpTo`, `Launch` modes and a
+    transactional commit; `NavigationBuilder.overflow` refuses a full stack or, with `StackOverflow.DropOldest`, closes
+    its oldest entries above the first with `LeaveReason.Overflow`.
+  - Route guards, leave guards with a confirmation, required roles of a principal and reactive conditional redirects,
+    all contained under the `Timeouts` of the navigation and failing closed; revoked roles, conditions and withdrawn
+    destinations close entries by force.
+  - A window router with window kinds, instance policies, focus, a `LastWindowPolicy` and the window platform of the
+    application; the pipelines `NAVIGATION` and `WINDOW` of `NavigationPipelines` for other addons, and the extension
+    points `Destinations`, `WindowKinds` and `MenuEntries`.
+  - Menus with items, actions, groups, separators, badges and shortcuts, as a live `MenuTree` per window.
+  - Strict deep links through `RouteLink` and `Links`, and snapshots of the open windows in a versioned text format,
+    kept by the `SnapshotStore` of the application, with the `WindowGeometry` of each window since format 2.
+  - On screen: `Outlet` with the `LeaveDialog`, the shells `PlainShell`, `SidebarShell` and `TabbedShell`, the widgets
+    `MenuSidebar` (with a filter, collapsible groups, group badges and an empty slot), `MenuBar`, `SectionTabs`,
+    `HistoryButtons` and `HistoryBreadcrumb`, and `NavigationInput` for the back keys, mouse buttons and shortcuts.
+  - On the desktop, `Windows` shows every window as a `ChromeWindow`, reports and restores its place, size and mode,
+    and `ApplicationMenu` connects the router to the native menu; in the browser, `WebWindow` and `WebWindowPlatform`
+    follow the history of the browser with one entry per page and a base path.
+  - Events, meters, spans and log records that never show a route, a link or a title.
+- **Test doubles in `kiro-application-testing`**: a test host with the navigation, `RecordingPageRouter` and
+  `RecordingWindowRouter`, `ScriptedRouteGuard` and `ScriptedLeaveGuard`, `FakeWindowPlatform`, `FakeWindowHandle`,
+  which renders a shell without a router, and `MemorySnapshotStore`.
+- **Focus of a chrome window in `kiro-ui-window`.** `ChromeWindowState.requestFocus()` brings a window to the front,
+  restores it and asks for the keyboard focus, and `isFocused` follows the focus of the window.
+- **Disabled items and separators in the sidebar tree of `kiro-ui-components`.** A disabled item keeps the focus of
+  the keyboard, is drawn with the new `disabledAlpha` of `SidebarStyle` and is neither selected nor clicked;
+  `separator()` draws a line between the nodes of a tree, of a branch and of the flyouts of the icon tree.
 
 ### Changed
 

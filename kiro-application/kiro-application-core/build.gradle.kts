@@ -20,8 +20,8 @@ plugins {
 
 kreate {
     project {
-        description = "The addons of Kiro on Kaddon for desktop and web applications: the Kontext addon, which " +
-            "opens the container of kontext with the telemetry of its host and binds the instances of other addons."
+        description = "The Kontext addon of Kiro on Kaddon for desktop and web applications, which opens the " +
+            "container of kontext with the telemetry of its host and binds the instances of other addons."
     }
 }
 

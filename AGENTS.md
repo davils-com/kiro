@@ -18,8 +18,11 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-ui/kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell, on the JVM only: the `ChromeWindow` with its title bar, the tray, the native application menu and dock, and the splash screens |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kiro.kotlin-library`, `kiro.ui-library` and `kiro.root`, and the Lucide generator |
 | `kiro-gallery` | - | The gallery: every component in a light and a dark theme with its source, as a desktop application and in the browser; never published |
-| `kiro-application/kiro-application-core` | `com.davils:kiro-application-core` | Kiro's addons on Kaddon: the `Kontext` addon |
-| `kiro-application` (the other folders) | - | The stubs of later addons (`kiro-application-plugin-*`) and of i18n; not part of the build until they are planned, and nothing in them is touched before |
+| `kiro-application/kiro-application-core` | `com.davils:kiro-application-core` | The `Kontext` addon on Kaddon, without a user interface |
+| `kiro-application/kiro-application-addon` | - | The parent folder of the addons of Kiro that draw; a folder only, not a module |
+| `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
+| `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | The test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory |
+| `kiro-application/kiro-application-i18n` | - | The stub of i18n; not part of the build until it is planned, and nothing in it is touched before |
 
 The root package of a module is `com.davils.kiro.<module without kiro- and with dots>`, such as `com.davils.kiro.ui.core`,
 and its `Automatic-Module-Name`, or for `kiro-application-core` the module of its `module-info.java`, has the same
@@ -29,12 +32,20 @@ name.
 
 Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`.
 
-- `kiro-application-core` has no user interface and no Compose. It applies `kiro.kotlin-library` and holds the addons
-  of Kiro on Kaddon. It is the one named Java module of Kiro: its `src/jvmMain/java/module-info.java` requires
-  `com.davils.kaddon.core` transitively and exports only the package of each addon, such as
-  `com.davils.kiro.application.core.kontext`. Its tests in `src/commonUnitTest/kotlin` run the addons on the test
-  hosts of `kaddon-testing`, on the JVM and under Node.js. A window, a viewport or anything else that draws comes from
-  an addon module built on top of it, never from the core.
+- `kiro-application-core` has no user interface and no Compose. It applies `kiro.kotlin-library` and holds the
+  `Kontext` addon. It is the one named Java module of Kiro: its `src/jvmMain/java/module-info.java` requires
+  `com.davils.kaddon.core` transitively and exports only the package of the addon,
+  `com.davils.kiro.application.core.kontext`. Its tests in `src/commonUnitTest/kotlin` run the addon on the test hosts
+  of `kaddon-testing`, on the JVM and under Node.js. A window, a viewport or anything else that draws comes from an
+  addon module in `kiro-application-addon`, never from the core.
+- `kiro-application-addon-navigation` applies `kiro.ui-library`. Its engine packages, `route`, `stack`, `guard`,
+  `window`, `menu`, `link` and `state`, hold no composable except `Destination.content`, so that the navigation can be
+  tested without a screen; the packages `outlet`, `shell`, `widget`, `input` and `host` draw it. The host of the desktop
+  (`Windows`, `ApplicationMenu`) lives in `src/jvmMain` on `kiro-ui-window`, the host of the browser (`WebWindow`,
+  `WebWindowPlatform`) in `src/wasmJsMain`; the logic of the history of the browser lives in `commonMain` behind an
+  internal seam, so that it is tested on the JVM with a fake browser.
+- `kiro-application-testing` applies `kiro.ui-library` and is used by the JVM tests of the navigation and by the tests
+  of applications; it holds only test doubles.
 - An art of `kiro-ui-motion` follows one pattern: `XArt(style: XArtStyle? = null)` with its `XArtStyle`, `XArtStyles`,
   `XArtStyleKey` and `xArtStyle()`; every visible value, from a size to a period or an alpha, is a field of the style; a
   `null` colour takes the palette of the scene; randomness comes only from the seed of the frame; the parts that never
@@ -117,7 +128,8 @@ The test rules of Kore apply. In addition:
 
 - Every module applies exactly one plugin and declares nothing but its description and its dependencies: `kiro.lucide`
   for `kiro-ui-icons`, `kiro.gallery` for `kiro-gallery`, `kiro.desktop-library` for `kiro-ui-window`,
-  `kiro.kotlin-library` for `kiro-application-core`, `kiro.ui-library` for the other modules.
+  `kiro.kotlin-library` for `kiro-application-core`, `kiro.ui-library` for the other modules, among them
+  `kiro-application-addon-navigation` and `kiro-application-testing`.
 - The convention plugins follow Kore, with `kiro.` instead of `kore.`. Kiro adds:
 
   | Plugin | Configures |
@@ -148,17 +160,20 @@ The test rules of Kore apply. In addition:
 
 ## Application framework
 
-`kiro-application-core` holds the addons of Kiro; the addon system is [Kaddon](https://github.com/davils-com/kaddon).
-An application describes its host with `kaddon { }` of `kaddon-core` and installs the addons of Kiro next to its own,
-such as `install(Kontext) { … }`. These rules keep it fit for critical infrastructure:
+The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation` in `kiro-application-addon-navigation`;
+the addon system is [Kaddon](https://github.com/davils-com/kaddon). An application describes its host with
+`kaddon { }` of `kaddon-core` and installs the addons of Kiro next to its own, such as `install(Kontext) { … }` and
+`install(Navigation) { … }`. These rules keep them fit for critical infrastructure:
 
 - **The rules of the addon system are those of Kaddon** and of its AGENTS.md: order from `requires` only, a setup that
   only declares, foreign code that runs contained, instances checked against their class instead of cast, and
   nothing that leaks. Kiro builds no host, lookup, pipeline or lifecycle of its own; an addon of Kiro takes what it
   needs from its `AddonContext`, and what Kaddon lacks is added to Kaddon.
 - **A Kiro addon is a top-level value** made with `createAddon`, with an id under `com.davils.kiro.`, such as
-  `com.davils.kiro.kontext`, in a package of its own below `com.davils.kiro.application.core` that `module-info.java`
-  exports. The root package holds nothing.
+  `com.davils.kiro.kontext` and `com.davils.kiro.navigation`. In the core it lives in a package of its own below
+  `com.davils.kiro.application.core` that `module-info.java` exports, and the root package holds nothing; an addon
+  module of `kiro-application-addon` holds one addon in its root package, such as
+  `com.davils.kiro.application.addon.navigation`.
 - **Every description is validated at once.** A rule of the configuration of an addon gets a violation code in
   `ViolationCodes` of its package.
 - **What an addon opens, its stop closes.** A resource of an addon is closed in `stop { }`, which Kaddon runs once
@@ -167,6 +182,43 @@ such as `install(Kontext) { … }`. These rules keep it fit for critical infrast
 - **Nothing leaks.** `toString` and log records show ids, profiles, counts and states, never a module, a declaration,
   a setting or the message of an exception.
 - **The stubs become addons** of Kiro when they are planned, each in a round of its own.
+
+## Navigation
+
+`Navigation` is one addon and one module. Its engine decides, its user interface only draws what the engine decided.
+
+- **Routes and destinations are top-level values.** A `Route` is a class with `equals`, `hashCode` and a `toString`
+  without its values, or an object. A `Destination` is a top-level value made with `destination`, with a unique id,
+  an explicit path and its `presentation`, and it carries its `content { }`; window kinds and menu keys are
+  top-level values as well. Other addons contribute through the extension points `Destinations`, `WindowKinds` and
+  `MenuEntries` while they run.
+- **Limits before work.** Every input that grows, from the depth of a stack to the windows, the pending operations,
+  the guards, the length of a link and the size of a snapshot, is checked against `Limits` before anything is done
+  with it, and a description that breaks one is refused with a code of `ViolationCodes`.
+- **Guards run contained and fail closed.** A route guard, a leave guard, a close handler, an interceptor of the
+  pipelines and the store run under the timeouts of `Timeouts`; one that throws, hangs or answers late denies, and its
+  message never reaches a log.
+- **One operation at a time.** The operations of a window run through a serial queue of at most `MAX_PENDING` entries,
+  and a navigation is a transaction: the guards and the pipeline decide first, then the new stack is committed in one
+  step, or nothing changes. A full stack is refused, or with `StackOverflow.DropOldest` its oldest entries above the
+  first close by force.
+- **The engine may close by force.** When the roles of the principal no longer allow an entry, when a condition of
+  `redirectWhen` holds or when an addon withdraws its destinations, the affected entries close by force with
+  `LeaveReason.Revoked`, `Condition` or `Withdrawn`, past their leave guards, and the window falls back to its start
+  page or to the fallback.
+- **Nothing leaks.** `toString`, events, meters, spans and log records show ids, counts and states, never a route, a
+  link, a title, a parameter or the message of an exception.
+- **The shell sees interfaces only.** A `Shell` and the widgets get the `WindowHandle`, the `PageRouter` and the
+  `MenuTree` of their window, never an implementation, and a test renders them with the doubles of
+  `kiro-application-testing`.
+- **Kiro reads and writes no file.** A snapshot is text of a versioned format that the application keeps through its
+  own `SnapshotStore`; a reader refuses what it does not understand and still reads the older versions. The geometry
+  of a window is what the host reported, stored as it was and restored onto a screen that is still there.
+- **The history of the browser follows the window.** A new page is a new entry, a replaced page the same entry, the
+  back and forward buttons go through the leave guards and an address that a guard keeps is restored. Every page gets
+  an entry of its own, also when several open at once, and no entry is written while a step of the browser is still
+  pending. A web application is served with a fallback of every path to `index.html`, `.wasm` as
+  `application/wasm` and a `<base href>` that matches the `basePath` of `WebWindow` and `WebWindowPlatform`.
 
 ## Gallery
 

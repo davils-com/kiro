@@ -13,7 +13,9 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-audio` | `com.davils:kiro-ui-audio` | Audio players as a bar, a card, a full view and a mini player, tinted by their cover, and audio visualizers: level meters, goniometer, oscilloscope, spectrum analyzer, spectrogram, desktop visualizers, waveform and timeline clips |
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
-| `kiro-application-core` | `com.davils:kiro-application-core` | Kiro's addons on Kaddon for desktop and web applications: the `Kontext` addon |
+| `kiro-application-core` | `com.davils:kiro-application-core` | The `Kontext` addon on Kaddon, without a user interface |
+| `kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: typed routes, destinations with their content, the stack and the guards of every window, menus, links and snapshots, and the shells, widgets and hosts that show them on the desktop and in the browser |
+| `kiro-application-testing` | `com.davils:kiro-application-testing` | Test doubles for the navigation: a test host, recording routers, scripted guards, a fake window platform and a snapshot store in memory |
 
 ## Every detail is yours
 
@@ -106,8 +108,8 @@ stays in the middle of the window. `SplitSplash`, `CenteredSplash`, `ChecklistSp
 ## Application framework
 
 An application of Kiro is a host of [Kaddon](https://github.com/davils-com/kaddon): `kaddon { }` describes it, and the
-addons of Kiro in `kiro-application-core` are installed next to the addons of the application. The module has no user
-interface of its own and runs on the JVM and on WebAssembly.
+addons of Kiro are installed next to the addons of the application. `kiro-application-core` holds `Kontext`, has no
+user interface of its own and runs on the JVM and on WebAssembly; the navigation follows below.
 
 ```kotlin
 class Ledger(val currency: String)
@@ -150,6 +152,120 @@ suspend fun main() {
   fails closes the container again. Its health is up while the container runs.
 - Everything else, from the validation of the whole description to containment, timeouts, events and the shutdown in
   the phases of Knot, comes from Kaddon.
+
+## Navigation
+
+`Navigation` in `kiro-application-addon-navigation` gives every window a stack of typed pages. Routes, destinations,
+window kinds and menus are top-level values; each destination has an explicit path, so that every page has a deep
+link, and carries its content:
+
+```kotlin
+object HomeRoute : Route
+
+class ServerRoute(val id: Long) : Route
+
+val Home = destination<HomeRoute, PageRouter>(id = "home", path = "") {
+    decode { HomeRoute }
+    title { _ -> "Overview" }
+    controller { context -> context.pages }
+    content { pages -> Overview(pages) }
+}
+
+val Server = destination<ServerRoute, ServerRoute>(id = "server", path = "servers/{id}") {
+    val id = parameter(name = "id", type = ParameterTypes.Long)
+    encode { route -> set(id, route.id) }
+    decode { ServerRoute(id = get(id)) }
+    title { route -> "Server ${route.id}" }
+    controller { context -> context.route }
+    content { route -> ServerDetails(route.id) }
+}
+
+val Primary = menuKey(id = "primary")
+
+val Main = windowKind(id = "main") {
+    start(Home)
+    menus(Primary)
+}
+
+fun NavigationBuilder.console() {
+    windows(Main)
+    destinations(Home, Server)
+    menu(Primary) {
+        item(destination = Home, label = "Overview")
+        item(route = ServerRoute(id = 1), label = "Primary server")
+    }
+}
+```
+
+A route with values implements `equals` and `hashCode`. Guards, roles, conditional redirects, sections, results,
+dialogs and sheets are declared on the destination; a page moves on with `pages.navigate(Server, ServerRoute(id = 7))`.
+
+On the desktop, `Windows` shows every window of the router as a `ChromeWindow` with a shell around its pages, keeps
+the place and size of each window in the snapshot and restores them onto a screen that is still there:
+
+```kotlin
+fun main() {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val host = kaddon(scope = scope) {
+        identity {
+            name = "console"
+            version = SemanticVersion.parse("1.0.0")
+        }
+        install(Navigation) {
+            console()
+            snapshots(store = FileSnapshotStore(path))
+        }
+    }
+    runBlocking { host.start() }
+    val router = checkNotNull(host.addons.find(Navigation))
+    application(exitProcessOnExit = false) {
+        ApplicationThemeProvider(theme = Theme.light()) {
+            ApplicationMenu(router = router)
+            Windows(router = router, shell = SidebarShell(menu = Primary))
+        }
+    }
+    runBlocking { host.stop() }
+}
+```
+
+Kiro reads and writes no file: `FileSnapshotStore` stands for the application's own `SnapshotStore`. In the browser,
+`WebWindow` shows one window and connects it to the history of the browser, so that the address bar shows the deep
+link of the page and back and forward go through the leave guards:
+
+```kotlin
+fun main() {
+    val scope = MainScope()
+    val host = kaddon(scope = scope) {
+        identity {
+            name = "console"
+            version = SemanticVersion.parse("1.0.0")
+        }
+        install(Navigation) {
+            console()
+            platform = WebWindowPlatform(basePath = "/console")
+        }
+    }
+    scope.launch {
+        host.start()
+        val router = checkNotNull(host.addons.find(Navigation))
+        ComposeViewport {
+            ThemeProvider(theme = Theme.light()) {
+                WebWindow(router = router, shell = SidebarShell(menu = Primary), basePath = "/console")
+            }
+        }
+    }
+}
+```
+
+A web application must be served so that its deep links load:
+
+- every path below the base path that is not a file falls back to `index.html`, so that a reload of a deep link works;
+- `.wasm` files are served as `application/wasm`;
+- `index.html` has a `<base href>` that ends in the `basePath` given to `WebWindow` and `WebWindowPlatform`, such as
+  `<base href="/console/">`, or `/` with an empty base path.
+
+`kiro-application-testing` renders a shell or a widget without a router through `FakeWindowHandle`, records what a
+page asks of its router with `RecordingPageRouter` and starts the navigation on a test host.
 
 ## Gallery
 
