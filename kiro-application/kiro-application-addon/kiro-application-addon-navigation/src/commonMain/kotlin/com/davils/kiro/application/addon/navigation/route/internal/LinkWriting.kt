@@ -24,6 +24,7 @@ import com.davils.kore.core.outcome.Outcome
 private const val DOT: String = "."
 private const val DOTS: String = ".."
 private const val SEPARATORS: String = "/\\"
+private const val BYTE_ORDER_MARK: Char = '\uFEFF'
 
 internal fun canonicalTextOf(segments: List<String>, query: Map<String, String>): Outcome<String, LinkRefusal> {
     val refusal = countRefusalOf(segments = segments, query = query)
@@ -54,9 +55,11 @@ private fun queryRefusalOf(query: Map<String, String>): LinkRefusal? {
     return LinkRefusal.InvalidQuery.takeUnless { isNamed } ?: query.values.firstNotNullOfOrNull(::valueRefusalOf)
 }
 
-private fun valueRefusalOf(value: String): LinkRefusal? =
-    LinkRefusal.ParameterTooLong.takeIf { value.length > Limits.MAX_PARAMETER_LENGTH }
+private fun valueRefusalOf(value: String): LinkRefusal? {
+    val isEncodable = !value.startsWith(BYTE_ORDER_MARK) && PercentCodec.encode(value) != null
+    return LinkRefusal.ParameterTooLong.takeIf { value.length > Limits.MAX_PARAMETER_LENGTH }
         ?: LinkRefusal.ControlCharacter.takeIf { value.any(PercentCodec::isControl) }
-        ?: LinkRefusal.InvalidEncoding.takeIf { PercentCodec.encode(value) == null }
+        ?: LinkRefusal.InvalidEncoding.takeUnless { isEncodable }
+}
 
 private fun encoded(value: String): String = PercentCodec.encodedWellFormed(value)

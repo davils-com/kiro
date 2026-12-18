@@ -74,7 +74,8 @@ public enum class LinkRefusal {
     InvalidEscape,
 
     /**
-     * The percent-encoded bytes are no well-formed UTF-8, or start with a byte order mark.
+     * The percent-encoded bytes are no well-formed UTF-8, or a value starts with a byte order mark, which a link
+     * could not be read back with.
      *
      * @since 1.0.0
      */

@@ -39,12 +39,15 @@ private const val LONGEST_SEGMENTS: Int = 4
 private const val LONGEST_SEGMENT: Int = Limits.MAX_PATH_LENGTH / LONGEST_SEGMENTS - 1
 private const val SECRET: String = "s3cr3t-value"
 
+private const val BYTE_ORDER_MARK: Char = '\uFEFF'
+
 private val values: Arb<String> = scalarTexts(1..SHORT_VALUE)
 private val segmentValues: Arb<String> = values.filter { value ->
-    value != "." && value != ".." && '/' !in value && '\\' !in value && value.none(Char::isISOControl)
+    val isPlain = value.none(Char::isISOControl) && !value.startsWith(BYTE_ORDER_MARK)
+    value != "." && value != ".." && '/' !in value && '\\' !in value && isPlain
 }
 private val queryValues: Arb<String> = scalarTexts(0..SHORT_VALUE).filter { value ->
-    value.none(Char::isISOControl)
+    value.none(Char::isISOControl) && !value.startsWith(BYTE_ORDER_MARK)
 }
 private val anyText: Arb<String> = Arb.string(0..LONGEST_VALUE * MOST_SEGMENTS, Arb.codepoints())
 private val linkLike: Arb<String> = Arb.list(Arb.string(0..LONGEST_VALUE), 0..MOST_SEGMENTS).map { parts ->
@@ -177,6 +180,10 @@ class RouteLinkTest : FunSpec({
             RouteLink.of(listOf("a/b")).failure() shouldBe LinkRefusal.EncodedSeparator
             RouteLink.of(listOf("a\u0000")).failure() shouldBe LinkRefusal.ControlCharacter
             RouteLink.of(listOf("a\uD800")).failure() shouldBe LinkRefusal.InvalidEncoding
+            RouteLink.of(listOf("\uFEFFa")).failure() shouldBe LinkRefusal.InvalidEncoding
+            RouteLink.of(emptyList(), mapOf("q" to "\uFEFF")).failure() shouldBe LinkRefusal.InvalidEncoding
+            RouteLink.of(listOf("a\uFEFF"), mapOf("q" to "a\uFEFF")).getOrNull()?.text shouldBe
+                "/a%EF%BB%BF?q=a%EF%BB%BF"
             RouteLink.of(List(Limits.MAX_PATH_SEGMENTS + 1) { "a" }).failure() shouldBe LinkRefusal.TooManySegments
             RouteLink.of(emptyList(), mapOf("Tab" to "a")).failure() shouldBe LinkRefusal.InvalidQuery
             val tooMany = List(Limits.MAX_QUERY_PARAMETERS + 1) { index -> "p$index" to "" }.toMap()
