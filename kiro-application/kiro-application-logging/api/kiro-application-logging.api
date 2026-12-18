@@ -1,0 +1,5 @@
+public final class com/davils/kiro/application/logging/ApplicationLoggingsKt {
+	public static final fun logging-exY8QGI (Lcom/davils/kiro/application/core/ApplicationBuilder;Lcom/davils/knot/shutdown/log/FailureLogging;JLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun logging-exY8QGI$default (Lcom/davils/kiro/application/core/ApplicationBuilder;Lcom/davils/knot/shutdown/log/FailureLogging;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+

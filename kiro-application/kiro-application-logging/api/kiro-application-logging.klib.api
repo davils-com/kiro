@@ -1,0 +1,9 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-application-logging>
+final fun (com.davils.kiro.application.core/ApplicationBuilder).com.davils.kiro.application.logging/logging(com.davils.knot.shutdown.log/FailureLogging = ..., kotlin.time/Duration = ..., kotlin/Function1<com.davils.kheck.core/LoggingBuilder, kotlin/Unit>) // com.davils.kiro.application.logging/logging|logging@com.davils.kiro.application.core.ApplicationBuilder(com.davils.knot.shutdown.log.FailureLogging;kotlin.time.Duration;kotlin.Function1<com.davils.kheck.core.LoggingBuilder,kotlin.Unit>){}[0]
