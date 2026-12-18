@@ -20,13 +20,14 @@ plugins {
 
 kreate {
     project {
-        description = "Test support for the addons of Kiro: a test host with the navigation, recording page and " +
+        description = "Test support for applications of Kiro: an application that leaves the process alone, a test host with the navigation, recording page and " +
             "window routers, scripted guards, a fake window platform, a snapshot store in memory and a fake window " +
             "handle that renders a shell without a router."
     }
 }
 
 dependencies {
+    commonMainApi(project(":kiro-application:kiro-application-core"))
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-navigation"))
     commonMainApi(libs.kaddon.testing)
 }

@@ -161,6 +161,11 @@ public final class com/davils/kiro/application/testing/ScriptedRouteGuard : com/
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/application/testing/TestApplicationsKt {
+	public static final fun testApplication (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/Application;
+	public static synthetic fun testApplication$default (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/core/Application;
+}
+
 public final class com/davils/kiro/application/testing/TestNavigation {
 	public static final field $stable I
 	public final fun awaitWindow-8Mi8wO0 (Lcom/davils/kiro/application/addon/navigation/window/WindowKind;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
