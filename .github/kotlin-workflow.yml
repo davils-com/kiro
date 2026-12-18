@@ -32,6 +32,7 @@ check:
       - ":kiro-ui:kiro-ui-window:clean"
       - ":kiro-application:kiro-application-core:clean"
       - ":kiro-application:kiro-application-logging:clean"
+      - ":kiro-application:kiro-application-process:clean"
       - ":kiro-application:kiro-application-testing:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:clean"
     tasks:
@@ -43,6 +44,7 @@ check:
       - ":kiro-ui:kiro-ui-window:jar"
       - ":kiro-application:kiro-application-core:jvmJar"
       - ":kiro-application:kiro-application-logging:jvmJar"
+      - ":kiro-application:kiro-application-process:jvmJar"
       - ":kiro-application:kiro-application-testing:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:jvmJar"
     artifacts:
@@ -54,6 +56,7 @@ check:
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.jar"
       - "kiro-application/kiro-application-logging/build/libs/*.jar"
+      - "kiro-application/kiro-application-process/build/libs/*.jar"
       - "kiro-application/kiro-application-testing/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-navigation/build/libs/*.jar"
 
@@ -91,6 +94,7 @@ publish:
     - ":kiro-ui:kiro-ui-window:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-core:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-logging:publishAllPublicationsToDavilsRepository"
+    - ":kiro-application:kiro-application-process:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-testing:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:publishAllPublicationsToDavilsRepository"
 
@@ -169,6 +173,15 @@ release:
       - path: com/davils/kiro-application-logging
         artifact: kiro-application-logging
         task: ":kiro-application:kiro-application-logging:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-process-jvm
+        artifact: kiro-application-process-jvm
+        task: ":kiro-application:kiro-application-process:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-process-wasm-js
+        artifact: kiro-application-process-wasm-js
+        task: ":kiro-application:kiro-application-process:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-process
+        artifact: kiro-application-process
+        task: ":kiro-application:kiro-application-process:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kiro-application-testing-jvm
         artifact: kiro-application-testing-jvm
         task: ":kiro-application:kiro-application-testing:publishJvmPublicationToDavilsRepository"
@@ -204,6 +217,8 @@ release:
       - "kiro-application/kiro-application-core/build/libs/*.klib"
       - "kiro-application/kiro-application-logging/build/libs/*.jar"
       - "kiro-application/kiro-application-logging/build/libs/*.klib"
+      - "kiro-application/kiro-application-process/build/libs/*.jar"
+      - "kiro-application/kiro-application-process/build/libs/*.klib"
       - "kiro-application/kiro-application-testing/build/libs/*.jar"
       - "kiro-application/kiro-application-testing/build/libs/*.klib"
       - "kiro-application/kiro-application-addon/kiro-application-addon-navigation/build/libs/*.jar"
