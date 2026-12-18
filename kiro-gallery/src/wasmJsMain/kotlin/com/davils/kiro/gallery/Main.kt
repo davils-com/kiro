@@ -16,22 +16,34 @@
 
 package com.davils.kiro.gallery
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import com.davils.kiro.application.addon.navigation.host.WebWindow
+import com.davils.kiro.application.addon.navigation.host.WebWindowPlatform
+import com.davils.kiro.gallery.navigation.gallery
+import com.davils.kiro.gallery.navigation.rememberRouter
+import com.davils.kiro.gallery.shell.Appearance
+import com.davils.kiro.gallery.shell.GalleryShell
+import com.davils.kiro.ui.core.ThemeProvider
+
+private const val TITLE: String = "Kiro UI"
 
 /**
- * Starts the gallery of Kiro in the browser, filling the page it is loaded into.
+ * Starts the gallery of Kiro in the browser, filling the page it is loaded into, with an address for every demo.
  *
  * @since 1.0.0
  */
 @OptIn(ExperimentalComposeUiApi::class)
 public fun main() {
     ComposeViewport {
-        var isDark by remember { mutableStateOf(false) }
-        Gallery(isDark = isDark, onDarkChange = { dark -> isDark = dark })
+        val appearance = remember { Appearance() }
+        val router = rememberRouter(platform = WebWindowPlatform()) { gallery() }
+        ThemeProvider(theme = appearance.theme) {
+            router?.let { found ->
+                val shell = remember(found) { GalleryShell(appearance = appearance, windows = found.windows) }
+                WebWindow(router = found, shell = shell, title = { _, text -> "$text · $TITLE" })
+            }
+        }
     }
 }

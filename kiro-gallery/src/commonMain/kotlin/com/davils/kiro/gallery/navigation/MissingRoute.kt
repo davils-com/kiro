@@ -16,11 +16,6 @@
 
 package com.davils.kiro.gallery.navigation
 
-import com.davils.kiro.gallery.page.GalleryCategory
-import com.davils.kiro.gallery.page.GalleryDemo
+import com.davils.kiro.application.addon.navigation.route.Route
 
-internal sealed interface GalleryNode {
-    data class Category(val category: GalleryCategory) : GalleryNode
-
-    data class Demo(val demo: GalleryDemo) : GalleryNode
-}
+internal object MissingRoute : Route

@@ -17,14 +17,30 @@
 package com.davils.kiro.gallery.fixture
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.davils.kiro.gallery.Gallery
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.kiro.application.addon.navigation.Router
+import com.davils.kiro.application.addon.navigation.shell.WindowContent
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.gallery.shell.Appearance
+import com.davils.kiro.gallery.shell.GalleryShell
+import com.davils.kiro.ui.core.ThemeProvider
 
 @Composable
-internal fun ControlledGallery() {
-    var isDark by remember { mutableStateOf(false) }
-    Gallery(isDark = isDark, onDarkChange = { dark -> isDark = dark })
+internal fun ControlledGallery(router: Router, window: WindowHandle) {
+    val appearance = remember { Appearance() }
+    val shell = remember(router) { GalleryShell(appearance = appearance, windows = router.windows) }
+    ThemeProvider(theme = appearance.theme) { WindowContent(router = router, window = window, shell = shell) }
+}
+
+@OptIn(ExperimentalTestApi::class)
+internal fun galleryShown(steps: suspend ComposeUiTest.(router: Router, window: WindowHandle) -> Unit) {
+    runComposeUiTest {
+        withGallery { router, window ->
+            setContent { ControlledGallery(router = router, window = window) }
+            steps(router, window)
+        }
+    }
 }

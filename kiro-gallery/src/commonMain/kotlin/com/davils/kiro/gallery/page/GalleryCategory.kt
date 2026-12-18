@@ -42,4 +42,7 @@ internal enum class GalleryCategory(val label: String, val icon: IconGraphic) {
     Motion(label = "Motion", icon = Lucide.Sparkles),
     Window(label = "Window", icon = Lucide.AppWindow),
     Utilities(label = "Utilities", icon = Lucide.Wrench),
+    ;
+
+    val slug: String get() = slugOf(label)
 }

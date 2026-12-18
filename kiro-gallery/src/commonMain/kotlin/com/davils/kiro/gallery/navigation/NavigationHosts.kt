@@ -1,0 +1,51 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.gallery.navigation
+
+import com.davils.kaddon.core.Host
+import com.davils.kaddon.core.kaddon
+import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.NavigationBuilder
+import com.davils.kiro.application.addon.navigation.Router
+import com.davils.kiro.application.addon.navigation.window.WindowPlatform
+import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.version.SemanticVersion
+import kotlinx.coroutines.CoroutineScope
+
+private const val NAME: String = "kiro-gallery"
+
+private val VERSION: SemanticVersion = SemanticVersion(major = 1, minor = 0, patch = 0)
+
+internal fun navigationHost(
+    scope: CoroutineScope,
+    platform: WindowPlatform = WindowPlatform.MULTIPLE,
+    configure: NavigationBuilder.() -> Unit,
+): Host = kaddon(scope = scope) {
+    identity {
+        name = NAME
+        version = VERSION
+    }
+    install(Navigation) {
+        this.platform = platform
+        configure()
+    }
+}
+
+internal suspend fun Host.startedRouter(): Router? {
+    val failure = start().failureOrNull()
+    return addons.find(Navigation).takeIf { failure == null }
+}

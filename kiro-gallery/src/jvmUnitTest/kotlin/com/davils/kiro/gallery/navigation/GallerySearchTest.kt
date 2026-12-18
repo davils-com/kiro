@@ -16,25 +16,39 @@
 
 package com.davils.kiro.gallery.navigation
 
+import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.gallery.demo.demos
+import com.davils.kiro.gallery.fixture.withGallery
 import com.davils.kiro.gallery.page.GalleryCategory
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private suspend fun nodes(): List<MenuNode> = withGallery { router, window ->
+    val menu = checkNotNull(router.menuOf(window = window, key = DemoMenu))
+    menu.nodes.value
+}
+
 class GallerySearchTest : FunSpec({
     context("search") {
         test("groups every demo by its category without a query") {
-            val matches = matchesOf(demos = demos, query = " ")
+            val matches = matchesOf(nodes = nodes(), query = " ")
+            val shown = demos.map { demo -> demo.category }.toSet()
+            val categories = GalleryCategory.entries.filter { category -> category in shown }
 
             matches.values.sumOf { found -> found.size } shouldBe demos.size
-            matches.keys.toList() shouldBe GalleryCategory.entries
+            matches.keys.map { group -> group.label } shouldBe categories.map { category -> category.label }
         }
 
         test("finds demos by name and by category") {
-            val menus = matchesOf(demos = demos, query = "menu").values.flatten()
-            menus.map { demo -> demo.name } shouldBe
+            val menus = matchesOf(nodes = nodes(), query = "menu").values.flatten()
+            menus.map { item -> item.label } shouldBe
                 listOf("Context Menu", "Dropdown Menu", "Menubar", "Navigation Menu")
-            matchesOf(demos = demos, query = "conversation").keys shouldBe setOf(GalleryCategory.Conversation)
+            matchesOf(nodes = nodes(), query = "conversation").keys.map { group -> group.label } shouldBe
+                listOf(GalleryCategory.Conversation.label)
+        }
+
+        test("finds no active item before a demo is open") {
+            activeIdOf(nodes()) shouldBe null
         }
     }
 })

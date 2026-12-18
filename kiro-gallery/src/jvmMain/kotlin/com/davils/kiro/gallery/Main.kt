@@ -17,7 +17,16 @@
 package com.davils.kiro.gallery
 
 import androidx.compose.ui.window.application
+import com.davils.kiro.gallery.navigation.gallery
+import com.davils.kiro.gallery.navigation.navigationHost
+import com.davils.kiro.gallery.navigation.startedRouter
 import com.davils.kiro.ui.window.application.DesktopEnvironment
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 
 private const val NAME: String = "Kiro UI"
 
@@ -28,5 +37,13 @@ private const val NAME: String = "Kiro UI"
  */
 public fun main() {
     DesktopEnvironment.prepare(name = NAME)
-    application { GalleryWindow(onQuit = ::exitApplication) }
+    val scope = galleryScope()
+    val host = navigationHost(scope = scope) { gallery() }
+    val router = checkNotNull(runBlocking { host.startedRouter() }) { "The navigation of the gallery did not start" }
+    application(exitProcessOnExit = false) { GalleryApplication(router = router) }
+    val _ = runBlocking { host.stop() }
+    scope.cancel()
 }
+
+private fun galleryScope(dispatcher: CoroutineDispatcher = Dispatchers.Default): CoroutineScope =
+    CoroutineScope(SupervisorJob() + dispatcher)

@@ -36,6 +36,24 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.ThemeProvider
 
+private const val WAIT: Long = 10_000L
+
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.isShown(text: String): Boolean {
+    val nodes = onAllNodesWithText(text).fetchSemanticsNodes()
+    return nodes.isNotEmpty()
+}
+
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.waitFor(text: String) {
+    waitUntil(timeoutMillis = WAIT) { isShown(text) }
+}
+
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.waitForGone(text: String) {
+    waitUntil(timeoutMillis = WAIT) { !isShown(text) }
+}
+
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.first(text: String): SemanticsNodeInteraction = onAllNodesWithText(text).onFirst()
 

@@ -23,23 +23,24 @@ import com.davils.kiro.gallery.fixture.click
 import com.davils.kiro.gallery.fixture.first
 import com.davils.kiro.gallery.fixture.shown
 import com.davils.kiro.ui.components.menubar.Menubar
+import com.davils.kiro.ui.components.menubar.MenubarScope
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
 private const val ZOOM: Int = 125
 
-private fun quitsOf(test: (menus: GalleryMenus) -> Unit): Int {
-    var quits = 0
-    test(GalleryMenus(onQuit = { quits += 1 }))
-    return quits
+private fun eventsOf(test: (menus: GalleryMenus, events: MutableList<String>) -> Unit): List<String> {
+    val events = mutableListOf<String>()
+    test(GalleryMenus(onNewWindow = { events += "window" }, onQuit = { events += "quit" }), events)
+    return events.toList()
 }
 
 @OptIn(ExperimentalTestApi::class)
 class GalleryMenusTest : FunSpec({
     context("gallery menus") {
         test("describe file, edit and view menus that keep their state and quit") {
-            val quits = quitsOf { menus ->
-                shown(content = { Menubar(content = menus::describe) }) {
+            val events = eventsOf { menus, _ ->
+                shown(content = { Menubar(content = { menus.describe(scope = this) }) }) {
                     click("Edit")
                     click("Undo")
                     click("View")
@@ -55,7 +56,25 @@ class GalleryMenusTest : FunSpec({
                 menus.zoom shouldBe ZOOM
             }
 
-            quits shouldBe 1
+            events shouldBe listOf("quit")
+        }
+
+        test("open a new window and walk back and forward") {
+            val events = eventsOf { menus, events ->
+                val content: MenubarScope.() -> Unit = {
+                    menus.describe(scope = this, onBack = { events += "back" }, onForward = { events += "forward" })
+                }
+                shown(content = { Menubar(content = content) }) {
+                    click("File")
+                    click("New Window")
+                    click("Go")
+                    click("Back")
+                    click("Go")
+                    click("Forward")
+                }
+            }
+
+            events shouldBe listOf("window", "back", "forward")
         }
     }
 })

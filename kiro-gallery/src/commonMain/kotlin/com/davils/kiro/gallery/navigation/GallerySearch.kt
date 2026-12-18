@@ -16,19 +16,25 @@
 
 package com.davils.kiro.gallery.navigation
 
-import com.davils.kiro.gallery.page.GalleryCategory
-import com.davils.kiro.gallery.page.GalleryDemo
+import com.davils.kiro.application.addon.navigation.menu.MenuNode
 
-internal fun matchesOf(demos: List<GalleryDemo>, query: String): Map<GalleryCategory, List<GalleryDemo>> {
+internal fun matchesOf(nodes: List<MenuNode>, query: String): Map<MenuNode.Group, List<MenuNode.Item>> {
     val needle = query.trim()
-    val found = demos.filter { demo -> isMatch(demo = demo, needle = needle) }
-    val grouped = found.groupBy { demo -> demo.category }
-    return GalleryCategory.entries
-        .mapNotNull { category -> grouped[category]?.let { list -> category to list } }
-        .toMap()
+    val groups = nodes.filterIsInstance<MenuNode.Group>()
+    return groups.associateWith { group -> itemsOf(group = group, needle = needle) }.filterValues { items ->
+        items.isNotEmpty()
+    }
 }
 
-private fun isMatch(demo: GalleryDemo, needle: String): Boolean {
-    if (needle.isEmpty()) return true
-    return demo.name.contains(needle, ignoreCase = true) || demo.category.label.contains(needle, ignoreCase = true)
+internal fun activeIdOf(nodes: List<MenuNode>): String? {
+    val groups = nodes.filterIsInstance<MenuNode.Group>()
+    val items = groups.flatMap { group -> group.children.filterIsInstance<MenuNode.Item>() }
+    return items.firstOrNull { item -> item.isActive }?.id
+}
+
+private fun itemsOf(group: MenuNode.Group, needle: String): List<MenuNode.Item> {
+    val items = group.children.filterIsInstance<MenuNode.Item>()
+    val isGroupMatch = needle.isEmpty() || group.label.contains(needle, ignoreCase = true)
+    if (isGroupMatch) return items
+    return items.filter { item -> item.label.contains(needle, ignoreCase = true) }
 }

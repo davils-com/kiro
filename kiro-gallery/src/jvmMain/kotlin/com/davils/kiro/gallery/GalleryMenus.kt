@@ -29,21 +29,25 @@ private val zooms: List<Int> = listOf(90, DEFAULT_ZOOM, 125)
 
 private val idle: () -> Unit = {}
 
-internal class GalleryMenus(private val onQuit: () -> Unit) {
+internal class GalleryMenus(private val onNewWindow: () -> Unit, private val onQuit: () -> Unit) {
     var isStatusBarVisible: Boolean by mutableStateOf(true)
         private set
 
     var zoom: Int by mutableIntStateOf(DEFAULT_ZOOM)
         private set
 
-    fun describe(scope: MenubarScope) {
+    fun describe(scope: MenubarScope, onBack: () -> Unit = idle, onForward: () -> Unit = idle) {
         scope.menu(label = "File") { file() }
         scope.menu(label = "Edit") { edit() }
         scope.menu(label = "View") { view() }
+        scope.menu(label = "Go") {
+            item(label = "Back", onClick = onBack, shortcut = "⌥←")
+            item(label = "Forward", onClick = onForward, shortcut = "⌥→")
+        }
     }
 
     private fun MenuScope.file() {
-        item(label = "New Window", onClick = idle, shortcut = "⌘N")
+        item(label = "New Window", onClick = onNewWindow, shortcut = "⌘N")
         item(label = "Open…", onClick = idle, shortcut = "⌘O")
         sub(label = "Open Recent") {
             item(label = "inventory.kide", onClick = idle)
