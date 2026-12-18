@@ -16,6 +16,8 @@
 
 package com.davils.kiro.application.addon.navigation.outlet
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -45,6 +47,10 @@ import com.davils.kiro.application.addon.navigation.bench.framesUntil
 import com.davils.kiro.application.addon.navigation.bench.isShown
 import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
+import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
+import com.davils.kiro.application.addon.navigation.guard.LeaveReason
+import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
+import com.davils.kiro.application.addon.navigation.guard.internal.PendingConfirmation
 import com.davils.kiro.application.addon.navigation.outlet.internal.dismiss
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.ui.components.text.Text
@@ -59,6 +65,14 @@ import kotlin.time.Duration.Companion.seconds
 private const val SLOW: Int = 10
 
 private const val DRAWER_PAGE: String = "Drawer page"
+
+private const val QUIT: String = "Quit the application?"
+
+private const val CLOSE: String = "Close this window?"
+
+private const val STAY: String = "Stay"
+
+private const val LEAVE: String = "Leave"
 
 @OptIn(ExperimentalTestApi::class)
 class OutletTest : FunSpec({
@@ -153,12 +167,12 @@ class OutletTest : FunSpec({
                 val staying = bench.async { pages.back() }
                 waitFor("Leave this page?")
                 onNodeWithText("Changes that are not saved will be lost.").assertExists()
-                onNodeWithText("Stay").performClick()
+                onNodeWithText(STAY).performClick()
                 staying.await().isSuccess shouldBe false
                 bench.routes() shouldBe listOf(HomeRoute, EditorRoute)
                 val leaving = bench.async { pages.back() }
-                waitFor("Leave")
-                onNodeWithText("Leave").performClick()
+                waitFor(LEAVE)
+                onNodeWithText(LEAVE).performClick()
                 leaving.await().isSuccess shouldBe true
                 waitFor(HOME_PAGE)
             }
@@ -190,6 +204,37 @@ class OutletTest : FunSpec({
                 setContent { Themed { Outlet(pages = bench.pages) } }
                 val _ = bench.real { pages.navigate(ServerPage, ServerRoute(id = 7)) {} }
                 waitFor("Server page 7")
+            }
+        }
+    }
+
+    context("a leave dialog") {
+        test("blocks while a real question is pending, leaves on confirm and stays on cancel") {
+            benchUiTest { bench ->
+                val confirmation = PendingConfirmation()
+                val entries = bench.pages.stack.value.entries
+                val entry = entries.last()
+                setContent {
+                    Themed {
+                        val request by confirmation.pending.collectAsState()
+                        LeaveDialog(request = request, onLeave = confirmation::confirm, onStay = confirmation::cancel)
+                    }
+                }
+                val leaving = bench.async { confirmation.ask(LeaveRequest(entry = entry, reason = LeaveReason.Exit)) }
+                waitFor(QUIT)
+                leaving.isActive shouldBe true
+                onNodeWithText(LEAVE).performClick()
+                leaving.await() shouldBe LeaveDecision.Leave
+                waitForGone(QUIT)
+                val staying = bench.async {
+                    confirmation.ask(LeaveRequest(entry = entry, reason = LeaveReason.CloseWindow))
+                }
+                waitFor(CLOSE)
+                staying.isActive shouldBe true
+                onNodeWithText(STAY).performClick()
+                staying.await() shouldBe LeaveDecision.Stay
+                waitForGone(CLOSE)
+                confirmation.pending.value shouldBe null
             }
         }
     }
