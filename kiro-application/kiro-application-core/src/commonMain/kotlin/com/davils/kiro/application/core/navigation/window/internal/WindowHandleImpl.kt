@@ -20,7 +20,9 @@ import com.davils.kiro.application.core.navigation.guard.LeaveReason
 import com.davils.kiro.application.core.navigation.guard.internal.PendingConfirmation
 import com.davils.kiro.application.core.navigation.stack.BackStack
 import com.davils.kiro.application.core.navigation.stack.PageRouter
+import com.davils.kiro.application.core.navigation.stack.internal.ConditionWatcher
 import com.davils.kiro.application.core.navigation.stack.internal.PageRouterImpl
+import com.davils.kiro.application.core.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.core.navigation.stack.internal.rootRouterOf
 import com.davils.kiro.application.core.navigation.window.WindowHandle
 import com.davils.kiro.application.core.navigation.window.WindowId
@@ -51,15 +53,18 @@ internal class WindowHandleImpl(override val kind: WindowKind, environment: Wind
 
     val scope: CoroutineScope = childOf(environment.pages.scope)
 
-    val router: PageRouterImpl = rootRouterOf(
-        environment.pages.copy(
-            scope = scope,
-            destinations = WindowDestinations(base = environment.pages.destinations, kind = kind),
-            observer = environment.observer.pagesOf(window = this, base = environment.pages.observer),
-            confirmation = PendingConfirmation(),
-            window = this,
-        ),
+    private val routing: RouterEnvironment = environment.pages.copy(
+        scope = scope,
+        destinations = WindowDestinations(base = environment.pages.destinations, kind = kind),
+        observer = environment.observer.pagesOf(window = this, base = environment.pages.observer),
+        confirmation = PendingConfirmation(),
+        window = this,
     )
+
+    val router: PageRouterImpl = rootRouterOf(routing)
+
+    val watcher: ConditionWatcher =
+        ConditionWatcher(router = router, environment = routing, fixed = environment.conditions + kind.conditions)
 
     override val pages: PageRouter get() = router
 

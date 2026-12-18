@@ -63,4 +63,11 @@ public enum class NavigationKind {
      * @since 1.0.0
      */
     Redirect,
+
+    /**
+     * A reactive redirect whose condition turned true, or its return once the condition ended.
+     *
+     * @since 1.0.0
+     */
+    Condition,
 }

@@ -183,6 +183,13 @@ public object Limits {
     public const val MAX_TITLE_LENGTH: Int = 256
 
     /**
+     * The most reactive redirects declared in one place: the navigation, one window kind or one destination.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_CONDITIONS: Int = 16
+
+    /**
      * The longest timeout of the navigation.
      *
      * @since 1.0.0

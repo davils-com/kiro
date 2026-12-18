@@ -34,6 +34,12 @@ internal interface NavigationObserver {
 
     fun guarded(destination: Destination<*, *>, elapsed: Duration) = Unit
 
+    fun conditionEntered(destination: Destination<*, *>) = Unit
+
+    fun conditionLeft(destination: Destination<*, *>) = Unit
+
+    fun conditionFailed(cause: Throwable) = Unit
+
     companion object {
         val NONE: NavigationObserver = object : NavigationObserver {
             override fun settled(request: NavigationRequest, result: NavigationResult) = Unit

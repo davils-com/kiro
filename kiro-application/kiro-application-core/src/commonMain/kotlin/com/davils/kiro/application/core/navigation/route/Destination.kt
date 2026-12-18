@@ -21,6 +21,7 @@ package com.davils.kiro.application.core.navigation.route
 import com.davils.kiro.application.core.navigation.Limits
 import com.davils.kiro.application.core.navigation.ViolationCodes
 import com.davils.kiro.application.core.navigation.guard.RouteGuard
+import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.core.navigation.internal.Names
 import com.davils.kiro.application.core.navigation.route.internal.DestinationSpec
 import com.davils.kiro.application.core.navigation.stack.EntryContext
@@ -98,6 +99,8 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
     private val controller: (EntryContext<R>) -> C = spec.controller ?: unitController()
 
     internal val guards: List<RouteGuard> = spec.admission.guards.immutableList()
+
+    internal val conditions: List<RedirectCondition> = spec.admission.conditions.immutableList()
 
     /**
      * The roles of the current principal that a route of this destination requires; empty for a destination anyone
@@ -196,6 +199,10 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
         if (hasTooManyGuards) fail("must have at most ${Limits.MAX_GUARDS} guards", ViolationCodes.TOO_MANY)
         validateSections()
         validateRoles()
+        val hasTooManyConditions = conditions.size > Limits.MAX_CONDITIONS
+        if (hasTooManyConditions) {
+            fail("must redirect at most ${Limits.MAX_CONDITIONS} times", ViolationCodes.TOO_MANY_CONDITIONS)
+        }
     }
 
     /**

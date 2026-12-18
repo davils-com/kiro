@@ -158,4 +158,35 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val START_NOT_ALLOWED: ViolationCode = ViolationCode("kiro.application.navigation.start-not-allowed")
+
+    /**
+     * A navigation, a window kind or a destination declares more than [Limits.MAX_CONDITIONS] reactive redirects.
+     *
+     * @since 1.0.0
+     */
+    public val TOO_MANY_CONDITIONS: ViolationCode = ViolationCode("kiro.application.navigation.too-many-conditions")
+
+    /**
+     * A reactive redirect leads to a route of no destination of the navigation.
+     *
+     * @since 1.0.0
+     */
+    public val CONDITION_TARGET_UNKNOWN: ViolationCode =
+        ViolationCode("kiro.application.navigation.condition-target-unknown")
+
+    /**
+     * A reactive redirect leads to a destination shown as a dialog or a sheet instead of a page.
+     *
+     * @since 1.0.0
+     */
+    public val CONDITION_TARGET_NOT_A_PAGE: ViolationCode =
+        ViolationCode("kiro.application.navigation.condition-target-not-a-page")
+
+    /**
+     * A reactive redirect leads to a destination that requires a role.
+     *
+     * @since 1.0.0
+     */
+    public val CONDITION_TARGET_REQUIRES_ROLE: ViolationCode =
+        ViolationCode("kiro.application.navigation.condition-target-requires-role")
 }

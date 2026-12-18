@@ -43,6 +43,7 @@ public final class com/davils/kiro/application/core/kontext/ViolationCodes {
 public final class com/davils/kiro/application/core/navigation/Limits {
 	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/Limits;
 	public static final field MAX_CLOSE_HANDLERS I
+	public static final field MAX_CONDITIONS I
 	public static final field MAX_DESTINATIONS I
 	public static final field MAX_FORWARD I
 	public static final field MAX_GUARDS I
@@ -95,6 +96,9 @@ public final class com/davils/kiro/application/core/navigation/TimeoutsBuilder :
 
 public final class com/davils/kiro/application/core/navigation/ViolationCodes {
 	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/ViolationCodes;
+	public final fun getCONDITION_TARGET_NOT_A_PAGE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getCONDITION_TARGET_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getCONDITION_TARGET_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_DESTINATION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_PARAMETER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_SECTION-J_S2PC0 ()Ljava/lang/String;
@@ -113,7 +117,20 @@ public final class com/davils/kiro/application/core/navigation/ViolationCodes {
 	public final fun getSTART_NOT_ALLOWED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSTART_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTOO_MANY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_CONDITIONS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getUNBOUND_PARAMETER-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/guard/ConditionBuilder {
+	public final fun allow ([Lcom/davils/kiro/application/core/navigation/route/Destination;)V
+	public final fun getLaunch ()Lcom/davils/kiro/application/core/navigation/stack/Launch;
+	public final fun isForced ()Z
+	public final fun isHolding ()Z
+	public final fun isReturning ()Z
+	public final fun setForced (Z)V
+	public final fun setHolding (Z)V
+	public final fun setLaunch (Lcom/davils/kiro/application/core/navigation/stack/Launch;)V
+	public final fun setReturning (Z)V
 }
 
 public final class com/davils/kiro/application/core/navigation/guard/Denial {
@@ -126,6 +143,7 @@ public final class com/davils/kiro/application/core/navigation/guard/Denial {
 }
 
 public final class com/davils/kiro/application/core/navigation/guard/Denial$Companion {
+	public final fun getCONDITION_ACTIVE ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getNOT_A_PAGE ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getROLE_REQUIRED ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getSTACK_FULL ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
@@ -176,6 +194,7 @@ public final class com/davils/kiro/application/core/navigation/guard/LeaveReason
 	public static final field Abandoned Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;
 	public static final field Back Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;
 	public static final field CloseWindow Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;
+	public static final field Condition Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;
 	public static final field Exit Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;
 	public static final field Navigate Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;
 	public static final field Revoked Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;
@@ -193,6 +212,7 @@ public final class com/davils/kiro/application/core/navigation/guard/LeaveReques
 
 public final class com/davils/kiro/application/core/navigation/guard/NavigationKind : java/lang/Enum {
 	public static final field Back Lcom/davils/kiro/application/core/navigation/guard/NavigationKind;
+	public static final field Condition Lcom/davils/kiro/application/core/navigation/guard/NavigationKind;
 	public static final field Forward Lcom/davils/kiro/application/core/navigation/guard/NavigationKind;
 	public static final field Link Lcom/davils/kiro/application/core/navigation/guard/NavigationKind;
 	public static final field Navigate Lcom/davils/kiro/application/core/navigation/guard/NavigationKind;
@@ -240,6 +260,8 @@ public final class com/davils/kiro/application/core/navigation/route/Destination
 	public final fun guard (Lcom/davils/kiro/application/core/navigation/guard/RouteGuard;)V
 	public final fun parameter (Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/route/ParameterType;)Lcom/davils/kiro/application/core/navigation/route/Parameter;
 	public final fun query (Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/route/ParameterType;)Lcom/davils/kiro/application/core/navigation/route/Parameter;
+	public final fun redirectWhen (Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun redirectWhen$default (Lcom/davils/kiro/application/core/navigation/route/DestinationBuilder;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun requires ([Ljava/lang/String;)V
 	public final fun sections (Lkotlin/jvm/functions/Function1;)V
 	public final fun setPresentation (Lcom/davils/kiro/application/core/navigation/route/Presentation;)V
@@ -691,6 +713,8 @@ public final class com/davils/kiro/application/core/navigation/window/WindowKind
 	public final fun destinations ([Lcom/davils/kiro/application/core/navigation/route/Destination;)V
 	public final fun getInstances ()Lcom/davils/kiro/application/core/navigation/window/WindowInstances;
 	public final fun getOnLastClosed ()Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;
+	public final fun redirectWhen (Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun redirectWhen$default (Lcom/davils/kiro/application/core/navigation/window/WindowKindBuilder;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun setInstances (Lcom/davils/kiro/application/core/navigation/window/WindowInstances;)V
 	public final fun setOnLastClosed (Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;)V
 	public final fun start (Lcom/davils/kiro/application/core/navigation/route/Destination;)V

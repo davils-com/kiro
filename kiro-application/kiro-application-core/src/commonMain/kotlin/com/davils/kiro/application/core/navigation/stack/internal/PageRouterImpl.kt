@@ -33,6 +33,7 @@ import com.davils.kiro.application.core.navigation.stack.ResultKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 private val UNREFUSED: NavigationResult = NavigationResult.NoHistory
 
@@ -40,6 +41,9 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
     private val queue: RequestQueue = RequestQueue()
     private val transitions: Transitions = Transitions(environment = environment, pages = this)
     private val stacks: MutableStateFlow<BackStack> get() = transitions.stacks
+    private val settled: MutableStateFlow<Long> = MutableStateFlow(0L)
+
+    val settles: StateFlow<Long> = settled.asStateFlow()
 
     override val stack: StateFlow<BackStack> = transitions.stacks.asStateFlow()
 
@@ -68,7 +72,7 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
         }
     }
 
-    override suspend fun back(): NavigationResult = queue.submit { settlement ->
+    override suspend fun back(): NavigationResult = submit { settlement ->
         val current = stacks.value
         val index = current.entries.lastIndex - 1
         when (current.hasBack) {
@@ -77,16 +81,9 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
         }
     }
 
-    override suspend fun backTo(id: EntryId): NavigationResult = queue.submit { settlement ->
-        val current = stacks.value
-        val index = current.entries.indexOfFirst { entry -> entry.id == id }
-        when (index >= 0) {
-            true -> transitions.backed(current = current, index = index, settlement = settlement)
-            false -> NavigationResult.NotFound
-        }
-    }
+    override suspend fun backTo(id: EntryId): NavigationResult = backedTo(id = id, passage = Passage.BACK)
 
-    override suspend fun forward(): NavigationResult = queue.submit { settlement ->
+    override suspend fun forward(): NavigationResult = submit { settlement ->
         val current = stacks.value
         val next = current.forwardTargets.firstOrNull()
         val step = next?.let { target ->
@@ -107,15 +104,32 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
     }
 
     suspend fun replace(targets: List<Target>, kind: NavigationKind): NavigationResult =
-        queue.submit { settlement -> transitions.replaced(targets = targets, kind = kind, settlement = settlement) }
+        submit { settlement -> transitions.replaced(targets = targets, kind = kind, settlement = settlement) }
 
     suspend fun navigateTo(target: Target, options: NavigationOptions, kind: NavigationKind): NavigationResult {
         val known = target.takeIf { found -> environment.destinations.isKnown(found.destination) }
-        return submitted(target = known, options = options, waiter = null, kind = kind)
+        val found = known ?: return NavigationResult.NotFound
+        val isExempt = kind == NavigationKind.Condition
+        val step = Step(target = found, options = options, kind = kind, isExempt = isExempt)
+        return submit { settlement -> transitions.stepped(step = step, settlement = settlement) }
+    }
+
+    suspend fun forceTo(target: Target, options: NavigationOptions): NavigationResult {
+        val settlement = Settlement()
+        val kind = NavigationKind.Condition
+        val step = Step(target = target, options = options, kind = kind, isExempt = true, isForced = true)
+        queue.force { val _ = settlement.settle(transitions.stepped(step = step, settlement = settlement)) }
+        return settlement.result ?: NavigationResult.Cancelled
+    }
+
+    suspend fun returnTo(id: EntryId): NavigationResult = backedTo(id = id, passage = Passage.CONDITION)
+
+    fun hold(destinations: Set<Destination<*, *>>?) {
+        transitions.hold.value = destinations
     }
 
     suspend fun asked(reason: LeaveReason): NavigationResult? {
-        val result = queue.submit { _ -> transitions.refusalOfLeaving(reason) ?: UNREFUSED }
+        val result = submit { _ -> transitions.refusalOfLeaving(reason) ?: UNREFUSED }
         return result.takeUnless { found -> found === UNREFUSED }
     }
 
@@ -145,14 +159,24 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
         return destination.targetOf(route).takeIf { isKnown }
     }
 
-    private suspend fun submitted(
-        target: Target?,
-        options: NavigationOptions,
-        waiter: Waiter<*>?,
-        kind: NavigationKind = NavigationKind.Navigate,
-    ): NavigationResult {
+    private suspend fun backedTo(id: EntryId, passage: Passage): NavigationResult = submit { settlement ->
+        val current = stacks.value
+        val index = current.entries.indexOfFirst { entry -> entry.id == id }
+        when (index >= 0) {
+            true -> transitions.backed(current = current, index = index, settlement = settlement, passage = passage)
+            false -> NavigationResult.NotFound
+        }
+    }
+
+    private suspend fun submit(work: suspend (Settlement) -> NavigationResult): NavigationResult {
+        val result = queue.submit(work)
+        settled.update { count -> count + 1 }
+        return result
+    }
+
+    private suspend fun submitted(target: Target?, options: NavigationOptions, waiter: Waiter<*>?): NavigationResult {
         val found = target ?: return NavigationResult.NotFound
-        val step = Step(target = found, options = options, kind = kind, waiter = waiter)
-        return queue.submit { settlement -> transitions.stepped(step = step, settlement = settlement) }
+        val step = Step(target = found, options = options, kind = NavigationKind.Navigate, waiter = waiter)
+        return submit { settlement -> transitions.stepped(step = step, settlement = settlement) }
     }
 }

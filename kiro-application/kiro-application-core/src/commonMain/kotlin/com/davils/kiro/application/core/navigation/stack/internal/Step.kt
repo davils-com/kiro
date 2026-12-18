@@ -25,4 +25,6 @@ internal class Step(
     val kind: NavigationKind,
     val waiter: Waiter<*>? = null,
     val forward: List<Target> = emptyList(),
+    val isExempt: Boolean = false,
+    val isForced: Boolean = false,
 )

@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.core.navigation.window.internal
 
+import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.core.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.core.navigation.window.WindowPlatform
 
@@ -26,4 +27,5 @@ internal class WindowEnvironment(
     val pipeline: WindowPipeline = WindowPipeline.DIRECT,
     val observer: WindowObserver = WindowObserver.NONE,
     val exit: suspend () -> Unit = {},
+    val conditions: List<RedirectCondition> = emptyList(),
 )

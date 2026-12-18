@@ -44,7 +44,7 @@ class PipelineTest : FunSpec({
                     NavigationKind.Back -> NavigationResult.Denied(AUDITED)
 
                     NavigationKind.Navigate, NavigationKind.Forward, NavigationKind.Link, NavigationKind.Restore,
-                    NavigationKind.Redirect,
+                    NavigationKind.Redirect, NavigationKind.Condition,
                     -> proceed()
                 }
             }

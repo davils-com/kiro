@@ -16,13 +16,16 @@
 
 package com.davils.kiro.application.core.navigation.route
 
+import com.davils.kiro.application.core.navigation.guard.ConditionBuilder
 import com.davils.kiro.application.core.navigation.guard.RouteGuard
+import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.core.navigation.route.internal.AdmissionSpec
 import com.davils.kiro.application.core.navigation.route.internal.CodecSpec
 import com.davils.kiro.application.core.navigation.route.internal.DestinationSpec
 import com.davils.kiro.application.core.navigation.stack.EntryContext
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.reflect.KClass
 
 /**
@@ -50,6 +53,7 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
     private val guards: MutableList<RouteGuard> = mutableListOf()
     private var sections: List<Section> = emptyList()
     private val roles: MutableSet<String> = linkedSetOf()
+    private val conditions: MutableList<RedirectCondition> = mutableListOf()
 
     override val subject: String get() = "destination"
 
@@ -197,6 +201,21 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
         this.roles += roles
     }
 
+    /**
+     * Redirects the router of a window to [to] while [condition] is true and an entry of this destination is its top
+     * page, as [ConditionBuilder] describes. The redirects of the navigation and of the window kind come first; among
+     * those of this destination, the one declared first wins.
+     *
+     * @param condition the condition; a flow that fails counts as false.
+     * @param to the route to show, of a page that needs no role.
+     * @param block describes how the redirect behaves.
+     * @since 1.0.0
+     */
+    public fun redirectWhen(condition: StateFlow<Boolean>, to: Route, block: ConditionBuilder.() -> Unit = {}) {
+        checkOpen()
+        conditions += ConditionBuilder.conditionOf(condition = condition, to = to, block = block)
+    }
+
     override fun assemble(): Destination<R, C> = Destination(
         DestinationSpec(
             id = id,
@@ -207,7 +226,11 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
             codec = CodecSpec(parameters = parameters, encoder = encoder, decoder = decoder),
             title = title,
             controller = controller,
-            admission = AdmissionSpec(guards = guards.toList(), roles = roles.toSet()),
+            admission = AdmissionSpec(
+                guards = guards.toList(),
+                roles = roles.toSet(),
+                conditions = conditions.toList(),
+            ),
             sections = sections,
         ),
     )

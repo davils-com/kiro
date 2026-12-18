@@ -17,6 +17,7 @@
 package com.davils.kiro.application.core.navigation.fixture
 
 import com.davils.kiro.application.core.navigation.Timeouts
+import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.core.navigation.window.WindowPlatform
 import com.davils.kiro.application.core.navigation.window.internal.KindLookup
 import com.davils.kiro.application.core.navigation.window.internal.WindowPipeline
@@ -27,4 +28,5 @@ internal class DeskOptions(
     val kinds: KindLookup = KindLookup { _ -> true },
     val access: Access = Access(),
     val timeouts: Timeouts = Timeouts.DEFAULT,
+    val conditions: List<RedirectCondition> = emptyList(),
 )

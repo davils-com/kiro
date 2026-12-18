@@ -20,6 +20,7 @@ package com.davils.kiro.application.core.navigation.window
 
 import com.davils.kiro.application.core.navigation.Limits
 import com.davils.kiro.application.core.navigation.ViolationCodes
+import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.core.navigation.internal.Names
 import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.route.Presentation
@@ -27,6 +28,7 @@ import com.davils.kiro.application.core.navigation.route.Route
 import com.davils.kiro.application.core.navigation.stack.internal.Target
 import com.davils.kiro.application.core.navigation.window.internal.WindowKindSpec
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.collection.immutableSet
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -44,6 +46,8 @@ public class WindowKind internal constructor(spec: WindowKindSpec) : Validatable
     private val startOrNull: Destination<*, *>? = spec.start
 
     internal val startRoute: Route? = spec.startRoute
+
+    internal val conditions: List<RedirectCondition> = spec.conditions.immutableList()
 
     private val allowed: Set<Destination<*, *>> = allowedOf(spec.destinations)
 
@@ -102,6 +106,10 @@ public class WindowKind internal constructor(spec: WindowKindSpec) : Validatable
         }
         if (first.roles.isNotEmpty()) fail(::start, "must need no role", ViolationCodes.START_REQUIRES_ROLE)
         if (!allows(first)) fail(::start, "must be one of the destinations", ViolationCodes.START_NOT_ALLOWED)
+        val hasTooManyConditions = conditions.size > Limits.MAX_CONDITIONS
+        if (hasTooManyConditions) {
+            fail("must redirect at most ${Limits.MAX_CONDITIONS} times", ViolationCodes.TOO_MANY_CONDITIONS)
+        }
         val hasTooMany = destinations.size > Limits.MAX_DESTINATIONS
         if (hasTooMany) {
             fail(::destinations, "must hold at most ${Limits.MAX_DESTINATIONS}", ViolationCodes.TOO_MANY)

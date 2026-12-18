@@ -73,6 +73,7 @@ internal suspend fun desk(
             pipeline = options.pipeline,
             observer = log,
             exit = { exits.update { count -> count + 1 } },
+            conditions = options.conditions,
         )
         Desk(scope = scope, router = WindowRouterImpl(environment), journal = journal, log = log, exits = exits).block()
     } finally {

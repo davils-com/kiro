@@ -21,6 +21,7 @@ final enum class com.davils.kiro.application.core.navigation.guard/LeaveReason :
     enum entry Abandoned // com.davils.kiro.application.core.navigation.guard/LeaveReason.Abandoned|null[0]
     enum entry Back // com.davils.kiro.application.core.navigation.guard/LeaveReason.Back|null[0]
     enum entry CloseWindow // com.davils.kiro.application.core.navigation.guard/LeaveReason.CloseWindow|null[0]
+    enum entry Condition // com.davils.kiro.application.core.navigation.guard/LeaveReason.Condition|null[0]
     enum entry Exit // com.davils.kiro.application.core.navigation.guard/LeaveReason.Exit|null[0]
     enum entry Navigate // com.davils.kiro.application.core.navigation.guard/LeaveReason.Navigate|null[0]
     enum entry Revoked // com.davils.kiro.application.core.navigation.guard/LeaveReason.Revoked|null[0]
@@ -35,6 +36,7 @@ final enum class com.davils.kiro.application.core.navigation.guard/LeaveReason :
 
 final enum class com.davils.kiro.application.core.navigation.guard/NavigationKind : kotlin/Enum<com.davils.kiro.application.core.navigation.guard/NavigationKind> { // com.davils.kiro.application.core.navigation.guard/NavigationKind|null[0]
     enum entry Back // com.davils.kiro.application.core.navigation.guard/NavigationKind.Back|null[0]
+    enum entry Condition // com.davils.kiro.application.core.navigation.guard/NavigationKind.Condition|null[0]
     enum entry Forward // com.davils.kiro.application.core.navigation.guard/NavigationKind.Forward|null[0]
     enum entry Link // com.davils.kiro.application.core.navigation.guard/NavigationKind.Link|null[0]
     enum entry Navigate // com.davils.kiro.application.core.navigation.guard/NavigationKind.Navigate|null[0]
@@ -533,6 +535,7 @@ final class <#A: com.davils.kiro.application.core.navigation.route/Route, #B: ko
     final fun decode(kotlin/Function1<com.davils.kiro.application.core.navigation.route/ParameterReader, #A>) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.decode|decode(kotlin.Function1<com.davils.kiro.application.core.navigation.route.ParameterReader,1:0>){}[0]
     final fun encode(kotlin/Function2<com.davils.kiro.application.core.navigation.route/ParameterWriter, #A, kotlin/Unit>) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.encode|encode(kotlin.Function2<com.davils.kiro.application.core.navigation.route.ParameterWriter,1:0,kotlin.Unit>){}[0]
     final fun guard(com.davils.kiro.application.core.navigation.guard/RouteGuard) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.guard|guard(com.davils.kiro.application.core.navigation.guard.RouteGuard){}[0]
+    final fun redirectWhen(kotlinx.coroutines.flow/StateFlow<kotlin/Boolean>, com.davils.kiro.application.core.navigation.route/Route, kotlin/Function1<com.davils.kiro.application.core.navigation.guard/ConditionBuilder, kotlin/Unit> = ...) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.redirectWhen|redirectWhen(kotlinx.coroutines.flow.StateFlow<kotlin.Boolean>;com.davils.kiro.application.core.navigation.route.Route;kotlin.Function1<com.davils.kiro.application.core.navigation.guard.ConditionBuilder,kotlin.Unit>){}[0]
     final fun requires(kotlin/Array<out kotlin/String>...) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.requires|requires(kotlin.Array<out|kotlin.String>...){}[0]
     final fun sections(kotlin/Function1<com.davils.kiro.application.core.navigation.route/SectionsBuilder, kotlin/Unit>) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.sections|sections(kotlin.Function1<com.davils.kiro.application.core.navigation.route.SectionsBuilder,kotlin.Unit>){}[0]
     final fun title(kotlin/Function1<#A, kotlin/String>) // com.davils.kiro.application.core.navigation.route/DestinationBuilder.title|title(kotlin.Function1<1:0,kotlin.String>){}[0]
@@ -597,6 +600,23 @@ final class com.davils.kiro.application.core.kontext/KontextConfiguration : com.
     final fun toString(): kotlin/String // com.davils.kiro.application.core.kontext/KontextConfiguration.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.application.core.navigation.guard/ConditionBuilder { // com.davils.kiro.application.core.navigation.guard/ConditionBuilder|null[0]
+    final var isForced // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.isForced|{}isForced[0]
+        final fun <get-isForced>(): kotlin/Boolean // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.isForced.<get-isForced>|<get-isForced>(){}[0]
+        final fun <set-isForced>(kotlin/Boolean) // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.isForced.<set-isForced>|<set-isForced>(kotlin.Boolean){}[0]
+    final var isHolding // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.isHolding|{}isHolding[0]
+        final fun <get-isHolding>(): kotlin/Boolean // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.isHolding.<get-isHolding>|<get-isHolding>(){}[0]
+        final fun <set-isHolding>(kotlin/Boolean) // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.isHolding.<set-isHolding>|<set-isHolding>(kotlin.Boolean){}[0]
+    final var isReturning // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.isReturning|{}isReturning[0]
+        final fun <get-isReturning>(): kotlin/Boolean // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.isReturning.<get-isReturning>|<get-isReturning>(){}[0]
+        final fun <set-isReturning>(kotlin/Boolean) // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.isReturning.<set-isReturning>|<set-isReturning>(kotlin.Boolean){}[0]
+    final var launch // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.launch|{}launch[0]
+        final fun <get-launch>(): com.davils.kiro.application.core.navigation.stack/Launch // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.launch.<get-launch>|<get-launch>(){}[0]
+        final fun <set-launch>(com.davils.kiro.application.core.navigation.stack/Launch) // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.launch.<set-launch>|<set-launch>(com.davils.kiro.application.core.navigation.stack.Launch){}[0]
+
+    final fun allow(kotlin/Array<out com.davils.kiro.application.core.navigation.route/Destination<*, *>>...) // com.davils.kiro.application.core.navigation.guard/ConditionBuilder.allow|allow(kotlin.Array<out|com.davils.kiro.application.core.navigation.route.Destination<*,*>>...){}[0]
+}
+
 final class com.davils.kiro.application.core.navigation.guard/Denial { // com.davils.kiro.application.core.navigation.guard/Denial|null[0]
     constructor <init>(kotlin/String) // com.davils.kiro.application.core.navigation.guard/Denial.<init>|<init>(kotlin.String){}[0]
 
@@ -608,6 +628,8 @@ final class com.davils.kiro.application.core.navigation.guard/Denial { // com.da
     final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.guard/Denial.toString|toString(){}[0]
 
     final object Companion { // com.davils.kiro.application.core.navigation.guard/Denial.Companion|null[0]
+        final val CONDITION_ACTIVE // com.davils.kiro.application.core.navigation.guard/Denial.Companion.CONDITION_ACTIVE|{}CONDITION_ACTIVE[0]
+            final fun <get-CONDITION_ACTIVE>(): com.davils.kiro.application.core.navigation.guard/Denial // com.davils.kiro.application.core.navigation.guard/Denial.Companion.CONDITION_ACTIVE.<get-CONDITION_ACTIVE>|<get-CONDITION_ACTIVE>(){}[0]
         final val NOT_A_PAGE // com.davils.kiro.application.core.navigation.guard/Denial.Companion.NOT_A_PAGE|{}NOT_A_PAGE[0]
             final fun <get-NOT_A_PAGE>(): com.davils.kiro.application.core.navigation.guard/Denial // com.davils.kiro.application.core.navigation.guard/Denial.Companion.NOT_A_PAGE.<get-NOT_A_PAGE>|<get-NOT_A_PAGE>(){}[0]
         final val ROLE_REQUIRED // com.davils.kiro.application.core.navigation.guard/Denial.Companion.ROLE_REQUIRED|{}ROLE_REQUIRED[0]
@@ -809,6 +831,7 @@ final class com.davils.kiro.application.core.navigation.window/WindowKindBuilder
 
     final fun <#A1: com.davils.kiro.application.core.navigation.route/Route> start(com.davils.kiro.application.core.navigation.route/Destination<#A1, *>, #A1) // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.start|start(com.davils.kiro.application.core.navigation.route.Destination<0:0,*>;0:0){0§<com.davils.kiro.application.core.navigation.route.Route>}[0]
     final fun destinations(kotlin/Array<out com.davils.kiro.application.core.navigation.route/Destination<*, *>>...) // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.destinations|destinations(kotlin.Array<out|com.davils.kiro.application.core.navigation.route.Destination<*,*>>...){}[0]
+    final fun redirectWhen(kotlinx.coroutines.flow/StateFlow<kotlin/Boolean>, com.davils.kiro.application.core.navigation.route/Route, kotlin/Function1<com.davils.kiro.application.core.navigation.guard/ConditionBuilder, kotlin/Unit> = ...) // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.redirectWhen|redirectWhen(kotlinx.coroutines.flow.StateFlow<kotlin.Boolean>;com.davils.kiro.application.core.navigation.route.Route;kotlin.Function1<com.davils.kiro.application.core.navigation.guard.ConditionBuilder,kotlin.Unit>){}[0]
     final fun start(com.davils.kiro.application.core.navigation.route/Destination<*, *>) // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.start|start(com.davils.kiro.application.core.navigation.route.Destination<*,*>){}[0]
 }
 
@@ -906,6 +929,8 @@ final object com.davils.kiro.application.core.navigation.route/ParameterTypes { 
 final object com.davils.kiro.application.core.navigation/Limits { // com.davils.kiro.application.core.navigation/Limits|null[0]
     final const val MAX_CLOSE_HANDLERS // com.davils.kiro.application.core.navigation/Limits.MAX_CLOSE_HANDLERS|{}MAX_CLOSE_HANDLERS[0]
         final fun <get-MAX_CLOSE_HANDLERS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_CLOSE_HANDLERS.<get-MAX_CLOSE_HANDLERS>|<get-MAX_CLOSE_HANDLERS>(){}[0]
+    final const val MAX_CONDITIONS // com.davils.kiro.application.core.navigation/Limits.MAX_CONDITIONS|{}MAX_CONDITIONS[0]
+        final fun <get-MAX_CONDITIONS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_CONDITIONS.<get-MAX_CONDITIONS>|<get-MAX_CONDITIONS>(){}[0]
     final const val MAX_DESTINATIONS // com.davils.kiro.application.core.navigation/Limits.MAX_DESTINATIONS|{}MAX_DESTINATIONS[0]
         final fun <get-MAX_DESTINATIONS>(): kotlin/Int // com.davils.kiro.application.core.navigation/Limits.MAX_DESTINATIONS.<get-MAX_DESTINATIONS>|<get-MAX_DESTINATIONS>(){}[0]
     final const val MAX_FORWARD // com.davils.kiro.application.core.navigation/Limits.MAX_FORWARD|{}MAX_FORWARD[0]
@@ -954,6 +979,12 @@ final object com.davils.kiro.application.core.navigation/Limits { // com.davils.
 }
 
 final object com.davils.kiro.application.core.navigation/ViolationCodes { // com.davils.kiro.application.core.navigation/ViolationCodes|null[0]
+    final val CONDITION_TARGET_NOT_A_PAGE // com.davils.kiro.application.core.navigation/ViolationCodes.CONDITION_TARGET_NOT_A_PAGE|{}CONDITION_TARGET_NOT_A_PAGE[0]
+        final fun <get-CONDITION_TARGET_NOT_A_PAGE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.CONDITION_TARGET_NOT_A_PAGE.<get-CONDITION_TARGET_NOT_A_PAGE>|<get-CONDITION_TARGET_NOT_A_PAGE>(){}[0]
+    final val CONDITION_TARGET_REQUIRES_ROLE // com.davils.kiro.application.core.navigation/ViolationCodes.CONDITION_TARGET_REQUIRES_ROLE|{}CONDITION_TARGET_REQUIRES_ROLE[0]
+        final fun <get-CONDITION_TARGET_REQUIRES_ROLE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.CONDITION_TARGET_REQUIRES_ROLE.<get-CONDITION_TARGET_REQUIRES_ROLE>|<get-CONDITION_TARGET_REQUIRES_ROLE>(){}[0]
+    final val CONDITION_TARGET_UNKNOWN // com.davils.kiro.application.core.navigation/ViolationCodes.CONDITION_TARGET_UNKNOWN|{}CONDITION_TARGET_UNKNOWN[0]
+        final fun <get-CONDITION_TARGET_UNKNOWN>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.CONDITION_TARGET_UNKNOWN.<get-CONDITION_TARGET_UNKNOWN>|<get-CONDITION_TARGET_UNKNOWN>(){}[0]
     final val DUPLICATE_DESTINATION // com.davils.kiro.application.core.navigation/ViolationCodes.DUPLICATE_DESTINATION|{}DUPLICATE_DESTINATION[0]
         final fun <get-DUPLICATE_DESTINATION>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.DUPLICATE_DESTINATION.<get-DUPLICATE_DESTINATION>|<get-DUPLICATE_DESTINATION>(){}[0]
     final val DUPLICATE_PARAMETER // com.davils.kiro.application.core.navigation/ViolationCodes.DUPLICATE_PARAMETER|{}DUPLICATE_PARAMETER[0]
@@ -990,6 +1021,8 @@ final object com.davils.kiro.application.core.navigation/ViolationCodes { // com
         final fun <get-START_REQUIRES_ROLE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.START_REQUIRES_ROLE.<get-START_REQUIRES_ROLE>|<get-START_REQUIRES_ROLE>(){}[0]
     final val TOO_MANY // com.davils.kiro.application.core.navigation/ViolationCodes.TOO_MANY|{}TOO_MANY[0]
         final fun <get-TOO_MANY>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.TOO_MANY.<get-TOO_MANY>|<get-TOO_MANY>(){}[0]
+    final val TOO_MANY_CONDITIONS // com.davils.kiro.application.core.navigation/ViolationCodes.TOO_MANY_CONDITIONS|{}TOO_MANY_CONDITIONS[0]
+        final fun <get-TOO_MANY_CONDITIONS>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.TOO_MANY_CONDITIONS.<get-TOO_MANY_CONDITIONS>|<get-TOO_MANY_CONDITIONS>(){}[0]
     final val UNBOUND_PARAMETER // com.davils.kiro.application.core.navigation/ViolationCodes.UNBOUND_PARAMETER|{}UNBOUND_PARAMETER[0]
         final fun <get-UNBOUND_PARAMETER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.UNBOUND_PARAMETER.<get-UNBOUND_PARAMETER>|<get-UNBOUND_PARAMETER>(){}[0]
 }

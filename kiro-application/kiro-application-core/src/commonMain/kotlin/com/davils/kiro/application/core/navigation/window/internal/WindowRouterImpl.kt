@@ -175,6 +175,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
             return WindowOpenResult.Refused(result)
         }
         opened.update { found -> found + window }
+        window.watcher.start()
         val _ = focus(window)
         environment.observer.opened(window = window, count = opened.value.size)
         return WindowOpenResult.Opened(window)

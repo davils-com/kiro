@@ -70,4 +70,11 @@ public enum class LeaveReason {
      * @since 1.0.0
      */
     Abandoned,
+
+    /**
+     * A reactive redirect replaced or removed it, or ended and returned past it.
+     *
+     * @since 1.0.0
+     */
+    Condition,
 }

@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.core.navigation.window.internal
 
+import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.route.Route
 import com.davils.kiro.application.core.navigation.window.LastWindowPolicy
@@ -28,4 +29,5 @@ internal class WindowKindSpec(
     val destinations: Set<Destination<*, *>>,
     val instances: WindowInstances,
     val onLastClosed: LastWindowPolicy,
+    val conditions: List<RedirectCondition>,
 )

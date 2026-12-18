@@ -17,5 +17,10 @@
 package com.davils.kiro.application.core.navigation.route.internal
 
 import com.davils.kiro.application.core.navigation.guard.RouteGuard
+import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
 
-internal class AdmissionSpec(val guards: List<RouteGuard>, val roles: Set<String>)
+internal class AdmissionSpec(
+    val guards: List<RouteGuard>,
+    val roles: Set<String>,
+    val conditions: List<RedirectCondition> = emptyList(),
+)

@@ -21,6 +21,7 @@ import com.davils.kiro.application.core.navigation.guard.Denial
 import com.davils.kiro.application.core.navigation.guard.LeaveReason
 import com.davils.kiro.application.core.navigation.guard.NavigationKind
 import com.davils.kiro.application.core.navigation.guard.NavigationRequest
+import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.route.Presentation
 import com.davils.kiro.application.core.navigation.stack.BackStack
 import com.davils.kiro.application.core.navigation.stack.Entry
@@ -34,6 +35,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
+private val HELD: NavigationResult = NavigationResult.Denied(Denial.CONDITION_ACTIVE)
+
 internal class Transitions(private val environment: RouterEnvironment, private val pages: PageRouterImpl) {
     private val routeGuards: RouteGuards = RouteGuards(environment)
     private val leaveGuards: LeaveGuards = LeaveGuards(environment)
@@ -42,12 +45,16 @@ internal class Transitions(private val environment: RouterEnvironment, private v
 
     val stacks: MutableStateFlow<BackStack> = MutableStateFlow(BackStack.EMPTY)
 
+    val hold: MutableStateFlow<Set<Destination<*, *>>?> = MutableStateFlow(null)
+
     suspend fun refusalOfLeaving(reason: LeaveReason): NavigationResult? {
         val current = stacks.value.entries
         return leaveGuards.leave(entries = current.asReversed(), reason = reason)
     }
 
     suspend fun stepped(step: Step, settlement: Settlement): NavigationResult {
+        val held = heldOf(destination = step.target.destination, isExempt = step.isExempt)
+        if (held != null) return held
         val current = stacks.value
         val reached = reachedOf(entries = current.entries, step = step)
         val moved = reached?.let { entry ->
@@ -95,7 +102,9 @@ internal class Transitions(private val environment: RouterEnvironment, private v
         val removed = current.drop(plan.remaining.size).asReversed()
         val request = requestOf(current = plan.current, target = target, kind = plan.step.kind)
         return piped(request = request, settlement = settlement) {
-            val refusal = leaveGuards.leave(entries = removed, reason = LeaveReason.Navigate)
+            val reason = reasonOf(plan.step.kind)
+            val asked = removed.takeUnless { plan.step.isForced }
+            val refusal = asked?.let { found -> leaveGuards.leave(entries = found, reason = reason) }
             refusal ?: entries.opened(target = target, pages = pages).fold(
                 onSuccess = { entry ->
                     val change = Change(
@@ -103,6 +112,7 @@ internal class Transitions(private val environment: RouterEnvironment, private v
                         forward = plan.step.forward,
                         result = plan.resultOf(entry),
                         removed = removed,
+                        reason = reason,
                         waiter = plan.step.waiter,
                     )
                     commit(change = change, settlement = settlement)
@@ -112,12 +122,19 @@ internal class Transitions(private val environment: RouterEnvironment, private v
         }
     }
 
-    suspend fun backed(current: BackStack, index: Int, settlement: Settlement): NavigationResult {
+    suspend fun backed(
+        current: BackStack,
+        index: Int,
+        settlement: Settlement,
+        passage: Passage = Passage.BACK,
+    ): NavigationResult {
         val target = current.entries[index]
         val above = current.entries.drop(index + 1)
-        if (above.isEmpty()) return NavigationResult.Navigated(target)
+        val early = heldOf(destination = target.destination, isExempt = passage.isExempt)
+            ?: NavigationResult.Navigated(target).takeIf { above.isEmpty() }
+        if (early != null) return early
         val removed = above.asReversed()
-        val request = requestOf(current = current, target = target.target, kind = NavigationKind.Back)
+        val request = requestOf(current = current, target = target.target, kind = passage.kind)
         return piped(request = request, settlement = settlement) {
             val forward = above.map { entry -> entry.target } + current.forwardTargets
             val change = Change(
@@ -125,13 +142,15 @@ internal class Transitions(private val environment: RouterEnvironment, private v
                 forward = forward.take(Limits.MAX_FORWARD),
                 result = NavigationResult.Navigated(target),
                 removed = removed,
-                reason = LeaveReason.Back,
+                reason = passage.reason,
             )
-            leaveGuards.leave(entries = removed, reason = LeaveReason.Back) ?: commit(change, settlement)
+            leaveGuards.leave(entries = removed, reason = passage.reason) ?: commit(change, settlement)
         }
     }
 
     suspend fun replaced(targets: List<Target>, kind: NavigationKind, settlement: Settlement): NavigationResult {
+        val held = targets.firstNotNullOfOrNull { target -> heldOf(destination = target.destination, isExempt = false) }
+        if (held != null) return held
         val current = stacks.value
         val admission = routeGuards.admitAll(targets = targets, from = current.top, kind = kind)
         return admission.fold(
@@ -214,6 +233,14 @@ internal class Transitions(private val environment: RouterEnvironment, private v
             entry.state.lifecycle.value = lifecycle
         }
     }
+
+    private fun heldOf(destination: Destination<*, *>, isExempt: Boolean): NavigationResult? {
+        val allowed = hold.value ?: return null
+        return HELD.takeUnless { isExempt || destination in allowed }
+    }
+
+    private fun reasonOf(kind: NavigationKind): LeaveReason =
+        LeaveReason.Condition.takeIf { kind == NavigationKind.Condition } ?: LeaveReason.Navigate
 
     private class Replacement(val current: BackStack, val admitted: List<Admitted>, val kind: NavigationKind)
 

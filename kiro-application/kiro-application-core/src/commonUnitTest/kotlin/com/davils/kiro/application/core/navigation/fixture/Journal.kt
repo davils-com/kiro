@@ -18,6 +18,7 @@ package com.davils.kiro.application.core.navigation.fixture
 
 import com.davils.kiro.application.core.navigation.guard.LeaveReason
 import com.davils.kiro.application.core.navigation.guard.NavigationRequest
+import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.stack.Entry
 import com.davils.kiro.application.core.navigation.stack.NavigationResult
 import com.davils.kiro.application.core.navigation.stack.internal.NavigationObserver
@@ -29,6 +30,21 @@ internal class Journal : NavigationObserver {
     val closed: MutableStateFlow<List<Pair<Entry, LeaveReason>>> = MutableStateFlow(emptyList())
     val failures: MutableStateFlow<List<Throwable?>> = MutableStateFlow(emptyList())
     val revoked: MutableStateFlow<List<Entry>> = MutableStateFlow(emptyList())
+    val entered: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
+    val left: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
+    val broken: MutableStateFlow<List<Throwable>> = MutableStateFlow(emptyList())
+
+    override fun conditionEntered(destination: Destination<*, *>) {
+        entered.update { found -> found + destination.id }
+    }
+
+    override fun conditionLeft(destination: Destination<*, *>) {
+        left.update { found -> found + destination.id }
+    }
+
+    override fun conditionFailed(cause: Throwable) {
+        broken.update { found -> found + cause }
+    }
 
     override fun revoked(entries: List<Entry>) {
         revoked.update { found -> found + entries }

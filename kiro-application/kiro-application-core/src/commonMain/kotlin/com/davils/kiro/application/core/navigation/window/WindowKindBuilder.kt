@@ -16,6 +16,8 @@
 
 package com.davils.kiro.application.core.navigation.window
 
+import com.davils.kiro.application.core.navigation.guard.ConditionBuilder
+import com.davils.kiro.application.core.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.route.Route
 import com.davils.kiro.application.core.navigation.route.RouteLink
@@ -23,6 +25,7 @@ import com.davils.kiro.application.core.navigation.window.internal.WindowKindSpe
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import com.davils.kore.core.outcome.getOrNull
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Describes a [WindowKind]; [windowKind] makes one.
@@ -36,6 +39,7 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
     private var start: Destination<*, *>? = null
     private var startRoute: Route? = null
     private val destinations: MutableSet<Destination<*, *>> = linkedSetOf()
+    private val conditions: MutableList<RedirectCondition> = mutableListOf()
 
     override val subject: String get() = "window kind"
 
@@ -102,6 +106,21 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
         this.destinations += destinations
     }
 
+    /**
+     * Redirects the router of every window of the kind to [to] while [condition] is true, as [ConditionBuilder]
+     * describes. The redirects of the navigation come first, then those of the kind in the order they are declared,
+     * then those of the top page.
+     *
+     * @param condition the condition; a flow that fails counts as false.
+     * @param to the route to show, of a page that needs no role.
+     * @param block describes how the redirect behaves.
+     * @since 1.0.0
+     */
+    public fun redirectWhen(condition: StateFlow<Boolean>, to: Route, block: ConditionBuilder.() -> Unit = {}) {
+        checkOpen()
+        conditions += ConditionBuilder.conditionOf(condition = condition, to = to, block = block)
+    }
+
     override fun assemble(): WindowKind = WindowKind(
         WindowKindSpec(
             id = id,
@@ -110,6 +129,7 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
             destinations = destinations.toSet(),
             instances = instances,
             onLastClosed = onLastClosed,
+            conditions = conditions.toList(),
         ),
     )
 

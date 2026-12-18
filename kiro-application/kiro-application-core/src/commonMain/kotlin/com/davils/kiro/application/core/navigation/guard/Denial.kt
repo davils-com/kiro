@@ -99,5 +99,13 @@ public class Denial(public val code: String) {
          * @since 1.0.0
          */
         public val UNKNOWN_WINDOW: Denial = Denial("navigation.unknown-window")
+
+        /**
+         * A reactive redirect holds the router: while its condition is true, only its destination and the
+         * destinations it allows may be shown.
+         *
+         * @since 1.0.0
+         */
+        public val CONDITION_ACTIVE: Denial = Denial("navigation.condition-active")
     }
 }
