@@ -40,7 +40,7 @@ internal class LeaveGuards(private val environment: RouterEnvironment) {
 
     private suspend fun checked(guard: LeaveGuard, request: LeaveRequest): NavigationResult? {
         val stage = NavigationStage.LeaveGuard
-        val result = withTimeoutOrNull(environment.timeouts.leave) { attempted { guard.check(request) } }
+        val result = withTimeoutOrNull(environment.timing.timeouts.leave) { attempted { guard.check(request) } }
             ?: return NavigationResult.TimedOut(stage)
         return result.fold(
             onSuccess = { decision ->

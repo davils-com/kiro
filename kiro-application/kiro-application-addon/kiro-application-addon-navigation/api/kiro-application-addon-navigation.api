@@ -33,12 +33,14 @@ public final class com/davils/kiro/application/addon/navigation/NavigationBuilde
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun destinations ([Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
 	public final fun fallback (Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/application/addon/navigation/route/Route;)V
+	public final fun getOverflow ()Lcom/davils/kiro/application/addon/navigation/stack/StackOverflow;
 	public final fun getPlatform ()Lcom/davils/kiro/application/addon/navigation/window/WindowPlatform;
 	public final fun menu (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lkotlin/jvm/functions/Function1;)V
 	public final fun menus ([Lcom/davils/kiro/application/addon/navigation/menu/Menu;)V
 	public final fun principal (Lkotlinx/coroutines/flow/StateFlow;)V
 	public final fun redirectWhen (Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun redirectWhen$default (Lcom/davils/kiro/application/addon/navigation/NavigationBuilder;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/route/Route;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun setOverflow (Lcom/davils/kiro/application/addon/navigation/stack/StackOverflow;)V
 	public final fun setPlatform (Lcom/davils/kiro/application/addon/navigation/window/WindowPlatform;)V
 	public final fun snapshots (Lcom/davils/kiro/application/addon/navigation/state/SnapshotStore;)V
 	public final fun timeouts (Lkotlin/jvm/functions/Function1;)V
@@ -50,6 +52,7 @@ public final class com/davils/kiro/application/addon/navigation/NavigationConfig
 	public final fun getDestinations ()Ljava/util/List;
 	public final fun getKinds ()Ljava/util/List;
 	public final fun getMenus ()Ljava/util/List;
+	public final fun getOverflow ()Lcom/davils/kiro/application/addon/navigation/stack/StackOverflow;
 	public final fun getPlatform ()Lcom/davils/kiro/application/addon/navigation/window/WindowPlatform;
 	public final fun getPrincipal ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getStore ()Lcom/davils/kiro/application/addon/navigation/state/SnapshotStore;
@@ -341,6 +344,7 @@ public final class com/davils/kiro/application/addon/navigation/guard/LeaveReaso
 	public static final field Condition Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static final field Exit Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static final field Navigate Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
+	public static final field Overflow Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static final field Revoked Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static final field Withdrawn Lcom/davils/kiro/application/addon/navigation/guard/LeaveReason;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -1242,6 +1246,14 @@ public abstract interface class com/davils/kiro/application/addon/navigation/sta
 	public abstract fun getSelected ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun pages (Lcom/davils/kiro/application/addon/navigation/route/Section;)Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;
 	public abstract fun select (Lcom/davils/kiro/application/addon/navigation/route/Section;)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/stack/StackOverflow : java/lang/Enum {
+	public static final field DropOldest Lcom/davils/kiro/application/addon/navigation/stack/StackOverflow;
+	public static final field Refuse Lcom/davils/kiro/application/addon/navigation/stack/StackOverflow;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/stack/StackOverflow;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/stack/StackOverflow;
 }
 
 public final class com/davils/kiro/application/addon/navigation/state/NavigationSnapshot {

@@ -22,10 +22,12 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.BackStack
 import com.davils.kiro.application.addon.navigation.stack.Entry
+import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
 import com.davils.kiro.application.addon.navigation.stack.internal.NavigationPipeline
 import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
+import com.davils.kiro.application.addon.navigation.stack.internal.Timing
 import com.davils.kiro.application.addon.navigation.stack.internal.rootRouterOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -61,6 +63,7 @@ internal suspend fun bench(
     pipeline: NavigationPipeline = NavigationPipeline.DIRECT,
     timeouts: Timeouts = Timeouts.DEFAULT,
     access: Access = Access(),
+    overflow: StackOverflow = StackOverflow.Refuse,
     block: suspend Bench.() -> Unit,
 ) {
     val scope = CoroutineScope(currentCoroutineContext().minusKey(Job) + SupervisorJob())
@@ -69,11 +72,12 @@ internal suspend fun bench(
         val environment = RouterEnvironment(
             scope = scope,
             destinations = DestinationIndex(listOf(Home, ServerPage) + destinations),
-            timeouts = timeouts,
+            timing = Timing(timeouts = timeouts),
             observer = journal,
             pipeline = pipeline,
             principal = access.principal,
             fallback = access.fallback,
+            overflow = overflow,
         )
         Bench(scope = scope, environment = environment, journal = journal).block()
     } finally {

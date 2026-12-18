@@ -28,6 +28,7 @@ import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.EntryLifecycle
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
+import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.fold
 import com.davils.kore.core.outcome.getOrNull
@@ -83,11 +84,17 @@ internal class Transitions(private val environment: RouterEnvironment, private v
 
     private suspend fun opened(current: BackStack, step: Step, settlement: Settlement): NavigationResult {
         val remaining = remainingOf(entries = current.entries, options = step.options)
-        if (remaining.size >= Limits.MAX_STACK_DEPTH) return NavigationResult.Denied(Denial.STACK_FULL)
+        val overflowed = overflowedOf(remaining) ?: return NavigationResult.Denied(Denial.STACK_FULL)
         val admission = routeGuards.admit(target = step.target, kind = step.kind, from = current.top)
         return admission.fold(
             onSuccess = { admitted ->
-                val plan = Plan(current = current, remaining = remaining, step = step, admitted = admitted)
+                val plan = Plan(
+                    current = current,
+                    remaining = remaining,
+                    step = step,
+                    admitted = admitted,
+                    overflowed = overflowed,
+                )
                 proceeded(plan = plan, settlement = settlement)
             },
             onFailure = { result ->
@@ -111,12 +118,13 @@ internal class Transitions(private val environment: RouterEnvironment, private v
             refusal ?: entries.opened(target = target, pages = pages).fold(
                 onSuccess = { entry ->
                     val change = Change(
-                        entries = plan.remaining + entry,
+                        entries = plan.kept + entry,
                         forward = plan.step.forward,
                         result = plan.resultOf(entry),
                         removed = removed,
                         reason = reason,
                         waiter = plan.step.waiter,
+                        overflowed = plan.overflowed,
                     )
                     commit(change = change, settlement = settlement)
                 },
@@ -221,7 +229,15 @@ internal class Transitions(private val environment: RouterEnvironment, private v
         change.waiter?.let { waiter -> top.state.addWaiter(waiter) }
         val result = settlement.settle(change.result)
         change.removed.forEach { entry -> entries.close(entry = entry, reason = change.reason) }
+        change.overflowed.asReversed().forEach { entry -> entries.close(entry = entry, reason = LeaveReason.Overflow) }
         result
+    }
+
+    private fun overflowedOf(remaining: List<Entry>): List<Entry>? {
+        val excess = remaining.size - Limits.MAX_STACK_DEPTH + 1
+        if (excess <= 0) return emptyList()
+        val isDropping = environment.overflow == StackOverflow.DropOldest
+        return remaining.subList(fromIndex = 1, toIndex = 1 + excess).takeIf { isDropping }
     }
 
     suspend fun cut(reason: LeaveReason, isCut: (Entry) -> Boolean) {
@@ -261,7 +277,15 @@ internal class Transitions(private val environment: RouterEnvironment, private v
 
     private class Replacement(val current: BackStack, val admitted: List<Admitted>, val kind: NavigationKind)
 
-    private class Plan(val current: BackStack, val remaining: List<Entry>, val step: Step, val admitted: Admitted) {
+    private class Plan(
+        val current: BackStack,
+        val remaining: List<Entry>,
+        val step: Step,
+        val admitted: Admitted,
+        val overflowed: List<Entry>,
+    ) {
+        val kept: List<Entry> = remaining.filterNot { entry -> overflowed.any { found -> found === entry } }
+
         fun resultOf(entry: Entry): NavigationResult {
             val origin = admitted.redirectedFrom ?: return NavigationResult.Navigated(entry)
             return NavigationResult.Redirected(entry = entry, from = origin)

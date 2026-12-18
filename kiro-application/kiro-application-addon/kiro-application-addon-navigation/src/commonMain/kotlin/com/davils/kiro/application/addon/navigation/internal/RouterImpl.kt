@@ -33,6 +33,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuTreeImpl
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
+import com.davils.kiro.application.addon.navigation.stack.internal.Timing
 import com.davils.kiro.application.addon.navigation.state.NavigationSnapshot
 import com.davils.kiro.application.addon.navigation.state.SnapshotStore
 import com.davils.kiro.application.addon.navigation.state.internal.Snapshots
@@ -76,12 +77,12 @@ internal class RouterImpl(
             pages = RouterEnvironment(
                 scope = scope,
                 destinations = catalog,
-                timeouts = timeouts,
+                timing = Timing(timeouts = timeouts, source = context.timeSource),
                 observer = telemetry.pages,
                 pipeline = NavigationAdapter(pipeline = navigation, timeout = timeouts.pipeline, telemetry = telemetry),
                 principal = configuration.principal,
                 fallback = configuration.fallback,
-                timeSource = context.timeSource,
+                overflow = configuration.overflow,
             ),
             kinds = catalog,
             platform = configuration.platform,

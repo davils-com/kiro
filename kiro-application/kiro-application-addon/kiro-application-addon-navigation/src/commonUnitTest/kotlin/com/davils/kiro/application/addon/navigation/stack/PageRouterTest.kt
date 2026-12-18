@@ -17,11 +17,14 @@
 package com.davils.kiro.application.addon.navigation.stack
 
 import com.davils.kiro.application.addon.navigation.Limits
+import com.davils.kiro.application.addon.navigation.fixture.Closers
 import com.davils.kiro.application.addon.navigation.fixture.DialogRoute
+import com.davils.kiro.application.addon.navigation.fixture.Door
 import com.davils.kiro.application.addon.navigation.fixture.Gate
 import com.davils.kiro.application.addon.navigation.fixture.Home
 import com.davils.kiro.application.addon.navigation.fixture.HomeRoute
 import com.davils.kiro.application.addon.navigation.fixture.PROJECT
+import com.davils.kiro.application.addon.navigation.fixture.Panel
 import com.davils.kiro.application.addon.navigation.fixture.ProjectRoute
 import com.davils.kiro.application.addon.navigation.fixture.ServerPage
 import com.davils.kiro.application.addon.navigation.fixture.ServerRoute
@@ -31,6 +34,7 @@ import com.davils.kiro.application.addon.navigation.fixture.projectsGuardedBy
 import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.guard.Denial
 import com.davils.kiro.application.addon.navigation.guard.GuardDecision
+import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.route.Presentation
@@ -202,6 +206,35 @@ class PageRouterTest : FunSpec({
                 gate.requests.value shouldBe emptyList()
                 router.setStack(full + HomeRoute) shouldBe NavigationResult.Denied(Denial.STACK_FULL)
                 depth shouldBe Limits.MAX_STACK_DEPTH
+            }
+        }
+
+        test("drop the oldest entries above the first, by force and without asking, when the policy says so") {
+            val door = Door(LeaveDecision.Stay)
+            val closers = Closers()
+            val editors = screen<ProjectRoute, Panel>(id = "editors", sample = PROJECT) {
+                controller { context ->
+                    context.onClose { reason -> closers.record(name = "editor", reason = reason) }
+                    Panel(context = context, handle = context.leaveGuard(door))
+                }
+            }
+            bench(editors, overflow = StackOverflow.DropOldest) {
+                val servers = (3..Limits.MAX_STACK_DEPTH).map { id -> ServerRoute(id = id.toLong()) }
+                router.setStack(listOf(HomeRoute, PROJECT) + servers).isSuccess shouldBe true
+                val dropped = stack.entries[1]
+                val next = ServerRoute(id = Limits.MAX_STACK_DEPTH + 1L)
+                router.navigate(ServerPage, next).shouldBeInstanceOf<NavigationResult.Navigated>()
+                routes() shouldBe listOf(HomeRoute) + servers + next
+                dropped.lifecycle.value shouldBe EntryLifecycle.Closed
+                closers.calls.value shouldBe listOf("editor" to LeaveReason.Overflow)
+                door.requests.value shouldBe emptyList()
+                val second = stack.entries[1]
+                router.navigate(ServerPage, ServerRoute(id = 0)).shouldBeInstanceOf<NavigationResult.Navigated>()
+                depth shouldBe Limits.MAX_STACK_DEPTH
+                second.lifecycle.value shouldBe EntryLifecycle.Closed
+                stack.entries.first().route shouldBe HomeRoute
+                router.setStack(listOf(HomeRoute) + servers + next + HomeRoute) shouldBe
+                    NavigationResult.Denied(Denial.STACK_FULL)
             }
         }
 

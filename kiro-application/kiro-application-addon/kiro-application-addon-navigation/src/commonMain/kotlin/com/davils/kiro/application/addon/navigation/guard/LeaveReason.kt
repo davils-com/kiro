@@ -77,4 +77,13 @@ public enum class LeaveReason {
      * @since 1.0.0
      */
     Condition,
+
+    /**
+     * The stack was full and dropped it as one of its oldest entries, as
+     * [com.davils.kiro.application.addon.navigation.stack.StackOverflow.DropOldest] says; closed by force, without
+     * asking.
+     *
+     * @since 1.0.0
+     */
+    Overflow,
 }

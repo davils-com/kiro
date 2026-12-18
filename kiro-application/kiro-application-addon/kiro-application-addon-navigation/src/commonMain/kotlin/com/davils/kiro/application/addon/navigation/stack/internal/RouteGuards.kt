@@ -120,8 +120,8 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
         guard: RouteGuard,
         request: NavigationRequest,
     ): Outcome<GuardDecision, NavigationResult> {
-        val mark = environment.timeSource.markNow()
-        val result = withTimeoutOrNull(environment.timeouts.guard) { attempted { guard.check(request) } }
+        val mark = environment.timing.source.markNow()
+        val result = withTimeoutOrNull(environment.timing.timeouts.guard) { attempted { guard.check(request) } }
         environment.observer.guarded(destination = request.destination, elapsed = mark.elapsedNow())
         val stage = NavigationStage.RouteGuard
         return result?.fold(

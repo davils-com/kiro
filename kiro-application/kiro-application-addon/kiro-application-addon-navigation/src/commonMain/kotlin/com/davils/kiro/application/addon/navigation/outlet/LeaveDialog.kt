@@ -85,6 +85,7 @@ private fun leaveTitleOf(request: LeaveRequest): String = when (request.reason) 
     LeaveReason.Withdrawn,
     LeaveReason.Abandoned,
     LeaveReason.Condition,
+    LeaveReason.Overflow,
     -> "Leave this page?"
 }
 

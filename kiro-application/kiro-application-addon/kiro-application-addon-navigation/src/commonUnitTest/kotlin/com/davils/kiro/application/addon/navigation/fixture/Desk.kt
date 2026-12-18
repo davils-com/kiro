@@ -20,6 +20,7 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
+import com.davils.kiro.application.addon.navigation.stack.internal.Timing
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowKindBuilder
@@ -67,7 +68,7 @@ internal suspend fun desk(
         val pages = RouterEnvironment(
             scope = scope,
             destinations = DestinationIndex(known),
-            timeouts = options.timeouts,
+            timing = Timing(timeouts = options.timeouts),
             observer = journal,
             principal = options.access.principal,
             fallback = options.access.fallback,

@@ -16,26 +16,25 @@
 
 package com.davils.kiro.application.addon.navigation.stack.internal
 
-import com.davils.kiro.application.addon.navigation.Timeouts
 import com.davils.kiro.application.addon.navigation.guard.internal.PendingConfirmation
+import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kore.core.principal.Principal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlin.time.TimeSource
 
 internal class RouterEnvironment(
     val scope: CoroutineScope,
     val destinations: DestinationLookup,
-    val timeouts: Timeouts = Timeouts.DEFAULT,
+    val timing: Timing = Timing(),
     val observer: NavigationObserver = NavigationObserver.NONE,
     val pipeline: NavigationPipeline = NavigationPipeline.DIRECT,
     val confirmation: PendingConfirmation = PendingConfirmation(),
     val principal: StateFlow<Principal?> = MutableStateFlow(null),
     val fallback: Target? = null,
     val window: WindowHandle? = null,
-    val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+    val overflow: StackOverflow = StackOverflow.Refuse,
 ) {
     fun within(child: CoroutineScope): RouterEnvironment = copy(scope = child)
 
@@ -48,13 +47,13 @@ internal class RouterEnvironment(
     ): RouterEnvironment = RouterEnvironment(
         scope = scope,
         destinations = destinations,
-        timeouts = timeouts,
+        timing = timing,
         observer = observer,
         pipeline = pipeline,
         confirmation = confirmation,
         principal = principal,
         fallback = fallback,
         window = window,
-        timeSource = timeSource,
+        overflow = overflow,
     )
 }

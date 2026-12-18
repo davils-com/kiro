@@ -27,4 +27,5 @@ internal class Change(
     val removed: List<Entry> = emptyList(),
     val reason: LeaveReason = LeaveReason.Navigate,
     val waiter: Waiter<*>? = null,
+    val overflowed: List<Entry> = emptyList(),
 )

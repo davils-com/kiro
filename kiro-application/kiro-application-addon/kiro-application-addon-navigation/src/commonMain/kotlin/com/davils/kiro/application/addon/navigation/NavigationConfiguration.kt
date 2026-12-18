@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.navigation
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.application.addon.navigation.stack.internal.ConditionTargets
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterSettings
@@ -47,6 +48,7 @@ import kotlinx.coroutines.flow.StateFlow
  * @property store the snapshot store; `null` when the navigation keeps no snapshot.
  * @property timeouts the timeouts.
  * @property platform what the platform can do with windows.
+ * @property overflow what a navigation does that would put more than [Limits.MAX_STACK_DEPTH] entries on a stack.
  * @since 1.0.0
  */
 @OptIn(DavilsInternal::class)
@@ -60,6 +62,7 @@ public class NavigationConfiguration internal constructor(
     public val store: SnapshotStore?,
     public val timeouts: Timeouts,
     public val platform: WindowPlatform,
+    public val overflow: StackOverflow,
 ) : Validatable {
     /**
      * The window kinds; the first opens when the host started and no snapshot was restored.

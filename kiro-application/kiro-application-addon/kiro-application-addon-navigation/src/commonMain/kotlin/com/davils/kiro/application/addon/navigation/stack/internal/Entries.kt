@@ -100,7 +100,7 @@ internal class Entries(private val environment: RouterEnvironment) {
     }
 
     private suspend fun runCloser(entry: Entry, closer: suspend (LeaveReason) -> Unit, reason: LeaveReason) {
-        val result = withTimeoutOrNull(environment.timeouts.close) { attempted { closer(reason) } }
+        val result = withTimeoutOrNull(environment.timing.timeouts.close) { attempted { closer(reason) } }
         val failure = result?.exceptionOrNull()
         val isFailed = result == null || failure != null
         if (isFailed) environment.observer.closeFailed(entry = entry, cause = failure)

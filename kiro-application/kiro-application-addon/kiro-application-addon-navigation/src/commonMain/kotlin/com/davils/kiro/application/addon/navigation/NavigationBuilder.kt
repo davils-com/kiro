@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuBuilder
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.state.SnapshotStore
 import com.davils.kiro.application.addon.navigation.window.WindowKind
@@ -35,7 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Describes the addon [Navigation]: its window kinds, destinations, fallback, principal, menus, snapshot store,
- * timeouts, platform and reactive redirects.
+ * timeouts, platform, overflow policy and reactive redirects.
  *
  * Not thread-safe: a builder is used only while its block runs.
  *
@@ -60,6 +61,18 @@ public class NavigationBuilder internal constructor() : ValidatingBuilder<Naviga
      * @since 1.0.0
      */
     public var platform: WindowPlatform = WindowPlatform.MULTIPLE
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * What a navigation does that would put more than [Limits.MAX_STACK_DEPTH] entries on a stack;
+     * [StackOverflow.Refuse] by default.
+     *
+     * @since 1.0.0
+     */
+    public var overflow: StackOverflow = StackOverflow.Refuse
         set(value) {
             checkOpen()
             field = value
@@ -187,5 +200,6 @@ public class NavigationBuilder internal constructor() : ValidatingBuilder<Naviga
         store = store,
         timeouts = timeouts,
         platform = platform,
+        overflow = overflow,
     )
 }

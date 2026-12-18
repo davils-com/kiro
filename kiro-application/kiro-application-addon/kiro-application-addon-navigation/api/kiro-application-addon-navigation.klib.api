@@ -24,6 +24,7 @@ final enum class com.davils.kiro.application.addon.navigation.guard/LeaveReason 
     enum entry Condition // com.davils.kiro.application.addon.navigation.guard/LeaveReason.Condition|null[0]
     enum entry Exit // com.davils.kiro.application.addon.navigation.guard/LeaveReason.Exit|null[0]
     enum entry Navigate // com.davils.kiro.application.addon.navigation.guard/LeaveReason.Navigate|null[0]
+    enum entry Overflow // com.davils.kiro.application.addon.navigation.guard/LeaveReason.Overflow|null[0]
     enum entry Revoked // com.davils.kiro.application.addon.navigation.guard/LeaveReason.Revoked|null[0]
     enum entry Withdrawn // com.davils.kiro.application.addon.navigation.guard/LeaveReason.Withdrawn|null[0]
 
@@ -149,6 +150,17 @@ final enum class com.davils.kiro.application.addon.navigation.stack/NavigationSt
 
     final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.stack/NavigationStage // com.davils.kiro.application.addon.navigation.stack/NavigationStage.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.stack/NavigationStage> // com.davils.kiro.application.addon.navigation.stack/NavigationStage.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.navigation.stack/StackOverflow : kotlin/Enum<com.davils.kiro.application.addon.navigation.stack/StackOverflow> { // com.davils.kiro.application.addon.navigation.stack/StackOverflow|null[0]
+    enum entry DropOldest // com.davils.kiro.application.addon.navigation.stack/StackOverflow.DropOldest|null[0]
+    enum entry Refuse // com.davils.kiro.application.addon.navigation.stack/StackOverflow.Refuse|null[0]
+
+    final val entries // com.davils.kiro.application.addon.navigation.stack/StackOverflow.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.navigation.stack/StackOverflow> // com.davils.kiro.application.addon.navigation.stack/StackOverflow.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.navigation.stack/StackOverflow // com.davils.kiro.application.addon.navigation.stack/StackOverflow.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.navigation.stack/StackOverflow> // com.davils.kiro.application.addon.navigation.stack/StackOverflow.values|values#static(){}[0]
 }
 
 final enum class com.davils.kiro.application.addon.navigation.state/SnapshotRefusal : kotlin/Enum<com.davils.kiro.application.addon.navigation.state/SnapshotRefusal> { // com.davils.kiro.application.addon.navigation.state/SnapshotRefusal|null[0]
@@ -1483,6 +1495,9 @@ final class com.davils.kiro.application.addon.navigation.window/WindowRequest { 
 }
 
 final class com.davils.kiro.application.addon.navigation/NavigationBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.navigation/NavigationConfiguration> { // com.davils.kiro.application.addon.navigation/NavigationBuilder|null[0]
+    final var overflow // com.davils.kiro.application.addon.navigation/NavigationBuilder.overflow|{}overflow[0]
+        final fun <get-overflow>(): com.davils.kiro.application.addon.navigation.stack/StackOverflow // com.davils.kiro.application.addon.navigation/NavigationBuilder.overflow.<get-overflow>|<get-overflow>(){}[0]
+        final fun <set-overflow>(com.davils.kiro.application.addon.navigation.stack/StackOverflow) // com.davils.kiro.application.addon.navigation/NavigationBuilder.overflow.<set-overflow>|<set-overflow>(com.davils.kiro.application.addon.navigation.stack.StackOverflow){}[0]
     final var platform // com.davils.kiro.application.addon.navigation/NavigationBuilder.platform|{}platform[0]
         final fun <get-platform>(): com.davils.kiro.application.addon.navigation.window/WindowPlatform // com.davils.kiro.application.addon.navigation/NavigationBuilder.platform.<get-platform>|<get-platform>(){}[0]
         final fun <set-platform>(com.davils.kiro.application.addon.navigation.window/WindowPlatform) // com.davils.kiro.application.addon.navigation/NavigationBuilder.platform.<set-platform>|<set-platform>(com.davils.kiro.application.addon.navigation.window.WindowPlatform){}[0]
@@ -1505,6 +1520,8 @@ final class com.davils.kiro.application.addon.navigation/NavigationConfiguration
         final fun <get-kinds>(): kotlin.collections/List<com.davils.kiro.application.addon.navigation.window/WindowKind> // com.davils.kiro.application.addon.navigation/NavigationConfiguration.kinds.<get-kinds>|<get-kinds>(){}[0]
     final val menus // com.davils.kiro.application.addon.navigation/NavigationConfiguration.menus|{}menus[0]
         final fun <get-menus>(): kotlin.collections/List<com.davils.kiro.application.addon.navigation.menu/Menu> // com.davils.kiro.application.addon.navigation/NavigationConfiguration.menus.<get-menus>|<get-menus>(){}[0]
+    final val overflow // com.davils.kiro.application.addon.navigation/NavigationConfiguration.overflow|{}overflow[0]
+        final fun <get-overflow>(): com.davils.kiro.application.addon.navigation.stack/StackOverflow // com.davils.kiro.application.addon.navigation/NavigationConfiguration.overflow.<get-overflow>|<get-overflow>(){}[0]
     final val platform // com.davils.kiro.application.addon.navigation/NavigationConfiguration.platform|{}platform[0]
         final fun <get-platform>(): com.davils.kiro.application.addon.navigation.window/WindowPlatform // com.davils.kiro.application.addon.navigation/NavigationConfiguration.platform.<get-platform>|<get-platform>(){}[0]
     final val principal // com.davils.kiro.application.addon.navigation/NavigationConfiguration.principal|{}principal[0]

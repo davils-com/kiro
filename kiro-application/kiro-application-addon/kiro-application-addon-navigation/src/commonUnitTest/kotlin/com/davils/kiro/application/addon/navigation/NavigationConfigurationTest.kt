@@ -31,6 +31,7 @@ import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.menu.menu
 import com.davils.kiro.application.addon.navigation.route.ParameterTypes
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.application.addon.navigation.window.windowKind
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -62,6 +63,7 @@ class NavigationConfigurationTest : FunSpec({
                 snapshots(store)
                 timeouts { this.store = 1.seconds }
                 platform = tab
+                overflow = StackOverflow.DropOldest
                 redirectWhen(MutableStateFlow(false), FilesRoute)
             }
             configuration.kinds shouldBe listOf(Main)
@@ -69,6 +71,8 @@ class NavigationConfigurationTest : FunSpec({
             configuration.store shouldBe store
             configuration.timeouts.store shouldBe 1.seconds
             configuration.platform shouldBe tab
+            configuration.overflow shouldBe StackOverflow.DropOldest
+            configured { windows(Main) }.overflow shouldBe StackOverflow.Refuse
             configuration.toString() shouldBe "NavigationConfiguration(kinds=1, destinations=2, menus=2, store=true)"
         }
 
