@@ -41,6 +41,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.knot.shutdown.ShutdownState
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -96,7 +97,9 @@ class NavigationAddonTest : FunSpec({
                     .awaiting { found -> found.size == 1 }
                     .single()
                 router.windows.close(window)
+                host.shutdown.isStarted shouldBe true
                 host.state.awaiting { state -> state == HostState.Stopped }
+                host.shutdown.state.awaiting { state -> state is ShutdownState.Terminated }
             }
         }
 

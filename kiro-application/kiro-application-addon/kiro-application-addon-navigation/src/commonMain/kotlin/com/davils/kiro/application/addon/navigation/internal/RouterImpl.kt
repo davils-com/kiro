@@ -48,6 +48,7 @@ import com.davils.kiro.application.addon.navigation.window.internal.WindowRouter
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.fold
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
@@ -226,8 +227,7 @@ internal class RouterImpl(
     }
 
     private fun exit() {
-        val detached = CoroutineScope(context.dispatcher + SupervisorJob())
-        val _ = detached.launch { context.shutdown.initiate() }
+        val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) { context.shutdown.initiate() }
     }
 
     private class TreeKey(val window: WindowId, val menu: MenuKey) {
