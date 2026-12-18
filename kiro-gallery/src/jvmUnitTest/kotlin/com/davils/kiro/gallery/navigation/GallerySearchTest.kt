@@ -28,27 +28,31 @@ private suspend fun nodes(): List<MenuNode> = withGallery { router, window ->
     menu.nodes.value
 }
 
+private fun List<MenuNode>.groups(): List<MenuNode.Group> = filterIsInstance<MenuNode.Group>()
+
+private fun MenuNode.Group.labels(): List<String> {
+    val items = children.filterIsInstance<MenuNode.Item>()
+    return items.map { item -> item.label }
+}
+
 class GallerySearchTest : FunSpec({
     context("search") {
-        test("groups every demo by its category without a query") {
-            val matches = matchesOf(nodes = nodes(), query = " ")
-            val shown = demos.map { demo -> demo.category }.toSet()
-            val categories = GalleryCategory.entries.filter { category -> category in shown }
-
-            matches.values.sumOf { found -> found.size } shouldBe demos.size
-            matches.keys.map { group -> group.label } shouldBe categories.map { category -> category.label }
+        test("filters nothing without a query") {
+            searchOf(" ") shouldBe null
+            searchOf("") shouldBe null
         }
 
-        test("finds demos by name and by category") {
-            val menus = matchesOf(nodes = nodes(), query = "menu").values.flatten()
-            menus.map { item -> item.label } shouldBe
+        test("finds demos by name, ignoring case, and whole categories by their name") {
+            val groups = nodes().groups()
+            val byName = checkNotNull(searchOf(" MENU "))
+            val menus = groups.flatMap { group -> group.children.filter(byName) }
+            menus.map { item -> (item as MenuNode.Item).label } shouldBe
                 listOf("Context Menu", "Dropdown Menu", "Menu Bar", "Menu Sidebar", "Menubar", "Navigation Menu")
-            matchesOf(nodes = nodes(), query = "conversation").keys.map { group -> group.label } shouldBe
-                listOf(GalleryCategory.Conversation.label)
-        }
-
-        test("finds no active item before a demo is open") {
-            activeIdOf(nodes()) shouldBe null
+            val byCategory = checkNotNull(searchOf("conversation"))
+            val categories = groups.filter(byCategory)
+            categories.map { group -> group.label } shouldBe listOf(GalleryCategory.Conversation.label)
+            val conversation = categories.single()
+            conversation.labels().size shouldBe demos.count { demo -> demo.category == GalleryCategory.Conversation }
         }
     }
 })

@@ -18,10 +18,12 @@ package com.davils.kiro.gallery.navigation
 
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
+import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.route.RouteLink
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.gallery.demo.demos
 import com.davils.kiro.gallery.fixture.withGallery
+import com.davils.kiro.gallery.page.GalleryCategory
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
@@ -74,9 +76,12 @@ class GalleryNavigationTest : FunSpec({
         test("lists one group per category and one item per demo") {
             withGallery { router, window ->
                 val nodes = checkNotNull(router.menuOf(window = window, key = DemoMenu)).nodes.value
-                val groups = matchesOf(nodes = nodes, query = "")
+                val groups = nodes.filterIsInstance<MenuNode.Group>()
 
-                groups.values.sumOf { items -> items.size } shouldBe demos.size
+                val shown = demos.map { demo -> demo.category }.toSet()
+                val categories = GalleryCategory.entries.filter { category -> category in shown }
+                groups.map { group -> group.label } shouldBe categories.map { category -> category.label }
+                groups.sumOf { group -> group.children.size } shouldBe demos.size
             }
         }
 

@@ -18,23 +18,15 @@ package com.davils.kiro.gallery.navigation
 
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 
-internal fun matchesOf(nodes: List<MenuNode>, query: String): Map<MenuNode.Group, List<MenuNode.Item>> {
+internal fun searchOf(query: String): ((MenuNode) -> Boolean)? {
     val needle = query.trim()
-    val groups = nodes.filterIsInstance<MenuNode.Group>()
-    return groups.associateWith { group -> itemsOf(group = group, needle = needle) }.filterValues { items ->
-        items.isNotEmpty()
-    }
+    if (needle.isEmpty()) return null
+    return { node -> labelOf(node).contains(needle, ignoreCase = true) }
 }
 
-internal fun activeIdOf(nodes: List<MenuNode>): String? {
-    val groups = nodes.filterIsInstance<MenuNode.Group>()
-    val items = groups.flatMap { group -> group.children.filterIsInstance<MenuNode.Item>() }
-    return items.firstOrNull { item -> item.isActive }?.id
-}
-
-private fun itemsOf(group: MenuNode.Group, needle: String): List<MenuNode.Item> {
-    val items = group.children.filterIsInstance<MenuNode.Item>()
-    val isGroupMatch = needle.isEmpty() || group.label.contains(needle, ignoreCase = true)
-    if (isGroupMatch) return items
-    return items.filter { item -> item.label.contains(needle, ignoreCase = true) }
+private fun labelOf(node: MenuNode): String = when (node) {
+    is MenuNode.Item -> node.label
+    is MenuNode.Action -> node.label
+    is MenuNode.Group -> node.label
+    is MenuNode.Separator -> ""
 }
