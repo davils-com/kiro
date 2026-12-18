@@ -20,6 +20,7 @@ import com.davils.kaddon.testing.RecordingLogger
 import com.davils.kaddon.testing.RecordingTracer
 import com.davils.kaddon.testing.recorderOf
 import com.davils.kaddon.testing.testHost
+import com.davils.kiro.application.addon.navigation.fixture.BrokenCondition
 import com.davils.kiro.application.addon.navigation.fixture.FilesRoute
 import com.davils.kiro.application.addon.navigation.fixture.Home
 import com.davils.kiro.application.addon.navigation.fixture.Lock
@@ -30,6 +31,7 @@ import com.davils.kiro.application.addon.navigation.fixture.SearchRoute
 import com.davils.kiro.application.addon.navigation.fixture.TabsRoute
 import com.davils.kiro.application.addon.navigation.fixture.awaiting
 import com.davils.kiro.application.addon.navigation.fixture.hosted
+import com.davils.kiro.application.addon.navigation.fixture.panelsOf
 import com.davils.kiro.application.addon.navigation.fixture.router
 import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.guard.Denial
@@ -158,6 +160,41 @@ class NavigationTelemetryTest : FunSpec({
                     "Entries were revoked",
                     "A reactive redirect began",
                 )
+            }
+        }
+
+        test("logs a close handler and a redirect condition that fail with the class of the failure only") {
+            hosted { scope ->
+                val logger = RecordingLogger()
+                val panels = panelsOf { panel -> panel.context.onClose { _ -> error(SECRET) } }
+                val broken = BrokenCondition(SECRET)
+                val main = windowKind(id = "main") {
+                    start(Home)
+                    onLastClosed = LastWindowPolicy.KeepRunning
+                }
+                val host = testHost(scope) {
+                    this.logger = logger
+                    install(Navigation) {
+                        windows(main)
+                        destinations(Home, panels, Lock)
+                        redirectWhen(broken, FilesRoute)
+                    }
+                }
+                host.start().failureOrNull() shouldBe null
+                val window = host.router.windows.windows
+                    .awaiting { found -> found.size == 1 }
+                    .single()
+                window.pages.navigate(panels, PROJECT).isSuccess shouldBe true
+                window.pages.back().isSuccess shouldBe true
+                val messages = listOf("The close of an entry failed", "The condition of a reactive redirect failed")
+                val _ = withTimeoutOrNull(5.seconds) {
+                    while (!logger.records.map { record -> record.message }.containsAll(messages)) {
+                        delay(10.milliseconds)
+                    }
+                }
+                val _ = host.stop()
+                logger.records.map { record -> record.message } shouldContainAll messages
+                logger.records.joinToString { record -> record.message + record.fields } shouldNotContain SECRET
             }
         }
     }
