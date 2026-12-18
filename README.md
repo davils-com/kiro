@@ -13,9 +13,11 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-audio` | `com.davils:kiro-ui-audio` | Audio players as a bar, a card, a full view and a mini player, tinted by their cover, and audio visualizers: level meters, goniometer, oscilloscope, spectrum analyzer, spectrogram, desktop visualizers, waveform and timeline clips |
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
-| `kiro-application-core` | `com.davils:kiro-application-core` | The `Kontext` addon on Kaddon, without a user interface |
+| `kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` of an application, with its coordinated shutdown and its failure handler, and the `Kontext` addon on Kaddon, without a user interface |
+| `kiro-application-logging` | `com.davils:kiro-application-logging` | The logging plugin: `logging { }` in `kiro { }` runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
+| `kiro-application-process` | `com.davils:kiro-application-process` | The process plugin: `process { }` in `kiro { }` ties the application to the process of the JVM or to the window of the browser |
 | `kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: typed routes, destinations with their content, the stack and the guards of every window, menus, links and snapshots, and the shells, widgets and hosts that show them on the desktop and in the browser |
-| `kiro-application-testing` | `com.davils:kiro-application-testing` | Test doubles for the navigation: a test host, recording routers, scripted guards, a fake window platform and a snapshot store in memory |
+| `kiro-application-testing` | `com.davils:kiro-application-testing` | Test support: a test application, and test doubles for the navigation: a test host, recording routers, scripted guards, a fake window platform and a snapshot store in memory |
 
 ## Every detail is yours
 
@@ -107,9 +109,11 @@ stays in the middle of the window. `SplitSplash`, `CenteredSplash`, `ChecklistSp
 
 ## Application framework
 
-An application of Kiro is a host of [Kaddon](https://github.com/davils-com/kaddon): `kaddon { }` describes it, and the
-addons of Kiro are installed next to the addons of the application. `kiro-application-core` holds `Kontext`, has no
-user interface of its own and runs on the JVM and on WebAssembly; the navigation follows below.
+`kiro { }` is the one entry point of an application. It describes a host of
+[Kaddon](https://github.com/davils-com/kaddon), in which the addons of Kiro are installed next to the addons of the
+application, and gives it the coordinated shutdown and the failure handler of
+[Knot](https://github.com/davils-com/knot), which are always there. `kiro-application-core` has no user interface of its
+own and runs on the JVM and on WebAssembly; the navigation follows below.
 
 ```kotlin
 class Ledger(val currency: String)
@@ -125,21 +129,49 @@ val invoices = module("com.acme.invoices") {
 }
 
 suspend fun main() {
-    coroutineScope {
-        kaddon(scope = this) {
-            identity {
-                name = "atlas"
-                version = SemanticVersion.parse("1.0.0")
-            }
+    val application = kiro {
+        identity {
+            name = "atlas"
+            version = SemanticVersion.parse("1.0.0")
+        }
+        logging { console() }
+        process()
+        shutdown { gracePeriod = 20.seconds }
+        failure { sinks { sink("disk", crashReports) } }
+        kaddon {
             install(Billing)
             install(Kontext) {
                 modules(invoices)
                 bind(Billing)
             }
-        }.run()
+        }
     }
+    application.run()
 }
 ```
+
+- **The shutdown and the failure handler cannot be switched off or replaced.** `shutdown { }` and `failure { }` only
+  tune them, and a fatal failure always runs the shutdown.
+- **The tie to the process is a plugin.** `process()` of `kiro-application-process` makes it, and `process { }` tunes it
+  on the JVM. An application in production enables it; the record "The application was assembled" shows whether it is.
+
+  | | Without `process()` | With `process()` |
+  |---|---|---|
+  | The process of the JVM ends, such as on `SIGTERM` | No shutdown runs | The shutdown runs |
+  | The shutdown hangs on the JVM | Nothing ends it | A watchdog halts the process |
+  | An exception no thread handled, or an error of the browser window | What the platform does | Reaches the failure handler |
+  | A fatal failure | The shutdown runs, the process goes on | On the JVM the process ends after the crash report; in the browser the shutdown runs |
+
+  Closing a page in the browser runs no shutdown, because a browser does not wait for it. `application.exit()` shuts the
+  application down and ends the process of the JVM with the exit code of the shutdown.
+- **The logging is a plugin.** `logging { }` of `kiro-application-logging` runs kheck behind the application, its
+  shutdown, its failure handler, its event bus, its host and every addon, and closes last. Without it the application
+  writes no log.
+- **Every problem is reported at once**, also when a block replaces what the application sets itself, such as the
+  shutdown of the host, and a refused description leaves nothing behind.
+- `run()` starts the application and waits for the end of its shutdown; `start()` and `stop()` do the two steps apart,
+  such as around the windows of a desktop application. At most one application of a process enables `process()`.
+
 
 - `Kontext` opens a container of [Kontext](https://github.com/davils-com/kontext) with the tracer, the meters, the
   event bus, the time source and the logger of the host. Its `profile` picks the live or the mock variants of a module.
@@ -150,8 +182,7 @@ suspend fun main() {
 - The container closes once when Kontext stops: when the host stops or when Kontext is unloaded or reloaded. While it
   binds an addon, unloading that addon is refused, or with `UnloadPolicy.Cascade` unloads Kontext first. A start that
   fails closes the container again. Its health is up while the container runs.
-- Everything else, from the validation of the whole description to containment, timeouts, events and the shutdown in
-  the phases of Knot, comes from Kaddon.
+- Everything else, from the containment of the addons to their timeouts, events and health, comes from Kaddon.
 
 ## Navigation
 
@@ -205,28 +236,33 @@ the place and size of each window in the snapshot and restores them onto a scree
 
 ```kotlin
 fun main() {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    val host = kaddon(scope = scope) {
+    val console = kiro {
         identity {
             name = "console"
             version = SemanticVersion.parse("1.0.0")
         }
-        install(Navigation) {
-            console()
-            snapshots(store = FileSnapshotStore(path))
+        process()
+        kaddon {
+            install(Navigation) {
+                console()
+                snapshots(store = FileSnapshotStore(path))
+            }
         }
     }
-    runBlocking { host.start() }
-    val router = checkNotNull(host.addons.find(Navigation))
+    runBlocking { console.start() }
+    val router = checkNotNull(console.host.addons.find(Navigation))
     application(exitProcessOnExit = false) {
         ApplicationThemeProvider(theme = Theme.light()) {
             ApplicationMenu(router = router)
             Windows(router = router, shell = SidebarShell(menu = Primary))
         }
     }
-    runBlocking { host.stop() }
+    runBlocking { console.stop() }
 }
 ```
+
+What application code throws inside the navigation, such as a guard, a controller or a menu action, is contained, logged
+and reported to the failure handler of the application; a failure classified as fatal shuts the application down.
 
 Kiro reads and writes no file: `FileSnapshotStore` stands for the application's own `SnapshotStore`. In the browser,
 `WebWindow` shows one window and connects it to the history of the browser, so that the address bar shows the deep
@@ -234,20 +270,22 @@ link of the page and back and forward go through the leave guards:
 
 ```kotlin
 fun main() {
-    val scope = MainScope()
-    val host = kaddon(scope = scope) {
+    val console = kiro {
         identity {
             name = "console"
             version = SemanticVersion.parse("1.0.0")
         }
-        install(Navigation) {
-            console()
-            platform = WebWindowPlatform(basePath = "/console")
+        process()
+        kaddon {
+            install(Navigation) {
+                console()
+                platform = WebWindowPlatform(basePath = "/console")
+            }
         }
     }
-    scope.launch {
-        host.start()
-        val router = checkNotNull(host.addons.find(Navigation))
+    MainScope().launch {
+        console.start()
+        val router = checkNotNull(console.host.addons.find(Navigation))
         ComposeViewport {
             ThemeProvider(theme = Theme.light()) {
                 WebWindow(router = router, shell = SidebarShell(menu = Primary), basePath = "/console")
@@ -264,8 +302,9 @@ A web application must be served so that its deep links load:
 - `index.html` has a `<base href>` that ends in the `basePath` given to `WebWindow` and `WebWindowPlatform`, such as
   `<base href="/console/">`, or `/` with an empty base path.
 
-`kiro-application-testing` renders a shell or a widget without a router through `FakeWindowHandle`, records what a
-page asks of its router with `RecordingPageRouter` and starts the navigation on a test host.
+`kiro-application-testing` creates an application for a test with `testApplication`, renders a shell
+or a widget without a router through `FakeWindowHandle`, records what a page asks of its router with
+`RecordingPageRouter` and starts the navigation on a test host.
 
 ## Gallery
 

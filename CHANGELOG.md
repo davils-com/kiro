@@ -38,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   box and its own code, as the Audio Player page does for the four players. The Audio Visualizer and Audio Timeline
   pages feed the visualizers with a song the gallery synthesizes and analyzes itself. The gallery runs on Kaddon with
   the navigation addon: every demo has a deep link, several windows on the desktop, an address in the browser, a
-  sidebar of `MenuSidebar` with a search, demos of the navigation and a log of its host on standard error.
+  sidebar of `MenuSidebar` with a search, demos of the navigation and a log on standard error.
 - **The motion engine of Kiro in `kiro-ui-motion`**, generative art for the JVM and WebAssembly:
   - Scenes of layers with opacity, blend mode, transform, parallax, mask and their own time, drawn by `MotionCanvas`,
     which records the still parts of every art once, pauses while the window is unfocused or hidden, caps its frame
@@ -74,16 +74,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Native menus from the menu DSL in `kiro-ui-components`.** The internal opt-in `nativeEntriesOf`, the
   `NativeMenuEntry` entries and `NativeEntries` translate a `MenuScope` into a menu that the operating system draws,
   so that the tray and the dock of `kiro-ui-window` reuse the entries of a Kiro menu.
-- **The `Kontext` addon in `kiro-application-core`**, for desktop and web applications on the JVM and on WebAssembly,
-  without a user interface of its own, on Kaddon 1.0.0: an application describes its host with `kaddon { }` and
-  installs the addons of Kiro next to its own.
+- **The entry point `kiro { }` in `kiro-application-core`**, for desktop and web applications on the JVM and on
+  WebAssembly. It describes a host of Kaddon 1.0.0 and returns an `Application` with `start`, `run` and `stop`:
+  - The coordinated shutdown and the failure handler of Knot are always there. `shutdown { }` and `failure { }` tune
+    them, and a block that replaces what the application sets itself is refused with `kiro.application.reserved`.
+  - Every problem of every block is reported at once, and a refused description leaves nothing behind.
+- **The logging plugin in `kiro-application-logging`**: `logging { }` in `kiro { }` runs kheck 3.0.0 behind every logger
+  of the application and closes it after the host stopped. `LoggingProvider` is the seam for another logging.
+- **The process plugin in `kiro-application-process`**: `process { }` in `kiro { }` ties the application to what it runs
+  in. Without it an application touches nothing outside of itself.
+  - On the JVM: a shutdown hook, a watchdog, the report of every exception that no thread handled, an exit after the
+    report of a fatal failure, and `Application.exit`, which ends the process with the exit code of the shutdown.
+  - In the browser: the errors and the unhandled rejections of the window reach the failure handler.
+  - `ProcessProvider` is the seam for another tie.
+- **The `Kontext` addon in `kiro-application-core`**, without a user interface of its own, installed in the `kaddon { }`
+  of an application next to its own addons.
   - The `Kontext` addon, `com.davils.kiro.kontext`, a container of Kontext with the tracer, the meters, the event bus,
     the time source and the logger of its host and a profile that picks the live or the mock variants of a module.
   - `bind` declares the instance of another addon in the container, by the value of the addon or by its id and the
     class of its instance; Kontext starts after the addons it binds, and the host refuses a description without them.
   - The container closes again when a declaration fails or the start is cancelled, closes once when Kontext stops,
     whether the host stops or Kontext is unloaded or reloaded, and reports its health from its state.
-  - A named Java module, `com.davils.kiro.application.core`, which exports only the package of the addon.
+  - It logs the profile and the size of its container, a bound addon it could not declare and instances that failed to
+    close.
+  - A named Java module, `com.davils.kiro.application.core`, which exports no internal package.
 - **The `Navigation` addon in `kiro-application-addon-navigation`**, `com.davils.kiro.navigation`, on the JVM and on
   WebAssembly, the first module in the folder `kiro-application-addon`:
   - Typed routes and destinations as top-level values, each with an explicit path template, typed path and query
@@ -108,9 +122,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     and `ApplicationMenu` connects the router to the native menu; in the browser, `WebWindow` and `WebWindowPlatform`
     follow the history of the browser with one entry per page and a base path.
   - Events, meters, spans and log records that never show a route, a link or a title.
-- **Test doubles in `kiro-application-testing`**: a test host with the navigation, `RecordingPageRouter` and
-  `RecordingWindowRouter`, `ScriptedRouteGuard` and `ScriptedLeaveGuard`, `FakeWindowPlatform`, `FakeWindowHandle`,
-  which renders a shell without a router, and `MemorySnapshotStore`.
+  - Guards, controllers, close handlers, menu actions, titles, badges, conditions and stores that fail are contained and
+    reported to the failure handler of the host; a failure classified as fatal shuts it down.
+- **Test support in `kiro-application-testing`**: `testApplication`, a test host with the navigation,
+  `RecordingPageRouter` and `RecordingWindowRouter`, `ScriptedRouteGuard` and `ScriptedLeaveGuard`,
+  `FakeWindowPlatform`, `FakeWindowHandle`, which renders a shell without a router, and `MemorySnapshotStore`.
 - **Focus of a chrome window in `kiro-ui-window`.** `ChromeWindowState.requestFocus()` brings a window to the front,
   restores it and asks for the keyboard focus, and `isFocused` follows the focus of the window.
 - **Disabled items and separators in the sidebar tree of `kiro-ui-components`.** A disabled item keeps the focus of
