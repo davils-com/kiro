@@ -21,32 +21,22 @@ import com.davils.kaddon.core.kaddon
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kiro.application.addon.navigation.Router
-import com.davils.kiro.application.addon.navigation.window.WindowPlatform
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.version.SemanticVersion
-import com.davils.kore.kheck.Logger
 import kotlinx.coroutines.CoroutineScope
 
-private const val NAME: String = "kiro-gallery"
+internal const val GALLERY_NAME: String = "kiro-gallery"
 
-private val VERSION: SemanticVersion = SemanticVersion(major = 1, minor = 0, patch = 0)
+internal val GALLERY_VERSION: SemanticVersion = SemanticVersion(major = 1, minor = 0, patch = 0)
 
-internal fun navigationHost(
-    scope: CoroutineScope,
-    platform: WindowPlatform = WindowPlatform.MULTIPLE,
-    logger: Logger = Logger.None,
-    configure: NavigationBuilder.() -> Unit,
-): Host = kaddon(scope = scope) {
-    this.logger = logger
-    identity {
-        name = NAME
-        version = VERSION
+internal fun navigationHost(scope: CoroutineScope, configure: NavigationBuilder.() -> Unit): Host =
+    kaddon(scope = scope) {
+        identity {
+            name = GALLERY_NAME
+            version = GALLERY_VERSION
+        }
+        install(Navigation) { configure() }
     }
-    install(Navigation) {
-        this.platform = platform
-        configure()
-    }
-}
 
 internal suspend fun Host.startedRouter(): Router? {
     val failure = start().failureOrNull()

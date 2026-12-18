@@ -17,21 +17,12 @@
 package com.davils.kiro.gallery
 
 import androidx.compose.ui.window.application
-import com.davils.kiro.gallery.navigation.gallery
-import com.davils.kiro.gallery.navigation.navigationHost
+import com.davils.kiro.gallery.navigation.galleryApplication
 import com.davils.kiro.gallery.navigation.startedRouter
 import com.davils.kiro.ui.window.application.DesktopEnvironment
-import com.davils.kore.kheck.LoggerName
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 
 private const val NAME: String = "Kiro UI"
-
-private const val LOGGER: String = "kiro-gallery"
 
 /**
  * Starts the gallery of Kiro as a desktop application.
@@ -40,13 +31,8 @@ private const val LOGGER: String = "kiro-gallery"
  */
 public fun main() {
     DesktopEnvironment.prepare(name = NAME)
-    val scope = galleryScope()
-    val host = navigationHost(scope = scope, logger = StandardErrorLogger(name = LoggerName(LOGGER))) { gallery() }
-    val router = checkNotNull(runBlocking { host.startedRouter() }) { "The navigation of the gallery did not start" }
+    val gallery = galleryApplication()
+    val router = checkNotNull(runBlocking { gallery.startedRouter() }) { "The navigation of the gallery did not start" }
     application(exitProcessOnExit = false) { GalleryApplication(router = router) }
-    val _ = runBlocking { host.stop() }
-    scope.cancel()
+    val _ = runBlocking { gallery.stop() }
 }
-
-private fun galleryScope(dispatcher: CoroutineDispatcher = Dispatchers.Default): CoroutineScope =
-    CoroutineScope(SupervisorJob() + dispatcher)

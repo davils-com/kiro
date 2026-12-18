@@ -22,7 +22,6 @@ import androidx.compose.runtime.produceState
 import com.davils.kaddon.core.Host
 import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kiro.application.addon.navigation.Router
-import com.davils.kiro.application.addon.navigation.window.WindowPlatform
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,13 +32,12 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun rememberRouter(
-    platform: WindowPlatform = WindowPlatform.MULTIPLE,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     configure: NavigationBuilder.() -> Unit,
 ): Router? {
     val router by produceState<Router?>(initialValue = null) {
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
-        val host = navigationHost(scope = scope, platform = platform, configure = configure)
+        val host = navigationHost(scope = scope, configure = configure)
         try {
             value = host.startedRouter()
             awaitCancellation()

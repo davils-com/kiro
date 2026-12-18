@@ -16,13 +16,16 @@
 
 package com.davils.kiro.gallery
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.host.WebWindow
 import com.davils.kiro.application.addon.navigation.host.WebWindowPlatform
-import com.davils.kiro.gallery.navigation.gallery
-import com.davils.kiro.gallery.navigation.rememberRouter
+import com.davils.kiro.gallery.navigation.galleryApplication
+import com.davils.kiro.gallery.navigation.startedRouter
 import com.davils.kiro.gallery.shell.Appearance
 import com.davils.kiro.gallery.shell.GalleryShell
 import com.davils.kiro.ui.core.ThemeProvider
@@ -36,9 +39,10 @@ private const val TITLE: String = "Kiro UI"
  */
 @OptIn(ExperimentalComposeUiApi::class)
 public fun main() {
+    val gallery = galleryApplication(platform = WebWindowPlatform())
     ComposeViewport {
         val appearance = remember { Appearance() }
-        val router = rememberRouter(platform = WebWindowPlatform()) { gallery() }
+        val router by produceState<Router?>(initialValue = null) { value = gallery.startedRouter() }
         ThemeProvider(theme = appearance.theme) {
             router?.let { found ->
                 val shell = remember(found) { GalleryShell(appearance = appearance, windows = found.windows) }
