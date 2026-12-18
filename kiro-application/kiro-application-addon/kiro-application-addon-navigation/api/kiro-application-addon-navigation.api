@@ -388,6 +388,14 @@ public abstract interface class com/davils/kiro/application/addon/navigation/gua
 	public abstract fun check (Lcom/davils/kiro/application/addon/navigation/guard/NavigationRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class com/davils/kiro/application/addon/navigation/host/ApplicationMenuKt {
+	public static final fun ApplicationMenu (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/application/addon/navigation/link/LinkTarget;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/host/WindowsKt {
+	public static final fun Windows (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/window/ChromeWindowStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Ljava/util/Set;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+}
+
 public final class com/davils/kiro/application/addon/navigation/input/NavigationInputKt {
 	public static final fun NavigationInput (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Ljava/util/List;ZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }

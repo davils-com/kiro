@@ -1,0 +1,81 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.navigation.host.internal
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.davils.kiro.application.addon.navigation.Router
+import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
+import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
+import com.davils.kiro.application.addon.navigation.menu.MenuKey
+import com.davils.kiro.application.addon.navigation.shell.Shell
+import com.davils.kiro.application.addon.navigation.shell.WindowContent
+import com.davils.kiro.application.addon.navigation.widget.internal.FrameWindow
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowState
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
+import com.davils.kiro.ui.window.ChromeWindow
+import com.davils.kiro.ui.window.ChromeWindowState
+import com.davils.kiro.ui.window.ChromeWindowStyle
+import com.davils.kiro.ui.window.WindowOptions
+import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+internal class WindowsHost(
+    private val router: Router,
+    private val shell: Shell,
+    private val platform: DesktopPlatform,
+    private val style: ChromeWindowStyle,
+    private val title: (WindowHandle, String) -> String,
+    private val options: (WindowHandle) -> WindowOptions,
+    private val shortcuts: Set<MenuKey>,
+    private val leaveDialog: @Composable (LeaveRequest?, LeaveConfirmation) -> Unit,
+    private val titleBar: WindowTitleBarScope.(WindowHandle, String) -> Unit,
+    private val scope: CoroutineScope,
+) {
+    @Composable
+    fun Window(window: WindowHandle, chrome: ChromeWindowState) {
+        val state by window.state.collectAsState()
+        if (state == WindowState.Closed) return
+        val text by window.title.collectAsState()
+        val shown = title(window, text)
+        FocusBridge(windows = router.windows, window = window, chrome = chrome)
+        ChromeWindow(
+            onCloseRequest = { val _ = scope.launch { val _ = router.windows.close(window) } },
+            title = shown,
+            state = chrome,
+            options = options(window),
+            platform = platform,
+            style = style,
+            titleBar = { titleBar(window, shown) },
+        ) {
+            FrameWindow(platform = platform) {
+                WindowContent(
+                    router = router,
+                    window = window,
+                    shell = shell,
+                    shortcuts = shortcuts,
+                    leaveDialog = leaveDialog,
+                )
+            }
+        }
+    }
+
+    override fun toString(): String = "WindowsHost($platform)"
+}
