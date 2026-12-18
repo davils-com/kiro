@@ -16,7 +16,6 @@
 
 package com.davils.kiro.application.core.navigation.route.internal
 
-import com.davils.kiro.application.core.navigation.guard.RouteGuard
 import com.davils.kiro.application.core.navigation.route.Presentation
 import com.davils.kiro.application.core.navigation.route.Route
 import com.davils.kiro.application.core.navigation.route.Section
@@ -32,6 +31,6 @@ internal class DestinationSpec<R : Route, C : Any>(
     val codec: CodecSpec<R>,
     val title: ((R) -> String)?,
     val controller: ((EntryContext<R>) -> C)?,
-    val guards: List<RouteGuard>,
+    val admission: AdmissionSpec,
     val sections: List<Section>,
 )

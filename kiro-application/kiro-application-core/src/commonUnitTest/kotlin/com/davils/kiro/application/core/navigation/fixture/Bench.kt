@@ -26,6 +26,7 @@ import com.davils.kiro.application.core.navigation.stack.internal.DestinationInd
 import com.davils.kiro.application.core.navigation.stack.internal.NavigationPipeline
 import com.davils.kiro.application.core.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.core.navigation.stack.internal.RouterEnvironment
+import com.davils.kiro.application.core.navigation.stack.internal.rootRouterOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -35,7 +36,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
 internal class Bench(val scope: CoroutineScope, val environment: RouterEnvironment, val journal: Journal) {
-    val router: PageRouterImpl = PageRouterImpl(environment)
+    val router: PageRouterImpl = rootRouterOf(environment)
 
     val stack: BackStack get() = router.stack.value
 
@@ -59,6 +60,7 @@ internal suspend fun bench(
     vararg destinations: Destination<*, *>,
     pipeline: NavigationPipeline = NavigationPipeline.DIRECT,
     timeouts: Timeouts = Timeouts.DEFAULT,
+    access: Access = Access(),
     block: suspend Bench.() -> Unit,
 ) {
     val scope = CoroutineScope(currentCoroutineContext().minusKey(Job) + SupervisorJob())
@@ -70,6 +72,8 @@ internal suspend fun bench(
             timeouts = timeouts,
             observer = journal,
             pipeline = pipeline,
+            principal = access.principal,
+            fallback = access.fallback,
         )
         Bench(scope = scope, environment = environment, journal = journal).block()
     } finally {

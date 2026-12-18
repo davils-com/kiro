@@ -28,6 +28,11 @@ internal class Journal : NavigationObserver {
     val settled: MutableStateFlow<List<NavigationResult>> = MutableStateFlow(emptyList())
     val closed: MutableStateFlow<List<Pair<Entry, LeaveReason>>> = MutableStateFlow(emptyList())
     val failures: MutableStateFlow<List<Throwable?>> = MutableStateFlow(emptyList())
+    val revoked: MutableStateFlow<List<Entry>> = MutableStateFlow(emptyList())
+
+    override fun revoked(entries: List<Entry>) {
+        revoked.update { found -> found + entries }
+    }
 
     override fun settled(request: NavigationRequest, result: NavigationResult) {
         settled.update { found -> found + result }

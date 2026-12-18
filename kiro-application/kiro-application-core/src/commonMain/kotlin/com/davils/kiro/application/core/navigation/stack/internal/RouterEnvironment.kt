@@ -18,7 +18,10 @@ package com.davils.kiro.application.core.navigation.stack.internal
 
 import com.davils.kiro.application.core.navigation.Timeouts
 import com.davils.kiro.application.core.navigation.guard.internal.PendingConfirmation
+import com.davils.kore.core.principal.Principal
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 internal class RouterEnvironment(
     val scope: CoroutineScope,
@@ -27,6 +30,8 @@ internal class RouterEnvironment(
     val observer: NavigationObserver = NavigationObserver.NONE,
     val pipeline: NavigationPipeline = NavigationPipeline.DIRECT,
     val confirmation: PendingConfirmation = PendingConfirmation(),
+    val principal: StateFlow<Principal?> = MutableStateFlow(null),
+    val fallback: Target? = null,
 ) {
     fun within(child: CoroutineScope): RouterEnvironment = RouterEnvironment(
         scope = child,
@@ -35,5 +40,7 @@ internal class RouterEnvironment(
         observer = observer,
         pipeline = pipeline,
         confirmation = confirmation,
+        principal = principal,
+        fallback = fallback,
     )
 }

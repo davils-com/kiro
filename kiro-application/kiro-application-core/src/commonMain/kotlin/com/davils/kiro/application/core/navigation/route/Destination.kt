@@ -28,6 +28,7 @@ import com.davils.kiro.application.core.navigation.stack.internal.ContextSource
 import com.davils.kiro.application.core.navigation.stack.internal.Target
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
+import com.davils.kore.core.collection.immutableSet
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.kore.core.validation.Validatable
@@ -38,6 +39,11 @@ import kotlin.reflect.safeCast
 private const val MISSING_DECODER: String = "The destination has no decoder"
 
 private const val MISSING_CONTROLLER: String = "The destination has no controller"
+
+private fun isRole(role: String): Boolean {
+    val isWithinLimit = role.isNotEmpty() && role.length <= Limits.MAX_ROLE_LENGTH
+    return isWithinLimit && role.none { character -> character.isWhitespace() || character.isISOControl() }
+}
 
 private const val PAGE_MESSAGE: String = "must be shown as a page when it has sections"
 
@@ -91,7 +97,15 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
     private val hasController: Boolean = spec.controller != null || controllerClass == Unit::class
     private val controller: (EntryContext<R>) -> C = spec.controller ?: unitController()
 
-    internal val guards: List<RouteGuard> = spec.guards.immutableList()
+    internal val guards: List<RouteGuard> = spec.admission.guards.immutableList()
+
+    /**
+     * The roles of the current principal that a route of this destination requires; empty for a destination anyone
+     * may open.
+     *
+     * @since 1.0.0
+     */
+    public val roles: Set<String> = spec.admission.roles.immutableSet()
 
     /**
      * The sections of this destination, in the order they are shown; empty for a destination without sections.
@@ -181,6 +195,7 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
         val hasTooManyGuards = guards.size > Limits.MAX_GUARDS
         if (hasTooManyGuards) fail("must have at most ${Limits.MAX_GUARDS} guards", ViolationCodes.TOO_MANY)
         validateSections()
+        validateRoles()
     }
 
     /**
@@ -225,6 +240,15 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
         if (!isPage) fail(::presentation, PAGE_MESSAGE, ViolationCodes.INVALID_PRESENTATION)
         val arePages = destinations.all { destination -> destination.presentation == Presentation.Page }
         if (!arePages) fail(::sections, "must be shown as pages", ViolationCodes.INVALID_PRESENTATION)
+        val arePublic = destinations.all { destination -> destination.roles.isEmpty() }
+        if (!arePublic) fail(::sections, "must start without a role", ViolationCodes.START_REQUIRES_ROLE)
+    }
+
+    private fun ValidationScope.validateRoles() {
+        val hasTooManyRoles = roles.size > Limits.MAX_ROLES
+        if (hasTooManyRoles) fail(::roles, "must hold at most ${Limits.MAX_ROLES} roles", ViolationCodes.TOO_MANY)
+        val areValid = roles.all { role -> isRole(role) }
+        if (!areValid) fail(::roles, "must be roles without whitespace", ViolationCodes.INVALID_ROLE)
     }
 
     private fun unitController(): (EntryContext<R>) -> C {

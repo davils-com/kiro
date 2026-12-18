@@ -37,6 +37,7 @@ import com.davils.kiro.application.core.navigation.stack.PageRouter
 import com.davils.kiro.application.core.navigation.stack.ResultKey
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.fold
+import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -126,6 +127,11 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
             stacks.value = BackStack.EMPTY
             current.entries.asReversed().forEach { entry -> entries.close(entry = entry, reason = reason) }
         }
+    }
+
+    suspend fun revoke() {
+        val isAnyRevoked = stacks.value.entries.any { entry -> entry.isRevokedFor(environment.principal.value) }
+        if (isAnyRevoked) queue.force { cutRevoked() }
     }
 
     override fun toString(): String = "PageRouter(${stacks.value})"
@@ -278,6 +284,22 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
         val result = settlement.settle(change.result)
         change.removed.forEach { entry -> entries.close(entry = entry, reason = change.reason) }
         result
+    }
+
+    private suspend fun cutRevoked() {
+        val current = stacks.value.entries
+        val principal = environment.principal.value
+        val index = current.indexOfFirst { entry -> entry.isRevokedFor(principal) }
+        if (index < 0) return
+        val kept = current.take(index)
+        val removed = current.drop(index).asReversed()
+        publish(entries = kept, forward = emptyList())
+        removed.forEach { entry -> entries.close(entry = entry, reason = LeaveReason.Revoked) }
+        environment.observer.revoked(removed)
+        val last = kept.lastOrNull()
+        val fallback = environment.fallback?.takeIf { target -> last == null || !last.target.isSameAs(target) }
+        val opened = fallback?.let { target -> entries.opened(target = target, pages = this) }
+        opened?.getOrNull()?.let { entry -> publish(entries = kept + entry, forward = emptyList()) }
     }
 
     private fun publish(entries: List<Entry>, forward: List<Target>) {

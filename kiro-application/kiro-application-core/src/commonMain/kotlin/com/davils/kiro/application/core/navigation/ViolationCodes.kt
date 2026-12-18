@@ -121,4 +121,27 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val DUPLICATE_DESTINATION: ViolationCode = ViolationCode("kiro.application.navigation.duplicate-destination")
+
+    /**
+     * A role is blank, has whitespace or control characters at its ends or within, or is longer than
+     * [Limits.MAX_ROLE_LENGTH].
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_ROLE: ViolationCode = ViolationCode("kiro.application.navigation.invalid-role")
+
+    /**
+     * The fallback of a navigation requires a role, so a principal that lost its roles could not be shown it.
+     *
+     * @since 1.0.0
+     */
+    public val FALLBACK_REQUIRES_ROLE: ViolationCode =
+        ViolationCode("kiro.application.navigation.fallback-requires-role")
+
+    /**
+     * The start of a window or a section requires a role.
+     *
+     * @since 1.0.0
+     */
+    public val START_REQUIRES_ROLE: ViolationCode = ViolationCode("kiro.application.navigation.start-requires-role")
 }

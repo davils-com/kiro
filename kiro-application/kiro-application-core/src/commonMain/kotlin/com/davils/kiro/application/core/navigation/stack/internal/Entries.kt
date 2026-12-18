@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.core.navigation.stack.internal
 
+import com.davils.kiro.application.core.navigation.guard.Denial
 import com.davils.kiro.application.core.navigation.guard.LeaveReason
 import com.davils.kiro.application.core.navigation.route.Route
 import com.davils.kiro.application.core.navigation.stack.Entry
@@ -50,7 +51,7 @@ internal class Entries(private val environment: RouterEnvironment) {
     suspend fun opened(target: Target, pages: PageRouterImpl): Outcome<Entry, NavigationResult> {
         val created = create(target = target, pages = pages)
         return created.fold(
-            onSuccess = { entry -> Outcome.Success(entry) },
+            onSuccess = { entry -> permitted(entry) },
             onFailure = { cause ->
                 Outcome.Failure(NavigationResult.Failed(stage = NavigationStage.Controller, cause = cause))
             },
@@ -84,6 +85,13 @@ internal class Entries(private val environment: RouterEnvironment) {
         state.waiters.value.forEach { waiter -> waiter.deliver(results) }
         entry.scope.cancel()
         environment.observer.closed(entry = entry, reason = reason)
+    }
+
+    private suspend fun permitted(entry: Entry): Outcome<Entry, NavigationResult> {
+        val isPermitted = entry.destination.isPermittedFor(environment.principal.value)
+        if (isPermitted) return Outcome.Success(entry)
+        close(entry = entry, reason = LeaveReason.Abandoned)
+        return Outcome.Failure(NavigationResult.Denied(Denial.ROLE_REQUIRED))
     }
 
     private suspend fun abandon(created: List<Entry>) {

@@ -17,6 +17,7 @@
 package com.davils.kiro.application.core.navigation.route
 
 import com.davils.kiro.application.core.navigation.guard.RouteGuard
+import com.davils.kiro.application.core.navigation.route.internal.AdmissionSpec
 import com.davils.kiro.application.core.navigation.route.internal.CodecSpec
 import com.davils.kiro.application.core.navigation.route.internal.DestinationSpec
 import com.davils.kiro.application.core.navigation.stack.EntryContext
@@ -48,6 +49,7 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
     private var controller: ((EntryContext<R>) -> C)? = null
     private val guards: MutableList<RouteGuard> = mutableListOf()
     private var sections: List<Section> = emptyList()
+    private val roles: MutableSet<String> = linkedSetOf()
 
     override val subject: String get() = "destination"
 
@@ -177,6 +179,24 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
         sections = builder.sections.toList()
     }
 
+    /**
+     * Requires [roles] of the current [com.davils.kore.core.principal.Principal], in addition to the roles required
+     * before. A route of the destination is denied with `ROLE_REQUIRED` without a principal or when it lacks one of
+     * them, before any guard is asked; when the principal loses one, the entries of the destination are closed by
+     * force and the fallback is opened.
+     *
+     * At most [com.davils.kiro.application.core.navigation.Limits.MAX_ROLES] roles, each of at most
+     * [com.davils.kiro.application.core.navigation.Limits.MAX_ROLE_LENGTH] characters without whitespace.
+     *
+     * @param roles the roles.
+     * @throws IllegalStateException if the destination was built already.
+     * @since 1.0.0
+     */
+    public fun requires(vararg roles: String) {
+        checkOpen()
+        this.roles += roles
+    }
+
     override fun assemble(): Destination<R, C> = Destination(
         DestinationSpec(
             id = id,
@@ -187,7 +207,7 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
             codec = CodecSpec(parameters = parameters, encoder = encoder, decoder = decoder),
             title = title,
             controller = controller,
-            guards = guards.toList(),
+            admission = AdmissionSpec(guards = guards.toList(), roles = roles.toSet()),
             sections = sections,
         ),
     )

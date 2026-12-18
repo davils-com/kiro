@@ -85,5 +85,12 @@ public class Denial(public val code: String) {
          * @since 1.0.0
          */
         public val NOT_A_PAGE: Denial = Denial("navigation.not-a-page")
+
+        /**
+         * The current principal lacks a role the destination requires, or there is no principal.
+         *
+         * @since 1.0.0
+         */
+        public val ROLE_REQUIRED: Denial = Denial("navigation.role-required")
     }
 }

@@ -83,6 +83,12 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
     }
 
     private suspend fun decisionOf(request: NavigationRequest): Outcome<GuardDecision, NavigationResult> {
+        val isPermitted = request.destination.isPermittedFor(environment.principal.value)
+        val denied = Outcome.Success(GuardDecision.Deny(Denial.ROLE_REQUIRED)).takeUnless { isPermitted }
+        return denied ?: guardedDecisionOf(request)
+    }
+
+    private suspend fun guardedDecisionOf(request: NavigationRequest): Outcome<GuardDecision, NavigationResult> {
         request.destination.guards.forEach { guard ->
             val decision = checked(guard = guard, request = request)
             val isAllowed = decision is Outcome.Success && decision.value == GuardDecision.Allow

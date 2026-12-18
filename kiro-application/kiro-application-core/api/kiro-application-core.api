@@ -98,15 +98,18 @@ public final class com/davils/kiro/application/core/navigation/ViolationCodes {
 	public final fun getDUPLICATE_DESTINATION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_PARAMETER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_SECTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getFALLBACK_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_ID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_PARAMETER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_PATH-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_PRESENTATION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ROLE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_CONTROLLER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_DECODER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_ENCODER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getNESTED_SECTIONS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSTART_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTOO_MANY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getUNBOUND_PARAMETER-J_S2PC0 ()Ljava/lang/String;
 }
@@ -122,6 +125,7 @@ public final class com/davils/kiro/application/core/navigation/guard/Denial {
 
 public final class com/davils/kiro/application/core/navigation/guard/Denial$Companion {
 	public final fun getNOT_A_PAGE ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
+	public final fun getROLE_REQUIRED ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getSTACK_FULL ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getTOO_MANY_REDIRECTS ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 }
@@ -214,6 +218,7 @@ public final class com/davils/kiro/application/core/navigation/route/Destination
 	public final fun getParameters ()Ljava/util/List;
 	public final fun getPath ()Lcom/davils/kiro/application/core/navigation/route/PathTemplate;
 	public final fun getPresentation ()Lcom/davils/kiro/application/core/navigation/route/Presentation;
+	public final fun getRoles ()Ljava/util/Set;
 	public final fun getRouteClass ()Lkotlin/reflect/KClass;
 	public final fun getSections ()Ljava/util/List;
 	public final fun linkOf (Lcom/davils/kiro/application/core/navigation/route/Route;)Lcom/davils/kiro/application/core/navigation/route/RouteLink;
@@ -232,6 +237,7 @@ public final class com/davils/kiro/application/core/navigation/route/Destination
 	public final fun guard (Lcom/davils/kiro/application/core/navigation/guard/RouteGuard;)V
 	public final fun parameter (Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/route/ParameterType;)Lcom/davils/kiro/application/core/navigation/route/Parameter;
 	public final fun query (Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/route/ParameterType;)Lcom/davils/kiro/application/core/navigation/route/Parameter;
+	public final fun requires ([Ljava/lang/String;)V
 	public final fun sections (Lkotlin/jvm/functions/Function1;)V
 	public final fun setPresentation (Lcom/davils/kiro/application/core/navigation/route/Presentation;)V
 	public final fun title (Lkotlin/jvm/functions/Function1;)V

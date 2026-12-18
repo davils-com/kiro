@@ -28,6 +28,8 @@ internal interface NavigationObserver {
 
     fun closeFailed(entry: Entry, cause: Throwable?)
 
+    fun revoked(entries: List<Entry>)
+
     companion object {
         val NONE: NavigationObserver = object : NavigationObserver {
             override fun settled(request: NavigationRequest, result: NavigationResult) = Unit
@@ -35,6 +37,8 @@ internal interface NavigationObserver {
             override fun closed(entry: Entry, reason: LeaveReason) = Unit
 
             override fun closeFailed(entry: Entry, cause: Throwable?) = Unit
+
+            override fun revoked(entries: List<Entry>) = Unit
         }
     }
 }
