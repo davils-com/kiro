@@ -76,10 +76,10 @@ class WindowsTest : FunSpec({
                 onNodeWithText("Stay").performClick()
                 waitForGone(CLOSE)
                 bench.router.windows.windows.value shouldBe listOf(bench.window)
+                val open = bench.router.windows.windows
                 runOnIdle { desk.close(bench.window) }
                 waitFor(CLOSE)
                 onNodeWithText("Leave").performClick()
-                val open = bench.router.windows.windows
                 waitUntil(timeoutMillis = WAIT) { open.value.isEmpty() }
                 waitUntil(timeoutMillis = WAIT) { desk.exits == 1 }
                 waitUntil(timeoutMillis = WAIT) { desk.host.titles.isEmpty() }

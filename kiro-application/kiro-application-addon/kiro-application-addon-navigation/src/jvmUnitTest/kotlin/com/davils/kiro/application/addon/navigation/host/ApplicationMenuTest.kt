@@ -125,11 +125,12 @@ class ApplicationMenuTest : FunSpec({
                 onNodeWithText("Stay").performClick()
                 waitUntil(timeoutMillis = WAIT) { desktop.quitAnswers == listOf(false) }
                 waitForGone(QUIT)
+                val open = bench.router.windows.windows
                 runOnIdle { desktop.requestQuit() }
                 waitFor(QUIT)
                 onNodeWithText("Leave").performClick()
                 waitUntil(timeoutMillis = WAIT) { desktop.quitAnswers == listOf(false, true) }
-                bench.router.windows.windows.value shouldBe emptyList()
+                open.value shouldBe emptyList()
             }
         }
 
