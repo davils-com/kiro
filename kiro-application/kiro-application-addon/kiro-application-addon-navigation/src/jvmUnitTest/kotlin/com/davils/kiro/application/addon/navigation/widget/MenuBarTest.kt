@@ -73,7 +73,7 @@ class MenuBarTest : FunSpec({
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
                 onNodeWithText("Go").performClick()
                 waitFor("Pick")
-                onNodeWithText("Alt+P").assertExists()
+                onNodeWithText(shortcutText(shortcut("P", KeyModifier.Alt))).assertExists()
                 onNodeWithText("Pick").performClick()
                 waitUntil(timeoutMillis = WAIT) { bench.routes().last() == PickerRoute }
             }
