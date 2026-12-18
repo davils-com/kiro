@@ -19,6 +19,7 @@ package com.davils.kiro.application.core.navigation.fixture
 import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.stack.internal.DestinationIndex
 import com.davils.kiro.application.core.navigation.stack.internal.RouterEnvironment
+import com.davils.kiro.application.core.navigation.stack.internal.Target
 import com.davils.kiro.application.core.navigation.window.WindowHandle
 import com.davils.kiro.application.core.navigation.window.WindowKind
 import com.davils.kiro.application.core.navigation.window.WindowKindBuilder
@@ -40,6 +41,8 @@ internal class Desk(
     val journal: Journal,
     val log: WindowLog,
     val exits: MutableStateFlow<Int>,
+    val destinations: List<Destination<*, *>>,
+    val fallback: Target?,
 ) {
     val windows: List<WindowHandle> get() = router.windows.value
 
@@ -58,9 +61,10 @@ internal suspend fun desk(
         val journal = Journal()
         val log = WindowLog()
         val exits = MutableStateFlow(0)
+        val known = listOf(Home, ServerPage) + destinations
         val pages = RouterEnvironment(
             scope = scope,
-            destinations = DestinationIndex(listOf(Home, ServerPage) + destinations),
+            destinations = DestinationIndex(known),
             timeouts = options.timeouts,
             observer = journal,
             principal = options.access.principal,
@@ -75,7 +79,16 @@ internal suspend fun desk(
             exit = { exits.update { count -> count + 1 } },
             conditions = options.conditions,
         )
-        Desk(scope = scope, router = WindowRouterImpl(environment), journal = journal, log = log, exits = exits).block()
+        val desk = Desk(
+            scope = scope,
+            router = WindowRouterImpl(environment),
+            journal = journal,
+            log = log,
+            exits = exits,
+            destinations = known,
+            fallback = options.access.fallback,
+        )
+        desk.block()
     } finally {
         scope.cancel()
     }

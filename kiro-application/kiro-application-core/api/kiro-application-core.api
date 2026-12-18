@@ -242,6 +242,73 @@ public abstract interface class com/davils/kiro/application/core/navigation/guar
 	public abstract fun check (Lcom/davils/kiro/application/core/navigation/guard/NavigationRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public abstract interface class com/davils/kiro/application/core/navigation/link/LinkResult {
+	public abstract fun isSuccess ()Z
+}
+
+public final class com/davils/kiro/application/core/navigation/link/LinkResult$Navigated : com/davils/kiro/application/core/navigation/link/LinkResult {
+	public fun <init> (Lcom/davils/kiro/application/core/navigation/window/WindowHandle;Lcom/davils/kiro/application/core/navigation/stack/NavigationResult;)V
+	public final fun getNavigation ()Lcom/davils/kiro/application/core/navigation/stack/NavigationResult;
+	public final fun getWindow ()Lcom/davils/kiro/application/core/navigation/window/WindowHandle;
+	public fun isSuccess ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/link/LinkResult$NotFound : com/davils/kiro/application/core/navigation/link/LinkResult {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/link/LinkResult$NotFound;
+	public fun isSuccess ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/link/LinkResult$NotOpen : com/davils/kiro/application/core/navigation/link/LinkResult {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/link/LinkResult$NotOpen;
+	public fun isSuccess ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/link/LinkResult$Opened : com/davils/kiro/application/core/navigation/link/LinkResult {
+	public fun <init> (Lcom/davils/kiro/application/core/navigation/window/WindowOpenResult;)V
+	public final fun getWindow ()Lcom/davils/kiro/application/core/navigation/window/WindowOpenResult;
+	public fun isSuccess ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/link/LinkResult$Rejected : com/davils/kiro/application/core/navigation/link/LinkResult {
+	public fun <init> (Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;)V
+	public final fun getRefusal ()Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+	public fun isSuccess ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/link/LinkTarget {
+}
+
+public final class com/davils/kiro/application/core/navigation/link/LinkTarget$Focused : com/davils/kiro/application/core/navigation/link/LinkTarget {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/link/LinkTarget$Focused;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/link/LinkTarget$NewWindow : com/davils/kiro/application/core/navigation/link/LinkTarget {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/link/LinkTarget$NewWindow;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/link/LinkTarget$Window : com/davils/kiro/application/core/navigation/link/LinkTarget {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId-dXV8yeM ()Lcom/davils/kore/core/identity/UuidV7;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/link/Links {
+	public abstract fun linkOf (Lcom/davils/kiro/application/core/navigation/window/WindowHandle;)Lcom/davils/kiro/application/core/navigation/route/RouteLink;
+	public abstract fun open (Lcom/davils/kiro/application/core/navigation/route/RouteLink;Lcom/davils/kiro/application/core/navigation/link/LinkTarget;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun open (Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/link/LinkTarget;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun open$default (Lcom/davils/kiro/application/core/navigation/link/Links;Lcom/davils/kiro/application/core/navigation/route/RouteLink;Lcom/davils/kiro/application/core/navigation/link/LinkTarget;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun open$default (Lcom/davils/kiro/application/core/navigation/link/Links;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/link/LinkTarget;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
 public abstract interface class com/davils/kiro/application/core/navigation/menu/Badge {
 }
 
@@ -785,6 +852,44 @@ public abstract interface class com/davils/kiro/application/core/navigation/stac
 	public abstract fun getSelected ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun pages (Lcom/davils/kiro/application/core/navigation/route/Section;)Lcom/davils/kiro/application/core/navigation/stack/PageRouter;
 	public abstract fun select (Lcom/davils/kiro/application/core/navigation/route/Section;)V
+}
+
+public final class com/davils/kiro/application/core/navigation/state/NavigationSnapshot {
+	public static final field Companion Lcom/davils/kiro/application/core/navigation/state/NavigationSnapshot$Companion;
+	public static final field VERSION I
+	public final fun getFocus ()I
+	public final fun getText ()Ljava/lang/String;
+	public final fun getWindows ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/state/NavigationSnapshot$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
+}
+
+public final class com/davils/kiro/application/core/navigation/state/SnapshotRefusal : java/lang/Enum {
+	public static final field InvalidFocus Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+	public static final field InvalidKind Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+	public static final field InvalidLink Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+	public static final field Malformed Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+	public static final field TooLarge Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+	public static final field TooManyLinks Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+	public static final field TooManyWindows Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+	public static final field UnsupportedVersion Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+	public static fun values ()[Lcom/davils/kiro/application/core/navigation/state/SnapshotRefusal;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/state/SnapshotStore {
+	public abstract fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun save (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/navigation/state/WindowSnapshot {
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getLinks ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/application/core/navigation/window/LastWindowPolicy : java/lang/Enum {

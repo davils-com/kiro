@@ -152,7 +152,10 @@ internal class Transitions(private val environment: RouterEnvironment, private v
         val held = targets.firstNotNullOfOrNull { target -> heldOf(destination = target.destination, isExempt = false) }
         if (held != null) return held
         val current = stacks.value
-        val admission = routeGuards.admitAll(targets = targets, from = current.top, kind = kind)
+        val admission = when (kind == NavigationKind.Restore) {
+            true -> routeGuards.admitPrefix(targets = targets, from = current.top, kind = kind)
+            false -> routeGuards.admitAll(targets = targets, from = current.top, kind = kind)
+        }
         return admission.fold(
             onSuccess = { admitted ->
                 val replacement = Replacement(current = current, admitted = admitted, kind = kind)

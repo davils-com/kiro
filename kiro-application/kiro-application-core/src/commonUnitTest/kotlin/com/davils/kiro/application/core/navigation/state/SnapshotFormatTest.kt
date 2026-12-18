@@ -1,0 +1,116 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.core.navigation.state
+
+import com.davils.kiro.application.core.navigation.Limits
+import com.davils.kore.core.outcome.Outcome
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.types.shouldBeInstanceOf
+
+private const val NEWLINE: String = "\n"
+
+private const val SERVER: String = "link /servers/3"
+
+private const val SERVERS_TEXT: String = "servers"
+
+private fun textOf(vararg lines: String): String = lines.joinToString(separator = NEWLINE)
+
+private const val HEADER: String = "kiro-navigation 1"
+
+private const val FOCUS: String = "focus 0"
+
+private const val FOCUS_SECOND: String = "focus 1"
+
+private const val MAIN: String = "window main"
+
+private const val ROOT: String = "link /"
+
+private fun refusalOf(vararg lines: String): SnapshotRefusal? = refusalIn(lines.toList())
+
+private fun refusalIn(lines: List<String>): SnapshotRefusal? =
+    (NavigationSnapshot.parse(lines.joinToString(separator = NEWLINE)) as? Outcome.Failure)?.failure
+
+class SnapshotFormatTest : FunSpec({
+    context("the text of a snapshot") {
+        test("is read as it was written") {
+            val text = listOf(HEADER, FOCUS_SECOND, MAIN, ROOT, SERVER, "window editors", ROOT)
+                .joinToString(separator = NEWLINE)
+            val snapshot = NavigationSnapshot
+                .parse(text)
+                .shouldBeInstanceOf<Outcome.Success<NavigationSnapshot>>()
+                .value
+            snapshot.focus shouldBe 1
+            snapshot.windows.map { window -> window.kind } shouldBe listOf("main", "editors")
+            snapshot.windows
+                .first()
+                .links
+                .map { link -> link.text } shouldBe listOf("/", "/servers/3")
+            snapshot.text shouldBe text
+            snapshot.toString() shouldBe "NavigationSnapshot(windows=2, links=3)"
+            snapshot.windows.first().toString() shouldBe "WindowSnapshot(main, links=2)"
+            snapshot.toString() shouldNotContain SERVERS_TEXT
+            val empty = NavigationSnapshot.parse(textOf(HEADER, FOCUS))
+            empty.shouldBeInstanceOf<Outcome.Success<NavigationSnapshot>>().value.windows shouldBe emptyList()
+        }
+
+        test("is refused when it breaks the format") {
+            refusalOf(HEADER, FOCUS, MAIN, "link /é") shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, MAIN, ROOT, "") shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, ROOT) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, MAIN) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, FOCUS, MAIN, "page /") shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, MAIN, ROOT) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, "focus x", MAIN, ROOT) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER, "focus 100", MAIN, ROOT) shouldBe SnapshotRefusal.Malformed
+            refusalOf(HEADER) shouldBe SnapshotRefusal.Malformed
+            refusalOf("") shouldBe SnapshotRefusal.Malformed
+            refusalOf("kiro-navigation", FOCUS) shouldBe SnapshotRefusal.Malformed
+            refusalOf("kiro-navigation 2", FOCUS) shouldBe SnapshotRefusal.UnsupportedVersion
+            refusalOf(HEADER, FOCUS, "window Main", ROOT) shouldBe SnapshotRefusal.InvalidKind
+            refusalOf(HEADER, FOCUS, MAIN, "link /a%2a") shouldBe SnapshotRefusal.InvalidLink
+            refusalOf(HEADER, FOCUS, MAIN, "link servers") shouldBe SnapshotRefusal.InvalidLink
+            refusalOf(HEADER, FOCUS, MAIN, "link /a/../b") shouldBe SnapshotRefusal.InvalidLink
+            refusalOf(HEADER, FOCUS_SECOND, MAIN, ROOT) shouldBe SnapshotRefusal.InvalidFocus
+            refusalOf(HEADER, FOCUS_SECOND) shouldBe SnapshotRefusal.InvalidFocus
+        }
+
+        test("is bounded") {
+            val tooLarge = textOf(HEADER, FOCUS, "x".repeat(Limits.MAX_SNAPSHOT_BYTES))
+            (NavigationSnapshot.parse(tooLarge) as Outcome.Failure).failure shouldBe SnapshotRefusal.TooLarge
+            val pairs = List(Limits.MAX_WINDOWS + 1) { listOf(MAIN, ROOT) }
+            refusalIn(listOf(HEADER, FOCUS) + pairs.flatten()) shouldBe SnapshotRefusal.TooManyWindows
+            val links = List(Limits.MAX_STACK_DEPTH + 1) { ROOT }
+            refusalIn(listOf(HEADER, FOCUS, MAIN) + links) shouldBe SnapshotRefusal.TooManyLinks
+        }
+
+        test("never throws on garbage") {
+            val garbage = listOf(
+                NEWLINE.repeat(3),
+                HEADER + NEWLINE,
+                Char(0).toString(),
+                textOf(HEADER, FOCUS, "window ", ROOT),
+            )
+            garbage.forEach { text ->
+                NavigationSnapshot
+                    .parse(text)
+                    .shouldBeInstanceOf<Outcome.Failure<SnapshotRefusal>>()
+            }
+        }
+    }
+})

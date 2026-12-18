@@ -50,6 +50,21 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
         return Outcome.Success(admitted)
     }
 
+    suspend fun admitPrefix(
+        targets: List<Target>,
+        from: Entry?,
+        kind: NavigationKind,
+    ): Outcome<List<Admitted>, NavigationResult> {
+        val admitted = ArrayList<Admitted>(targets.size)
+        targets.forEach { target ->
+            when (val outcome = admit(target = target, kind = kind, from = from)) {
+                is Outcome.Failure -> return outcome.takeIf { admitted.isEmpty() } ?: Outcome.Success(admitted)
+                is Outcome.Success -> admitted += outcome.value
+            }
+        }
+        return Outcome.Success(admitted)
+    }
+
     private suspend fun admitted(attempt: Attempt): Outcome<Admitted, NavigationResult> {
         val request = NavigationRequest(
             from = attempt.from,

@@ -71,7 +71,11 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     suspend fun openWith(kind: WindowKind, targets: List<Target>, navigation: NavigationKind): WindowOpenResult {
         if (!environment.kinds.isKnown(kind)) return WindowOpenResult.Denied(Denial.UNKNOWN_WINDOW)
-        return lock.withLock { pipelined(Opening(kind = kind, targets = targets, navigation = navigation)) }
+        return lock.withLock {
+            val single = singleOf(kind)
+            single?.let { found -> replacedIn(window = found, targets = targets, navigation = navigation) }
+                ?: pipelined(Opening(kind = kind, targets = targets, navigation = navigation))
+        }
     }
 
     override suspend fun close(window: WindowHandle): WindowCloseResult {
@@ -115,6 +119,16 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
     ): WindowOpenResult {
         val _ = focus(window)
         val result = route?.let { found -> navigated(window = window, route = found, navigation = navigation) }
+        return WindowOpenResult.Focused(window = window, navigation = result)
+    }
+
+    private suspend fun replacedIn(
+        window: WindowHandleImpl,
+        targets: List<Target>,
+        navigation: NavigationKind,
+    ): WindowOpenResult {
+        val _ = focus(window)
+        val result = window.router.replace(targets = targets, kind = navigation)
         return WindowOpenResult.Focused(window = window, navigation = result)
     }
 
@@ -209,8 +223,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         return opened.value.firstOrNull { window -> window.kind === kind }?.takeIf { isSingle }
     }
 
-    private fun handleOf(window: WindowHandle): WindowHandleImpl? =
-        opened.value.firstOrNull { found -> found === window }
+    fun handleOf(window: WindowHandle): WindowHandleImpl? = opened.value.firstOrNull { found -> found === window }
 
     private fun targetOf(kind: WindowKind, route: Route): Target? {
         val lookup = WindowDestinations(base = environment.pages.destinations, kind = kind)
