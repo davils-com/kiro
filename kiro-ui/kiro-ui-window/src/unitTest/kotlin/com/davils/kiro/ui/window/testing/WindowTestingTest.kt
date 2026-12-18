@@ -24,7 +24,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import java.awt.Label
+import java.awt.Container
 import java.awt.event.KeyEvent as AwtKeyEvent
 
 class WindowTestingTest : FunSpec({
@@ -39,7 +39,7 @@ class WindowTestingTest : FunSpec({
             val options = WindowOptions()
             val event = KeyEvent(
                 AwtKeyEvent(
-                    Label(),
+                    Container(),
                     AwtKeyEvent.KEY_PRESSED,
                     0L,
                     0,
