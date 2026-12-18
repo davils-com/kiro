@@ -19,12 +19,13 @@ package com.davils.kiro.application.core.navigation.fixture
 import com.davils.kiro.application.core.navigation.menu.Menu
 import com.davils.kiro.application.core.navigation.menu.internal.MenuTreeImpl
 import com.davils.kiro.application.core.navigation.window.WindowHandle
+import kotlinx.coroutines.flow.MutableStateFlow
 
 internal fun Desk.treeOf(window: WindowHandle, vararg menus: Menu): MenuTreeImpl {
     val handle = handleOf(window)
     val tree = MenuTreeImpl(
         key = menus.first().key,
-        menus = menus.toList(),
+        menus = MutableStateFlow(menus.toList()),
         pages = handle.router,
         environment = handle.routing,
     )

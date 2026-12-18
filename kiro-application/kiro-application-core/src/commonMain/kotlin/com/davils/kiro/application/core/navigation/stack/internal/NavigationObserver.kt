@@ -32,6 +32,8 @@ internal interface NavigationObserver {
 
     fun revoked(entries: List<Entry>)
 
+    fun withdrawn(entries: List<Entry>) = Unit
+
     fun guarded(destination: Destination<*, *>, elapsed: Duration) = Unit
 
     fun conditionEntered(destination: Destination<*, *>) = Unit

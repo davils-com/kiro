@@ -23,7 +23,7 @@ import com.davils.kiro.application.core.navigation.state.internal.Snapshots
 import com.davils.kiro.application.core.navigation.window.WindowKind
 
 internal fun Desk.linksOf(vararg kinds: WindowKind, observer: LinkObserver = LinkObserver.NONE): LinksImpl = LinksImpl(
-    resolver = LinkResolver(destinations),
+    resolver = { LinkResolver(destinations) },
     windows = router,
     kinds = { kinds.toList() },
     fallback = fallback,
@@ -32,7 +32,7 @@ internal fun Desk.linksOf(vararg kinds: WindowKind, observer: LinkObserver = Lin
 
 internal fun Desk.snapshotsOf(vararg kinds: WindowKind): Snapshots = Snapshots(
     windows = router,
-    resolver = LinkResolver(destinations),
+    resolver = { LinkResolver(destinations) },
     kinds = { kinds.toList() },
     fallback = fallback,
 )

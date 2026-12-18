@@ -29,7 +29,7 @@ import com.davils.kiro.application.core.navigation.window.internal.WindowRouterI
 import com.davils.kore.core.outcome.fold
 
 internal class LinksImpl(
-    private val resolver: LinkResolver,
+    private val resolver: () -> LinkResolver,
     private val windows: WindowRouterImpl,
     private val kinds: () -> List<WindowKind>,
     private val fallback: Target?,
@@ -44,7 +44,7 @@ internal class LinksImpl(
     )
 
     override suspend fun open(link: RouteLink, target: LinkTarget): LinkResult {
-        val stack = resolver.stackOf(link)
+        val stack = resolver().stackOf(link)
         if (stack.isEmpty()) observer.unknown()
         val targets = stack.ifEmpty { listOfNotNull(fallback) }
         if (targets.isEmpty()) return LinkResult.NotFound

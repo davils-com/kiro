@@ -30,7 +30,7 @@ import com.davils.kiro.application.core.navigation.window.internal.WindowRouterI
 
 internal class Snapshots(
     private val windows: WindowRouterImpl,
-    private val resolver: LinkResolver,
+    private val resolver: () -> LinkResolver,
     private val kinds: () -> List<WindowKind>,
     private val fallback: Target?,
 ) {
@@ -73,7 +73,8 @@ internal class Snapshots(
 
     private suspend fun restored(window: WindowSnapshot): WindowHandle? {
         val kind = kinds().firstOrNull { found -> found.id == window.kind } ?: return null
-        val known = window.links.map(resolver::targetOf).takeWhileNotNull()
+        val lookup = resolver()
+        val known = window.links.map(lookup::targetOf).takeWhileNotNull()
         val targets = known.takeWhile { target -> kind.allows(target.destination) }
         val attempts = listOf(targets, listOfNotNull(kind.startTarget()), listOfNotNull(fallback))
         return attempts

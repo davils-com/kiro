@@ -37,32 +37,36 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 
 internal class MenuTreeImpl(
     override val key: MenuKey,
-    menus: List<Menu>,
+    private val menus: StateFlow<List<Menu>>,
     private val pages: PageRouterImpl,
     private val environment: RouterEnvironment,
 ) : MenuTree {
-    private val entries: List<MenuEntry> = menus.flatMap { menu -> menu.entries }
-    private val items: List<MenuEntry.Item> = Menu.flattened(entries).filterIsInstance<MenuEntry.Item>()
-    private val targets: Map<MenuEntry.Item, Target?> = items.associateWith(::targetOf)
     private val current: MutableStateFlow<List<MenuNode>> = MutableStateFlow(emptyList())
 
     override val nodes: StateFlow<List<MenuNode>> = current.asStateFlow()
 
     fun start() {
-        current.value = snapshot()
-        val badges: List<Flow<Any?>> = items.mapNotNull { item -> item.badge }
-        val triggers: List<Flow<Any?>> = listOf(pages.stack, environment.principal) + badges
-        val contained = triggers.map { trigger -> trigger.catch { _ -> emit(Unit) } }
-        environment.scope.launch { contained.merge().collect { _ -> current.value = snapshot() } }
+        refresh()
+        environment.scope.launch {
+            menus.collectLatest { found ->
+                refresh()
+                val badges: List<Flow<Any?>> = itemsOf(entriesOf(found)).mapNotNull { item -> item.badge }
+                val triggers: List<Flow<Any?>> = listOf(pages.stack, environment.principal) + badges
+                val contained = triggers.map { trigger -> trigger.catch { _ -> emit(Unit) } }
+                contained.merge().collect { _ -> refresh() }
+            }
+        }
     }
 
     override suspend fun select(item: MenuNode.Item): NavigationResult {
-        val target = targets[item.entry] ?: return NavigationResult.NotFound
+        val isOwn = itemsOf(entriesOf(menus.value)).any { found -> found === item.entry }
+        val target = targetOf(item.entry)?.takeIf { isOwn } ?: return NavigationResult.NotFound
         val options = NavigationOptions(launch = Launch.SingleTop)
         return pages.navigateTo(target = target, options = options, kind = NavigationKind.Navigate)
     }
@@ -70,21 +74,27 @@ internal class MenuTreeImpl(
     override suspend fun run(action: MenuNode.Action): Boolean {
         val entry = action.entry
         val principal = environment.principal.value
-        val isOwn = Menu.flattened(entries).any { found -> found === entry }
+        val isOwn = Menu.flattened(entriesOf(menus.value)).any { found -> found === entry }
         val isPermitted = entry.roles.isEmpty() || principal?.hasAllRoles(entry.roles) == true
         return isOwn && isPermitted && attempted { entry.onSelect(pages) }.isSuccess
     }
 
-    override fun toString(): String = "MenuTree(${key.id}, entries=${entries.size})"
+    override fun toString(): String = "MenuTree(${key.id}, entries=${entriesOf(menus.value).size})"
+
+    private fun refresh() {
+        val view = View(principal = environment.principal.value, top = pages.stack.value.page)
+        current.value = nodesOf(entries = entriesOf(menus.value), prefix = "", view = view)
+    }
+
+    private fun entriesOf(found: List<Menu>): List<MenuEntry> =
+        found.filter { menu -> menu.key == key }.flatMap { menu -> menu.entries }
+
+    private fun itemsOf(entries: List<MenuEntry>): List<MenuEntry.Item> =
+        Menu.flattened(entries).filterIsInstance<MenuEntry.Item>()
 
     private fun targetOf(item: MenuEntry.Item): Target? {
         val route = item.route ?: return null
         return item.destination?.targetOf(route) ?: environment.destinations.targetOf(route)
-    }
-
-    private fun snapshot(): List<MenuNode> {
-        val view = View(principal = environment.principal.value, top = pages.stack.value.page)
-        return nodesOf(entries = entries, prefix = "", view = view)
     }
 
     private fun nodesOf(entries: List<MenuEntry>, prefix: String, view: View): List<MenuNode> {
@@ -102,7 +112,7 @@ internal class MenuTreeImpl(
     }
 
     private fun itemOf(item: MenuEntry.Item, id: String, view: View): MenuNode.Item? {
-        val target = targets[item]
+        val target = targetOf(item)
         val destination = target?.destination ?: item.destination
         val isVisible = destination?.isPermittedFor(view.principal) ?: true
         val isKnown = destination != null && environment.destinations.isKnown(destination)

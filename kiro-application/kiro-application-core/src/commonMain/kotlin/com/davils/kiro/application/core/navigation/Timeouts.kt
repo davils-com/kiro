@@ -36,19 +36,27 @@ private const val MESSAGE: String = "must be positive and at most 10 minutes"
  * @property guard how long one route guard may take; 5 seconds by default.
  * @property leave how long one leave guard may take, a question to the user included; 2 minutes by default.
  * @property close how long one handler of the close of an entry may take; 5 seconds by default.
+ * @property pipeline how long one run of a pipeline of the navigation may take, its interceptors and the leave guards
+ *   it waits for included; 3 minutes by default.
+ * @property store how long one load or save of a [com.davils.kiro.application.core.navigation.state.SnapshotStore]
+ *   may take; 5 seconds by default.
  * @since 1.0.0
  */
 public class Timeouts internal constructor(
     public val guard: Duration = DEFAULT_GUARD,
     public val leave: Duration = DEFAULT_LEAVE,
     public val close: Duration = DEFAULT_CLOSE,
+    public val pipeline: Duration = DEFAULT_PIPELINE,
+    public val store: Duration = DEFAULT_STORE,
 ) : Validatable {
-    private val all: List<Duration> get() = listOf(guard, leave, close)
+    private val all: List<Duration> get() = listOf(guard, leave, close, pipeline, store)
 
     override fun ValidationScope.validate() {
         if (!isAllowed(guard)) fail(::guard, MESSAGE, ViolationCodes.INVALID_TIMEOUT)
         if (!isAllowed(leave)) fail(::leave, MESSAGE, ViolationCodes.INVALID_TIMEOUT)
         if (!isAllowed(close)) fail(::close, MESSAGE, ViolationCodes.INVALID_TIMEOUT)
+        if (!isAllowed(pipeline)) fail(::pipeline, MESSAGE, ViolationCodes.INVALID_TIMEOUT)
+        if (!isAllowed(store)) fail(::store, MESSAGE, ViolationCodes.INVALID_TIMEOUT)
     }
 
     /**
@@ -74,7 +82,8 @@ public class Timeouts internal constructor(
      * @return the timeouts as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "Timeouts(guard=$guard, leave=$leave, close=$close)"
+    override fun toString(): String =
+        "Timeouts(guard=$guard, leave=$leave, close=$close, pipeline=$pipeline, store=$store)"
 
     /**
      * The default timeouts.
@@ -85,10 +94,12 @@ public class Timeouts internal constructor(
         internal val DEFAULT_GUARD: Duration = 5.seconds
         internal val DEFAULT_LEAVE: Duration = 2.minutes
         internal val DEFAULT_CLOSE: Duration = 5.seconds
+        internal val DEFAULT_PIPELINE: Duration = 3.minutes
+        internal val DEFAULT_STORE: Duration = 5.seconds
 
         /**
-         * The default timeouts: 5 seconds for a route guard, 2 minutes for a leave guard and 5 seconds for a
-         * handler of the close of an entry.
+         * The default timeouts: 5 seconds for a route guard, 2 minutes for a leave guard, 5 seconds for a handler
+         * of the close of an entry, 3 minutes for a run of a pipeline and 5 seconds for the snapshot store.
          *
          * @since 1.0.0
          */

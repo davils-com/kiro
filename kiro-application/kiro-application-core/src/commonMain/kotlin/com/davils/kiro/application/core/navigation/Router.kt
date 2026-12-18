@@ -1,0 +1,75 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.core.navigation
+
+import com.davils.kiro.application.core.navigation.link.Links
+import com.davils.kiro.application.core.navigation.menu.MenuKey
+import com.davils.kiro.application.core.navigation.menu.MenuTree
+import com.davils.kiro.application.core.navigation.state.NavigationSnapshot
+import com.davils.kiro.application.core.navigation.window.WindowHandle
+import com.davils.kiro.application.core.navigation.window.WindowRouter
+
+/**
+ * The navigation of a host, the instance of the addon [Navigation]: its windows, its links, its menus and its
+ * snapshots. The user interface renders [windows] and asks for the [MenuTree] of each window.
+ *
+ * Thread-safe.
+ *
+ * @since 1.0.0
+ */
+public interface Router {
+    /**
+     * The windows.
+     *
+     * @since 1.0.0
+     */
+    public val windows: WindowRouter
+
+    /**
+     * The links.
+     *
+     * @since 1.0.0
+     */
+    public val links: Links
+
+    /**
+     * Returns the live menu of [key] as [window] shows it, the same tree for every call while the window is open.
+     *
+     * @param window the window.
+     * @param key the key of the menu.
+     * @return the tree; `null` when the window is not open or its kind does not show the menu.
+     * @since 1.0.0
+     */
+    public fun menuOf(window: WindowHandle, key: MenuKey): MenuTree?
+
+    /**
+     * Captures the windows and their stacks now, without the entries of reactive redirects.
+     *
+     * @return the snapshot.
+     * @since 1.0.0
+     */
+    public fun snapshot(): NavigationSnapshot
+
+    /**
+     * Captures a snapshot and keeps it in the snapshot store, which the addon also does when it stops.
+     *
+     * @return whether the store kept it; `false` without a store, when the store failed or took longer than
+     *   [Timeouts.store].
+     * @since 1.0.0
+     */
+    public suspend fun save(): Boolean
+}

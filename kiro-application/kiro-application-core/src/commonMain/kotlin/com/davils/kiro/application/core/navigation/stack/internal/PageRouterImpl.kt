@@ -149,7 +149,25 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
 
     suspend fun revoke() {
         val isAnyRevoked = stacks.value.entries.any { entry -> entry.isRevokedFor(environment.principal.value) }
-        if (isAnyRevoked) queue.force { transitions.cutRevoked() }
+        if (isAnyRevoked) {
+            queue.force {
+                transitions.cut(LeaveReason.Revoked) { entry -> entry.isRevokedFor(environment.principal.value) }
+            }
+        }
+    }
+
+    suspend fun withdraw() {
+        val lookup = environment.destinations
+        val isAnyWithdrawn = stacks.value.entries.any { entry -> entry.isWithdrawnFrom(lookup) }
+        if (isAnyWithdrawn) {
+            queue.force {
+                transitions.cut(LeaveReason.Withdrawn) { entry ->
+                    entry.isWithdrawnFrom(
+                        lookup,
+                    )
+                }
+            }
+        }
     }
 
     override fun toString(): String = "PageRouter(${stacks.value})"

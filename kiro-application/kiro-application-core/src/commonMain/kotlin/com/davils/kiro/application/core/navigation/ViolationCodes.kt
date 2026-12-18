@@ -238,4 +238,25 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val DUPLICATE_SHORTCUT: ViolationCode = ViolationCode("kiro.application.navigation.duplicate-shortcut")
+
+    /**
+     * Two destinations of the navigation have paths of the same shape, such as `servers/{id}` and `servers/{name}`.
+     *
+     * @since 1.0.0
+     */
+    public val DUPLICATE_PATH: ViolationCode = ViolationCode("kiro.application.navigation.duplicate-path")
+
+    /**
+     * Two window kinds of the navigation have the same id.
+     *
+     * @since 1.0.0
+     */
+    public val DUPLICATE_KIND: ViolationCode = ViolationCode("kiro.application.navigation.duplicate-kind")
+
+    /**
+     * The navigation declares no window kind.
+     *
+     * @since 1.0.0
+     */
+    public val MISSING_WINDOW_KIND: ViolationCode = ViolationCode("kiro.application.navigation.missing-window-kind")
 }

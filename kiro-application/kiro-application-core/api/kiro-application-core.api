@@ -68,13 +68,156 @@ public final class com/davils/kiro/application/core/navigation/Limits {
 	public final fun getMAX_TIMEOUT-UwyO8pc ()J
 }
 
+public final class com/davils/kiro/application/core/navigation/NavigationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun destinations ([Lcom/davils/kiro/application/core/navigation/route/Destination;)V
+	public final fun fallback (Lcom/davils/kiro/application/core/navigation/route/Destination;Lcom/davils/kiro/application/core/navigation/route/Route;)V
+	public final fun getPlatform ()Lcom/davils/kiro/application/core/navigation/window/WindowPlatform;
+	public final fun menu (Lcom/davils/kiro/application/core/navigation/menu/MenuKey;Lkotlin/jvm/functions/Function1;)V
+	public final fun menus ([Lcom/davils/kiro/application/core/navigation/menu/Menu;)V
+	public final fun principal (Lkotlinx/coroutines/flow/StateFlow;)V
+	public final fun redirectWhen (Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun redirectWhen$default (Lcom/davils/kiro/application/core/navigation/NavigationBuilder;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun setPlatform (Lcom/davils/kiro/application/core/navigation/window/WindowPlatform;)V
+	public final fun snapshots (Lcom/davils/kiro/application/core/navigation/state/SnapshotStore;)V
+	public final fun timeouts (Lkotlin/jvm/functions/Function1;)V
+	public final fun windows ([Lcom/davils/kiro/application/core/navigation/window/WindowKind;)V
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getDestinations ()Ljava/util/List;
+	public final fun getKinds ()Ljava/util/List;
+	public final fun getMenus ()Ljava/util/List;
+	public final fun getPlatform ()Lcom/davils/kiro/application/core/navigation/window/WindowPlatform;
+	public final fun getPrincipal ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getStore ()Lcom/davils/kiro/application/core/navigation/state/SnapshotStore;
+	public final fun getTimeouts ()Lcom/davils/kiro/application/core/navigation/Timeouts;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract class com/davils/kiro/application/core/navigation/NavigationEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kiro/application/core/navigation/NavigationEvent$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$Blocked : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getWindow-4f0gjm4 ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$ConditionEntered : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getWindow-4f0gjm4 ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$ConditionLeft : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getWindow-4f0gjm4 ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$Denied : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/guard/Denial;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDenial ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getWindow-4f0gjm4 ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$LinkRejected : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public fun <init> (Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;)V
+	public final fun getRefusal ()Lcom/davils/kiro/application/core/navigation/route/LinkRefusal;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$Navigated : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/guard/NavigationKind;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getKind ()Lcom/davils/kiro/application/core/navigation/guard/NavigationKind;
+	public final fun getWindow-4f0gjm4 ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$Redirected : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getFrom ()Ljava/lang/String;
+	public final fun getWindow-4f0gjm4 ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$Restored : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public fun <init> (I)V
+	public final fun getWindows ()I
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$Revoked : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getEntries ()I
+	public final fun getWindow-4f0gjm4 ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$WindowClosed : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/String;Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getReason ()Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;
+	public final fun getWindow-dXV8yeM ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$WindowOpened : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getWindow-dXV8yeM ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationEvent$Withdrawn : com/davils/kiro/application/core/navigation/NavigationEvent {
+	public synthetic fun <init> (Lcom/davils/kore/core/identity/UuidV7;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getEntries ()I
+	public final fun getWindow-4f0gjm4 ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationExtensionsKt {
+	public static final fun getDestinations ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+	public static final fun getMenuEntries ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+	public static final fun getWindowKinds ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationKt {
+	public static final fun getNavigation ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kiro/application/core/navigation/NavigationPipelines {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/NavigationPipelines;
+	public final fun getADMIT-EV_Y39Y ()Ljava/lang/String;
+	public final fun getNAVIGATE-EV_Y39Y ()Ljava/lang/String;
+	public final fun getNAVIGATION ()Lcom/davils/kaddon/core/pipeline/PipelineDefinition;
+	public final fun getOPEN-EV_Y39Y ()Ljava/lang/String;
+	public final fun getSETTLED-EV_Y39Y ()Ljava/lang/String;
+	public final fun getWINDOW ()Lcom/davils/kaddon/core/pipeline/PipelineDefinition;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/Router {
+	public abstract fun getLinks ()Lcom/davils/kiro/application/core/navigation/link/Links;
+	public abstract fun getWindows ()Lcom/davils/kiro/application/core/navigation/window/WindowRouter;
+	public abstract fun menuOf (Lcom/davils/kiro/application/core/navigation/window/WindowHandle;Lcom/davils/kiro/application/core/navigation/menu/MenuKey;)Lcom/davils/kiro/application/core/navigation/menu/MenuTree;
+	public abstract fun save (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun snapshot ()Lcom/davils/kiro/application/core/navigation/state/NavigationSnapshot;
+}
+
 public final class com/davils/kiro/application/core/navigation/Timeouts : com/davils/kore/core/validation/Validatable {
 	public static final field Companion Lcom/davils/kiro/application/core/navigation/Timeouts$Companion;
-	public synthetic fun <init> (JJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getClose-UwyO8pc ()J
 	public final fun getGuard-UwyO8pc ()J
 	public final fun getLeave-UwyO8pc ()J
+	public final fun getPipeline-UwyO8pc ()J
+	public final fun getStore-UwyO8pc ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
@@ -89,9 +232,13 @@ public final class com/davils/kiro/application/core/navigation/TimeoutsBuilder :
 	public final fun getClose-UwyO8pc ()J
 	public final fun getGuard-UwyO8pc ()J
 	public final fun getLeave-UwyO8pc ()J
+	public final fun getPipeline-UwyO8pc ()J
+	public final fun getStore-UwyO8pc ()J
 	public final fun setClose-LRDsOJo (J)V
 	public final fun setGuard-LRDsOJo (J)V
 	public final fun setLeave-LRDsOJo (J)V
+	public final fun setPipeline-LRDsOJo (J)V
+	public final fun setStore-LRDsOJo (J)V
 }
 
 public final class com/davils/kiro/application/core/navigation/ViolationCodes {
@@ -101,7 +248,9 @@ public final class com/davils/kiro/application/core/navigation/ViolationCodes {
 	public final fun getCONDITION_TARGET_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_ACTION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_DESTINATION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_KIND-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_PARAMETER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_PATH-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_SECTION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_SHORTCUT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getFALLBACK_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
@@ -120,6 +269,7 @@ public final class com/davils/kiro/application/core/navigation/ViolationCodes {
 	public final fun getMISSING_DECODER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_ENCODER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_START-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_WINDOW_KIND-J_S2PC0 ()Ljava/lang/String;
 	public final fun getNESTED_SECTIONS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSTART_NOT_ALLOWED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSTART_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
@@ -151,6 +301,7 @@ public final class com/davils/kiro/application/core/navigation/guard/Denial {
 
 public final class com/davils/kiro/application/core/navigation/guard/Denial$Companion {
 	public final fun getCONDITION_ACTIVE ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
+	public final fun getINTERCEPTED ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getNOT_A_PAGE ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getROLE_REQUIRED ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getSTACK_FULL ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
@@ -214,6 +365,13 @@ public final class com/davils/kiro/application/core/navigation/guard/LeaveReason
 public final class com/davils/kiro/application/core/navigation/guard/LeaveRequest {
 	public final fun getEntry ()Lcom/davils/kiro/application/core/navigation/stack/Entry;
 	public final fun getReason ()Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/guard/NavigationExchange {
+	public final fun deny (Lcom/davils/kiro/application/core/navigation/guard/Denial;)V
+	public final fun getDenial ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
+	public final fun getResult ()Lcom/davils/kiro/application/core/navigation/stack/NavigationResult;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -915,6 +1073,13 @@ public final class com/davils/kiro/application/core/navigation/window/WindowClos
 
 public final class com/davils/kiro/application/core/navigation/window/WindowCloseResult$Refused : com/davils/kiro/application/core/navigation/window/WindowCloseResult {
 	public final fun getNavigation ()Lcom/davils/kiro/application/core/navigation/stack/NavigationResult;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowExchange {
+	public final fun deny (Lcom/davils/kiro/application/core/navigation/guard/Denial;)V
+	public final fun getDenial ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
+	public final fun getResult ()Lcom/davils/kiro/application/core/navigation/window/WindowOpenResult;
 	public fun toString ()Ljava/lang/String;
 }
 

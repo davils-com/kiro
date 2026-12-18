@@ -23,6 +23,12 @@ import com.davils.kore.core.principal.Principal
 internal fun Destination<*, *>.isPermittedFor(principal: Principal?): Boolean =
     roles.isEmpty() || principal?.hasAllRoles(roles) == true
 
+internal fun Entry.isWithdrawnFrom(lookup: DestinationLookup): Boolean {
+    val sections = state.sections.value
+    val nested = sections?.entriesTopDown().orEmpty()
+    return !lookup.isKnown(destination) || nested.any { entry -> entry.isWithdrawnFrom(lookup) }
+}
+
 internal fun Entry.isRevokedFor(principal: Principal?): Boolean {
     val sections = state.sections.value
     val nested = sections?.entriesTopDown().orEmpty()

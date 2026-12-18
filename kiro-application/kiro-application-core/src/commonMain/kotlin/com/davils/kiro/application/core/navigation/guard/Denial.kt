@@ -107,5 +107,12 @@ public class Denial(public val code: String) {
          * @since 1.0.0
          */
         public val CONDITION_ACTIVE: Denial = Denial("navigation.condition-active")
+
+        /**
+         * An interceptor of a pipeline of the navigation ended the run without a denial of its own.
+         *
+         * @since 1.0.0
+         */
+        public val INTERCEPTED: Denial = Denial("navigation.intercepted")
     }
 }

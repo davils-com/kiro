@@ -90,7 +90,10 @@ internal class Transitions(private val environment: RouterEnvironment, private v
                 val plan = Plan(current = current, remaining = remaining, step = step, admitted = admitted)
                 proceeded(plan = plan, settlement = settlement)
             },
-            onFailure = { result -> result },
+            onFailure = { result ->
+                val request = requestOf(current = current, target = step.target, kind = step.kind)
+                refused(request = request, result = result)
+            },
         )
     }
 
@@ -161,7 +164,10 @@ internal class Transitions(private val environment: RouterEnvironment, private v
                 val replacement = Replacement(current = current, admitted = admitted, kind = kind)
                 replacedWith(replacement = replacement, settlement = settlement)
             },
-            onFailure = { result -> result },
+            onFailure = { result ->
+                val request = requestOf(current = current, target = targets.last(), kind = kind)
+                refused(request = request, result = result)
+            },
         )
     }
 
@@ -189,6 +195,11 @@ internal class Transitions(private val environment: RouterEnvironment, private v
         }
     }
 
+    private fun refused(request: NavigationRequest, result: NavigationResult): NavigationResult {
+        environment.observer.settled(request = request, result = result)
+        return result
+    }
+
     private suspend fun piped(
         request: NavigationRequest,
         settlement: Settlement,
@@ -213,18 +224,21 @@ internal class Transitions(private val environment: RouterEnvironment, private v
         result
     }
 
-    suspend fun cutRevoked() {
+    suspend fun cut(reason: LeaveReason, isCut: (Entry) -> Boolean) {
         val current = stacks.value.entries
-        val principal = environment.principal.value
-        val index = current.indexOfFirst { entry -> entry.isRevokedFor(principal) }
+        val index = current.indexOfFirst(isCut)
         if (index < 0) return
         val kept = current.take(index)
         val removed = current.drop(index).asReversed()
         publish(entries = kept, forward = emptyList())
-        removed.forEach { entry -> entries.close(entry = entry, reason = LeaveReason.Revoked) }
-        environment.observer.revoked(removed)
+        removed.forEach { entry -> entries.close(entry = entry, reason = reason) }
+        when (reason == LeaveReason.Revoked) {
+            true -> environment.observer.revoked(removed)
+            false -> environment.observer.withdrawn(removed)
+        }
         val last = kept.lastOrNull()
-        val fallback = environment.fallback?.takeIf { target -> last == null || !last.target.isSameAs(target) }
+        val known = environment.fallback?.takeIf { target -> environment.destinations.isKnown(target.destination) }
+        val fallback = known?.takeIf { target -> last == null || !last.target.isSameAs(target) }
         val opened = fallback?.let { target -> entries.opened(target = target, pages = pages) }
         opened?.getOrNull()?.let { entry -> publish(entries = kept + entry, forward = emptyList()) }
     }

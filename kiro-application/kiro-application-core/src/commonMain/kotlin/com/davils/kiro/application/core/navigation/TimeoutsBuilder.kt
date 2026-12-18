@@ -64,5 +64,33 @@ public class TimeoutsBuilder internal constructor() : ValidatingBuilder<Timeouts
             field = value
         }
 
-    override fun assemble(): Timeouts = Timeouts(guard = guard, leave = leave, close = close)
+    /**
+     * How long one run of a pipeline of the navigation may take; 3 minutes by default.
+     *
+     * @since 1.0.0
+     */
+    public var pipeline: Duration = Timeouts.DEFAULT_PIPELINE
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * How long one load or save of the snapshot store may take; 5 seconds by default.
+     *
+     * @since 1.0.0
+     */
+    public var store: Duration = Timeouts.DEFAULT_STORE
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    override fun assemble(): Timeouts = Timeouts(
+        guard = guard,
+        leave = leave,
+        close = close,
+        pipeline = pipeline,
+        store = store,
+    )
 }

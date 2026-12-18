@@ -31,7 +31,7 @@ class TimeoutsTest : FunSpec({
             Timeouts.DEFAULT.guard shouldBe 5.seconds
             Timeouts.DEFAULT.leave shouldBe 2.minutes
             Timeouts.DEFAULT.close shouldBe 5.seconds
-            Timeouts.DEFAULT.toString() shouldBe "Timeouts(guard=5s, leave=2m, close=5s)"
+            Timeouts.DEFAULT.toString() shouldBe "Timeouts(guard=5s, leave=2m, close=5s, pipeline=3m, store=5s)"
         }
 
         test("are built and compared") {
@@ -39,14 +39,25 @@ class TimeoutsTest : FunSpec({
             builder.guard = 1.seconds
             builder.leave = 1.minutes
             builder.close = 2.seconds
+            builder.pipeline = 2.minutes
+            builder.store = 3.seconds
             val timeouts = builder.build()
-            timeouts shouldBe Timeouts(guard = 1.seconds, leave = 1.minutes, close = 2.seconds)
-            timeouts.hashCode() shouldBe Timeouts(guard = 1.seconds, leave = 1.minutes, close = 2.seconds).hashCode()
+            val expected = Timeouts(
+                guard = 1.seconds,
+                leave = 1.minutes,
+                close = 2.seconds,
+                pipeline = 2.minutes,
+                store = 3.seconds,
+            )
+            timeouts shouldBe expected
+            timeouts.hashCode() shouldBe expected.hashCode()
             timeouts shouldNotBe Timeouts.DEFAULT
             timeouts.equals(1.seconds) shouldBe false
             shouldThrow<IllegalStateException> { builder.guard = 2.seconds }
             shouldThrow<IllegalStateException> { builder.leave = 2.seconds }
             shouldThrow<IllegalStateException> { builder.close = 2.seconds }
+            shouldThrow<IllegalStateException> { builder.pipeline = 2.seconds }
+            shouldThrow<IllegalStateException> { builder.store = 2.seconds }
         }
 
         test("must be positive and within the limit") {
@@ -54,6 +65,8 @@ class TimeoutsTest : FunSpec({
             builder.guard = Duration.ZERO
             builder.leave = Limits.MAX_TIMEOUT + 1.seconds
             builder.close = (-1).seconds
+            builder.pipeline = Duration.ZERO
+            builder.store = Duration.ZERO
             codesOf { builder.build() } shouldBe setOf(ViolationCodes.INVALID_TIMEOUT)
         }
     }
