@@ -21,7 +21,18 @@ import com.davils.kiro.application.core.navigation.route.Route
 import kotlin.reflect.KClass
 
 internal class DestinationIndex(destinations: Collection<Destination<*, *>>) : DestinationLookup {
-    private val byClass: Map<KClass<*>, Destination<*, *>> = destinations.associateBy { found -> found.routeClass }
+    private val byClass: Map<KClass<*>, Destination<*, *>> = withSections(destinations).associateBy { found ->
+        found.routeClass
+    }
 
     override fun destinationOf(route: Route): Destination<*, *>? = byClass[route::class]
+
+    override fun isKnown(destination: Destination<*, *>): Boolean = byClass[destination.routeClass] === destination
+
+    private companion object {
+        fun withSections(destinations: Collection<Destination<*, *>>): List<Destination<*, *>> {
+            val sections = destinations.flatMap { destination -> destination.sections }
+            return destinations + sections.map { section -> section.destination }
+        }
+    }
 }

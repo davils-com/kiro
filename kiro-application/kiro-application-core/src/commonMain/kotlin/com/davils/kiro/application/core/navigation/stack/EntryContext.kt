@@ -19,6 +19,7 @@ package com.davils.kiro.application.core.navigation.stack
 import com.davils.kiro.application.core.navigation.guard.LeaveGuard
 import com.davils.kiro.application.core.navigation.guard.LeaveReason
 import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.core.navigation.window.WindowHandle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DisposableHandle
 
@@ -51,6 +52,14 @@ public interface EntryContext<out R : Route> {
      * @since 1.0.0
      */
     public val pages: PageRouter
+
+    /**
+     * The window that shows the entry, the window of its section included; `null` only for a page router that runs
+     * outside a window router.
+     *
+     * @since 1.0.0
+     */
+    public val window: WindowHandle?
 
     /**
      * A scope that is cancelled when the entry is closed. Its failures reach the failure handler of the

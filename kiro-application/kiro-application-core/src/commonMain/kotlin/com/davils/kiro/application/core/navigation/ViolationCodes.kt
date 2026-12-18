@@ -144,4 +144,18 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val START_REQUIRES_ROLE: ViolationCode = ViolationCode("kiro.application.navigation.start-requires-role")
+
+    /**
+     * A window kind declares no start.
+     *
+     * @since 1.0.0
+     */
+    public val MISSING_START: ViolationCode = ViolationCode("kiro.application.navigation.missing-start")
+
+    /**
+     * The start of a window kind is not one of the destinations the kind allows.
+     *
+     * @since 1.0.0
+     */
+    public val START_NOT_ALLOWED: ViolationCode = ViolationCode("kiro.application.navigation.start-not-allowed")
 }

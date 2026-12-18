@@ -92,5 +92,12 @@ public class Denial(public val code: String) {
          * @since 1.0.0
          */
         public val ROLE_REQUIRED: Denial = Denial("navigation.role-required")
+
+        /**
+         * The kind of a window is unknown to the navigation, or was withdrawn with the addon that contributed it.
+         *
+         * @since 1.0.0
+         */
+        public val UNKNOWN_WINDOW: Denial = Denial("navigation.unknown-window")
     }
 }

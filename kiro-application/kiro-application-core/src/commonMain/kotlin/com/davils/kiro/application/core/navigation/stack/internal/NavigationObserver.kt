@@ -18,8 +18,10 @@ package com.davils.kiro.application.core.navigation.stack.internal
 
 import com.davils.kiro.application.core.navigation.guard.LeaveReason
 import com.davils.kiro.application.core.navigation.guard.NavigationRequest
+import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.stack.Entry
 import com.davils.kiro.application.core.navigation.stack.NavigationResult
+import kotlin.time.Duration
 
 internal interface NavigationObserver {
     fun settled(request: NavigationRequest, result: NavigationResult)
@@ -29,6 +31,8 @@ internal interface NavigationObserver {
     fun closeFailed(entry: Entry, cause: Throwable?)
 
     fun revoked(entries: List<Entry>)
+
+    fun guarded(destination: Destination<*, *>, elapsed: Duration) = Unit
 
     companion object {
         val NONE: NavigationObserver = object : NavigationObserver {

@@ -18,16 +18,20 @@ package com.davils.kiro.application.core.navigation.stack.internal
 
 import com.davils.kiro.application.core.navigation.route.Destination
 import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.core.navigation.route.RouteLink
 
 internal class Target private constructor(
     val destination: Destination<*, *>,
     val route: Route,
     private val opener: (ContextSource) -> Result<Any>,
     private val titler: () -> String,
+    private val linker: () -> RouteLink?,
 ) {
     fun open(contexts: ContextSource): Result<Any> = opener(contexts)
 
     fun titleOf(): String = titler()
+
+    fun linkOf(): RouteLink? = linker()
 
     fun isSameAs(other: Target): Boolean = other.destination === destination && other.route == route
 
@@ -39,6 +43,7 @@ internal class Target private constructor(
             route = route,
             opener = { contexts -> destination.open(route = route, contexts = contexts) },
             titler = { destination.titleOf(route) },
+            linker = { destination.linkOf(route) },
         )
     }
 }

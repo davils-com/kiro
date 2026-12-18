@@ -35,10 +35,14 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
     suspend fun admit(target: Target, kind: NavigationKind, from: Entry?): Outcome<Admitted, NavigationResult> =
         admitted(attempt = Attempt(target = target, kind = kind, from = from, hops = 0, origin = null))
 
-    suspend fun admitAll(targets: List<Target>, from: Entry?): Outcome<List<Admitted>, NavigationResult> {
+    suspend fun admitAll(
+        targets: List<Target>,
+        from: Entry?,
+        kind: NavigationKind,
+    ): Outcome<List<Admitted>, NavigationResult> {
         val admitted = ArrayList<Admitted>(targets.size)
         targets.forEach { target ->
-            when (val outcome = admit(target = target, kind = NavigationKind.Navigate, from = from)) {
+            when (val outcome = admit(target = target, kind = kind, from = from)) {
                 is Outcome.Failure -> return outcome
                 is Outcome.Success -> admitted += outcome.value
             }
@@ -101,7 +105,9 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
         guard: RouteGuard,
         request: NavigationRequest,
     ): Outcome<GuardDecision, NavigationResult> {
+        val mark = environment.timeSource.markNow()
         val result = withTimeoutOrNull(environment.timeouts.guard) { attempted { guard.check(request) } }
+        environment.observer.guarded(destination = request.destination, elapsed = mark.elapsedNow())
         val stage = NavigationStage.RouteGuard
         return result?.fold(
             onSuccess = { decision -> Outcome.Success(decision) },

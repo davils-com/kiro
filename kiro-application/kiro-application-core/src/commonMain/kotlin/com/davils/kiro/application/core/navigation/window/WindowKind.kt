@@ -1,0 +1,125 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@file:OptIn(DavilsInternal::class)
+
+package com.davils.kiro.application.core.navigation.window
+
+import com.davils.kiro.application.core.navigation.Limits
+import com.davils.kiro.application.core.navigation.ViolationCodes
+import com.davils.kiro.application.core.navigation.internal.Names
+import com.davils.kiro.application.core.navigation.route.Destination
+import com.davils.kiro.application.core.navigation.route.Presentation
+import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.core.navigation.stack.internal.Target
+import com.davils.kiro.application.core.navigation.window.internal.WindowKindSpec
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.immutableSet
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+
+/**
+ * A kind of window, a top-level value made with [windowKind]: the destination it starts with, the destinations it
+ * may show, how many of it may be open and what closing the last window does.
+ *
+ * A kind is its own key: the navigation finds it by identity, and its [id] names it in snapshots and telemetry.
+ * Immutable and thread-safe.
+ *
+ * @since 1.0.0
+ */
+public class WindowKind internal constructor(spec: WindowKindSpec) : Validatable {
+    private val startOrNull: Destination<*, *>? = spec.start
+
+    internal val startRoute: Route? = spec.startRoute
+
+    private val allowed: Set<Destination<*, *>> = allowedOf(spec.destinations)
+
+    /**
+     * The id of the kind, a dotted name in lower case such as `main` or `projects.window`.
+     *
+     * @since 1.0.0
+     */
+    public val id: String = spec.id
+
+    /**
+     * The destination a window of this kind starts with, which must be a page that needs no role.
+     *
+     * @since 1.0.0
+     */
+    public val start: Destination<*, *> get() = checkNotNull(startOrNull) { "The window kind has no start" }
+
+    /**
+     * The destinations a window of this kind may show, the destinations of their sections included; empty for every
+     * destination of the navigation.
+     *
+     * @since 1.0.0
+     */
+    public val destinations: Set<Destination<*, *>> = spec.destinations.immutableSet()
+
+    /**
+     * How many windows of this kind may be open at a time.
+     *
+     * @since 1.0.0
+     */
+    public val instances: WindowInstances = spec.instances
+
+    /**
+     * What happens when the user closes the last window and it is of this kind.
+     *
+     * @since 1.0.0
+     */
+    public val onLastClosed: LastWindowPolicy = spec.onLastClosed
+
+    internal fun allows(destination: Destination<*, *>): Boolean = allowed.isEmpty() || destination in allowed
+
+    internal fun startTarget(): Target? {
+        val route = startRoute ?: return null
+        return startOrNull?.targetOf(route)
+    }
+
+    override fun ValidationScope.validate() {
+        if (!Names.DESTINATION.matches(id)) fail(::id, "must be a dotted name in lower case", ViolationCodes.INVALID_ID)
+        val first = startOrNull
+        if (first == null) {
+            fail(::start, "must be declared", ViolationCodes.MISSING_START)
+            return
+        }
+        if (first.presentation != Presentation.Page) {
+            fail(::start, "must be shown as a page", ViolationCodes.INVALID_PRESENTATION)
+        }
+        if (first.roles.isNotEmpty()) fail(::start, "must need no role", ViolationCodes.START_REQUIRES_ROLE)
+        if (!allows(first)) fail(::start, "must be one of the destinations", ViolationCodes.START_NOT_ALLOWED)
+        val hasTooMany = destinations.size > Limits.MAX_DESTINATIONS
+        if (hasTooMany) {
+            fail(::destinations, "must hold at most ${Limits.MAX_DESTINATIONS}", ViolationCodes.TOO_MANY)
+        }
+    }
+
+    /**
+     * Shows the id.
+     *
+     * @return the kind as text.
+     * @since 1.0.0
+     */
+    override fun toString(): String = "WindowKind($id)"
+
+    private companion object {
+        fun allowedOf(destinations: Set<Destination<*, *>>): Set<Destination<*, *>> {
+            val sections = destinations.flatMap { destination -> destination.sections }
+            return destinations + sections.map { section -> section.destination }
+        }
+    }
+}

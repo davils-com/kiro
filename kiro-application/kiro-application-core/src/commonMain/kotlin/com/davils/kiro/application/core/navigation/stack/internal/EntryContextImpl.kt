@@ -24,6 +24,7 @@ import com.davils.kiro.application.core.navigation.stack.Entry
 import com.davils.kiro.application.core.navigation.stack.EntryContext
 import com.davils.kiro.application.core.navigation.stack.PageRouter
 import com.davils.kiro.application.core.navigation.stack.ResultKey
+import com.davils.kiro.application.core.navigation.window.WindowHandle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DisposableHandle
 
@@ -31,6 +32,7 @@ internal class EntryContextImpl<R : Route>(
     override val route: R,
     override val entry: Entry,
     override val pages: PageRouter,
+    override val window: WindowHandle?,
 ) : EntryContext<R> {
     override val scope: CoroutineScope get() = entry.scope
 

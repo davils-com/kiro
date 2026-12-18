@@ -18,10 +18,12 @@ package com.davils.kiro.application.core.navigation.stack.internal
 
 import com.davils.kiro.application.core.navigation.Timeouts
 import com.davils.kiro.application.core.navigation.guard.internal.PendingConfirmation
+import com.davils.kiro.application.core.navigation.window.WindowHandle
 import com.davils.kore.core.principal.Principal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.TimeSource
 
 internal class RouterEnvironment(
     val scope: CoroutineScope,
@@ -32,9 +34,19 @@ internal class RouterEnvironment(
     val confirmation: PendingConfirmation = PendingConfirmation(),
     val principal: StateFlow<Principal?> = MutableStateFlow(null),
     val fallback: Target? = null,
+    val window: WindowHandle? = null,
+    val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
 ) {
-    fun within(child: CoroutineScope): RouterEnvironment = RouterEnvironment(
-        scope = child,
+    fun within(child: CoroutineScope): RouterEnvironment = copy(scope = child)
+
+    fun copy(
+        scope: CoroutineScope = this.scope,
+        destinations: DestinationLookup = this.destinations,
+        observer: NavigationObserver = this.observer,
+        confirmation: PendingConfirmation = this.confirmation,
+        window: WindowHandle? = this.window,
+    ): RouterEnvironment = RouterEnvironment(
+        scope = scope,
         destinations = destinations,
         timeouts = timeouts,
         observer = observer,
@@ -42,5 +54,7 @@ internal class RouterEnvironment(
         confirmation = confirmation,
         principal = principal,
         fallback = fallback,
+        window = window,
+        timeSource = timeSource,
     )
 }

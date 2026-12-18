@@ -23,4 +23,6 @@ internal fun interface DestinationLookup {
     fun destinationOf(route: Route): Destination<*, *>?
 
     fun targetOf(route: Route): Target? = destinationOf(route)?.targetOf(route)
+
+    fun isKnown(destination: Destination<*, *>): Boolean = true
 }

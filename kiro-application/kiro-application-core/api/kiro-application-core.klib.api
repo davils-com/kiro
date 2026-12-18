@@ -135,6 +135,40 @@ final enum class com.davils.kiro.application.core.navigation.stack/NavigationSta
     final fun values(): kotlin/Array<com.davils.kiro.application.core.navigation.stack/NavigationStage> // com.davils.kiro.application.core.navigation.stack/NavigationStage.values|values#static(){}[0]
 }
 
+final enum class com.davils.kiro.application.core.navigation.window/LastWindowPolicy : kotlin/Enum<com.davils.kiro.application.core.navigation.window/LastWindowPolicy> { // com.davils.kiro.application.core.navigation.window/LastWindowPolicy|null[0]
+    enum entry Exit // com.davils.kiro.application.core.navigation.window/LastWindowPolicy.Exit|null[0]
+    enum entry KeepRunning // com.davils.kiro.application.core.navigation.window/LastWindowPolicy.KeepRunning|null[0]
+
+    final val entries // com.davils.kiro.application.core.navigation.window/LastWindowPolicy.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.navigation.window/LastWindowPolicy> // com.davils.kiro.application.core.navigation.window/LastWindowPolicy.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.navigation.window/LastWindowPolicy // com.davils.kiro.application.core.navigation.window/LastWindowPolicy.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.navigation.window/LastWindowPolicy> // com.davils.kiro.application.core.navigation.window/LastWindowPolicy.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.core.navigation.window/WindowInstances : kotlin/Enum<com.davils.kiro.application.core.navigation.window/WindowInstances> { // com.davils.kiro.application.core.navigation.window/WindowInstances|null[0]
+    enum entry Multiple // com.davils.kiro.application.core.navigation.window/WindowInstances.Multiple|null[0]
+    enum entry Single // com.davils.kiro.application.core.navigation.window/WindowInstances.Single|null[0]
+
+    final val entries // com.davils.kiro.application.core.navigation.window/WindowInstances.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.navigation.window/WindowInstances> // com.davils.kiro.application.core.navigation.window/WindowInstances.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.navigation.window/WindowInstances // com.davils.kiro.application.core.navigation.window/WindowInstances.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.navigation.window/WindowInstances> // com.davils.kiro.application.core.navigation.window/WindowInstances.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.core.navigation.window/WindowState : kotlin/Enum<com.davils.kiro.application.core.navigation.window/WindowState> { // com.davils.kiro.application.core.navigation.window/WindowState|null[0]
+    enum entry Closed // com.davils.kiro.application.core.navigation.window/WindowState.Closed|null[0]
+    enum entry Closing // com.davils.kiro.application.core.navigation.window/WindowState.Closing|null[0]
+    enum entry Open // com.davils.kiro.application.core.navigation.window/WindowState.Open|null[0]
+
+    final val entries // com.davils.kiro.application.core.navigation.window/WindowState.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.navigation.window/WindowState> // com.davils.kiro.application.core.navigation.window/WindowState.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.navigation.window/WindowState // com.davils.kiro.application.core.navigation.window/WindowState.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.navigation.window/WindowState> // com.davils.kiro.application.core.navigation.window/WindowState.values|values#static(){}[0]
+}
+
 abstract fun interface com.davils.kiro.application.core.navigation.guard/LeaveGuard { // com.davils.kiro.application.core.navigation.guard/LeaveGuard|null[0]
     abstract suspend fun check(com.davils.kiro.application.core.navigation.guard/LeaveRequest): com.davils.kiro.application.core.navigation.guard/LeaveDecision // com.davils.kiro.application.core.navigation.guard/LeaveGuard.check|check(com.davils.kiro.application.core.navigation.guard.LeaveRequest){}[0]
 }
@@ -162,6 +196,8 @@ abstract interface <#A: out com.davils.kiro.application.core.navigation.route/Ro
         abstract fun <get-route>(): #A // com.davils.kiro.application.core.navigation.stack/EntryContext.route.<get-route>|<get-route>(){}[0]
     abstract val scope // com.davils.kiro.application.core.navigation.stack/EntryContext.scope|{}scope[0]
         abstract fun <get-scope>(): kotlinx.coroutines/CoroutineScope // com.davils.kiro.application.core.navigation.stack/EntryContext.scope.<get-scope>|<get-scope>(){}[0]
+    abstract val window // com.davils.kiro.application.core.navigation.stack/EntryContext.window|{}window[0]
+        abstract fun <get-window>(): com.davils.kiro.application.core.navigation.window/WindowHandle? // com.davils.kiro.application.core.navigation.stack/EntryContext.window.<get-window>|<get-window>(){}[0]
 
     abstract fun <#A1: kotlin/Any> setResult(com.davils.kiro.application.core.navigation.stack/ResultKey<#A1>, #A1) // com.davils.kiro.application.core.navigation.stack/EntryContext.setResult|setResult(com.davils.kiro.application.core.navigation.stack.ResultKey<0:0>;0:0){0§<kotlin.Any>}[0]
     abstract fun leaveGuard(com.davils.kiro.application.core.navigation.guard/LeaveGuard): kotlinx.coroutines/DisposableHandle // com.davils.kiro.application.core.navigation.stack/EntryContext.leaveGuard|leaveGuard(com.davils.kiro.application.core.navigation.guard.LeaveGuard){}[0]
@@ -203,6 +239,45 @@ abstract interface com.davils.kiro.application.core.navigation.stack/SectionRout
 
     abstract fun pages(com.davils.kiro.application.core.navigation.route/Section): com.davils.kiro.application.core.navigation.stack/PageRouter // com.davils.kiro.application.core.navigation.stack/SectionRouter.pages|pages(com.davils.kiro.application.core.navigation.route.Section){}[0]
     abstract fun select(com.davils.kiro.application.core.navigation.route/Section) // com.davils.kiro.application.core.navigation.stack/SectionRouter.select|select(com.davils.kiro.application.core.navigation.route.Section){}[0]
+}
+
+abstract interface com.davils.kiro.application.core.navigation.window/WindowHandle { // com.davils.kiro.application.core.navigation.window/WindowHandle|null[0]
+    abstract val focusRequests // com.davils.kiro.application.core.navigation.window/WindowHandle.focusRequests|{}focusRequests[0]
+        abstract fun <get-focusRequests>(): kotlinx.coroutines.flow/SharedFlow<kotlin/Unit> // com.davils.kiro.application.core.navigation.window/WindowHandle.focusRequests.<get-focusRequests>|<get-focusRequests>(){}[0]
+    abstract val id // com.davils.kiro.application.core.navigation.window/WindowHandle.id|{}id[0]
+        abstract fun <get-id>(): com.davils.kiro.application.core.navigation.window/WindowId // com.davils.kiro.application.core.navigation.window/WindowHandle.id.<get-id>|<get-id>(){}[0]
+    abstract val kind // com.davils.kiro.application.core.navigation.window/WindowHandle.kind|{}kind[0]
+        abstract fun <get-kind>(): com.davils.kiro.application.core.navigation.window/WindowKind // com.davils.kiro.application.core.navigation.window/WindowHandle.kind.<get-kind>|<get-kind>(){}[0]
+    abstract val pages // com.davils.kiro.application.core.navigation.window/WindowHandle.pages|{}pages[0]
+        abstract fun <get-pages>(): com.davils.kiro.application.core.navigation.stack/PageRouter // com.davils.kiro.application.core.navigation.window/WindowHandle.pages.<get-pages>|<get-pages>(){}[0]
+    abstract val state // com.davils.kiro.application.core.navigation.window/WindowHandle.state|{}state[0]
+        abstract fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.core.navigation.window/WindowState> // com.davils.kiro.application.core.navigation.window/WindowHandle.state.<get-state>|<get-state>(){}[0]
+    abstract val title // com.davils.kiro.application.core.navigation.window/WindowHandle.title|{}title[0]
+        abstract fun <get-title>(): kotlinx.coroutines.flow/StateFlow<kotlin/String> // com.davils.kiro.application.core.navigation.window/WindowHandle.title.<get-title>|<get-title>(){}[0]
+}
+
+abstract interface com.davils.kiro.application.core.navigation.window/WindowPlatform { // com.davils.kiro.application.core.navigation.window/WindowPlatform|null[0]
+    abstract val isMultiWindow // com.davils.kiro.application.core.navigation.window/WindowPlatform.isMultiWindow|{}isMultiWindow[0]
+        abstract fun <get-isMultiWindow>(): kotlin/Boolean // com.davils.kiro.application.core.navigation.window/WindowPlatform.isMultiWindow.<get-isMultiWindow>|<get-isMultiWindow>(){}[0]
+
+    abstract suspend fun openExternal(com.davils.kiro.application.core.navigation.route/RouteLink): kotlin/Boolean // com.davils.kiro.application.core.navigation.window/WindowPlatform.openExternal|openExternal(com.davils.kiro.application.core.navigation.route.RouteLink){}[0]
+
+    final object Companion { // com.davils.kiro.application.core.navigation.window/WindowPlatform.Companion|null[0]
+        final val MULTIPLE // com.davils.kiro.application.core.navigation.window/WindowPlatform.Companion.MULTIPLE|{}MULTIPLE[0]
+            final fun <get-MULTIPLE>(): com.davils.kiro.application.core.navigation.window/WindowPlatform // com.davils.kiro.application.core.navigation.window/WindowPlatform.Companion.MULTIPLE.<get-MULTIPLE>|<get-MULTIPLE>(){}[0]
+    }
+}
+
+abstract interface com.davils.kiro.application.core.navigation.window/WindowRouter { // com.davils.kiro.application.core.navigation.window/WindowRouter|null[0]
+    abstract val focused // com.davils.kiro.application.core.navigation.window/WindowRouter.focused|{}focused[0]
+        abstract fun <get-focused>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.core.navigation.window/WindowHandle?> // com.davils.kiro.application.core.navigation.window/WindowRouter.focused.<get-focused>|<get-focused>(){}[0]
+    abstract val windows // com.davils.kiro.application.core.navigation.window/WindowRouter.windows|{}windows[0]
+        abstract fun <get-windows>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.core.navigation.window/WindowHandle>> // com.davils.kiro.application.core.navigation.window/WindowRouter.windows.<get-windows>|<get-windows>(){}[0]
+
+    abstract fun focus(com.davils.kiro.application.core.navigation.window/WindowHandle): kotlin/Boolean // com.davils.kiro.application.core.navigation.window/WindowRouter.focus|focus(com.davils.kiro.application.core.navigation.window.WindowHandle){}[0]
+    abstract suspend fun close(com.davils.kiro.application.core.navigation.window/WindowHandle): com.davils.kiro.application.core.navigation.window/WindowCloseResult // com.davils.kiro.application.core.navigation.window/WindowRouter.close|close(com.davils.kiro.application.core.navigation.window.WindowHandle){}[0]
+    abstract suspend fun closeAll(com.davils.kiro.application.core.navigation.guard/LeaveReason = ...): com.davils.kiro.application.core.navigation.window/WindowCloseResult // com.davils.kiro.application.core.navigation.window/WindowRouter.closeAll|closeAll(com.davils.kiro.application.core.navigation.guard.LeaveReason){}[0]
+    abstract suspend fun open(com.davils.kiro.application.core.navigation.window/WindowKind, com.davils.kiro.application.core.navigation.route/Route? = ...): com.davils.kiro.application.core.navigation.window/WindowOpenResult // com.davils.kiro.application.core.navigation.window/WindowRouter.open|open(com.davils.kiro.application.core.navigation.window.WindowKind;com.davils.kiro.application.core.navigation.route.Route?){}[0]
 }
 
 sealed interface <#A: out kotlin/Any> com.davils.kiro.application.core.navigation.stack/PageResult { // com.davils.kiro.application.core.navigation.stack/PageResult|null[0]
@@ -347,6 +422,81 @@ sealed interface com.davils.kiro.application.core.navigation.stack/NavigationRes
     }
 }
 
+sealed interface com.davils.kiro.application.core.navigation.window/WindowCloseResult { // com.davils.kiro.application.core.navigation.window/WindowCloseResult|null[0]
+    final class Refused : com.davils.kiro.application.core.navigation.window/WindowCloseResult { // com.davils.kiro.application.core.navigation.window/WindowCloseResult.Refused|null[0]
+        final val navigation // com.davils.kiro.application.core.navigation.window/WindowCloseResult.Refused.navigation|{}navigation[0]
+            final fun <get-navigation>(): com.davils.kiro.application.core.navigation.stack/NavigationResult // com.davils.kiro.application.core.navigation.window/WindowCloseResult.Refused.navigation.<get-navigation>|<get-navigation>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowCloseResult.Refused.toString|toString(){}[0]
+    }
+
+    final object Closed : com.davils.kiro.application.core.navigation.window/WindowCloseResult { // com.davils.kiro.application.core.navigation.window/WindowCloseResult.Closed|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowCloseResult.Closed.toString|toString(){}[0]
+    }
+
+    final object NotOpen : com.davils.kiro.application.core.navigation.window/WindowCloseResult { // com.davils.kiro.application.core.navigation.window/WindowCloseResult.NotOpen|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowCloseResult.NotOpen.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kiro.application.core.navigation.window/WindowOpenResult { // com.davils.kiro.application.core.navigation.window/WindowOpenResult|null[0]
+    open val isSuccess // com.davils.kiro.application.core.navigation.window/WindowOpenResult.isSuccess|{}isSuccess[0]
+        open fun <get-isSuccess>(): kotlin/Boolean // com.davils.kiro.application.core.navigation.window/WindowOpenResult.isSuccess.<get-isSuccess>|<get-isSuccess>(){}[0]
+
+    final class Denied : com.davils.kiro.application.core.navigation.window/WindowOpenResult { // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Denied|null[0]
+        final val denial // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Denied.denial|{}denial[0]
+            final fun <get-denial>(): com.davils.kiro.application.core.navigation.guard/Denial // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Denied.denial.<get-denial>|<get-denial>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Denied.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Denied.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Denied.toString|toString(){}[0]
+    }
+
+    final class External : com.davils.kiro.application.core.navigation.window/WindowOpenResult { // com.davils.kiro.application.core.navigation.window/WindowOpenResult.External|null[0]
+        final val isSuccess // com.davils.kiro.application.core.navigation.window/WindowOpenResult.External.isSuccess|{}isSuccess[0]
+            final fun <get-isSuccess>(): kotlin/Boolean // com.davils.kiro.application.core.navigation.window/WindowOpenResult.External.isSuccess.<get-isSuccess>|<get-isSuccess>(){}[0]
+        final val link // com.davils.kiro.application.core.navigation.window/WindowOpenResult.External.link|{}link[0]
+            final fun <get-link>(): com.davils.kiro.application.core.navigation.route/RouteLink // com.davils.kiro.application.core.navigation.window/WindowOpenResult.External.link.<get-link>|<get-link>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowOpenResult.External.toString|toString(){}[0]
+    }
+
+    final class Focused : com.davils.kiro.application.core.navigation.window/WindowOpenResult { // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Focused|null[0]
+        final val isSuccess // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Focused.isSuccess|{}isSuccess[0]
+            final fun <get-isSuccess>(): kotlin/Boolean // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Focused.isSuccess.<get-isSuccess>|<get-isSuccess>(){}[0]
+        final val navigation // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Focused.navigation|{}navigation[0]
+            final fun <get-navigation>(): com.davils.kiro.application.core.navigation.stack/NavigationResult? // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Focused.navigation.<get-navigation>|<get-navigation>(){}[0]
+        final val window // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Focused.window|{}window[0]
+            final fun <get-window>(): com.davils.kiro.application.core.navigation.window/WindowHandle // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Focused.window.<get-window>|<get-window>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Focused.toString|toString(){}[0]
+    }
+
+    final class Opened : com.davils.kiro.application.core.navigation.window/WindowOpenResult { // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Opened|null[0]
+        final val isSuccess // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Opened.isSuccess|{}isSuccess[0]
+            final fun <get-isSuccess>(): kotlin/Boolean // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Opened.isSuccess.<get-isSuccess>|<get-isSuccess>(){}[0]
+        final val window // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Opened.window|{}window[0]
+            final fun <get-window>(): com.davils.kiro.application.core.navigation.window/WindowHandle // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Opened.window.<get-window>|<get-window>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Opened.toString|toString(){}[0]
+    }
+
+    final class Refused : com.davils.kiro.application.core.navigation.window/WindowOpenResult { // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Refused|null[0]
+        final val navigation // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Refused.navigation|{}navigation[0]
+            final fun <get-navigation>(): com.davils.kiro.application.core.navigation.stack/NavigationResult // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Refused.navigation.<get-navigation>|<get-navigation>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Refused.toString|toString(){}[0]
+    }
+
+    final object LimitReached : com.davils.kiro.application.core.navigation.window/WindowOpenResult { // com.davils.kiro.application.core.navigation.window/WindowOpenResult.LimitReached|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowOpenResult.LimitReached.toString|toString(){}[0]
+    }
+
+    final object Unsupported : com.davils.kiro.application.core.navigation.window/WindowOpenResult { // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Unsupported|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowOpenResult.Unsupported.toString|toString(){}[0]
+    }
+}
+
 final class <#A: com.davils.kiro.application.core.navigation.route/Route, #B: kotlin/Any> com.davils.kiro.application.core.navigation.route/Destination : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.core.navigation.route/Destination|null[0]
     final val controllerClass // com.davils.kiro.application.core.navigation.route/Destination.controllerClass|{}controllerClass[0]
         final fun <get-controllerClass>(): kotlin.reflect/KClass<#B> // com.davils.kiro.application.core.navigation.route/Destination.controllerClass.<get-controllerClass>|<get-controllerClass>(){}[0]
@@ -466,6 +616,8 @@ final class com.davils.kiro.application.core.navigation.guard/Denial { // com.da
             final fun <get-STACK_FULL>(): com.davils.kiro.application.core.navigation.guard/Denial // com.davils.kiro.application.core.navigation.guard/Denial.Companion.STACK_FULL.<get-STACK_FULL>|<get-STACK_FULL>(){}[0]
         final val TOO_MANY_REDIRECTS // com.davils.kiro.application.core.navigation.guard/Denial.Companion.TOO_MANY_REDIRECTS|{}TOO_MANY_REDIRECTS[0]
             final fun <get-TOO_MANY_REDIRECTS>(): com.davils.kiro.application.core.navigation.guard/Denial // com.davils.kiro.application.core.navigation.guard/Denial.Companion.TOO_MANY_REDIRECTS.<get-TOO_MANY_REDIRECTS>|<get-TOO_MANY_REDIRECTS>(){}[0]
+        final val UNKNOWN_WINDOW // com.davils.kiro.application.core.navigation.guard/Denial.Companion.UNKNOWN_WINDOW|{}UNKNOWN_WINDOW[0]
+            final fun <get-UNKNOWN_WINDOW>(): com.davils.kiro.application.core.navigation.guard/Denial // com.davils.kiro.application.core.navigation.guard/Denial.Companion.UNKNOWN_WINDOW.<get-UNKNOWN_WINDOW>|<get-UNKNOWN_WINDOW>(){}[0]
     }
 }
 
@@ -631,6 +783,46 @@ final class com.davils.kiro.application.core.navigation.stack/PopUpTo { // com.d
     final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.stack/PopUpTo.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.application.core.navigation.window/WindowKind : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.core.navigation.window/WindowKind|null[0]
+    final val destinations // com.davils.kiro.application.core.navigation.window/WindowKind.destinations|{}destinations[0]
+        final fun <get-destinations>(): kotlin.collections/Set<com.davils.kiro.application.core.navigation.route/Destination<*, *>> // com.davils.kiro.application.core.navigation.window/WindowKind.destinations.<get-destinations>|<get-destinations>(){}[0]
+    final val id // com.davils.kiro.application.core.navigation.window/WindowKind.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowKind.id.<get-id>|<get-id>(){}[0]
+    final val instances // com.davils.kiro.application.core.navigation.window/WindowKind.instances|{}instances[0]
+        final fun <get-instances>(): com.davils.kiro.application.core.navigation.window/WindowInstances // com.davils.kiro.application.core.navigation.window/WindowKind.instances.<get-instances>|<get-instances>(){}[0]
+    final val onLastClosed // com.davils.kiro.application.core.navigation.window/WindowKind.onLastClosed|{}onLastClosed[0]
+        final fun <get-onLastClosed>(): com.davils.kiro.application.core.navigation.window/LastWindowPolicy // com.davils.kiro.application.core.navigation.window/WindowKind.onLastClosed.<get-onLastClosed>|<get-onLastClosed>(){}[0]
+    final val start // com.davils.kiro.application.core.navigation.window/WindowKind.start|{}start[0]
+        final fun <get-start>(): com.davils.kiro.application.core.navigation.route/Destination<*, *> // com.davils.kiro.application.core.navigation.window/WindowKind.start.<get-start>|<get-start>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.core.navigation.window/WindowKind.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowKind.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.core.navigation.window/WindowKindBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.core.navigation.window/WindowKind> { // com.davils.kiro.application.core.navigation.window/WindowKindBuilder|null[0]
+    final var instances // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.instances|{}instances[0]
+        final fun <get-instances>(): com.davils.kiro.application.core.navigation.window/WindowInstances // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.instances.<get-instances>|<get-instances>(){}[0]
+        final fun <set-instances>(com.davils.kiro.application.core.navigation.window/WindowInstances) // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.instances.<set-instances>|<set-instances>(com.davils.kiro.application.core.navigation.window.WindowInstances){}[0]
+    final var onLastClosed // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.onLastClosed|{}onLastClosed[0]
+        final fun <get-onLastClosed>(): com.davils.kiro.application.core.navigation.window/LastWindowPolicy // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.onLastClosed.<get-onLastClosed>|<get-onLastClosed>(){}[0]
+        final fun <set-onLastClosed>(com.davils.kiro.application.core.navigation.window/LastWindowPolicy) // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.onLastClosed.<set-onLastClosed>|<set-onLastClosed>(com.davils.kiro.application.core.navigation.window.LastWindowPolicy){}[0]
+
+    final fun <#A1: com.davils.kiro.application.core.navigation.route/Route> start(com.davils.kiro.application.core.navigation.route/Destination<#A1, *>, #A1) // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.start|start(com.davils.kiro.application.core.navigation.route.Destination<0:0,*>;0:0){0§<com.davils.kiro.application.core.navigation.route.Route>}[0]
+    final fun destinations(kotlin/Array<out com.davils.kiro.application.core.navigation.route/Destination<*, *>>...) // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.destinations|destinations(kotlin.Array<out|com.davils.kiro.application.core.navigation.route.Destination<*,*>>...){}[0]
+    final fun start(com.davils.kiro.application.core.navigation.route/Destination<*, *>) // com.davils.kiro.application.core.navigation.window/WindowKindBuilder.start|start(com.davils.kiro.application.core.navigation.route.Destination<*,*>){}[0]
+}
+
+final class com.davils.kiro.application.core.navigation.window/WindowRequest { // com.davils.kiro.application.core.navigation.window/WindowRequest|null[0]
+    final val destination // com.davils.kiro.application.core.navigation.window/WindowRequest.destination|{}destination[0]
+        final fun <get-destination>(): com.davils.kiro.application.core.navigation.route/Destination<*, *> // com.davils.kiro.application.core.navigation.window/WindowRequest.destination.<get-destination>|<get-destination>(){}[0]
+    final val kind // com.davils.kiro.application.core.navigation.window/WindowRequest.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kiro.application.core.navigation.window/WindowKind // com.davils.kiro.application.core.navigation.window/WindowRequest.kind.<get-kind>|<get-kind>(){}[0]
+    final val navigation // com.davils.kiro.application.core.navigation.window/WindowRequest.navigation|{}navigation[0]
+        final fun <get-navigation>(): com.davils.kiro.application.core.navigation.guard/NavigationKind // com.davils.kiro.application.core.navigation.window/WindowRequest.navigation.<get-navigation>|<get-navigation>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowRequest.toString|toString(){}[0]
+}
+
 final class com.davils.kiro.application.core.navigation/Timeouts : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.core.navigation/Timeouts|null[0]
     final val close // com.davils.kiro.application.core.navigation/Timeouts.close|{}close[0]
         final fun <get-close>(): kotlin.time/Duration // com.davils.kiro.application.core.navigation/Timeouts.close.<get-close>|<get-close>(){}[0]
@@ -669,6 +861,15 @@ final value class com.davils.kiro.application.core.navigation.stack/EntryId { //
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.core.navigation.stack/EntryId.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.application.core.navigation.stack/EntryId.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.stack/EntryId.toString|toString(){}[0]
+}
+
+final value class com.davils.kiro.application.core.navigation.window/WindowId { // com.davils.kiro.application.core.navigation.window/WindowId|null[0]
+    final val value // com.davils.kiro.application.core.navigation.window/WindowId.value|{}value[0]
+        final fun <get-value>(): com.davils.kore.core.identity/UuidV7 // com.davils.kiro.application.core.navigation.window/WindowId.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.core.navigation.window/WindowId.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.core.navigation.window/WindowId.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.navigation.window/WindowId.toString|toString(){}[0]
 }
 
 final object com.davils.kiro.application.core.kontext/Profiles { // com.davils.kiro.application.core.kontext/Profiles|null[0]
@@ -779,8 +980,12 @@ final object com.davils.kiro.application.core.navigation/ViolationCodes { // com
         final fun <get-MISSING_DECODER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.MISSING_DECODER.<get-MISSING_DECODER>|<get-MISSING_DECODER>(){}[0]
     final val MISSING_ENCODER // com.davils.kiro.application.core.navigation/ViolationCodes.MISSING_ENCODER|{}MISSING_ENCODER[0]
         final fun <get-MISSING_ENCODER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.MISSING_ENCODER.<get-MISSING_ENCODER>|<get-MISSING_ENCODER>(){}[0]
+    final val MISSING_START // com.davils.kiro.application.core.navigation/ViolationCodes.MISSING_START|{}MISSING_START[0]
+        final fun <get-MISSING_START>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.MISSING_START.<get-MISSING_START>|<get-MISSING_START>(){}[0]
     final val NESTED_SECTIONS // com.davils.kiro.application.core.navigation/ViolationCodes.NESTED_SECTIONS|{}NESTED_SECTIONS[0]
         final fun <get-NESTED_SECTIONS>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.NESTED_SECTIONS.<get-NESTED_SECTIONS>|<get-NESTED_SECTIONS>(){}[0]
+    final val START_NOT_ALLOWED // com.davils.kiro.application.core.navigation/ViolationCodes.START_NOT_ALLOWED|{}START_NOT_ALLOWED[0]
+        final fun <get-START_NOT_ALLOWED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.START_NOT_ALLOWED.<get-START_NOT_ALLOWED>|<get-START_NOT_ALLOWED>(){}[0]
     final val START_REQUIRES_ROLE // com.davils.kiro.application.core.navigation/ViolationCodes.START_REQUIRES_ROLE|{}START_REQUIRES_ROLE[0]
         final fun <get-START_REQUIRES_ROLE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core.navigation/ViolationCodes.START_REQUIRES_ROLE.<get-START_REQUIRES_ROLE>|<get-START_REQUIRES_ROLE>(){}[0]
     final val TOO_MANY // com.davils.kiro.application.core.navigation/ViolationCodes.TOO_MANY|{}TOO_MANY[0]
@@ -793,6 +998,7 @@ final val com.davils.kiro.application.core.kontext/Kontext // com.davils.kiro.ap
     final fun <get-Kontext>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.core.kontext/KontextBuilder, com.davils.kiro.application.core.kontext/KontextConfiguration, com.davils.kontext.core/Container> // com.davils.kiro.application.core.kontext/Kontext.<get-Kontext>|<get-Kontext>(){}[0]
 
 final fun <#A: com.davils.kiro.application.core.navigation.route/Route, #B: kotlin/Any> com.davils.kiro.application.core.navigation.route/destinationOf(kotlin/String, kotlin/String, kotlin.reflect/KClass<#A>, kotlin.reflect/KClass<#B>, kotlin/Function1<com.davils.kiro.application.core.navigation.route/DestinationBuilder<#A, #B>, kotlin/Unit>): com.davils.kiro.application.core.navigation.route/Destination<#A, #B> // com.davils.kiro.application.core.navigation.route/destinationOf|destinationOf(kotlin.String;kotlin.String;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<0:1>;kotlin.Function1<com.davils.kiro.application.core.navigation.route.DestinationBuilder<0:0,0:1>,kotlin.Unit>){0§<com.davils.kiro.application.core.navigation.route.Route>;1§<kotlin.Any>}[0]
+final fun com.davils.kiro.application.core.navigation.window/windowKind(kotlin/String, kotlin/Function1<com.davils.kiro.application.core.navigation.window/WindowKindBuilder, kotlin/Unit>): com.davils.kiro.application.core.navigation.window/WindowKind // com.davils.kiro.application.core.navigation.window/windowKind|windowKind(kotlin.String;kotlin.Function1<com.davils.kiro.application.core.navigation.window.WindowKindBuilder,kotlin.Unit>){}[0]
 final inline fun <#A: reified com.davils.kiro.application.core.navigation.route/Route, #B: reified kotlin/Any> com.davils.kiro.application.core.navigation.route/destination(kotlin/String, kotlin/String, noinline kotlin/Function1<com.davils.kiro.application.core.navigation.route/DestinationBuilder<#A, #B>, kotlin/Unit>): com.davils.kiro.application.core.navigation.route/Destination<#A, #B> // com.davils.kiro.application.core.navigation.route/destination|destination(kotlin.String;kotlin.String;kotlin.Function1<com.davils.kiro.application.core.navigation.route.DestinationBuilder<0:0,0:1>,kotlin.Unit>){0§<com.davils.kiro.application.core.navigation.route.Route>;1§<kotlin.Any>}[0]
 final inline fun <#A: reified kotlin/Any> com.davils.kiro.application.core.navigation.stack/resultKey(kotlin/String): com.davils.kiro.application.core.navigation.stack/ResultKey<#A> // com.davils.kiro.application.core.navigation.stack/resultKey|resultKey(kotlin.String){0§<kotlin.Any>}[0]
 final suspend fun (com.davils.kiro.application.core.navigation.stack/PageRouter).com.davils.kiro.application.core.navigation.stack/setStack(kotlin/Array<out com.davils.kiro.application.core.navigation.route/Route>...): com.davils.kiro.application.core.navigation.stack/NavigationResult // com.davils.kiro.application.core.navigation.stack/setStack|setStack@com.davils.kiro.application.core.navigation.stack.PageRouter(kotlin.Array<out|com.davils.kiro.application.core.navigation.route.Route>...){}[0]

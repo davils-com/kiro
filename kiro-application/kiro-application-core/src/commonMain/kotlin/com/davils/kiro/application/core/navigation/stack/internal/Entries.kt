@@ -24,6 +24,7 @@ import com.davils.kiro.application.core.navigation.stack.EntryContext
 import com.davils.kiro.application.core.navigation.stack.NavigationResult
 import com.davils.kiro.application.core.navigation.stack.NavigationStage
 import com.davils.kiro.application.core.navigation.stack.PageRouter
+import com.davils.kiro.application.core.navigation.window.WindowHandle
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +36,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal class Entries(private val environment: RouterEnvironment) {
     suspend fun create(target: Target, pages: PageRouterImpl): Result<Entry> {
         val entry = Entry(target = target, scope = childScope())
-        val opened = target.open(Contexts(entry = entry, pages = pages))
+        val opened = target.open(Contexts(entry = entry, pages = pages, window = environment.window))
         val failure = opened.fold(
             onSuccess = { controller ->
                 entry.state.controller.value = controller
@@ -119,8 +120,12 @@ internal class Entries(private val environment: RouterEnvironment) {
         return CoroutineScope(context + SupervisorJob(context[Job]))
     }
 
-    private class Contexts(private val entry: Entry, private val pages: PageRouter) : ContextSource {
+    private class Contexts(
+        private val entry: Entry,
+        private val pages: PageRouter,
+        private val window: WindowHandle?,
+    ) : ContextSource {
         override fun <R : Route> contextOf(route: R): EntryContext<R> =
-            EntryContextImpl(route = route, entry = entry, pages = pages)
+            EntryContextImpl(route = route, entry = entry, pages = pages, window = window)
     }
 }

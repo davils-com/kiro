@@ -1,0 +1,123 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.core.navigation.window
+
+import com.davils.kiro.application.core.navigation.route.Destination
+import com.davils.kiro.application.core.navigation.route.Route
+import com.davils.kiro.application.core.navigation.route.RouteLink
+import com.davils.kiro.application.core.navigation.window.internal.WindowKindSpec
+import com.davils.kore.core.annotation.DavilsDsl
+import com.davils.kore.core.dsl.ValidatingBuilder
+import com.davils.kore.core.outcome.getOrNull
+
+/**
+ * Describes a [WindowKind]; [windowKind] makes one.
+ *
+ * Not thread-safe; it lives for one description.
+ *
+ * @since 1.0.0
+ */
+@DavilsDsl
+public class WindowKindBuilder internal constructor(private val id: String) : ValidatingBuilder<WindowKind>() {
+    private var start: Destination<*, *>? = null
+    private var startRoute: Route? = null
+    private val destinations: MutableSet<Destination<*, *>> = linkedSetOf()
+
+    override val subject: String get() = "window kind"
+
+    /**
+     * How many windows of the kind may be open at a time; [WindowInstances.Multiple] by default.
+     *
+     * @since 1.0.0
+     */
+    public var instances: WindowInstances = WindowInstances.Multiple
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * What happens when the user closes the last window and it is of the kind; [LastWindowPolicy.Exit] by default.
+     *
+     * @since 1.0.0
+     */
+    public var onLastClosed: LastWindowPolicy = LastWindowPolicy.Exit
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * Starts each window of the kind with [route] of [destination], unless it is opened with a route of [destination]
+     * itself.
+     *
+     * @param R the class of the route.
+     * @param destination the destination, a page that needs no role.
+     * @param route the route.
+     * @since 1.0.0
+     */
+    public fun <R : Route> start(destination: Destination<R, *>, route: R) {
+        checkOpen()
+        start = destination
+        startRoute = route
+    }
+
+    /**
+     * Starts each window of the kind with [destination]. A destination without parameters starts with the route its
+     * decoder makes from no parameters; a window of a destination with parameters must be opened with one of its
+     * routes.
+     *
+     * @param destination the destination, a page that needs no role.
+     * @since 1.0.0
+     */
+    public fun start(destination: Destination<*, *>) {
+        checkOpen()
+        start = destination
+        startRoute = routeWithoutParameters(destination)
+    }
+
+    /**
+     * Limits the windows of the kind to [destinations] and the destinations of their sections; a window may show
+     * every destination of the navigation when this is never called.
+     *
+     * @param destinations the destinations, the start among them.
+     * @since 1.0.0
+     */
+    public fun destinations(vararg destinations: Destination<*, *>) {
+        checkOpen()
+        this.destinations += destinations
+    }
+
+    override fun assemble(): WindowKind = WindowKind(
+        WindowKindSpec(
+            id = id,
+            start = start,
+            startRoute = startRoute,
+            destinations = destinations.toSet(),
+            instances = instances,
+            onLastClosed = onLastClosed,
+        ),
+    )
+
+    private companion object {
+        fun routeWithoutParameters(destination: Destination<*, *>): Route? {
+            val segments = destination.path.fill(emptyMap()).takeIf { destination.parameters.isEmpty() }
+            val link = segments?.let { found -> RouteLink.of(found).getOrNull() }
+            return link?.let { found -> destination.routeOf(found) }
+        }
+    }
+}

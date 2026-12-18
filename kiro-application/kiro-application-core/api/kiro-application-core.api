@@ -108,7 +108,9 @@ public final class com/davils/kiro/application/core/navigation/ViolationCodes {
 	public final fun getMISSING_CONTROLLER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_DECODER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_ENCODER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_START-J_S2PC0 ()Ljava/lang/String;
 	public final fun getNESTED_SECTIONS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSTART_NOT_ALLOWED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSTART_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTOO_MANY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getUNBOUND_PARAMETER-J_S2PC0 ()Ljava/lang/String;
@@ -128,6 +130,7 @@ public final class com/davils/kiro/application/core/navigation/guard/Denial$Comp
 	public final fun getROLE_REQUIRED ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getSTACK_FULL ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 	public final fun getTOO_MANY_REDIRECTS ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
+	public final fun getUNKNOWN_WINDOW ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
 }
 
 public abstract interface class com/davils/kiro/application/core/navigation/guard/GuardDecision {
@@ -418,6 +421,7 @@ public abstract interface class com/davils/kiro/application/core/navigation/stac
 	public abstract fun getPages ()Lcom/davils/kiro/application/core/navigation/stack/PageRouter;
 	public abstract fun getRoute ()Lcom/davils/kiro/application/core/navigation/route/Route;
 	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public abstract fun getWindow ()Lcom/davils/kiro/application/core/navigation/window/WindowHandle;
 	public abstract fun leaveGuard (Lcom/davils/kiro/application/core/navigation/guard/LeaveGuard;)Lkotlinx/coroutines/DisposableHandle;
 	public abstract fun onClose (Lkotlin/jvm/functions/Function2;)V
 	public abstract fun setResult (Lcom/davils/kiro/application/core/navigation/stack/ResultKey;Ljava/lang/Object;)V
@@ -614,5 +618,168 @@ public abstract interface class com/davils/kiro/application/core/navigation/stac
 	public abstract fun getSelected ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun pages (Lcom/davils/kiro/application/core/navigation/route/Section;)Lcom/davils/kiro/application/core/navigation/stack/PageRouter;
 	public abstract fun select (Lcom/davils/kiro/application/core/navigation/route/Section;)V
+}
+
+public final class com/davils/kiro/application/core/navigation/window/LastWindowPolicy : java/lang/Enum {
+	public static final field Exit Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;
+	public static final field KeepRunning Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;
+	public static fun values ()[Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/window/WindowCloseResult {
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowCloseResult$Closed : com/davils/kiro/application/core/navigation/window/WindowCloseResult {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/window/WindowCloseResult$Closed;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowCloseResult$NotOpen : com/davils/kiro/application/core/navigation/window/WindowCloseResult {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/window/WindowCloseResult$NotOpen;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowCloseResult$Refused : com/davils/kiro/application/core/navigation/window/WindowCloseResult {
+	public final fun getNavigation ()Lcom/davils/kiro/application/core/navigation/stack/NavigationResult;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/window/WindowHandle {
+	public abstract fun getFocusRequests ()Lkotlinx/coroutines/flow/SharedFlow;
+	public abstract fun getId-dXV8yeM ()Lcom/davils/kore/core/identity/UuidV7;
+	public abstract fun getKind ()Lcom/davils/kiro/application/core/navigation/window/WindowKind;
+	public abstract fun getPages ()Lcom/davils/kiro/application/core/navigation/stack/PageRouter;
+	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getTitle ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowId {
+	public static final synthetic fun box-impl (Lcom/davils/kore/core/identity/UuidV7;)Lcom/davils/kiro/application/core/navigation/window/WindowId;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Lcom/davils/kore/core/identity/UuidV7;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Lcom/davils/kore/core/identity/UuidV7;Lcom/davils/kore/core/identity/UuidV7;)Z
+	public final fun getValue ()Lcom/davils/kore/core/identity/UuidV7;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Lcom/davils/kore/core/identity/UuidV7;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Lcom/davils/kore/core/identity/UuidV7;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Lcom/davils/kore/core/identity/UuidV7;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowInstances : java/lang/Enum {
+	public static final field Multiple Lcom/davils/kiro/application/core/navigation/window/WindowInstances;
+	public static final field Single Lcom/davils/kiro/application/core/navigation/window/WindowInstances;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/window/WindowInstances;
+	public static fun values ()[Lcom/davils/kiro/application/core/navigation/window/WindowInstances;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowKind : com/davils/kore/core/validation/Validatable {
+	public final fun getDestinations ()Ljava/util/Set;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getInstances ()Lcom/davils/kiro/application/core/navigation/window/WindowInstances;
+	public final fun getOnLastClosed ()Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;
+	public final fun getStart ()Lcom/davils/kiro/application/core/navigation/route/Destination;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowKindBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun destinations ([Lcom/davils/kiro/application/core/navigation/route/Destination;)V
+	public final fun getInstances ()Lcom/davils/kiro/application/core/navigation/window/WindowInstances;
+	public final fun getOnLastClosed ()Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;
+	public final fun setInstances (Lcom/davils/kiro/application/core/navigation/window/WindowInstances;)V
+	public final fun setOnLastClosed (Lcom/davils/kiro/application/core/navigation/window/LastWindowPolicy;)V
+	public final fun start (Lcom/davils/kiro/application/core/navigation/route/Destination;)V
+	public final fun start (Lcom/davils/kiro/application/core/navigation/route/Destination;Lcom/davils/kiro/application/core/navigation/route/Route;)V
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowKindsKt {
+	public static final fun windowKind (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/navigation/window/WindowKind;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/window/WindowOpenResult {
+	public fun isSuccess ()Z
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowOpenResult$Denied : com/davils/kiro/application/core/navigation/window/WindowOpenResult {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDenial ()Lcom/davils/kiro/application/core/navigation/guard/Denial;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowOpenResult$External : com/davils/kiro/application/core/navigation/window/WindowOpenResult {
+	public final fun getLink ()Lcom/davils/kiro/application/core/navigation/route/RouteLink;
+	public fun isSuccess ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowOpenResult$Focused : com/davils/kiro/application/core/navigation/window/WindowOpenResult {
+	public final fun getNavigation ()Lcom/davils/kiro/application/core/navigation/stack/NavigationResult;
+	public final fun getWindow ()Lcom/davils/kiro/application/core/navigation/window/WindowHandle;
+	public fun isSuccess ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowOpenResult$LimitReached : com/davils/kiro/application/core/navigation/window/WindowOpenResult {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/window/WindowOpenResult$LimitReached;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowOpenResult$Opened : com/davils/kiro/application/core/navigation/window/WindowOpenResult {
+	public final fun getWindow ()Lcom/davils/kiro/application/core/navigation/window/WindowHandle;
+	public fun isSuccess ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowOpenResult$Refused : com/davils/kiro/application/core/navigation/window/WindowOpenResult {
+	public final fun getNavigation ()Lcom/davils/kiro/application/core/navigation/stack/NavigationResult;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowOpenResult$Unsupported : com/davils/kiro/application/core/navigation/window/WindowOpenResult {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/navigation/window/WindowOpenResult$Unsupported;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/window/WindowPlatform {
+	public static final field Companion Lcom/davils/kiro/application/core/navigation/window/WindowPlatform$Companion;
+	public abstract fun isMultiWindow ()Z
+	public abstract fun openExternal (Lcom/davils/kiro/application/core/navigation/route/RouteLink;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowPlatform$Companion {
+	public final fun getMULTIPLE ()Lcom/davils/kiro/application/core/navigation/window/WindowPlatform;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowRequest {
+	public final fun getDestination ()Lcom/davils/kiro/application/core/navigation/route/Destination;
+	public final fun getKind ()Lcom/davils/kiro/application/core/navigation/window/WindowKind;
+	public final fun getNavigation ()Lcom/davils/kiro/application/core/navigation/guard/NavigationKind;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/navigation/window/WindowRouter {
+	public abstract fun close (Lcom/davils/kiro/application/core/navigation/window/WindowHandle;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun closeAll (Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun closeAll$default (Lcom/davils/kiro/application/core/navigation/window/WindowRouter;Lcom/davils/kiro/application/core/navigation/guard/LeaveReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun focus (Lcom/davils/kiro/application/core/navigation/window/WindowHandle;)Z
+	public abstract fun getFocused ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getWindows ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun open (Lcom/davils/kiro/application/core/navigation/window/WindowKind;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun open$default (Lcom/davils/kiro/application/core/navigation/window/WindowRouter;Lcom/davils/kiro/application/core/navigation/window/WindowKind;Lcom/davils/kiro/application/core/navigation/route/Route;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/navigation/window/WindowState : java/lang/Enum {
+	public static final field Closed Lcom/davils/kiro/application/core/navigation/window/WindowState;
+	public static final field Closing Lcom/davils/kiro/application/core/navigation/window/WindowState;
+	public static final field Open Lcom/davils/kiro/application/core/navigation/window/WindowState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/navigation/window/WindowState;
+	public static fun values ()[Lcom/davils/kiro/application/core/navigation/window/WindowState;
 }
 
