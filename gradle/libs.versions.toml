@@ -64,6 +64,10 @@ compose-animation = { module = "org.jetbrains.compose.animation:animation", vers
 compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
 
+# backhandler: the system back of the outlets of kiro-application-addon-navigation, which Compose brings along but which
+# the module uses directly
+compose-ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "compose" }
+
 # skiko: the native renderer of Compose Desktop for every platform the tests and the gallery run on
 skiko-runtime-linux-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-linux-x64", version.ref = "skiko" }
 skiko-runtime-linux-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-linux-arm64", version.ref = "skiko" }
