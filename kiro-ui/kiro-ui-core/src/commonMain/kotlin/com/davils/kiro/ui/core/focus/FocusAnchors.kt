@@ -22,8 +22,6 @@ import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.core.focus.internal.FocusAnchorElement
 import com.davils.kiro.ui.core.focus.internal.InitialFocusElement
 
-private const val RADIX: Int = 36
-
 /**
  * Lets every [focusScope] around this element return the focus to it. Place it before the modifier that makes the
  * element focusable, such as `clickable`.
@@ -35,7 +33,7 @@ private const val RADIX: Int = 36
  */
 @Composable
 public fun Modifier.focusAnchor(key: String? = null): Modifier {
-    val place = currentCompositeKeyHashCode.toString(RADIX)
+    val place = currentCompositeKeyHashCode.toString()
     return this.then(FocusAnchorElement(key ?: place))
 }
 

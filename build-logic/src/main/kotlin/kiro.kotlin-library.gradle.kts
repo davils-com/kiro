@@ -49,3 +49,7 @@ kreate {
         }
     }
 }
+
+tasks.named("check") {
+    dependsOn("compileCommonMainKotlinMetadata")
+}
