@@ -88,9 +88,10 @@ class JvmBuildTest : FunSpec({
 
         consumer.fail("check").output shouldContain "run kiroTranslationsReview"
         consumer.build(REVIEW).outcomeOf(":$REVIEW") shouldBe TaskOutcome.SUCCESS
-        val shown = consumer.build(START, CONFIGURATION_CACHE)
+        val lines = consumer.build(START, CONFIGURATION_CACHE).output.lineSequence()
+        val shown = lines.joinToString(separator = "\n")
 
-        SHOWN.forEach { text -> shown.output shouldContain text }
+        SHOWN.forEach { text -> shown shouldContain text }
         consumer.build(START, CONFIGURATION_CACHE).outcomeOf(GENERATE) shouldBe TaskOutcome.UP_TO_DATE
         val moved = consumer.copy()
         val _ = moved.build("clean", BUILD_CACHE)
