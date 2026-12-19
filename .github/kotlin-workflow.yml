@@ -38,6 +38,11 @@ check:
       - ":kiro-application:kiro-application-addon:kiro-application-addon-process:clean"
       - ":kiro-application:kiro-application-testing:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:clean"
+      - ":kiro-translation:kiro-translation-core:clean"
+      - ":kiro-translation:kiro-translation-data:clean"
+      - ":kiro-translation:kiro-translation-compiler:clean"
+      - ":kiro-application:kiro-application-gradle:clean"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-translation:clean"
     tasks:
       - ":kiro-ui:kiro-ui-core:jvmJar"
       - ":kiro-ui:kiro-ui-icons:jvmJar"
@@ -53,6 +58,11 @@ check:
       - ":kiro-application:kiro-application-addon:kiro-application-addon-process:jvmJar"
       - ":kiro-application:kiro-application-testing:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:jvmJar"
+      - ":kiro-translation:kiro-translation-core:jvmJar"
+      - ":kiro-translation:kiro-translation-data:jar"
+      - ":kiro-translation:kiro-translation-compiler:jar"
+      - ":kiro-application:kiro-application-gradle:jar"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-translation:jvmJar"
     artifacts:
       - "kiro-ui/kiro-ui-core/build/libs/*.jar"
       - "kiro-ui/kiro-ui-icons/build/libs/*.jar"
@@ -68,6 +78,11 @@ check:
       - "kiro-application/kiro-application-addon/kiro-application-addon-process/build/libs/*.jar"
       - "kiro-application/kiro-application-testing/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-navigation/build/libs/*.jar"
+      - "kiro-translation/kiro-translation-core/build/libs/*.jar"
+      - "kiro-translation/kiro-translation-data/build/libs/*.jar"
+      - "kiro-translation/kiro-translation-compiler/build/libs/*.jar"
+      - "kiro-application/kiro-application-gradle/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-translation/build/libs/*.jar"
 
 policy:
   # Compose Desktop renders through the native libraries of Skiko, so develop, main and a tag run on Windows and on
@@ -109,6 +124,11 @@ publish:
     - ":kiro-application:kiro-application-addon:kiro-application-addon-process:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-testing:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:publishAllPublicationsToDavilsRepository"
+    - ":kiro-translation:kiro-translation-core:publishAllPublicationsToDavilsRepository"
+    - ":kiro-translation:kiro-translation-data:publishAllPublicationsToDavilsRepository"
+    - ":kiro-translation:kiro-translation-compiler:publishAllPublicationsToDavilsRepository"
+    - ":kiro-application:kiro-application-gradle:publishAllPublicationsToDavilsRepository"
+    - ":kiro-application:kiro-application-addon:kiro-application-addon-translation:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # Kiro's own build makes every build without a release tag a snapshot.
@@ -233,6 +253,36 @@ release:
       - path: com/davils/kiro-application-addon-navigation
         artifact: kiro-application-addon-navigation
         task: ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-translation-core-jvm
+        artifact: kiro-translation-core-jvm
+        task: ":kiro-translation:kiro-translation-core:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-translation-core-wasm-js
+        artifact: kiro-translation-core-wasm-js
+        task: ":kiro-translation:kiro-translation-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-translation-core
+        artifact: kiro-translation-core
+        task: ":kiro-translation:kiro-translation-core:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-translation-data
+        artifact: kiro-translation-data
+        task: ":kiro-translation:kiro-translation-data:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kiro-translation-compiler
+        artifact: kiro-translation-compiler
+        task: ":kiro-translation:kiro-translation-compiler:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-gradle
+        artifact: kiro-application-gradle
+        task: ":kiro-application:kiro-application-gradle:publishPluginMavenPublicationToDavilsRepository"
+      - path: com/davils/kiro/application/com.davils.kiro.application.gradle.plugin
+        artifact: com.davils.kiro.application.gradle.plugin
+        task: ":kiro-application:kiro-application-gradle:publishApplicationPluginMarkerMavenPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-translation-jvm
+        artifact: kiro-application-addon-translation-jvm
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-translation:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-translation-wasm-js
+        artifact: kiro-application-addon-translation-wasm-js
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-translation:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-translation
+        artifact: kiro-application-addon-translation
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-translation:publishKotlinMultiplatformPublicationToDavilsRepository"
   attest:
     subjects:
       - "kiro-ui/kiro-ui-core/build/libs/*.jar"
@@ -261,6 +311,13 @@ release:
       - "kiro-application/kiro-application-testing/build/libs/*.klib"
       - "kiro-application/kiro-application-addon/kiro-application-addon-navigation/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-navigation/build/libs/*.klib"
+      - "kiro-translation/kiro-translation-core/build/libs/*.jar"
+      - "kiro-translation/kiro-translation-core/build/libs/*.klib"
+      - "kiro-translation/kiro-translation-data/build/libs/*.jar"
+      - "kiro-translation/kiro-translation-compiler/build/libs/*.jar"
+      - "kiro-application/kiro-application-gradle/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-translation/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-translation/build/libs/*.klib"
   github-release:
     enabled: false
 
