@@ -24,12 +24,12 @@ import kotlinx.datetime.LocalDate
  * The settings of a [Calendar] apart from its look: the first day of the week, the days it shows and disables and the
  * formatter of its texts.
  *
- * @property firstDayOfWeek the day each week starts with, or `null` for Sunday.
+ * @property firstDayOfWeek the day each week starts with, or `null` for the one of the language, or Sunday without one.
  * @property isOutsideDayShown whether the days of the previous and next month that fill the first and last week are
  * shown.
  * @property isWeekNumberShown whether the ISO number of each week is shown before it.
  * @property isDisabled decides for a day whether it is disabled, so that it can neither be selected nor focused.
- * @property formatter the formatter of the texts, or `null` for English texts.
+ * @property formatter the formatter of the texts, or `null` for the one of the language, which is English without one.
  * @since 1.0.0
  */
 @Immutable

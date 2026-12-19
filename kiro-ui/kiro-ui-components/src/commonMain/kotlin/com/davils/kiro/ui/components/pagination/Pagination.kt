@@ -32,13 +32,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.InlineScope
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.button.buttonStyle
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
@@ -113,7 +114,7 @@ public fun PaginationLink(
 public fun PaginationPrevious(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    text: String = Messages.Pagination.PREVIOUS,
+    text: String = ComponentTexts.pagination.previous.text(),
     enabled: Boolean = true,
     style: PaginationStyle = paginationStyle(),
 ) {
@@ -137,7 +138,7 @@ public fun PaginationPrevious(
 public fun PaginationNext(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    text: String = Messages.Pagination.NEXT,
+    text: String = ComponentTexts.pagination.next.text(),
     enabled: Boolean = true,
     style: PaginationStyle = paginationStyle(),
 ) {

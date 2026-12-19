@@ -106,7 +106,9 @@ public fun <S : CalendarSelection<S>> Calendar(
             key(month) {
                 weeksOf(month = month, firstDayOfWeek = settings.firstDayOfWeek).forEach { week ->
                     Row(modifier = Modifier.padding(top = style.weekGap)) {
-                        if (settings.isWeekNumberShown) WeekNumber(number = isoWeekOf(week.first()), style = style)
+                        if (settings.isWeekNumberShown) {
+                            WeekNumber(text = settings.formatter.weekNumber(isoWeekOf(week.first())), style = style)
+                        }
                         val view = MonthView(month = month, today = today, tabbable = tabbable, requested = requested)
                         cellsOf(
                             week = week,
@@ -153,6 +155,7 @@ private fun DayOrBlank(
     CalendarDay(
         cell = cell,
         label = options.formatter.day(cell.date),
+        number = options.formatter.dayOfMonth(cell.date),
         onSelect = onSelect,
         onFocused = onFocused,
         onKey = onKey,
@@ -224,9 +227,9 @@ private fun Weekdays(options: CalendarSettings, style: CalendarStyle) {
 }
 
 @Composable
-private fun WeekNumber(number: Int, style: CalendarStyle) {
+private fun WeekNumber(text: String, style: CalendarStyle) {
     Box(modifier = Modifier.size(style.cellSize), contentAlignment = Alignment.Center) {
-        Text(text = number.toString(), style = style.weekdayStyle, color = style.weekdayColor)
+        Text(text = text, style = style.weekdayStyle, color = style.weekdayColor)
     }
 }
 

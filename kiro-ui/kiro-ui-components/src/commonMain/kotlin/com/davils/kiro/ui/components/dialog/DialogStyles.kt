@@ -22,9 +22,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.elevation.BoxShadow
@@ -112,7 +112,7 @@ internal fun defaultDialogStyle(theme: Theme): DialogStyle {
         footerGap = 8.dp,
         closeIcon = Lucide.X,
         closeOffset = 8.dp,
-        closeLabel = Messages.Dialog.CLOSE,
+        closeLabel = ComponentTexts.dialog.close.text(theme.formats),
         scrim = Color.Black.copy(alpha = RING_ALPHA),
     )
 }

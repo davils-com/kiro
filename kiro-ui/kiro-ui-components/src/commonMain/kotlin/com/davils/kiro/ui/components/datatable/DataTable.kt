@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.components.IconPlacement
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
@@ -31,6 +30,8 @@ import com.davils.kiro.ui.components.checkbox.Checkbox
 import com.davils.kiro.ui.components.table.Table
 import com.davils.kiro.ui.components.table.TableRowScope
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.IconGraphic
 
 /**
@@ -61,7 +62,7 @@ public fun <T> DataTable(
     modifier: Modifier = Modifier,
     state: DataTableState<T> = rememberDataTableState(),
     isSelectable: Boolean = false,
-    emptyText: String = Messages.DataTable.EMPTY,
+    emptyText: String = ComponentTexts.dataTable.empty.text(),
     style: DataTableStyle = dataTableStyle(),
 ) {
     val view = state.view(data = data, columns = columns)

@@ -118,7 +118,7 @@ internal fun defaultQuestionnaireStyle(theme: Theme): QuestionnaireStyle {
         errorSpacing = 8.dp,
         actionsGap = 8.dp,
         actionsMinHeight = 32.dp,
-        labels = QuestionnaireLabels(),
+        labels = questionnaireLabelsOf(theme.formats),
     )
 }
 

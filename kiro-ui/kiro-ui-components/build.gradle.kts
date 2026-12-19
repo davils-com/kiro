@@ -16,11 +16,19 @@
 
 plugins {
     id("kiro.ui-library")
+    id("kiro.translations")
 }
 
 kreate {
     project {
         description = "The components of Kiro, built on Compose Foundation and styled entirely through the theme."
+    }
+}
+
+kiroApplication {
+    translations {
+        packageName = "com.davils.kiro.ui.components.texts"
+        bundle("component")
     }
 }
 

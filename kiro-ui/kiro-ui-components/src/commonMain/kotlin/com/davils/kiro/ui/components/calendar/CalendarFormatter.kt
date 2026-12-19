@@ -54,6 +54,24 @@ public interface CalendarFormatter {
     public fun day(date: LocalDate): String
 
     /**
+     * Returns the number that the calendar shows in the cell of a day.
+     *
+     * @param date the day.
+     * @return the day of the month, such as `5`.
+     * @since 1.0.0
+     */
+    public fun dayOfMonth(date: LocalDate): String = date.day.toString()
+
+    /**
+     * Returns the number of a week, shown before its days.
+     *
+     * @param number the ISO number of the week.
+     * @return the number, such as `27`.
+     * @since 1.0.0
+     */
+    public fun weekNumber(number: Int): String = number.toString()
+
+    /**
      * Returns a date as text.
      *
      * @param date the date.

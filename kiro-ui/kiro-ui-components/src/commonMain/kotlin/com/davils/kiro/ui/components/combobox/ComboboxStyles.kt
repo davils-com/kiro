@@ -19,12 +19,12 @@ package com.davils.kiro.ui.components.combobox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.inputgroup.defaultInputGroupStyle
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.components.select.defaultSelectStyle
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.state.StateValue
@@ -97,7 +97,7 @@ internal fun defaultComboboxStyle(theme: Theme): ComboboxStyle {
         ),
         searchIcon = Lucide.Search,
         searchIconAlpha = HALF,
-        searchPlaceholder = Messages.Combobox.SEARCH,
+        searchPlaceholder = ComponentTexts.combobox.search.text(theme.formats),
         sideOffset = 6.dp,
         listMaxHeight = 240.dp,
         gap = 4.dp,

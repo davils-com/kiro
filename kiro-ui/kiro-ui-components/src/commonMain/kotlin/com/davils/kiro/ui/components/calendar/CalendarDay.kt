@@ -52,6 +52,7 @@ import com.davils.kiro.ui.core.style.Border
 internal fun CalendarDay(
     cell: DayCell,
     label: String,
+    number: String,
     onSelect: () -> Unit,
     onFocused: () -> Unit,
     onKey: (Key) -> Boolean,
@@ -101,7 +102,7 @@ internal fun CalendarDay(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = cell.date.day.toString(), style = style.day.textStyle, color = colors.content)
+            Text(text = number, style = style.day.textStyle, color = colors.content)
         }
     }
 }

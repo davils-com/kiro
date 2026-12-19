@@ -24,8 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.elevation.BoxShadow
@@ -150,7 +150,7 @@ internal fun defaultToastStyle(theme: Theme): ToastStyle {
             ToastType.Error to colors.status.error,
         ),
         closeIcon = Lucide.X,
-        closeLabel = Messages.Toast.CLOSE,
+        closeLabel = ComponentTexts.toast.close.text(theme.formats),
         closeSize = 20.dp,
         progressHeight = 4.dp,
         progressTrack = colors.muted,

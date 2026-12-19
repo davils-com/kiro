@@ -17,10 +17,10 @@
 package com.davils.kiro.ui.components.questionnaire
 
 import androidx.compose.runtime.Immutable
-import com.davils.kiro.ui.components.Messages
 
 /**
- * The texts that a [Questionnaire] shows, with English defaults.
+ * The texts that a [Questionnaire] shows, with English defaults. The default [questionnaireStyle] has them in the
+ * language of the application.
  *
  * @property previous the text of [QuestionnairePrevious].
  * @property skip the text of [QuestionnaireSkip].
@@ -33,14 +33,12 @@ import com.davils.kiro.ui.components.Messages
  */
 @Immutable
 public class QuestionnaireLabels(
-    public val previous: String = Messages.Questionnaire.PREVIOUS,
-    public val skip: String = Messages.Questionnaire.SKIP,
-    public val next: String = Messages.Questionnaire.NEXT,
-    public val submit: String = Messages.Questionnaire.SUBMIT,
-    public val required: String = Messages.Questionnaire.REQUIRED,
-    public val progress: (current: Int, total: Int) -> String = { current, total ->
-        Messages.Questionnaire.progress(current = current, total = total)
-    },
+    public val previous: String = "Previous",
+    public val skip: String = "Skip",
+    public val next: String = "Next",
+    public val submit: String = "Submit",
+    public val required: String = "Please answer this question.",
+    public val progress: (current: Int, total: Int) -> String = { current, total -> "Question $current of $total" },
 ) {
     /**
      * Returns a copy of this [QuestionnaireLabels] with the given values replaced and every other value kept.

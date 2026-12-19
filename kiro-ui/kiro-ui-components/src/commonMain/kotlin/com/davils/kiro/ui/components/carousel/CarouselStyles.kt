@@ -19,7 +19,7 @@ package com.davils.kiro.ui.components.carousel
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.components.Messages
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.StyleKey
@@ -81,8 +81,8 @@ internal fun defaultCarouselStyle(theme: Theme): CarouselStyle = CarouselStyle(
     buttonShape = CircleShape,
     previousIcon = Lucide.ChevronLeft,
     nextIcon = Lucide.ChevronRight,
-    previousLabel = Messages.Carousel.PREVIOUS,
-    nextLabel = Messages.Carousel.NEXT,
+    previousLabel = ComponentTexts.carousel.previous.text(theme.formats),
+    nextLabel = ComponentTexts.carousel.next.text(theme.formats),
 )
 
 /**

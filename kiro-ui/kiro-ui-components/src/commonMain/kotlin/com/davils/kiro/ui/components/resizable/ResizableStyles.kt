@@ -20,7 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.Messages
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.StyleKey
@@ -88,5 +88,5 @@ internal fun defaultResizableStyle(theme: Theme): ResizableStyle = ResizableStyl
     gripShape = RoundedCornerShape(theme.radii.lg),
     gripColor = theme.colors.border,
     keyboardStep = KEYBOARD_STEP,
-    junctionLabel = Messages.Resizable.JUNCTION,
+    junctionLabel = ComponentTexts.resizable.junction.text(theme.formats),
 )

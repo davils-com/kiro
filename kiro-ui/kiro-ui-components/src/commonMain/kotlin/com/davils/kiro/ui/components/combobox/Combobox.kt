@@ -52,7 +52,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.command.search.SearchField
 import com.davils.kiro.ui.components.command.search.SearchList
 import com.davils.kiro.ui.components.command.search.SearchLook
@@ -70,8 +69,10 @@ import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
@@ -103,8 +104,8 @@ public fun <T> Combobox(
     onSelectedChange: (T) -> Unit,
     label: (T) -> String,
     modifier: Modifier = Modifier,
-    placeholder: String = Messages.Combobox.PLACEHOLDER,
-    emptyText: String = Messages.Combobox.EMPTY,
+    placeholder: String = ComponentTexts.combobox.placeholder.text(),
+    emptyText: String = ComponentTexts.combobox.empty.text(),
     style: ComboboxStyle = comboboxStyle(),
 ) {
     var isOpen by remember { mutableStateOf(false) }

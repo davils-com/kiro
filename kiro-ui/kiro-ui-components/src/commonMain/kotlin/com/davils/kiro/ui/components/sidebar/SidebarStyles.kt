@@ -21,9 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.StyleKey
@@ -122,7 +122,7 @@ internal fun defaultSidebarStyle(theme: Theme): SidebarStyle {
         subGap = 4.dp,
         subHeight = 28.dp,
         triggerIcon = Lucide.PanelLeft,
-        toggleLabel = Messages.Sidebar.TOGGLE,
+        toggleLabel = ComponentTexts.sidebar.toggle.text(theme.formats),
         railWidth = 16.dp,
         widthAnimation = theme.sizeTransition(),
         chevron = Lucide.ChevronRight,

@@ -18,10 +18,10 @@ package com.davils.kiro.ui.components.messagescroller
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.primitive.motion.tweenOf
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.StyleKey
@@ -95,7 +95,7 @@ internal fun defaultMessageScrollerStyle(theme: Theme): MessageScrollerStyle = M
     buttonVariant = ButtonVariant.Outline,
     buttonSize = ButtonSize.IconSm,
     icon = Lucide.ArrowDown,
-    label = Messages.MessageScroller.SCROLL_TO_END,
+    label = ComponentTexts.messageScroller.scrollToEnd.text(theme.formats),
     hiddenScale = HIDDEN_SCALE,
     showAnimation = theme.tweenOf(duration = theme.motion.durations.medium, easing = theme.motion.easings.emphasized),
     hideAnimation = theme.tweenOf(duration = theme.motion.durations.medium, easing = theme.motion.easings.emphasized),

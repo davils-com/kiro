@@ -921,8 +921,10 @@ public abstract interface class com/davils/kiro/ui/components/calendar/CalendarF
 	public abstract fun caption (Lkotlinx/datetime/YearMonth;)Ljava/lang/String;
 	public abstract fun date (Lkotlinx/datetime/LocalDate;)Ljava/lang/String;
 	public abstract fun day (Lkotlinx/datetime/LocalDate;)Ljava/lang/String;
+	public fun dayOfMonth (Lkotlinx/datetime/LocalDate;)Ljava/lang/String;
 	public abstract fun nextMonth ()Ljava/lang/String;
 	public abstract fun previousMonth ()Ljava/lang/String;
+	public fun weekNumber (I)Ljava/lang/String;
 	public abstract fun weekday (Lkotlinx/datetime/DayOfWeek;)Ljava/lang/String;
 }
 

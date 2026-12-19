@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.davils.kiro.ui.components.IconPlacement
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.command.search.SearchField
 import com.davils.kiro.ui.components.command.search.SearchList
 import com.davils.kiro.ui.components.command.search.SearchLook
@@ -40,7 +39,9 @@ import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.tabs.Tabs
 import com.davils.kiro.ui.components.tabs.TabsVariant
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.translation.text
 
 /**
  * Shows a command menu: a search field above a list of commands in groups, which the query filters and ranks.
@@ -61,8 +62,8 @@ import com.davils.kiro.ui.core.content.LocalContentColor
 public fun Command(
     modifier: Modifier = Modifier,
     state: CommandState = rememberCommandState(),
-    placeholder: String = Messages.Command.PLACEHOLDER,
-    emptyText: String = Messages.Command.EMPTY,
+    placeholder: String = ComponentTexts.command.placeholder.text(),
+    emptyText: String = ComponentTexts.command.empty.text(),
     style: CommandStyle = commandStyle(),
     content: CommandScope.() -> Unit,
 ) {
@@ -146,7 +147,7 @@ private fun CommandTabs(tabs: List<CommandTab>, selected: Int, style: CommandSty
         tabs.forEachIndexed { index, tab ->
             tab(value = index) {
                 tab.icon?.let { icon -> Icon(icon = icon, placement = IconPlacement.Leading) }
-                Text(tab.label.ifEmpty { Messages.Command.ALL })
+                Text(tab.label.ifEmpty { ComponentTexts.command.all.text() })
             }
         }
     }

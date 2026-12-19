@@ -22,9 +22,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.primitive.darkAware
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.Border
@@ -132,8 +132,8 @@ internal fun defaultCodeBlockStyle(theme: Theme, variant: CodeBlockVariant, size
         iconSize = 14.dp,
         copyIcon = Lucide.Copy,
         copiedIcon = Lucide.Check,
-        copyLabel = Messages.CodeBlock.COPY,
-        copiedLabel = Messages.CodeBlock.COPIED,
+        copyLabel = ComponentTexts.codeBlock.copy.text(theme.formats),
+        copiedLabel = ComponentTexts.codeBlock.copied.text(theme.formats),
         copiedDuration = COPIED_SECONDS.seconds,
     )
 }

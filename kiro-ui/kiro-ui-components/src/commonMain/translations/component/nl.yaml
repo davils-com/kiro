@@ -1,0 +1,73 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+calendar:
+  previousMonth: Naar de vorige maand
+  nextMonth: Naar de volgende maand
+
+carousel:
+  previous: Vorige dia
+  next: Volgende dia
+
+codeBlock:
+  copy: Kopiëren
+  copied: Gekopieerd
+
+combobox:
+  empty: Geen items gevonden.
+  placeholder: Selecteer een item...
+  search: Zoeken...
+
+command:
+  all: Alles
+  empty: Geen resultaten gevonden.
+  placeholder: Typ een opdracht of zoek...
+
+dataTable:
+  empty: Geen resultaten.
+
+datePicker:
+  placeholder: Kies een datum
+
+dialog:
+  close: Sluiten
+
+messageScroller:
+  scrollToEnd: Naar het einde scrollen
+
+pagination:
+  previous: Vorige
+  next: Volgende
+
+questionnaire:
+  previous: Vorige
+  next: Volgende
+  skip: Overslaan
+  submit: Verzenden
+  required: Beantwoord deze vraag.
+  progress: 'Vraag {$current :integer} van {$total :integer}'
+
+resizable:
+  junction: Grootte in beide richtingen wijzigen
+
+sidebar:
+  toggle: Zijbalk tonen of verbergen
+
+spinner:
+  loading: Laden
+
+toast:
+  close: Sluiten

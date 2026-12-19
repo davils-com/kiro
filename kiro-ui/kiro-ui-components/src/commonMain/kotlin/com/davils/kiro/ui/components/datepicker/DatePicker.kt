@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.components.IconPlacement
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.calendar.Calendar
@@ -36,6 +35,8 @@ import com.davils.kiro.ui.components.popover.Popover
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.core.translation.text
 import kotlinx.datetime.LocalDate
 
 /**
@@ -57,7 +58,7 @@ public fun DatePicker(
     date: LocalDate?,
     onDateChange: (LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = Messages.DatePicker.PLACEHOLDER,
+    placeholder: String = ComponentTexts.datePicker.placeholder.text(),
     options: CalendarOptions = CalendarOptions(),
     style: DatePickerStyle = datePickerStyle(),
 ) {

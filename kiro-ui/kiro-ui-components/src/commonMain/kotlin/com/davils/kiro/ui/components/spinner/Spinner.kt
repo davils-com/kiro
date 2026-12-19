@@ -33,8 +33,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.Messages
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.LoaderCircle
@@ -57,7 +58,7 @@ private const val FULL_TURN: Float = 360f
 @Composable
 public fun Spinner(
     modifier: Modifier = Modifier,
-    contentDescription: String = Messages.Spinner.LOADING,
+    contentDescription: String = ComponentTexts.spinner.loading.text(),
     style: SpinnerStyle = spinnerStyle(),
 ) {
     val rotation by rotationOf(style)

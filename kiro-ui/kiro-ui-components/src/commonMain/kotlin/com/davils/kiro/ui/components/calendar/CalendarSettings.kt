@@ -17,8 +17,11 @@
 package com.davils.kiro.ui.components.calendar
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import com.davils.kiro.ui.components.Messages
+import androidx.compose.runtime.ReadOnlyComposable
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
+import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.core.translation.LocalFormats
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -31,15 +34,24 @@ internal data class CalendarSettings(
 )
 
 @Composable
+@ReadOnlyComposable
 internal fun CalendarOptions.settled(): CalendarSettings {
-    val english = remember {
-        EnglishCalendarFormatter(previous = Messages.Calendar.PREVIOUS_MONTH, next = Messages.Calendar.NEXT_MONTH)
-    }
+    val formats = LocalFormats.current
     return CalendarSettings(
-        firstDayOfWeek = firstDayOfWeek ?: DayOfWeek.SUNDAY,
+        firstDayOfWeek = firstDayOfWeek ?: formats.firstDayOfWeekOrNull() ?: DayOfWeek.SUNDAY,
         isOutsideDayShown = isOutsideDayShown,
         isWeekNumberShown = isWeekNumberShown,
         isDisabled = isDisabled,
-        formatter = formatter ?: english,
+        formatter = formatter ?: formatterOf(formats),
+    )
+}
+
+private fun Formats.firstDayOfWeekOrNull(): DayOfWeek? = firstDayOfWeek.takeUnless { language == Language.Root }
+
+private fun formatterOf(formats: Formats): CalendarFormatter {
+    if (formats.language != Language.Root) return LocalizedCalendarFormatter(formats)
+    return EnglishCalendarFormatter(
+        previous = ComponentTexts.calendar.previousMonth.text(formats),
+        next = ComponentTexts.calendar.nextMonth.text(formats),
     )
 }

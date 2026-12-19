@@ -25,10 +25,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import com.davils.kiro.ui.components.Messages
 import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
 import com.davils.kiro.ui.components.primitive.overlay.dialogTransitions
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.translation.text
 
 /**
  * Shows a [Command] menu in a modal dialog near the top of the window, above a scrim.
@@ -52,8 +53,8 @@ public fun CommandDialog(
     onOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     state: CommandState = rememberCommandState(),
-    placeholder: String = Messages.Command.PLACEHOLDER,
-    emptyText: String = Messages.Command.EMPTY,
+    placeholder: String = ComponentTexts.command.placeholder.text(),
+    emptyText: String = ComponentTexts.command.empty.text(),
     style: CommandStyle = commandStyle(),
     content: CommandScope.() -> Unit,
 ) {

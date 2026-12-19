@@ -1,0 +1,101 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+calendar:
+  # The spoken label of the button to the previous month.
+  previousMonth: Go to the previous month
+  # The spoken label of the button to the next month.
+  nextMonth: Go to the next month
+
+carousel:
+  # The spoken label of the button to the previous slide.
+  previous: Previous slide
+  # The spoken label of the button to the next slide.
+  next: Next slide
+
+codeBlock:
+  # The button that copies a block of code.
+  copy: Copy
+  # Shown right after a block of code was copied.
+  copied: Copied
+
+combobox:
+  # Shown when no item matches the search.
+  empty: No items found.
+  # Shown while no item is chosen.
+  placeholder: Select an item...
+  # Shown in the empty search field.
+  search: Search...
+
+command:
+  # The tab that shows every command.
+  all: All
+  # Shown when no command matches the search.
+  empty: No results found.
+  # Shown in the empty field of the command palette.
+  placeholder: Type a command or search...
+
+dataTable:
+  # Shown in a table without rows.
+  empty: No results.
+
+datePicker:
+  # Shown while no date is chosen.
+  placeholder: Pick a date
+
+dialog:
+  # The spoken label of the button that closes a dialog.
+  close: Close
+
+messageScroller:
+  # The spoken label of the button that scrolls to the newest message.
+  scrollToEnd: Scroll to end
+
+pagination:
+  # The link to the previous page.
+  previous: Previous
+  # The link to the next page.
+  next: Next
+
+questionnaire:
+  # The button to the previous question.
+  previous: Previous
+  # The button to the next question.
+  next: Next
+  # The button that leaves a question unanswered.
+  skip: Skip
+  # The button that sends the answers.
+  submit: Submit
+  # Shown when a question needs an answer.
+  required: Please answer this question.
+  # The number of the current question and how many there are.
+  progress: 'Question {$current :integer} of {$total :integer}'
+
+resizable:
+  # The spoken label of a handle that resizes panels in both directions.
+  junction: Resize in both directions
+
+sidebar:
+  # The spoken label of the button that opens and closes the sidebar.
+  toggle: Toggle Sidebar
+
+spinner:
+  # The spoken label of a spinner.
+  loading: Loading
+
+toast:
+  # The spoken label of the button that closes a notification.
+  close: Close
