@@ -16,33 +16,6 @@
 
 
 plugins {
-    id("org.jetbrains.kotlin.jvm")
-    id("kiro.base")
-    id("kiro.dependency-locking")
-    id("kiro.git-hooks")
-    id("kiro.trivy")
-    id("kiro.assurance")
-    id("kiro.platform")
-    id("kiro.testing")
-    id("kiro.detekt")
-    id("kiro.coverage")
-    id("kiro.api-validation")
-    id("kiro.docs")
-    id("kiro.publish")
-    id("kiro.archives")
-    id("kiro.tool-classpaths")
+    id("kiro.jvm-library")
     id("kiro.compose")
-}
-
-kreate {
-    assurance {
-        advisories {
-            configurations = setOf(
-                "compileClasspath",
-                "runtimeClasspath",
-                "unitTestCompileClasspath",
-                "unitTestRuntimeClasspath",
-            )
-        }
-    }
 }
