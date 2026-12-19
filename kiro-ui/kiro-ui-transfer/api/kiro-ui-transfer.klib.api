@@ -1,0 +1,252 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-ui-transfer>
+final enum class com.davils.kiro.ui.transfer.clipboard/ClipboardFailure : kotlin/Enum<com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> { // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure|null[0]
+    enum entry Busy // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.Busy|null[0]
+    enum entry Denied // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.Denied|null[0]
+    enum entry TooLarge // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.TooLarge|null[0]
+    enum entry Unavailable // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.Unavailable|null[0]
+    enum entry Unsupported // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.Unsupported|null[0]
+
+    final val entries // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.transfer.clipboard/ClipboardFailure // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.transfer.content/TransferKind : kotlin/Enum<com.davils.kiro.ui.transfer.content/TransferKind> { // com.davils.kiro.ui.transfer.content/TransferKind|null[0]
+    enum entry Files // com.davils.kiro.ui.transfer.content/TransferKind.Files|null[0]
+    enum entry Html // com.davils.kiro.ui.transfer.content/TransferKind.Html|null[0]
+    enum entry Image // com.davils.kiro.ui.transfer.content/TransferKind.Image|null[0]
+    enum entry Links // com.davils.kiro.ui.transfer.content/TransferKind.Links|null[0]
+    enum entry Text // com.davils.kiro.ui.transfer.content/TransferKind.Text|null[0]
+    enum entry Values // com.davils.kiro.ui.transfer.content/TransferKind.Values|null[0]
+
+    final val entries // com.davils.kiro.ui.transfer.content/TransferKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.transfer.content/TransferKind> // com.davils.kiro.ui.transfer.content/TransferKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.transfer.content/TransferKind // com.davils.kiro.ui.transfer.content/TransferKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.transfer.content/TransferKind> // com.davils.kiro.ui.transfer.content/TransferKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.transfer.drag/TransferAction : kotlin/Enum<com.davils.kiro.ui.transfer.drag/TransferAction> { // com.davils.kiro.ui.transfer.drag/TransferAction|null[0]
+    enum entry Copy // com.davils.kiro.ui.transfer.drag/TransferAction.Copy|null[0]
+    enum entry Link // com.davils.kiro.ui.transfer.drag/TransferAction.Link|null[0]
+    enum entry Move // com.davils.kiro.ui.transfer.drag/TransferAction.Move|null[0]
+
+    final val entries // com.davils.kiro.ui.transfer.drag/TransferAction.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.transfer.drag/TransferAction> // com.davils.kiro.ui.transfer.drag/TransferAction.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.transfer.drag/TransferAction // com.davils.kiro.ui.transfer.drag/TransferAction.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.transfer.drag/TransferAction> // com.davils.kiro.ui.transfer.drag/TransferAction.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.transfer/TransferRefusal : kotlin/Enum<com.davils.kiro.ui.transfer/TransferRefusal> { // com.davils.kiro.ui.transfer/TransferRefusal|null[0]
+    enum entry TooLarge // com.davils.kiro.ui.transfer/TransferRefusal.TooLarge|null[0]
+    enum entry Unreadable // com.davils.kiro.ui.transfer/TransferRefusal.Unreadable|null[0]
+
+    final val entries // com.davils.kiro.ui.transfer/TransferRefusal.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.transfer/TransferRefusal> // com.davils.kiro.ui.transfer/TransferRefusal.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.transfer/TransferRefusal // com.davils.kiro.ui.transfer/TransferRefusal.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.transfer/TransferRefusal> // com.davils.kiro.ui.transfer/TransferRefusal.values|values#static(){}[0]
+}
+
+abstract interface com.davils.kiro.ui.transfer.clipboard/TransferClipboard { // com.davils.kiro.ui.transfer.clipboard/TransferClipboard|null[0]
+    abstract suspend fun clear(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.clipboard/TransferClipboard.clear|clear(){}[0]
+    abstract suspend fun kinds(): com.davils.kore.core.outcome/Outcome<kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind>, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.clipboard/TransferClipboard.kinds|kinds(){}[0]
+    abstract suspend fun read(kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind> = ...): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.transfer.content/TransferContent?, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.clipboard/TransferClipboard.read|read(kotlin.collections.Set<com.davils.kiro.ui.transfer.content.TransferKind>){}[0]
+    abstract suspend fun release(com.davils.kiro.ui.transfer.content/TransferContent): com.davils.kore.core.outcome/Outcome<kotlin/Boolean, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.clipboard/TransferClipboard.release|release(com.davils.kiro.ui.transfer.content.TransferContent){}[0]
+    abstract suspend fun write(com.davils.kiro.ui.transfer.content/TransferContent, kotlin/Boolean = ...): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.clipboard/TransferClipboard.write|write(com.davils.kiro.ui.transfer.content.TransferContent;kotlin.Boolean){}[0]
+}
+
+abstract interface com.davils.kiro.ui.transfer.content/TransferFile { // com.davils.kiro.ui.transfer.content/TransferFile|null[0]
+    abstract val name // com.davils.kiro.ui.transfer.content/TransferFile.name|{}name[0]
+        abstract fun <get-name>(): kotlin/String // com.davils.kiro.ui.transfer.content/TransferFile.name.<get-name>|<get-name>(){}[0]
+    abstract val size // com.davils.kiro.ui.transfer.content/TransferFile.size|{}size[0]
+        abstract fun <get-size>(): com.davils.kore.core.size/DataSize? // com.davils.kiro.ui.transfer.content/TransferFile.size.<get-size>|<get-size>(){}[0]
+
+    abstract suspend fun readBytes(com.davils.kore.core.size/DataSize): com.davils.kore.core.outcome/Outcome<kotlin/ByteArray, com.davils.kiro.ui.transfer/TransferRefusal> // com.davils.kiro.ui.transfer.content/TransferFile.readBytes|readBytes(com.davils.kore.core.size.DataSize){}[0]
+}
+
+final class <#A: kotlin/Any> com.davils.kiro.ui.transfer.content/TransferKey { // com.davils.kiro.ui.transfer.content/TransferKey|null[0]
+    constructor <init>(kotlin/String, kotlin.reflect/KClass<#A>) // com.davils.kiro.ui.transfer.content/TransferKey.<init>|<init>(kotlin.String;kotlin.reflect.KClass<1:0>){}[0]
+
+    final val name // com.davils.kiro.ui.transfer.content/TransferKey.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kiro.ui.transfer.content/TransferKey.name.<get-name>|<get-name>(){}[0]
+    final val type // com.davils.kiro.ui.transfer.content/TransferKey.type|{}type[0]
+        final fun <get-type>(): kotlin.reflect/KClass<#A> // com.davils.kiro.ui.transfer.content/TransferKey.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.transfer.content/TransferKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.transfer.content/TransferKey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.transfer.content/TransferKey.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt { // com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt|null[0]
+    constructor <init>(kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind>, kotlin/Boolean) // com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt.<init>|<init>(kotlin.collections.Set<com.davils.kiro.ui.transfer.content.TransferKind>;kotlin.Boolean){}[0]
+
+    final val isConcealed // com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt.isConcealed|{}isConcealed[0]
+        final fun <get-isConcealed>(): kotlin/Boolean // com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt.isConcealed.<get-isConcealed>|<get-isConcealed>(){}[0]
+    final val omitted // com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt.omitted|{}omitted[0]
+        final fun <get-omitted>(): kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind> // com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt.omitted.<get-omitted>|<get-omitted>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.transfer.content/TransferContent : com.davils.kore.core.validation/Validatable { // com.davils.kiro.ui.transfer.content/TransferContent|null[0]
+    final val files // com.davils.kiro.ui.transfer.content/TransferContent.files|{}files[0]
+        final fun <get-files>(): kotlin.collections/List<com.davils.kiro.ui.transfer.content/TransferFile> // com.davils.kiro.ui.transfer.content/TransferContent.files.<get-files>|<get-files>(){}[0]
+    final val html // com.davils.kiro.ui.transfer.content/TransferContent.html|{}html[0]
+        final fun <get-html>(): kotlin/String? // com.davils.kiro.ui.transfer.content/TransferContent.html.<get-html>|<get-html>(){}[0]
+    final val image // com.davils.kiro.ui.transfer.content/TransferContent.image|{}image[0]
+        final fun <get-image>(): androidx.compose.ui.graphics/ImageBitmap? // com.davils.kiro.ui.transfer.content/TransferContent.image.<get-image>|<get-image>(){}[0]
+    final val keys // com.davils.kiro.ui.transfer.content/TransferContent.keys|{}keys[0]
+        final fun <get-keys>(): kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKey<*>> // com.davils.kiro.ui.transfer.content/TransferContent.keys.<get-keys>|<get-keys>(){}[0]
+    final val kinds // com.davils.kiro.ui.transfer.content/TransferContent.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind> // com.davils.kiro.ui.transfer.content/TransferContent.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val links // com.davils.kiro.ui.transfer.content/TransferContent.links|{}links[0]
+        final fun <get-links>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.ui.transfer.content/TransferContent.links.<get-links>|<get-links>(){}[0]
+    final val text // com.davils.kiro.ui.transfer.content/TransferContent.text|{}text[0]
+        final fun <get-text>(): kotlin/String? // com.davils.kiro.ui.transfer.content/TransferContent.text.<get-text>|<get-text>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.ui.transfer.content/TransferContent.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun <#A1: kotlin/Any> get(com.davils.kiro.ui.transfer.content/TransferKey<#A1>): #A1? // com.davils.kiro.ui.transfer.content/TransferContent.get|get(com.davils.kiro.ui.transfer.content.TransferKey<0:0>){0§<kotlin.Any>}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.transfer.content/TransferContent.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.transfer.content/TransferContentBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.ui.transfer.content/TransferContent> { // com.davils.kiro.ui.transfer.content/TransferContentBuilder|null[0]
+    final fun <#A1: kotlin/Any> value(com.davils.kiro.ui.transfer.content/TransferKey<#A1>, #A1) // com.davils.kiro.ui.transfer.content/TransferContentBuilder.value|value(com.davils.kiro.ui.transfer.content.TransferKey<0:0>;0:0){0§<kotlin.Any>}[0]
+    final fun file(com.davils.kiro.ui.transfer.content/TransferFile) // com.davils.kiro.ui.transfer.content/TransferContentBuilder.file|file(com.davils.kiro.ui.transfer.content.TransferFile){}[0]
+    final fun html(kotlin/String) // com.davils.kiro.ui.transfer.content/TransferContentBuilder.html|html(kotlin.String){}[0]
+    final fun image(androidx.compose.ui.graphics/ImageBitmap) // com.davils.kiro.ui.transfer.content/TransferContentBuilder.image|image(androidx.compose.ui.graphics.ImageBitmap){}[0]
+    final fun link(kotlin/String) // com.davils.kiro.ui.transfer.content/TransferContentBuilder.link|link(kotlin.String){}[0]
+    final fun text(kotlin/String) // com.davils.kiro.ui.transfer.content/TransferContentBuilder.text|text(kotlin.String){}[0]
+}
+
+final class com.davils.kiro.ui.transfer.drag/Drop { // com.davils.kiro.ui.transfer.drag/Drop|null[0]
+    constructor <init>(com.davils.kiro.ui.transfer.content/TransferContent, com.davils.kiro.ui.transfer.drag/TransferAction) // com.davils.kiro.ui.transfer.drag/Drop.<init>|<init>(com.davils.kiro.ui.transfer.content.TransferContent;com.davils.kiro.ui.transfer.drag.TransferAction){}[0]
+
+    final val action // com.davils.kiro.ui.transfer.drag/Drop.action|{}action[0]
+        final fun <get-action>(): com.davils.kiro.ui.transfer.drag/TransferAction // com.davils.kiro.ui.transfer.drag/Drop.action.<get-action>|<get-action>(){}[0]
+    final val content // com.davils.kiro.ui.transfer.drag/Drop.content|{}content[0]
+        final fun <get-content>(): com.davils.kiro.ui.transfer.content/TransferContent // com.davils.kiro.ui.transfer.drag/Drop.content.<get-content>|<get-content>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.transfer.drag/Drop.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.transfer.drag/Drop.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.transfer.drag/Drop.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.transfer.drag/DropFilter { // com.davils.kiro.ui.transfer.drag/DropFilter|null[0]
+    constructor <init>(kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind> = ..., kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKey<*>> = ...) // com.davils.kiro.ui.transfer.drag/DropFilter.<init>|<init>(kotlin.collections.Set<com.davils.kiro.ui.transfer.content.TransferKind>;kotlin.collections.Set<com.davils.kiro.ui.transfer.content.TransferKey<*>>){}[0]
+
+    final val keys // com.davils.kiro.ui.transfer.drag/DropFilter.keys|{}keys[0]
+        final fun <get-keys>(): kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKey<*>> // com.davils.kiro.ui.transfer.drag/DropFilter.keys.<get-keys>|<get-keys>(){}[0]
+    final val kinds // com.davils.kiro.ui.transfer.drag/DropFilter.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind> // com.davils.kiro.ui.transfer.drag/DropFilter.kinds.<get-kinds>|<get-kinds>(){}[0]
+
+    final fun accepts(kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind>, kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKey<*>>): kotlin/Boolean // com.davils.kiro.ui.transfer.drag/DropFilter.accepts|accepts(kotlin.collections.Set<com.davils.kiro.ui.transfer.content.TransferKind>;kotlin.collections.Set<com.davils.kiro.ui.transfer.content.TransferKey<*>>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.transfer.drag/DropFilter.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.transfer.drag/DropFilter.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.transfer.drag/DropFilter.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.transfer.drag/DropTargetState { // com.davils.kiro.ui.transfer.drag/DropTargetState|null[0]
+    constructor <init>() // com.davils.kiro.ui.transfer.drag/DropTargetState.<init>|<init>(){}[0]
+
+    final var isActive // com.davils.kiro.ui.transfer.drag/DropTargetState.isActive|{}isActive[0]
+        final fun <get-isActive>(): kotlin/Boolean // com.davils.kiro.ui.transfer.drag/DropTargetState.isActive.<get-isActive>|<get-isActive>(){}[0]
+    final var isOver // com.davils.kiro.ui.transfer.drag/DropTargetState.isOver|{}isOver[0]
+        final fun <get-isOver>(): kotlin/Boolean // com.davils.kiro.ui.transfer.drag/DropTargetState.isOver.<get-isOver>|<get-isOver>(){}[0]
+    final var kinds // com.davils.kiro.ui.transfer.drag/DropTargetState.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind> // com.davils.kiro.ui.transfer.drag/DropTargetState.kinds.<get-kinds>|<get-kinds>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.ui.transfer.drag/DropTargetState.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.transfer.testing/TransferClipboardMock : com.davils.kiro.ui.transfer.clipboard/TransferClipboard { // com.davils.kiro.ui.transfer.testing/TransferClipboardMock|null[0]
+    constructor <init>(com.davils.kiro.ui.transfer.content/TransferContent? = ..., com.davils.kiro.ui.transfer.clipboard/ClipboardFailure? = ...) // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.<init>|<init>(com.davils.kiro.ui.transfer.content.TransferContent?;com.davils.kiro.ui.transfer.clipboard.ClipboardFailure?){}[0]
+
+    final var content // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.content|{}content[0]
+        final fun <get-content>(): com.davils.kiro.ui.transfer.content/TransferContent? // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.content.<get-content>|<get-content>(){}[0]
+        final fun <set-content>(com.davils.kiro.ui.transfer.content/TransferContent?) // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.content.<set-content>|<set-content>(com.davils.kiro.ui.transfer.content.TransferContent?){}[0]
+    final var failure // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.failure|{}failure[0]
+        final fun <get-failure>(): com.davils.kiro.ui.transfer.clipboard/ClipboardFailure? // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.failure.<get-failure>|<get-failure>(){}[0]
+        final fun <set-failure>(com.davils.kiro.ui.transfer.clipboard/ClipboardFailure?) // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.failure.<set-failure>|<set-failure>(com.davils.kiro.ui.transfer.clipboard.ClipboardFailure?){}[0]
+    final var isSensitive // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.isSensitive|{}isSensitive[0]
+        final fun <get-isSensitive>(): kotlin/Boolean // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.isSensitive.<get-isSensitive>|<get-isSensitive>(){}[0]
+
+    final suspend fun clear(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.clear|clear(){}[0]
+    final suspend fun kinds(): com.davils.kore.core.outcome/Outcome<kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind>, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.kinds|kinds(){}[0]
+    final suspend fun read(kotlin.collections/Set<com.davils.kiro.ui.transfer.content/TransferKind>): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.transfer.content/TransferContent?, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.read|read(kotlin.collections.Set<com.davils.kiro.ui.transfer.content.TransferKind>){}[0]
+    final suspend fun release(com.davils.kiro.ui.transfer.content/TransferContent): com.davils.kore.core.outcome/Outcome<kotlin/Boolean, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.release|release(com.davils.kiro.ui.transfer.content.TransferContent){}[0]
+    final suspend fun write(com.davils.kiro.ui.transfer.content/TransferContent, kotlin/Boolean): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.testing/TransferClipboardMock.write|write(com.davils.kiro.ui.transfer.content.TransferContent;kotlin.Boolean){}[0]
+}
+
+final object com.davils.kiro.ui.transfer/Limits { // com.davils.kiro.ui.transfer/Limits|null[0]
+    final const val MAX_FILES // com.davils.kiro.ui.transfer/Limits.MAX_FILES|{}MAX_FILES[0]
+        final fun <get-MAX_FILES>(): kotlin/Int // com.davils.kiro.ui.transfer/Limits.MAX_FILES.<get-MAX_FILES>|<get-MAX_FILES>(){}[0]
+    final const val MAX_IMAGE_PIXELS // com.davils.kiro.ui.transfer/Limits.MAX_IMAGE_PIXELS|{}MAX_IMAGE_PIXELS[0]
+        final fun <get-MAX_IMAGE_PIXELS>(): kotlin/Long // com.davils.kiro.ui.transfer/Limits.MAX_IMAGE_PIXELS.<get-MAX_IMAGE_PIXELS>|<get-MAX_IMAGE_PIXELS>(){}[0]
+    final const val MAX_KEY_LENGTH // com.davils.kiro.ui.transfer/Limits.MAX_KEY_LENGTH|{}MAX_KEY_LENGTH[0]
+        final fun <get-MAX_KEY_LENGTH>(): kotlin/Int // com.davils.kiro.ui.transfer/Limits.MAX_KEY_LENGTH.<get-MAX_KEY_LENGTH>|<get-MAX_KEY_LENGTH>(){}[0]
+    final const val MAX_LINKS // com.davils.kiro.ui.transfer/Limits.MAX_LINKS|{}MAX_LINKS[0]
+        final fun <get-MAX_LINKS>(): kotlin/Int // com.davils.kiro.ui.transfer/Limits.MAX_LINKS.<get-MAX_LINKS>|<get-MAX_LINKS>(){}[0]
+    final const val MAX_LINK_LENGTH // com.davils.kiro.ui.transfer/Limits.MAX_LINK_LENGTH|{}MAX_LINK_LENGTH[0]
+        final fun <get-MAX_LINK_LENGTH>(): kotlin/Int // com.davils.kiro.ui.transfer/Limits.MAX_LINK_LENGTH.<get-MAX_LINK_LENGTH>|<get-MAX_LINK_LENGTH>(){}[0]
+    final const val MAX_TEXT_LENGTH // com.davils.kiro.ui.transfer/Limits.MAX_TEXT_LENGTH|{}MAX_TEXT_LENGTH[0]
+        final fun <get-MAX_TEXT_LENGTH>(): kotlin/Int // com.davils.kiro.ui.transfer/Limits.MAX_TEXT_LENGTH.<get-MAX_TEXT_LENGTH>|<get-MAX_TEXT_LENGTH>(){}[0]
+    final const val MAX_VALUES // com.davils.kiro.ui.transfer/Limits.MAX_VALUES|{}MAX_VALUES[0]
+        final fun <get-MAX_VALUES>(): kotlin/Int // com.davils.kiro.ui.transfer/Limits.MAX_VALUES.<get-MAX_VALUES>|<get-MAX_VALUES>(){}[0]
+}
+
+final object com.davils.kiro.ui.transfer/ViolationCodes { // com.davils.kiro.ui.transfer/ViolationCodes|null[0]
+    final val EMPTY // com.davils.kiro.ui.transfer/ViolationCodes.EMPTY|{}EMPTY[0]
+        final fun <get-EMPTY>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.ui.transfer/ViolationCodes.EMPTY.<get-EMPTY>|<get-EMPTY>(){}[0]
+    final val INVALID_LINK // com.davils.kiro.ui.transfer/ViolationCodes.INVALID_LINK|{}INVALID_LINK[0]
+        final fun <get-INVALID_LINK>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.ui.transfer/ViolationCodes.INVALID_LINK.<get-INVALID_LINK>|<get-INVALID_LINK>(){}[0]
+    final val TOO_LARGE // com.davils.kiro.ui.transfer/ViolationCodes.TOO_LARGE|{}TOO_LARGE[0]
+        final fun <get-TOO_LARGE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.ui.transfer/ViolationCodes.TOO_LARGE.<get-TOO_LARGE>|<get-TOO_LARGE>(){}[0]
+}
+
+final val com.davils.kiro.ui.transfer.clipboard/LocalTransferClipboard // com.davils.kiro.ui.transfer.clipboard/LocalTransferClipboard|{}LocalTransferClipboard[0]
+    final fun <get-LocalTransferClipboard>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.ui.transfer.clipboard/TransferClipboard> // com.davils.kiro.ui.transfer.clipboard/LocalTransferClipboard.<get-LocalTransferClipboard>|<get-LocalTransferClipboard>(){}[0]
+final val com.davils.kiro.ui.transfer.clipboard/com_davils_kiro_ui_transfer_clipboard_ClipboardReceipt$stableprop // com.davils.kiro.ui.transfer.clipboard/com_davils_kiro_ui_transfer_clipboard_ClipboardReceipt$stableprop|#static{}com_davils_kiro_ui_transfer_clipboard_ClipboardReceipt$stableprop[0]
+final val com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferContent$stableprop // com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferContent$stableprop|#static{}com_davils_kiro_ui_transfer_content_TransferContent$stableprop[0]
+final val com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferContentBuilder$stableprop // com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferContentBuilder$stableprop|#static{}com_davils_kiro_ui_transfer_content_TransferContentBuilder$stableprop[0]
+final val com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferKey$stableprop // com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferKey$stableprop|#static{}com_davils_kiro_ui_transfer_content_TransferKey$stableprop[0]
+final val com.davils.kiro.ui.transfer.content/extension // com.davils.kiro.ui.transfer.content/extension|@com.davils.kiro.ui.transfer.content.TransferFile{}extension[0]
+    final fun (com.davils.kiro.ui.transfer.content/TransferFile).<get-extension>(): kotlin/String // com.davils.kiro.ui.transfer.content/extension.<get-extension>|<get-extension>@com.davils.kiro.ui.transfer.content.TransferFile(){}[0]
+final val com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_Drop$stableprop // com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_Drop$stableprop|#static{}com_davils_kiro_ui_transfer_drag_Drop$stableprop[0]
+final val com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropFilter$stableprop // com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropFilter$stableprop|#static{}com_davils_kiro_ui_transfer_drag_DropFilter$stableprop[0]
+final val com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop // com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop|#static{}com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop[0]
+final val com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_TransferClipboardMock$stableprop // com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_TransferClipboardMock$stableprop|#static{}com_davils_kiro_ui_transfer_testing_TransferClipboardMock$stableprop[0]
+final val com.davils.kiro.ui.transfer/com_davils_kiro_ui_transfer_Limits$stableprop // com.davils.kiro.ui.transfer/com_davils_kiro_ui_transfer_Limits$stableprop|#static{}com_davils_kiro_ui_transfer_Limits$stableprop[0]
+final val com.davils.kiro.ui.transfer/com_davils_kiro_ui_transfer_ViolationCodes$stableprop // com.davils.kiro.ui.transfer/com_davils_kiro_ui_transfer_ViolationCodes$stableprop|#static{}com_davils_kiro_ui_transfer_ViolationCodes$stableprop[0]
+
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.transfer.drag/dragSource(kotlin/Function0<com.davils.kiro.ui.transfer.content/TransferContent?>, kotlin.collections/Set<com.davils.kiro.ui.transfer.drag/TransferAction> = ..., kotlin/Function1<androidx.compose.ui.graphics.drawscope/DrawScope, kotlin/Unit>? = ..., kotlin/Function1<com.davils.kiro.ui.transfer.drag/TransferAction?, kotlin/Unit> = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.transfer.drag/dragSource|dragSource@androidx.compose.ui.Modifier(kotlin.Function0<com.davils.kiro.ui.transfer.content.TransferContent?>;kotlin.collections.Set<com.davils.kiro.ui.transfer.drag.TransferAction>;kotlin.Function1<androidx.compose.ui.graphics.drawscope.DrawScope,kotlin.Unit>?;kotlin.Function1<com.davils.kiro.ui.transfer.drag.TransferAction?,kotlin.Unit>){}[0]
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.transfer.drag/dropTarget(com.davils.kiro.ui.transfer.drag/DropFilter, com.davils.kiro.ui.transfer.drag/DropTargetState, kotlin.collections/Set<com.davils.kiro.ui.transfer.drag/TransferAction> = ..., kotlin/Boolean = ..., kotlin/Function1<com.davils.kiro.ui.transfer/TransferRefusal, kotlin/Unit> = ..., kotlin/Function1<com.davils.kiro.ui.transfer.drag/Drop, kotlin/Boolean>): androidx.compose.ui/Modifier // com.davils.kiro.ui.transfer.drag/dropTarget|dropTarget@androidx.compose.ui.Modifier(com.davils.kiro.ui.transfer.drag.DropFilter;com.davils.kiro.ui.transfer.drag.DropTargetState;kotlin.collections.Set<com.davils.kiro.ui.transfer.drag.TransferAction>;kotlin.Boolean;kotlin.Function1<com.davils.kiro.ui.transfer.TransferRefusal,kotlin.Unit>;kotlin.Function1<com.davils.kiro.ui.transfer.drag.Drop,kotlin.Boolean>){}[0]
+final fun com.davils.kiro.ui.transfer.clipboard/com_davils_kiro_ui_transfer_clipboard_ClipboardReceipt$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.clipboard/com_davils_kiro_ui_transfer_clipboard_ClipboardReceipt$stableprop_getter|com_davils_kiro_ui_transfer_clipboard_ClipboardReceipt$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.transfer.clipboard/systemClipboard(): com.davils.kiro.ui.transfer.clipboard/TransferClipboard // com.davils.kiro.ui.transfer.clipboard/systemClipboard|systemClipboard(){}[0]
+final fun com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferContent$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferContent$stableprop_getter|com_davils_kiro_ui_transfer_content_TransferContent$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferContentBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferContentBuilder$stableprop_getter|com_davils_kiro_ui_transfer_content_TransferContentBuilder$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferKey$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.content/com_davils_kiro_ui_transfer_content_TransferKey$stableprop_getter|com_davils_kiro_ui_transfer_content_TransferKey$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.transfer.content/transferContent(kotlin/Function1<com.davils.kiro.ui.transfer.content/TransferContentBuilder, kotlin/Unit>): com.davils.kiro.ui.transfer.content/TransferContent // com.davils.kiro.ui.transfer.content/transferContent|transferContent(kotlin.Function1<com.davils.kiro.ui.transfer.content.TransferContentBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kiro.ui.transfer.drag/accepting(kotlin/Array<out com.davils.kiro.ui.transfer.content/TransferKey<*>>...): com.davils.kiro.ui.transfer.drag/DropFilter // com.davils.kiro.ui.transfer.drag/accepting|accepting(kotlin.Array<out|com.davils.kiro.ui.transfer.content.TransferKey<*>>...){}[0]
+final fun com.davils.kiro.ui.transfer.drag/accepting(kotlin/Array<out com.davils.kiro.ui.transfer.content/TransferKind>...): com.davils.kiro.ui.transfer.drag/DropFilter // com.davils.kiro.ui.transfer.drag/accepting|accepting(kotlin.Array<out|com.davils.kiro.ui.transfer.content.TransferKind>...){}[0]
+final fun com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_Drop$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_Drop$stableprop_getter|com_davils_kiro_ui_transfer_drag_Drop$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropFilter$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropFilter$stableprop_getter|com_davils_kiro_ui_transfer_drag_DropFilter$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.drag/com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop_getter|com_davils_kiro_ui_transfer_drag_DropTargetState$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.transfer.drag/rememberDropTargetState(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.transfer.drag/DropTargetState // com.davils.kiro.ui.transfer.drag/rememberDropTargetState|rememberDropTargetState(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_TransferClipboardMock$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer.testing/com_davils_kiro_ui_transfer_testing_TransferClipboardMock$stableprop_getter|com_davils_kiro_ui_transfer_testing_TransferClipboardMock$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.transfer/com_davils_kiro_ui_transfer_Limits$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer/com_davils_kiro_ui_transfer_Limits$stableprop_getter|com_davils_kiro_ui_transfer_Limits$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.transfer/com_davils_kiro_ui_transfer_ViolationCodes$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.transfer/com_davils_kiro_ui_transfer_ViolationCodes$stableprop_getter|com_davils_kiro_ui_transfer_ViolationCodes$stableprop_getter(){}[0]
+final inline fun <#A: reified kotlin/Any> com.davils.kiro.ui.transfer.content/transferKey(kotlin/String): com.davils.kiro.ui.transfer.content/TransferKey<#A> // com.davils.kiro.ui.transfer.content/transferKey|transferKey(kotlin.String){0§<kotlin.Any>}[0]
+final suspend fun (com.davils.kiro.ui.transfer.clipboard/TransferClipboard).com.davils.kiro.ui.transfer.clipboard/hold(com.davils.kiro.ui.transfer.content/TransferContent, kotlin.time/Duration): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.transfer.clipboard/ClipboardReceipt, com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> // com.davils.kiro.ui.transfer.clipboard/hold|hold@com.davils.kiro.ui.transfer.clipboard.TransferClipboard(com.davils.kiro.ui.transfer.content.TransferContent;kotlin.time.Duration){}[0]

@@ -118,6 +118,7 @@ kreate {
                 ":kiro-ui:kiro-ui-components",
                 ":kiro-ui:kiro-ui-audio",
                 ":kiro-ui:kiro-ui-motion",
+                ":kiro-ui:kiro-ui-transfer",
                 ":kiro-ui:kiro-ui-window",
                 ":kiro-translation:kiro-translation-core",
                 ":kiro-translation:kiro-translation-data",
@@ -131,6 +132,7 @@ kreate {
                 ":kiro-application:kiro-application-addon:kiro-application-addon-logging",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-navigation",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-process",
+                ":kiro-application:kiro-application-addon:kiro-application-addon-shortcut",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-translation",
                 ":kiro-gallery",
             )

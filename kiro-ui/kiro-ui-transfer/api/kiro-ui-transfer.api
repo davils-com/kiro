@@ -1,0 +1,212 @@
+public final class com/davils/kiro/ui/transfer/Limits {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/ui/transfer/Limits;
+	public static final field MAX_FILES I
+	public static final field MAX_IMAGE_PIXELS J
+	public static final field MAX_KEY_LENGTH I
+	public static final field MAX_LINKS I
+	public static final field MAX_LINK_LENGTH I
+	public static final field MAX_TEXT_LENGTH I
+	public static final field MAX_VALUES I
+}
+
+public final class com/davils/kiro/ui/transfer/TransferRefusal : java/lang/Enum {
+	public static final field TooLarge Lcom/davils/kiro/ui/transfer/TransferRefusal;
+	public static final field Unreadable Lcom/davils/kiro/ui/transfer/TransferRefusal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/transfer/TransferRefusal;
+	public static fun values ()[Lcom/davils/kiro/ui/transfer/TransferRefusal;
+}
+
+public final class com/davils/kiro/ui/transfer/ViolationCodes {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/ui/transfer/ViolationCodes;
+	public final fun getEMPTY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_LINK-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_LARGE-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/transfer/clipboard/ClipboardFailure : java/lang/Enum {
+	public static final field Busy Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
+	public static final field Denied Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
+	public static final field TooLarge Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
+	public static final field Unavailable Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
+	public static final field Unsupported Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
+	public static fun values ()[Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
+}
+
+public final class com/davils/kiro/ui/transfer/clipboard/ClipboardReceipt {
+	public static final field $stable I
+	public fun <init> (Ljava/util/Set;Z)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOmitted ()Ljava/util/Set;
+	public fun hashCode ()I
+	public final fun isConcealed ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/transfer/clipboard/HeldContentKt {
+	public static final fun hold-exY8QGI (Lcom/davils/kiro/ui/transfer/clipboard/TransferClipboard;Lcom/davils/kiro/ui/transfer/content/TransferContent;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/ui/transfer/clipboard/LocalTransferClipboardKt {
+	public static final fun getLocalTransferClipboard ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun systemClipboard ()Lcom/davils/kiro/ui/transfer/clipboard/TransferClipboard;
+}
+
+public abstract interface class com/davils/kiro/ui/transfer/clipboard/TransferClipboard {
+	public abstract fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun kinds (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun read (Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun read$default (Lcom/davils/kiro/ui/transfer/clipboard/TransferClipboard;Ljava/util/Set;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun release (Lcom/davils/kiro/ui/transfer/content/TransferContent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun write (Lcom/davils/kiro/ui/transfer/content/TransferContent;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun write$default (Lcom/davils/kiro/ui/transfer/clipboard/TransferClipboard;Lcom/davils/kiro/ui/transfer/content/TransferContent;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/ui/transfer/content/DiskFilesKt {
+	public static final fun getPath (Lcom/davils/kiro/ui/transfer/content/TransferFile;)Ljava/nio/file/Path;
+	public static final fun transferFile (Ljava/nio/file/Path;Lkotlinx/coroutines/CoroutineDispatcher;)Lcom/davils/kiro/ui/transfer/content/TransferFile;
+	public static synthetic fun transferFile$default (Ljava/nio/file/Path;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lcom/davils/kiro/ui/transfer/content/TransferFile;
+}
+
+public final class com/davils/kiro/ui/transfer/content/TransferContent : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public final fun get (Lcom/davils/kiro/ui/transfer/content/TransferKey;)Ljava/lang/Object;
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getHtml ()Ljava/lang/String;
+	public final fun getImage ()Landroidx/compose/ui/graphics/ImageBitmap;
+	public final fun getKeys ()Ljava/util/Set;
+	public final fun getKinds ()Ljava/util/Set;
+	public final fun getLinks ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/ui/transfer/content/TransferContentBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun file (Lcom/davils/kiro/ui/transfer/content/TransferFile;)V
+	public final fun html (Ljava/lang/String;)V
+	public final fun image (Landroidx/compose/ui/graphics/ImageBitmap;)V
+	public final fun link (Ljava/lang/String;)V
+	public final fun text (Ljava/lang/String;)V
+	public final fun value (Lcom/davils/kiro/ui/transfer/content/TransferKey;Ljava/lang/Object;)V
+}
+
+public final class com/davils/kiro/ui/transfer/content/TransferContentsKt {
+	public static final fun transferContent (Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/ui/transfer/content/TransferContent;
+}
+
+public abstract interface class com/davils/kiro/ui/transfer/content/TransferFile {
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun getSize-Lr1ItkE ()Lcom/davils/kore/core/size/DataSize;
+	public abstract fun readBytes-udRt-H4 (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/ui/transfer/content/TransferFileKt {
+	public static final fun getExtension (Lcom/davils/kiro/ui/transfer/content/TransferFile;)Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/transfer/content/TransferKey {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Lkotlin/reflect/KClass;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/transfer/content/TransferKind : java/lang/Enum {
+	public static final field Files Lcom/davils/kiro/ui/transfer/content/TransferKind;
+	public static final field Html Lcom/davils/kiro/ui/transfer/content/TransferKind;
+	public static final field Image Lcom/davils/kiro/ui/transfer/content/TransferKind;
+	public static final field Links Lcom/davils/kiro/ui/transfer/content/TransferKind;
+	public static final field Text Lcom/davils/kiro/ui/transfer/content/TransferKind;
+	public static final field Values Lcom/davils/kiro/ui/transfer/content/TransferKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/transfer/content/TransferKind;
+	public static fun values ()[Lcom/davils/kiro/ui/transfer/content/TransferKind;
+}
+
+public final class com/davils/kiro/ui/transfer/drag/DragSourceKt {
+	public static final fun dragSource (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
+	public static synthetic fun dragSource$default (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+}
+
+public final class com/davils/kiro/ui/transfer/drag/Drop {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/transfer/content/TransferContent;Lcom/davils/kiro/ui/transfer/drag/TransferAction;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()Lcom/davils/kiro/ui/transfer/drag/TransferAction;
+	public final fun getContent ()Lcom/davils/kiro/ui/transfer/content/TransferContent;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/transfer/drag/DropFilter {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun accepts (Ljava/util/Set;Ljava/util/Set;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeys ()Ljava/util/Set;
+	public final fun getKinds ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/transfer/drag/DropFilterKt {
+	public static final fun accepting ([Lcom/davils/kiro/ui/transfer/content/TransferKey;)Lcom/davils/kiro/ui/transfer/drag/DropFilter;
+	public static final fun accepting ([Lcom/davils/kiro/ui/transfer/content/TransferKind;)Lcom/davils/kiro/ui/transfer/drag/DropFilter;
+}
+
+public final class com/davils/kiro/ui/transfer/drag/DropTargetKt {
+	public static final fun dropTarget (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/transfer/drag/DropFilter;Lcom/davils/kiro/ui/transfer/drag/DropTargetState;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
+	public static synthetic fun dropTarget$default (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/transfer/drag/DropFilter;Lcom/davils/kiro/ui/transfer/drag/DropTargetState;Ljava/util/Set;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+}
+
+public final class com/davils/kiro/ui/transfer/drag/DropTargetState {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun getKinds ()Ljava/util/Set;
+	public final fun isActive ()Z
+	public final fun isOver ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/transfer/drag/DropTargetStateKt {
+	public static final fun rememberDropTargetState (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/transfer/drag/DropTargetState;
+}
+
+public final class com/davils/kiro/ui/transfer/drag/TransferAction : java/lang/Enum {
+	public static final field Copy Lcom/davils/kiro/ui/transfer/drag/TransferAction;
+	public static final field Link Lcom/davils/kiro/ui/transfer/drag/TransferAction;
+	public static final field Move Lcom/davils/kiro/ui/transfer/drag/TransferAction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/transfer/drag/TransferAction;
+	public static fun values ()[Lcom/davils/kiro/ui/transfer/drag/TransferAction;
+}
+
+public final class com/davils/kiro/ui/transfer/testing/TransferClipboardMock : com/davils/kiro/ui/transfer/clipboard/TransferClipboard {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/ui/transfer/content/TransferContent;Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/transfer/content/TransferContent;Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getContent ()Lcom/davils/kiro/ui/transfer/content/TransferContent;
+	public final fun getFailure ()Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
+	public final fun isSensitive ()Z
+	public fun kinds (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun read (Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun release (Lcom/davils/kiro/ui/transfer/content/TransferContent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setContent (Lcom/davils/kiro/ui/transfer/content/TransferContent;)V
+	public final fun setFailure (Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;)V
+	public fun write (Lcom/davils/kiro/ui/transfer/content/TransferContent;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

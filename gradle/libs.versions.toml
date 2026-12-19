@@ -122,7 +122,7 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 # annotations: lifted by a constraint of kiro-application-gradle to the version the coroutines bring to every other module
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 
-# atomicfu: lifted by a constraint of kiro-translation-core, so Compose, the coroutines and Konnect share one version in every
+# atomicfu: lifted by a constraint of kiro-translation-core and kiro-ui-transfer, so Compose, the coroutines and Konnect share one version in every
 # module
 kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 
