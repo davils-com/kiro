@@ -50,10 +50,11 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun GallerySidebar(menu: MenuTree, appearance: AppearanceState) {
+internal fun GallerySidebar(menu: MenuTree, appearance: AppearanceState, modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
     MenuSidebar(
         menu = menu,
+        modifier = modifier,
         groups = MenuSidebarGroups.Collapsible,
         filter = searchOf(query = query, formats = LocalFormats.current),
         groupBadge = { _, count -> "$count" },

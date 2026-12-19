@@ -84,6 +84,7 @@ internal val demos: List<GalleryDemo> = listOf(
     GalleryDemo(name = "Dropdown Menu", category = GalleryCategory.Navigation) { DropdownMenuDemo() },
     GalleryDemo(name = "Empty", category = GalleryCategory.Feedback) { EmptyDemo() },
     GalleryDemo(name = "Field", category = GalleryCategory.Forms) { FieldDemo() },
+    GalleryDemo(name = "Focus", category = GalleryCategory.Utilities) { FocusDemo() },
     GalleryDemo(
         name = "Fields",
         category = GalleryCategory.Motion,
@@ -201,6 +202,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Plain Shell") { PlainShellDemo() },
         ),
     ),
+    GalleryDemo(name = "Shortcuts", category = GalleryCategory.Utilities) { ShortcutsDemo() },
     GalleryDemo(name = "Sidebar", category = GalleryCategory.Layout) { SidebarDemo() },
     GalleryDemo(name = "Skeleton", category = GalleryCategory.Feedback) { SkeletonDemo() },
     GalleryDemo(name = "Slider", category = GalleryCategory.Forms) { SliderDemo() },

@@ -108,6 +108,12 @@ about:
   # What the gallery is.
   text: The gallery of Kiro.
 
+shortcuts:
+  # The shortcut that switches between the light and the dark theme.
+  theme: Switch the theme
+  # The shortcut that shows the overview of the shortcuts.
+  overview: Keyboard shortcuts
+
 menu:
   # The menu for windows and files.
   file: File

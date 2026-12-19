@@ -34,6 +34,7 @@ import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.widget.BackButton
 import com.davils.kiro.application.addon.navigation.widget.ForwardButton
+import com.davils.kiro.application.addon.shortcut.overview.PendingShortcut
 import com.davils.kiro.gallery.navigation.DemoRoute
 import com.davils.kiro.gallery.navigation.categoryOrNull
 import com.davils.kiro.gallery.texts.GalleryTexts
@@ -47,6 +48,7 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.sidebar.SidebarTrigger
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.focus.focusRegion
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.lucide.AppWindow
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -56,7 +58,10 @@ internal fun GalleryHeader(pages: PageRouter, onNewWindow: () -> Unit) {
     val stack by pages.stack.collectAsState()
     val newWindow = GalleryTexts.shell.newWindow.text()
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .focusRegion(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -65,6 +70,7 @@ internal fun GalleryHeader(pages: PageRouter, onNewWindow: () -> Unit) {
         ForwardButton(pages = pages)
         stack.page?.let { entry -> key(entry.id) { Trail(entry) } }
         Spacer(modifier = Modifier.weight(1f))
+        PendingShortcut()
         Button(
             onClick = onNewWindow,
             modifier = Modifier.semantics { contentDescription = newWindow },

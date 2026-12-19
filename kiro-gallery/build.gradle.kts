@@ -53,6 +53,7 @@ dependencies {
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-filesystem"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-config"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-process"))
+    commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-shortcut"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-translation"))
     commonMainImplementation(libs.compose.resources)
     jvmMainImplementation(project(":kiro-ui:kiro-ui-window"))

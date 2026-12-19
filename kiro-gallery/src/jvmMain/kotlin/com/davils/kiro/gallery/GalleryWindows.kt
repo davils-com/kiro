@@ -17,6 +17,8 @@
 package com.davils.kiro.gallery
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -26,6 +28,9 @@ import com.davils.kiro.application.addon.desktop.Desktop
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceBuilder
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.key.shortcutText
+import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 import com.davils.kiro.gallery.navigation.GALLERY_TITLE
 import com.davils.kiro.gallery.navigation.MainWindow
 import com.davils.kiro.gallery.texts.GalleryTexts
@@ -53,19 +58,30 @@ internal fun DesktopInterfaceBuilder.galleryWindows() {
 
 @Composable
 private fun FrameWindowScope.GalleryMenubar(session: DesktopSession, window: WindowHandle) {
+    val keymap = session.router.keymap
+    val revision = keymap?.run { revision.collectAsState().value }
     val menus = remember(session) {
         GalleryMenus(
             onNewWindow = { session.launch { val _ = router.windows.open(MainWindow) } },
             onQuit = session::quit,
+            keys = { action -> keymap?.let { found -> shownKeys(keymap = found, action = action) } },
         )
     }
     val formats = LocalFormats.current
-    WindowMenubar {
-        menus.describe(
-            scope = this,
-            formats = formats,
-            onBack = { session.launch { val _ = window.pages.back() } },
-            onForward = { session.launch { val _ = window.pages.forward() } },
-        )
+    key(revision) {
+        WindowMenubar {
+            menus.describe(
+                scope = this,
+                formats = formats,
+                onBack = { session.launch { val _ = window.pages.back() } },
+                onForward = { session.launch { val _ = window.pages.forward() } },
+            )
+        }
     }
+}
+
+private fun shownKeys(keymap: Keymap, action: ShortcutAction): String? {
+    val bindings = keymap.bindingsOf(action)
+    val first = bindings.firstOrNull().takeUnless { keymap.platform.isApple }
+    return first?.let { binding -> shortcutText(binding, keymap.platform) }
 }

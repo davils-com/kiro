@@ -75,6 +75,10 @@ tray:
 about:
   text: معرض Kiro.
 
+shortcuts:
+  theme: تبديل المظهر
+  overview: اختصارات لوحة المفاتيح
+
 menu:
   file: ملف
   edit: تحرير

@@ -72,6 +72,10 @@ tray:
 about:
   text: La galerie de Kiro.
 
+shortcuts:
+  theme: Changer de thème
+  overview: Raccourcis clavier
+
 menu:
   file: Fichier
   edit: Édition

@@ -20,6 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.davils.kiro.application.addon.navigation.input.NavigationActions
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.gallery.shell.NewWindow
 import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.locale.Language
@@ -35,7 +38,11 @@ private val texts: GalleryTexts.Menu = GalleryTexts.menu
 
 private val idle: () -> Unit = {}
 
-internal class GalleryMenus(private val onNewWindow: () -> Unit, private val onQuit: () -> Unit) {
+internal class GalleryMenus(
+    private val onNewWindow: () -> Unit,
+    private val onQuit: () -> Unit,
+    private val keys: (ShortcutAction) -> String? = { _ -> null },
+) {
     var isStatusBarVisible: Boolean by mutableStateOf(true)
         private set
 
@@ -52,29 +59,29 @@ internal class GalleryMenus(private val onNewWindow: () -> Unit, private val onQ
         scope.menu(label = texts.edit.text(formats)) { edit(formats) }
         scope.menu(label = texts.view.text(formats)) { view(formats) }
         scope.menu(label = texts.go.text(formats)) {
-            item(label = texts.back.text(formats), onClick = onBack, shortcut = "⌥←")
-            item(label = texts.forward.text(formats), onClick = onForward, shortcut = "⌥→")
+            item(label = texts.back.text(formats), onClick = onBack, shortcut = keys(NavigationActions.Back))
+            item(label = texts.forward.text(formats), onClick = onForward, shortcut = keys(NavigationActions.Forward))
         }
     }
 
     private fun MenuScope.file(formats: Formats) {
-        item(label = texts.newWindow.text(formats), onClick = onNewWindow, shortcut = "⌘N")
-        item(label = texts.open.text(formats), onClick = idle, shortcut = "⌘O")
+        item(label = texts.newWindow.text(formats), onClick = onNewWindow, shortcut = keys(NewWindow))
+        item(label = texts.open.text(formats), onClick = idle)
         sub(label = texts.openRecent.text(formats)) {
             item(label = "inventory.kide", onClick = idle)
             item(label = "rack-a.kide", onClick = idle)
         }
         separator()
-        item(label = texts.quit.text(formats), onClick = onQuit, shortcut = "⌘Q")
+        item(label = texts.quit.text(formats), onClick = onQuit)
     }
 
     private fun MenuScope.edit(formats: Formats) {
-        item(label = texts.undo.text(formats), onClick = idle, shortcut = "⌘Z")
-        item(label = texts.redo.text(formats), onClick = idle, shortcut = "⇧⌘Z")
+        item(label = texts.undo.text(formats), onClick = idle)
+        item(label = texts.redo.text(formats), onClick = idle)
         separator()
-        item(label = texts.cut.text(formats), onClick = idle, shortcut = "⌘X")
-        item(label = texts.copy.text(formats), onClick = idle, shortcut = "⌘C")
-        item(label = texts.paste.text(formats), onClick = idle, shortcut = "⌘V")
+        item(label = texts.cut.text(formats), onClick = idle)
+        item(label = texts.copy.text(formats), onClick = idle)
+        item(label = texts.paste.text(formats), onClick = idle)
     }
 
     private fun MenuScope.view(formats: Formats) {
@@ -82,7 +89,6 @@ internal class GalleryMenus(private val onNewWindow: () -> Unit, private val onQ
             label = texts.statusBar.text(formats),
             checked = isStatusBarVisible,
             onCheckedChange = { visible -> isStatusBarVisible = visible },
-            shortcut = "⇧⌘B",
         )
         separator()
         label(text = texts.zoom.text(formats))

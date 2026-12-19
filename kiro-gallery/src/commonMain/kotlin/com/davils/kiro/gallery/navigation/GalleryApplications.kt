@@ -29,11 +29,16 @@ import com.davils.kiro.application.addon.navigation.config.appearance
 import com.davils.kiro.application.addon.navigation.config.windows
 import com.davils.kiro.application.addon.navigation.ui.InterfaceBuilder
 import com.davils.kiro.application.addon.process.Process
+import com.davils.kiro.application.addon.shortcut.Shortcuts
+import com.davils.kiro.application.addon.shortcut.config.shortcuts
 import com.davils.kiro.application.addon.translation.Translation
 import com.davils.kiro.application.addon.translation.config.language
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kiro
 import com.davils.kiro.gallery.shell.GalleryShell
+import com.davils.kiro.gallery.shell.NewWindow
+import com.davils.kiro.gallery.shell.ShowShortcuts
+import com.davils.kiro.gallery.shell.SwitchTheme
 import com.davils.kiro.gallery.texts.GalleryLanguages
 
 internal const val GALLERY_TITLE: String = "Kiro UI"
@@ -54,6 +59,7 @@ internal fun galleryApplication(
             logging()
             appearance()
             windows()
+            shortcuts()
             crashReports()
             language()
         }
@@ -61,6 +67,7 @@ internal fun galleryApplication(
             languages(GalleryLanguages)
             isDraftAllowed = true
         }
+        install(Shortcuts) { actions(NewWindow, SwitchTheme, ShowShortcuts) }
         install(Navigation) {
             gallery()
             ui {

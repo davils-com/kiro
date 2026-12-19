@@ -30,6 +30,7 @@ import com.davils.kiro.ui.components.separator.Separator
 import com.davils.kiro.ui.components.sidebar.SidebarInset
 import com.davils.kiro.ui.components.sidebar.SidebarProvider
 import com.davils.kiro.ui.components.sidebar.rememberSidebarState
+import com.davils.kiro.ui.core.focus.focusRegion
 import kotlinx.coroutines.launch
 
 internal class GalleryShell(private val router: Router) : Shell {
@@ -42,12 +43,15 @@ internal class GalleryShell(private val router: Router) : Shell {
             val route = stack.page?.route
             val _ = scope.launch { val _ = router.windows.open(kind = MainWindow, route = route) }
         }
+        GalleryShortcuts(appearance = router.appearance, onNewWindow = onNewWindow)
         SidebarProvider(state = rememberSidebarState(), modifier = Modifier.background(theme.colors.background)) {
-            menu?.let { found -> GallerySidebar(menu = found, appearance = router.appearance) }
+            menu?.let { found ->
+                GallerySidebar(menu = found, appearance = router.appearance, modifier = Modifier.focusRegion())
+            }
             SidebarInset {
                 GalleryHeader(pages = pages, onNewWindow = onNewWindow)
                 Separator()
-                Outlet(modifier = Modifier.weight(1f))
+                Outlet(modifier = Modifier.weight(1f).focusRegion())
             }
         }
     }
