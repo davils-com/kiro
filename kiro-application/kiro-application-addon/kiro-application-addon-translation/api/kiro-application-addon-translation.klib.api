@@ -1,0 +1,98 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-application-addon-translation>
+abstract interface com.davils.kiro.application.addon.translation/LanguageStore { // com.davils.kiro.application.addon.translation/LanguageStore|null[0]
+    abstract val enforcement // com.davils.kiro.application.addon.translation/LanguageStore.enforcement|{}enforcement[0]
+        abstract fun <get-enforcement>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // com.davils.kiro.application.addon.translation/LanguageStore.enforcement.<get-enforcement>|<get-enforcement>(){}[0]
+    abstract val value // com.davils.kiro.application.addon.translation/LanguageStore.value|{}value[0]
+        abstract fun <get-value>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.translation/LanguageChoice> // com.davils.kiro.application.addon.translation/LanguageStore.value.<get-value>|<get-value>(){}[0]
+
+    abstract suspend fun keep(com.davils.kiro.application.addon.translation/LanguageChoice): kotlin/Boolean // com.davils.kiro.application.addon.translation/LanguageStore.keep|keep(com.davils.kiro.application.addon.translation.LanguageChoice){}[0]
+}
+
+abstract interface com.davils.kiro.application.addon.translation/Translator { // com.davils.kiro.application.addon.translation/Translator|null[0]
+    abstract val choice // com.davils.kiro.application.addon.translation/Translator.choice|{}choice[0]
+        abstract fun <get-choice>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.translation/LanguageChoice> // com.davils.kiro.application.addon.translation/Translator.choice.<get-choice>|<get-choice>(){}[0]
+    abstract val choices // com.davils.kiro.application.addon.translation/Translator.choices|{}choices[0]
+        abstract fun <get-choices>(): kotlin.collections/List<com.davils.kiro.translation.core.locale/Language> // com.davils.kiro.application.addon.translation/Translator.choices.<get-choices>|<get-choices>(){}[0]
+    abstract val enforcement // com.davils.kiro.application.addon.translation/Translator.enforcement|{}enforcement[0]
+        abstract fun <get-enforcement>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // com.davils.kiro.application.addon.translation/Translator.enforcement.<get-enforcement>|<get-enforcement>(){}[0]
+    abstract val formats // com.davils.kiro.application.addon.translation/Translator.formats|{}formats[0]
+        abstract fun <get-formats>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.translation.core.format/Formats> // com.davils.kiro.application.addon.translation/Translator.formats.<get-formats>|<get-formats>(){}[0]
+    abstract val languages // com.davils.kiro.application.addon.translation/Translator.languages|{}languages[0]
+        abstract fun <get-languages>(): com.davils.kiro.translation.core.locale/Languages // com.davils.kiro.application.addon.translation/Translator.languages.<get-languages>|<get-languages>(){}[0]
+
+    abstract suspend fun choose(com.davils.kiro.application.addon.translation/LanguageChoice): kotlin/Boolean // com.davils.kiro.application.addon.translation/Translator.choose|choose(com.davils.kiro.application.addon.translation.LanguageChoice){}[0]
+}
+
+final class com.davils.kiro.application.addon.translation.config/LanguageSettings { // com.davils.kiro.application.addon.translation.config/LanguageSettings|null[0]
+    constructor <init>(kotlin/String = ..., kotlin/String = ...) // com.davils.kiro.application.addon.translation.config/LanguageSettings.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+    final val language // com.davils.kiro.application.addon.translation.config/LanguageSettings.language|{}language[0]
+        final fun <get-language>(): kotlin/String // com.davils.kiro.application.addon.translation.config/LanguageSettings.language.<get-language>|<get-language>(){}[0]
+    final val region // com.davils.kiro.application.addon.translation.config/LanguageSettings.region|{}region[0]
+        final fun <get-region>(): kotlin/String // com.davils.kiro.application.addon.translation.config/LanguageSettings.region.<get-region>|<get-region>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.translation.config/LanguageSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.translation.config/LanguageSettings.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.translation.config/LanguageSettings.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.davils.kiro.application.addon.translation.config/LanguageSettings> { // com.davils.kiro.application.addon.translation.config/LanguageSettings.$serializer|null[0]
+        final val descriptor // com.davils.kiro.application.addon.translation.config/LanguageSettings.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.davils.kiro.application.addon.translation.config/LanguageSettings.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.davils.kiro.application.addon.translation.config/LanguageSettings.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.davils.kiro.application.addon.translation.config/LanguageSettings // com.davils.kiro.application.addon.translation.config/LanguageSettings.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.davils.kiro.application.addon.translation.config/LanguageSettings) // com.davils.kiro.application.addon.translation.config/LanguageSettings.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.davils.kiro.application.addon.translation.config.LanguageSettings){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.translation/LanguageChoice { // com.davils.kiro.application.addon.translation/LanguageChoice|null[0]
+    constructor <init>(com.davils.kiro.translation.core.tag/LanguageTag? = ..., kotlin/String? = ...) // com.davils.kiro.application.addon.translation/LanguageChoice.<init>|<init>(com.davils.kiro.translation.core.tag.LanguageTag?;kotlin.String?){}[0]
+
+    final val language // com.davils.kiro.application.addon.translation/LanguageChoice.language|{}language[0]
+        final fun <get-language>(): com.davils.kiro.translation.core.tag/LanguageTag? // com.davils.kiro.application.addon.translation/LanguageChoice.language.<get-language>|<get-language>(){}[0]
+    final val region // com.davils.kiro.application.addon.translation/LanguageChoice.region|{}region[0]
+        final fun <get-region>(): kotlin/String? // com.davils.kiro.application.addon.translation/LanguageChoice.region.<get-region>|<get-region>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.translation/LanguageChoice.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.translation/LanguageChoice.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.translation/LanguageChoice.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.translation/TranslationBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.translation/TranslationConfiguration> { // com.davils.kiro.application.addon.translation/TranslationBuilder|null[0]
+    final var isDraftAllowed // com.davils.kiro.application.addon.translation/TranslationBuilder.isDraftAllowed|{}isDraftAllowed[0]
+        final fun <get-isDraftAllowed>(): kotlin/Boolean // com.davils.kiro.application.addon.translation/TranslationBuilder.isDraftAllowed.<get-isDraftAllowed>|<get-isDraftAllowed>(){}[0]
+        final fun <set-isDraftAllowed>(kotlin/Boolean) // com.davils.kiro.application.addon.translation/TranslationBuilder.isDraftAllowed.<set-isDraftAllowed>|<set-isDraftAllowed>(kotlin.Boolean){}[0]
+
+    final fun languages(com.davils.kiro.translation.core.locale/Languages) // com.davils.kiro.application.addon.translation/TranslationBuilder.languages|languages(com.davils.kiro.translation.core.locale.Languages){}[0]
+}
+
+final class com.davils.kiro.application.addon.translation/TranslationConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.translation/TranslationConfiguration|null[0]
+    final val isDraftAllowed // com.davils.kiro.application.addon.translation/TranslationConfiguration.isDraftAllowed|{}isDraftAllowed[0]
+        final fun <get-isDraftAllowed>(): kotlin/Boolean // com.davils.kiro.application.addon.translation/TranslationConfiguration.isDraftAllowed.<get-isDraftAllowed>|<get-isDraftAllowed>(){}[0]
+    final val languages // com.davils.kiro.application.addon.translation/TranslationConfiguration.languages|{}languages[0]
+        final fun <get-languages>(): com.davils.kiro.translation.core.locale/Languages // com.davils.kiro.application.addon.translation/TranslationConfiguration.languages.<get-languages>|<get-languages>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.translation/TranslationConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.translation/TranslationConfiguration.toString|toString(){}[0]
+}
+
+final object com.davils.kiro.application.addon.translation/ViolationCodes { // com.davils.kiro.application.addon.translation/ViolationCodes|null[0]
+    final val MISSING_LANGUAGES // com.davils.kiro.application.addon.translation/ViolationCodes.MISSING_LANGUAGES|{}MISSING_LANGUAGES[0]
+        final fun <get-MISSING_LANGUAGES>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.translation/ViolationCodes.MISSING_LANGUAGES.<get-MISSING_LANGUAGES>|<get-MISSING_LANGUAGES>(){}[0]
+}
+
+final val com.davils.kiro.application.addon.translation.config/languageConfiguration // com.davils.kiro.application.addon.translation.config/languageConfiguration|{}languageConfiguration[0]
+    final fun <get-languageConfiguration>(): com.davils.konfig.core/ConfigDefinition<com.davils.kiro.application.addon.translation.config/LanguageSettings> // com.davils.kiro.application.addon.translation.config/languageConfiguration.<get-languageConfiguration>|<get-languageConfiguration>(){}[0]
+final val com.davils.kiro.application.addon.translation/LanguageStores // com.davils.kiro.application.addon.translation/LanguageStores|{}LanguageStores[0]
+    final fun <get-LanguageStores>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.translation/LanguageStore> // com.davils.kiro.application.addon.translation/LanguageStores.<get-LanguageStores>|<get-LanguageStores>(){}[0]
+final val com.davils.kiro.application.addon.translation/Translation // com.davils.kiro.application.addon.translation/Translation|{}Translation[0]
+    final fun <get-Translation>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.translation/TranslationBuilder, com.davils.kiro.application.addon.translation/TranslationConfiguration, com.davils.kiro.application.addon.translation/Translator> // com.davils.kiro.application.addon.translation/Translation.<get-Translation>|<get-Translation>(){}[0]
+
+final fun (com.davils.kiro.application.addon.config/ConfigBuilder).com.davils.kiro.application.addon.translation.config/language() // com.davils.kiro.application.addon.translation.config/language|language@com.davils.kiro.application.addon.config.ConfigBuilder(){}[0]

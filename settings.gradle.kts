@@ -217,4 +217,5 @@ include(":kiro-application:kiro-application-addon:kiro-application-addon-filesys
 include(":kiro-application:kiro-application-addon:kiro-application-addon-logging")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-navigation")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-process")
+include(":kiro-application:kiro-application-addon:kiro-application-addon-translation")
 include(":kiro-gallery")

@@ -1,0 +1,82 @@
+public final class com/davils/kiro/application/addon/translation/LanguageChoice {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/translation/core/tag/LanguageTag;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/davils/kiro/translation/core/tag/LanguageTag;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLanguage ()Lcom/davils/kiro/translation/core/tag/LanguageTag;
+	public final fun getRegion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/translation/LanguageStore {
+	public abstract fun getEnforcement ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getValue ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun keep (Lcom/davils/kiro/application/addon/translation/LanguageChoice;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/addon/translation/LanguageStoresKt {
+	public static final fun getLanguageStores ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kiro/application/addon/translation/TranslationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun isDraftAllowed ()Z
+	public final fun languages (Lcom/davils/kiro/translation/core/locale/Languages;)V
+	public final fun setDraftAllowed (Z)V
+}
+
+public final class com/davils/kiro/application/addon/translation/TranslationConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getLanguages ()Lcom/davils/kiro/translation/core/locale/Languages;
+	public final fun isDraftAllowed ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/translation/TranslationKt {
+	public static final fun getTranslation ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public abstract interface class com/davils/kiro/application/addon/translation/Translator {
+	public abstract fun choose (Lcom/davils/kiro/application/addon/translation/LanguageChoice;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getChoice ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getChoices ()Ljava/util/List;
+	public abstract fun getEnforcement ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getFormats ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getLanguages ()Lcom/davils/kiro/translation/core/locale/Languages;
+}
+
+public final class com/davils/kiro/application/addon/translation/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/translation/ViolationCodes;
+	public final fun getMISSING_LANGUAGES-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/translation/config/LanguageSettings {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLanguage ()Ljava/lang/String;
+	public final fun getRegion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/davils/kiro/application/addon/translation/config/LanguageSettings$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/translation/config/LanguageSettings$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/davils/kiro/application/addon/translation/config/LanguageSettings;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/davils/kiro/application/addon/translation/config/LanguageSettings;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/davils/kiro/application/addon/translation/config/LanguageSettingsKt {
+	public static final fun getLanguageConfiguration ()Lcom/davils/konfig/core/ConfigDefinition;
+}
+
+public final class com/davils/kiro/application/addon/translation/config/TranslationConfigurationsKt {
+	public static final fun language (Lcom/davils/kiro/application/addon/config/ConfigBuilder;)V
+}
+
