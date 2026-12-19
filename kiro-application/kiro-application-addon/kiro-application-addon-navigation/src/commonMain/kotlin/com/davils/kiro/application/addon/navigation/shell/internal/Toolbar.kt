@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import com.davils.kiro.application.addon.navigation.shell.ShellStyle
+import com.davils.kiro.ui.core.focus.focusRegion
 
 @Composable
 internal fun Toolbar(style: ShellStyle, content: @Composable RowScope.() -> Unit) {
@@ -39,6 +40,7 @@ internal fun Toolbar(style: ShellStyle, content: @Composable RowScope.() -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .focusRegion()
             .then(line)
             .padding(style.toolbarPadding),
         horizontalArrangement = Arrangement.spacedBy(style.toolbarGap),

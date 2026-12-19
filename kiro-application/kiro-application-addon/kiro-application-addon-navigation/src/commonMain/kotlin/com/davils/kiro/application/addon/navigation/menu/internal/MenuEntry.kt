@@ -18,10 +18,11 @@ package com.davils.kiro.application.addon.navigation.menu.internal
 
 import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.IconKey
-import com.davils.kiro.application.addon.navigation.menu.Shortcut
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.key.Shortcut
 import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.flow.StateFlow
 
@@ -36,6 +37,7 @@ internal sealed interface MenuEntry {
         val destination: Destination<*, *>?,
         val route: Route?,
         val isExact: Boolean,
+        val id: String?,
         override val label: Message?,
         override val icon: IconKey?,
         val badge: StateFlow<Badge?>?,
@@ -65,6 +67,7 @@ internal sealed interface MenuEntry {
         override val label: Message,
         override val icon: IconKey?,
         override val shortcut: Shortcut?,
+        val described: ShortcutAction?,
         val roles: Set<String>,
         val onSelect: suspend (PageRouter) -> Unit,
     ) : MenuEntry {

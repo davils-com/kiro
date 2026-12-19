@@ -27,6 +27,7 @@ import com.davils.kiro.application.addon.navigation.appearance.internal.Followed
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationExchange
 import com.davils.kiro.application.addon.navigation.guard.NavigationRequest
+import com.davils.kiro.application.addon.navigation.input.NavigationActions
 import com.davils.kiro.application.addon.navigation.link.Links
 import com.davils.kiro.application.addon.navigation.link.internal.LinksImpl
 import com.davils.kiro.application.addon.navigation.menu.Menu
@@ -47,6 +48,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowRequest
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.addon.navigation.window.internal.WindowEnvironment
 import com.davils.kiro.application.addon.navigation.window.internal.WindowRouterImpl
+import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.fold
 import kotlinx.coroutines.CoroutineScope
@@ -54,9 +56,11 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
@@ -69,6 +73,7 @@ internal class RouterImpl(
     navigation: Pipeline<NavigationRequest, NavigationExchange>,
     window: Pipeline<WindowRequest, WindowExchange>,
     private val kept: KeptState,
+    private val shortcuts: () -> Keymap?,
 ) : Router {
     private val scope: CoroutineScope = CoroutineScope(
         context.scope.coroutineContext + SupervisorJob(context.scope.coroutineContext[Job]) + context.dispatcher,
@@ -112,6 +117,8 @@ internal class RouterImpl(
 
     override val windows: WindowRouter = router
 
+    override val keymap: Keymap? get() = shortcuts()
+
     override val appearance: AppearanceState = followed
 
     override val destinations: StateFlow<List<Destination<*, *>>> = catalog.destinations
@@ -146,6 +153,19 @@ internal class RouterImpl(
         val _ = scope.launch { followed.follow() }
     }
 
+    fun bind() {
+        val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            catalog.shortcuts.collectLatest { found ->
+                val registration = keymap?.register(NavigationActions.ALL + found.all)
+                try {
+                    awaitCancellation()
+                } finally {
+                    registration?.close()
+                }
+            }
+        }
+    }
+
     suspend fun opening() {
         val restored = store?.let { found -> restoredFrom(found) }.orEmpty()
         val first = configuration.kinds.firstOrNull()?.takeIf { restored.isEmpty() }
@@ -170,6 +190,7 @@ internal class RouterImpl(
             menus = catalog.menus,
             pages = handle.router,
             environment = handle.routing,
+            shortcuts = { entry -> catalog.shortcuts.value.of(entry) },
         )
         val open = router.handles.map { found -> found.id }.toSet()
         val stored = trees.updateAndGet { found ->

@@ -44,6 +44,16 @@ internal external fun setTitle(text: String)
 internal external fun setLanguage(tag: String, direction: String)
 
 @JsFun(
+    "() => { const active = document.activeElement; " +
+        "if (active !== null && active !== document.body) return; " +
+        "const find = (root) => { for (const node of root.querySelectorAll('*')) { " +
+        "const found = node.tagName === 'CANVAS' ? node : node.shadowRoot && find(node.shadowRoot); " +
+        "if (found) return found; } return null; }; " +
+        "const canvas = find(document); if (canvas !== null) canvas.focus({ preventScroll: true }); }",
+)
+internal external fun focusCanvas()
+
+@JsFun(
     "(onPop) => { const listener = (event) => { const state = event.state; " +
         "onPop(state !== null && typeof state === 'object' && typeof state.kiroNavigation === 'number' " +
         "? state.kiroNavigation : -1); }; " +

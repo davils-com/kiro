@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.menu
 
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuEntry
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.translation.core.message.Message
 
 /**
@@ -39,7 +40,7 @@ public sealed interface MenuNode {
      * @property label the label.
      * @property icon the icon.
      * @property badge the badge now.
-     * @property shortcut the keyboard shortcut.
+     * @property shortcut what its keys start, or null when it has no keys; the keymap knows them.
      * @property isActive whether the window shows the destination of the item as its top page.
      * @property isEnabled whether the window may show the destination of the item.
      * @since 1.0.0
@@ -49,7 +50,7 @@ public sealed interface MenuNode {
         public val label: Message,
         public val icon: IconKey?,
         public val badge: Badge?,
-        public val shortcut: Shortcut?,
+        public val shortcut: ShortcutAction?,
         public val isActive: Boolean,
         public val isEnabled: Boolean,
         entry: MenuEntry.Item,
@@ -111,7 +112,7 @@ public sealed interface MenuNode {
      * @property name the id the action was declared with.
      * @property label the label.
      * @property icon the icon.
-     * @property shortcut the keyboard shortcut.
+     * @property shortcut what its keys start, or null when it has no keys; the keymap knows them.
      * @since 1.0.0
      */
     public class Action internal constructor(
@@ -119,7 +120,7 @@ public sealed interface MenuNode {
         public val name: String,
         public val label: Message,
         public val icon: IconKey?,
-        public val shortcut: Shortcut?,
+        public val shortcut: ShortcutAction?,
         entry: MenuEntry.Action,
     ) : MenuNode {
         internal val entry: MenuEntry.Action = entry

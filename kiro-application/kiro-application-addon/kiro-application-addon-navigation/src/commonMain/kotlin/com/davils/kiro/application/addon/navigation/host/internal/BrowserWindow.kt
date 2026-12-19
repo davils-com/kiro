@@ -45,6 +45,7 @@ internal fun BrowserWindow(
     val windows by router.windows.windows.collectAsState()
     val focused by router.windows.focused.collectAsState()
     val window = focused ?: windows.firstOrNull() ?: return
+    LaunchedEffect(browser) { browser.takeFocus() }
     key(window.id) {
         val message by window.title.collectAsState()
         val shown = title(window, message.text())

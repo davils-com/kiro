@@ -19,6 +19,10 @@ history:
   forward: Vorwärts
   earlier: Frühere Seiten
 
+region:
+  next: Nächster Bereich
+  previous: Vorheriger Bereich
+
 menu:
   loose: Gehe zu
 

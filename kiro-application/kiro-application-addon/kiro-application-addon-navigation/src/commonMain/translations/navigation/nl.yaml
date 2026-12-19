@@ -19,6 +19,10 @@ history:
   forward: Vooruit
   earlier: Eerdere pagina’s
 
+region:
+  next: Volgend gebied
+  previous: Vorig gebied
+
 menu:
   loose: Ga naar
 

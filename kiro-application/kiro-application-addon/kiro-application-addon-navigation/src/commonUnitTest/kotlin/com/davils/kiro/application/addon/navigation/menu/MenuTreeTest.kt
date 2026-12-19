@@ -33,6 +33,9 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.addon.shortcut.key.KeyModifier
+import com.davils.kiro.application.addon.shortcut.key.sequence
+import com.davils.kiro.application.addon.shortcut.key.shortcut
 import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
@@ -89,7 +92,8 @@ class MenuTreeTest : FunSpec({
                 val home = nodes.item(0)
                 home.label.literal shouldBe "Home"
                 home.icon shouldBe IconKey("house")
-                home.shortcut shouldBe shortcut("H", KeyModifier.Primary)
+                home.shortcut?.defaultsOn() shouldBe listOf(sequence(shortcut("H", KeyModifier.Primary)))
+                home.shortcut?.id shouldBe "navigation.open.${Home.id}"
                 home.isActive shouldBe true
                 home.isEnabled shouldBe true
                 nodes[1].shouldBeInstanceOf<MenuNode.Separator>()

@@ -28,6 +28,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.outlet.LeaveDialog
 import com.davils.kiro.application.addon.navigation.shell.internal.ShellScopeImpl
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 
 /**
  * Draws [window] through [shell] with the inputs of the navigation bound: the content of a window, which the window
@@ -41,6 +42,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
  * @param modifier the modifier of the content.
  * @param menus returns the live menu of a key as the window shows it, or `null` when it does not.
  * @param shortcuts the keys of further menus whose shortcuts are bound.
+ * @param keymap the keymap, or null for the keys the menus are described with.
  * @param leaveDialog shows the pending question of the leave confirmation of the window, or `null` while none is.
  * @since 1.0.0
  */
@@ -51,6 +53,7 @@ public fun WindowContent(
     modifier: Modifier = Modifier,
     menus: (key: MenuKey) -> MenuTree? = { _ -> null },
     shortcuts: Set<MenuKey> = emptySet(),
+    keymap: Keymap? = null,
     leaveDialog: @Composable (request: LeaveRequest?, confirmation: LeaveConfirmation) -> Unit = { request, asked ->
         LeaveDialog(request = request, onLeave = asked::confirm, onStay = asked::cancel)
     },
@@ -62,7 +65,7 @@ public fun WindowContent(
         val keys = window.kind.menus + shortcuts
         keys.mapNotNull(menus)
     }
-    NavigationInput(pages = window.pages, modifier = modifier, menus = bound) {
+    NavigationInput(pages = window.pages, modifier = modifier, menus = bound, keymap = keymap) {
         with(shell) { scope.Content() }
     }
 }
@@ -96,6 +99,7 @@ public fun WindowContent(
         modifier = modifier,
         menus = menus,
         shortcuts = shortcuts,
+        keymap = router.keymap,
         leaveDialog = leaveDialog,
     )
 }

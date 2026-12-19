@@ -26,6 +26,7 @@ import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.stack.SectionRouter
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.testing.TestNavigation
 import com.davils.kiro.application.testing.testNavigation
 import kotlinx.coroutines.CoroutineDispatcher
@@ -79,13 +80,14 @@ internal val standardNavigation: NavigationBuilder.() -> Unit = {
 internal suspend fun <T> benched(
     navigation: NavigationBuilder.() -> Unit = standardNavigation,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    kind: WindowKind = MainWindow,
     test: suspend (Bench) -> T,
 ): T {
     val scope = CoroutineScope(SupervisorJob() + dispatcher)
     try {
         val bench = withContext(dispatcher) {
             val started = testNavigation(scope = scope, configure = navigation)
-            val window = started.awaitWindow(MainWindow)
+            val window = started.awaitWindow(kind)
             Bench(navigation = started, window = window, scope = scope, dispatcher = dispatcher)
         }
         val result = test(bench)
@@ -99,9 +101,10 @@ internal suspend fun <T> benched(
 @OptIn(ExperimentalTestApi::class)
 internal fun benchUiTest(
     navigation: NavigationBuilder.() -> Unit = standardNavigation,
+    kind: WindowKind = MainWindow,
     test: suspend ComposeUiTest.(Bench) -> Unit,
 ) {
     runComposeUiTest {
-        benched(navigation = navigation) { bench -> test(bench) }
+        benched(navigation = navigation, kind = kind) { bench -> test(bench) }
     }
 }

@@ -23,10 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.davils.kiro.application.addon.navigation.menu.IconKey
-import com.davils.kiro.application.addon.navigation.menu.KeyModifier
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.menuKey
-import com.davils.kiro.application.addon.navigation.menu.shortcut
 import com.davils.kiro.application.addon.navigation.outlet.LeaveGuard
 import com.davils.kiro.application.addon.navigation.outlet.currentEntry
 import com.davils.kiro.application.addon.navigation.route.Destination
@@ -37,6 +35,8 @@ import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.widget.SectionTabs
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.addon.shortcut.key.KeyModifier
+import com.davils.kiro.application.addon.shortcut.key.shortcut
 import com.davils.kiro.ui.components.text.Text
 
 internal val Primary: MenuKey = menuKey("primary")

@@ -16,34 +16,53 @@
 
 package com.davils.kiro.application.addon.navigation.input.internal
 
-import com.davils.kiro.application.addon.navigation.input.physicalOf
-import com.davils.kiro.application.addon.navigation.input.textOf
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
-import com.davils.kiro.application.addon.navigation.menu.Shortcut
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.key.KeyPlatform
+import com.davils.kiro.application.addon.shortcut.key.KeySequence
+import com.davils.kiro.application.addon.shortcut.key.Shortcut
+import com.davils.kiro.application.addon.shortcut.key.shortcut
+import com.davils.kiro.application.addon.shortcut.key.shortcutText
 
 private val arrows: Set<String> = setOf("Left", "Right", "Up", "Down")
 
-private val symbols: Map<String, String> = mapOf("Comma" to ",", "Period" to ".")
+private val signs: Set<String> = setOf("Comma", "Period")
 
 private val accelerated: Set<String> = buildSet {
     addAll((('A'..'Z') + ('0'..'9')).map(Char::toString).toSet())
     addAll(arrows)
-    addAll(symbols.keys)
+    addAll(signs)
 }
 
-internal fun acceleratorTextOf(shortcut: Shortcut): String? {
-    val modifiers = physicalOf(modifiers = shortcut.modifiers, isApple = true)
-    val isAccelerated = shortcut.key in accelerated && modifiers.isNotEmpty()
-    if (!isAccelerated) return null
-    val key = symbols[shortcut.key] ?: shortcut.key
-    return textOf(shortcut = Shortcut(key = key, modifiers = shortcut.modifiers), isApple = true)
+internal fun acceleratorTextOf(binding: KeySequence): String? {
+    val single = binding.shortcuts.singleOrNull() ?: return null
+    val isAccelerated = single.key in accelerated && single.modifiers.isNotEmpty()
+    return textOf(single).takeIf { isAccelerated }
 }
 
-internal fun acceleratedOf(nodes: List<MenuNode>): Set<Shortcut> = nodes.flatMapTo(LinkedHashSet()) { node ->
-    when (node) {
-        is MenuNode.Item -> listOfNotNull(node.shortcut?.takeIf { found -> acceleratorTextOf(found) != null })
-        is MenuNode.Action -> listOfNotNull(node.shortcut?.takeIf { found -> acceleratorTextOf(found) != null })
-        is MenuNode.Group -> acceleratedOf(node.children)
-        is MenuNode.Separator -> emptyList()
+internal fun acceleratedOf(nodes: List<MenuNode>, bindingOf: (ShortcutAction) -> KeySequence?): Set<KeySequence> =
+    nodes.flatMapTo(LinkedHashSet()) { node ->
+        when (node) {
+            is MenuNode.Item, is MenuNode.Action -> listOfNotNull(acceleratedOf(node, bindingOf))
+            is MenuNode.Group -> acceleratedOf(node.children, bindingOf)
+            is MenuNode.Separator -> emptyList()
+        }
     }
+
+internal fun shortcutOf(node: MenuNode): ShortcutAction? = when (node) {
+    is MenuNode.Item -> node.shortcut
+    is MenuNode.Action -> node.shortcut
+    is MenuNode.Group, is MenuNode.Separator -> null
+}
+
+private fun acceleratedOf(node: MenuNode, bindingOf: (ShortcutAction) -> KeySequence?): KeySequence? {
+    val binding = shortcutOf(node)?.let(bindingOf)
+    return binding?.takeIf { found -> acceleratorTextOf(found) != null }
+}
+
+private fun textOf(single: Shortcut): String {
+    val shown = shortcutText(single, KeyPlatform.MacOs)
+    if (single.key !in arrows) return shown
+    val key = shortcutText(shortcut(single.key), KeyPlatform.MacOs)
+    return shown.removeSuffix(key) + single.key
 }

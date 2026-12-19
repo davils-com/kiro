@@ -24,6 +24,7 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.state.NavigationSnapshot
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
+import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -64,6 +65,14 @@ public interface Router {
      * @since 1.0.0
      */
     public val destinations: StateFlow<List<Destination<*, *>>>
+
+    /**
+     * The keymap of the addon `Shortcuts`, or null when it is not installed; then the keys of the navigation and of its
+     * menus are the ones they are described with.
+     *
+     * @since 1.0.0
+     */
+    public val keymap: Keymap?
 
     /**
      * Returns the live menu of [key] as [window] shows it, the same tree for every call while the window is open.

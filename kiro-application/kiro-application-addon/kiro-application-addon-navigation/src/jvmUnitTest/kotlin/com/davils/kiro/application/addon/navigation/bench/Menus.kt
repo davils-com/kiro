@@ -19,9 +19,9 @@ package com.davils.kiro.application.addon.navigation.bench
 import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kiro.application.addon.navigation.menu.Badge
 import com.davils.kiro.application.addon.navigation.menu.IconKey
-import com.davils.kiro.application.addon.navigation.menu.KeyModifier
-import com.davils.kiro.application.addon.navigation.menu.shortcut
 import com.davils.kiro.application.addon.navigation.stack.navigate
+import com.davils.kiro.application.addon.shortcut.key.KeyModifier
+import com.davils.kiro.application.addon.shortcut.key.shortcut
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal val menuNavigation: NavigationBuilder.() -> Unit = {

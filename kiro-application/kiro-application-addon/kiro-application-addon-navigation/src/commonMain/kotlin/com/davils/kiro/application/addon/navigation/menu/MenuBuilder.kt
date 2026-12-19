@@ -21,6 +21,8 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.internal.routeWithoutParameters
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.key.Shortcut
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.annotation.DavilsDsl
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +62,7 @@ public class MenuBuilder internal constructor() {
             destination = destination,
             route = destination.routeWithoutParameters(),
             isExact = false,
+            id = null,
             label = plain(label),
             icon = icon,
             badge = badge,
@@ -89,6 +92,7 @@ public class MenuBuilder internal constructor() {
             destination = destination,
             route = destination.routeWithoutParameters(),
             isExact = false,
+            id = null,
             label = label,
             icon = icon,
             badge = badge,
@@ -104,6 +108,8 @@ public class MenuBuilder internal constructor() {
      * @param icon the icon.
      * @param badge the badge, followed while the menu is shown.
      * @param shortcut the keyboard shortcut.
+     * @param id names the item for the keyboard, so that its shortcut can be changed, a dotted name in lower case;
+     *   needed only where a menu has several items with a shortcut for routes of the same class.
      * @since 1.0.0
      */
     public fun item(
@@ -112,11 +118,13 @@ public class MenuBuilder internal constructor() {
         icon: IconKey? = null,
         badge: StateFlow<Badge?>? = null,
         shortcut: Shortcut? = null,
+        id: String? = null,
     ) {
         entries += MenuEntry.Item(
             destination = null,
             route = route,
             isExact = true,
+            id = id,
             label = plain(label),
             icon = icon,
             badge = badge,
@@ -132,6 +140,8 @@ public class MenuBuilder internal constructor() {
      * @param icon the icon.
      * @param badge the badge, followed while the menu is shown.
      * @param shortcut the keyboard shortcut.
+     * @param id names the item for the keyboard, so that its shortcut can be changed, a dotted name in lower case;
+     *   needed only where a menu has several items with a shortcut for routes of the same class.
      * @since 1.0.0
      */
     public fun item(
@@ -140,11 +150,13 @@ public class MenuBuilder internal constructor() {
         icon: IconKey? = null,
         badge: StateFlow<Badge?>? = null,
         shortcut: Shortcut? = null,
+        id: String? = null,
     ) {
         entries += MenuEntry.Item(
             destination = null,
             route = route,
             isExact = true,
+            id = id,
             label = label,
             icon = icon,
             badge = badge,
@@ -194,7 +206,8 @@ public class MenuBuilder internal constructor() {
     /**
      * Adds an action that runs [onSelect] instead of navigating, such as one that saves or quits.
      *
-     * @param id the id, a dotted name in lower case, unique within the menu.
+     * @param id the id, a dotted name in lower case, unique within the menu; it also names the action for the
+     *   keyboard, so that its shortcut can be changed.
      * @param label the label.
      * @param icon the icon.
      * @param shortcut the keyboard shortcut.
@@ -215,6 +228,7 @@ public class MenuBuilder internal constructor() {
             label = Message.of(label),
             icon = icon,
             shortcut = shortcut,
+            described = null,
             roles = roles.toSet(),
             onSelect = onSelect,
         )
@@ -223,7 +237,8 @@ public class MenuBuilder internal constructor() {
     /**
      * Adds an action that runs [onSelect] instead of navigating, such as one that saves or quits.
      *
-     * @param id the id, a dotted name in lower case, unique within the menu.
+     * @param id the id, a dotted name in lower case, unique within the menu; it also names the action for the
+     *   keyboard, so that its shortcut can be changed.
      * @param label the translated label, which follows the language of the application.
      * @param icon the icon.
      * @param shortcut the keyboard shortcut.
@@ -244,7 +259,29 @@ public class MenuBuilder internal constructor() {
             label = label,
             icon = icon,
             shortcut = shortcut,
+            described = null,
             roles = roles.toSet(),
+            onSelect = onSelect,
+        )
+    }
+
+    /**
+     * Adds an entry for an action of the keyboard, which has its title, its roles and the keys that start it now.
+     *
+     * @param action the action of the whole application.
+     * @param icon the icon.
+     * @param onSelect runs when the entry is selected or its keys are pressed, with the page router of the window; a
+     *   failure is contained.
+     * @since 1.0.0
+     */
+    public fun action(action: ShortcutAction, icon: IconKey? = null, onSelect: suspend (PageRouter) -> Unit) {
+        entries += MenuEntry.Action(
+            id = action.id,
+            label = action.title,
+            icon = icon,
+            shortcut = null,
+            described = action,
+            roles = action.roles.toSet(),
             onSelect = onSelect,
         )
     }

@@ -38,6 +38,8 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
  *   the leave guards of its entries; when a guard refuses, the address goes back to where it was.
  * - **Start.** The address the application opens with is opened as a link in the window, so that a deep link or a
  *   reload shows the same page; an address that is not a valid link leaves the start page of the window.
+ * - **Focus.** When nothing else on the page has the focus, the window takes it, so that its keys work without a
+ *   click.
  * - **Title.** The title of the document follows the title of the top page through [title].
  *
  * The application sets [WebWindowPlatform] as the platform of its navigation, with the same [basePath], so that a

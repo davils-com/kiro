@@ -29,7 +29,6 @@ import com.davils.kiro.application.addon.navigation.bench.Themed
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
 import com.davils.kiro.application.addon.navigation.input.NavigationInput
-import com.davils.kiro.application.addon.navigation.input.shortcutText
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.outlet.LeaveDialog
 import com.davils.kiro.application.addon.navigation.outlet.Outlet
@@ -52,6 +51,7 @@ import com.davils.kiro.application.addon.navigation.widget.historyButtonStyle
 import com.davils.kiro.application.addon.navigation.widget.menuBarStyle
 import com.davils.kiro.application.addon.navigation.widget.menuSidebarStyle
 import com.davils.kiro.application.addon.navigation.widget.sectionTabsStyle
+import com.davils.kiro.application.addon.shortcut.key.shortcutText
 import com.davils.kiro.ui.components.sidebar.SidebarCollapsible
 import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
@@ -100,7 +100,7 @@ private fun Everything(bench: Bench, menu: MenuTree, sections: SectionRouter, la
             menu = menu,
             modifier = Modifier,
             icons = IconResolver.None,
-            shortcut = ::shortcutText,
+            shortcut = { binding -> shortcutText(binding) },
             looseLabel = label,
             style = menuBarStyle(),
         )

@@ -17,17 +17,20 @@
 package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.menu.Menu
+import com.davils.kiro.application.addon.navigation.menu.internal.MenuShortcuts
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuTreeImpl
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal fun Desk.treeOf(window: WindowHandle, vararg menus: Menu): MenuTreeImpl {
     val handle = handleOf(window)
+    val shortcuts = MenuShortcuts(menus = menus.toList(), destinations = handle.routing.destinations)
     val tree = MenuTreeImpl(
         key = menus.first().key,
         menus = MutableStateFlow(menus.toList()),
         pages = handle.router,
         environment = handle.routing,
+        shortcuts = shortcuts::of,
     )
     tree.start()
     return tree

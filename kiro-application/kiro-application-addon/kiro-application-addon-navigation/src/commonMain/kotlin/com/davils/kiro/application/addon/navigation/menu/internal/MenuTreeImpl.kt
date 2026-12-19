@@ -31,6 +31,7 @@ import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImp
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.stack.internal.isPermittedFor
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
@@ -49,6 +50,7 @@ internal class MenuTreeImpl(
     private val menus: StateFlow<List<Menu>>,
     private val pages: PageRouterImpl,
     private val environment: RouterEnvironment,
+    private val shortcuts: (MenuEntry) -> ShortcutAction?,
 ) : MenuTree {
     private val current: MutableStateFlow<List<MenuNode>> = MutableStateFlow(emptyList())
 
@@ -137,7 +139,7 @@ internal class MenuTreeImpl(
             label = item.label ?: target?.let(::titleOf) ?: Message.of(destination?.id.orEmpty()),
             icon = item.icon,
             badge = badge.getOrNull(),
-            shortcut = item.shortcut,
+            shortcut = shortcuts(item),
             isActive = isActive,
             isEnabled = target != null && isKnown,
             entry = item,
@@ -177,7 +179,7 @@ internal class MenuTreeImpl(
             name = action.id,
             label = action.label,
             icon = action.icon,
-            shortcut = action.shortcut,
+            shortcut = shortcuts(action),
             entry = action,
         )
         return node.takeIf { isPermitted }

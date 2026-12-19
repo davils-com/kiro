@@ -18,8 +18,8 @@ package com.davils.kiro.application.addon.navigation.widget.internal
 
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
-import com.davils.kiro.application.addon.navigation.menu.Shortcut
 import com.davils.kiro.application.addon.navigation.widget.IconResolver
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.ui.components.menu.MenuScope
 import kotlinx.coroutines.CoroutineScope
@@ -30,7 +30,7 @@ internal class MenuEntries(
     private val scope: CoroutineScope,
     private val icons: IconResolver,
     private val formats: Formats,
-    private val shortcut: (Shortcut) -> String?,
+    private val shortcut: (ShortcutAction) -> String?,
 ) {
     fun add(scope: MenuScope, node: MenuNode) {
         when (node) {

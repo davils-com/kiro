@@ -22,6 +22,9 @@ import com.davils.kiro.application.addon.navigation.fixture.Home
 import com.davils.kiro.application.addon.navigation.fixture.ServerPage
 import com.davils.kiro.application.addon.navigation.fixture.codesOf
 import com.davils.kiro.application.addon.navigation.fixture.kindOf
+import com.davils.kiro.application.addon.shortcut.key.KeyModifier
+import com.davils.kiro.application.addon.shortcut.key.Shortcut
+import com.davils.kiro.application.addon.shortcut.key.shortcut
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -36,7 +39,7 @@ private const val SERVER: String = "server"
 
 private val Sidebar: MenuKey = menuKey(SIDEBAR)
 
-private const val NAMED_KEYS: Int = 44
+private const val NAMED_KEYS: Int = 51
 
 private const val EXPECTED_ENTRIES: Int = 3
 
@@ -81,6 +84,8 @@ class MenuDescriptionTest : FunSpec({
                 setOf(ViolationCodes.INVALID_SHORTCUT)
             codesOf { menu(Sidebar) { item(Home, shortcut = shortcut("ab")) } } shouldBe
                 setOf(ViolationCodes.INVALID_SHORTCUT)
+            codesOf { menu(Sidebar) { item(Home, shortcut = shortcut("7")) } } shouldBe
+                setOf(ViolationCodes.INVALID_SHORTCUT)
             codesOf {
                 menu(Sidebar) {
                     item(Home, shortcut = shortcut("S", KeyModifier.Primary))
@@ -90,7 +95,7 @@ class MenuDescriptionTest : FunSpec({
             menu(Sidebar) {
                 item(Home, shortcut = shortcut("F12", KeyModifier.Shift))
                 action(id = SAVE_ID, label = SAVE, shortcut = shortcut("S", KeyModifier.Primary)) { _ -> }
-                action(id = "app.open", label = "Open", shortcut = shortcut("7")) { _ -> }
+                action(id = "app.open", label = "Open", shortcut = shortcut("F7")) { _ -> }
             }.entries.size shouldBe EXPECTED_ENTRIES
         }
 

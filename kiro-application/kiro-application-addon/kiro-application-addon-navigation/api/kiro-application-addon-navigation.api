@@ -187,6 +187,7 @@ public final class com/davils/kiro/application/addon/navigation/NavigationPipeli
 public abstract interface class com/davils/kiro/application/addon/navigation/Router {
 	public abstract fun getAppearance ()Lcom/davils/kiro/application/addon/navigation/appearance/AppearanceState;
 	public abstract fun getDestinations ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getKeymap ()Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;
 	public abstract fun getLinks ()Lcom/davils/kiro/application/addon/navigation/link/Links;
 	public abstract fun getWindows ()Lcom/davils/kiro/application/addon/navigation/window/WindowRouter;
 	public abstract fun menuOf (Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;)Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;
@@ -495,21 +496,17 @@ public final class com/davils/kiro/application/addon/navigation/host/WindowsKt {
 	public static final fun Windows-iRFG6Wk (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/window/ChromeWindowStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/window/screen/ScreenApi;JLjava/util/Set;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
-public final class com/davils/kiro/application/addon/navigation/input/NavigationInputKt {
-	public static final fun NavigationInput (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Ljava/util/List;ZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-}
-
-public final class com/davils/kiro/application/addon/navigation/input/NavigationKeys {
+public final class com/davils/kiro/application/addon/navigation/input/NavigationActions {
 	public static final field $stable I
-	public fun <init> (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Ljava/util/List;Lkotlinx/coroutines/CoroutineScope;)V
-	public final fun getMenus ()Ljava/util/List;
-	public final fun getPages ()Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;
-	public final fun handle-ZmokQxo (Ljava/lang/Object;)Z
-	public fun toString ()Ljava/lang/String;
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/navigation/input/NavigationActions;
+	public final fun getBack ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public final fun getForward ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public final fun getNextRegion ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public final fun getPreviousRegion ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
 }
 
-public final class com/davils/kiro/application/addon/navigation/input/ShortcutsKt {
-	public static final fun shortcutText (Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;)Ljava/lang/String;
+public final class com/davils/kiro/application/addon/navigation/input/NavigationInputKt {
+	public static final fun NavigationInput (Lcom/davils/kiro/application/addon/navigation/stack/PageRouter;Landroidx/compose/ui/Modifier;Ljava/util/List;Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;ZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public abstract interface class com/davils/kiro/application/addon/navigation/link/LinkResult {
@@ -623,17 +620,6 @@ public final class com/davils/kiro/application/addon/navigation/menu/IconKey {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/davils/kiro/application/addon/navigation/menu/KeyModifier : java/lang/Enum {
-	public static final field Alt Lcom/davils/kiro/application/addon/navigation/menu/KeyModifier;
-	public static final field Control Lcom/davils/kiro/application/addon/navigation/menu/KeyModifier;
-	public static final field Meta Lcom/davils/kiro/application/addon/navigation/menu/KeyModifier;
-	public static final field Primary Lcom/davils/kiro/application/addon/navigation/menu/KeyModifier;
-	public static final field Shift Lcom/davils/kiro/application/addon/navigation/menu/KeyModifier;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/menu/KeyModifier;
-	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/menu/KeyModifier;
-}
-
 public final class com/davils/kiro/application/addon/navigation/menu/Menu : com/davils/kore/core/validation/Validatable {
 	public static final field $stable I
 	public final fun getKey ()Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;
@@ -643,22 +629,24 @@ public final class com/davils/kiro/application/addon/navigation/menu/Menu : com/
 
 public final class com/davils/kiro/application/addon/navigation/menu/MenuBuilder {
 	public static final field $stable I
-	public final fun action (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
-	public final fun action (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
-	public static synthetic fun action$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
-	public static synthetic fun action$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final fun action (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function2;)V
+	public final fun action (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
+	public final fun action (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun action$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static synthetic fun action$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static synthetic fun action$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Ljava/util/Set;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 	public final fun group (Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;)V
 	public final fun group (Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun group$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static synthetic fun group$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;)V
-	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Destination;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;)V
-	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;)V
-	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;)V
-	public static synthetic fun item$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;ILjava/lang/Object;)V
-	public static synthetic fun item$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/addon/navigation/route/Destination;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;ILjava/lang/Object;)V
-	public static synthetic fun item$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;ILjava/lang/Object;)V
-	public static synthetic fun item$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;ILjava/lang/Object;)V
+	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;)V
+	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Destination;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;)V
+	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Ljava/lang/String;)V
+	public final fun item (Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Ljava/lang/String;)V
+	public static synthetic fun item$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;ILjava/lang/Object;)V
+	public static synthetic fun item$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/addon/navigation/route/Destination;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;ILjava/lang/Object;)V
+	public static synthetic fun item$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Ljava/lang/String;ILjava/lang/Object;)V
+	public static synthetic fun item$default (Lcom/davils/kiro/application/addon/navigation/menu/MenuBuilder;Lcom/davils/kiro/application/addon/navigation/route/Route;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/menu/IconKey;Lkotlinx/coroutines/flow/StateFlow;Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Ljava/lang/String;ILjava/lang/Object;)V
 	public final fun separator ()V
 }
 
@@ -684,7 +672,7 @@ public final class com/davils/kiro/application/addon/navigation/menu/MenuNode$Ac
 	public fun getId ()Ljava/lang/String;
 	public final fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
 	public final fun getName ()Ljava/lang/String;
-	public final fun getShortcut ()Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;
+	public final fun getShortcut ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -704,7 +692,7 @@ public final class com/davils/kiro/application/addon/navigation/menu/MenuNode$It
 	public final fun getIcon ()Lcom/davils/kiro/application/addon/navigation/menu/IconKey;
 	public fun getId ()Ljava/lang/String;
 	public final fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
-	public final fun getShortcut ()Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;
+	public final fun getShortcut ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
 	public final fun isActive ()Z
 	public final fun isEnabled ()Z
 	public fun toString ()Ljava/lang/String;
@@ -725,24 +713,6 @@ public abstract interface class com/davils/kiro/application/addon/navigation/men
 
 public final class com/davils/kiro/application/addon/navigation/menu/MenusKt {
 	public static final fun menu (Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/navigation/menu/Menu;
-}
-
-public final class com/davils/kiro/application/addon/navigation/menu/Shortcut {
-	public static final field $stable I
-	public static final field Companion Lcom/davils/kiro/application/addon/navigation/menu/Shortcut$Companion;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getKey ()Ljava/lang/String;
-	public final fun getModifiers ()Ljava/util/Set;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/davils/kiro/application/addon/navigation/menu/Shortcut$Companion {
-	public final fun getNAMED_KEYS ()Ljava/util/Set;
-}
-
-public final class com/davils/kiro/application/addon/navigation/menu/ShortcutsKt {
-	public static final fun shortcut (Ljava/lang/String;[Lcom/davils/kiro/application/addon/navigation/menu/KeyModifier;)Lcom/davils/kiro/application/addon/navigation/menu/Shortcut;
 }
 
 public final class com/davils/kiro/application/addon/navigation/outlet/CurrentEntryKt {
@@ -1097,7 +1067,7 @@ public final class com/davils/kiro/application/addon/navigation/shell/TabbedShel
 
 public final class com/davils/kiro/application/addon/navigation/shell/WindowContentKt {
 	public static final fun WindowContent (Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Landroidx/compose/ui/Modifier;Ljava/util/Set;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
-	public static final fun WindowContent (Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+	public static final fun WindowContent (Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/stack/BackStack {

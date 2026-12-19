@@ -31,6 +31,7 @@ import com.davils.kiro.ui.components.sidebar.SidebarInset
 import com.davils.kiro.ui.components.sidebar.SidebarProvider
 import com.davils.kiro.ui.components.sidebar.SidebarState
 import com.davils.kiro.ui.components.sidebar.SidebarTrigger
+import com.davils.kiro.ui.core.focus.focusRegion
 
 /**
  * The shell with the menu [menu] in a [MenuSidebar] on the start side and, beside it, a toolbar with the trigger of the
@@ -49,7 +50,7 @@ public class SidebarShell(public val menu: MenuKey, public val style: ShellStyle
         val resolved = style ?: shellStyle()
         val tree = menu(menu)
         SidebarProvider(state = remember { SidebarState() }, modifier = Modifier.background(resolved.background)) {
-            tree?.let { found -> MenuSidebar(menu = found) }
+            tree?.let { found -> MenuSidebar(menu = found, modifier = Modifier.focusRegion()) }
             SidebarInset {
                 Toolbar(style = resolved) {
                     if (tree != null) SidebarTrigger()
@@ -57,7 +58,12 @@ public class SidebarShell(public val menu: MenuKey, public val style: ShellStyle
                     ForwardButton(pages = pages)
                     HistoryBreadcrumb(pages = pages)
                 }
-                Outlet(modifier = Modifier.fillMaxWidth().weight(1f))
+                Outlet(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .focusRegion(),
+                )
             }
         }
     }

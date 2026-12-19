@@ -22,6 +22,12 @@ history:
   # The spoken label of the pages a shortened path leaves out.
   earlier: Earlier pages
 
+region:
+  # The shortcut that moves the focus to the next part of the window, such as from the sidebar to the content.
+  next: Next region
+  # The shortcut that moves the focus to the previous part of the window.
+  previous: Previous region
+
 menu:
   # The menu that holds the entries without a group.
   loose: Go

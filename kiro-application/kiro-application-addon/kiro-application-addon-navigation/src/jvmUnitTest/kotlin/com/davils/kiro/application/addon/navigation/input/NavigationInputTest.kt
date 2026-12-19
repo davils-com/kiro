@@ -51,7 +51,7 @@ import io.kotest.matchers.shouldBe
 @OptIn(ExperimentalTestApi::class)
 class NavigationInputTest : FunSpec({
     context("the navigation input") {
-        test("goes back and forward with Alt and the arrows and with the primary modifier and the brackets") {
+        test("goes back and forward with the keys of the platform") {
             benchUiTest { bench ->
                 setContent {
                     Themed {
@@ -60,10 +60,6 @@ class NavigationInputTest : FunSpec({
                 }
                 val _ = bench.real { pages.navigate(ServerPage, ServerRoute(id = 1)) {} }
                 waitForIdle()
-                onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.DirectionLeft) } }
-                waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute) }
-                onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.DirectionRight) } }
-                waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute, ServerRoute(id = 1)) }
                 onNodeWithTag(TAG).performKeyInput { withKeyDown(PrimaryKey) { pressKey(Key.LeftBracket) } }
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute) }
                 onNodeWithTag(TAG).performKeyInput { withKeyDown(PrimaryKey) { pressKey(Key.RightBracket) } }
@@ -127,7 +123,7 @@ class NavigationInputTest : FunSpec({
                 waitUntil(timeoutMillis = WAIT) { bench.routes().last() == EditorRoute }
                 onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.P) } }
                 waitUntil(timeoutMillis = WAIT) { bench.routes().last() == PickerRoute }
-                onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.DirectionLeft) } }
+                onNodeWithTag(TAG).performKeyInput { withKeyDown(PrimaryKey) { pressKey(Key.LeftBracket) } }
                 waitUntil(timeoutMillis = WAIT) { bench.routes().last() == EditorRoute }
                 waitForIdle()
                 runOnIdle { back.press() }
@@ -148,7 +144,7 @@ class NavigationInputTest : FunSpec({
                 }
                 val _ = bench.real { pages.navigate(ServerPage, ServerRoute(id = 1)) {} }
                 waitForIdle()
-                onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.DirectionLeft) } }
+                onNodeWithTag(TAG).performKeyInput { withKeyDown(PrimaryKey) { pressKey(Key.LeftBracket) } }
                 onNodeWithTag(TAG).performMouseInput { click(button = MouseButton(BACK)) }
                 onNodeWithTag(TAG).performKeyInput { pressKey(Key.Escape) }
                 waitForIdle()

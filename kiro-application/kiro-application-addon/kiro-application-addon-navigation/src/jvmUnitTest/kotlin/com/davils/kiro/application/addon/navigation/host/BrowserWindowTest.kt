@@ -68,6 +68,7 @@ class BrowserWindowTest : FunSpec({
                 browser.visit shouldBe Visit(marker = 1, url = "/app/servers/8")
                 waitUntil(timeoutMillis = WAIT) { browser.titles.value.lastOrNull() == "Server 8 - Console" }
                 browser.titles.value.first() shouldBe "Home - Console"
+                browser.focuses.value shouldBe 1
                 val _ = bench.real { router.windows.close(window) }
                 waitForGone("Server page 8")
                 waitUntil(timeoutMillis = WAIT) { browser.listening == 0 }

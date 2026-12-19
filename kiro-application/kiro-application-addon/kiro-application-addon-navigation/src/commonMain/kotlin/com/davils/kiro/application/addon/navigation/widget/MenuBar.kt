@@ -23,18 +23,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import com.davils.kiro.application.addon.navigation.input.internal.LocalClaimedShortcuts
 import com.davils.kiro.application.addon.navigation.input.internal.acceleratedOf
 import com.davils.kiro.application.addon.navigation.input.internal.acceleratorTextOf
-import com.davils.kiro.application.addon.navigation.input.shortcutText
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
-import com.davils.kiro.application.addon.navigation.menu.Shortcut
 import com.davils.kiro.application.addon.navigation.texts.NavigationTexts
 import com.davils.kiro.application.addon.navigation.widget.internal.MenuEntries
 import com.davils.kiro.application.addon.navigation.widget.internal.PlatformMenubar
 import com.davils.kiro.application.addon.navigation.widget.internal.isMenubarNative
 import com.davils.kiro.application.addon.navigation.widget.internal.looseOf
+import com.davils.kiro.application.addon.navigation.widget.internal.rememberBindings
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.dispatch.LocalKeyClaims
+import com.davils.kiro.application.addon.shortcut.key.KeySequence
+import com.davils.kiro.application.addon.shortcut.key.shortcutText
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.core.translation.text
 
@@ -63,7 +65,7 @@ public fun MenuBar(
     menu: MenuTree,
     modifier: Modifier = Modifier,
     icons: IconResolver = IconResolver.Lucide,
-    shortcut: (shortcut: Shortcut) -> String = ::shortcutText,
+    shortcut: (binding: KeySequence) -> String = { binding -> shortcutText(binding) },
     looseLabel: String = NavigationTexts.menu.loose.text(),
     style: MenuBarStyle = menuBarStyle(),
 ) {
@@ -71,11 +73,18 @@ public fun MenuBar(
     val scope = rememberCoroutineScope()
     val isNative = isMenubarNative()
     val formats = LocalFormats.current
-    val text: (Shortcut) -> String? = ::acceleratorTextOf.takeIf { isNative } ?: shortcut
-    val entries = MenuEntries(menu = menu, scope = scope, icons = icons, formats = formats, shortcut = text)
+    val bindingOf = rememberBindings(isNative)
+    val text: (KeySequence) -> String? = ::acceleratorTextOf.takeIf { isNative } ?: shortcut
+    val entries = MenuEntries(
+        menu = menu,
+        scope = scope,
+        icons = icons,
+        formats = formats,
+        shortcut = { action -> bindingOf(action)?.let(text) },
+    )
     val loose = looseOf(nodes)
     val groups = nodes.filterIsInstance<MenuNode.Group>()
-    NativeClaim(nodes = nodes, isNative = isNative)
+    NativeClaim(nodes = nodes, isNative = isNative, bindingOf = bindingOf)
     PlatformMenubar(modifier = modifier, style = style.menubar) {
         if (loose.isNotEmpty()) {
             menu(label = looseLabel) { loose.forEach { node -> entries.add(scope = this, node = node) } }
@@ -94,13 +103,13 @@ public fun MenuBar(
 }
 
 @Composable
-private fun NativeClaim(nodes: List<MenuNode>, isNative: Boolean) {
-    val claimed = LocalClaimedShortcuts.current
+private fun NativeClaim(nodes: List<MenuNode>, isNative: Boolean, bindingOf: (ShortcutAction) -> KeySequence?) {
+    val claimed = LocalKeyClaims.current
     val owner = remember { Any() }
-    val accelerated = acceleratedOf(nodes)
+    val accelerated = acceleratedOf(nodes, bindingOf)
     val owned = accelerated.takeIf { isNative }.orEmpty()
     DisposableEffect(claimed, owned) {
-        claimed?.claim(owner = owner, shortcuts = owned)
+        claimed?.claim(owner = owner, bindings = owned)
         onDispose { claimed?.release(owner) }
     }
 }

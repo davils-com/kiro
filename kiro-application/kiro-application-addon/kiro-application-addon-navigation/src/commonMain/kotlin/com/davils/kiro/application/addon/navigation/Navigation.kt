@@ -21,6 +21,7 @@ import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kiro.application.addon.navigation.internal.KeptState
 import com.davils.kiro.application.addon.navigation.internal.RouterImpl
+import com.davils.kiro.application.addon.shortcut.Shortcuts
 import com.davils.kiro.application.core.ui.ApplicationInterfaces
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -65,6 +66,7 @@ public val Navigation: Addon<NavigationBuilder, NavigationConfiguration, Router>
         val kept = KeptState(stores = declare(SnapshotStores), appearances = declare(Appearances))
         val navigation = declare(NavigationPipelines.NAVIGATION)
         val windows = declare(NavigationPipelines.WINDOW)
+        val shortcuts = optional(Shortcuts)
         val running = MutableStateFlow<RouterImpl?>(null)
         intercept(NavigationPipelines.NAVIGATION, NavigationPipelines.NAVIGATE) { _ ->
             val exchange = context
@@ -85,12 +87,16 @@ public val Navigation: Addon<NavigationBuilder, NavigationConfiguration, Router>
                 navigation = navigation,
                 window = windows,
                 kept = kept,
+                shortcuts = { shortcuts.get() },
             )
             router.follow(destinations = destinations, kinds = kinds, menus = menus)
             running.value = router
             router
         }
-        started { running.value?.opening() }
+        started {
+            running.value?.bind()
+            running.value?.opening()
+        }
         stop { _ ->
             val router = running.value
             running.value = null

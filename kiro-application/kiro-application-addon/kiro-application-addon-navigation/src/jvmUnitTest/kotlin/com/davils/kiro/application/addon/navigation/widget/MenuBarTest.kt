@@ -36,11 +36,11 @@ import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
-import com.davils.kiro.application.addon.navigation.input.shortcutText
-import com.davils.kiro.application.addon.navigation.menu.KeyModifier
-import com.davils.kiro.application.addon.navigation.menu.shortcut
 import com.davils.kiro.application.addon.navigation.widget.internal.FrameWindow
 import com.davils.kiro.application.addon.navigation.widget.internal.looseOf
+import com.davils.kiro.application.addon.shortcut.key.KeyModifier
+import com.davils.kiro.application.addon.shortcut.key.shortcut
+import com.davils.kiro.application.addon.shortcut.key.shortcutText
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -88,7 +88,7 @@ class MenuBarTest : FunSpec({
                             menu = menu,
                             icons = IconResolver.None,
                             looseLabel = "Start",
-                            shortcut = { found -> "Key ${found.key}" },
+                            shortcut = { found -> "Key ${found.shortcuts.first().key}" },
                         )
                     }
                 }

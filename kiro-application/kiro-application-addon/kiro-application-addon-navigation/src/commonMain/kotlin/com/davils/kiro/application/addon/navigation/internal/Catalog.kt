@@ -20,6 +20,7 @@ import com.davils.kiro.application.addon.navigation.NavigationConfiguration
 import com.davils.kiro.application.addon.navigation.link.internal.LinkResolver
 import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuEntry
+import com.davils.kiro.application.addon.navigation.menu.internal.MenuShortcuts
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
@@ -39,9 +40,14 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
     private val menuList: MutableStateFlow<List<Menu>> = MutableStateFlow(configuration.menus)
     private val known: MutableStateFlow<List<Destination<*, *>>> = MutableStateFlow(configuration.destinations)
 
+    private val keyed: MutableStateFlow<MenuShortcuts> =
+        MutableStateFlow(MenuShortcuts(menus = configuration.menus, destinations = contents.value.index))
+
     val destinations: StateFlow<List<Destination<*, *>>> = known.asStateFlow()
 
     val menus: StateFlow<List<Menu>> = menuList.asStateFlow()
+
+    val shortcuts: StateFlow<MenuShortcuts> = keyed.asStateFlow()
 
     val kinds: List<WindowKind> get() = contents.value.kinds
 
@@ -58,7 +64,9 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
         )
         contents.value = updated
         known.value = updated.destinations.immutableList()
-        menuList.value = configuration.menus + menus
+        val described = configuration.menus + menus
+        menuList.value = described
+        keyed.value = MenuShortcuts(menus = described, destinations = updated.index)
     }
 
     override fun destinationOf(route: Route): Destination<*, *>? = contents.value.index.destinationOf(route)

@@ -17,6 +17,6 @@
 package com.davils.kiro.application.addon.navigation.bench
 
 import androidx.compose.ui.input.key.Key
-import com.davils.kiro.application.addon.navigation.input.internal.isApplePlatform
+import com.davils.kiro.application.addon.shortcut.key.KeyPlatform
 
-internal val PrimaryKey: Key = Key.MetaLeft.takeIf { isApplePlatform() } ?: Key.CtrlLeft
+internal val PrimaryKey: Key = Key.MetaLeft.takeIf { KeyPlatform.current().isApple } ?: Key.CtrlLeft

@@ -27,6 +27,8 @@ internal class FakeBrowser(url: String, marker: Int? = null) : BrowserApi {
     val position: MutableStateFlow<Int> = MutableStateFlow(0)
     val titles: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
 
+    val focuses: MutableStateFlow<Int> = MutableStateFlow(0)
+
     val listening: Int get() = listeners.value.size
 
     val visit: Visit get() = visits.value[position.value]
@@ -52,6 +54,10 @@ internal class FakeBrowser(url: String, marker: Int? = null) : BrowserApi {
 
     override fun retitle(text: String) {
         titles.update { found -> found + text }
+    }
+
+    override fun takeFocus() {
+        focuses.update { count -> count + 1 }
     }
 
     override fun listen(onPop: (marker: Int?) -> Unit): () -> Unit {

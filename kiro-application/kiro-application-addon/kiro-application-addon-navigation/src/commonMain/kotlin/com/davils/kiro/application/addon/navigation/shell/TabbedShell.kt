@@ -34,6 +34,7 @@ import com.davils.kiro.application.addon.navigation.widget.ForwardButton
 import com.davils.kiro.application.addon.navigation.widget.internal.activeIdOf
 import com.davils.kiro.ui.components.tabs.Tabs
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.focus.focusRegion
 import com.davils.kiro.ui.core.translation.text
 import kotlinx.coroutines.launch
 
@@ -60,7 +61,12 @@ public class TabbedShell(public val menu: MenuKey, public val style: ShellStyle?
                 ForwardButton(pages = pages)
                 tree?.let { found -> MenuTabs(menu = found) }
             }
-            Outlet(modifier = Modifier.fillMaxWidth().weight(1f))
+            Outlet(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .focusRegion(),
+            )
         }
     }
 

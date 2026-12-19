@@ -47,9 +47,13 @@ import com.davils.kiro.application.addon.navigation.outlet.internal.transitionOf
 import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutLayer
 import com.davils.kiro.ui.components.dialog.Dialog
 import com.davils.kiro.ui.components.sheet.Sheet
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.focus.FocusScopeState
+import com.davils.kiro.ui.core.focus.focusScope
+import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -64,6 +68,11 @@ import kotlinx.coroutines.launch
  *   after a back, and released when the entry closes.
  * - **Dialogs and sheets** close through a back of their entry when they are dismissed, with Escape, the scrim or
  *   their close button; a leave guard can keep them open.
+ * - **The focus of the keyboard** goes to a page when it is shown: to the element that had it when the page was
+ *   left, such as after a back, else to the element with `initialFocus`, else to the page, from where the Tab key
+ *   leads to its first element. A page that is on its way out takes no focus. An outlet inside another one, such as
+ *   the outlet of a section, takes the focus only from a page it showed before, so that it stays on the tabs that
+ *   changed the section.
  * - **The leave confirmation** of [pages] is shown with [leaveDialog] while a leave guard asks it. An outlet inside
  *   another one, such as the outlet of a section, leaves it to the outer outlet that already shows the same
  *   confirmation.
@@ -87,9 +96,10 @@ public fun Outlet(
     val confirmation = pages.confirmation
     val isHosted = LocalHostedConfirmation.current === confirmation
     LaunchedEffect(pages, holder) { released(pages = pages, holder = holder) }
+    val focus = rememberFocusScopeState()
     CompositionLocalProvider(LocalHostedConfirmation provides confirmation) {
-        Box(modifier = modifier) {
-            PageLayer(pages = pages, holder = holder, style = style)
+        Box(modifier = modifier.focusScope(focus)) {
+            PageLayer(pages = pages, holder = holder, style = style, focus = focus)
             OverlayLayer(pages = pages, holder = holder, style = style)
         }
         if (!isHosted) {
@@ -100,11 +110,12 @@ public fun Outlet(
 }
 
 @Composable
-private fun PageLayer(pages: PageRouter, holder: SaveableStateHolder, style: OutletStyle) {
+private fun PageLayer(pages: PageRouter, holder: SaveableStateHolder, style: OutletStyle, focus: FocusScopeState) {
     val frames = remember(pages) { framesOf(pages.stack) }
     val frame by frames.collectAsState(initial = PageFrame.of(pages.stack.value))
     val isReduced = Theme.current.motion.isReduced
     val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isNested = LocalEntry.current != null
     AnimatedContent(
         targetState = frame,
         modifier = Modifier.fillMaxSize(),
@@ -114,7 +125,14 @@ private fun PageLayer(pages: PageRouter, holder: SaveableStateHolder, style: Out
         },
         contentKey = { shown -> shown.entry?.id },
     ) { shown ->
-        shown.entry?.let { entry -> EntryContent(entry = entry, holder = holder) }
+        shown.entry?.let { entry ->
+            val isFocusTaken = remember { !isNested || focus.hasFocus }
+            EntryContent(entry = entry, holder = holder) {
+                Focused(isCurrent = entry === frame.entry, isFocusTaken = isFocusTaken) {
+                    entry.destination.Shown(entry)
+                }
+            }
+        }
     }
 }
 
@@ -136,7 +154,9 @@ private fun OverlayLayer(pages: PageRouter, holder: SaveableStateHolder, style: 
             }
             val onDismiss = { val _ = scope.launch { dismiss(pages, entry) } }
             Overlay(entry = entry, isOpen = isOpen, style = style, onDismiss = onDismiss) {
-                EntryContent(entry = entry, holder = holder)
+                EntryContent(entry = entry, holder = holder) {
+                    ShortcutLayer { entry.destination.Shown(entry) }
+                }
             }
         }
     }
@@ -178,10 +198,20 @@ private fun Overlay(
 }
 
 @Composable
-private fun EntryContent(entry: Entry, holder: SaveableStateHolder) {
+private fun EntryContent(entry: Entry, holder: SaveableStateHolder, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalEntry provides entry) {
-        holder.SaveableStateProvider(key = keyOf(entry)) { entry.destination.Shown(entry) }
+        holder.SaveableStateProvider(key = keyOf(entry), content = content)
     }
+}
+
+@Composable
+private fun Focused(isCurrent: Boolean, isFocusTaken: Boolean, content: @Composable () -> Unit) {
+    val page = Modifier.focusScope(
+        state = rememberFocusScopeState(),
+        isEnabled = isCurrent,
+        isEntered = isFocusTaken,
+    )
+    Box(modifier = page, propagateMinConstraints = true) { content() }
 }
 
 private suspend fun released(pages: PageRouter, holder: SaveableStateHolder) {

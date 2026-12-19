@@ -19,6 +19,10 @@ history:
   forward: التالي
   earlier: الصفحات السابقة
 
+region:
+  next: المنطقة التالية
+  previous: المنطقة السابقة
+
 menu:
   loose: انتقال
 

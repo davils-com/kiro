@@ -45,14 +45,14 @@ import com.davils.kiro.application.addon.navigation.bench.Themed
 import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
-import com.davils.kiro.application.addon.navigation.input.internal.ClaimedShortcuts
-import com.davils.kiro.application.addon.navigation.input.internal.LocalClaimedShortcuts
 import com.davils.kiro.application.addon.navigation.input.internal.acceleratedOf
 import com.davils.kiro.application.addon.navigation.input.internal.acceleratorTextOf
-import com.davils.kiro.application.addon.navigation.input.internal.keyOf
-import com.davils.kiro.application.addon.navigation.menu.KeyModifier
-import com.davils.kiro.application.addon.navigation.menu.Shortcut
-import com.davils.kiro.application.addon.navigation.menu.shortcut
+import com.davils.kiro.application.addon.shortcut.dispatch.LocalKeyClaims
+import com.davils.kiro.application.addon.shortcut.key.KeyModifier
+import com.davils.kiro.application.addon.shortcut.key.KeySequence
+import com.davils.kiro.application.addon.shortcut.key.Shortcut
+import com.davils.kiro.application.addon.shortcut.key.sequence
+import com.davils.kiro.application.addon.shortcut.key.shortcut
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import java.awt.event.KeyEvent
@@ -60,11 +60,11 @@ import java.awt.event.KeyEvent
 private val EditorShortcut: Shortcut = shortcut("F13")
 
 @Composable
-private fun Claim(shortcuts: Set<Shortcut>) {
-    val claimed = LocalClaimedShortcuts.current
+private fun Claim(bindings: Set<KeySequence>) {
+    val claimed = LocalKeyClaims.current
     val owner = remember { Any() }
     DisposableEffect(claimed) {
-        claimed?.claim(owner = owner, shortcuts = shortcuts)
+        claimed?.claim(owner = owner, bindings = bindings)
         onDispose { claimed?.release(owner) }
     }
 }
@@ -73,30 +73,22 @@ private fun Claim(shortcuts: Set<Shortcut>) {
 class ShortcutClaimTest : FunSpec({
     context("the shortcuts the menu bar of macOS carries out") {
         test("are the letters, digits, arrows, comma and period with a modifier, in the text it parses") {
-            acceleratorTextOf(ServerShortcut) shouldBe "\u21E7\u2318S"
-            acceleratorTextOf(shortcut("Comma", KeyModifier.Primary)) shouldBe "\u2318,"
-            acceleratorTextOf(shortcut("Period", KeyModifier.Alt)) shouldBe "\u2325."
-            acceleratorTextOf(shortcut("Left", KeyModifier.Control)) shouldBe "\u2303Left"
-            acceleratorTextOf(shortcut("S")) shouldBe null
-            acceleratorTextOf(shortcut("F5", KeyModifier.Primary)) shouldBe null
-            acceleratorTextOf(shortcut("Enter", KeyModifier.Primary)) shouldBe null
+            acceleratorTextOf(sequence(ServerShortcut)) shouldBe "\u21E7\u2318S"
+            acceleratorTextOf(sequence(shortcut("Comma", KeyModifier.Primary))) shouldBe "\u2318,"
+            acceleratorTextOf(sequence(shortcut("Period", KeyModifier.Alt))) shouldBe "\u2325."
+            acceleratorTextOf(sequence(shortcut("Left", KeyModifier.Control))) shouldBe "\u2303Left"
+            acceleratorTextOf(sequence(ServerShortcut, ServerShortcut)) shouldBe null
+            acceleratorTextOf(sequence(shortcut("S"))) shouldBe null
+            acceleratorTextOf(sequence(shortcut("F5", KeyModifier.Primary))) shouldBe null
+            acceleratorTextOf(sequence(shortcut("Enter", KeyModifier.Primary))) shouldBe null
         }
 
         test("are collected from every depth of a menu") {
             benchUiTest(navigation = menuNavigation) { bench ->
                 val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
-                acceleratedOf(menu.nodes.value) shouldBe setOf(shortcut("P", KeyModifier.Alt), ServerShortcut)
+                val found = acceleratedOf(menu.nodes.value) { action -> action.defaultsOn().firstOrNull() }
+                found shouldBe setOf(sequence(shortcut("P", KeyModifier.Alt)), sequence(ServerShortcut))
             }
-        }
-
-        test("are kept by owner until released") {
-            val claimed = ClaimedShortcuts()
-            val owner = Any()
-            claimed.claim(owner = owner, shortcuts = setOf(ServerShortcut))
-            (ServerShortcut in claimed) shouldBe true
-            claimed.toString() shouldBe "ClaimedShortcuts(owners=1)"
-            claimed.release(owner)
-            (ServerShortcut in claimed) shouldBe false
         }
 
         test("are left to the menu bar by the navigation input, which runs the others once") {
@@ -105,7 +97,7 @@ class ShortcutClaimTest : FunSpec({
                 setContent {
                     Themed {
                         NavigationInput(pages = bench.pages, menus = listOf(menu)) {
-                            Claim(shortcuts = setOf(ServerShortcut))
+                            Claim(bindings = setOf(sequence(ServerShortcut)))
                             Box(modifier = Modifier.fillMaxSize().testTag(TAG))
                         }
                     }
@@ -124,8 +116,6 @@ class ShortcutClaimTest : FunSpec({
 
     context("the function keys from F13 to F24") {
         test("are bound on the desktop") {
-            keyOf("F13") shouldBe Key(KeyEvent.VK_F13)
-            keyOf("F24") shouldBe Key(KeyEvent.VK_F24)
             val extended: NavigationBuilder.() -> Unit = {
                 windows(MainWindow)
                 destinations(Home, Editor)

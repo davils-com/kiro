@@ -47,6 +47,10 @@ internal object WindowBrowser : BrowserApi {
         setLanguage(tag = "$language".takeUnless { language == Language.Root }.orEmpty(), direction = direction)
     }
 
+    override fun takeFocus() {
+        focusCanvas()
+    }
+
     override fun listen(onPop: (marker: Int?) -> Unit): () -> Unit {
         val listener = addPopListener { marker -> onPop(marker.takeIf { found -> found >= 0 }) }
         return { removePopListener(listener) }

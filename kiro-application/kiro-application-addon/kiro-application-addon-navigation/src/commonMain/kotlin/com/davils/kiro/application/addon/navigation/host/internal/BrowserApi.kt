@@ -29,5 +29,7 @@ internal interface BrowserApi {
 
     fun retitle(text: String)
 
+    fun takeFocus()
+
     fun listen(onPop: (marker: Int?) -> Unit): () -> Unit
 }

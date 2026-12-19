@@ -14,8 +14,16 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.application.addon.navigation.input.internal
+package com.davils.kiro.application.addon.navigation.menu.internal
 
-import androidx.compose.ui.input.key.Key
+import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.translation.core.message.Message
 
-internal actual fun extendedFunctionKeys(): List<Key> = emptyList()
+internal class NamedEntry(
+    val entry: MenuEntry,
+    val id: String,
+    val title: Message,
+    val described: ShortcutAction?,
+) {
+    override fun toString(): String = "NamedEntry($id)"
+}
