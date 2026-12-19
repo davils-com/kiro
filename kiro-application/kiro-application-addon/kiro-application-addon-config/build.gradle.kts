@@ -30,6 +30,10 @@ dependencies {
     commonMainApi(project(":kiro-application:kiro-application-core"))
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-filesystem"))
     commonMainApi(libs.konfig.store)
+
+    constraints {
+        commonMainApi(libs.kaml.core)
+    }
 }
 
 val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")

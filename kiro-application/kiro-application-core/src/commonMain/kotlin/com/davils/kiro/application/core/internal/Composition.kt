@@ -92,6 +92,7 @@ internal class Composition(
             logger = relay.logger,
             slot = bound,
             interfaces = points.interfaces,
+            translations = points.translations,
         )
     }
 

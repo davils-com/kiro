@@ -29,6 +29,11 @@ abstract interface com.davils.kiro.application.core.process/ProcessProvider { //
     abstract fun bind(com.davils.kiro.application.core.process/ProcessContext): com.davils.kiro.application.core.process/ApplicationProcess // com.davils.kiro.application.core.process/ProcessProvider.bind|bind(com.davils.kiro.application.core.process.ProcessContext){}[0]
 }
 
+abstract interface com.davils.kiro.application.core.translation/ApplicationTranslation { // com.davils.kiro.application.core.translation/ApplicationTranslation|null[0]
+    abstract val formats // com.davils.kiro.application.core.translation/ApplicationTranslation.formats|{}formats[0]
+        abstract fun <get-formats>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.translation.core.format/Formats> // com.davils.kiro.application.core.translation/ApplicationTranslation.formats.<get-formats>|<get-formats>(){}[0]
+}
+
 abstract interface com.davils.kiro.application.core.ui/ApplicationInterface { // com.davils.kiro.application.core.ui/ApplicationInterface|null[0]
     abstract fun check(com.davils.kaddon.core/Host) // com.davils.kiro.application.core.ui/ApplicationInterface.check|check(com.davils.kaddon.core.Host){}[0]
     abstract suspend fun run(com.davils.kiro.application.core/Application): com.davils.kore.core.outcome/Outcome<com.davils.knot.shutdown.report/ShutdownReport, com.davils.kaddon.core/StartFailure> // com.davils.kiro.application.core.ui/ApplicationInterface.run|run(com.davils.kiro.application.core.Application){}[0]
@@ -96,6 +101,8 @@ final class com.davils.kiro.application.core.process/ProcessContext { // com.dav
 final class com.davils.kiro.application.core/Application { // com.davils.kiro.application.core/Application|null[0]
     final val failures // com.davils.kiro.application.core/Application.failures|{}failures[0]
         final fun <get-failures>(): com.davils.knot.failure/FailureHandler // com.davils.kiro.application.core/Application.failures.<get-failures>|<get-failures>(){}[0]
+    final val formats // com.davils.kiro.application.core/Application.formats|{}formats[0]
+        final fun <get-formats>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.translation.core.format/Formats> // com.davils.kiro.application.core/Application.formats.<get-formats>|<get-formats>(){}[0]
     final val host // com.davils.kiro.application.core/Application.host|{}host[0]
         final fun <get-host>(): com.davils.kaddon.core/Host // com.davils.kiro.application.core/Application.host.<get-host>|<get-host>(){}[0]
     final val logger // com.davils.kiro.application.core/Application.logger|{}logger[0]
@@ -158,6 +165,8 @@ final val com.davils.kiro.application.core.logging/ApplicationLoggings // com.da
     final fun <get-ApplicationLoggings>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.logging/LoggingProvider> // com.davils.kiro.application.core.logging/ApplicationLoggings.<get-ApplicationLoggings>|<get-ApplicationLoggings>(){}[0]
 final val com.davils.kiro.application.core.process/ApplicationProcesses // com.davils.kiro.application.core.process/ApplicationProcesses|{}ApplicationProcesses[0]
     final fun <get-ApplicationProcesses>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.process/ProcessProvider> // com.davils.kiro.application.core.process/ApplicationProcesses.<get-ApplicationProcesses>|<get-ApplicationProcesses>(){}[0]
+final val com.davils.kiro.application.core.translation/ApplicationTranslations // com.davils.kiro.application.core.translation/ApplicationTranslations|{}ApplicationTranslations[0]
+    final fun <get-ApplicationTranslations>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.translation/ApplicationTranslation> // com.davils.kiro.application.core.translation/ApplicationTranslations.<get-ApplicationTranslations>|<get-ApplicationTranslations>(){}[0]
 final val com.davils.kiro.application.core.ui/ApplicationInterfaces // com.davils.kiro.application.core.ui/ApplicationInterfaces|{}ApplicationInterfaces[0]
     final fun <get-ApplicationInterfaces>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.ui/ApplicationInterface> // com.davils.kiro.application.core.ui/ApplicationInterfaces.<get-ApplicationInterfaces>|<get-ApplicationInterfaces>(){}[0]
 

@@ -22,7 +22,10 @@ import com.davils.kaddon.core.extension.Extensions
 import com.davils.kaddon.core.run
 import com.davils.kiro.application.core.internal.ProcessSlot
 import com.davils.kiro.application.core.process.ApplicationProcess
+import com.davils.kiro.application.core.translation.ApplicationTranslation
 import com.davils.kiro.application.core.ui.ApplicationInterface
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.failure.FailureOrigin
 import com.davils.knot.shutdown.Shutdown
@@ -31,6 +34,9 @@ import com.davils.knot.shutdown.report.ShutdownReport
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.kheck.Logger
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 private val INTERFACE: FailureOrigin = FailureOrigin.Component(kind = "application", name = "interface")
 
@@ -46,6 +52,7 @@ private val INTERFACE: FailureOrigin = FailureOrigin.Component(kind = "applicati
  * @property logger the root of every logger of the application, which writes nothing unless an addon brings a logging.
  * @param slot holds the tie of the application to its process.
  * @param interfaces the interface an addon shows the application with, if any.
+ * @param translations the language an addon gives the application, if any.
  * @since 1.0.0
  */
 public class Application internal constructor(
@@ -53,7 +60,10 @@ public class Application internal constructor(
     public val logger: Logger,
     private val slot: ProcessSlot,
     private val interfaces: Extensions<ApplicationInterface>,
+    private val translations: Extensions<ApplicationTranslation>,
 ) {
+    private val untranslated: StateFlow<Formats> = MutableStateFlow(Formats(Language.Root)).asStateFlow()
+
     /**
      * The coordinated shutdown of the application. A component registers its tasks here.
      *
@@ -74,6 +84,20 @@ public class Application internal constructor(
      * @since 1.0.0
      */
     public val process: ApplicationProcess? get() = slot.process
+
+    /**
+     * The language and the formats the application speaks, as an addon such as `Translation` gives them through
+     * [com.davils.kiro.application.core.translation.ApplicationTranslations]; without one those of
+     * [com.davils.kiro.translation.core.locale.Language.Root], with which every message shows the text it was written
+     * with.
+     *
+     * @since 1.0.0
+     */
+    public val formats: StateFlow<Formats>
+        get() {
+            val extension = translations.values.value.firstOrNull()
+            return extension?.run { value.formats } ?: untranslated
+        }
 
     /**
      * Starts the addons of the application, such as before the windows of a desktop application open.

@@ -1,5 +1,6 @@
 public final class com/davils/kiro/application/core/Application {
 	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public final fun getFormats ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getHost ()Lcom/davils/kaddon/core/Host;
 	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getProcess ()Lcom/davils/kiro/application/core/process/ApplicationProcess;
@@ -125,6 +126,14 @@ public final class com/davils/kiro/application/core/process/ProcessContext {
 
 public abstract interface class com/davils/kiro/application/core/process/ProcessProvider {
 	public abstract fun bind (Lcom/davils/kiro/application/core/process/ProcessContext;)Lcom/davils/kiro/application/core/process/ApplicationProcess;
+}
+
+public abstract interface class com/davils/kiro/application/core/translation/ApplicationTranslation {
+	public abstract fun getFormats ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class com/davils/kiro/application/core/translation/ApplicationTranslationsKt {
+	public static final fun getApplicationTranslations ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
 
 public abstract interface class com/davils/kiro/application/core/ui/ApplicationInterface {
