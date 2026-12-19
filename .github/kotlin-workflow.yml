@@ -31,6 +31,9 @@ check:
       - ":kiro-ui:kiro-ui-motion:clean"
       - ":kiro-ui:kiro-ui-window:clean"
       - ":kiro-application:kiro-application-core:clean"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:clean"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-config:clean"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-filesystem:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-logging:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-process:clean"
       - ":kiro-application:kiro-application-testing:clean"
@@ -43,6 +46,9 @@ check:
       - ":kiro-ui:kiro-ui-motion:jvmJar"
       - ":kiro-ui:kiro-ui-window:jar"
       - ":kiro-application:kiro-application-core:jvmJar"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:jar"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-config:jvmJar"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-filesystem:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-logging:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-process:jvmJar"
       - ":kiro-application:kiro-application-testing:jvmJar"
@@ -55,6 +61,9 @@ check:
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-desktop/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-config/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-filesystem/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-logging/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-process/build/libs/*.jar"
       - "kiro-application/kiro-application-testing/build/libs/*.jar"
@@ -93,6 +102,9 @@ publish:
     - ":kiro-ui:kiro-ui-motion:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-window:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-core:publishAllPublicationsToDavilsRepository"
+    - ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:publishAllPublicationsToDavilsRepository"
+    - ":kiro-application:kiro-application-addon:kiro-application-addon-config:publishAllPublicationsToDavilsRepository"
+    - ":kiro-application:kiro-application-addon:kiro-application-addon-filesystem:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-logging:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-process:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-testing:publishAllPublicationsToDavilsRepository"
@@ -164,6 +176,27 @@ release:
       - path: com/davils/kiro-application-core
         artifact: kiro-application-core
         task: ":kiro-application:kiro-application-core:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-desktop
+        artifact: kiro-application-addon-desktop
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-config-jvm
+        artifact: kiro-application-addon-config-jvm
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-config:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-config-wasm-js
+        artifact: kiro-application-addon-config-wasm-js
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-config:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-config
+        artifact: kiro-application-addon-config
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-config:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-filesystem-jvm
+        artifact: kiro-application-addon-filesystem-jvm
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-filesystem:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-filesystem-wasm-js
+        artifact: kiro-application-addon-filesystem-wasm-js
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-filesystem:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-filesystem
+        artifact: kiro-application-addon-filesystem
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-filesystem:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kiro-application-addon-logging-jvm
         artifact: kiro-application-addon-logging-jvm
         task: ":kiro-application:kiro-application-addon:kiro-application-addon-logging:publishJvmPublicationToDavilsRepository"
@@ -215,6 +248,11 @@ release:
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.klib"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-desktop/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-config/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-config/build/libs/*.klib"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-filesystem/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-filesystem/build/libs/*.klib"
       - "kiro-application/kiro-application-addon/kiro-application-addon-logging/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-logging/build/libs/*.klib"
       - "kiro-application/kiro-application-addon/kiro-application-addon-process/build/libs/*.jar"
