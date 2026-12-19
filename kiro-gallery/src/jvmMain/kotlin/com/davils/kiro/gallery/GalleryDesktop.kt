@@ -58,4 +58,8 @@ internal fun DesktopBuilder.galleryDesktop() {
             quit(GalleryTexts.tray.quit)
         }
     }
+    notifications {
+        applicationId = "com.davils.kiro.gallery"
+        name = GALLERY_TITLE
+    }
 }

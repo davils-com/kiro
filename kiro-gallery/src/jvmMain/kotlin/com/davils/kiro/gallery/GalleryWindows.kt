@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.application.addon.desktop.Desktop
+import com.davils.kiro.application.addon.desktop.notification.notification
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceBuilder
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
@@ -38,7 +39,6 @@ import com.davils.kiro.ui.components.menubar.WindowMenubar
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.window.rememberChromeWindowState
 import com.davils.kiro.ui.window.titlebar.WindowTitle
-import com.davils.kiro.ui.window.tray.TrayNotification
 
 private val WINDOW_SIZE: DpSize = DpSize(width = 1280.dp, height = 860.dp)
 
@@ -47,8 +47,8 @@ internal fun DesktopInterfaceBuilder.galleryWindows() {
     state { _ -> rememberChromeWindowState(window = rememberWindowState(size = WINDOW_SIZE)) }
     about {
         val desktop = application.host.addons.find(Desktop)
-        val text = GalleryTexts.about.text.text(application.formats.value)
-        val _ = desktop?.notify(TrayNotification(title = GALLERY_TITLE, message = text))
+        val about = notification(GALLERY_TITLE) { message(GalleryTexts.about.text) }
+        val _ = desktop?.run { notifications.send(about) }
     }
     titleBar { session, window, _ ->
         start { GalleryMenubar(session = session, window = window) }

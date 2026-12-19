@@ -21,6 +21,7 @@ import com.davils.kiro.gallery.page.GalleryCategory
 import com.davils.kiro.gallery.page.GalleryDemo
 
 internal actual fun platformDemos(): List<GalleryDemo> = listOf(
+    GalleryDemo(name = "Notifications", category = GalleryCategory.Window) { NotificationsDemo() },
     GalleryDemo(
         name = "Splash Screen",
         category = GalleryCategory.Window,
