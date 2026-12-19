@@ -1,0 +1,37 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+cart:
+  # The heading of the cart.
+  title: Cart
+  items: |
+    .input {$count :integer}
+    .match $count
+    0   {{Your cart is empty}}
+    one {{{$count} item}}
+    *   {{{$count} items}}
+  total: "Total: {$price :currency}"
+invited: |
+  .input {$host :kiro:select values=|female male other|}
+  .input {$count :integer}
+  .local $others = {$count :offset subtract=1}
+  .match $host $others
+  female 0 {{{$name} came to her party}}
+  female one {{{$name} and {$others} other came to her party}}
+  female * {{{$name} and {$others} others came to her party}}
+  * 0 {{{$name} came to their party}}
+  * * {{{$name} and {$others} others came to their party}}
+due: "Due {$day :date length=long} at {$day :time}, {$left :kiro:relative unit=day}"

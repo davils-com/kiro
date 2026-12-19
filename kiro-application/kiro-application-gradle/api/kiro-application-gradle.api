@@ -1,0 +1,98 @@
+public abstract class com/davils/kiro/application/gradle/ApplicationExtension {
+	public fun <init> ()V
+	public abstract fun getTranslations ()Lcom/davils/kiro/application/gradle/translation/TranslationSpec;
+	public abstract fun getVersion ()Lorg/gradle/api/provider/Property;
+	public final fun translations (Lorg/gradle/api/Action;)V
+}
+
+public final class com/davils/kiro/application/gradle/ApplicationPlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public abstract class com/davils/kiro/application/gradle/translation/CheckTranslations : com/davils/kiro/application/gradle/translation/TranslationTask {
+	public fun <init> ()V
+	public final fun check ()V
+}
+
+public abstract class com/davils/kiro/application/gradle/translation/GenerateTranslations : com/davils/kiro/application/gradle/translation/TranslationTask {
+	public fun <init> ()V
+	public final fun generate ()V
+	protected abstract fun getFiles ()Lorg/gradle/api/file/FileSystemOperations;
+	public abstract fun getResources ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getSources ()Lorg/gradle/api/file/DirectoryProperty;
+}
+
+public abstract class com/davils/kiro/application/gradle/translation/LanguageSpec : org/gradle/api/Named {
+	public fun <init> ()V
+	public abstract fun getDialect ()Lorg/gradle/api/provider/Property;
+	public abstract fun getDisplayName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getDraft ()Lorg/gradle/api/provider/Property;
+	public abstract fun getFallback ()Lorg/gradle/api/provider/Property;
+}
+
+public final class com/davils/kiro/application/gradle/translation/OutdatedTranslations : java/lang/Enum {
+	public static final field Fail Lcom/davils/kiro/application/gradle/translation/OutdatedTranslations;
+	public static final field Ignore Lcom/davils/kiro/application/gradle/translation/OutdatedTranslations;
+	public static final field Warn Lcom/davils/kiro/application/gradle/translation/OutdatedTranslations;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/gradle/translation/OutdatedTranslations;
+	public static fun values ()[Lcom/davils/kiro/application/gradle/translation/OutdatedTranslations;
+}
+
+public abstract class com/davils/kiro/application/gradle/translation/ReviewTranslations : com/davils/kiro/application/gradle/translation/TranslationTask {
+	public fun <init> ()V
+	public final fun review ()V
+}
+
+public abstract class com/davils/kiro/application/gradle/translation/TranslationSpec {
+	public fun <init> ()V
+	public final fun bundle ([Ljava/lang/String;)V
+	public final fun dialect (Ljava/lang/String;)V
+	public final fun dialect (Ljava/lang/String;Lorg/gradle/api/Action;)V
+	public abstract fun getBundles ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getCompilerClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getLanguages ()Lorg/gradle/api/NamedDomainObjectContainer;
+	public abstract fun getLanguagesName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOutdated ()Lorg/gradle/api/provider/Property;
+	public abstract fun getPackageName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getRuntime ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSource ()Lorg/gradle/api/provider/Property;
+	public abstract fun getVisibility ()Lorg/gradle/api/provider/Property;
+	public final fun language (Ljava/lang/String;Lorg/gradle/api/Action;)V
+	public final fun languages ([Ljava/lang/String;)V
+}
+
+public abstract class com/davils/kiro/application/gradle/translation/TranslationTask : org/gradle/api/DefaultTask {
+	public static final field Companion Lcom/davils/kiro/application/gradle/translation/TranslationTask$Companion;
+	public static final field GROUP Ljava/lang/String;
+	public static final field LOCK Ljava/lang/String;
+	public fun <init> ()V
+	public abstract fun getBundles ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getCompilerClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getCompilerVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getDisplayNames ()Lorg/gradle/api/provider/MapProperty;
+	public abstract fun getLanguages ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getLanguagesName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getLauncher ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOutdated ()Lorg/gradle/api/provider/Property;
+	public abstract fun getPackageName ()Lorg/gradle/api/provider/Property;
+	protected abstract fun getProcesses ()Lorg/gradle/process/ExecOperations;
+	public abstract fun getReport ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getSarif ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getSource ()Lorg/gradle/api/provider/Property;
+	public abstract fun getTranslations ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getVisibility ()Lorg/gradle/api/provider/Property;
+}
+
+public final class com/davils/kiro/application/gradle/translation/Visibility : java/lang/Enum {
+	public static final field Internal Lcom/davils/kiro/application/gradle/translation/Visibility;
+	public static final field Public Lcom/davils/kiro/application/gradle/translation/Visibility;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/gradle/translation/Visibility;
+	public static fun values ()[Lcom/davils/kiro/application/gradle/translation/Visibility;
+}
+
