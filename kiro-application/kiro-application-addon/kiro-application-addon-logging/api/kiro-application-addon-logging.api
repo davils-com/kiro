@@ -15,8 +15,23 @@ public final class com/davils/kiro/application/addon/logging/LoggingKt {
 	public static final fun getLogging ()Lcom/davils/kaddon/core/addon/Addon;
 }
 
+public final class com/davils/kiro/application/addon/logging/LoggingOverlay {
+	public fun <init> ()V
+	public final fun apply (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/logging/LoggingOverlayKt {
+	public static final fun getLoggingOverlays ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
 public final class com/davils/kiro/application/addon/logging/ViolationCodes {
 	public static final field INSTANCE Lcom/davils/kiro/application/addon/logging/ViolationCodes;
 	public final fun getINVALID_CLOSE_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/logging/config/LoggingConfigurationsKt {
+	public static final fun logging (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;)V
+	public static synthetic fun logging$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;ILjava/lang/Object;)V
 }
 

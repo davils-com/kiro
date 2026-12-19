@@ -17,17 +17,22 @@
 package com.davils.kiro.application.addon.logging.internal
 
 import com.davils.kheck.core.Logging
+import com.davils.kheck.core.LoggingBuilder
+import com.davils.kheck.core.Reconfiguration
 import com.davils.kheck.core.logging
 import com.davils.kiro.application.addon.logging.LoggingConfiguration
 import com.davils.kiro.application.core.logging.ApplicationLogging
 import com.davils.kiro.application.core.logging.LoggingContext
 import com.davils.kiro.application.core.logging.LoggingProvider
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class KheckLoggingProvider(private val configuration: LoggingConfiguration) : LoggingProvider {
     private val opening: CompletableDeferred<Logging> = CompletableDeferred()
+    private val described: MutableStateFlow<LoggingContext?> = MutableStateFlow(null)
 
     override fun open(context: LoggingContext): ApplicationLogging {
+        described.value = context
         val opened = runCatching { engineOf(context) }
         val _ = opened.fold(onSuccess = opening::complete, onFailure = opening::completeExceptionally)
         return OpenedLogging(
@@ -39,10 +44,22 @@ internal class KheckLoggingProvider(private val configuration: LoggingConfigurat
 
     suspend fun opened(): Logging = opening.await()
 
+    suspend fun overlay(block: LoggingBuilder.() -> Unit): Reconfiguration {
+        val context = checkNotNull(described.value) { "The logging is open" }
+        return opened().reconfigure {
+            describe(context)
+            block()
+        }
+    }
+
     private fun engineOf(context: LoggingContext): Logging =
         logging(scope = context.scope, dispatcher = context.dispatcher) {
-            clock = context.clock
-            timeSource = context.timeSource
-            configuration.configure(this)
+            describe(context)
         }
+
+    private fun LoggingBuilder.describe(context: LoggingContext) {
+        clock = context.clock
+        timeSource = context.timeSource
+        configuration.configure(this)
+    }
 }

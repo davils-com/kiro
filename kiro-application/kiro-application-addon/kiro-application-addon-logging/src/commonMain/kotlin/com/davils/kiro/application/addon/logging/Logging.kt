@@ -20,7 +20,9 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kiro.application.addon.logging.internal.KheckLoggingProvider
+import com.davils.kiro.application.addon.logging.internal.Overlays
 import com.davils.kiro.application.core.logging.ApplicationLoggings
+import kotlinx.coroutines.launch
 import com.davils.kheck.core.Logging as KheckLogging
 import com.davils.kheck.core.health.HealthStatus as KheckStatus
 
@@ -54,6 +56,9 @@ private const val ID: String = "com.davils.kiro.logging"
  * addon may be unloaded, loaded and reloaded while the host runs; without it the application writes no log. Its health
  * is that of kheck.
  *
+ * Another addon lays settings over those of the block through [LoggingOverlays], such as the settings of a file that
+ * `logging` in the block of `Config` reads.
+ *
  * The instance is the [KheckLogging] of kheck, to change levels, to flush and to read statistics; the application
  * closes it.
  *
@@ -64,7 +69,13 @@ public val Logging: Addon<LoggingBuilder, LoggingConfiguration, KheckLogging> =
         val provider = KheckLoggingProvider(configuration)
         extend(ApplicationLoggings, provider)
         health { logging -> statusOf(logging) }
-        start { provider.opened() }
+        val overlays = Overlays(extensions = declare(LoggingOverlays), provider = provider)
+        start {
+            val logging = provider.opened()
+            overlays.attach()
+            val _ = scope.launch { overlays.follow() }
+            logging
+        }
     }
 
 private fun statusOf(logging: KheckLogging): HealthStatus {

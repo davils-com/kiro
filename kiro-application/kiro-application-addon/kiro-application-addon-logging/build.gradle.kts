@@ -20,14 +20,16 @@ plugins {
 
 kreate {
     project {
-        description = "The Logging addon of Kiro, which runs the engine of kheck behind every logger of an application " +
-            "and closes it last in its shutdown."
+        description = "The Logging addon of Kiro, which runs the engine of kheck behind every logger of an application, " +
+            "takes its settings from a text of the addon Config and closes last in the shutdown."
     }
 }
 
 dependencies {
     commonMainApi(project(":kiro-application:kiro-application-core"))
+    commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-config"))
     commonMainApi(libs.kheck.core)
+    commonMainApi(libs.kheck.konfig)
 }
 
 val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
