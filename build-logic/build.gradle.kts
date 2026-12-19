@@ -32,6 +32,7 @@ kotlin {
 
 dependencies {
     implementation(libs.bundles.build.logic)
+    implementation(project(":application"))
     testImplementation(libs.bundles.build.logic.testing)
 }
 
