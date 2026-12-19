@@ -1,0 +1,47 @@
+public final class com/davils/kiro/application/addon/filesystem/ChangeablePolicy : java/lang/Enum {
+	public static final field Refuse Lcom/davils/kiro/application/addon/filesystem/ChangeablePolicy;
+	public static final field Warn Lcom/davils/kiro/application/addon/filesystem/ChangeablePolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/filesystem/ChangeablePolicy;
+	public static fun values ()[Lcom/davils/kiro/application/addon/filesystem/ChangeablePolicy;
+}
+
+public final class com/davils/kiro/application/addon/filesystem/DirectoriesKt {
+	public static final fun directories (Lcom/davils/kiro/application/addon/filesystem/FileSystemBuilder;Lcom/davils/katalog/directories/HostPath;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun directories$default (Lcom/davils/kiro/application/addon/filesystem/FileSystemBuilder;Lcom/davils/katalog/directories/HostPath;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class com/davils/kiro/application/addon/filesystem/FileSystemBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getApplication ()Ljava/lang/String;
+	public final fun getChangeablePolicy ()Lcom/davils/kiro/application/addon/filesystem/ChangeablePolicy;
+	public final fun getCloseTimeout-UwyO8pc ()J
+	public final fun isStorageMounted ()Z
+	public final fun isVolatileAllowed ()Z
+	public final fun katalog (Lkotlin/jvm/functions/Function1;)V
+	public final fun setApplication (Ljava/lang/String;)V
+	public final fun setChangeablePolicy (Lcom/davils/kiro/application/addon/filesystem/ChangeablePolicy;)V
+	public final fun setCloseTimeout-LRDsOJo (J)V
+	public final fun setStorageMounted (Z)V
+	public final fun setVolatileAllowed (Z)V
+}
+
+public final class com/davils/kiro/application/addon/filesystem/FileSystemConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getApplication ()Ljava/lang/String;
+	public final fun getChangeablePolicy ()Lcom/davils/kiro/application/addon/filesystem/ChangeablePolicy;
+	public final fun getCloseTimeout-UwyO8pc ()J
+	public final fun isStorageMounted ()Z
+	public final fun isVolatileAllowed ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/filesystem/FileSystemKt {
+	public static final fun getFileSystem ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kiro/application/addon/filesystem/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/filesystem/ViolationCodes;
+	public final fun getINVALID_CLOSE_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+}
+

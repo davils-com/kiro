@@ -1,0 +1,62 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-application-addon-filesystem>
+final enum class com.davils.kiro.application.addon.filesystem/ChangeablePolicy : kotlin/Enum<com.davils.kiro.application.addon.filesystem/ChangeablePolicy> { // com.davils.kiro.application.addon.filesystem/ChangeablePolicy|null[0]
+    enum entry Refuse // com.davils.kiro.application.addon.filesystem/ChangeablePolicy.Refuse|null[0]
+    enum entry Warn // com.davils.kiro.application.addon.filesystem/ChangeablePolicy.Warn|null[0]
+
+    final val entries // com.davils.kiro.application.addon.filesystem/ChangeablePolicy.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.filesystem/ChangeablePolicy> // com.davils.kiro.application.addon.filesystem/ChangeablePolicy.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.filesystem/ChangeablePolicy // com.davils.kiro.application.addon.filesystem/ChangeablePolicy.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.filesystem/ChangeablePolicy> // com.davils.kiro.application.addon.filesystem/ChangeablePolicy.values|values#static(){}[0]
+}
+
+final class com.davils.kiro.application.addon.filesystem/FileSystemBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.filesystem/FileSystemConfiguration> { // com.davils.kiro.application.addon.filesystem/FileSystemBuilder|null[0]
+    final var application // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.application|{}application[0]
+        final fun <get-application>(): kotlin/String? // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.application.<get-application>|<get-application>(){}[0]
+        final fun <set-application>(kotlin/String?) // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.application.<set-application>|<set-application>(kotlin.String?){}[0]
+    final var changeablePolicy // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.changeablePolicy|{}changeablePolicy[0]
+        final fun <get-changeablePolicy>(): com.davils.kiro.application.addon.filesystem/ChangeablePolicy // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.changeablePolicy.<get-changeablePolicy>|<get-changeablePolicy>(){}[0]
+        final fun <set-changeablePolicy>(com.davils.kiro.application.addon.filesystem/ChangeablePolicy) // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.changeablePolicy.<set-changeablePolicy>|<set-changeablePolicy>(com.davils.kiro.application.addon.filesystem.ChangeablePolicy){}[0]
+    final var closeTimeout // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.closeTimeout|{}closeTimeout[0]
+        final fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
+        final fun <set-closeTimeout>(kotlin.time/Duration) // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.closeTimeout.<set-closeTimeout>|<set-closeTimeout>(kotlin.time.Duration){}[0]
+    final var isStorageMounted // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.isStorageMounted|{}isStorageMounted[0]
+        final fun <get-isStorageMounted>(): kotlin/Boolean // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.isStorageMounted.<get-isStorageMounted>|<get-isStorageMounted>(){}[0]
+        final fun <set-isStorageMounted>(kotlin/Boolean) // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.isStorageMounted.<set-isStorageMounted>|<set-isStorageMounted>(kotlin.Boolean){}[0]
+    final var isVolatileAllowed // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.isVolatileAllowed|{}isVolatileAllowed[0]
+        final fun <get-isVolatileAllowed>(): kotlin/Boolean // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.isVolatileAllowed.<get-isVolatileAllowed>|<get-isVolatileAllowed>(){}[0]
+        final fun <set-isVolatileAllowed>(kotlin/Boolean) // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.isVolatileAllowed.<set-isVolatileAllowed>|<set-isVolatileAllowed>(kotlin.Boolean){}[0]
+
+    final fun katalog(kotlin/Function1<com.davils.katalog.core/FileSystemBuilder, kotlin/Unit>) // com.davils.kiro.application.addon.filesystem/FileSystemBuilder.katalog|katalog(kotlin.Function1<com.davils.katalog.core.FileSystemBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kiro.application.addon.filesystem/FileSystemConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration|null[0]
+    final val application // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.application|{}application[0]
+        final fun <get-application>(): kotlin/String? // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.application.<get-application>|<get-application>(){}[0]
+    final val changeablePolicy // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.changeablePolicy|{}changeablePolicy[0]
+        final fun <get-changeablePolicy>(): com.davils.kiro.application.addon.filesystem/ChangeablePolicy // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.changeablePolicy.<get-changeablePolicy>|<get-changeablePolicy>(){}[0]
+    final val closeTimeout // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.closeTimeout|{}closeTimeout[0]
+        final fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
+    final val isStorageMounted // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.isStorageMounted|{}isStorageMounted[0]
+        final fun <get-isStorageMounted>(): kotlin/Boolean // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.isStorageMounted.<get-isStorageMounted>|<get-isStorageMounted>(){}[0]
+    final val isVolatileAllowed // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.isVolatileAllowed|{}isVolatileAllowed[0]
+        final fun <get-isVolatileAllowed>(): kotlin/Boolean // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.isVolatileAllowed.<get-isVolatileAllowed>|<get-isVolatileAllowed>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.filesystem/FileSystemConfiguration.toString|toString(){}[0]
+}
+
+final object com.davils.kiro.application.addon.filesystem/ViolationCodes { // com.davils.kiro.application.addon.filesystem/ViolationCodes|null[0]
+    final val INVALID_CLOSE_TIMEOUT // com.davils.kiro.application.addon.filesystem/ViolationCodes.INVALID_CLOSE_TIMEOUT|{}INVALID_CLOSE_TIMEOUT[0]
+        final fun <get-INVALID_CLOSE_TIMEOUT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.filesystem/ViolationCodes.INVALID_CLOSE_TIMEOUT.<get-INVALID_CLOSE_TIMEOUT>|<get-INVALID_CLOSE_TIMEOUT>(){}[0]
+}
+
+final val com.davils.kiro.application.addon.filesystem/FileSystem // com.davils.kiro.application.addon.filesystem/FileSystem|{}FileSystem[0]
+    final fun <get-FileSystem>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.filesystem/FileSystemBuilder, com.davils.kiro.application.addon.filesystem/FileSystemConfiguration, com.davils.katalog.core/FileSystem> // com.davils.kiro.application.addon.filesystem/FileSystem.<get-FileSystem>|<get-FileSystem>(){}[0]
