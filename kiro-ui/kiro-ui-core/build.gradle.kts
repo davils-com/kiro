@@ -25,13 +25,12 @@ kreate {
 }
 
 dependencies {
+    commonMainApi(project(":kiro-translation:kiro-translation-core"))
     commonMainApi(libs.kore.core)
     commonMainApi(libs.bundles.compose)
     commonMainImplementation(libs.compose.resources)
 
     constraints {
-        commonMainApi(libs.kotlinx.atomicfu)
-        commonMainApi(libs.kotlinx.serialization.core)
         jvmMainApi(libs.jbr.api)
     }
 }

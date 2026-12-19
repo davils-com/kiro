@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.intl.LocaleList
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.ui.core.color.Colors
 import com.davils.kiro.ui.core.elevation.Shadows
 import com.davils.kiro.ui.core.focus.FocusRing
@@ -48,6 +50,8 @@ import com.davils.kiro.ui.core.typography.Typography
  * @property components the overrides of the styles of the components.
  * @property isDark whether the theme is dark, which some styles use to pick their tints.
  * @property localeList the languages text is shaped for, or null for the languages of the platform.
+ * @property formats the language and the formats of the built-in texts of the components. While its language is the
+ * root, a [ThemeProvider] replaces it by the one of the application.
  * @since 1.0.0
  */
 @Immutable
@@ -64,6 +68,7 @@ public class Theme(
     public val components: ComponentStyles = ComponentStyles.Default,
     public val isDark: Boolean = false,
     public val localeList: LocaleList? = null,
+    public val formats: Formats = Formats(Language.Root),
 ) {
     /**
      * Returns a copy of this [Theme] with the given values replaced and every other value kept.
@@ -80,6 +85,7 @@ public class Theme(
      * @param components the new value of [components].
      * @param isDark the new value of [isDark].
      * @param localeList the new value of [localeList].
+     * @param formats the new value of [formats].
      * @return the copy.
      * @since 1.0.0
      */
@@ -96,6 +102,7 @@ public class Theme(
         components: ComponentStyles = this.components,
         isDark: Boolean = this.isDark,
         localeList: LocaleList? = this.localeList,
+        formats: Formats = this.formats,
     ): Theme = Theme(
         colors = colors,
         typography = typography,
@@ -109,6 +116,7 @@ public class Theme(
         components = components,
         isDark = isDark,
         localeList = localeList,
+        formats = formats,
     )
 
     override fun equals(other: Any?): Boolean = other is Theme && values() == other.values()
@@ -127,7 +135,8 @@ public class Theme(
         "icons=$icons, " +
         "components=$components, " +
         "isDark=$isDark, " +
-        "localeList=${localeList ?: "null"})"
+        "localeList=${localeList ?: "null"}, " +
+        "formats=$formats)"
 
     private fun values(): List<Any?> = listOf(
         colors,
@@ -142,6 +151,7 @@ public class Theme(
         components,
         isDark,
         localeList,
+        formats,
     )
 
     /**

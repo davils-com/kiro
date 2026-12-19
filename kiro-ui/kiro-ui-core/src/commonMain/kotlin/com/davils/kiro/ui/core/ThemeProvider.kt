@@ -24,12 +24,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.LineHeightStyle
+import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.InputModality
 import com.davils.kiro.ui.core.focus.LocalInputModality
 import com.davils.kiro.ui.core.focus.trackInputModality
+import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.core.typography.bundledFontFamilies
 
 internal val LocalTheme: ProvidableCompositionLocal<Theme> = staticCompositionLocalOf { Theme.light() }
@@ -41,7 +44,7 @@ internal val LocalTheme: ProvidableCompositionLocal<Theme> = staticCompositionLo
  * Place it once at the root of a window or of a screen. A nested provider replaces the theme for its own content
  * and reuses the input modality of the outer provider. If the typography of [theme] uses
  * [com.davils.kiro.ui.core.typography.FontFamilies.Bundled], the provider loads the bundled fonts and hands its
- * content a theme with the loaded families.
+ * content a theme with the loaded families. A theme without a language of its own gets the one of [LocalFormats].
  *
  * @param theme the theme of the content.
  * @param content the content.
@@ -67,13 +70,13 @@ public fun ApplicationThemeProvider(theme: Theme, content: @Composable () -> Uni
 
 @Composable
 private fun ProvideTheme(theme: Theme, content: @Composable () -> Unit) {
-    val resolved = withLoadedFonts(theme)
+    val resolved = withFormats(withLoadedFonts(theme))
     val body = resolved.typography.scale.base
     val textStyle = TextStyle(
         fontFamily = resolved.typography.families.sans,
         fontSize = body.fontSize,
         lineHeight = body.lineHeight,
-        localeList = resolved.localeList,
+        localeList = resolved.localeList ?: localeListOf(resolved.formats.language),
         lineHeightStyle = LineHeightStyle(
             alignment = LineHeightStyle.Alignment.Center,
             trim = LineHeightStyle.Trim.None,
@@ -81,11 +84,15 @@ private fun ProvideTheme(theme: Theme, content: @Composable () -> Unit) {
     )
     CompositionLocalProvider(
         LocalTheme provides resolved,
+        LocalFormats provides resolved.formats,
         LocalContentColor provides resolved.colors.foreground,
         LocalTextStyle provides textStyle,
         content = content,
     )
 }
+
+private fun localeListOf(language: Language): LocaleList? =
+    LocaleList("$language").takeUnless { language == Language.Root }
 
 @Composable
 private fun withLoadedFonts(theme: Theme): Theme {
@@ -93,6 +100,13 @@ private fun withLoadedFonts(theme: Theme): Theme {
     if (!typography.families.isBundled) return theme
     val families = bundledFontFamilies()
     return remember(theme, families) { theme.copy(typography = typography.copy(families = families)) }
+}
+
+@Composable
+private fun withFormats(theme: Theme): Theme {
+    val formats = LocalFormats.current
+    if (theme.formats.language != Language.Root) return theme
+    return remember(theme, formats) { theme.copy(formats = formats) }
 }
 
 @Composable
