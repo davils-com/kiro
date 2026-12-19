@@ -1,0 +1,166 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-application-addon-config>
+final enum class com.davils.kiro.application.addon.config/OnInvalidText : kotlin/Enum<com.davils.kiro.application.addon.config/OnInvalidText> { // com.davils.kiro.application.addon.config/OnInvalidText|null[0]
+    enum entry Defaults // com.davils.kiro.application.addon.config/OnInvalidText.Defaults|null[0]
+    enum entry Refuse // com.davils.kiro.application.addon.config/OnInvalidText.Refuse|null[0]
+
+    final val entries // com.davils.kiro.application.addon.config/OnInvalidText.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.config/OnInvalidText> // com.davils.kiro.application.addon.config/OnInvalidText.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.config/OnInvalidText // com.davils.kiro.application.addon.config/OnInvalidText.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.config/OnInvalidText> // com.davils.kiro.application.addon.config/OnInvalidText.values|values#static(){}[0]
+}
+
+abstract interface com.davils.kiro.application.addon.config/ConfigConnector { // com.davils.kiro.application.addon.config/ConfigConnector|null[0]
+    abstract val configurations // com.davils.kiro.application.addon.config/ConfigConnector.configurations|{}configurations[0]
+        abstract fun <get-configurations>(): kotlin.collections/List<com.davils.kiro.application.addon.config/ConfigDeclaration<*>> // com.davils.kiro.application.addon.config/ConfigConnector.configurations.<get-configurations>|<get-configurations>(){}[0]
+    abstract val isApplied // com.davils.kiro.application.addon.config/ConfigConnector.isApplied|{}isApplied[0]
+        abstract fun <get-isApplied>(): kotlin/Boolean // com.davils.kiro.application.addon.config/ConfigConnector.isApplied.<get-isApplied>|<get-isApplied>(){}[0]
+    abstract val name // com.davils.kiro.application.addon.config/ConfigConnector.name|{}name[0]
+        abstract fun <get-name>(): kotlin/String // com.davils.kiro.application.addon.config/ConfigConnector.name.<get-name>|<get-name>(){}[0]
+
+    abstract fun (com.davils.kaddon.core.addon/AddonSetup<com.davils.kiro.application.addon.config/ConfigConfiguration, com.davils.kiro.application.addon.config/Configs>).declare() // com.davils.kiro.application.addon.config/ConfigConnector.declare|declare@com.davils.kaddon.core.addon.AddonSetup<com.davils.kiro.application.addon.config.ConfigConfiguration,com.davils.kiro.application.addon.config.Configs>(){}[0]
+    abstract suspend fun start(com.davils.kaddon.core.addon/AddonContext, com.davils.kiro.application.addon.config/Configs) // com.davils.kiro.application.addon.config/ConfigConnector.start|start(com.davils.kaddon.core.addon.AddonContext;com.davils.kiro.application.addon.config.Configs){}[0]
+}
+
+abstract interface com.davils.kiro.application.addon.config/Configs { // com.davils.kiro.application.addon.config/Configs|null[0]
+    abstract val profiles // com.davils.kiro.application.addon.config/Configs.profiles|{}profiles[0]
+        abstract fun <get-profiles>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.application.addon.config/Configs.profiles.<get-profiles>|<get-profiles>(){}[0]
+
+    abstract fun <#A1: kotlin/Any?> find(com.davils.konfig.core/ConfigDefinition<#A1>): com.davils.konfig.store/Config<#A1>? // com.davils.kiro.application.addon.config/Configs.find|find(com.davils.konfig.core.ConfigDefinition<0:0>){0§<kotlin.Any?>}[0]
+    abstract suspend fun <#A1: kotlin/Any?> await(com.davils.konfig.core/ConfigDefinition<#A1>): com.davils.konfig.store/Config<#A1> // com.davils.kiro.application.addon.config/Configs.await|await(com.davils.konfig.core.ConfigDefinition<0:0>){0§<kotlin.Any?>}[0]
+}
+
+final class <#A: kotlin/Any?> com.davils.kiro.application.addon.config/ConfigDeclaration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.config/ConfigDeclaration|null[0]
+    final val definition // com.davils.kiro.application.addon.config/ConfigDeclaration.definition|{}definition[0]
+        final fun <get-definition>(): com.davils.konfig.core/ConfigDefinition<#A> // com.davils.kiro.application.addon.config/ConfigDeclaration.definition.<get-definition>|<get-definition>(){}[0]
+    final val environmentPrefix // com.davils.kiro.application.addon.config/ConfigDeclaration.environmentPrefix|{}environmentPrefix[0]
+        final fun <get-environmentPrefix>(): kotlin/String? // com.davils.kiro.application.addon.config/ConfigDeclaration.environmentPrefix.<get-environmentPrefix>|<get-environmentPrefix>(){}[0]
+    final val isFollowed // com.davils.kiro.application.addon.config/ConfigDeclaration.isFollowed|{}isFollowed[0]
+        final fun <get-isFollowed>(): kotlin/Boolean // com.davils.kiro.application.addon.config/ConfigDeclaration.isFollowed.<get-isFollowed>|<get-isFollowed>(){}[0]
+    final val isProfiled // com.davils.kiro.application.addon.config/ConfigDeclaration.isProfiled|{}isProfiled[0]
+        final fun <get-isProfiled>(): kotlin/Boolean // com.davils.kiro.application.addon.config/ConfigDeclaration.isProfiled.<get-isProfiled>|<get-isProfiled>(){}[0]
+    final val onInvalid // com.davils.kiro.application.addon.config/ConfigDeclaration.onInvalid|{}onInvalid[0]
+        final fun <get-onInvalid>(): com.davils.kiro.application.addon.config/OnInvalidText // com.davils.kiro.application.addon.config/ConfigDeclaration.onInvalid.<get-onInvalid>|<get-onInvalid>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.config/ConfigDeclaration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.config/ConfigDeclaration.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any?> com.davils.kiro.application.addon.config/ConfigDeclarationBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.config/ConfigDeclaration<#A>> { // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder|null[0]
+    final var environmentPrefix // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.environmentPrefix|{}environmentPrefix[0]
+        final fun <get-environmentPrefix>(): kotlin/String? // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.environmentPrefix.<get-environmentPrefix>|<get-environmentPrefix>(){}[0]
+        final fun <set-environmentPrefix>(kotlin/String?) // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.environmentPrefix.<set-environmentPrefix>|<set-environmentPrefix>(kotlin.String?){}[0]
+    final var isFollowed // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.isFollowed|{}isFollowed[0]
+        final fun <get-isFollowed>(): kotlin/Boolean // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.isFollowed.<get-isFollowed>|<get-isFollowed>(){}[0]
+        final fun <set-isFollowed>(kotlin/Boolean) // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.isFollowed.<set-isFollowed>|<set-isFollowed>(kotlin.Boolean){}[0]
+    final var isProfiled // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.isProfiled|{}isProfiled[0]
+        final fun <get-isProfiled>(): kotlin/Boolean // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.isProfiled.<get-isProfiled>|<get-isProfiled>(){}[0]
+        final fun <set-isProfiled>(kotlin/Boolean) // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.isProfiled.<set-isProfiled>|<set-isProfiled>(kotlin.Boolean){}[0]
+    final var onInvalid // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.onInvalid|{}onInvalid[0]
+        final fun <get-onInvalid>(): com.davils.kiro.application.addon.config/OnInvalidText // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.onInvalid.<get-onInvalid>|<get-onInvalid>(){}[0]
+        final fun <set-onInvalid>(com.davils.kiro.application.addon.config/OnInvalidText) // com.davils.kiro.application.addon.config/ConfigDeclarationBuilder.onInvalid.<set-onInvalid>|<set-onInvalid>(com.davils.kiro.application.addon.config.OnInvalidText){}[0]
+}
+
+final class com.davils.kiro.application.addon.config.crash/CrashReportsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration> { // com.davils.kiro.application.addon.config.crash/CrashReportsBuilder|null[0]
+    final var keep // com.davils.kiro.application.addon.config.crash/CrashReportsBuilder.keep|{}keep[0]
+        final fun <get-keep>(): kotlin/Int // com.davils.kiro.application.addon.config.crash/CrashReportsBuilder.keep.<get-keep>|<get-keep>(){}[0]
+        final fun <set-keep>(kotlin/Int) // com.davils.kiro.application.addon.config.crash/CrashReportsBuilder.keep.<set-keep>|<set-keep>(kotlin.Int){}[0]
+    final var maxAge // com.davils.kiro.application.addon.config.crash/CrashReportsBuilder.maxAge|{}maxAge[0]
+        final fun <get-maxAge>(): kotlin.time/Duration // com.davils.kiro.application.addon.config.crash/CrashReportsBuilder.maxAge.<get-maxAge>|<get-maxAge>(){}[0]
+        final fun <set-maxAge>(kotlin.time/Duration) // com.davils.kiro.application.addon.config.crash/CrashReportsBuilder.maxAge.<set-maxAge>|<set-maxAge>(kotlin.time.Duration){}[0]
+}
+
+final class com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration|null[0]
+    final val keep // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration.keep|{}keep[0]
+        final fun <get-keep>(): kotlin/Int // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration.keep.<get-keep>|<get-keep>(){}[0]
+    final val maxAge // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration.maxAge|{}maxAge[0]
+        final fun <get-maxAge>(): kotlin.time/Duration // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration.maxAge.<get-maxAge>|<get-maxAge>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration.Companion|null[0]
+        final const val MAX_KEEP // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration.Companion.MAX_KEEP|{}MAX_KEEP[0]
+            final fun <get-MAX_KEEP>(): kotlin/Int // com.davils.kiro.application.addon.config.crash/CrashReportsConfiguration.Companion.MAX_KEEP.<get-MAX_KEEP>|<get-MAX_KEEP>(){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.config/ConfigBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.config/ConfigConfiguration> { // com.davils.kiro.application.addon.config/ConfigBuilder|null[0]
+    final var environment // com.davils.kiro.application.addon.config/ConfigBuilder.environment|{}environment[0]
+        final fun <get-environment>(): com.davils.knot.environment/Environment // com.davils.kiro.application.addon.config/ConfigBuilder.environment.<get-environment>|<get-environment>(){}[0]
+        final fun <set-environment>(com.davils.knot.environment/Environment) // com.davils.kiro.application.addon.config/ConfigBuilder.environment.<set-environment>|<set-environment>(com.davils.knot.environment.Environment){}[0]
+
+    final fun <#A1: kotlin/Any?> configuration(com.davils.konfig.core/ConfigDefinition<#A1>, #A1? = ..., kotlin/Function1<com.davils.kiro.application.addon.config/ConfigDeclarationBuilder<#A1>, kotlin/Unit> = ...) // com.davils.kiro.application.addon.config/ConfigBuilder.configuration|configuration(com.davils.konfig.core.ConfigDefinition<0:0>;0:0?;kotlin.Function1<com.davils.kiro.application.addon.config.ConfigDeclarationBuilder<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    final fun connect(com.davils.kiro.application.addon.config/ConfigConnector) // com.davils.kiro.application.addon.config/ConfigBuilder.connect|connect(com.davils.kiro.application.addon.config.ConfigConnector){}[0]
+    final fun profiles(kotlin/Array<out kotlin/String>..., kotlin/Function1<com.davils.kiro.application.addon.config/ProfilesBuilder, kotlin/Unit> = ...) // com.davils.kiro.application.addon.config/ConfigBuilder.profiles|profiles(kotlin.Array<out|kotlin.String>...;kotlin.Function1<com.davils.kiro.application.addon.config.ProfilesBuilder,kotlin.Unit>){}[0]
+    final fun secrets(kotlin/Function1<com.davils.konfig.store/SecretsBuilder, kotlin/Unit>) // com.davils.kiro.application.addon.config/ConfigBuilder.secrets|secrets(kotlin.Function1<com.davils.konfig.store.SecretsBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kiro.application.addon.config/ConfigConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.config/ConfigConfiguration|null[0]
+    final val declarations // com.davils.kiro.application.addon.config/ConfigConfiguration.declarations|{}declarations[0]
+        final fun <get-declarations>(): kotlin.collections/List<com.davils.kiro.application.addon.config/ConfigDeclaration<*>> // com.davils.kiro.application.addon.config/ConfigConfiguration.declarations.<get-declarations>|<get-declarations>(){}[0]
+    final val environment // com.davils.kiro.application.addon.config/ConfigConfiguration.environment|{}environment[0]
+        final fun <get-environment>(): com.davils.knot.environment/Environment // com.davils.kiro.application.addon.config/ConfigConfiguration.environment.<get-environment>|<get-environment>(){}[0]
+    final val profiles // com.davils.kiro.application.addon.config/ConfigConfiguration.profiles|{}profiles[0]
+        final fun <get-profiles>(): com.davils.kiro.application.addon.config/ProfilesConfiguration // com.davils.kiro.application.addon.config/ConfigConfiguration.profiles.<get-profiles>|<get-profiles>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.config/ConfigConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.config/ConfigConfiguration.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.config/ProfilesBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.config/ProfilesConfiguration> { // com.davils.kiro.application.addon.config/ProfilesBuilder|null[0]
+    final var environment // com.davils.kiro.application.addon.config/ProfilesBuilder.environment|{}environment[0]
+        final fun <get-environment>(): kotlin/String? // com.davils.kiro.application.addon.config/ProfilesBuilder.environment.<get-environment>|<get-environment>(){}[0]
+        final fun <set-environment>(kotlin/String?) // com.davils.kiro.application.addon.config/ProfilesBuilder.environment.<set-environment>|<set-environment>(kotlin.String?){}[0]
+
+    final fun active(kotlin/Array<out kotlin/String>...) // com.davils.kiro.application.addon.config/ProfilesBuilder.active|active(kotlin.Array<out|kotlin.String>...){}[0]
+}
+
+final class com.davils.kiro.application.addon.config/ProfilesConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.config/ProfilesConfiguration|null[0]
+    final val active // com.davils.kiro.application.addon.config/ProfilesConfiguration.active|{}active[0]
+        final fun <get-active>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.application.addon.config/ProfilesConfiguration.active.<get-active>|<get-active>(){}[0]
+    final val environment // com.davils.kiro.application.addon.config/ProfilesConfiguration.environment|{}environment[0]
+        final fun <get-environment>(): kotlin/String? // com.davils.kiro.application.addon.config/ProfilesConfiguration.environment.<get-environment>|<get-environment>(){}[0]
+    final val names // com.davils.kiro.application.addon.config/ProfilesConfiguration.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.application.addon.config/ProfilesConfiguration.names.<get-names>|<get-names>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.config/ProfilesConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.config/ProfilesConfiguration.toString|toString(){}[0]
+}
+
+final object com.davils.kiro.application.addon.config/Limits { // com.davils.kiro.application.addon.config/Limits|null[0]
+    final const val MAX_PROFILE_LENGTH // com.davils.kiro.application.addon.config/Limits.MAX_PROFILE_LENGTH|{}MAX_PROFILE_LENGTH[0]
+        final fun <get-MAX_PROFILE_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.config/Limits.MAX_PROFILE_LENGTH.<get-MAX_PROFILE_LENGTH>|<get-MAX_PROFILE_LENGTH>(){}[0]
+}
+
+final object com.davils.kiro.application.addon.config/ViolationCodes { // com.davils.kiro.application.addon.config/ViolationCodes|null[0]
+    final val DUPLICATE // com.davils.kiro.application.addon.config/ViolationCodes.DUPLICATE|{}DUPLICATE[0]
+        final fun <get-DUPLICATE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.config/ViolationCodes.DUPLICATE.<get-DUPLICATE>|<get-DUPLICATE>(){}[0]
+    final val INVALID_PREFIX // com.davils.kiro.application.addon.config/ViolationCodes.INVALID_PREFIX|{}INVALID_PREFIX[0]
+        final fun <get-INVALID_PREFIX>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.config/ViolationCodes.INVALID_PREFIX.<get-INVALID_PREFIX>|<get-INVALID_PREFIX>(){}[0]
+    final val INVALID_PROFILE // com.davils.kiro.application.addon.config/ViolationCodes.INVALID_PROFILE|{}INVALID_PROFILE[0]
+        final fun <get-INVALID_PROFILE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.config/ViolationCodes.INVALID_PROFILE.<get-INVALID_PROFILE>|<get-INVALID_PROFILE>(){}[0]
+    final val INVALID_RETENTION // com.davils.kiro.application.addon.config/ViolationCodes.INVALID_RETENTION|{}INVALID_RETENTION[0]
+        final fun <get-INVALID_RETENTION>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.config/ViolationCodes.INVALID_RETENTION.<get-INVALID_RETENTION>|<get-INVALID_RETENTION>(){}[0]
+    final val PLAINTEXT_SECRETS // com.davils.kiro.application.addon.config/ViolationCodes.PLAINTEXT_SECRETS|{}PLAINTEXT_SECRETS[0]
+        final fun <get-PLAINTEXT_SECRETS>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.config/ViolationCodes.PLAINTEXT_SECRETS.<get-PLAINTEXT_SECRETS>|<get-PLAINTEXT_SECRETS>(){}[0]
+    final val TOO_MANY // com.davils.kiro.application.addon.config/ViolationCodes.TOO_MANY|{}TOO_MANY[0]
+        final fun <get-TOO_MANY>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.config/ViolationCodes.TOO_MANY.<get-TOO_MANY>|<get-TOO_MANY>(){}[0]
+    final val UNKNOWN_PROFILE // com.davils.kiro.application.addon.config/ViolationCodes.UNKNOWN_PROFILE|{}UNKNOWN_PROFILE[0]
+        final fun <get-UNKNOWN_PROFILE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.config/ViolationCodes.UNKNOWN_PROFILE.<get-UNKNOWN_PROFILE>|<get-UNKNOWN_PROFILE>(){}[0]
+}
+
+final val com.davils.kiro.application.addon.config/Config // com.davils.kiro.application.addon.config/Config|{}Config[0]
+    final fun <get-Config>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.config/ConfigBuilder, com.davils.kiro.application.addon.config/ConfigConfiguration, com.davils.kiro.application.addon.config/Configs> // com.davils.kiro.application.addon.config/Config.<get-Config>|<get-Config>(){}[0]
+final val com.davils.kiro.application.addon.config/Configurations // com.davils.kiro.application.addon.config/Configurations|{}Configurations[0]
+    final fun <get-Configurations>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.config/ConfigDeclaration<*>> // com.davils.kiro.application.addon.config/Configurations.<get-Configurations>|<get-Configurations>(){}[0]
+
+final fun (com.davils.kiro.application.addon.config/ConfigBuilder).com.davils.kiro.application.addon.config.crash/crashReports(kotlin/Function1<com.davils.kiro.application.addon.config.crash/CrashReportsBuilder, kotlin/Unit> = ...) // com.davils.kiro.application.addon.config.crash/crashReports|crashReports@com.davils.kiro.application.addon.config.ConfigBuilder(kotlin.Function1<com.davils.kiro.application.addon.config.crash.CrashReportsBuilder,kotlin.Unit>){}[0]
+final fun <#A: kotlin/Any?> com.davils.kiro.application.addon.config/configurationOf(com.davils.konfig.core/ConfigDefinition<#A>, #A? = ..., kotlin/Function1<com.davils.kiro.application.addon.config/ConfigDeclarationBuilder<#A>, kotlin/Unit> = ...): com.davils.kiro.application.addon.config/ConfigDeclaration<#A> // com.davils.kiro.application.addon.config/configurationOf|configurationOf(com.davils.konfig.core.ConfigDefinition<0:0>;0:0?;kotlin.Function1<com.davils.kiro.application.addon.config.ConfigDeclarationBuilder<0:0>,kotlin.Unit>){0§<kotlin.Any?>}[0]

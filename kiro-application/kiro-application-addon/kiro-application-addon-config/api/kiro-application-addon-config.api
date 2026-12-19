@@ -1,0 +1,133 @@
+public final class com/davils/kiro/application/addon/config/ConfigBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun configuration (Lcom/davils/konfig/core/ConfigDefinition;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun configuration$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Lcom/davils/konfig/core/ConfigDefinition;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun connect (Lcom/davils/kiro/application/addon/config/ConfigConnector;)V
+	public final fun getEnvironment ()Lcom/davils/knot/environment/Environment;
+	public final fun profiles ([Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun profiles$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;[Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun secrets (Lkotlin/jvm/functions/Function1;)V
+	public final fun setEnvironment (Lcom/davils/knot/environment/Environment;)V
+}
+
+public final class com/davils/kiro/application/addon/config/ConfigConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getDeclarations ()Ljava/util/List;
+	public final fun getEnvironment ()Lcom/davils/knot/environment/Environment;
+	public final fun getProfiles ()Lcom/davils/kiro/application/addon/config/ProfilesConfiguration;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/kiro/application/addon/config/ConfigConnector {
+	public abstract fun declare (Lcom/davils/kaddon/core/addon/AddonSetup;)V
+	public abstract fun getConfigurations ()Ljava/util/List;
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun isApplied ()Z
+	public abstract fun start (Lcom/davils/kaddon/core/addon/AddonContext;Lcom/davils/kiro/application/addon/config/Configs;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/addon/config/ConfigDeclaration : com/davils/kore/core/validation/Validatable {
+	public final fun getDefinition ()Lcom/davils/konfig/core/ConfigDefinition;
+	public final fun getEnvironmentPrefix ()Ljava/lang/String;
+	public final fun getOnInvalid ()Lcom/davils/kiro/application/addon/config/OnInvalidText;
+	public final fun isFollowed ()Z
+	public final fun isProfiled ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/config/ConfigDeclarationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getEnvironmentPrefix ()Ljava/lang/String;
+	public final fun getOnInvalid ()Lcom/davils/kiro/application/addon/config/OnInvalidText;
+	public final fun isFollowed ()Z
+	public final fun isProfiled ()Z
+	public final fun setEnvironmentPrefix (Ljava/lang/String;)V
+	public final fun setFollowed (Z)V
+	public final fun setOnInvalid (Lcom/davils/kiro/application/addon/config/OnInvalidText;)V
+	public final fun setProfiled (Z)V
+}
+
+public final class com/davils/kiro/application/addon/config/ConfigDeclarationKt {
+	public static final fun configurationOf (Lcom/davils/konfig/core/ConfigDefinition;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/config/ConfigDeclaration;
+	public static synthetic fun configurationOf$default (Lcom/davils/konfig/core/ConfigDefinition;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/config/ConfigDeclaration;
+}
+
+public final class com/davils/kiro/application/addon/config/ConfigExtensionsKt {
+	public static final fun getConfigurations ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kiro/application/addon/config/ConfigKt {
+	public static final fun getConfig ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public abstract interface class com/davils/kiro/application/addon/config/Configs {
+	public abstract fun await (Lcom/davils/konfig/core/ConfigDefinition;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun find (Lcom/davils/konfig/core/ConfigDefinition;)Lcom/davils/konfig/store/Config;
+	public abstract fun getProfiles ()Ljava/util/List;
+}
+
+public final class com/davils/kiro/application/addon/config/Limits {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/config/Limits;
+	public static final field MAX_PROFILE_LENGTH I
+}
+
+public final class com/davils/kiro/application/addon/config/OnInvalidText : java/lang/Enum {
+	public static final field Defaults Lcom/davils/kiro/application/addon/config/OnInvalidText;
+	public static final field Refuse Lcom/davils/kiro/application/addon/config/OnInvalidText;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/config/OnInvalidText;
+	public static fun values ()[Lcom/davils/kiro/application/addon/config/OnInvalidText;
+}
+
+public final class com/davils/kiro/application/addon/config/ProfilesBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public final fun active ([Ljava/lang/String;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getEnvironment ()Ljava/lang/String;
+	public final fun setEnvironment (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/application/addon/config/ProfilesConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getActive ()Ljava/util/List;
+	public final fun getEnvironment ()Ljava/lang/String;
+	public final fun getNames ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/config/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/config/ViolationCodes;
+	public final fun getDUPLICATE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_PREFIX-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_PROFILE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_RETENTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getPLAINTEXT_SECRETS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getUNKNOWN_PROFILE-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/config/crash/CrashReportsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getKeep ()I
+	public final fun getMaxAge-UwyO8pc ()J
+	public final fun setKeep (I)V
+	public final fun setMaxAge-LRDsOJo (J)V
+}
+
+public final class com/davils/kiro/application/addon/config/crash/CrashReportsConfiguration : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kiro/application/addon/config/crash/CrashReportsConfiguration$Companion;
+	public static final field MAX_KEEP I
+	public final fun getKeep ()I
+	public final fun getMaxAge-UwyO8pc ()J
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/config/crash/CrashReportsConfiguration$Companion {
+}
+
+public final class com/davils/kiro/application/addon/config/crash/CrashReportsKt {
+	public static final fun crashReports (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun crashReports$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
