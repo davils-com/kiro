@@ -12,6 +12,7 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-components` | `com.davils:kiro-ui-components` | Buttons, inputs, menus, dialogs, sheets, tables, calendars, charts and more |
 | `kiro-ui-audio` | `com.davils:kiro-ui-audio` | Audio players as a bar, a card, a full view and a mini player, tinted by their cover, and audio visualizers: level meters, goniometer, oscilloscope, spectrum analyzer, spectrogram, desktop visualizers, waveform and timeline clips |
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
+| `kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The clipboard and drag and drop, for texts, links, images, files and objects of the application, within a window, between windows and with other programs |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
 | `kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` of an application, with its coordinated shutdown and its failure handler, and the `Kontext` addon on Kaddon, without a user interface |
 | `kiro-application-addon-config` | `com.davils:kiro-application-addon-config` | The `Config` addon: the configurations of an application through [konfig](https://github.com/davils-com/konfig), with profiles, a policy and live changes, and its crash reports |
@@ -19,7 +20,7 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-application-gradle` | `com.davils:kiro-application-gradle` | The Gradle plugin `com.davils.kiro.application`, which turns translations in YAML into typed Kotlin |
 | `kiro-translation-core` | `com.davils:kiro-translation-core` | Language tags, messages and the formats of numbers, currencies, units, dates and lists of CLDR, without a user interface |
 | `kiro-translation-data`, `kiro-translation-compiler` | `com.davils:kiro-translation-data`, `com.davils:kiro-translation-compiler` | The data of IANA and CLDR and the compiler the Gradle plugin starts; an application never depends on them |
-| `kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon (JVM only): the splash screen that shows the start of an application, and the tray with its menu and notifications |
+| `kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon (JVM only): the splash screen that shows the start of an application, the tray with its menu, and the notifications of the operating system |
 | `kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon: the files of an application through [Katalog](https://github.com/davils-com/katalog) |
 | `kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon: runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
 | `kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon: ties the application to the process of the JVM or to the window of the browser |
@@ -88,6 +89,42 @@ val custom = scene {
 
 Scenes stop their clock while the window is unfocused or hidden, step their quality down when frames run late and show
 a still frame under reduced motion.
+
+## Clipboard and drag and drop
+
+`kiro-ui-transfer` carries one `TransferContent` in as many forms as it has, so that every program picks the one it
+understands:
+
+```kotlin
+val InvoiceKey: TransferKey<Invoice> = transferKey("studio.invoice")
+
+val content = transferContent {
+    value(InvoiceKey, invoice)
+    text(invoice.number)
+    file(transferFile(invoice.path))
+}
+
+LocalTransferClipboard.current.write(content)
+
+Modifier.dragSource(content = { content }, actions = setOf(TransferAction.Move, TransferAction.Copy))
+
+Modifier.dropTarget(accepts = accepting(InvoiceKey), state = rememberDropTargetState()) { drop ->
+    inbox.add(drop.content[InvoiceKey])
+}
+```
+
+- **Every call answers.** The clipboard returns an `Outcome`: it is busy, the browser denied it, or the content is
+  too large. Nothing is swallowed.
+- **Objects stay in the application.** A `TransferKey` hands an object from one window to the next as it is; no other
+  program sees it or can forge one.
+- **Secrets leave again.** `clipboard.hold(content, 30.seconds)` asks the history of the clipboard to leave a password
+  out and takes it off after its time.
+- **What comes from outside is untrusted.** It is held to `Limits`, never deserialized, and HTML stays text.
+- **`DropZone`** of `kiro-ui-components` is the area for it, which also takes the clipboard, the keyboard and a screen
+  reader.
+
+In a browser, files can be dropped into the page but neither copied nor dragged out of it, and objects of the
+application are not kept on the clipboard.
 
 ## Desktop shell
 
@@ -476,7 +513,7 @@ from another server by itself. Give the theme a font that has them, or name a se
 The texts of Kiro itself are translated to German, and to French, Spanish, Italian, Dutch, Polish, Turkish and Arabic
 as drafts. Calendars other than the Gregorian one and the names of time zones are not supported yet.
 
-### Splash screen and tray
+### Splash screen, tray and notifications
 
 `Desktop` in `kiro-application-addon-desktop`, on the JVM only, is installed next to `Navigation` and adds what a
 desktop application has besides its windows:
@@ -506,9 +543,30 @@ install(Desktop) {
   drew itself. An addon with a `step` is named; every addon counts for the progress. When the start fails, it says so
   and stays until the user closes it. It shows a `CenteredSplash` unless `content { }` says otherwise.
 - **The tray** shows while the application runs, also without a window when the window kind has
-  `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries` and send notifications
-  with `addons.find(Desktop)?.notify(…)`. On a desktop without a tray `unsupported { }` runs instead.
-- **Both use the theme of `Navigation`**, whose windows are described in its `ui { }`, never here.
+  `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries`. On a
+  desktop without a tray `unsupported { }` runs instead.
+- **The notifications** are those of the operating system, described with `notifications { }`:
+
+  ```kotlin
+  addons.find(Desktop)?.notifications?.send(
+      notification("The export is ready") {
+          tag = "export"
+          action(id = "open", label = "Open") { router.links.open("/exports") }
+      },
+  )
+  ```
+
+  `send` says whether and how it was sent, so that the application can show a toast instead. One with the same `tag`
+  takes the place of the one before. Where the system cannot be used, notifications go to the tray, without actions.
+
+  | System | What it needs |
+  |---|---|
+  | Linux | A desktop with `org.freedesktop.Notifications`; no native code |
+  | macOS | An application that runs from its bundle, so not `./gradlew run`, and `--enable-native-access=ALL-UNNAMED` |
+  | Windows | `--enable-native-access=ALL-UNNAMED`; `applicationId` is the AppUserModelID of the shortcut of the installer |
+
+- **The splash screen and the tray use the theme of `Navigation`**, whose windows are described in its `ui { }`, never
+  here.
 
 What application code throws inside the navigation, such as a guard, a controller or a menu action, is contained, logged
 and reported to the failure handler of the application; a failure classified as fatal shuts the application down.

@@ -33,6 +33,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Timeline: `Waveform` that seeks, and the clips of an editing program, `AudioClip`, `ClipTrack`, `TimeRuler` and
     `ClipTimeline`, which ask through `TimelineAction` to select, move, trim, fade, change the gain of a clip, seek,
     scroll, zoom and switch mute, solo and record of a track, carried out by `TimelineState`.
+- **The clipboard and drag and drop in `kiro-ui-transfer`**, on the JVM and on WebAssembly:
+  - `TransferContent` holds one content as text, HTML, links, an image, files and objects of the application under a
+    typed `TransferKey`, which never leave the application.
+  - `TransferClipboard` reads, writes and empties the clipboard and says why it could not, with `hold` for secrets that
+    the history of the clipboard is asked to leave out and that are taken off after their time.
+  - `Modifier.dragSource` and `Modifier.dropTarget` within a window, between windows and with other programs, with the
+    action the person chose and a `DropTargetState` to show it.
+  - What comes from outside is held to `Limits` and never deserialized.
+- **`DropZone` in `kiro-ui-components`**, an area to drop and paste into that the keyboard and a screen reader reach.
+  `CodeBlockCopyButton` claims a copy only when the clipboard took it.
 - **The gallery of Kiro in `kiro-gallery`**, which shows every component in the light and the dark theme with the
   source of its demo, as a desktop application and in the browser. A demo can show several sections, each with its own
   box and its own code, as the Audio Player page does for the four players. The Audio Visualizer and Audio Timeline
@@ -130,8 +140,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `splash { }` shows the start of the application from before its first addon starts until its first window drew
     itself, with the addons that have a `step` by name and every addon in the progress, for a `minimumDuration`, with
     any content, and stays with a text when the start fails.
-  - `tray { }` shows the icon, the menu with `show`, `quit` and every entry of a Kiro menu, and the notifications of the
-    application; other addons add entries through `TrayEntries`. What its callbacks throw is contained and reported.
+  - `tray { }` shows the icon, the menu with `show`, `quit` and every entry of a Kiro menu; other addons add entries
+    through `TrayEntries`. What its callbacks throw is contained and reported.
+  - `notifications { }` sends the notifications of the operating system, through D-Bus on Linux, the notification center
+    on macOS and the toasts of Windows, with actions, tags that replace, a permission, a limit per minute and the tray
+    where the system cannot be used. `Notifications.send` says what became of one.
 - **The `Kontext` addon in `kiro-application-core`**, without a user interface of its own, installed in the `kaddon { }`
   of an application next to its own addons.
   - The `Kontext` addon, `com.davils.kiro.kontext`, a container of Kontext with the tracer, the meters, the event bus,

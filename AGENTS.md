@@ -15,13 +15,14 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-ui/kiro-ui-components` | `com.davils:kiro-ui-components` | The components, from buttons and inputs to menus, dialogs, tables, calendars and charts |
 | `kiro-ui/kiro-ui-audio` | `com.davils:kiro-ui-audio` | The audio players: bar, card, full view and mini player, their shared state and controls, tinted by the cover of the track; and the audio visualizers: meters, scopes, analyzers, desktop visualizers, the waveform and the clips of a timeline, which show the values a caller measured and analyze nothing themselves |
 | `kiro-ui/kiro-ui-motion` | `com.davils:kiro-ui-motion` | The motion engine: generative art in layered scenes (`Scene`, `Layer`, `MotionCanvas`), twenty-four arts in tiling, geometry, field, particle, gradient, grid and line families, shader arts with a canvas fallback, palettes, playback, power and quality policies, inputs, masks, export, diagnostics and the typewriter |
-| `kiro-ui/kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell, on the JVM only: the `ChromeWindow` with its title bar, the tray, the native application menu and dock, and the splash screens |
+| `kiro-ui/kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The transfer of content: one model for texts, links, images, files and objects of the application, the clipboard, and drag and drop; it knows nothing of the theme |
+| `kiro-ui/kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell, on the JVM only: the `ChromeWindow` with its title bar, the tray, the notifications of the operating system, the native application menu and dock, and the splash screens |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kiro.kotlin-library`, `kiro.ui-library` and `kiro.root`, and the Lucide generator |
 | `kiro-gallery` | - | The gallery: every component in a light and a dark theme with its source, as a desktop application and in the browser; never published |
 | `kiro-application/kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` with the shutdown, the failure handler and the extension points of an application, and the `Kontext` addon on Kaddon, without a user interface |
 | `kiro-application/kiro-application-addon` | - | The parent folder of the addons of Kiro outside of the core; a folder only, not a module |
 | `kiro-application/kiro-application-addon/kiro-application-addon-config` | `com.davils:kiro-application-addon-config` | The `Config` addon: the configurations of an application with konfig, and the block `crashReports` |
-| `kiro-application/kiro-application-addon/kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon, on the JVM only: the splash screen of the start and the tray |
+| `kiro-application/kiro-application-addon/kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon, on the JVM only: the splash screen of the start, the tray and the notifications |
 | `kiro-application/kiro-application-addon/kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon, the only part of Kiro that touches a file, with Katalog |
 | `kiro-application/kiro-application-addon/kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon, which runs kheck |
 | `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon, which ties an application to the process of the JVM or to the window of the browser through Knot |
@@ -77,7 +78,7 @@ and `kiro-application-addon-desktop`.
 - Code lives in `src/commonMain/kotlin`. What only the desktop can offer, such as AWT, window menus and native menu
   bars, lives in `src/jvmMain/kotlin`.
 - A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt` and
-  `<Role>.wasmJs.kt`, such as `ResizeCursors` and `ClipboardText`. No `expect` or `actual` class.
+  `<Role>.wasmJs.kt`, such as `ResizeCursors` and `PlatformClipboard`. No `expect` or `actual` class.
 - Resources, such as the bundled fonts and the license notices, are Compose resources in
   `src/commonMain/composeResources`, never Java resources, so that they load on both targets.
 
@@ -250,7 +251,9 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
 ## Files and configuration
 
 - **Only `FileSystem` touches a file.** Every other module of Kiro reads and writes through the file system of Katalog
-  that the addon hands out, by the schemes `config`, `data`, `cache`, `state`, `logs`, `system` and `policy`.
+  that the addon hands out, by the schemes `config`, `data`, `cache`, `state`, `logs`, `system` and `policy`. The one
+  exception is `TransferFile` of `kiro-ui-transfer`, which reads, never writes, a file a person dropped or pasted, up to
+  a limit the caller names; `kiro-ui` cannot depend on an addon.
 - **`FileSystem` is the second exception to "its stop closes".** It closes in the phase `Flush` after the task
   `kiro.<name>.logging`, whose name a test guards, because the logging may write to a file until then, and in its stop
   only when it is unloaded.
@@ -268,6 +271,27 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
   is never written over.
 - **No record, event or `toString` shows a value**, and a definition with secrets refuses them in plain text. The one
   exception is a binding of `Shortcuts` that was read and checked, because a conflict cannot be found without its keys.
+
+## Transfer and notifications
+
+- **What comes from outside is untrusted.** The clipboard and a drop are asked only for the formats of `Flavors`, never
+  for a serialized object, and held to `Limits` of `kiro-ui-transfer`. HTML is handed on as text and never shown.
+- **An object of the application never becomes bytes.** A `TransferKey` finds it by its name and its class, and the
+  flavor that carries it has a class that cannot be serialized, so no other program can forge one; a test guards that.
+- **No failure is swallowed.** The clipboard answers with an `Outcome`, a drop target calls `onRefuse`, a notification
+  is refused with a `NotificationRefusal`. Nothing claims a copy the clipboard did not take.
+- **Data of a drop is read while it is dropped**, because it is gone afterwards, and only in the forms the target takes.
+  In a browser it comes from the DOM event, since Compose hands out the data of an earlier drag that was cancelled.
+- **Dragging is never the only way.** A component that takes a drop takes the clipboard and the keyboard as well.
+- **A notification of the system goes through `NotificationHost`** of `kiro-ui-window`. Linux is reached through D-Bus
+  over a socket of the JDK, macOS and Windows through `java.lang.foreign`, and only with `--enable-native-access`. An
+  obstacle leads to the tray and is logged once, never to an exception.
+- **On macOS the bundle is checked before the notification center is touched**, which ends the process without one. An
+  id alone proves nothing, because the launcher of the JetBrains Runtime has one.
+- **Every native callback is contained**, because an exception that leaves one ends the process. The slots and ids of
+  `ToastInterfaces` come from the interface definitions of Windows and are never guessed.
+- **Signals are believed only from the service that answered** the notification, by its unique name on the bus.
+- **Nothing leaks.** No text, name of a file or tag of a notification reaches a log, an event or a `toString`.
 
 ## Keyboard and focus
 
