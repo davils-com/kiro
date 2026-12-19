@@ -1,0 +1,130 @@
+public final class com/davils/kiro/application/addon/desktop/DesktopBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	protected fun assemble ()Lcom/davils/kiro/application/addon/desktop/DesktopConfiguration;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun splash (Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun splash$default (Lcom/davils/kiro/application/addon/desktop/DesktopBuilder;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun tray (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kiro/application/addon/desktop/DesktopConfiguration : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public final fun getSplash ()Lcom/davils/kiro/application/addon/desktop/splash/SplashConfiguration;
+	public final fun getTray ()Lcom/davils/kiro/application/addon/desktop/tray/TrayConfiguration;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/desktop/DesktopExtensionsKt {
+	public static final fun getTrayEntries ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kiro/application/addon/desktop/DesktopKt {
+	public static final fun getDesktop ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public abstract interface class com/davils/kiro/application/addon/desktop/DesktopShell {
+	public abstract fun getTrayVisibility ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun notify (Lcom/davils/kiro/ui/window/tray/TrayNotification;)Z
+}
+
+public final class com/davils/kiro/application/addon/desktop/Limits {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/desktop/Limits;
+	public static final field MAX_STEPS I
+	public static final field MAX_TEXT_LENGTH I
+	public final fun getMAX_MINIMUM_DURATION-UwyO8pc ()J
+}
+
+public final class com/davils/kiro/application/addon/desktop/ViolationCodes {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/desktop/ViolationCodes;
+	public final fun getDUPLICATE_STEP-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_DURATION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TEXT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_ICON-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_STEPS-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/desktop/splash/SplashBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	protected fun assemble ()Lcom/davils/kiro/application/addon/desktop/splash/SplashConfiguration;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun content (Lkotlin/jvm/functions/Function3;)V
+	public final fun failure (Lkotlin/jvm/functions/Function1;)V
+	public final fun getCopyright ()Ljava/lang/String;
+	public final fun getEdition ()Ljava/lang/String;
+	public final fun getMinimumDuration-UwyO8pc ()J
+	public final fun getName ()Ljava/lang/String;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun getSubtitle ()Ljava/lang/String;
+	public final fun getVendor ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public final fun icon (Lkotlin/jvm/functions/Function2;)V
+	public final fun setCopyright (Ljava/lang/String;)V
+	public final fun setEdition (Ljava/lang/String;)V
+	public final fun setMinimumDuration-LRDsOJo (J)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setSubtitle (Ljava/lang/String;)V
+	public final fun setVendor (Ljava/lang/String;)V
+	public final fun setVersion (Ljava/lang/String;)V
+	public final fun step (Lcom/davils/kaddon/core/addon/Addon;Ljava/lang/String;)V
+	public final fun step-t8TA5nE (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun style (Lkotlin/jvm/functions/Function2;)V
+}
+
+public final class com/davils/kiro/application/addon/desktop/splash/SplashConfiguration : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public final fun getCopyright ()Ljava/lang/String;
+	public final fun getEdition ()Ljava/lang/String;
+	public final fun getMinimumDuration-UwyO8pc ()J
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSubtitle ()Ljava/lang/String;
+	public final fun getVendor ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/desktop/splash/SplashStart {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/window/splash/Splash;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/window/splash/Splash;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getOnClose ()Lkotlin/jvm/functions/Function0;
+	public final fun getSplash ()Lcom/davils/kiro/ui/window/splash/Splash;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/desktop/tray/TrayBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	public final fun action (Lkotlin/jvm/functions/Function1;)V
+	protected fun assemble ()Lcom/davils/kiro/application/addon/desktop/tray/TrayConfiguration;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun getTooltip ()Ljava/lang/String;
+	public final fun icon (Lkotlin/jvm/functions/Function2;)V
+	public final fun menu (Lkotlin/jvm/functions/Function1;)V
+	public final fun setTooltip (Ljava/lang/String;)V
+	public final fun unsupported (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kiro/application/addon/desktop/tray/TrayConfiguration : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public final fun getTooltip ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/kiro/application/addon/desktop/tray/TrayEntry {
+	public abstract fun describe (Lcom/davils/kiro/application/addon/desktop/tray/TrayMenuScope;)V
+}
+
+public abstract interface class com/davils/kiro/application/addon/desktop/tray/TrayMenuScope : com/davils/kiro/ui/components/menu/MenuScope {
+	public abstract fun contributions ()V
+	public abstract fun getSession ()Lcom/davils/kiro/application/addon/navigation/ui/DesktopSession;
+	public abstract fun isDark ()Z
+	public abstract fun quit (Ljava/lang/String;)V
+	public abstract fun show (Ljava/lang/String;)V
+}
+

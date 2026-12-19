@@ -1,0 +1,62 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.desktop
+
+import com.davils.kaddon.core.addon.Addon
+import com.davils.kaddon.core.addon.createAddon
+import com.davils.kiro.application.addon.desktop.internal.DesktopShellImpl
+import com.davils.kiro.application.addon.desktop.internal.SplashScreen
+import com.davils.kiro.application.addon.desktop.internal.TrayPart
+import com.davils.kiro.application.addon.navigation.ui.ApplicationParts
+import com.davils.kiro.application.addon.navigation.ui.StartScreens
+
+private const val ID: String = "com.davils.kiro.desktop"
+
+/**
+ * What an application has on the desktop besides its windows, configured by [DesktopBuilder] and installed next to
+ * `Navigation` with `install(Desktop) { … }`; its id is `com.davils.kiro.desktop`.
+ *
+ * - **The splash screen** shows from before the first addon starts until the first window drew itself, with the addons
+ *   the application gives a label as its steps. When the start fails, it says so and stays until the user closes it.
+ * - **The tray** shows an icon of the operating system with a menu from the moment the application runs until its
+ *   shutdown ended, also while no window is open. Other addons add entries through [TrayEntries].
+ *
+ * Both are shown by `run()` of the application, with the theme that `Navigation` sets in its `ui { }`; a navigation
+ * without one, and a host that `kiro { }` did not describe, refuse the addon. The windows themselves are described in
+ * the `ui { }` of `Navigation`.
+ *
+ * Code of the application that fails in the menu of the tray is contained, logged without its message and reported to
+ * the failure handler with an origin of the kind `desktop`.
+ *
+ * The instance is the [DesktopShell], through which other addons send notifications.
+ *
+ * @since 1.0.0
+ */
+public val Desktop: Addon<DesktopBuilder, DesktopConfiguration, DesktopShell> =
+    createAddon(id = ID, configuration = ::DesktopBuilder) {
+        val entries = declare(TrayEntries)
+        val tray = configuration.tray
+        val shell = DesktopShellImpl(isDescribed = tray != null)
+        configuration.splash?.let { splash -> extend(StartScreens, SplashScreen(splash = splash, identity = host)) }
+        tray?.let { described ->
+            extend(
+                ApplicationParts,
+                TrayPart(tray = described, name = host.name, contributions = entries, shell = shell),
+            )
+        }
+        start { shell }
+    }

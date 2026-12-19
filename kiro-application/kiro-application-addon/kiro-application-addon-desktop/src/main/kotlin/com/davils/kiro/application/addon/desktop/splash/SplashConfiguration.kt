@@ -1,0 +1,93 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.desktop.splash
+
+import com.davils.kaddon.core.StartFailure
+import com.davils.kiro.application.addon.desktop.Limits
+import com.davils.kiro.application.addon.desktop.ViolationCodes
+import com.davils.kiro.application.addon.desktop.internal.SplashLook
+import com.davils.kiro.application.addon.desktop.internal.Step
+import com.davils.kiro.application.addon.desktop.internal.line
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.time.Duration
+
+/**
+ * The validated description of a splash screen, as [SplashBuilder] describes it.
+ *
+ * Immutable.
+ *
+ * @property name the name of the application, or `null` for that of its identity.
+ * @property version the version, or `null` for that of the identity of the application.
+ * @property subtitle a line that describes the application, or `null` for none.
+ * @property edition the edition, or `null` for none.
+ * @property vendor the name of the vendor, or `null` for none.
+ * @property copyright the copyright notice, or `null` for none.
+ * @property minimumDuration how long the splash screen shows at least.
+ * @param steps the named steps.
+ * @param failure returns the text of a failed start.
+ * @param look the icon, the style and the content of the window.
+ * @since 1.0.0
+ */
+public class SplashConfiguration internal constructor(
+    public val name: String?,
+    public val version: String?,
+    public val subtitle: String?,
+    public val edition: String?,
+    public val vendor: String?,
+    public val copyright: String?,
+    public val minimumDuration: Duration,
+    internal val steps: List<Step>,
+    internal val failure: (StartFailure) -> String,
+    internal val look: SplashLook,
+) : Validatable {
+    override fun ValidationScope.validate() {
+        line(::name, name)
+        line(::version, version)
+        line(::subtitle, subtitle)
+        line(::edition, edition)
+        line(::vendor, vendor)
+        line(::copyright, copyright)
+        val isAllowed = minimumDuration in Duration.ZERO..Limits.MAX_MINIMUM_DURATION
+        if (!isAllowed) {
+            fail(
+                ::minimumDuration,
+                "must not be negative or longer than ${Limits.MAX_MINIMUM_DURATION}",
+                ViolationCodes.INVALID_DURATION,
+            )
+        }
+        validateSteps()
+    }
+
+    /**
+     * Shows the number of steps and the shortest time.
+     *
+     * @return the configuration as text.
+     * @since 1.0.0
+     */
+    override fun toString(): String = "SplashConfiguration(steps=${steps.size}, minimumDuration=$minimumDuration)"
+
+    private fun ValidationScope.validateSteps() {
+        each(::steps, steps) { step -> line(step::label, step.label) }
+        if (steps.size > Limits.MAX_STEPS) {
+            fail(::steps, "must hold at most ${Limits.MAX_STEPS}", ViolationCodes.TOO_MANY_STEPS)
+        }
+        val addons = steps.map { step -> step.addon }
+        val isUnique = addons.size == addons.toSet().size
+        if (!isUnique) fail(::steps, "must name every addon once", ViolationCodes.DUPLICATE_STEP)
+    }
+}
