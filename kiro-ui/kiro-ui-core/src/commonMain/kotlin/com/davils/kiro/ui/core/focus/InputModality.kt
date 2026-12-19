@@ -20,6 +20,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.KeyEvent
 
 /**
  * Remembers whether the user last worked with the keyboard or with a pointer, so that controls show their focus ring
@@ -33,6 +34,8 @@ import androidx.compose.runtime.setValue
  */
 @Stable
 public class InputModality {
+    private var textKey: Any? = null
+
     /**
      * Whether the last input came from the keyboard; false until the first key is pressed and after every press of a
      * pointer.
@@ -58,5 +61,19 @@ public class InputModality {
      */
     public fun onPointer() {
         isKeyboard = false
+    }
+
+    /**
+     * Returns whether [event] went to an element that takes text, one with [textInput] such as every text field of
+     * Kiro, so that a key that types a character is left to it.
+     *
+     * @param event the event of the keyboard, while it is handled.
+     * @return whether the event went to a text input.
+     * @since 1.0.0
+     */
+    public fun isTextInput(event: KeyEvent): Boolean = textKey === event.nativeKeyEvent
+
+    internal fun onTextKey(event: KeyEvent) {
+        textKey = event.nativeKeyEvent
     }
 }

@@ -288,6 +288,14 @@ final class com.davils.kiro.ui.core.elevation/Shadows { // com.davils.kiro.ui.co
     }
 }
 
+final class com.davils.kiro.ui.core.focus/FocusRegions { // com.davils.kiro.ui.core.focus/FocusRegions|null[0]
+    constructor <init>() // com.davils.kiro.ui.core.focus/FocusRegions.<init>|<init>(){}[0]
+
+    final fun next(): kotlin/Boolean // com.davils.kiro.ui.core.focus/FocusRegions.next|next(){}[0]
+    final fun previous(): kotlin/Boolean // com.davils.kiro.ui.core.focus/FocusRegions.previous|previous(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.core.focus/FocusRegions.toString|toString(){}[0]
+}
+
 final class com.davils.kiro.ui.core.focus/FocusRing { // com.davils.kiro.ui.core.focus/FocusRing|null[0]
     constructor <init>(androidx.compose.ui.unit/Dp = ..., kotlin/Float = ...) // com.davils.kiro.ui.core.focus/FocusRing.<init>|<init>(androidx.compose.ui.unit.Dp;kotlin.Float){}[0]
 
@@ -302,12 +310,24 @@ final class com.davils.kiro.ui.core.focus/FocusRing { // com.davils.kiro.ui.core
     final fun toString(): kotlin/String // com.davils.kiro.ui.core.focus/FocusRing.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.ui.core.focus/FocusScopeState { // com.davils.kiro.ui.core.focus/FocusScopeState|null[0]
+    constructor <init>() // com.davils.kiro.ui.core.focus/FocusScopeState.<init>|<init>(){}[0]
+
+    final var hasFocus // com.davils.kiro.ui.core.focus/FocusScopeState.hasFocus|{}hasFocus[0]
+        final fun <get-hasFocus>(): kotlin/Boolean // com.davils.kiro.ui.core.focus/FocusScopeState.hasFocus.<get-hasFocus>|<get-hasFocus>(){}[0]
+
+    final fun forget() // com.davils.kiro.ui.core.focus/FocusScopeState.forget|forget(){}[0]
+    final fun requestFocus(): kotlin/Boolean // com.davils.kiro.ui.core.focus/FocusScopeState.requestFocus|requestFocus(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.core.focus/FocusScopeState.toString|toString(){}[0]
+}
+
 final class com.davils.kiro.ui.core.focus/InputModality { // com.davils.kiro.ui.core.focus/InputModality|null[0]
     constructor <init>() // com.davils.kiro.ui.core.focus/InputModality.<init>|<init>(){}[0]
 
     final var isKeyboard // com.davils.kiro.ui.core.focus/InputModality.isKeyboard|{}isKeyboard[0]
         final fun <get-isKeyboard>(): kotlin/Boolean // com.davils.kiro.ui.core.focus/InputModality.isKeyboard.<get-isKeyboard>|<get-isKeyboard>(){}[0]
 
+    final fun isTextInput(androidx.compose.ui.input.key/KeyEvent): kotlin/Boolean // com.davils.kiro.ui.core.focus/InputModality.isTextInput|isTextInput(androidx.compose.ui.input.key.KeyEvent){}[0]
     final fun onKeyboard() // com.davils.kiro.ui.core.focus/InputModality.onKeyboard|onKeyboard(){}[0]
     final fun onPointer() // com.davils.kiro.ui.core.focus/InputModality.onPointer|onPointer(){}[0]
 }
@@ -793,9 +813,13 @@ final val com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_Bo
 final val com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_ShadowLayer$stableprop // com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_ShadowLayer$stableprop|#static{}com_davils_kiro_ui_core_elevation_ShadowLayer$stableprop[0]
 final val com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_ShadowStrength$stableprop // com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_ShadowStrength$stableprop|#static{}com_davils_kiro_ui_core_elevation_ShadowStrength$stableprop[0]
 final val com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_Shadows$stableprop // com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_Shadows$stableprop|#static{}com_davils_kiro_ui_core_elevation_Shadows$stableprop[0]
+final val com.davils.kiro.ui.core.focus/LocalFocusRegions // com.davils.kiro.ui.core.focus/LocalFocusRegions|{}LocalFocusRegions[0]
+    final fun <get-LocalFocusRegions>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.ui.core.focus/FocusRegions?> // com.davils.kiro.ui.core.focus/LocalFocusRegions.<get-LocalFocusRegions>|<get-LocalFocusRegions>(){}[0]
 final val com.davils.kiro.ui.core.focus/LocalInputModality // com.davils.kiro.ui.core.focus/LocalInputModality|{}LocalInputModality[0]
     final fun <get-LocalInputModality>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.ui.core.focus/InputModality?> // com.davils.kiro.ui.core.focus/LocalInputModality.<get-LocalInputModality>|<get-LocalInputModality>(){}[0]
+final val com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusRegions$stableprop // com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusRegions$stableprop|#static{}com_davils_kiro_ui_core_focus_FocusRegions$stableprop[0]
 final val com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusRing$stableprop // com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusRing$stableprop|#static{}com_davils_kiro_ui_core_focus_FocusRing$stableprop[0]
+final val com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusScopeState$stableprop // com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusScopeState$stableprop|#static{}com_davils_kiro_ui_core_focus_FocusScopeState$stableprop[0]
 final val com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_InputModality$stableprop // com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_InputModality$stableprop|#static{}com_davils_kiro_ui_core_focus_InputModality$stableprop[0]
 final val com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_AmbientMotion$stableprop // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_AmbientMotion$stableprop|#static{}com_davils_kiro_ui_core_motion_AmbientMotion$stableprop[0]
 final val com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Durations$stableprop // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Durations$stableprop|#static{}com_davils_kiro_ui_core_motion_Durations$stableprop[0]
@@ -835,6 +859,11 @@ final val com.davils.kiro.ui.core/com_davils_kiro_ui_core_Theme$stableprop // co
 final fun (androidx.compose.foundation.interaction/InteractionSource).com.davils.kiro.ui.core.focus/collectIsFocusVisibleAsState(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.runtime/State<kotlin/Boolean> // com.davils.kiro.ui.core.focus/collectIsFocusVisibleAsState|collectIsFocusVisibleAsState@androidx.compose.foundation.interaction.InteractionSource(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (androidx.compose.ui.graphics/Color).com.davils.kiro.ui.core.color/mix(androidx.compose.ui.graphics/Color, kotlin/Float): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/mix|mix@androidx.compose.ui.graphics.Color(androidx.compose.ui.graphics.Color;kotlin.Float){}[0]
 final fun (androidx.compose.ui.graphics/Color).com.davils.kiro.ui.core.color/toOklch(): com.davils.kiro.ui.core.color/Oklch // com.davils.kiro.ui.core.color/toOklch|toOklch@androidx.compose.ui.graphics.Color(){}[0]
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/focusAnchor(kotlin/String?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/focusAnchor|focusAnchor@androidx.compose.ui.Modifier(kotlin.String?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/focusRegion(com.davils.kiro.ui.core.focus/FocusScopeState?, com.davils.kiro.ui.core.focus/FocusRegions?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/focusRegion|focusRegion@androidx.compose.ui.Modifier(com.davils.kiro.ui.core.focus.FocusScopeState?;com.davils.kiro.ui.core.focus.FocusRegions?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/focusScope(com.davils.kiro.ui.core.focus/FocusScopeState, kotlin/Boolean = ..., kotlin/Boolean = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/focusScope|focusScope@androidx.compose.ui.Modifier(com.davils.kiro.ui.core.focus.FocusScopeState;kotlin.Boolean;kotlin.Boolean){}[0]
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/initialFocus(): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/initialFocus|initialFocus@androidx.compose.ui.Modifier(){}[0]
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/textInput(): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/textInput|textInput@androidx.compose.ui.Modifier(){}[0]
 final fun (com.davils.kiro.translation.core.message/Message).com.davils.kiro.ui.core.translation/text(androidx.compose.runtime/Composer?, kotlin/Int): kotlin/String // com.davils.kiro.ui.core.translation/text|text@com.davils.kiro.translation.core.message.Message(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (com.davils.kiro.ui.core.color/Oklch).com.davils.kiro.ui.core.color/toColor(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/toColor|toColor@com.davils.kiro.ui.core.color.Oklch(){}[0]
 final fun (com.davils.kiro.ui.core.spacing/Spacing).com.davils.kiro.ui.core.spacing/invoke(kotlin/Float): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.core.spacing/invoke|invoke@com.davils.kiro.ui.core.spacing.Spacing(kotlin.Float){}[0]
@@ -850,8 +879,11 @@ final fun com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_Bo
 final fun com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_ShadowLayer$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_ShadowLayer$stableprop_getter|com_davils_kiro_ui_core_elevation_ShadowLayer$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_ShadowStrength$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_ShadowStrength$stableprop_getter|com_davils_kiro_ui_core_elevation_ShadowStrength$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_Shadows$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.elevation/com_davils_kiro_ui_core_elevation_Shadows$stableprop_getter|com_davils_kiro_ui_core_elevation_Shadows$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusRegions$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusRegions$stableprop_getter|com_davils_kiro_ui_core_focus_FocusRegions$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusRing$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusRing$stableprop_getter|com_davils_kiro_ui_core_focus_FocusRing$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusScopeState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_FocusScopeState$stableprop_getter|com_davils_kiro_ui_core_focus_FocusScopeState$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_InputModality$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.focus/com_davils_kiro_ui_core_focus_InputModality$stableprop_getter|com_davils_kiro_ui_core_focus_InputModality$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.core.focus/rememberFocusScopeState(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.core.focus/FocusScopeState // com.davils.kiro.ui.core.focus/rememberFocusScopeState|rememberFocusScopeState(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_AmbientMotion$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_AmbientMotion$stableprop_getter|com_davils_kiro_ui_core_motion_AmbientMotion$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Durations$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Durations$stableprop_getter|com_davils_kiro_ui_core_motion_Durations$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Easings$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_Easings$stableprop_getter|com_davils_kiro_ui_core_motion_Easings$stableprop_getter(){}[0]

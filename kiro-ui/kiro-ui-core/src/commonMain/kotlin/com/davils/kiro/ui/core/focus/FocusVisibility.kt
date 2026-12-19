@@ -32,6 +32,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import com.davils.kiro.ui.core.focus.internal.TextInputElement
 
 /**
  * The [InputModality] of the composition, or null outside of a [com.davils.kiro.ui.core.ThemeProvider], where every
@@ -56,6 +57,15 @@ public fun InteractionSource.collectIsFocusVisibleAsState(): State<Boolean> {
         derivedStateOf { isFocused && modality?.isKeyboard != false }
     }
 }
+
+/**
+ * Marks an element that takes text, so that [InputModality.isTextInput] knows the keys that type into it. Every text
+ * field of Kiro has it; a text field of Compose Foundation needs it, in front of the field.
+ *
+ * @return the modifier.
+ * @since 1.0.0
+ */
+public fun Modifier.textInput(): Modifier = this.then(TextInputElement)
 
 internal fun Modifier.trackInputModality(modality: InputModality): Modifier {
     val keyed = onPreviewKeyEvent { event ->

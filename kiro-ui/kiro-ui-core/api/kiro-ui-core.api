@@ -257,6 +257,24 @@ public final class com/davils/kiro/ui/core/elevation/Shadows$Companion {
 	public static synthetic fun from-DxMtmZc$default (Lcom/davils/kiro/ui/core/elevation/Shadows$Companion;JLcom/davils/kiro/ui/core/elevation/ShadowStrength;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/elevation/Shadows;
 }
 
+public final class com/davils/kiro/ui/core/focus/FocusAnchorsKt {
+	public static final fun focusAnchor (Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+	public static final fun initialFocus (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+}
+
+public final class com/davils/kiro/ui/core/focus/FocusRegions {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun next ()Z
+	public final fun previous ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/focus/FocusRegionsKt {
+	public static final fun focusRegion (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/core/focus/FocusScopeState;Lcom/davils/kiro/ui/core/focus/FocusRegions;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+	public static final fun getLocalFocusRegions ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
 public final class com/davils/kiro/ui/core/focus/FocusRing {
 	public static final field $stable I
 	public fun <init> ()V
@@ -271,15 +289,31 @@ public final class com/davils/kiro/ui/core/focus/FocusRing {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/core/focus/FocusScopeState {
+	public static final field $stable I
+	public final fun forget ()V
+	public final fun getHasFocus ()Z
+	public final fun requestFocus ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/focus/FocusScopesKt {
+	public static final fun focusScope (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/core/focus/FocusScopeState;ZZ)Landroidx/compose/ui/Modifier;
+	public static synthetic fun focusScope$default (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/core/focus/FocusScopeState;ZZILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+	public static final fun rememberFocusScopeState (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/core/focus/FocusScopeState;
+}
+
 public final class com/davils/kiro/ui/core/focus/FocusVisibilityKt {
 	public static final fun collectIsFocusVisibleAsState (Landroidx/compose/foundation/interaction/InteractionSource;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
 	public static final fun getLocalInputModality ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun textInput (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/davils/kiro/ui/core/focus/InputModality {
 	public static final field $stable I
 	public fun <init> ()V
 	public final fun isKeyboard ()Z
+	public final fun isTextInput-ZmokQxo (Ljava/lang/Object;)Z
 	public final fun onKeyboard ()V
 	public final fun onPointer ()V
 }

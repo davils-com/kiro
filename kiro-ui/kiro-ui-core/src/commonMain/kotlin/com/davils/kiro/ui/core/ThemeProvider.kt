@@ -29,8 +29,12 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.FocusRegions
+import com.davils.kiro.ui.core.focus.FocusScopeState
 import com.davils.kiro.ui.core.focus.InputModality
+import com.davils.kiro.ui.core.focus.LocalFocusRegions
 import com.davils.kiro.ui.core.focus.LocalInputModality
+import com.davils.kiro.ui.core.focus.focusScope
 import com.davils.kiro.ui.core.focus.trackInputModality
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.core.typography.bundledFontFamilies
@@ -113,7 +117,12 @@ private fun withFormats(theme: Theme): Theme {
 private fun InputModalityScope(content: @Composable () -> Unit) {
     if (LocalInputModality.current != null) return content()
     val modality = remember { InputModality() }
-    CompositionLocalProvider(LocalInputModality provides modality) {
-        Box(modifier = Modifier.trackInputModality(modality), propagateMinConstraints = true) { content() }
+    val scope = remember { FocusScopeState() }
+    val regions = remember { FocusRegions() }
+    CompositionLocalProvider(LocalInputModality provides modality, LocalFocusRegions provides regions) {
+        Box(
+            modifier = Modifier.trackInputModality(modality).focusScope(scope),
+            propagateMinConstraints = true,
+        ) { content() }
     }
 }
