@@ -25,6 +25,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-application/kiro-application-addon/kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon, the only part of Kiro that touches a file, with Katalog |
 | `kiro-application/kiro-application-addon/kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon, which runs kheck |
 | `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon, which ties an application to the process of the JVM or to the window of the browser through Knot |
+| `kiro-application/kiro-application-addon/kiro-application-addon-shortcut` | `com.davils:kiro-application-addon-shortcut` | The `Shortcuts` addon: actions, contexts and key sequences, the keymap with its conflicts, the host that carries them out, the overview and the capture of keys; it knows nothing of the navigation, which builds on it |
 | `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
 | `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | `testApplication`, and the test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory |
 | `kiro-application/kiro-application-addon/kiro-application-addon-translation` | `com.davils:kiro-application-addon-translation` | The `Translation` addon: the language of an application, its choice and its change while it runs, and the block `language()` |
@@ -148,9 +149,9 @@ The test rules of Kore apply. In addition:
 - Every module applies exactly one plugin and declares nothing but its description and its dependencies: `kiro.lucide`
   for `kiro-ui-icons`, `kiro.gallery` for `kiro-gallery`, `kiro.desktop-library` for `kiro-ui-window` and
   `kiro-application-addon-desktop`, `kiro.kotlin-library` for `kiro-application-core`,
-  `kiro-application-addon-filesystem`, `kiro-application-addon-logging` and
-  `kiro-application-addon-process`, `kiro.serialization-library` for `kiro-application-addon-config`,
-  `kiro.ui-serialization-library` for `kiro-application-addon-navigation`, `kiro.ui-library` for the other
+  `kiro-application-addon-filesystem`, `kiro-application-addon-logging` and `kiro-application-addon-process`,
+  `kiro.serialization-library` for `kiro-application-addon-config`, `kiro.ui-serialization-library` for
+  `kiro-application-addon-navigation` and `kiro-application-addon-shortcut`, `kiro.ui-library` for the other
   modules, among them `kiro-application-testing`, `kiro.kotlin-library` for `kiro-translation-core`,
   `kiro.jvm-library` for `kiro-translation-compiler`, `kiro.language-data` for `kiro-translation-data`,
   `kiro.gradle-plugin` for `kiro-application-gradle` and `kiro.serialization-library` for
@@ -197,8 +198,8 @@ The test rules of Kore apply. In addition:
 
 ## Application framework
 
-The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation`, `Desktop`, `Logging`, `Process`,
-`FileSystem`, `Config` and `Translation` in the modules of `kiro-application-addon`; the addon system is
+The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation`, `Shortcuts`, `Desktop`, `Logging`,
+`Process`, `FileSystem`, `Config` and `Translation` in the modules of `kiro-application-addon`; the addon system is
 [Kaddon](https://github.com/davils-com/kaddon). An application describes itself with `kiro { }` and installs the addons
 of Kiro next to its own in its `kaddon { }`, such as `install(Navigation) { … }` and `install(Process)`. There is no
 other kind of addon and no block of `kiro { }` for one. These rules keep them fit for critical infrastructure:
@@ -265,7 +266,30 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
 - **Nothing fails silently.** A text that is not valid refuses the start, or with `OnInvalidText.Defaults` leaves the
   defaults; while the application runs the last good value stays. Either way the log and the health say so, and the text
   is never written over.
-- **No record, event or `toString` shows a value**, and a definition with secrets refuses them in plain text.
+- **No record, event or `toString` shows a value**, and a definition with secrets refuses them in plain text. The one
+  exception is a binding of `Shortcuts` that was read and checked, because a conflict cannot be found without its keys.
+
+## Keyboard and focus
+
+- **A key starts an action only when it is certain which.** Two descriptions with the same keys refuse the start,
+  checked for every `KeyPlatform` at once. In a running keymap the weight decides: a policy, a protected action, a
+  change, a default; two of equal weight start neither. A shortcut that begins a sequence conflicts with it like the
+  same keys.
+- **No conflict is silent.** Each one is a `KeymapFinding`, logged once as a warning, published, counted and shown in
+  `Keymap.findings`; one without a winner degrades the health. A new way to lose a binding gets a `FindingKind`.
+- **The focused element goes first.** Shortcuts are handled on the way out, never in front of the element, except for an
+  action described with `isPreemptive`, whose keys type nothing. A key that types a character, also through AltGr,
+  Option or an input method, never starts an action in a text input; every text field carries `Modifier.textInput()`.
+- **Keys are never recorded.** Log, events and meters name the action that was started, never a key that was pressed.
+  Only `ShortcutCapture` keeps keys, while a person records them, and every shortcut rests meanwhile.
+- **The letter counts, not its place.** In a browser Compose reports the place of a key; `characterOf` reads the letter,
+  so that Y and Z are right on every keyboard.
+- **Handlers run contained, once at a time and under the roles of their action**, and a held key starts an action once.
+- **The focus never goes dead.** A window, a page, a dialog and a `ShortcutScope` are a `focusScope`, which takes the
+  focus when its focused element disappears or is disabled. A focusable component carries `focusAnchor()` in front of
+  the modifier that makes it focusable, so that a scope can return to it; no component requests the focus for itself
+  where `initialFocus()` says the same.
+- **A page that comes takes the focus, a page that goes takes none**, and a back returns to the element that had it.
 
 ## Translations
 

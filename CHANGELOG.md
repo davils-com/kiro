@@ -109,6 +109,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The appearance of an application in `kiro-application-addon-navigation`**: `Router.appearance` with `ColorMode`, the
   scale of the texts and reduced motion, which `theme { }` gets, and the extension points `Appearances` and
   `SnapshotStores`.
+- **The `Shortcuts` addon in `kiro-application-addon-shortcut`**, `com.davils.kiro.shortcuts`, on the JVM and on
+  WebAssembly:
+  - Actions with a stable id, a title that can be translated, default bindings, roles and options, for the whole
+    application or for a context, and key sequences of up to three shortcuts with a time limit that can be switched
+    off.
+  - `ShortcutHost`, `ShortcutScope`, `ShortcutLayer` and `ShortcutHandler` carry them out: the focused element first,
+    then from the inside to the outside, never while a text field takes the key, and resting while a dialog is open.
+  - The `Keymap` with `bindingsOf`, `check`, `rebind` and `reset`, for a settings page of the application, and
+    `ShortcutCapture`, which records keys.
+  - Conflicts that refuse the start when they are described, and otherwise are decided by weight and told in the log, as
+    an event, in a meter, in `Keymap.findings` and in the health; also keys the system keeps or a browser lacks.
+  - `shortcuts()` of `Config` keeps the changed bindings in `shortcuts.yaml`, live and under a policy.
+  - `ShortcutOverview`, `PendingShortcut` and `shortcutTextOf` show what works, what has begun and the keys of an
+    action.
+- **The focus of the keyboard in `kiro-ui-core`**: `focusScope`, which returns to the last element and takes the focus
+  when the focused one disappears or is disabled, `focusAnchor`, `initialFocus`, `FocusRegions` with `focusRegion`, and
+  `textInput`. The components, dialogs, sheets, drawers and popovers use them.
 - **The `Desktop` addon in `kiro-application-addon-desktop`**, `com.davils.kiro.desktop`, on the JVM only:
   - `splash { }` shows the start of the application from before its first addon starts until its first window drew
     itself, with the addons that have a `step` by name and every addon in the progress, for a `minimumDuration`, with
@@ -146,6 +163,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - On screen: `Outlet` with the `LeaveDialog`, the shells `PlainShell`, `SidebarShell` and `TabbedShell`, the widgets
     `MenuSidebar` (with a filter, collapsible groups, group badges and an empty slot), `MenuBar`, `SectionTabs`,
     `HistoryButtons` and `HistoryBreadcrumb`, and `NavigationInput` for the back keys, mouse buttons and shortcuts.
+  - The keys of `NavigationActions` and of every menu entry belong to the keymap of `Shortcuts`, where they can be
+    changed; menus and the menu bar of macOS show the keys that work now. A new page takes the focus, a back returns it,
+    F6 moves between the regions of a window, and in a browser the window takes the focus without a click.
   - On the desktop, `Windows` shows every window as a `ChromeWindow`, reports and restores its place, size and mode,
     and `ApplicationMenu` connects the router to the native menu; in the browser, `WebWindow` and `WebWindowPlatform`
     follow the history of the browser with one entry per page and a base path.

@@ -23,6 +23,7 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon: the files of an application through [Katalog](https://github.com/davils-com/katalog) |
 | `kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon: runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
 | `kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon: ties the application to the process of the JVM or to the window of the browser |
+| `kiro-application-addon-shortcut` | `com.davils:kiro-application-addon-shortcut` | The `Shortcuts` addon: keyboard shortcuts for the whole application and for parts of a window, key sequences, bindings that the user and an administrator change, the conflicts between them, and an overview |
 | `kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: typed routes, destinations with their content, the stack and the guards of every window, menus, links and snapshots, and the shells, widgets and hosts that show them on the desktop and in the browser |
 | `kiro-application-testing` | `com.davils:kiro-application-testing` | Test support: a test application, and test doubles for the navigation: a test host, recording routers, scripted guards, a fake window platform and a snapshot store in memory |
 
@@ -284,6 +285,67 @@ suspend fun main() {
   ends right after the shutdown, so work that must always happen belongs into a task of the shutdown.
 - **Without `ui { }`** the navigation draws nothing. An application that composes itself starts with `start()` and
   shows the `Router` with `Windows` and `ApplicationMenu`, or with `WebWindow`.
+
+### Keyboard
+
+`Shortcuts` starts actions from the keyboard. An action has a stable id, its default keys and, when it applies only in
+a part of a window, a context; what it does is said where it happens:
+
+```kotlin
+val Editor = shortcutContext("editor", title = "Editor")
+
+val Save = shortcutAction("editor.save", title = "Save", context = Editor) {
+    binding(shortcut("S", KeyModifier.Primary))
+}
+
+val Search = shortcutAction("app.search", title = "Search") {
+    binding(sequence(shortcut("K", KeyModifier.Primary), shortcut("S", KeyModifier.Primary)))
+}
+
+install(Shortcuts) {
+    actions(Save)
+    handle(Search) { openSearch() }
+}
+install(Config) { shortcuts() }
+
+ShortcutScope(Editor) {
+    ShortcutHandler(Save, isEnabled = canSave) { save() }
+}
+```
+
+- **`Primary`** is Command on Apple platforms and Control elsewhere. `apple(…)` and `browser(…)` replace the defaults
+  only where a platform has a habit of its own.
+- **The element with the focus goes first**, then the innermost `ShortcutScope` and outwards, last the whole
+  application. So a text field keeps its keys, a key that types never starts an action in one, and while a dialog is
+  open the rest of the window rests. `isPreemptive` and `isAvailableInDialogs` are for actions such as an emergency
+  stop.
+- **Every binding can be changed** in `shortcuts.yaml`, while the application runs, and an administrator can enforce it:
+
+  ```yaml
+  bindings:
+    editor.save: [Primary+Shift+S]
+    app.search: ["Primary+K Primary+F", F3]
+    navigation.back: []
+  sequenceTimeoutMillis: 1500
+  ```
+
+- **Conflicts are told, never guessed.** Two descriptions with the same keys refuse the start, for every platform at
+  once. When a changed binding takes the keys of another action, a policy wins over a protected action, over a change,
+  over a default; two of equal weight start neither. Each conflict is a warning in the log with both actions, the keys
+  and where they come from, an event, a meter and an entry of `Keymap.findings`, and one without a winner degrades the
+  health.
+- **A settings page of your own** has everything in the `Keymap`: `actions`, `bindingsOf`, `findings`, `check` before a
+  change, `rebind` and `reset`, and `rememberShortcutCapture` to record keys.
+- **A title is a text or a `Message`**, which follows the language of the application.
+- **`ShortcutOverview`** shows the shortcuts that work right now, `PendingShortcut` a sequence that has begun, and
+  `shortcutTextOf` the keys of an action for a tooltip.
+
+The navigation brings its own actions, such as `navigation.back` and F6 between the regions of a window, and the
+entries of its menus, which always show the keys that work now.
+
+The focus of the keyboard is kept by `kiro-ui-core`: `Modifier.focusScope` returns it to the last element and catches it
+when the focused element disappears or is disabled, `initialFocus` says where a page or a dialog begins, and
+`focusRegion` makes a region. Dialogs, pages and windows of Kiro use them already.
 
 ### Files and configuration
 
