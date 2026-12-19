@@ -28,6 +28,7 @@ check:
       - ":kiro-ui:kiro-ui-icons:clean"
       - ":kiro-ui:kiro-ui-components:clean"
       - ":kiro-ui:kiro-ui-audio:clean"
+      - ":kiro-ui:kiro-ui-transfer:clean"
       - ":kiro-ui:kiro-ui-motion:clean"
       - ":kiro-ui:kiro-ui-window:clean"
       - ":kiro-application:kiro-application-core:clean"
@@ -49,6 +50,7 @@ check:
       - ":kiro-ui:kiro-ui-icons:jvmJar"
       - ":kiro-ui:kiro-ui-components:jvmJar"
       - ":kiro-ui:kiro-ui-audio:jvmJar"
+      - ":kiro-ui:kiro-ui-transfer:jvmJar"
       - ":kiro-ui:kiro-ui-motion:jvmJar"
       - ":kiro-ui:kiro-ui-window:jar"
       - ":kiro-application:kiro-application-core:jvmJar"
@@ -70,6 +72,7 @@ check:
       - "kiro-ui/kiro-ui-icons/build/libs/*.jar"
       - "kiro-ui/kiro-ui-components/build/libs/*.jar"
       - "kiro-ui/kiro-ui-audio/build/libs/*.jar"
+      - "kiro-ui/kiro-ui-transfer/build/libs/*.jar"
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.jar"
@@ -117,6 +120,7 @@ publish:
     - ":kiro-ui:kiro-ui-icons:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-components:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-audio:publishAllPublicationsToDavilsRepository"
+    - ":kiro-ui:kiro-ui-transfer:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-motion:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-window:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-core:publishAllPublicationsToDavilsRepository"
@@ -179,6 +183,15 @@ release:
       - path: com/davils/kiro-ui-audio
         artifact: kiro-ui-audio
         task: ":kiro-ui:kiro-ui-audio:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-ui-transfer-jvm
+        artifact: kiro-ui-transfer-jvm
+        task: ":kiro-ui:kiro-ui-transfer:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-ui-transfer-wasm-js
+        artifact: kiro-ui-transfer-wasm-js
+        task: ":kiro-ui:kiro-ui-transfer:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-ui-transfer
+        artifact: kiro-ui-transfer
+        task: ":kiro-ui:kiro-ui-transfer:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kiro-ui-motion-jvm
         artifact: kiro-ui-motion-jvm
         task: ":kiro-ui:kiro-ui-motion:publishJvmPublicationToDavilsRepository"
@@ -306,6 +319,8 @@ release:
       - "kiro-ui/kiro-ui-components/build/libs/*.klib"
       - "kiro-ui/kiro-ui-audio/build/libs/*.jar"
       - "kiro-ui/kiro-ui-audio/build/libs/*.klib"
+      - "kiro-ui/kiro-ui-transfer/build/libs/*.jar"
+      - "kiro-ui/kiro-ui-transfer/build/libs/*.klib"
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
       - "kiro-ui/kiro-ui-motion/build/libs/*.klib"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
