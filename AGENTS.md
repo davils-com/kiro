@@ -20,32 +20,39 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-gallery` | - | The gallery: every component in a light and a dark theme with its source, as a desktop application and in the browser; never published |
 | `kiro-application/kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` with the shutdown, the failure handler and the extension points of an application, and the `Kontext` addon on Kaddon, without a user interface |
 | `kiro-application/kiro-application-addon` | - | The parent folder of the addons of Kiro outside of the core; a folder only, not a module |
+| `kiro-application/kiro-application-addon/kiro-application-addon-config` | `com.davils:kiro-application-addon-config` | The `Config` addon: the configurations of an application with konfig, and the block `crashReports` |
+| `kiro-application/kiro-application-addon/kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon, on the JVM only: the splash screen of the start and the tray |
+| `kiro-application/kiro-application-addon/kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon, the only part of Kiro that touches a file, with Katalog |
 | `kiro-application/kiro-application-addon/kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon, which runs kheck |
 | `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon, which ties an application to the process of the JVM or to the window of the browser through Knot |
 | `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
 | `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | `testApplication`, and the test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory |
 | `kiro-application/kiro-application-i18n` | - | The stub of i18n; not part of the build until it is planned, and nothing in it is touched before |
 
-The root package of a module is `com.davils.kiro.<module without kiro- and with dots>`, such as `com.davils.kiro.ui.core`,
-and its `Automatic-Module-Name`, or for `kiro-application-core` the module of its `module-info.java`, has the same
-name.
+The root package of a module is `com.davils.kiro.<module without kiro- and with dots>`, such as
+`com.davils.kiro.ui.core`, and its `Automatic-Module-Name`, or for `kiro-application-core` the module of its
+`module-info.java`, has the same name.
 
 ## Targets
 
-Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`.
+Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`
+and `kiro-application-addon-desktop`.
 
 - `kiro-application-core` has no user interface, no Compose and no code of a platform. It applies `kiro.kotlin-library`
-  and holds `kiro { }` in its root package, the extension points of an application in `logging` and `process` and the
-  `Kontext` addon. It is the one named Java module of Kiro: its `src/jvmMain/java/module-info.java` requires
-  `com.davils.kaddon.core` transitively and exports the root package, `logging`, `process` and the package of the addon,
-  never `internal`. Its tests in `src/commonUnitTest/kotlin` run on the JVM and under Node.js. A window, a viewport or
-  anything else that draws comes from an addon module in `kiro-application-addon`, never from the core.
+  and holds `kiro { }` in its root package, the extension points of an application in `failure`, `logging`,
+  `process` and `ui` and the `Kontext` addon. It is the one named Java module of Kiro: its
+  `src/jvmMain/java/module-info.java` requires `com.davils.kaddon.core` transitively and exports the root package,
+  `failure`, `logging`, `process`, `ui` and the package of the addon, never `internal`. Its tests in
+  `src/commonUnitTest/kotlin` run on the JVM and under Node.js. A window, a viewport or anything else that draws comes
+  from an addon module in `kiro-application-addon`, never from the core.
 - `kiro-application-addon-logging` applies `kiro.kotlin-library` and is the only module that depends on kheck. Every
   other module logs through `kore-kheck` alone.
 - `kiro-application-addon-process` applies `kiro.kotlin-library`. The process of the JVM is bound in `src/jvmMain`, the
   window of the browser in `src/wasmJsMain` behind the internal `ErrorSource`, so that its logic is tested on the JVM
   with a fake window. `install(Process)` is common, `jvm { }` with the options of Knot exists on the JVM only. The tests
   of the process use `RecordingShutdownRuntime` of `knot-testing`.
+- `kiro-application-addon-desktop` is a plain JVM library like `kiro-ui-window`, because the splash screen and the tray
+  exist only on the desktop. It composes what `kiro-ui-window` offers and draws nothing of its own.
 - `kiro-application-testing` applies `kiro.ui-library` and is used by the JVM tests of the navigation and by the tests
   of applications; it holds only test doubles.
 - An art of `kiro-ui-motion` follows one pattern: `XArt(style: XArtStyle? = null)` with its `XArtStyle`, `XArtStyles`,
@@ -129,16 +136,19 @@ The test rules of Kore apply. In addition:
 ## Build
 
 - Every module applies exactly one plugin and declares nothing but its description and its dependencies: `kiro.lucide`
-  for `kiro-ui-icons`, `kiro.gallery` for `kiro-gallery`, `kiro.desktop-library` for `kiro-ui-window`,
-  `kiro.kotlin-library` for `kiro-application-core`, `kiro-application-addon-logging` and
-  `kiro-application-addon-process`, `kiro.ui-library` for the other modules, among them
-  `kiro-application-addon-navigation` and `kiro-application-testing`.
+  for `kiro-ui-icons`, `kiro.gallery` for `kiro-gallery`, `kiro.desktop-library` for `kiro-ui-window` and
+  `kiro-application-addon-desktop`, `kiro.kotlin-library` for `kiro-application-core`,
+  `kiro-application-addon-filesystem`, `kiro-application-addon-logging` and
+  `kiro-application-addon-process`, `kiro.serialization-library` for `kiro-application-addon-config`,
+  `kiro.ui-serialization-library` for `kiro-application-addon-navigation`, `kiro.ui-library` for the other
+  modules, among them `kiro-application-testing`.
 - The convention plugins follow Kore, with `kiro.` instead of `kore.`. Kiro adds:
 
   | Plugin | Configures |
   |---|---|
   | `kiro.compose` | The Compose compiler and Compose Multiplatform, the exclusion of Material, the Compose test libraries of the JVM tests and the package of the generated resource class |
   | `kiro.ui-library` | `kiro.kotlin-library` and `kiro.compose` for a module of the user interface |
+  | `kiro.serialization` | The serialization plugin, composed with the library plugins by `kiro.serialization-library` and `kiro.ui-serialization-library` |
   | `kiro.desktop-library` | The same conventions as `kiro.ui-library` for a plain JVM module, without the targets of Kotlin Multiplatform and the tools of the web; `kiro.platform`, `kiro.api-validation` and `kiro.compose` apply their multiplatform parts only where the multiplatform plugin is applied |
   | `kiro.lucide` | The `lucide` configuration and the `generateLucideIcons` task, whose output is part of `commonMain` |
   | `kiro.gallery` | The gallery as an application: the desktop main class, the executable of the browser, Binaryen from the repositories of the settings and the sources of the demos as Compose resources; it applies neither publishing nor API validation, documentation or coverage |
@@ -150,7 +160,8 @@ The test rules of Kore apply. In addition:
   generator is agreed on with a maintainer first.
 - Lucide and Binaryen come from their GitHub releases through `exclusiveContent` Ivy repositories in the settings,
   the artifacts of AndroidX that Compose needs from Google through another one. `gradle/verification-metadata.xml` names
-  the Binaryen and Node.js archives of every platform the pipeline runs on. Everything else follows the repository rules of Kore.
+  the Binaryen and Node.js archives of every platform the pipeline runs on. Everything else follows the repository rules
+  of Kore.
 - **Coverage** is verified on the JVM at 97 % of lines and instructions and 70 % of branches; the branches of a
   composable are many small layout decisions that the JVM tests reach only in part.
 - The assurance gate follows Kore, except that, as in Kide, only CRITICAL findings can never be ignored: Compose
@@ -163,11 +174,11 @@ The test rules of Kore apply. In addition:
 
 ## Application framework
 
-The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation`, `Logging` and `Process` in the modules of
-`kiro-application-addon`; the addon system is [Kaddon](https://github.com/davils-com/kaddon). An application describes
-itself with `kiro { }` and installs the addons of Kiro next to its own in its `kaddon { }`, such as
-`install(Navigation) { … }` and `install(Process)`. There is no other kind of addon and no block of `kiro { }` for one.
-These rules keep them fit for critical infrastructure:
+The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation`, `Desktop`, `Logging`, `Process`,
+`FileSystem` and `Config` in the modules of `kiro-application-addon`; the addon system is
+[Kaddon](https://github.com/davils-com/kaddon). An application describes itself with `kiro { }` and installs the addons
+of Kiro next to its own in its `kaddon { }`, such as `install(Navigation) { … }` and `install(Process)`. There is no
+other kind of addon and no block of `kiro { }` for one. These rules keep them fit for critical infrastructure:
 
 - **`kiro { }` only wires.** It creates the event bus, the meters, the shutdown and the failure handler, hands them to
   one host of Kaddon and takes the builders of Kaddon and Knot as they are, never a copy of one. The host, its
@@ -175,10 +186,11 @@ These rules keep them fit for critical infrastructure:
 - **The shutdown and the failure handler are always there.** No option switches them off or replaces them, and a block
   that overwrites a value the application sets is refused with `ViolationCodes.RESERVED`, never ignored.
 - **What must exist before the addons start comes through an extension point.** `kiro { }` installs the internal addon
-  `com.davils.kiro.application`, which declares `ApplicationLoggings` and `ApplicationProcesses`, each for one
-  extension. Kaddon fills them once the host is built, so the application opens the logging and binds the process before
-  `kiro { }` returns, and follows the points while the host runs. Until then every part logs through `LogRelay`, which
-  keeps at most 256 records and hands them on.
+  `com.davils.kiro.application`, which declares `ApplicationLoggings`, `ApplicationProcesses` and
+  `ApplicationInterfaces`, each for one extension, and `ApplicationFailureSinks` for any number. Kaddon fills them once
+  the host is built, so the application opens the logging and binds the process before `kiro { }` returns, and follows
+  the points while the host runs. Until then every part logs through `LogRelay`, which keeps at most 256 records and
+  hands them on.
 - **`Logging` and `Process` are the exception to "its stop closes".** They only contribute; the application opens and
   closes what they bring. The logging closes in the phase `Flush` after the task `kaddon.<name>.finish` of Kaddon, whose
   name a test guards, because the host still logs after its addons stopped.
@@ -186,6 +198,14 @@ These rules keep them fit for critical infrastructure:
   The failure handler runs the shutdown on a fatal failure, and once it ended `ApplicationProcess.ended` ends the
   process, so the crash report is always written first; `FatalErrorPolicy.Exit` is refused for the same reason. The
   record "The application was assembled" shows whether the tie is there.
+- **`run()` shows the application.** It hands itself to the `ApplicationInterface` an addon brings, which starts the
+  host itself so that it can show the start, and ends when the shutdown ended. Only `Navigation` brings one, and only
+  with a `ui { }`. An application never needs a composition of its own.
+- **`Navigation.ui` describes everything in a window, `Desktop` what is next to the windows.** The theme, the shell,
+  titles, title bars and the application menu belong to `ui { }`, the splash screen and the tray to `Desktop`, and the
+  theme is set once, in `ui { }`. `Desktop` reaches the navigation through `StartScreens` and `ApplicationParts` only.
+- **The splash screen shows the real start.** Its steps are the states of the addons, never a simulation; a step of an
+  addon that is not installed is refused, and the reason of a failed start is shown only when the application asks.
 - **The rules of the addon system are those of Kaddon** and of its AGENTS.md: order from `requires` only, a setup that
   only declares, foreign code that runs contained, instances checked against their class instead of cast, and
   nothing that leaks. Kiro builds no host, lookup, pipeline or lifecycle of its own; an addon of Kiro takes what it
@@ -203,6 +223,27 @@ These rules keep them fit for critical infrastructure:
 - **Nothing leaks.** `toString` and log records show ids, profiles, counts and states, never a module, a declaration,
   a setting or the message of an exception.
 - **The stubs become addons** of Kiro when they are planned, each in a round of its own.
+
+## Files and configuration
+
+- **Only `FileSystem` touches a file.** Every other module of Kiro reads and writes through the file system of Katalog
+  that the addon hands out, by the schemes `config`, `data`, `cache`, `state`, `logs`, `system` and `policy`.
+- **`FileSystem` is the second exception to "its stop closes".** It closes in the phase `Flush` after the task
+  `kiro.<name>.logging`, whose name a test guards, because the logging may write to a file until then, and in its stop
+  only when it is unloaded.
+- **There is one `install(Config)`, and the configuration of an addon lives in the addon.** What Kiro has itself is made
+  configurable by a function on `ConfigBuilder` that hands it a `ConfigConnector`. The function, its settings and its
+  connector lie in the package `config` of the module of the addon they configure, such as
+  `com.davils.kiro.application.addon.logging.config`, never in an addon or a module of their own.
+- **One text lies at the root, several in a directory.** The description decides it, never what is on the disk: a
+  configuration with profiles has the directory of its id. A text at both places refuses the start.
+- **The policy wins and fails closed.** It is the last layer, above the environment; it never comes from a place a
+  variable of the user names, one the user can change refuses the start, and so does one that is not valid or has an
+  unknown key, whatever `onInvalid` says.
+- **Nothing fails silently.** A text that is not valid refuses the start, or with `OnInvalidText.Defaults` leaves the
+  defaults; while the application runs the last good value stays. Either way the log and the health say so, and the text
+  is never written over.
+- **No record, event or `toString` shows a value**, and a definition with secrets refuses them in plain text.
 
 ## Navigation
 
@@ -236,9 +277,10 @@ These rules keep them fit for critical infrastructure:
 - **The shell sees interfaces only.** A `Shell` and the widgets get the `WindowHandle`, the `PageRouter` and the
   `MenuTree` of their window, never an implementation, and a test renders them with the doubles of
   `kiro-application-testing`.
-- **Kiro reads and writes no file.** A snapshot is text of a versioned format that the application keeps through its
-  own `SnapshotStore`; a reader refuses what it does not understand and still reads the older versions. The geometry
-  of a window is what the host reported, stored as it was and restored onto a screen that is still there.
+- **The navigation reads and writes no file.** A snapshot is text of a versioned format that a `SnapshotStore` keeps,
+  the one of `Config` or the application's own; a reader refuses what it does not understand and still reads the older
+  versions. The geometry of a window is what the host reported, stored as it was and restored onto a screen that is
+  still there.
 - **The history of the browser follows the window.** A new page is a new entry, a replaced page the same entry, the
   back and forward buttons go through the leave guards and an address that a guard keeps is restored. Every page gets
   an entry of its own, also when several open at once, and no entry is written while a step of the browser is still

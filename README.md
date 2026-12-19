@@ -14,6 +14,9 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
 | `kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` of an application, with its coordinated shutdown and its failure handler, and the `Kontext` addon on Kaddon, without a user interface |
+| `kiro-application-addon-config` | `com.davils:kiro-application-addon-config` | The `Config` addon: the configurations of an application through [konfig](https://github.com/davils-com/konfig), with profiles, a policy and live changes, and its crash reports |
+| `kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon (JVM only): the splash screen that shows the start of an application, and the tray with its menu and notifications |
+| `kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon: the files of an application through [Katalog](https://github.com/davils-com/katalog) |
 | `kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon: runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
 | `kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon: ties the application to the process of the JVM or to the window of the browser |
 | `kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: typed routes, destinations with their content, the stack and the guards of every window, menus, links and snapshots, and the shells, widgets and hosts that show them on the desktop and in the browser |
@@ -105,7 +108,8 @@ fun main() {
 
 The window keeps the native frame where the JetBrains Runtime offers it and draws its own frame elsewhere; its title
 stays in the middle of the window. `SplitSplash`, `CenteredSplash`, `ChecklistSplash`, `MinimalSplash` and
-`HeroSplash` show the start of an application in a `SplashWindow`.
+`HeroSplash` show the start of an application in a `SplashWindow`. An application described with `kiro { }` gets all of
+it from the addons `Navigation` and `Desktop` below, without a composition of its own.
 
 ## Application framework
 
@@ -173,8 +177,9 @@ suspend fun main() {
 - **Every problem is reported at once**, also when a block replaces what the application sets itself, such as the
   shutdown of the host, and a refused description leaves nothing behind. Only what `kheck { }` and `jvm { }` describe is
   checked after everything else was found valid.
-- `run()` starts the application and waits for the end of its shutdown; `start()` and `stop()` do the two steps apart,
-  such as around the windows of a desktop application. At most one application of a process installs `Process`.
+- `run()` starts the application and waits for the end of its shutdown, with its windows when an addon such as
+  `Navigation` brings a user interface; `start()` and `stop()` do the two steps apart, for an application that composes
+  itself. At most one application of a process installs `Process`.
 
 - `Kontext` opens a container of [Kontext](https://github.com/davils-com/kontext) with the tracer, the meters, the
   event bus, the time source and the logger of the host. Its `profile` picks the live or the mock variants of a module.
@@ -234,11 +239,12 @@ fun NavigationBuilder.console() {
 A route with values implements `equals` and `hashCode`. Guards, roles, conditional redirects, sections, results,
 dialogs and sheets are declared on the destination; a page moves on with `pages.navigate(Server, ServerRoute(id = 7))`.
 
-On the desktop, `Windows` shows every window of the router as a `ChromeWindow` with a shell around its pages, keeps
-the place and size of each window in the snapshot and restores them onto a screen that is still there:
+`ui { }` shows the navigation: the theme, the shell of every window and its title, next to what exists on one platform
+only, in `desktop { }` or `browser { }`. `run()` of the application then does the rest, on the desktop from the splash
+screen to the end of the shutdown:
 
 ```kotlin
-fun main() {
+suspend fun main() {
     val console = kiro {
         identity {
             name = "console"
@@ -248,52 +254,129 @@ fun main() {
             install(Process)
             install(Navigation) {
                 console()
-                snapshots(store = FileSnapshotStore(path))
+                ui {
+                    theme { appearance -> brandOf(isDark = appearance.isDark(isSystemInDarkTheme())) }
+                    shell(SidebarShell(menu = Primary))
+                    title { _, text -> "$text · Console" }
+                    desktop {
+                        name = "Console"
+                        settings { router.links.open("/settings") }
+                    }
+                }
             }
         }
     }
-    runBlocking { console.start() }
-    val router = checkNotNull(console.host.addons.find(Navigation))
-    application(exitProcessOnExit = false) {
-        ApplicationThemeProvider(theme = Theme.light()) {
-            ApplicationMenu(router = router)
-            Windows(router = router, shell = SidebarShell(menu = Primary))
-        }
-    }
-    runBlocking { console.stop() }
+    console.run()
 }
 ```
+
+- **The theme follows the appearance**, light, dark or as the system, and every state it reads. `router.appearance`
+  changes it, and reduced motion and the scale of the texts apply to every theme. Without `theme { }` it is that of
+  Kiro.
+- **Every window** is a `ChromeWindow`. With `windows()` of `Config`, or a `SnapshotStore` of its own, an application
+  opens them again where they were, on a screen that is still there. They are saved when the application stops. Closing
+  a tab of the browser stops nothing, so there the address brings the page back.
+- **Quit** asks the leave guards of every window first and then shuts the application down. When macOS asks, the process
+  ends right after the shutdown, so work that must always happen belongs into a task of the shutdown.
+- **Without `ui { }`** the navigation draws nothing. An application that composes itself starts with `start()` and
+  shows the `Router` with `Windows` and `ApplicationMenu`, or with `WebWindow`.
+
+### Files and configuration
+
+`FileSystem` gives an application its files, and `Config` everything that is configurable, in one block where each
+part is switched on by itself:
+
+```kotlin
+@Serializable
+class Server(val host: String = "localhost", val port: Int = 8080)
+
+val ServerConfig = configuration<Server>("server")
+
+install(FileSystem)
+install(Config) {
+    profiles("production", "staging") { environment = "CONSOLE_PROFILE" }
+    secrets { resolver(environmentSecrets()) }
+    configuration(ServerConfig) { environmentPrefix = "SERVER" }
+    logging()
+    appearance()
+    windows()
+    crashReports { keep = 20 }
+}
+
+val server = application.host.addons.find(Config)?.find(ServerConfig)
+server?.value?.collect { value -> connect(value.host, value.port) }
+```
+
+- **`FileSystem`** mounts the directories of the operating system, or the private files of the browser, as `config://`,
+  `data://`, `cache://`, `state://` and `logs://`, for the user of the application only. It closes after everything
+  else, so the last record of the shutdown still reaches its file.
+- **A value comes from five layers**, each above the one before: the defaults, the defaults of the system, the text of
+  the user, the environment and the policy of an administrator. The second and the last lie in the directory every user
+  shares, such as `/etc/xdg/console/server.yaml` and `/etc/xdg/console/policy/server.yaml`. Nothing changes a value of
+  the policy, `isEnforced` tells so, and an application whose user could write the policy does not start.
+- **Profiles** are declared in the code, and the environment only picks among them. A configuration of one text lies at
+  the root, `appearance.yaml`; one with profiles has a directory, `server/server.yaml` and
+  `server/server.production.yaml`.
+- **Changes apply while the application runs.** A text that is not valid keeps the last good value, and the log and the
+  health say so. When the application starts it refuses to run with one, unless the configuration declares
+  `onInvalid = OnInvalidText.Defaults`, as the appearance does.
+- **Another addon** contributes a configuration with `extend(Configurations, configurationOf(BillingConfig))` and reads
+  it with `await`.
+
+| Block | Text | Needs |
+|---|---|---|
+| `logging()` | `logging.yaml`, or `logging/logging.yaml` with profiles: levels, loggers, console, files, rotation, masking, sampling | `Logging` |
+| `appearance()` | `appearance.yaml`: `mode`, `textScale`, `reducedMotion` | `Navigation` |
+| `windows()` | `state://windows.snapshot`, written by the application | `Navigation` |
+| `crashReports { }` | `state://crashes/`, without the messages of failures | - |
+
+### Splash screen and tray
+
+`Desktop` in `kiro-application-addon-desktop`, on the JVM only, is installed next to `Navigation` and adds what a
+desktop application has besides its windows:
+
+```kotlin
+install(Desktop) {
+    splash {
+        name = "Console"
+        vendor = "Acme"
+        step(Billing, "Opening the ledger")
+        step(Navigation, "Arranging the pages")
+        content { start -> ChecklistSplash(splash = start.splash, onClose = start.onClose) }
+    }
+    tray {
+        icon { TrayIcon(light = painterResource(Res.drawable.tray)) }
+        menu {
+            show("Show Console")
+            item("New server…", onClick = { session.launch { router.links.open("/servers/new") } })
+            separator()
+            quit("Quit")
+        }
+    }
+}
+```
+
+- **The splash screen shows the real start.** It opens before the first addon starts and leaves once the first window
+  drew itself. An addon with a `step` is named; every addon counts for the progress. When the start fails, it says so
+  and stays until the user closes it. It shows a `CenteredSplash` unless `content { }` says otherwise.
+- **The tray** shows while the application runs, also without a window when the window kind has
+  `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries` and send notifications
+  with `addons.find(Desktop)?.notify(…)`. On a desktop without a tray `unsupported { }` runs instead.
+- **Both use the theme of `Navigation`**, whose windows are described in its `ui { }`, never here.
 
 What application code throws inside the navigation, such as a guard, a controller or a menu action, is contained, logged
 and reported to the failure handler of the application; a failure classified as fatal shuts the application down.
 
-Kiro reads and writes no file: `FileSnapshotStore` stands for the application's own `SnapshotStore`. In the browser,
-`WebWindow` shows one window and connects it to the history of the browser, so that the address bar shows the deep
-link of the page and back and forward go through the leave guards:
+In the browser the same `run()` shows one window and connects it to the history of the browser, so that the address bar
+shows the deep link of the page and back and forward go through the leave guards. `basePath` is the path the application
+is served under:
 
 ```kotlin
-fun main() {
-    val console = kiro {
-        identity {
-            name = "console"
-            version = SemanticVersion.parse("1.0.0")
-        }
-        kaddon {
-            install(Process)
-            install(Navigation) {
-                console()
-                platform = WebWindowPlatform(basePath = "/console")
-            }
-        }
-    }
-    MainScope().launch {
-        console.start()
-        val router = checkNotNull(console.host.addons.find(Navigation))
-        ComposeViewport {
-            ThemeProvider(theme = Theme.light()) {
-                WebWindow(router = router, shell = SidebarShell(menu = Primary), basePath = "/console")
-            }
-        }
+install(Navigation) {
+    console()
+    ui {
+        shell(SidebarShell(menu = Primary))
+        browser { basePath = "/console" }
     }
 }
 ```
@@ -302,8 +385,8 @@ A web application must be served so that its deep links load:
 
 - every path below the base path that is not a file falls back to `index.html`, so that a reload of a deep link works;
 - `.wasm` files are served as `application/wasm`;
-- `index.html` has a `<base href>` that ends in the `basePath` given to `WebWindow` and `WebWindowPlatform`, such as
-  `<base href="/console/">`, or `/` with an empty base path.
+- `index.html` has a `<base href>` that ends in the `basePath` of `browser { }`, or of `WebWindow` and
+  `WebWindowPlatform`, such as `<base href="/console/">`, or `/` with an empty base path.
 
 `kiro-application-testing` creates an application for a test with `testApplication`, renders a shell
 or a widget without a router through `FakeWindowHandle`, records what a page asks of its router with

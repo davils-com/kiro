@@ -90,6 +90,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The extension points `ApplicationLoggings` and `ApplicationProcesses` in `kiro-application-core`**, through which an
   addon brings another logging or another tie. The application opens what they hold before anything starts and follows
   them while the host runs.
+- **The extension point `ApplicationInterfaces` in `kiro-application-core`**, through which an addon shows the
+  application: `Application.run` hands itself to its `ApplicationInterface`. One that fails is reported and shuts the
+  application down.
+- **The `FileSystem` addon in `kiro-application-addon-filesystem`**, `com.davils.kiro.filesystem`: the file system of
+  Katalog 2.0.0 over the directories of the operating system or the private file system of the browser, with the shared
+  defaults and the policy of an administrator mounted read-only. It refuses the start when the storage cannot be reached
+  or the user can change the policy, and closes after the logging.
+- **The `Config` addon in `kiro-application-addon-config`**, `com.davils.kiro.config`: the configurations of an
+  application through konfig 2.1.0.
+  - Layers from the defaults to an enforced policy, declared profiles the environment picks from, live changes that keep
+    the last good value, and a refused start or the defaults for a text that is not valid.
+  - One text lies at the root, several in a directory of their own, and a text moves when that changes.
+  - `logging()`, `appearance()`, `windows()` and `crashReports { }` make the parts of Kiro configurable, each on its
+    own; `ConfigConnector` adds further ones and `Configurations` takes those of other addons.
+- **The extension points `ApplicationFailureSinks` in `kiro-application-core`**, for addons that keep crash reports, and
+  **`LoggingOverlays` in `kiro-application-addon-logging`**, for settings that are laid over those of the code.
+- **The appearance of an application in `kiro-application-addon-navigation`**: `Router.appearance` with `ColorMode`, the
+  scale of the texts and reduced motion, which `theme { }` gets, and the extension points `Appearances` and
+  `SnapshotStores`.
+- **The `Desktop` addon in `kiro-application-addon-desktop`**, `com.davils.kiro.desktop`, on the JVM only:
+  - `splash { }` shows the start of the application from before its first addon starts until its first window drew
+    itself, with the addons that have a `step` by name and every addon in the progress, for a `minimumDuration`, with
+    any content, and stays with a text when the start fails.
+  - `tray { }` shows the icon, the menu with `show`, `quit` and every entry of a Kiro menu, and the notifications of the
+    application; other addons add entries through `TrayEntries`. What its callbacks throw is contained and reported.
 - **The `Kontext` addon in `kiro-application-core`**, without a user interface of its own, installed in the `kaddon { }`
   of an application next to its own addons.
   - The `Kontext` addon, `com.davils.kiro.kontext`, a container of Kontext with the tracer, the meters, the event bus,
@@ -124,6 +149,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - On the desktop, `Windows` shows every window as a `ChromeWindow`, reports and restores its place, size and mode,
     and `ApplicationMenu` connects the router to the native menu; in the browser, `WebWindow` and `WebWindowPlatform`
     follow the history of the browser with one entry per page and a base path.
+  - `ui { }` describes the theme, the shell, the titles and the leave dialog of the application, with `desktop { }` for
+    the windows and the application menu and `browser { }` for the base path, and `run()` of the application shows it
+    from its start to the end of its shutdown. On the desktop, addons show the start through `StartScreens` and parts
+    next to the windows through `ApplicationParts`.
   - Events, meters, spans and log records that never show a route, a link or a title.
   - Guards, controllers, close handlers, menu actions, titles, badges, conditions and stores that fail are contained and
     reported to the failure handler of the host; a failure classified as fatal shuts it down.
