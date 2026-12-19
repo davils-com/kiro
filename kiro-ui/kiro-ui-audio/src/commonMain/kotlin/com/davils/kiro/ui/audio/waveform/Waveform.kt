@@ -56,6 +56,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.davils.kiro.ui.audio.signal.WaveformChannel
 import com.davils.kiro.ui.audio.signal.WaveformPeaks
+import com.davils.kiro.ui.core.focus.focusAnchor
 import kotlin.time.Duration
 
 private const val IDLE: Float = -1f
@@ -108,6 +109,7 @@ public fun Waveform(
                 .then(hoverOf(hovered))
                 .then(gesturesOf(peaks = peaks, hovered = hovered, seekTo = seekTo))
                 .then(keys)
+                .focusAnchor()
                 .focusable()
                 .then(drawing)
                 .semantics {

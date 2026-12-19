@@ -45,6 +45,7 @@ import com.davils.kiro.ui.audio.audioControlsStyle
 import com.davils.kiro.ui.audio.resizing
 import com.davils.kiro.ui.audio.springing
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.focus.focusAnchor
 
 private val playLeft = listOf(
     Offset(x = 0.36f, y = 0.26f),
@@ -118,6 +119,7 @@ public fun PlayPauseButton(
                 .then(pressing)
                 .surface(shape = CircleShape, color = container)
                 .pointerHoverIcon(PointerIcon.Hand)
+                .focusAnchor()
                 .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onToggle)
                 .semantics { contentDescription = label }
                 .drawBehind { drawGlyph(morph = morph, color = content) },

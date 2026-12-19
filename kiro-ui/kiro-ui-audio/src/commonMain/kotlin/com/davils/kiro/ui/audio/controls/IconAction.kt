@@ -40,6 +40,7 @@ import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.resizing
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
@@ -67,6 +68,7 @@ internal fun IconAction(
             .surface(shape = CircleShape, color = hover)
             .hoverable(interactionSource = source)
             .pointerHoverIcon(PointerIcon.Hand)
+            .focusAnchor()
             .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,

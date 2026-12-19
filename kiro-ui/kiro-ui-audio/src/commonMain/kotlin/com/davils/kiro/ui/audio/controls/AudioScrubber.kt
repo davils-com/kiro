@@ -64,6 +64,7 @@ import com.davils.kiro.ui.audio.audioControlsStyle
 import com.davils.kiro.ui.audio.progressOf
 import com.davils.kiro.ui.audio.springing
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.focus.focusAnchor
 import kotlin.time.Duration
 
 private const val IDLE: Float = -1f
@@ -144,6 +145,7 @@ public fun AudioScrubber(
                 .then(hovering)
                 .then(gestures)
                 .then(keys)
+                .focusAnchor()
                 .focusable()
                 .then(described)
                 .then(drawing),

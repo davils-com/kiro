@@ -42,6 +42,7 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.focus.focusAnchor
 
 @Composable
 internal fun AudioQueue(
@@ -88,6 +89,7 @@ private fun QueueRow(
             .fillMaxWidth()
             .then(highlight)
             .pointerHoverIcon(PointerIcon.Hand)
+            .focusAnchor()
             .clickable(role = Role.Button, onClick = onClick)
             .padding(style.queueRowPadding),
         horizontalArrangement = Arrangement.spacedBy(style.queueRowGap),

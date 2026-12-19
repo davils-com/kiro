@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import com.davils.kiro.ui.core.focus.focusAnchor
 
 @Composable
 internal fun LaneToggle(
@@ -50,6 +51,7 @@ internal fun LaneToggle(
             .size(style.toggleSize)
             .background(color = container, shape = RoundedCornerShape(style.toggleRadius))
             .pointerHoverIcon(PointerIcon.Hand)
+            .focusAnchor()
             .clickable(role = Role.Switch, onClick = onClick)
             .semantics {
                 contentDescription = label
