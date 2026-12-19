@@ -37,6 +37,8 @@ import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.input.InputTextStyle
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.focus.textInput
 
 private val secureKeyboard: KeyboardOptions = KeyboardOptions(
     keyboardType = KeyboardType.Password,
@@ -58,6 +60,7 @@ internal fun TextFieldCore(
     val alignment = alignmentOf(isSingleLine)
     val field = rememberValueField(value = text.value, onValueChange = text.onValueChange)
     val cursor = SolidColor(style.cursorColor)
+    val typed = modifier.textInput().focusAnchor()
     val decorator = TextFieldDecorator { innerTextField ->
         Box(modifier = Modifier.padding(padding), contentAlignment = alignment) {
             text.placeholder?.takeIf { text.value.isEmpty() }?.let { placeholder ->
@@ -71,7 +74,7 @@ internal fun TextFieldCore(
             true -> {
                 BasicSecureTextField(
                     state = field.state,
-                    modifier = modifier,
+                    modifier = typed,
                     enabled = enabled,
                     readOnly = options.isReadOnly,
                     inputTransformation = field,
@@ -87,7 +90,7 @@ internal fun TextFieldCore(
             false -> {
                 BasicTextField(
                     state = field.state,
-                    modifier = modifier,
+                    modifier = typed,
                     enabled = enabled,
                     readOnly = options.isReadOnly,
                     inputTransformation = field,

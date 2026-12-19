@@ -56,6 +56,8 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.primitive.textfield.rememberValueField
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.focus.textInput
 import com.davils.kiro.ui.core.state.InteractionState
 import com.davils.kiro.ui.core.state.resolve
 import com.davils.kiro.ui.core.style.Border
@@ -125,7 +127,12 @@ public fun InputOtp(
     }
     BasicTextField(
         state = field.state,
-        modifier = modifier.alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha)),
+        modifier = modifier.then(
+            Modifier
+                .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha))
+                .textInput()
+                .focusAnchor(),
+        ),
         enabled = enabled,
         inputTransformation = field,
         textStyle = style.textStyle.copy(color = Color.Transparent),
