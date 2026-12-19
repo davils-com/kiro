@@ -45,6 +45,14 @@ datePicker:
 dialog:
   close: إغلاق
 
+dropZone:
+  title: أفلته هنا
+  over: حرّر الزر للإفلات
+  refused: لا يمكن استخدام هذا هنا
+  description: أو الصقه هنا
+  browse: أو انقر للاختيار أو الصقه
+  paste: لصق
+
 messageScroller:
   scrollToEnd: التمرير إلى النهاية
 

@@ -19,9 +19,7 @@ package com.davils.kiro.ui.components.codeblock
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -32,7 +30,6 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.codeblock.fixture.RecordingClipboard
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
@@ -40,17 +37,18 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.icons.lucide.File
 import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kiro.ui.transfer.clipboard.ClipboardFailure
+import com.davils.kiro.ui.transfer.clipboard.LocalTransferClipboard
+import com.davils.kiro.ui.transfer.testing.TransferClipboardMock
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import java.awt.datatransfer.DataFlavor
-import java.awt.datatransfer.Transferable
 import kotlin.time.Duration.Companion.seconds
 
 private const val CODE: String = "val kide = true\nprintln(kide)\n"
 private const val WAIT_MILLIS: Long = 2500
 
-@OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalTestApi::class)
 class CodeBlockTest : FunSpec({
     val light = Theme.light()
 
@@ -102,12 +100,12 @@ class CodeBlockTest : FunSpec({
 
     context("code block") {
         test("shows its header, numbered lines and footer and copies its code") {
-            val clipboard = RecordingClipboard()
+            val clipboard = TransferClipboardMock()
 
             runComposeUiTest {
                 setContent {
                     Themed {
-                        CompositionLocalProvider(LocalClipboard provides clipboard) {
+                        CompositionLocalProvider(LocalTransferClipboard provides clipboard) {
                             CodeBlock(modifier = Modifier.width(240.dp).testTag(TAG)) {
                                 CodeBlockHeader {
                                     CodeBlockTitle(text = "Main.kt", icon = Lucide.File)
@@ -137,9 +135,25 @@ class CodeBlockTest : FunSpec({
                 onNodeWithContentDescription("Copy").assertExists()
             }
 
-            val entry = requireNotNull(clipboard.entry)
-            val copied = entry.nativeClipEntry as Transferable
-            copied.getTransferData(DataFlavor.stringFlavor) shouldBe CODE
+            clipboard.content?.text shouldBe CODE
+        }
+
+        test("does not claim a copy the clipboard refused") {
+            val clipboard = TransferClipboardMock(failure = ClipboardFailure.Busy)
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalTransferClipboard provides clipboard) {
+                            CodeBlockCopyButton(value = CODE)
+                        }
+                    }
+                }
+
+                onNodeWithContentDescription("Copy").performClick()
+                waitForIdle()
+                onNodeWithContentDescription("Copied").assertDoesNotExist()
+            }
         }
 
         test("wraps long lines, floats its actions and shows focus") {

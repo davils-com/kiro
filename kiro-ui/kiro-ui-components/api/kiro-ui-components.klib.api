@@ -91,6 +91,20 @@ final enum class com.davils.kiro.ui.components.codeblock/CodeLineVariant : kotli
     final fun values(): kotlin/Array<com.davils.kiro.ui.components.codeblock/CodeLineVariant> // com.davils.kiro.ui.components.codeblock/CodeLineVariant.values|values#static(){}[0]
 }
 
+final enum class com.davils.kiro.ui.components.dropzone/DropZoneStatus : kotlin/Enum<com.davils.kiro.ui.components.dropzone/DropZoneStatus> { // com.davils.kiro.ui.components.dropzone/DropZoneStatus|null[0]
+    enum entry Active // com.davils.kiro.ui.components.dropzone/DropZoneStatus.Active|null[0]
+    enum entry Disabled // com.davils.kiro.ui.components.dropzone/DropZoneStatus.Disabled|null[0]
+    enum entry Idle // com.davils.kiro.ui.components.dropzone/DropZoneStatus.Idle|null[0]
+    enum entry Over // com.davils.kiro.ui.components.dropzone/DropZoneStatus.Over|null[0]
+    enum entry Refused // com.davils.kiro.ui.components.dropzone/DropZoneStatus.Refused|null[0]
+
+    final val entries // com.davils.kiro.ui.components.dropzone/DropZoneStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.components.dropzone/DropZoneStatus> // com.davils.kiro.ui.components.dropzone/DropZoneStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.components.dropzone/DropZoneStatus // com.davils.kiro.ui.components.dropzone/DropZoneStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.components.dropzone/DropZoneStatus> // com.davils.kiro.ui.components.dropzone/DropZoneStatus.values|values#static(){}[0]
+}
+
 final enum class com.davils.kiro.ui.components.empty/EmptyMediaVariant : kotlin/Enum<com.davils.kiro.ui.components.empty/EmptyMediaVariant> { // com.davils.kiro.ui.components.empty/EmptyMediaVariant|null[0]
     enum entry Default // com.davils.kiro.ui.components.empty/EmptyMediaVariant.Default|null[0]
     enum entry Icon // com.davils.kiro.ui.components.empty/EmptyMediaVariant.Icon|null[0]
@@ -534,6 +548,15 @@ abstract fun interface com.davils.kiro.ui.components.drawer/DrawerStyles { // co
     final object Companion { // com.davils.kiro.ui.components.drawer/DrawerStyles.Companion|null[0]
         final val Default // com.davils.kiro.ui.components.drawer/DrawerStyles.Companion.Default|{}Default[0]
             final fun <get-Default>(): com.davils.kiro.ui.components.drawer/DrawerStyles // com.davils.kiro.ui.components.drawer/DrawerStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+abstract fun interface com.davils.kiro.ui.components.dropzone/DropZoneStyles { // com.davils.kiro.ui.components.dropzone/DropZoneStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.components.dropzone/DropZoneStyle // com.davils.kiro.ui.components.dropzone/DropZoneStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.components.dropzone/DropZoneStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.components.dropzone/DropZoneStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.components.dropzone/DropZoneStyles // com.davils.kiro.ui.components.dropzone/DropZoneStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
     }
 }
 
@@ -1305,6 +1328,17 @@ abstract interface com.davils.kiro.ui.components.command/CommandScope : com.davi
 abstract interface com.davils.kiro.ui.components.command/CommandSectionsScope { // com.davils.kiro.ui.components.command/CommandSectionsScope|null[0]
     abstract fun group(kotlin/String? = ..., kotlin/Function1<com.davils.kiro.ui.components.command/CommandGroupScope, kotlin/Unit>) // com.davils.kiro.ui.components.command/CommandSectionsScope.group|group(kotlin.String?;kotlin.Function1<com.davils.kiro.ui.components.command.CommandGroupScope,kotlin.Unit>){}[0]
     abstract fun separator() // com.davils.kiro.ui.components.command/CommandSectionsScope.separator|separator(){}[0]
+}
+
+abstract interface com.davils.kiro.ui.components.dropzone/DropZoneScope : androidx.compose.foundation.layout/ColumnScope { // com.davils.kiro.ui.components.dropzone/DropZoneScope|null[0]
+    abstract val colors // com.davils.kiro.ui.components.dropzone/DropZoneScope.colors|{}colors[0]
+        abstract fun <get-colors>(): com.davils.kiro.ui.components.dropzone/DropZoneColors // com.davils.kiro.ui.components.dropzone/DropZoneScope.colors.<get-colors>|<get-colors>(){}[0]
+    abstract val isBrowsable // com.davils.kiro.ui.components.dropzone/DropZoneScope.isBrowsable|{}isBrowsable[0]
+        abstract fun <get-isBrowsable>(): kotlin/Boolean // com.davils.kiro.ui.components.dropzone/DropZoneScope.isBrowsable.<get-isBrowsable>|<get-isBrowsable>(){}[0]
+    abstract val status // com.davils.kiro.ui.components.dropzone/DropZoneScope.status|{}status[0]
+        abstract fun <get-status>(): com.davils.kiro.ui.components.dropzone/DropZoneStatus // com.davils.kiro.ui.components.dropzone/DropZoneScope.status.<get-status>|<get-status>(){}[0]
+    abstract val style // com.davils.kiro.ui.components.dropzone/DropZoneScope.style|{}style[0]
+        abstract fun <get-style>(): com.davils.kiro.ui.components.dropzone/DropZoneStyle // com.davils.kiro.ui.components.dropzone/DropZoneScope.style.<get-style>|<get-style>(){}[0]
 }
 
 abstract interface com.davils.kiro.ui.components.empty/EmptyScope : androidx.compose.foundation.layout/ColumnScope { // com.davils.kiro.ui.components.empty/EmptyScope|null[0]
@@ -3008,6 +3042,97 @@ final class com.davils.kiro.ui.components.drawer/DrawerStyle { // com.davils.kir
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.drawer/DrawerStyle.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.drawer/DrawerStyle.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.components.drawer/DrawerStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.components.dropzone/DropZoneColors { // com.davils.kiro.ui.components.dropzone/DropZoneColors|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color) // com.davils.kiro.ui.components.dropzone/DropZoneColors.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+
+    final val border // com.davils.kiro.ui.components.dropzone/DropZoneColors.border|{}border[0]
+        final fun <get-border>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.components.dropzone/DropZoneColors.border.<get-border>|<get-border>(){}[0]
+    final val container // com.davils.kiro.ui.components.dropzone/DropZoneColors.container|{}container[0]
+        final fun <get-container>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.components.dropzone/DropZoneColors.container.<get-container>|<get-container>(){}[0]
+    final val content // com.davils.kiro.ui.components.dropzone/DropZoneColors.content|{}content[0]
+        final fun <get-content>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.components.dropzone/DropZoneColors.content.<get-content>|<get-content>(){}[0]
+    final val icon // com.davils.kiro.ui.components.dropzone/DropZoneColors.icon|{}icon[0]
+        final fun <get-icon>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.components.dropzone/DropZoneColors.icon.<get-icon>|<get-icon>(){}[0]
+
+    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ...): com.davils.kiro.ui.components.dropzone/DropZoneColors // com.davils.kiro.ui.components.dropzone/DropZoneColors.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.dropzone/DropZoneColors.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.dropzone/DropZoneColors.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.components.dropzone/DropZoneColors.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.components.dropzone/DropZoneState { // com.davils.kiro.ui.components.dropzone/DropZoneState|null[0]
+    constructor <init>(com.davils.kiro.ui.transfer.drag/DropTargetState = ...) // com.davils.kiro.ui.components.dropzone/DropZoneState.<init>|<init>(com.davils.kiro.ui.transfer.drag.DropTargetState){}[0]
+
+    final val target // com.davils.kiro.ui.components.dropzone/DropZoneState.target|{}target[0]
+        final fun <get-target>(): com.davils.kiro.ui.transfer.drag/DropTargetState // com.davils.kiro.ui.components.dropzone/DropZoneState.target.<get-target>|<get-target>(){}[0]
+
+    final fun refuse() // com.davils.kiro.ui.components.dropzone/DropZoneState.refuse|refuse(){}[0]
+}
+
+final class com.davils.kiro.ui.components.dropzone/DropZoneStyle { // com.davils.kiro.ui.components.dropzone/DropZoneStyle|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Shape, com.davils.kiro.ui.components.dropzone/DropZoneColors, com.davils.kiro.ui.components.dropzone/DropZoneColors, com.davils.kiro.ui.components.dropzone/DropZoneColors, com.davils.kiro.ui.components.dropzone/DropZoneColors, com.davils.kiro.ui.components.dropzone/DropZoneColors, androidx.compose.animation.core/AnimationSpec<androidx.compose.ui.graphics/Color>, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, com.davils.kiro.ui.core.style/Border, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, com.davils.kiro.ui.icons/IconGraphic, com.davils.kiro.ui.icons/IconGraphic, androidx.compose.ui.unit/Dp, androidx.compose.ui.text/TextStyle, androidx.compose.ui.text/TextStyle, androidx.compose.ui.graphics/Color, kotlin/Float, kotlin.time/Duration, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String) // com.davils.kiro.ui.components.dropzone/DropZoneStyle.<init>|<init>(androidx.compose.ui.graphics.Shape;com.davils.kiro.ui.components.dropzone.DropZoneColors;com.davils.kiro.ui.components.dropzone.DropZoneColors;com.davils.kiro.ui.components.dropzone.DropZoneColors;com.davils.kiro.ui.components.dropzone.DropZoneColors;com.davils.kiro.ui.components.dropzone.DropZoneColors;androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.graphics.Color>;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.icons.IconGraphic;com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.unit.Dp;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;kotlin.Float;kotlin.time.Duration;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final val active // com.davils.kiro.ui.components.dropzone/DropZoneStyle.active|{}active[0]
+        final fun <get-active>(): com.davils.kiro.ui.components.dropzone/DropZoneColors // com.davils.kiro.ui.components.dropzone/DropZoneStyle.active.<get-active>|<get-active>(){}[0]
+    final val browseDescription // com.davils.kiro.ui.components.dropzone/DropZoneStyle.browseDescription|{}browseDescription[0]
+        final fun <get-browseDescription>(): kotlin/String // com.davils.kiro.ui.components.dropzone/DropZoneStyle.browseDescription.<get-browseDescription>|<get-browseDescription>(){}[0]
+    final val colorAnimation // com.davils.kiro.ui.components.dropzone/DropZoneStyle.colorAnimation|{}colorAnimation[0]
+        final fun <get-colorAnimation>(): androidx.compose.animation.core/AnimationSpec<androidx.compose.ui.graphics/Color> // com.davils.kiro.ui.components.dropzone/DropZoneStyle.colorAnimation.<get-colorAnimation>|<get-colorAnimation>(){}[0]
+    final val dash // com.davils.kiro.ui.components.dropzone/DropZoneStyle.dash|{}dash[0]
+        final fun <get-dash>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.components.dropzone/DropZoneStyle.dash.<get-dash>|<get-dash>(){}[0]
+    final val description // com.davils.kiro.ui.components.dropzone/DropZoneStyle.description|{}description[0]
+        final fun <get-description>(): kotlin/String // com.davils.kiro.ui.components.dropzone/DropZoneStyle.description.<get-description>|<get-description>(){}[0]
+    final val descriptionColor // com.davils.kiro.ui.components.dropzone/DropZoneStyle.descriptionColor|{}descriptionColor[0]
+        final fun <get-descriptionColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.components.dropzone/DropZoneStyle.descriptionColor.<get-descriptionColor>|<get-descriptionColor>(){}[0]
+    final val descriptionStyle // com.davils.kiro.ui.components.dropzone/DropZoneStyle.descriptionStyle|{}descriptionStyle[0]
+        final fun <get-descriptionStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.components.dropzone/DropZoneStyle.descriptionStyle.<get-descriptionStyle>|<get-descriptionStyle>(){}[0]
+    final val disabledAlpha // com.davils.kiro.ui.components.dropzone/DropZoneStyle.disabledAlpha|{}disabledAlpha[0]
+        final fun <get-disabledAlpha>(): kotlin/Float // com.davils.kiro.ui.components.dropzone/DropZoneStyle.disabledAlpha.<get-disabledAlpha>|<get-disabledAlpha>(){}[0]
+    final val gap // com.davils.kiro.ui.components.dropzone/DropZoneStyle.gap|{}gap[0]
+        final fun <get-gap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.components.dropzone/DropZoneStyle.gap.<get-gap>|<get-gap>(){}[0]
+    final val hovered // com.davils.kiro.ui.components.dropzone/DropZoneStyle.hovered|{}hovered[0]
+        final fun <get-hovered>(): com.davils.kiro.ui.components.dropzone/DropZoneColors // com.davils.kiro.ui.components.dropzone/DropZoneStyle.hovered.<get-hovered>|<get-hovered>(){}[0]
+    final val iconSize // com.davils.kiro.ui.components.dropzone/DropZoneStyle.iconSize|{}iconSize[0]
+        final fun <get-iconSize>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.components.dropzone/DropZoneStyle.iconSize.<get-iconSize>|<get-iconSize>(){}[0]
+    final val idle // com.davils.kiro.ui.components.dropzone/DropZoneStyle.idle|{}idle[0]
+        final fun <get-idle>(): com.davils.kiro.ui.components.dropzone/DropZoneColors // com.davils.kiro.ui.components.dropzone/DropZoneStyle.idle.<get-idle>|<get-idle>(){}[0]
+    final val idleIcon // com.davils.kiro.ui.components.dropzone/DropZoneStyle.idleIcon|{}idleIcon[0]
+        final fun <get-idleIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.components.dropzone/DropZoneStyle.idleIcon.<get-idleIcon>|<get-idleIcon>(){}[0]
+    final val minHeight // com.davils.kiro.ui.components.dropzone/DropZoneStyle.minHeight|{}minHeight[0]
+        final fun <get-minHeight>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.components.dropzone/DropZoneStyle.minHeight.<get-minHeight>|<get-minHeight>(){}[0]
+    final val outlineWidth // com.davils.kiro.ui.components.dropzone/DropZoneStyle.outlineWidth|{}outlineWidth[0]
+        final fun <get-outlineWidth>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.components.dropzone/DropZoneStyle.outlineWidth.<get-outlineWidth>|<get-outlineWidth>(){}[0]
+    final val over // com.davils.kiro.ui.components.dropzone/DropZoneStyle.over|{}over[0]
+        final fun <get-over>(): com.davils.kiro.ui.components.dropzone/DropZoneColors // com.davils.kiro.ui.components.dropzone/DropZoneStyle.over.<get-over>|<get-over>(){}[0]
+    final val overTitle // com.davils.kiro.ui.components.dropzone/DropZoneStyle.overTitle|{}overTitle[0]
+        final fun <get-overTitle>(): kotlin/String // com.davils.kiro.ui.components.dropzone/DropZoneStyle.overTitle.<get-overTitle>|<get-overTitle>(){}[0]
+    final val padding // com.davils.kiro.ui.components.dropzone/DropZoneStyle.padding|{}padding[0]
+        final fun <get-padding>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.components.dropzone/DropZoneStyle.padding.<get-padding>|<get-padding>(){}[0]
+    final val pasteLabel // com.davils.kiro.ui.components.dropzone/DropZoneStyle.pasteLabel|{}pasteLabel[0]
+        final fun <get-pasteLabel>(): kotlin/String // com.davils.kiro.ui.components.dropzone/DropZoneStyle.pasteLabel.<get-pasteLabel>|<get-pasteLabel>(){}[0]
+    final val refused // com.davils.kiro.ui.components.dropzone/DropZoneStyle.refused|{}refused[0]
+        final fun <get-refused>(): com.davils.kiro.ui.components.dropzone/DropZoneColors // com.davils.kiro.ui.components.dropzone/DropZoneStyle.refused.<get-refused>|<get-refused>(){}[0]
+    final val refusedDuration // com.davils.kiro.ui.components.dropzone/DropZoneStyle.refusedDuration|{}refusedDuration[0]
+        final fun <get-refusedDuration>(): kotlin.time/Duration // com.davils.kiro.ui.components.dropzone/DropZoneStyle.refusedDuration.<get-refusedDuration>|<get-refusedDuration>(){}[0]
+    final val refusedIcon // com.davils.kiro.ui.components.dropzone/DropZoneStyle.refusedIcon|{}refusedIcon[0]
+        final fun <get-refusedIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.components.dropzone/DropZoneStyle.refusedIcon.<get-refusedIcon>|<get-refusedIcon>(){}[0]
+    final val refusedTitle // com.davils.kiro.ui.components.dropzone/DropZoneStyle.refusedTitle|{}refusedTitle[0]
+        final fun <get-refusedTitle>(): kotlin/String // com.davils.kiro.ui.components.dropzone/DropZoneStyle.refusedTitle.<get-refusedTitle>|<get-refusedTitle>(){}[0]
+    final val ring // com.davils.kiro.ui.components.dropzone/DropZoneStyle.ring|{}ring[0]
+        final fun <get-ring>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.components.dropzone/DropZoneStyle.ring.<get-ring>|<get-ring>(){}[0]
+    final val shape // com.davils.kiro.ui.components.dropzone/DropZoneStyle.shape|{}shape[0]
+        final fun <get-shape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.components.dropzone/DropZoneStyle.shape.<get-shape>|<get-shape>(){}[0]
+    final val title // com.davils.kiro.ui.components.dropzone/DropZoneStyle.title|{}title[0]
+        final fun <get-title>(): kotlin/String // com.davils.kiro.ui.components.dropzone/DropZoneStyle.title.<get-title>|<get-title>(){}[0]
+    final val titleStyle // com.davils.kiro.ui.components.dropzone/DropZoneStyle.titleStyle|{}titleStyle[0]
+        final fun <get-titleStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.components.dropzone/DropZoneStyle.titleStyle.<get-titleStyle>|<get-titleStyle>(){}[0]
+
+    final fun copy(androidx.compose.ui.graphics/Shape = ..., com.davils.kiro.ui.components.dropzone/DropZoneColors = ..., com.davils.kiro.ui.components.dropzone/DropZoneColors = ..., com.davils.kiro.ui.components.dropzone/DropZoneColors = ..., com.davils.kiro.ui.components.dropzone/DropZoneColors = ..., com.davils.kiro.ui.components.dropzone/DropZoneColors = ..., androidx.compose.animation.core/AnimationSpec<androidx.compose.ui.graphics/Color> = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., com.davils.kiro.ui.core.style/Border = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., com.davils.kiro.ui.icons/IconGraphic = ..., com.davils.kiro.ui.icons/IconGraphic = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Color = ..., kotlin/Float = ..., kotlin.time/Duration = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): com.davils.kiro.ui.components.dropzone/DropZoneStyle // com.davils.kiro.ui.components.dropzone/DropZoneStyle.copy|copy(androidx.compose.ui.graphics.Shape;com.davils.kiro.ui.components.dropzone.DropZoneColors;com.davils.kiro.ui.components.dropzone.DropZoneColors;com.davils.kiro.ui.components.dropzone.DropZoneColors;com.davils.kiro.ui.components.dropzone.DropZoneColors;com.davils.kiro.ui.components.dropzone.DropZoneColors;androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.graphics.Color>;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.icons.IconGraphic;com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.unit.Dp;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;kotlin.Float;kotlin.time.Duration;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.dropzone/DropZoneStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.dropzone/DropZoneStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.components.dropzone/DropZoneStyle.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.ui.components.empty/EmptyStyle { // com.davils.kiro.ui.components.empty/EmptyStyle|null[0]
@@ -5128,6 +5253,11 @@ final val com.davils.kiro.ui.components.dialog/com_davils_kiro_ui_components_dia
 final val com.davils.kiro.ui.components.drawer/DrawerStyleKey // com.davils.kiro.ui.components.drawer/DrawerStyleKey|{}DrawerStyleKey[0]
     final fun <get-DrawerStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.components.drawer/DrawerStyles> // com.davils.kiro.ui.components.drawer/DrawerStyleKey.<get-DrawerStyleKey>|<get-DrawerStyleKey>(){}[0]
 final val com.davils.kiro.ui.components.drawer/com_davils_kiro_ui_components_drawer_DrawerStyle$stableprop // com.davils.kiro.ui.components.drawer/com_davils_kiro_ui_components_drawer_DrawerStyle$stableprop|#static{}com_davils_kiro_ui_components_drawer_DrawerStyle$stableprop[0]
+final val com.davils.kiro.ui.components.dropzone/DropZoneStyleKey // com.davils.kiro.ui.components.dropzone/DropZoneStyleKey|{}DropZoneStyleKey[0]
+    final fun <get-DropZoneStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.components.dropzone/DropZoneStyles> // com.davils.kiro.ui.components.dropzone/DropZoneStyleKey.<get-DropZoneStyleKey>|<get-DropZoneStyleKey>(){}[0]
+final val com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneColors$stableprop // com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneColors$stableprop|#static{}com_davils_kiro_ui_components_dropzone_DropZoneColors$stableprop[0]
+final val com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneState$stableprop // com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneState$stableprop|#static{}com_davils_kiro_ui_components_dropzone_DropZoneState$stableprop[0]
+final val com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneStyle$stableprop // com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneStyle$stableprop|#static{}com_davils_kiro_ui_components_dropzone_DropZoneStyle$stableprop[0]
 final val com.davils.kiro.ui.components.empty/EmptyStyleKey // com.davils.kiro.ui.components.empty/EmptyStyleKey|{}EmptyStyleKey[0]
     final fun <get-EmptyStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.components.empty/EmptyStyles> // com.davils.kiro.ui.components.empty/EmptyStyleKey.<get-EmptyStyleKey>|<get-EmptyStyleKey>(){}[0]
 final val com.davils.kiro.ui.components.empty/com_davils_kiro_ui_components_empty_EmptyStyle$stableprop // com.davils.kiro.ui.components.empty/com_davils_kiro_ui_components_empty_EmptyStyle$stableprop|#static{}com_davils_kiro_ui_components_empty_EmptyStyle$stableprop[0]
@@ -5307,6 +5437,7 @@ final val com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_text
 final val com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DataTable$stableprop // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DataTable$stableprop|#static{}com_davils_kiro_ui_components_texts_ComponentTexts_DataTable$stableprop[0]
 final val com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DatePicker$stableprop // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DatePicker$stableprop|#static{}com_davils_kiro_ui_components_texts_ComponentTexts_DatePicker$stableprop[0]
 final val com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Dialog$stableprop // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Dialog$stableprop|#static{}com_davils_kiro_ui_components_texts_ComponentTexts_Dialog$stableprop[0]
+final val com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DropZone$stableprop // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DropZone$stableprop|#static{}com_davils_kiro_ui_components_texts_ComponentTexts_DropZone$stableprop[0]
 final val com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_MessageScroller$stableprop // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_MessageScroller$stableprop|#static{}com_davils_kiro_ui_components_texts_ComponentTexts_MessageScroller$stableprop[0]
 final val com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Pagination$stableprop // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Pagination$stableprop|#static{}com_davils_kiro_ui_components_texts_ComponentTexts_Pagination$stableprop[0]
 final val com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Questionnaire$stableprop // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Questionnaire$stableprop|#static{}com_davils_kiro_ui_components_texts_ComponentTexts_Questionnaire$stableprop[0]
@@ -5378,6 +5509,9 @@ final fun (com.davils.kiro.ui.components.collapsible/CollapsibleScope).com.davil
 final fun (com.davils.kiro.ui.components.collapsible/CollapsibleScope).com.davils.kiro.ui.components.collapsible/CollapsibleTrigger(androidx.compose.ui/Modifier?, kotlin/Function3<androidx.compose.foundation.layout/RowScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.collapsible/CollapsibleTrigger|CollapsibleTrigger@com.davils.kiro.ui.components.collapsible.CollapsibleScope(androidx.compose.ui.Modifier?;kotlin.Function3<androidx.compose.foundation.layout.RowScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun (com.davils.kiro.ui.components.collapsible/CollapsibleScope).com.davils.kiro.ui.components.trace/TraceCollapsibleContent(androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.trace/TraceStyle?, kotlin/Function3<androidx.compose.foundation.layout/ColumnScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.trace/TraceCollapsibleContent|TraceCollapsibleContent@com.davils.kiro.ui.components.collapsible.CollapsibleScope(androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.trace.TraceStyle?;kotlin.Function3<androidx.compose.foundation.layout.ColumnScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun (com.davils.kiro.ui.components.collapsible/CollapsibleScope).com.davils.kiro.ui.components.trace/TraceCollapsibleTrigger(androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.trace/TraceStyle?, kotlin/Function3<androidx.compose.foundation.layout/RowScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.trace/TraceCollapsibleTrigger|TraceCollapsibleTrigger@com.davils.kiro.ui.components.collapsible.CollapsibleScope(androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.trace.TraceStyle?;kotlin.Function3<androidx.compose.foundation.layout.RowScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun (com.davils.kiro.ui.components.dropzone/DropZoneScope).com.davils.kiro.ui.components.dropzone/DropZoneDescription(androidx.compose.ui/Modifier?, kotlin/String?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.dropzone/DropZoneDescription|DropZoneDescription@com.davils.kiro.ui.components.dropzone.DropZoneScope(androidx.compose.ui.Modifier?;kotlin.String?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun (com.davils.kiro.ui.components.dropzone/DropZoneScope).com.davils.kiro.ui.components.dropzone/DropZoneIcon(androidx.compose.ui/Modifier?, com.davils.kiro.ui.icons/IconGraphic?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.dropzone/DropZoneIcon|DropZoneIcon@com.davils.kiro.ui.components.dropzone.DropZoneScope(androidx.compose.ui.Modifier?;com.davils.kiro.ui.icons.IconGraphic?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun (com.davils.kiro.ui.components.dropzone/DropZoneScope).com.davils.kiro.ui.components.dropzone/DropZoneTitle(androidx.compose.ui/Modifier?, kotlin/String?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.dropzone/DropZoneTitle|DropZoneTitle@com.davils.kiro.ui.components.dropzone.DropZoneScope(androidx.compose.ui.Modifier?;kotlin.String?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun (com.davils.kiro.ui.components.empty/EmptyScope).com.davils.kiro.ui.components.empty/EmptyContent(androidx.compose.ui/Modifier?, kotlin/Function3<com.davils.kiro.ui.components.empty/EmptyScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.empty/EmptyContent|EmptyContent@com.davils.kiro.ui.components.empty.EmptyScope(androidx.compose.ui.Modifier?;kotlin.Function3<com.davils.kiro.ui.components.empty.EmptyScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun (com.davils.kiro.ui.components.empty/EmptyScope).com.davils.kiro.ui.components.empty/EmptyDescription(kotlin/String, androidx.compose.ui/Modifier?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.empty/EmptyDescription|EmptyDescription@com.davils.kiro.ui.components.empty.EmptyScope(kotlin.String;androidx.compose.ui.Modifier?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun (com.davils.kiro.ui.components.empty/EmptyScope).com.davils.kiro.ui.components.empty/EmptyHeader(androidx.compose.ui/Modifier?, kotlin/Function3<com.davils.kiro.ui.components.empty/EmptyScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.empty/EmptyHeader|EmptyHeader@com.davils.kiro.ui.components.empty.EmptyScope(androidx.compose.ui.Modifier?;kotlin.Function3<com.davils.kiro.ui.components.empty.EmptyScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
@@ -5586,6 +5720,12 @@ final fun com.davils.kiro.ui.components.drawer/DrawerTitle(kotlin/String, androi
 final fun com.davils.kiro.ui.components.drawer/com_davils_kiro_ui_components_drawer_DrawerStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.drawer/com_davils_kiro_ui_components_drawer_DrawerStyle$stableprop_getter|com_davils_kiro_ui_components_drawer_DrawerStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.drawer/drawerStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.components.drawer/DrawerStyle // com.davils.kiro.ui.components.drawer/drawerStyle|drawerStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.components.dropdownmenu/DropdownMenu(kotlin/Boolean, kotlin/Function1<kotlin/Boolean, kotlin/Unit>, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.primitive.overlay/Placement?, com.davils.kiro.ui.components.menu/MenuStyle?, kotlin/Function1<com.davils.kiro.ui.components.menu/MenuScope, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.dropdownmenu/DropdownMenu|DropdownMenu(kotlin.Boolean;kotlin.Function1<kotlin.Boolean,kotlin.Unit>;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.primitive.overlay.Placement?;com.davils.kiro.ui.components.menu.MenuStyle?;kotlin.Function1<com.davils.kiro.ui.components.menu.MenuScope,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.components.dropzone/DropZone(com.davils.kiro.ui.transfer.drag/DropFilter, kotlin/Function1<com.davils.kiro.ui.transfer.content/TransferContent, kotlin/Boolean>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.dropzone/DropZoneState?, kotlin/Boolean, kotlin/Function0<kotlin/Unit>?, com.davils.kiro.ui.components.dropzone/DropZoneStyle?, kotlin/Function3<com.davils.kiro.ui.components.dropzone/DropZoneScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.dropzone/DropZone|DropZone(com.davils.kiro.ui.transfer.drag.DropFilter;kotlin.Function1<com.davils.kiro.ui.transfer.content.TransferContent,kotlin.Boolean>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.dropzone.DropZoneState?;kotlin.Boolean;kotlin.Function0<kotlin.Unit>?;com.davils.kiro.ui.components.dropzone.DropZoneStyle?;kotlin.Function3<com.davils.kiro.ui.components.dropzone.DropZoneScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneColors$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneColors$stableprop_getter|com_davils_kiro_ui_components_dropzone_DropZoneColors$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneState$stableprop_getter|com_davils_kiro_ui_components_dropzone_DropZoneState$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.dropzone/com_davils_kiro_ui_components_dropzone_DropZoneStyle$stableprop_getter|com_davils_kiro_ui_components_dropzone_DropZoneStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.dropzone/dropZoneStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.components.dropzone/DropZoneStyle // com.davils.kiro.ui.components.dropzone/dropZoneStyle|dropZoneStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.components.dropzone/rememberDropZoneState(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.components.dropzone/DropZoneState // com.davils.kiro.ui.components.dropzone/rememberDropZoneState|rememberDropZoneState(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.components.empty/Empty(androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.empty/EmptyStyle?, kotlin/Function3<com.davils.kiro.ui.components.empty/EmptyScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.empty/Empty|Empty(androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.empty.EmptyStyle?;kotlin.Function3<com.davils.kiro.ui.components.empty.EmptyScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.components.empty/com_davils_kiro_ui_components_empty_EmptyStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.empty/com_davils_kiro_ui_components_empty_EmptyStyle$stableprop_getter|com_davils_kiro_ui_components_empty_EmptyStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.empty/emptyStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.components.empty/EmptyStyle // com.davils.kiro.ui.components.empty/emptyStyle|emptyStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
@@ -5831,6 +5971,7 @@ final fun com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_text
 final fun com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DataTable$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DataTable$stableprop_getter|com_davils_kiro_ui_components_texts_ComponentTexts_DataTable$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DatePicker$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DatePicker$stableprop_getter|com_davils_kiro_ui_components_texts_ComponentTexts_DatePicker$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Dialog$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Dialog$stableprop_getter|com_davils_kiro_ui_components_texts_ComponentTexts_Dialog$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DropZone$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_DropZone$stableprop_getter|com_davils_kiro_ui_components_texts_ComponentTexts_DropZone$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_MessageScroller$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_MessageScroller$stableprop_getter|com_davils_kiro_ui_components_texts_ComponentTexts_MessageScroller$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Pagination$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Pagination$stableprop_getter|com_davils_kiro_ui_components_texts_ComponentTexts_Pagination$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Questionnaire$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.texts/com_davils_kiro_ui_components_texts_ComponentTexts_Questionnaire$stableprop_getter|com_davils_kiro_ui_components_texts_ComponentTexts_Questionnaire$stableprop_getter(){}[0]

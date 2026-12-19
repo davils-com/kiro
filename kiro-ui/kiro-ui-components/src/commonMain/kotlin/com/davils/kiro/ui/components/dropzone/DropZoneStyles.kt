@@ -1,0 +1,145 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.ui.components.dropzone
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.style.StyleKey
+import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.icons.lucide.CircleX
+import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kiro.ui.icons.lucide.Upload
+import kotlin.time.Duration.Companion.seconds
+
+private const val HALF: Float = 0.5f
+
+private const val TINT: Float = 0.1f
+
+/**
+ * Resolves the [DropZoneStyle] of a theme.
+ *
+ * The styles of a theme are found under [DropZoneStyleKey]. Override them in [Theme.components] to change every drop
+ * zone of the theme.
+ *
+ * @since 1.0.0
+ */
+public fun interface DropZoneStyles {
+    /**
+     * Returns the style of a drop zone for a theme.
+     *
+     * @param theme the theme whose tokens the style follows.
+     * @return the style of a drop zone.
+     * @since 1.0.0
+     */
+    public fun resolve(theme: Theme): DropZoneStyle
+
+    /**
+     * Holds the default [DropZoneStyles].
+     *
+     * @since 1.0.0
+     */
+    public companion object {
+        /**
+         * The default drop zone styles, which derive the style from the tokens of the theme alone.
+         *
+         * @since 1.0.0
+         */
+        public val Default: DropZoneStyles = DropZoneStyles(::defaultDropZoneStyle)
+    }
+}
+
+/**
+ * Returns the style of a drop zone in the current theme: the [DropZoneStyles] under [DropZoneStyleKey], changed by
+ * the overrides of [Theme.components]. It is the default style of [DropZone].
+ *
+ * @return the style of a drop zone in the current theme.
+ * @since 1.0.0
+ */
+@Composable
+@ReadOnlyComposable
+public fun dropZoneStyle(): DropZoneStyle = DropZoneStyleKey.current.resolve(theme)
+
+/**
+ * The key of the drop zone styles in [Theme.components]. Its default is [DropZoneStyles.Default].
+ *
+ * @since 1.0.0
+ */
+public val DropZoneStyleKey: StyleKey<DropZoneStyles> = StyleKey(name = "dropZone") { _ -> DropZoneStyles.Default }
+
+private fun defaultDropZoneStyle(theme: Theme): DropZoneStyle {
+    val colors = theme.colors
+    val scale = theme.typography.scale
+    val texts = ComponentTexts.dropZone
+    val formats = theme.formats
+    val idle = DropZoneColors(
+        container = Color.Transparent,
+        border = colors.input,
+        content = colors.foreground,
+        icon = colors.mutedForeground,
+    )
+    val title = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium)
+    val description = theme.textStyleOf(size = scale.sm)
+    return DropZoneStyle(
+        shape = RoundedCornerShape(theme.radii.xl),
+        idle = idle,
+        hovered = idle.copy(container = colors.muted.copy(alpha = HALF)),
+        active = idle.copy(border = colors.primary.copy(alpha = HALF)),
+        over = idle.copy(
+            container = colors.primary.copy(alpha = TINT),
+            border = colors.primary,
+            icon = colors.primary,
+        ),
+        refused = DropZoneColors(
+            container = colors.destructive.copy(alpha = TINT),
+            border = colors.destructive,
+            content = colors.destructive,
+            icon = colors.destructive,
+        ),
+        colorAnimation = theme.colorTransition(),
+        outlineWidth = 1.dp,
+        dash = 4.dp,
+        ring = Border(width = theme.focusRing.width, color = colors.ring.copy(alpha = theme.focusRing.alpha)),
+        minHeight = 160.dp,
+        padding = 24.dp,
+        gap = 8.dp,
+        idleIcon = Lucide.Upload,
+        refusedIcon = Lucide.CircleX,
+        iconSize = 24.dp,
+        titleStyle = title.copy(textAlign = TextAlign.Center),
+        descriptionStyle = description.copy(textAlign = TextAlign.Center),
+        descriptionColor = colors.mutedForeground,
+        disabledAlpha = HALF,
+        refusedDuration = 3.seconds,
+        title = texts.title.text(formats),
+        overTitle = texts.over.text(formats),
+        refusedTitle = texts.refused.text(formats),
+        description = texts.description.text(formats),
+        browseDescription = texts.browse.text(formats),
+        pasteLabel = texts.paste.text(formats),
+    )
+}

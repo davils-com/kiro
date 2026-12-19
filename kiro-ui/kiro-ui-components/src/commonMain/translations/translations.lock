@@ -14,6 +14,12 @@ component de command.placeholder 14d048ecc3bd0384
 component de dataTable.empty c9a4ff4843dbab2b
 component de datePicker.placeholder 29241ab2d244f21e
 component de dialog.close 7d9eb7acb13e2462
+component de dropZone.browse 23ac2b93f07b6c09
+component de dropZone.description 08536c992301eafe
+component de dropZone.over ceb4e0c7a2614779
+component de dropZone.paste f3380f7b44bd70af
+component de dropZone.refused 524ec45eb2b4fae1
+component de dropZone.title e9d29898056004c2
 component de messageScroller.scrollToEnd b634df9b233c1ccd
 component de pagination.next 1ff57a29d7c9d11b
 component de pagination.previous a57b08a480b822a0

@@ -45,6 +45,14 @@ datePicker:
 dialog:
   close: Sluiten
 
+dropZone:
+  title: Zet het hier neer
+  over: Laat los om het neer te zetten
+  refused: Dit kan hier niet worden gebruikt
+  description: of plak het hier
+  browse: of klik om te kiezen, of plak het
+  paste: Plakken
+
 messageScroller:
   scrollToEnd: Naar het einde scrollen
 

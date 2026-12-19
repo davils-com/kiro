@@ -32,9 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -50,6 +48,8 @@ import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
+import com.davils.kiro.ui.transfer.clipboard.LocalTransferClipboard
+import com.davils.kiro.ui.transfer.content.transferContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -168,14 +168,13 @@ public fun RowScope.CodeBlockActions(modifier: Modifier = Modifier, content: @Co
  * of the enclosing [CodeBlock], or the default code block style outside one.
  * @since 1.0.0
  */
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 public fun CodeBlockCopyButton(
     value: String,
     modifier: Modifier = Modifier,
     style: CodeBlockStyle = defaultCopyStyle(),
 ) {
-    val clipboard = LocalClipboard.current
+    val clipboard = LocalTransferClipboard.current
     val scope = rememberCoroutineScope()
     var isCopied by remember { mutableStateOf(false) }
     LaunchedEffect(isCopied) {
@@ -189,8 +188,8 @@ public fun CodeBlockCopyButton(
     Button(
         onClick = {
             scope.launch {
-                clipboard.setClipEntry(clipEntryOf(value))
-                isCopied = true
+                val written = clipboard.write(transferContent { text(value) })
+                isCopied = written.isSuccess
             }
         },
         modifier = modifier.semantics { contentDescription = label },

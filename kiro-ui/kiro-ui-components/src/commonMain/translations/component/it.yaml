@@ -45,6 +45,14 @@ datePicker:
 dialog:
   close: Chiudi
 
+dropZone:
+  title: Rilascia qui
+  over: Rilascia per inserirlo
+  refused: Questo elemento non può essere usato qui
+  description: o incollalo qui
+  browse: o fai clic per scegliere, o incollalo
+  paste: Incolla
+
 messageScroller:
   scrollToEnd: Scorri fino alla fine
 

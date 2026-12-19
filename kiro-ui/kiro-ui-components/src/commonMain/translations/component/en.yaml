@@ -60,6 +60,20 @@ dialog:
   # The spoken label of the button that closes a dialog.
   close: Close
 
+dropZone:
+  # The title of an area that takes what is dropped on it.
+  title: Drop it here
+  # The title while something is held over the area.
+  over: Release to drop it
+  # The title after something was dropped or pasted that the area does not take.
+  refused: This cannot be used here
+  # The line below the title of an area.
+  description: or paste it here
+  # The line below the title of an area that opens a choice when it is clicked.
+  browse: or click to choose, or paste it
+  # The spoken name of the action that pastes the clipboard into the area.
+  paste: Paste
+
 messageScroller:
   # The spoken label of the button that scrolls to the newest message.
   scrollToEnd: Scroll to end

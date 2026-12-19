@@ -2005,6 +2005,112 @@ public final class com/davils/kiro/ui/components/dropdownmenu/DropdownMenuKt {
 	public static final fun DropdownMenu (ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Lcom/davils/kiro/ui/components/menu/MenuStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/davils/kiro/ui/components/dropzone/DropZoneColors {
+	public static final field $stable I
+	public synthetic fun <init> (JJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-jRlVdoo (JJJJ)Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;
+	public static synthetic fun copy-jRlVdoo$default (Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;JJJJILjava/lang/Object;)Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorder-0d7_KjU ()J
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getContent-0d7_KjU ()J
+	public final fun getIcon-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/dropzone/DropZoneKt {
+	public static final fun DropZone (Lcom/davils/kiro/ui/transfer/drag/DropFilter;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/dropzone/DropZoneState;ZLkotlin/jvm/functions/Function0;Lcom/davils/kiro/ui/components/dropzone/DropZoneStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/components/dropzone/DropZonePartsKt {
+	public static final fun DropZoneDescription (Lcom/davils/kiro/ui/components/dropzone/DropZoneScope;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun DropZoneIcon (Lcom/davils/kiro/ui/components/dropzone/DropZoneScope;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/runtime/Composer;II)V
+	public static final fun DropZoneTitle (Lcom/davils/kiro/ui/components/dropzone/DropZoneScope;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+}
+
+public abstract interface class com/davils/kiro/ui/components/dropzone/DropZoneScope : androidx/compose/foundation/layout/ColumnScope {
+	public abstract fun getColors ()Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;
+	public abstract fun getStatus ()Lcom/davils/kiro/ui/components/dropzone/DropZoneStatus;
+	public abstract fun getStyle ()Lcom/davils/kiro/ui/components/dropzone/DropZoneStyle;
+	public abstract fun isBrowsable ()Z
+}
+
+public final class com/davils/kiro/ui/components/dropzone/DropZoneState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/ui/transfer/drag/DropTargetState;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/transfer/drag/DropTargetState;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getTarget ()Lcom/davils/kiro/ui/transfer/drag/DropTargetState;
+	public final fun refuse ()V
+}
+
+public final class com/davils/kiro/ui/components/dropzone/DropZoneStateKt {
+	public static final fun rememberDropZoneState (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/dropzone/DropZoneState;
+}
+
+public final class com/davils/kiro/ui/components/dropzone/DropZoneStatus : java/lang/Enum {
+	public static final field Active Lcom/davils/kiro/ui/components/dropzone/DropZoneStatus;
+	public static final field Disabled Lcom/davils/kiro/ui/components/dropzone/DropZoneStatus;
+	public static final field Idle Lcom/davils/kiro/ui/components/dropzone/DropZoneStatus;
+	public static final field Over Lcom/davils/kiro/ui/components/dropzone/DropZoneStatus;
+	public static final field Refused Lcom/davils/kiro/ui/components/dropzone/DropZoneStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/components/dropzone/DropZoneStatus;
+	public static fun values ()[Lcom/davils/kiro/ui/components/dropzone/DropZoneStatus;
+}
+
+public final class com/davils/kiro/ui/components/dropzone/DropZoneStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Landroidx/compose/animation/core/AnimationSpec;FFLcom/davils/kiro/ui/core/style/Border;FFFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-TJfh9ns (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Landroidx/compose/animation/core/AnimationSpec;FFLcom/davils/kiro/ui/core/style/Border;FFFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/components/dropzone/DropZoneStyle;
+	public static synthetic fun copy-TJfh9ns$default (Lcom/davils/kiro/ui/components/dropzone/DropZoneStyle;Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;Landroidx/compose/animation/core/AnimationSpec;FFLcom/davils/kiro/ui/core/style/Border;FFFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/dropzone/DropZoneStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActive ()Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;
+	public final fun getBrowseDescription ()Ljava/lang/String;
+	public final fun getColorAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getDash-D9Ej5fM ()F
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getDescriptionColor-0d7_KjU ()J
+	public final fun getDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getDisabledAlpha ()F
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getHovered ()Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getIdle ()Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;
+	public final fun getIdleIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getMinHeight-D9Ej5fM ()F
+	public final fun getOutlineWidth-D9Ej5fM ()F
+	public final fun getOver ()Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;
+	public final fun getOverTitle ()Ljava/lang/String;
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getPasteLabel ()Ljava/lang/String;
+	public final fun getRefused ()Lcom/davils/kiro/ui/components/dropzone/DropZoneColors;
+	public final fun getRefusedDuration-UwyO8pc ()J
+	public final fun getRefusedIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getRefusedTitle ()Ljava/lang/String;
+	public final fun getRing ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/components/dropzone/DropZoneStyles {
+	public static final field Companion Lcom/davils/kiro/ui/components/dropzone/DropZoneStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/components/dropzone/DropZoneStyle;
+}
+
+public final class com/davils/kiro/ui/components/dropzone/DropZoneStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/components/dropzone/DropZoneStyles;
+}
+
+public final class com/davils/kiro/ui/components/dropzone/DropZoneStylesKt {
+	public static final fun dropZoneStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/dropzone/DropZoneStyle;
+	public static final fun getDropZoneStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
 public final class com/davils/kiro/ui/components/empty/EmptyKt {
 	public static final fun Empty (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/empty/EmptyStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }

@@ -14,10 +14,14 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.components.codeblock
+package com.davils.kiro.ui.components.dropzone
 
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.foundation.layout.ColumnScope
 
-@OptIn(ExperimentalComposeUiApi::class)
-internal actual fun clipEntryOf(text: String): ClipEntry = ClipEntry.withPlainText(text)
+internal class DropZoneScopeImpl(
+    columnScope: ColumnScope,
+    override val status: DropZoneStatus,
+    override val colors: DropZoneColors,
+    override val isBrowsable: Boolean,
+    override val style: DropZoneStyle,
+) : DropZoneScope, ColumnScope by columnScope

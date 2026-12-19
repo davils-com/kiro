@@ -45,6 +45,14 @@ datePicker:
 dialog:
   close: Kapat
 
+dropZone:
+  title: Buraya bırakın
+  over: Bırakmak için serbest bırakın
+  refused: Bu burada kullanılamaz
+  description: veya buraya yapıştırın
+  browse: veya seçmek için tıklayın ya da yapıştırın
+  paste: Yapıştır
+
 messageScroller:
   scrollToEnd: Sona kaydır
 
