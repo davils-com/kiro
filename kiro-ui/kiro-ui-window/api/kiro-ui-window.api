@@ -351,6 +351,137 @@ public final class com/davils/kiro/ui/window/host/WindowSpec {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/window/notification/NotificationButton {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/window/notification/NotificationButton;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/window/notification/NotificationButton;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/window/notification/NotificationButton;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationCapabilities {
+	public static final field $stable I
+	public fun <init> (ZZZ)V
+	public final fun copy (ZZZ)Lcom/davils/kiro/ui/window/notification/NotificationCapabilities;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/window/notification/NotificationCapabilities;ZZZILjava/lang/Object;)Lcom/davils/kiro/ui/window/notification/NotificationCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHasButtons ()Z
+	public fun hashCode ()I
+	public final fun isReplacing ()Z
+	public final fun isResponsive ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/window/notification/NotificationHost {
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getCapabilities ()Lcom/davils/kiro/ui/window/notification/NotificationCapabilities;
+	public abstract fun permission (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun requestPermission (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun show (Lcom/davils/kiro/ui/window/notification/NotificationSpec;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun withdraw (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/ui/window/notification/NotificationHosts {
+	public static final field Companion Lcom/davils/kiro/ui/window/notification/NotificationHosts$Companion;
+	public abstract fun open (Lcom/davils/kiro/ui/window/notification/NotificationIdentity;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationHosts$Companion {
+	public final fun getSystem ()Lcom/davils/kiro/ui/window/notification/NotificationHosts;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationIdentity {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/window/notification/NotificationIdentity;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/window/notification/NotificationIdentity;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/window/notification/NotificationIdentity;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApplicationId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationObstacle : java/lang/Enum {
+	public static final field NoBundle Lcom/davils/kiro/ui/window/notification/NotificationObstacle;
+	public static final field NoNativeAccess Lcom/davils/kiro/ui/window/notification/NotificationObstacle;
+	public static final field NoService Lcom/davils/kiro/ui/window/notification/NotificationObstacle;
+	public static final field UnknownSystem Lcom/davils/kiro/ui/window/notification/NotificationObstacle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/window/notification/NotificationObstacle;
+	public static fun values ()[Lcom/davils/kiro/ui/window/notification/NotificationObstacle;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationPermission : java/lang/Enum {
+	public static final field Denied Lcom/davils/kiro/ui/window/notification/NotificationPermission;
+	public static final field Granted Lcom/davils/kiro/ui/window/notification/NotificationPermission;
+	public static final field Undecided Lcom/davils/kiro/ui/window/notification/NotificationPermission;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/window/notification/NotificationPermission;
+	public static fun values ()[Lcom/davils/kiro/ui/window/notification/NotificationPermission;
+}
+
+public abstract interface class com/davils/kiro/ui/window/notification/NotificationSignal {
+	public abstract fun getId ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationSignal$Activated : com/davils/kiro/ui/window/notification/NotificationSignal {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationSignal$Closed : com/davils/kiro/ui/window/notification/NotificationSignal {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationSignal$Pressed : com/davils/kiro/ui/window/notification/NotificationSignal {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getButton ()Ljava/lang/String;
+	public fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationSpec {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/window/notification/NotificationUrgency;ZLjava/util/List;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/window/notification/NotificationUrgency;ZLjava/util/List;)Lcom/davils/kiro/ui/window/notification/NotificationSpec;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/window/notification/NotificationSpec;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/window/notification/NotificationUrgency;ZLjava/util/List;ILjava/lang/Object;)Lcom/davils/kiro/ui/window/notification/NotificationSpec;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getButtons ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUrgency ()Lcom/davils/kiro/ui/window/notification/NotificationUrgency;
+	public fun hashCode ()I
+	public final fun isSilent ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/window/notification/NotificationUrgency : java/lang/Enum {
+	public static final field Critical Lcom/davils/kiro/ui/window/notification/NotificationUrgency;
+	public static final field Low Lcom/davils/kiro/ui/window/notification/NotificationUrgency;
+	public static final field Normal Lcom/davils/kiro/ui/window/notification/NotificationUrgency;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/window/notification/NotificationUrgency;
+	public static fun values ()[Lcom/davils/kiro/ui/window/notification/NotificationUrgency;
+}
+
 public final class com/davils/kiro/ui/window/screen/Screen {
 	public static final field $stable I
 	public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/unit/DpRect;Landroidx/compose/ui/unit/DpRect;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -821,6 +952,32 @@ public final class com/davils/kiro/ui/window/testing/DetachedWindowHost : com/da
 	public fun Open (Lcom/davils/kiro/ui/window/host/WindowSpec;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;I)V
 	public final fun getOpened ()Ljava/util/List;
 	public fun isDecorationSupported ()Z
+}
+
+public final class com/davils/kiro/ui/window/testing/NotificationHostMock : com/davils/kiro/ui/window/notification/NotificationHost, com/davils/kiro/ui/window/notification/NotificationHosts {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/ui/window/notification/NotificationPermission;Lcom/davils/kiro/ui/window/notification/NotificationPermission;Lcom/davils/kiro/ui/window/notification/NotificationObstacle;Z)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/window/notification/NotificationPermission;Lcom/davils/kiro/ui/window/notification/NotificationPermission;Lcom/davils/kiro/ui/window/notification/NotificationObstacle;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun emit (Lcom/davils/kiro/ui/window/notification/NotificationSignal;)V
+	public final fun getAnswer ()Lcom/davils/kiro/ui/window/notification/NotificationPermission;
+	public fun getCapabilities ()Lcom/davils/kiro/ui/window/notification/NotificationCapabilities;
+	public final fun getIdentity ()Lcom/davils/kiro/ui/window/notification/NotificationIdentity;
+	public final fun getObstacle ()Lcom/davils/kiro/ui/window/notification/NotificationObstacle;
+	public final fun getPermission ()Lcom/davils/kiro/ui/window/notification/NotificationPermission;
+	public final fun getShown ()Ljava/util/List;
+	public final fun getWithdrawn ()Ljava/util/List;
+	public final fun isClosed ()Z
+	public final fun isTaking ()Z
+	public fun open (Lcom/davils/kiro/ui/window/notification/NotificationIdentity;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun permission (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun requestPermission (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setAnswer (Lcom/davils/kiro/ui/window/notification/NotificationPermission;)V
+	public final fun setPermission (Lcom/davils/kiro/ui/window/notification/NotificationPermission;)V
+	public final fun setTaking (Z)V
+	public fun show (Lcom/davils/kiro/ui/window/notification/NotificationSpec;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun withdraw (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/davils/kiro/ui/window/testing/ScreenMock : com/davils/kiro/ui/window/screen/ScreenApi {
