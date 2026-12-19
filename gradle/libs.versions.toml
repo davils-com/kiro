@@ -11,6 +11,8 @@ kaddon = "1.0.0"
 konfetti = "2.1.1"
 kollect = "3.0.0"
 kheck = "3.0.0"
+katalog = "2.0.0"
+konfig = "2.1.0"
 
 # compose
 compose = "1.13.0"
@@ -70,6 +72,14 @@ kheck-testing = { module = "com.davils:kheck-testing", version.ref = "kheck" }
 kontext-core = { module = "com.davils:kontext-core", version.ref = "kontext" }
 kontext-testing = { module = "com.davils:kontext-testing", version.ref = "kontext" }
 
+# katalog: the file system of the addon FileSystem, its local disk on the JVM and its private file system in the browser
+katalog-core = { module = "com.davils:katalog-core", version.ref = "katalog" }
+katalog-local = { module = "com.davils:katalog-local", version.ref = "katalog" }
+katalog-web = { module = "com.davils:katalog-web", version.ref = "katalog" }
+# konfig: the configurations of the addon Config, and the settings of kheck it reads
+konfig-store = { module = "com.davils:konfig-store", version.ref = "konfig" }
+konfig-testing = { module = "com.davils:konfig-testing", version.ref = "konfig" }
+kheck-konfig = { module = "com.davils:kheck-konfig", version.ref = "kheck" }
 # kaddon: the addon system the addons of kiro-application-core are built on, and the test hosts of their tests
 kaddon-core = { module = "com.davils:kaddon-core", version.ref = "kaddon" }
 kaddon-testing = { module = "com.davils:kaddon-testing", version.ref = "kaddon" }
@@ -127,6 +137,7 @@ kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.
 # actual plugins, but needed as dependencies in build-logic
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
+kotlin-serialization-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
 compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose" }
 kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.plugin", version.ref = "kreate" }
 
@@ -135,6 +146,7 @@ kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.pl
 build-logic = [
     "kotlin-gradle-plugin",
     "compose-compiler-gradle-plugin",
+    "kotlin-serialization-gradle-plugin",
     "compose-gradle-plugin",
     "kreate-gradle-plugin",
     "kotlinpoet",
