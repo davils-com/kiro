@@ -47,7 +47,6 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
-import com.davils.kiro.ui.components.dropzone.fixture.TextDrop
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
@@ -63,6 +62,7 @@ import com.davils.kiro.ui.transfer.drag.accepting
 import com.davils.kiro.ui.transfer.testing.TransferClipboardMock
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import java.awt.datatransfer.StringSelection
 
 private const val TITLE: String = "Drop it here"
 
@@ -82,7 +82,7 @@ private val Number = transferKey<Int>("number")
 
 private fun ComposeUiTest.textDrop(): DragAndDropEvent {
     val area = onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
-    return DragAndDropEvent(DragAndDropTransferAction.Copy, TextDrop(), area.center)
+    return DragAndDropEvent(DragAndDropTransferAction.Copy, StringSelection("text"), area.center)
 }
 
 private fun ComposeUiTest.show(

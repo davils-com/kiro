@@ -34,12 +34,16 @@ import com.davils.kiro.ui.transfer.content.TransferContent
 import com.davils.kiro.ui.transfer.content.TransferKind
 import com.davils.kiro.ui.transfer.drag.TransferAction
 import com.davils.kore.core.outcome.Outcome
+import java.awt.datatransfer.Transferable
 
 private val ComposeActions: Map<TransferAction, DragAndDropTransferAction> = mapOf(
     TransferAction.Copy to DragAndDropTransferAction.Copy,
     TransferAction.Move to DragAndDropTransferAction.Move,
     TransferAction.Link to DragAndDropTransferAction.Link,
 )
+
+private val DragAndDropEvent.transferable: Transferable
+    get() = nativeEvent as? Transferable ?: awtTransferable
 
 internal actual fun transferDataOf(session: DragSession, grip: Offset): DragAndDropTransferData =
     DragAndDropTransferData(
@@ -50,7 +54,7 @@ internal actual fun transferDataOf(session: DragSession, grip: Offset): DragAndD
     )
 
 internal actual fun offerOf(event: DragAndDropEvent): Offer {
-    val transferable = event.awtTransferable
+    val transferable = event.transferable
     return localContentOf(transferable)?.let(::offerOf) ?: Offer(kindsOf(transferable))
 }
 
@@ -60,7 +64,7 @@ internal actual fun actionOf(event: DragAndDropEvent, allowed: List<TransferActi
 internal actual fun contentOf(
     event: DragAndDropEvent,
     kinds: Set<TransferKind>,
-): Outcome<TransferContent?, TransferRefusal> = readFrom(transferable = event.awtTransferable, kinds = kinds)
+): Outcome<TransferContent?, TransferRefusal> = readFrom(transferable = event.transferable, kinds = kinds)
 
 internal actual fun settle(action: TransferAction?): Unit = Unit
 

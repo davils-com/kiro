@@ -43,7 +43,6 @@ import com.davils.kiro.ui.transfer.content.TransferContent
 import com.davils.kiro.ui.transfer.content.TransferKind
 import com.davils.kiro.ui.transfer.content.transferContent
 import com.davils.kiro.ui.transfer.content.transferKey
-import com.davils.kiro.ui.transfer.fixture.FakeDrop
 import com.davils.kiro.ui.transfer.fixture.RecordingStart
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -62,7 +61,7 @@ private val ComposeUiTest.root: ComposeSceneDragAndDropNode
 private fun eventOf(
     content: Transferable,
     action: DragAndDropTransferAction? = DragAndDropTransferAction.Copy,
-): DragAndDropEvent = DragAndDropEvent(action, FakeDrop(content), Inside)
+): DragAndDropEvent = DragAndDropEvent(action, content, Inside)
 
 private fun ComposeSceneDragAndDropNode.hover(event: DragAndDropEvent): Boolean {
     val isAccepted = acceptDragAndDropTransfer(event)
