@@ -46,4 +46,5 @@ kiroApplication {
 tasks.register("start", JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     mainClass = "com.acme.shop.MainKt"
+    jvmArgs("-Dstdout.encoding=UTF-8")
 }
