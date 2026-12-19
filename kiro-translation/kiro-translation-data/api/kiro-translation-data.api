@@ -1,0 +1,51 @@
+public final class com/davils/kiro/translation/data/LocaleDatabase {
+	public fun <init> ()V
+	public final fun formatsOf (Ljava/lang/String;)Ljava/lang/String;
+	public final fun getAliases ()Ljava/util/Map;
+	public final fun getLicense ()Ljava/lang/String;
+	public final fun getLikely ()Ljava/util/Map;
+	public final fun getLocales ()Ljava/util/Set;
+	public final fun getMatches ()Ljava/util/List;
+	public final fun getRegions ()Ljava/util/Map;
+	public final fun namesOf (Ljava/lang/String;)Ljava/util/Map;
+	public final fun parentOf (Ljava/lang/String;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/data/Subtag {
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getKind ()Lcom/davils/kiro/translation/data/SubtagKind;
+	public final fun getPreferred ()Ljava/lang/String;
+	public final fun getPrefixes ()Ljava/util/List;
+	public final fun getSuppressedScript ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public final fun isDeprecated ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/data/SubtagKind : java/lang/Enum {
+	public static final field ExtendedLanguage Lcom/davils/kiro/translation/data/SubtagKind;
+	public static final field Grandfathered Lcom/davils/kiro/translation/data/SubtagKind;
+	public static final field Language Lcom/davils/kiro/translation/data/SubtagKind;
+	public static final field Redundant Lcom/davils/kiro/translation/data/SubtagKind;
+	public static final field Region Lcom/davils/kiro/translation/data/SubtagKind;
+	public static final field Script Lcom/davils/kiro/translation/data/SubtagKind;
+	public static final field Variant Lcom/davils/kiro/translation/data/SubtagKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/data/SubtagKind;
+	public static fun values ()[Lcom/davils/kiro/translation/data/SubtagKind;
+}
+
+public final class com/davils/kiro/translation/data/SubtagRegistry {
+	public static final field Companion Lcom/davils/kiro/translation/data/SubtagRegistry$Companion;
+	public final fun find (Lcom/davils/kiro/translation/data/SubtagKind;Ljava/lang/String;)Lcom/davils/kiro/translation/data/Subtag;
+	public final fun getDate ()Ljava/lang/String;
+	public final fun getSubtags ()Ljava/util/List;
+	public final fun isPrivateUse (Lcom/davils/kiro/translation/data/SubtagKind;Ljava/lang/String;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/data/SubtagRegistry$Companion {
+	public final fun bundled ()Lcom/davils/kiro/translation/data/SubtagRegistry;
+}
+

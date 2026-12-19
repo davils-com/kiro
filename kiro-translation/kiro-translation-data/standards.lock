@@ -1,0 +1,112 @@
+{
+    "schemaVersion": 1,
+    "standards": [
+        {
+            "id": "document:iana-language-subtag-registry",
+            "reviewedOn": "2026-12-19",
+            "note": "Implemented for the first version of the translations: registry of 2026-11-30, CLDR 49.0.0 and the test suite of LDML 48.2.",
+            "snapshot": {
+                "title": "document:iana-language-subtag-registry",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {},
+                "fingerprint": "sha256:8e63b8727190f7cf5749eab38213958292d08d81da84efadf252ad2186aad113"
+            }
+        },
+        {
+            "id": "document:uts-35",
+            "reviewedOn": "2026-12-19",
+            "note": "Implemented for the first version of the translations: registry of 2026-11-30, CLDR 49.0.0 and the test suite of LDML 48.2.",
+            "snapshot": {
+                "title": "document:uts-35",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {},
+                "fingerprint": "sha256:ba4249d539692bedb8b02046eb6496c7d0df27508213c823c56c15aa10d9369e"
+            }
+        },
+        {
+            "id": "github:unicode-org/cldr-json",
+            "reviewedOn": "2026-12-19",
+            "note": "Implemented for the first version of the translations: registry of 2026-11-30, CLDR 49.0.0 and the test suite of LDML 48.2.",
+            "snapshot": {
+                "title": "unicode-org/cldr-json",
+                "revision": "49.0.0",
+                "published": "2026-10-22",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:4647",
+            "reviewedOn": "2026-12-19",
+            "note": "Implemented for the first version of the translations: registry of 2026-11-30, CLDR 49.0.0 and the test suite of LDML 48.2.",
+            "snapshot": {
+                "title": "Matching of Language Tags",
+                "status": "BEST CURRENT PRACTICE",
+                "published": "September 2006",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "8253": "HELD",
+                    "8287": "REPORTED",
+                    "8838": "VERIFIED"
+                }
+            }
+        },
+        {
+            "id": "rfc:5646",
+            "reviewedOn": "2026-12-19",
+            "note": "Implemented for the first version of the translations: registry of 2026-11-30, CLDR 49.0.0 and the test suite of LDML 48.2.",
+            "snapshot": {
+                "title": "Tags for Identifying Languages",
+                "status": "BEST CURRENT PRACTICE",
+                "published": "September 2009",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "5457": "REPORTED",
+                    "8711": "HELD",
+                    "8712": "HELD"
+                }
+            }
+        },
+        {
+            "id": "rfc:6067",
+            "reviewedOn": "2026-12-19",
+            "note": "Implemented for the first version of the translations: registry of 2026-11-30, CLDR 49.0.0 and the test suite of LDML 48.2.",
+            "snapshot": {
+                "title": "BCP 47 Extension U",
+                "status": "INFORMATIONAL",
+                "published": "December 2010",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "4363": "REJECTED"
+                }
+            }
+        },
+        {
+            "id": "suite:messageformat2",
+            "reviewedOn": "2026-12-19",
+            "note": "Implemented for the first version of the translations: registry of 2026-11-30, CLDR 49.0.0 and the test suite of LDML 48.2.",
+            "snapshot": {
+                "title": "unicode-org/message-format-wg",
+                "revision": "f7de92a0593b2700e57bddc28233f17ea0876549",
+                "published": "2026-12-07",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {},
+                "contentDigest": "sha256:dad87315e7b448132dbab4e80a17e35759254b7a459b9ca99df3c951f1b7f733"
+            }
+        }
+    ]
+}
