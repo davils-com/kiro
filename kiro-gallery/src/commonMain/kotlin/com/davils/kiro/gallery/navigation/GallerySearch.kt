@@ -17,17 +17,17 @@
 package com.davils.kiro.gallery.navigation
 
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
-import com.davils.kiro.translation.core.locale.Language
+import com.davils.kiro.translation.core.format.Formats
 
-internal fun searchOf(query: String): ((MenuNode) -> Boolean)? {
+internal fun searchOf(query: String, formats: Formats): ((MenuNode) -> Boolean)? {
     val needle = query.trim()
     if (needle.isEmpty()) return null
-    return { node -> labelOf(node).contains(needle, ignoreCase = true) }
+    return { node -> labelOf(node = node, formats = formats).contains(needle, ignoreCase = true) }
 }
 
-private fun labelOf(node: MenuNode): String = when (node) {
-    is MenuNode.Item -> node.label.text(Language.Root)
-    is MenuNode.Action -> node.label.text(Language.Root)
-    is MenuNode.Group -> node.label.text(Language.Root)
+private fun labelOf(node: MenuNode, formats: Formats): String = when (node) {
+    is MenuNode.Item -> node.label.text(formats)
+    is MenuNode.Action -> node.label.text(formats)
+    is MenuNode.Group -> node.label.text(formats)
     is MenuNode.Separator -> ""
 }

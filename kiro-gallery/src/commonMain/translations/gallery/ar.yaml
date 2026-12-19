@@ -1,0 +1,96 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+page:
+  overview: نظرة عامة
+  missing: غير موجود
+  summary: 'عدد المكونات: {$components :integer}، في {$categories :integer} من الفئات، كل منها بمظهر فاتح وآخر داكن مع شيفرته المصدرية.'
+
+category:
+  layout: التخطيط
+  forms: النماذج
+  navigation: التنقل
+  overlays: النوافذ المنبثقة
+  feedback: الملاحظات
+  data: عرض البيانات
+  conversation: المحادثة
+  audio: الصوت
+  motion: الحركة
+  window: النافذة
+  utilities: الأدوات
+
+missing:
+  title: هذه الصفحة غير موجودة
+  description: لا يحتوي المعرض على عرض توضيحي في هذا العنوان.
+  action: عرض النظرة العامة
+
+code:
+  show: عرض الشيفرة
+  hide: إخفاء الشيفرة
+
+shell:
+  newWindow: فتح في نافذة جديدة
+  search: البحث عن المكونات...
+  nothingFound: 'لا يوجد مكون يطابق "{$query}".'
+  dark: داكن
+  language: اللغة
+  systemLanguage: لغة النظام
+  components: |
+    .input {$count :integer}
+    .match $count
+    zero {{لا مكونات}}
+    one {{مكون واحد}}
+    two {{مكونان}}
+    few {{{$count} مكونات}}
+    many {{{$count} مكونًا}}
+    *   {{{$count} مكون}}
+
+splash:
+  subtitle: جميع مكونات Kiro
+  log: جارٍ فتح السجل
+  process: جارٍ متابعة العملية
+  files: جارٍ فتح الملفات
+  configuration: جارٍ قراءة الإعدادات
+  languages: جارٍ اختيار اللغة
+  demos: جارٍ ترتيب العروض
+
+tray:
+  show: 'إظهار {$name}'
+  dark: المظهر الداكن
+  quit: إنهاء
+
+about:
+  text: معرض Kiro.
+
+menu:
+  file: ملف
+  edit: تحرير
+  view: عرض
+  go: انتقال
+  back: رجوع
+  forward: التالي
+  newWindow: نافذة جديدة
+  open: فتح…
+  openRecent: فتح الأخيرة
+  quit: إنهاء
+  undo: تراجع
+  redo: إعادة
+  cut: قص
+  copy: نسخ
+  paste: لصق
+  statusBar: شريط الحالة
+  zoom: تكبير
+  percent: '{$zoom :percent}'

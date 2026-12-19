@@ -32,7 +32,7 @@ internal fun NavigationBuilder.gallery() {
         GalleryCategory.entries.forEach { category ->
             val shown = byCategory[category].orEmpty()
             if (shown.isNotEmpty()) {
-                group(label = category.label, icon = IconKey(category.icon.name)) {
+                group(label = category.title, icon = IconKey(category.icon.name)) {
                     shown.forEach { demo -> item(route = routeOf(demo), label = demo.name) }
                 }
             }

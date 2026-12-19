@@ -28,7 +28,9 @@ import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.gallery.navigation.GALLERY_TITLE
 import com.davils.kiro.gallery.navigation.MainWindow
+import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.ui.components.menubar.WindowMenubar
+import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.window.rememberChromeWindowState
 import com.davils.kiro.ui.window.titlebar.WindowTitle
 import com.davils.kiro.ui.window.tray.TrayNotification
@@ -40,7 +42,8 @@ internal fun DesktopInterfaceBuilder.galleryWindows() {
     state { _ -> rememberChromeWindowState(window = rememberWindowState(size = WINDOW_SIZE)) }
     about {
         val desktop = application.host.addons.find(Desktop)
-        val _ = desktop?.notify(TrayNotification(title = GALLERY_TITLE, message = "The gallery of Kiro."))
+        val text = GalleryTexts.about.text.text(application.formats.value)
+        val _ = desktop?.notify(TrayNotification(title = GALLERY_TITLE, message = text))
     }
     titleBar { session, window, _ ->
         start { GalleryMenubar(session = session, window = window) }
@@ -56,9 +59,11 @@ private fun FrameWindowScope.GalleryMenubar(session: DesktopSession, window: Win
             onQuit = session::quit,
         )
     }
+    val formats = LocalFormats.current
     WindowMenubar {
         menus.describe(
             scope = this,
+            formats = formats,
             onBack = { session.launch { val _ = window.pages.back() } },
             onForward = { session.launch { val _ = window.pages.forward() } },
         )

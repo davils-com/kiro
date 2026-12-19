@@ -29,9 +29,12 @@ import com.davils.kiro.application.addon.navigation.config.appearance
 import com.davils.kiro.application.addon.navigation.config.windows
 import com.davils.kiro.application.addon.navigation.ui.InterfaceBuilder
 import com.davils.kiro.application.addon.process.Process
+import com.davils.kiro.application.addon.translation.Translation
+import com.davils.kiro.application.addon.translation.config.language
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kiro
 import com.davils.kiro.gallery.shell.GalleryShell
+import com.davils.kiro.gallery.texts.GalleryLanguages
 
 internal const val GALLERY_TITLE: String = "Kiro UI"
 
@@ -52,6 +55,11 @@ internal fun galleryApplication(
             appearance()
             windows()
             crashReports()
+            language()
+        }
+        install(Translation) {
+            languages(GalleryLanguages)
+            isDraftAllowed = true
         }
         install(Navigation) {
             gallery()

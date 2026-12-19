@@ -1,0 +1,92 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+page:
+  overview: Übersicht
+  missing: Nicht gefunden
+  summary: '{$components :integer} Komponenten in {$categories :integer} Kategorien, jede in einem hellen und einem dunklen Design samt Quelltext.'
+
+category:
+  layout: Layout
+  forms: Formulare
+  navigation: Navigation
+  overlays: Überlagerungen
+  feedback: Rückmeldung
+  data: Datenanzeige
+  conversation: Unterhaltung
+  audio: Audio
+  motion: Bewegung
+  window: Fenster
+  utilities: Werkzeuge
+
+missing:
+  title: Diese Seite gibt es nicht
+  description: Unter dieser Adresse hat die Galerie keine Demo.
+  action: Übersicht anzeigen
+
+code:
+  show: Code anzeigen
+  hide: Code ausblenden
+
+shell:
+  newWindow: In neuem Fenster öffnen
+  search: Komponenten suchen...
+  nothingFound: 'Keine Komponente passt zu „{$query}“.'
+  dark: Dunkel
+  language: Sprache
+  systemLanguage: Systemsprache
+  components: |
+    .input {$count :integer}
+    .match $count
+    one {{{$count} Komponente}}
+    *   {{{$count} Komponenten}}
+
+splash:
+  subtitle: Alle Komponenten von Kiro
+  log: Protokoll wird geöffnet
+  process: Prozess wird überwacht
+  files: Dateien werden geöffnet
+  configuration: Konfiguration wird gelesen
+  languages: Sprache wird gewählt
+  demos: Demos werden angeordnet
+
+tray:
+  show: '{$name} anzeigen'
+  dark: Dunkles Design
+  quit: Beenden
+
+about:
+  text: Die Galerie von Kiro.
+
+menu:
+  file: Datei
+  edit: Bearbeiten
+  view: Ansicht
+  go: Gehe zu
+  back: Zurück
+  forward: Vorwärts
+  newWindow: Neues Fenster
+  open: Öffnen…
+  openRecent: Zuletzt geöffnet
+  quit: Beenden
+  undo: Widerrufen
+  redo: Wiederholen
+  cut: Ausschneiden
+  copy: Kopieren
+  paste: Einsetzen
+  statusBar: Statusleiste
+  zoom: Zoom
+  percent: '{$zoom :percent}'

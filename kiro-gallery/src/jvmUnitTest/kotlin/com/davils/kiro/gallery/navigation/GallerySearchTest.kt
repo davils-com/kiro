@@ -20,6 +20,8 @@ import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.gallery.demo.demos
 import com.davils.kiro.gallery.fixture.withGallery
 import com.davils.kiro.gallery.page.GalleryCategory
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -38,13 +40,13 @@ private fun MenuNode.Group.labels(): List<String?> {
 class GallerySearchTest : FunSpec({
     context("search") {
         test("filters nothing without a query") {
-            searchOf(" ") shouldBe null
-            searchOf("") shouldBe null
+            searchOf(query = " ", formats = Formats(Language.Root)) shouldBe null
+            searchOf(query = "", formats = Formats(Language.Root)) shouldBe null
         }
 
         test("finds demos by name, ignoring case, and whole categories by their name") {
             val groups = nodes().groups()
-            val byName = checkNotNull(searchOf(" MENU "))
+            val byName = checkNotNull(searchOf(query = " MENU ", formats = Formats(Language.Root)))
             val menus = groups.flatMap { group -> group.children.filter(byName) }
             menus.map { item -> (item as MenuNode.Item).label.literal } shouldBe
                 listOf(
@@ -55,9 +57,9 @@ class GallerySearchTest : FunSpec({
                     "Navigation Menu",
                     "Navigation Menu Bar",
                 )
-            val byCategory = checkNotNull(searchOf("conversation"))
+            val byCategory = checkNotNull(searchOf(query = "conversation", formats = Formats(Language.Root)))
             val categories = groups.filter(byCategory)
-            categories.map { group -> group.label.literal } shouldBe listOf(GalleryCategory.Conversation.label)
+            categories.map { group -> group.label } shouldBe listOf(GalleryCategory.Conversation.title)
             val conversation = categories.single()
             conversation.labels().size shouldBe demos.count { demo -> demo.category == GalleryCategory.Conversation }
         }

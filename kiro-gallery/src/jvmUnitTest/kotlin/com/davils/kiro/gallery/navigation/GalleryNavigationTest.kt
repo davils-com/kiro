@@ -24,6 +24,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.gallery.demo.demos
 import com.davils.kiro.gallery.fixture.withGallery
 import com.davils.kiro.gallery.page.GalleryCategory
+import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
@@ -66,8 +67,8 @@ class GalleryNavigationTest : FunSpec({
         test("name every demo and the other pages") {
             Demo.titleOf(DemoRoute(category = NAVIGATION, slug = "pagination")).literal shouldBe "Pagination"
             Demo.titleOf(DemoRoute(category = NAVIGATION, slug = "missing")).literal shouldBe "missing"
-            Home.titleOf(HomeRoute).literal shouldBe "Overview"
-            Missing.titleOf(MissingRoute).literal shouldBe "Not found"
+            Home.titleOf(HomeRoute) shouldBe GalleryTexts.page.overview
+            Missing.titleOf(MissingRoute) shouldBe GalleryTexts.page.missing
             DemoRoute(category = "a", slug = "b").toString() shouldBe "DemoRoute(a/b)"
         }
     }
@@ -80,7 +81,7 @@ class GalleryNavigationTest : FunSpec({
 
                 val shown = demos.map { demo -> demo.category }.toSet()
                 val categories = GalleryCategory.entries.filter { category -> category in shown }
-                groups.map { group -> group.label.literal } shouldBe categories.map { category -> category.label }
+                groups.map { group -> group.label } shouldBe categories.map { category -> category.title }
                 groups.sumOf { group -> group.children.size } shouldBe demos.size
             }
         }

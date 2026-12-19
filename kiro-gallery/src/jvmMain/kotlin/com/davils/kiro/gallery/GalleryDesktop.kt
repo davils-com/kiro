@@ -22,8 +22,10 @@ import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.logging.Logging
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.process.Process
+import com.davils.kiro.application.addon.translation.Translation
 import com.davils.kiro.gallery.navigation.GALLERY_TITLE
 import com.davils.kiro.gallery.shell.showDark
+import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.ui.window.tray.TrayIcon
 
 private val icon: TrayIcon = TrayIcon(light = GalleryMark(isDark = false), dark = GalleryMark(isDark = true))
@@ -31,13 +33,14 @@ private val icon: TrayIcon = TrayIcon(light = GalleryMark(isDark = false), dark 
 internal fun DesktopBuilder.galleryDesktop() {
     splash {
         name = GALLERY_TITLE
-        subtitle = "Every component of Kiro"
+        subtitle(GalleryTexts.splash.subtitle)
         vendor = "Davils"
-        step(Logging, "Opening the log")
-        step(Process, "Following the process")
-        step(FileSystem, "Opening the files")
-        step(Config, "Reading the configuration")
-        step(Navigation, "Arranging the demos")
+        step(Logging, GalleryTexts.splash.log)
+        step(Process, GalleryTexts.splash.process)
+        step(FileSystem, GalleryTexts.splash.files)
+        step(Config, GalleryTexts.splash.configuration)
+        step(Translation, GalleryTexts.splash.languages)
+        step(Navigation, GalleryTexts.splash.demos)
         style { gallerySplashWindowStyle() }
         content { start -> GallerySplash(start) }
     }
@@ -45,14 +48,14 @@ internal fun DesktopBuilder.galleryDesktop() {
         icon { icon }
         tooltip = GALLERY_TITLE
         menu {
-            show("Show $GALLERY_TITLE")
+            show(GalleryTexts.tray.show(GALLERY_TITLE))
             checkbox(
-                label = "Dark Theme",
+                label = GalleryTexts.tray.dark.text(),
                 checked = isDark,
                 onCheckedChange = { dark -> session.launch { val _ = router.appearance.showDark(dark) } },
             )
             separator()
-            quit("Quit")
+            quit(GalleryTexts.tray.quit)
         }
     }
 }

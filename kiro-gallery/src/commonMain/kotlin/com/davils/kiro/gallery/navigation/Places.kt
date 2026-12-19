@@ -31,12 +31,13 @@ import com.davils.kiro.gallery.page.GalleryCategory
 import com.davils.kiro.gallery.page.GalleryDemo
 import com.davils.kiro.gallery.page.MissingScreen
 import com.davils.kiro.gallery.page.OverviewScreen
+import com.davils.kiro.gallery.texts.GalleryTexts
 
 internal val DemoMenu: MenuKey = menuKey(id = "demos")
 
 internal val Home: Destination<HomeRoute, PageRouter> = destination(id = "home", path = "") {
     decode { HomeRoute }
-    title { _ -> "Overview" }
+    title { _ -> GalleryTexts.page.overview }
     controller { context -> context.pages }
     content { pages -> OverviewScreen(pages) }
 }
@@ -56,7 +57,7 @@ internal val Demo: Destination<DemoRoute, GalleryDemo> = destination(id = "demo"
 
 internal val Missing: Destination<MissingRoute, PageRouter> = destination(id = "missing", path = "missing") {
     decode { MissingRoute }
-    title { _ -> "Not found" }
+    title { _ -> GalleryTexts.page.missing }
     controller { context -> context.pages }
     content { pages -> MissingScreen(pages) }
 }

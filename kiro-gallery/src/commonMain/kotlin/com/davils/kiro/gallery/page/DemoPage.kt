@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.components.codeblock.CodeBlock
 import com.davils.kiro.ui.components.codeblock.CodeBlockContent
@@ -50,13 +51,12 @@ import com.davils.kiro.ui.components.collapsible.CollapsibleTrigger
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.ChevronRight
 import com.davils.kiro.ui.icons.lucide.Lucide
 
 private const val QUARTER_TURN: Float = 90f
-private const val SHOW: String = "Show code"
-private const val HIDE: String = "Hide code"
 
 @Composable
 internal fun DemoPage(demo: GalleryDemo) {
@@ -111,6 +111,7 @@ private fun DemoSectionView(section: DemoSection, isTitled: Boolean) {
 
 @Composable
 private fun DemoSource(file: String, code: String, isShown: Boolean, onShownChange: (Boolean) -> Unit) {
+    val toggle = GalleryTexts.code.hide.takeIf { isShown } ?: GalleryTexts.code.show
     val turn = animateFloatAsState(targetValue = QUARTER_TURN.takeIf { isShown } ?: 0f)
     Collapsible(expanded = isShown, onExpandedChange = onShownChange, modifier = Modifier.fillMaxWidth()) {
         CodeBlock(modifier = Modifier.fillMaxWidth()) {
@@ -122,7 +123,7 @@ private fun DemoSource(file: String, code: String, isShown: Boolean, onShownChan
                         modifier = Modifier.graphicsLayer { rotationZ = turn.value },
                     )
                     CodeBlockTitle(text = file)
-                    Text(text = HIDE.takeIf { isShown } ?: SHOW, modifier = Modifier.padding(start = 8.dp))
+                    Text(text = toggle.text(), modifier = Modifier.padding(start = 8.dp))
                 }
                 CodeBlockCopyButton(value = code)
             }

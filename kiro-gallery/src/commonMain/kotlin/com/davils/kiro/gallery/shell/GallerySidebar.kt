@@ -36,12 +36,15 @@ import com.davils.kiro.application.addon.navigation.widget.MenuSidebar
 import com.davils.kiro.application.addon.navigation.widget.MenuSidebarGroups
 import com.davils.kiro.gallery.demo.demos
 import com.davils.kiro.gallery.navigation.searchOf
+import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.components.label.Label
 import com.davils.kiro.ui.components.sidebar.SidebarBrand
 import com.davils.kiro.ui.components.sidebar.SidebarInput
 import com.davils.kiro.ui.components.switch.Switch
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.translation.LocalFormats
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.lucide.Component
 import com.davils.kiro.ui.icons.lucide.Lucide
 import kotlinx.coroutines.launch
@@ -52,24 +55,31 @@ internal fun GallerySidebar(menu: MenuTree, appearance: AppearanceState) {
     MenuSidebar(
         menu = menu,
         groups = MenuSidebarGroups.Collapsible,
-        filter = searchOf(query),
+        filter = searchOf(query = query, formats = LocalFormats.current),
         groupBadge = { _, count -> "$count" },
         header = {
-            SidebarBrand(title = "Kiro UI", logo = Lucide.Component, subtitle = "${demos.size} components")
+            SidebarBrand(
+                title = "Kiro UI",
+                logo = Lucide.Component,
+                subtitle = GalleryTexts.shell.components(demos.size.toLong()).text(),
+            )
             SidebarInput(
                 value = query,
                 onValueChange = { typed -> query = typed },
-                placeholder = "Search components...",
+                placeholder = GalleryTexts.shell.search.text(),
             )
         },
         empty = {
             Text(
-                text = "No component matches \"$query\".",
+                text = GalleryTexts.shell.nothingFound(query).text(),
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
                 color = theme.colors.mutedForeground,
             )
         },
-        footer = { DarkSwitch(appearance) },
+        footer = {
+            LanguageSelect()
+            DarkSwitch(appearance)
+        },
     )
 }
 
@@ -87,6 +97,6 @@ private fun DarkSwitch(appearance: AppearanceState) {
             onCheckedChange = { dark -> val _ = scope.launch { val _ = appearance.showDark(dark) } },
             enabled = !isEnforced,
         )
-        Label(text = "Dark")
+        Label(text = GalleryTexts.shell.dark.text())
     }
 }

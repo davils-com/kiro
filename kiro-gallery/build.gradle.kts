@@ -16,11 +16,30 @@
 
 plugins {
     id("kiro.gallery")
+    id("kiro.translation-compiler")
 }
 
 kreate {
     project {
         description = "The gallery of Kiro: every component in the light and the dark theme, on the desktop and in the browser."
+    }
+}
+
+kiroApplication {
+    translations {
+        packageName = "com.davils.kiro.gallery.texts"
+        languagesName = "GalleryLanguages"
+        languages("de")
+        dialect("bar") {
+            fallback = "de"
+            displayName = "Boarisch"
+        }
+        listOf("fr", "ar").forEach { tag ->
+            language(tag) {
+                draft = true
+            }
+        }
+        bundle("gallery")
     }
 }
 
@@ -34,6 +53,7 @@ dependencies {
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-filesystem"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-config"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-process"))
+    commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-translation"))
     commonMainImplementation(libs.compose.resources)
     jvmMainImplementation(project(":kiro-ui:kiro-ui-window"))
     jvmMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-desktop"))

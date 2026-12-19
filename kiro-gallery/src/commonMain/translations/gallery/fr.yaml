@@ -1,0 +1,93 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+page:
+  overview: Vue d’ensemble
+  missing: Introuvable
+  summary: '{$components :integer} composants dans {$categories :integer} catégories, chacun dans un thème clair et un thème sombre avec son code source.'
+
+category:
+  layout: Mise en page
+  forms: Formulaires
+  navigation: Navigation
+  overlays: Superpositions
+  feedback: Retours
+  data: Affichage des données
+  conversation: Conversation
+  audio: Audio
+  motion: Mouvement
+  window: Fenêtre
+  utilities: Utilitaires
+
+missing:
+  title: Cette page n’existe pas
+  description: La galerie n’a aucune démo à cette adresse.
+  action: Afficher la vue d’ensemble
+
+code:
+  show: Afficher le code
+  hide: Masquer le code
+
+shell:
+  newWindow: Ouvrir dans une nouvelle fenêtre
+  search: Rechercher des composants...
+  nothingFound: 'Aucun composant ne correspond à « {$query} ».'
+  dark: Sombre
+  language: Langue
+  systemLanguage: Langue du système
+  components: |
+    .input {$count :integer}
+    .match $count
+    one {{{$count} composant}}
+    many {{{$count} de composants}}
+    *   {{{$count} composants}}
+
+splash:
+  subtitle: Tous les composants de Kiro
+  log: Ouverture du journal
+  process: Suivi du processus
+  files: Ouverture des fichiers
+  configuration: Lecture de la configuration
+  languages: Choix de la langue
+  demos: Disposition des démos
+
+tray:
+  show: 'Afficher {$name}'
+  dark: Thème sombre
+  quit: Quitter
+
+about:
+  text: La galerie de Kiro.
+
+menu:
+  file: Fichier
+  edit: Édition
+  view: Affichage
+  go: Aller
+  back: Retour
+  forward: Suivant
+  newWindow: Nouvelle fenêtre
+  open: Ouvrir…
+  openRecent: Ouvrir un élément récent
+  quit: Quitter
+  undo: Annuler
+  redo: Rétablir
+  cut: Couper
+  copy: Copier
+  paste: Coller
+  statusBar: Barre d’état
+  zoom: Zoom
+  percent: '{$zoom :percent}'

@@ -1,0 +1,147 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+page:
+  # The title of the overview.
+  overview: Overview
+  # The title of a page that does not exist.
+  missing: Not found
+  # What the overview shows.
+  summary: '{$components :integer} components in {$categories :integer} categories, each in a light and a dark theme with its source.'
+
+category:
+  # Components that arrange others.
+  layout: Layout
+  # Components for input.
+  forms: Forms
+  # Components to move around.
+  navigation: Navigation
+  # Components above the page.
+  overlays: Overlays
+  # Components that answer the user.
+  feedback: Feedback
+  # Components that show data.
+  data: Data display
+  # Components for messages.
+  conversation: Conversation
+  # Components for sound.
+  audio: Audio
+  # Moving art.
+  motion: Motion
+  # Components around a window.
+  window: Window
+  # Small helpers.
+  utilities: Utilities
+
+missing:
+  # The headline of a page that does not exist.
+  title: There is no such page
+  # Says what the address leads to.
+  description: The gallery has no demo at this address.
+  # The button to the overview.
+  action: Show the overview
+
+code:
+  # The button that shows the source of a demo.
+  show: Show code
+  # The button that hides the source of a demo.
+  hide: Hide code
+
+shell:
+  # The button that opens the page in a new window.
+  newWindow: Open in a new window
+  # Shown in the empty search field.
+  search: Search components...
+  # Shown when no demo matches the search.
+  nothingFound: 'No component matches "{$query}".'
+  # The switch of the dark theme.
+  dark: Dark
+  # The spoken label of the list of languages.
+  language: Language
+  # The entry that follows the system.
+  systemLanguage: System language
+  # How many components the gallery has.
+  components: |
+    .input {$count :integer}
+    .match $count
+    one {{{$count} component}}
+    *   {{{$count} components}}
+
+splash:
+  # The line below the name.
+  subtitle: Every component of Kiro
+  # The step of the addon Logging.
+  log: Opening the log
+  # The step of the addon Process.
+  process: Following the process
+  # The step of the addon FileSystem.
+  files: Opening the files
+  # The step of the addon Config.
+  configuration: Reading the configuration
+  # The step of the addon Translation.
+  languages: Choosing the language
+  # The step of the addon Navigation.
+  demos: Arranging the demos
+
+tray:
+  # The entry that shows the window.
+  show: 'Show {$name}'
+  # The entry that switches the dark theme.
+  dark: Dark Theme
+  # The entry that ends the application.
+  quit: Quit
+
+about:
+  # What the gallery is.
+  text: The gallery of Kiro.
+
+menu:
+  # The menu for windows and files.
+  file: File
+  # The menu for editing.
+  edit: Edit
+  # The menu for what is shown.
+  view: View
+  # The menu that moves between pages.
+  go: Go
+  # The entry to the previous page.
+  back: Back
+  # The entry to the next page.
+  forward: Forward
+  # The entry that opens a window.
+  newWindow: New Window
+  # The entry that opens a file.
+  open: Open…
+  # The entry with the files opened last.
+  openRecent: Open Recent
+  # The entry that ends the application.
+  quit: Quit
+  # The entry that takes back the last change.
+  undo: Undo
+  # The entry that repeats a change that was taken back.
+  redo: Redo
+  # The entry that cuts.
+  cut: Cut
+  # The entry that copies.
+  copy: Copy
+  # The entry that pastes.
+  paste: Paste
+  # The entry that shows the status bar.
+  statusBar: Status Bar
+  # The group of the zoom.
+  zoom: Zoom
+  # A zoom.
+  percent: '{$zoom :percent}'

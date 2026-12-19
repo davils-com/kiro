@@ -16,6 +16,8 @@
 
 package com.davils.kiro.gallery.page
 
+import com.davils.kiro.gallery.texts.GalleryTexts
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.lucide.AppWindow
 import com.davils.kiro.ui.icons.lucide.Bell
@@ -30,18 +32,18 @@ import com.davils.kiro.ui.icons.lucide.Table
 import com.davils.kiro.ui.icons.lucide.TextCursorInput
 import com.davils.kiro.ui.icons.lucide.Wrench
 
-internal enum class GalleryCategory(val label: String, val icon: IconGraphic) {
-    Layout(label = "Layout", icon = Lucide.LayoutDashboard),
-    Forms(label = "Forms", icon = Lucide.TextCursorInput),
-    Navigation(label = "Navigation", icon = Lucide.Compass),
-    Overlays(label = "Overlays", icon = Lucide.PanelsTopLeft),
-    Feedback(label = "Feedback", icon = Lucide.Bell),
-    Data(label = "Data display", icon = Lucide.Table),
-    Conversation(label = "Conversation", icon = Lucide.MessagesSquare),
-    Audio(label = "Audio", icon = Lucide.Disc3),
-    Motion(label = "Motion", icon = Lucide.Sparkles),
-    Window(label = "Window", icon = Lucide.AppWindow),
-    Utilities(label = "Utilities", icon = Lucide.Wrench),
+internal enum class GalleryCategory(val label: String, val title: Message, val icon: IconGraphic) {
+    Layout(label = "Layout", title = GalleryTexts.category.layout, icon = Lucide.LayoutDashboard),
+    Forms(label = "Forms", title = GalleryTexts.category.forms, icon = Lucide.TextCursorInput),
+    Navigation(label = "Navigation", title = GalleryTexts.category.navigation, icon = Lucide.Compass),
+    Overlays(label = "Overlays", title = GalleryTexts.category.overlays, icon = Lucide.PanelsTopLeft),
+    Feedback(label = "Feedback", title = GalleryTexts.category.feedback, icon = Lucide.Bell),
+    Data(label = "Data display", title = GalleryTexts.category.data, icon = Lucide.Table),
+    Conversation(label = "Conversation", title = GalleryTexts.category.conversation, icon = Lucide.MessagesSquare),
+    Audio(label = "Audio", title = GalleryTexts.category.audio, icon = Lucide.Disc3),
+    Motion(label = "Motion", title = GalleryTexts.category.motion, icon = Lucide.Sparkles),
+    Window(label = "Window", title = GalleryTexts.category.window, icon = Lucide.AppWindow),
+    Utilities(label = "Utilities", title = GalleryTexts.category.utilities, icon = Lucide.Wrench),
     ;
 
     val slug: String get() = slugOf(label)

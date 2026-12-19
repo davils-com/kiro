@@ -1,0 +1,84 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+page:
+  overview: Überblick
+  missing: Ned gfundn
+  summary: '{$components :integer} Komponentn in {$categories :integer} Kategorien, a jede in am helln und am dunkln Design mitsamt am Quelltext.'
+
+category:
+  feedback: Rückmeidung
+  data: Datnozeig
+  conversation: Ratsch
+  motion: Bewegung
+  window: Fensta
+  utilities: Werkzeig
+
+missing:
+  title: De Seitn gibts ned
+  description: Unta dera Adress hod de Galerie koa Demo.
+  action: Überblick ozoagn
+
+code:
+  show: Code ozoagn
+  hide: Code vastecka
+
+shell:
+  newWindow: In am neien Fensta aufmacha
+  search: Komponentn suacha...
+  nothingFound: 'Koa Komponentn basst zu „{$query}“.'
+  dark: Dunkl
+  language: Sprach
+  systemLanguage: Sprach vom System
+  components: |
+    .input {$count :integer}
+    .match $count
+    one {{{$count} Komponentn}}
+    *   {{{$count} Komponentn}}
+
+splash:
+  subtitle: Olle Komponentn vo Kiro
+  log: Protokoi werd aufgmacht
+  process: Auf’n Prozess werd aufpasst
+  files: Dateien wern aufgmacht
+  configuration: Konfiguration werd glesn
+  languages: Sprach werd ausgsuacht
+  demos: Demos wern higstellt
+
+tray:
+  show: '{$name} ozoagn'
+  dark: Dunkls Design
+  quit: Zuamacha
+
+about:
+  text: De Galerie vo Kiro.
+
+menu:
+  edit: Bearbatn
+  view: Osicht
+  go: Geh zua
+  back: Zruck
+  forward: Fürre
+  newWindow: Neis Fensta
+  open: Aufmacha…
+  openRecent: Zletzt aufgmacht
+  quit: Zuamacha
+  undo: Zrucknehma
+  redo: No amoi
+  cut: Ausschneidn
+  copy: Kopiern
+  paste: Eifügn
+  statusBar: Statusleistn

@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.gallery.navigation.openHome
+import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.empty.Empty
 import com.davils.kiro.ui.components.empty.EmptyContent
@@ -32,6 +33,7 @@ import com.davils.kiro.ui.components.empty.EmptyMedia
 import com.davils.kiro.ui.components.empty.EmptyMediaVariant
 import com.davils.kiro.ui.components.empty.EmptyTitle
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.SearchX
@@ -44,11 +46,13 @@ internal fun MissingScreen(pages: PageRouter) {
         Empty(modifier = Modifier.widthIn(max = 480.dp)) {
             EmptyHeader {
                 EmptyMedia(variant = EmptyMediaVariant.Icon) { Icon(icon = Lucide.SearchX, contentDescription = null) }
-                EmptyTitle(text = "There is no such page")
-                EmptyDescription(text = "The gallery has no demo at this address.")
+                EmptyTitle(text = GalleryTexts.missing.title.text())
+                EmptyDescription(text = GalleryTexts.missing.description.text())
             }
             EmptyContent {
-                Button(onClick = { val _ = scope.launch { val _ = pages.openHome() } }) { Text("Show the overview") }
+                Button(onClick = { val _ = scope.launch { val _ = pages.openHome() } }) {
+                    Text(GalleryTexts.missing.action.text())
+                }
             }
         }
     }

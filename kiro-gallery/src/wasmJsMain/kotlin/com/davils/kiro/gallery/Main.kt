@@ -16,7 +16,10 @@
 
 package com.davils.kiro.gallery
 
+import com.davils.kiro.application.addon.navigation.ui.browser
 import com.davils.kiro.gallery.navigation.galleryApplication
+
+private const val GOOGLE_FONTS: String = "https://fonts.gstatic.com/s/"
 
 /**
  * Starts the gallery of Kiro in the browser, filling the page it is loaded into, with an address for every demo.
@@ -24,6 +27,6 @@ import com.davils.kiro.gallery.navigation.galleryApplication
  * @since 1.0.0
  */
 public suspend fun main() {
-    val gallery = galleryApplication()
+    val gallery = galleryApplication(platform = { browser { fallbackFonts = GOOGLE_FONTS } })
     val _ = gallery.run()
 }

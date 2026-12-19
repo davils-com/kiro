@@ -36,6 +36,7 @@ import com.davils.kiro.application.addon.navigation.widget.BackButton
 import com.davils.kiro.application.addon.navigation.widget.ForwardButton
 import com.davils.kiro.gallery.navigation.DemoRoute
 import com.davils.kiro.gallery.navigation.categoryOrNull
+import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.breadcrumb.Breadcrumb
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbItem
@@ -50,11 +51,10 @@ import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.lucide.AppWindow
 import com.davils.kiro.ui.icons.lucide.Lucide
 
-private const val NEW_WINDOW: String = "Open in a new window"
-
 @Composable
 internal fun GalleryHeader(pages: PageRouter, onNewWindow: () -> Unit) {
     val stack by pages.stack.collectAsState()
+    val newWindow = GalleryTexts.shell.newWindow.text()
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -67,7 +67,7 @@ internal fun GalleryHeader(pages: PageRouter, onNewWindow: () -> Unit) {
         Spacer(modifier = Modifier.weight(1f))
         Button(
             onClick = onNewWindow,
-            modifier = Modifier.semantics { contentDescription = NEW_WINDOW },
+            modifier = Modifier.semantics { contentDescription = newWindow },
             variant = ButtonVariant.Ghost,
             size = ButtonSize.Icon,
         ) { Icon(icon = Lucide.AppWindow, placement = IconPlacement.Inline) }
@@ -81,7 +81,7 @@ private fun Trail(entry: Entry) {
     val category = route?.let { found -> categoryOrNull(found.category) }
     Breadcrumb {
         category?.let { found ->
-            BreadcrumbItem { Text(found.label) }
+            BreadcrumbItem { Text(found.title.text()) }
             BreadcrumbSeparator()
         }
         BreadcrumbItem { BreadcrumbPage(text = title.text()) }

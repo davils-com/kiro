@@ -45,7 +45,7 @@ class GalleryMenusTest : FunSpec({
                     click("Undo")
                     click("View")
                     click("Status Bar")
-                    click("$ZOOM %")
+                    click("$ZOOM%")
                     onNodeWithText("Zoom").assertExists()
                     first("File").performMouseInput { moveTo(center) }
                     waitForIdle()
