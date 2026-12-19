@@ -175,6 +175,24 @@ dependencyResolutionManagement {
             }
         }
 
+        exclusiveContent {
+            forRepository {
+                ivy("https://github.com/unicode-org/cldr-json/releases/download") {
+                    name = "CLDR"
+                    patternLayout {
+                        artifact("[revision]/cldr-[revision]-json-full.[ext]")
+                    }
+                    metadataSources {
+                        artifact()
+                    }
+                }
+            }
+
+            filter {
+                includeModule("unicode-org", "cldr-json")
+            }
+        }
+
         mavenCentral()
     }
 }
