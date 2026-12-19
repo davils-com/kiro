@@ -1,0 +1,510 @@
+public final class com/davils/kiro/translation/core/Limits {
+	public static final field INSTANCE Lcom/davils/kiro/translation/core/Limits;
+	public static final field MAX_DECIMAL_DIGITS I
+	public static final field MAX_LIST_ITEMS I
+	public static final field MAX_TAG_LENGTH I
+	public static final field MAX_WANTED_LANGUAGES I
+}
+
+public final class com/davils/kiro/translation/core/format/DateFields : java/lang/Enum {
+	public static final field DayWeekday Lcom/davils/kiro/translation/core/format/DateFields;
+	public static final field MonthDay Lcom/davils/kiro/translation/core/format/DateFields;
+	public static final field MonthDayWeekday Lcom/davils/kiro/translation/core/format/DateFields;
+	public static final field Weekday Lcom/davils/kiro/translation/core/format/DateFields;
+	public static final field YearMonth Lcom/davils/kiro/translation/core/format/DateFields;
+	public static final field YearMonthDay Lcom/davils/kiro/translation/core/format/DateFields;
+	public static final field YearMonthDayWeekday Lcom/davils/kiro/translation/core/format/DateFields;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/format/DateFields;
+	public static fun values ()[Lcom/davils/kiro/translation/core/format/DateFields;
+}
+
+public final class com/davils/kiro/translation/core/format/DateLength : java/lang/Enum {
+	public static final field Long Lcom/davils/kiro/translation/core/format/DateLength;
+	public static final field Medium Lcom/davils/kiro/translation/core/format/DateLength;
+	public static final field Short Lcom/davils/kiro/translation/core/format/DateLength;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/format/DateLength;
+	public static fun values ()[Lcom/davils/kiro/translation/core/format/DateLength;
+}
+
+public final class com/davils/kiro/translation/core/format/DateStyle {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/translation/core/format/DateFields;Lcom/davils/kiro/translation/core/format/DateLength;)V
+	public synthetic fun <init> (Lcom/davils/kiro/translation/core/format/DateFields;Lcom/davils/kiro/translation/core/format/DateLength;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFields ()Lcom/davils/kiro/translation/core/format/DateFields;
+	public final fun getLength ()Lcom/davils/kiro/translation/core/format/DateLength;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/format/FormatWidth : java/lang/Enum {
+	public static final field Long Lcom/davils/kiro/translation/core/format/FormatWidth;
+	public static final field Narrow Lcom/davils/kiro/translation/core/format/FormatWidth;
+	public static final field Short Lcom/davils/kiro/translation/core/format/FormatWidth;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/format/FormatWidth;
+	public static fun values ()[Lcom/davils/kiro/translation/core/format/FormatWidth;
+}
+
+public final class com/davils/kiro/translation/core/format/Formats {
+	public fun <init> (Lcom/davils/kiro/translation/core/locale/Language;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Lcom/davils/kiro/translation/core/locale/Language;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun category (Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/number/NumberStyle;Lcom/davils/kiro/translation/core/plural/PluralRules;)Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public final fun compact (Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/format/FormatWidth;)Ljava/lang/String;
+	public static synthetic fun compact$default (Lcom/davils/kiro/translation/core/format/Formats;Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/format/FormatWidth;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun currency (Lcom/davils/kiro/translation/core/number/Money;Lcom/davils/kiro/translation/core/number/CurrencyStyle;)Ljava/lang/String;
+	public static synthetic fun currency$default (Lcom/davils/kiro/translation/core/format/Formats;Lcom/davils/kiro/translation/core/number/Money;Lcom/davils/kiro/translation/core/number/CurrencyStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun date (Lkotlinx/datetime/LocalDate;Lcom/davils/kiro/translation/core/format/DateStyle;)Ljava/lang/String;
+	public static synthetic fun date$default (Lcom/davils/kiro/translation/core/format/Formats;Lkotlinx/datetime/LocalDate;Lcom/davils/kiro/translation/core/format/DateStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun dateTime (Lkotlinx/datetime/LocalDateTime;Lcom/davils/kiro/translation/core/format/DateStyle;Lcom/davils/kiro/translation/core/format/TimeStyle;)Ljava/lang/String;
+	public static synthetic fun dateTime$default (Lcom/davils/kiro/translation/core/format/Formats;Lkotlinx/datetime/LocalDateTime;Lcom/davils/kiro/translation/core/format/DateStyle;Lcom/davils/kiro/translation/core/format/TimeStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDirection ()Lcom/davils/kiro/translation/core/locale/TextDirection;
+	public final fun getFirstDayOfWeek ()Lkotlinx/datetime/DayOfWeek;
+	public final fun getLanguage ()Lcom/davils/kiro/translation/core/locale/Language;
+	public final fun getRegion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isDraftAllowed ()Z
+	public final fun isolated (Ljava/lang/String;)Ljava/lang/String;
+	public final fun languageName (Lcom/davils/kiro/translation/core/locale/Language;)Ljava/lang/String;
+	public final fun list (Ljava/util/List;Lcom/davils/kiro/translation/core/format/ListStyle;)Ljava/lang/String;
+	public static synthetic fun list$default (Lcom/davils/kiro/translation/core/format/Formats;Ljava/util/List;Lcom/davils/kiro/translation/core/format/ListStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun number (JLcom/davils/kiro/translation/core/number/NumberStyle;)Ljava/lang/String;
+	public final fun number (Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/number/NumberStyle;)Ljava/lang/String;
+	public static synthetic fun number$default (Lcom/davils/kiro/translation/core/format/Formats;JLcom/davils/kiro/translation/core/number/NumberStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun number$default (Lcom/davils/kiro/translation/core/format/Formats;Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/number/NumberStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun offset (Lkotlinx/datetime/UtcOffset;)Ljava/lang/String;
+	public final fun percent (Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/number/NumberStyle;)Ljava/lang/String;
+	public static synthetic fun percent$default (Lcom/davils/kiro/translation/core/format/Formats;Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/number/NumberStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun percentCategory (Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/number/NumberStyle;Lcom/davils/kiro/translation/core/plural/PluralRules;)Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public final fun relative (JLcom/davils/kiro/translation/core/format/RelativeUnit;Lcom/davils/kiro/translation/core/format/RelativeStyle;)Ljava/lang/String;
+	public static synthetic fun relative$default (Lcom/davils/kiro/translation/core/format/Formats;JLcom/davils/kiro/translation/core/format/RelativeUnit;Lcom/davils/kiro/translation/core/format/RelativeStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun time (Lkotlinx/datetime/LocalTime;Lcom/davils/kiro/translation/core/format/TimeStyle;)Ljava/lang/String;
+	public static synthetic fun time$default (Lcom/davils/kiro/translation/core/format/Formats;Lkotlinx/datetime/LocalTime;Lcom/davils/kiro/translation/core/format/TimeStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun unit (Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/format/MeasureUnit;Lcom/davils/kiro/translation/core/format/FormatWidth;Lcom/davils/kiro/translation/core/number/NumberStyle;)Ljava/lang/String;
+	public static synthetic fun unit$default (Lcom/davils/kiro/translation/core/format/Formats;Lcom/davils/kiro/translation/core/number/Decimal;Lcom/davils/kiro/translation/core/format/MeasureUnit;Lcom/davils/kiro/translation/core/format/FormatWidth;Lcom/davils/kiro/translation/core/number/NumberStyle;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun weekday (Lkotlinx/datetime/DayOfWeek;I)Ljava/lang/String;
+	public static synthetic fun weekday$default (Lcom/davils/kiro/translation/core/format/Formats;Lkotlinx/datetime/DayOfWeek;IILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/format/HourCycle : java/lang/Enum {
+	public static final field Auto Lcom/davils/kiro/translation/core/format/HourCycle;
+	public static final field TwelveHours Lcom/davils/kiro/translation/core/format/HourCycle;
+	public static final field TwentyFourHours Lcom/davils/kiro/translation/core/format/HourCycle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/format/HourCycle;
+	public static fun values ()[Lcom/davils/kiro/translation/core/format/HourCycle;
+}
+
+public final class com/davils/kiro/translation/core/format/ListKind : java/lang/Enum {
+	public static final field And Lcom/davils/kiro/translation/core/format/ListKind;
+	public static final field Or Lcom/davils/kiro/translation/core/format/ListKind;
+	public static final field Unit Lcom/davils/kiro/translation/core/format/ListKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/format/ListKind;
+	public static fun values ()[Lcom/davils/kiro/translation/core/format/ListKind;
+}
+
+public final class com/davils/kiro/translation/core/format/ListStyle {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/translation/core/format/ListKind;Lcom/davils/kiro/translation/core/format/FormatWidth;)V
+	public synthetic fun <init> (Lcom/davils/kiro/translation/core/format/ListKind;Lcom/davils/kiro/translation/core/format/FormatWidth;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Lcom/davils/kiro/translation/core/format/ListKind;
+	public final fun getWidth ()Lcom/davils/kiro/translation/core/format/FormatWidth;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/format/MeasureUnit : java/lang/Enum {
+	public static final field Acre Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Ampere Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Bar Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Bit Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Byte Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Celsius Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Centimeter Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field CubicMeter Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Day Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Degree Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Fahrenheit Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field FluidOunce Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Foot Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Gallon Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Gigabit Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Gigabyte Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Gigawatt Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Gram Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Hectare Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Hectopascal Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Hertz Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Hour Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Inch Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Kelvin Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Kilobit Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Kilobyte Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Kilogram Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Kilohertz Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Kilometer Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field KilometerPerHour Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Kilopascal Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Kilowatt Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field KilowattHour Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Liter Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Lux Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Megabit Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Megabyte Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Megahertz Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Megapascal Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Megawatt Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Meter Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field MeterPerSecond Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Microsecond Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Mile Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field MilePerHour Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field MileScandinavian Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Milliampere Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Milliliter Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Millimeter Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Millisecond Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Minute Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Month Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Nanosecond Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Ohm Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Ounce Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Percent Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Petabyte Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Pound Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Second Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field SquareKilometer Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field SquareMeter Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Stone Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Terabit Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Terabyte Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Ton Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Volt Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Watt Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Week Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Yard Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static final field Year Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/format/MeasureUnit;
+	public static fun values ()[Lcom/davils/kiro/translation/core/format/MeasureUnit;
+}
+
+public final class com/davils/kiro/translation/core/format/RelativeNumeric : java/lang/Enum {
+	public static final field Always Lcom/davils/kiro/translation/core/format/RelativeNumeric;
+	public static final field Auto Lcom/davils/kiro/translation/core/format/RelativeNumeric;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/format/RelativeNumeric;
+	public static fun values ()[Lcom/davils/kiro/translation/core/format/RelativeNumeric;
+}
+
+public final class com/davils/kiro/translation/core/format/RelativeStyle {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/translation/core/format/RelativeNumeric;Lcom/davils/kiro/translation/core/format/FormatWidth;)V
+	public synthetic fun <init> (Lcom/davils/kiro/translation/core/format/RelativeNumeric;Lcom/davils/kiro/translation/core/format/FormatWidth;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNumeric ()Lcom/davils/kiro/translation/core/format/RelativeNumeric;
+	public final fun getWidth ()Lcom/davils/kiro/translation/core/format/FormatWidth;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/format/RelativeUnit : java/lang/Enum {
+	public static final field Day Lcom/davils/kiro/translation/core/format/RelativeUnit;
+	public static final field Hour Lcom/davils/kiro/translation/core/format/RelativeUnit;
+	public static final field Minute Lcom/davils/kiro/translation/core/format/RelativeUnit;
+	public static final field Month Lcom/davils/kiro/translation/core/format/RelativeUnit;
+	public static final field Quarter Lcom/davils/kiro/translation/core/format/RelativeUnit;
+	public static final field Second Lcom/davils/kiro/translation/core/format/RelativeUnit;
+	public static final field Week Lcom/davils/kiro/translation/core/format/RelativeUnit;
+	public static final field Year Lcom/davils/kiro/translation/core/format/RelativeUnit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/format/RelativeUnit;
+	public static fun values ()[Lcom/davils/kiro/translation/core/format/RelativeUnit;
+}
+
+public final class com/davils/kiro/translation/core/format/TimePrecision : java/lang/Enum {
+	public static final field Hour Lcom/davils/kiro/translation/core/format/TimePrecision;
+	public static final field Minute Lcom/davils/kiro/translation/core/format/TimePrecision;
+	public static final field Second Lcom/davils/kiro/translation/core/format/TimePrecision;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/format/TimePrecision;
+	public static fun values ()[Lcom/davils/kiro/translation/core/format/TimePrecision;
+}
+
+public final class com/davils/kiro/translation/core/format/TimeStyle {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/translation/core/format/TimePrecision;Lcom/davils/kiro/translation/core/format/HourCycle;)V
+	public synthetic fun <init> (Lcom/davils/kiro/translation/core/format/TimePrecision;Lcom/davils/kiro/translation/core/format/HourCycle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHours ()Lcom/davils/kiro/translation/core/format/HourCycle;
+	public final fun getPrecision ()Lcom/davils/kiro/translation/core/format/TimePrecision;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/locale/Language {
+	public static final field Companion Lcom/davils/kiro/translation/core/locale/Language$Companion;
+	public fun <init> (Lcom/davils/kiro/translation/core/tag/LanguageTag;Lcom/davils/kiro/translation/core/locale/Language;ZLcom/davils/kiro/translation/core/locale/LocaleData;Ljava/util/Map;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDirection ()Lcom/davils/kiro/translation/core/locale/TextDirection;
+	public final fun getFallback ()Lcom/davils/kiro/translation/core/locale/Language;
+	public final fun getNativeName ()Ljava/lang/String;
+	public final fun getTag ()Lcom/davils/kiro/translation/core/tag/LanguageTag;
+	public fun hashCode ()I
+	public final fun isDraft ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/locale/Language$Companion {
+	public final fun getRoot ()Lcom/davils/kiro/translation/core/locale/Language;
+}
+
+public final class com/davils/kiro/translation/core/locale/LanguageMatching {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/locale/Languages {
+	public fun <init> (Lcom/davils/kiro/translation/core/locale/Language;Ljava/util/List;Lcom/davils/kiro/translation/core/locale/LanguageMatching;)V
+	public final fun find (Lcom/davils/kiro/translation/core/tag/LanguageTag;)Lcom/davils/kiro/translation/core/locale/Language;
+	public final fun getAll ()Ljava/util/List;
+	public final fun getSource ()Lcom/davils/kiro/translation/core/locale/Language;
+	public final fun negotiate (Ljava/util/List;Z)Lcom/davils/kiro/translation/core/locale/Language;
+	public static synthetic fun negotiate$default (Lcom/davils/kiro/translation/core/locale/Languages;Ljava/util/List;ZILjava/lang/Object;)Lcom/davils/kiro/translation/core/locale/Language;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/locale/LocaleData {
+	public fun <init> (Lcom/davils/kiro/translation/core/locale/LocaleData;Ljava/lang/String;)V
+	public final fun find (Ljava/lang/String;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/locale/TextDirection : java/lang/Enum {
+	public static final field LeftToRight Lcom/davils/kiro/translation/core/locale/TextDirection;
+	public static final field RightToLeft Lcom/davils/kiro/translation/core/locale/TextDirection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/locale/TextDirection;
+	public static fun values ()[Lcom/davils/kiro/translation/core/locale/TextDirection;
+}
+
+public final class com/davils/kiro/translation/core/message/Message {
+	public static final field Companion Lcom/davils/kiro/translation/core/message/Message$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLiteral ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun text (Lcom/davils/kiro/translation/core/format/Formats;)Ljava/lang/String;
+	public final fun text (Lcom/davils/kiro/translation/core/locale/Language;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/message/Message$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/davils/kiro/translation/core/message/Message;
+	public final fun translated (Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/translation/core/message/Message;
+}
+
+public final class com/davils/kiro/translation/core/message/TextCatalog {
+	public fun <init> (Ljava/lang/String;ZLkotlin/jvm/functions/Function0;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/message/TextCatalogs {
+	public fun <init> (Lcom/davils/kiro/translation/core/message/TextCatalog;Ljava/util/List;)V
+	public final fun of (Lcom/davils/kiro/translation/core/format/Formats;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/number/CurrencyDisplay : java/lang/Enum {
+	public static final field Code Lcom/davils/kiro/translation/core/number/CurrencyDisplay;
+	public static final field Hidden Lcom/davils/kiro/translation/core/number/CurrencyDisplay;
+	public static final field Name Lcom/davils/kiro/translation/core/number/CurrencyDisplay;
+	public static final field NarrowSymbol Lcom/davils/kiro/translation/core/number/CurrencyDisplay;
+	public static final field Symbol Lcom/davils/kiro/translation/core/number/CurrencyDisplay;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/number/CurrencyDisplay;
+	public static fun values ()[Lcom/davils/kiro/translation/core/number/CurrencyDisplay;
+}
+
+public final class com/davils/kiro/translation/core/number/CurrencySign : java/lang/Enum {
+	public static final field Accounting Lcom/davils/kiro/translation/core/number/CurrencySign;
+	public static final field Standard Lcom/davils/kiro/translation/core/number/CurrencySign;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/number/CurrencySign;
+	public static fun values ()[Lcom/davils/kiro/translation/core/number/CurrencySign;
+}
+
+public final class com/davils/kiro/translation/core/number/CurrencyStyle {
+	public static final field Companion Lcom/davils/kiro/translation/core/number/CurrencyStyle$Companion;
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/translation/core/number/CurrencyDisplay;Lcom/davils/kiro/translation/core/number/CurrencySign;Lcom/davils/kiro/translation/core/number/NumberStyle;)V
+	public synthetic fun <init> (Lcom/davils/kiro/translation/core/number/CurrencyDisplay;Lcom/davils/kiro/translation/core/number/CurrencySign;Lcom/davils/kiro/translation/core/number/NumberStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplay ()Lcom/davils/kiro/translation/core/number/CurrencyDisplay;
+	public final fun getNumber ()Lcom/davils/kiro/translation/core/number/NumberStyle;
+	public final fun getSign ()Lcom/davils/kiro/translation/core/number/CurrencySign;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/number/CurrencyStyle$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/translation/core/number/CurrencyStyle;
+}
+
+public final class com/davils/kiro/translation/core/number/Decimal : java/lang/Comparable {
+	public static final field Companion Lcom/davils/kiro/translation/core/number/Decimal$Companion;
+	public fun compareTo (Lcom/davils/kiro/translation/core/number/Decimal;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun rounded (ILcom/davils/kiro/translation/core/number/RoundingMode;)Lcom/davils/kiro/translation/core/number/Decimal;
+	public static synthetic fun rounded$default (Lcom/davils/kiro/translation/core/number/Decimal;ILcom/davils/kiro/translation/core/number/RoundingMode;ILjava/lang/Object;)Lcom/davils/kiro/translation/core/number/Decimal;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/number/Decimal$Companion {
+	public final fun getZero ()Lcom/davils/kiro/translation/core/number/Decimal;
+	public final fun of (D)Lcom/davils/kiro/translation/core/number/Decimal;
+	public final fun of (J)Lcom/davils/kiro/translation/core/number/Decimal;
+	public final fun of (Ljava/lang/String;)Lcom/davils/kiro/translation/core/number/Decimal;
+	public final fun ofOrNull (Ljava/lang/String;)Lcom/davils/kiro/translation/core/number/Decimal;
+}
+
+public final class com/davils/kiro/translation/core/number/Grouping : java/lang/Enum {
+	public static final field Always Lcom/davils/kiro/translation/core/number/Grouping;
+	public static final field Auto Lcom/davils/kiro/translation/core/number/Grouping;
+	public static final field Min2 Lcom/davils/kiro/translation/core/number/Grouping;
+	public static final field Never Lcom/davils/kiro/translation/core/number/Grouping;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/number/Grouping;
+	public static fun values ()[Lcom/davils/kiro/translation/core/number/Grouping;
+}
+
+public final class com/davils/kiro/translation/core/number/Money {
+	public fun <init> (Lcom/davils/kiro/translation/core/number/Decimal;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()Lcom/davils/kiro/translation/core/number/Decimal;
+	public final fun getCurrency ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/number/NumberStyle {
+	public static final field Companion Lcom/davils/kiro/translation/core/number/NumberStyle$Companion;
+	public fun <init> ()V
+	public fun <init> (ILjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Lcom/davils/kiro/translation/core/number/Grouping;Lcom/davils/kiro/translation/core/number/SignDisplay;Lcom/davils/kiro/translation/core/number/TrailingZeros;Lcom/davils/kiro/translation/core/number/RoundingMode;I)V
+	public synthetic fun <init> (ILjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Lcom/davils/kiro/translation/core/number/Grouping;Lcom/davils/kiro/translation/core/number/SignDisplay;Lcom/davils/kiro/translation/core/number/TrailingZeros;Lcom/davils/kiro/translation/core/number/RoundingMode;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGrouping ()Lcom/davils/kiro/translation/core/number/Grouping;
+	public final fun getIncrement ()I
+	public final fun getMaximumFractionDigits ()Ljava/lang/Integer;
+	public final fun getMaximumSignificantDigits ()Ljava/lang/Integer;
+	public final fun getMinimumFractionDigits ()Ljava/lang/Integer;
+	public final fun getMinimumIntegerDigits ()I
+	public final fun getMinimumSignificantDigits ()Ljava/lang/Integer;
+	public final fun getRounding ()Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public final fun getSign ()Lcom/davils/kiro/translation/core/number/SignDisplay;
+	public final fun getTrailingZeros ()Lcom/davils/kiro/translation/core/number/TrailingZeros;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/number/NumberStyle$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/translation/core/number/NumberStyle;
+	public final fun getInteger ()Lcom/davils/kiro/translation/core/number/NumberStyle;
+}
+
+public final class com/davils/kiro/translation/core/number/RoundingMode : java/lang/Enum {
+	public static final field Ceil Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static final field Expand Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static final field Floor Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static final field HalfCeil Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static final field HalfEven Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static final field HalfExpand Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static final field HalfFloor Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static final field HalfTrunc Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static final field Trunc Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/number/RoundingMode;
+	public static fun values ()[Lcom/davils/kiro/translation/core/number/RoundingMode;
+}
+
+public final class com/davils/kiro/translation/core/number/SignDisplay : java/lang/Enum {
+	public static final field Always Lcom/davils/kiro/translation/core/number/SignDisplay;
+	public static final field Auto Lcom/davils/kiro/translation/core/number/SignDisplay;
+	public static final field ExceptZero Lcom/davils/kiro/translation/core/number/SignDisplay;
+	public static final field Negative Lcom/davils/kiro/translation/core/number/SignDisplay;
+	public static final field Never Lcom/davils/kiro/translation/core/number/SignDisplay;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/number/SignDisplay;
+	public static fun values ()[Lcom/davils/kiro/translation/core/number/SignDisplay;
+}
+
+public final class com/davils/kiro/translation/core/number/TrailingZeros : java/lang/Enum {
+	public static final field Auto Lcom/davils/kiro/translation/core/number/TrailingZeros;
+	public static final field StripIfInteger Lcom/davils/kiro/translation/core/number/TrailingZeros;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/number/TrailingZeros;
+	public static fun values ()[Lcom/davils/kiro/translation/core/number/TrailingZeros;
+}
+
+public final class com/davils/kiro/translation/core/plural/PluralCategory : java/lang/Enum {
+	public static final field Few Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public static final field Many Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public static final field One Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public static final field Other Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public static final field Two Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public static final field Zero Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public static fun values ()[Lcom/davils/kiro/translation/core/plural/PluralCategory;
+}
+
+public final class com/davils/kiro/translation/core/plural/PluralRules {
+	public static final field Companion Lcom/davils/kiro/translation/core/plural/PluralRules$Companion;
+	public final fun categoryOf (Lcom/davils/kiro/translation/core/number/Decimal;)Lcom/davils/kiro/translation/core/plural/PluralCategory;
+	public final fun getCategories ()Ljava/util/Set;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/translation/core/plural/PluralRules$Companion {
+	public final fun of (Ljava/util/Map;)Lcom/davils/kiro/translation/core/plural/PluralRules;
+}
+
+public final class com/davils/kiro/translation/core/tag/LanguageTag {
+	public static final field Companion Lcom/davils/kiro/translation/core/tag/LanguageTag$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExtensions ()Ljava/util/List;
+	public final fun getLanguage ()Ljava/lang/String;
+	public final fun getPrivateUse ()Ljava/util/List;
+	public final fun getRegion ()Ljava/lang/String;
+	public final fun getScript ()Ljava/lang/String;
+	public final fun getVariants ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun unicodeValue (Ljava/lang/String;)Ljava/lang/String;
+	public final fun withoutExtensions ()Lcom/davils/kiro/translation/core/tag/LanguageTag;
+}
+
+public final class com/davils/kiro/translation/core/tag/LanguageTag$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/davils/kiro/translation/core/tag/LanguageTag;
+	public final fun ofOrNull (Ljava/lang/String;)Lcom/davils/kiro/translation/core/tag/LanguageTag;
+}
+
+public final class com/davils/kiro/translation/core/tag/TagExtension {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSingleton ()C
+	public final fun getSubtags ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

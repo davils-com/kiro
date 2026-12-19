@@ -1,0 +1,619 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-translation-core>
+final enum class com.davils.kiro.translation.core.format/DateFields : kotlin/Enum<com.davils.kiro.translation.core.format/DateFields> { // com.davils.kiro.translation.core.format/DateFields|null[0]
+    enum entry DayWeekday // com.davils.kiro.translation.core.format/DateFields.DayWeekday|null[0]
+    enum entry MonthDay // com.davils.kiro.translation.core.format/DateFields.MonthDay|null[0]
+    enum entry MonthDayWeekday // com.davils.kiro.translation.core.format/DateFields.MonthDayWeekday|null[0]
+    enum entry Weekday // com.davils.kiro.translation.core.format/DateFields.Weekday|null[0]
+    enum entry YearMonth // com.davils.kiro.translation.core.format/DateFields.YearMonth|null[0]
+    enum entry YearMonthDay // com.davils.kiro.translation.core.format/DateFields.YearMonthDay|null[0]
+    enum entry YearMonthDayWeekday // com.davils.kiro.translation.core.format/DateFields.YearMonthDayWeekday|null[0]
+
+    final val entries // com.davils.kiro.translation.core.format/DateFields.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.format/DateFields> // com.davils.kiro.translation.core.format/DateFields.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.format/DateFields // com.davils.kiro.translation.core.format/DateFields.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.format/DateFields> // com.davils.kiro.translation.core.format/DateFields.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.format/DateLength : kotlin/Enum<com.davils.kiro.translation.core.format/DateLength> { // com.davils.kiro.translation.core.format/DateLength|null[0]
+    enum entry Long // com.davils.kiro.translation.core.format/DateLength.Long|null[0]
+    enum entry Medium // com.davils.kiro.translation.core.format/DateLength.Medium|null[0]
+    enum entry Short // com.davils.kiro.translation.core.format/DateLength.Short|null[0]
+
+    final val entries // com.davils.kiro.translation.core.format/DateLength.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.format/DateLength> // com.davils.kiro.translation.core.format/DateLength.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.format/DateLength // com.davils.kiro.translation.core.format/DateLength.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.format/DateLength> // com.davils.kiro.translation.core.format/DateLength.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.format/FormatWidth : kotlin/Enum<com.davils.kiro.translation.core.format/FormatWidth> { // com.davils.kiro.translation.core.format/FormatWidth|null[0]
+    enum entry Long // com.davils.kiro.translation.core.format/FormatWidth.Long|null[0]
+    enum entry Narrow // com.davils.kiro.translation.core.format/FormatWidth.Narrow|null[0]
+    enum entry Short // com.davils.kiro.translation.core.format/FormatWidth.Short|null[0]
+
+    final val entries // com.davils.kiro.translation.core.format/FormatWidth.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.format/FormatWidth> // com.davils.kiro.translation.core.format/FormatWidth.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.format/FormatWidth // com.davils.kiro.translation.core.format/FormatWidth.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.format/FormatWidth> // com.davils.kiro.translation.core.format/FormatWidth.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.format/HourCycle : kotlin/Enum<com.davils.kiro.translation.core.format/HourCycle> { // com.davils.kiro.translation.core.format/HourCycle|null[0]
+    enum entry Auto // com.davils.kiro.translation.core.format/HourCycle.Auto|null[0]
+    enum entry TwelveHours // com.davils.kiro.translation.core.format/HourCycle.TwelveHours|null[0]
+    enum entry TwentyFourHours // com.davils.kiro.translation.core.format/HourCycle.TwentyFourHours|null[0]
+
+    final val entries // com.davils.kiro.translation.core.format/HourCycle.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.format/HourCycle> // com.davils.kiro.translation.core.format/HourCycle.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.format/HourCycle // com.davils.kiro.translation.core.format/HourCycle.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.format/HourCycle> // com.davils.kiro.translation.core.format/HourCycle.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.format/ListKind : kotlin/Enum<com.davils.kiro.translation.core.format/ListKind> { // com.davils.kiro.translation.core.format/ListKind|null[0]
+    enum entry And // com.davils.kiro.translation.core.format/ListKind.And|null[0]
+    enum entry Or // com.davils.kiro.translation.core.format/ListKind.Or|null[0]
+    enum entry Unit // com.davils.kiro.translation.core.format/ListKind.Unit|null[0]
+
+    final val entries // com.davils.kiro.translation.core.format/ListKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.format/ListKind> // com.davils.kiro.translation.core.format/ListKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.format/ListKind // com.davils.kiro.translation.core.format/ListKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.format/ListKind> // com.davils.kiro.translation.core.format/ListKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.format/MeasureUnit : kotlin/Enum<com.davils.kiro.translation.core.format/MeasureUnit> { // com.davils.kiro.translation.core.format/MeasureUnit|null[0]
+    enum entry Acre // com.davils.kiro.translation.core.format/MeasureUnit.Acre|null[0]
+    enum entry Ampere // com.davils.kiro.translation.core.format/MeasureUnit.Ampere|null[0]
+    enum entry Bar // com.davils.kiro.translation.core.format/MeasureUnit.Bar|null[0]
+    enum entry Bit // com.davils.kiro.translation.core.format/MeasureUnit.Bit|null[0]
+    enum entry Byte // com.davils.kiro.translation.core.format/MeasureUnit.Byte|null[0]
+    enum entry Celsius // com.davils.kiro.translation.core.format/MeasureUnit.Celsius|null[0]
+    enum entry Centimeter // com.davils.kiro.translation.core.format/MeasureUnit.Centimeter|null[0]
+    enum entry CubicMeter // com.davils.kiro.translation.core.format/MeasureUnit.CubicMeter|null[0]
+    enum entry Day // com.davils.kiro.translation.core.format/MeasureUnit.Day|null[0]
+    enum entry Degree // com.davils.kiro.translation.core.format/MeasureUnit.Degree|null[0]
+    enum entry Fahrenheit // com.davils.kiro.translation.core.format/MeasureUnit.Fahrenheit|null[0]
+    enum entry FluidOunce // com.davils.kiro.translation.core.format/MeasureUnit.FluidOunce|null[0]
+    enum entry Foot // com.davils.kiro.translation.core.format/MeasureUnit.Foot|null[0]
+    enum entry Gallon // com.davils.kiro.translation.core.format/MeasureUnit.Gallon|null[0]
+    enum entry Gigabit // com.davils.kiro.translation.core.format/MeasureUnit.Gigabit|null[0]
+    enum entry Gigabyte // com.davils.kiro.translation.core.format/MeasureUnit.Gigabyte|null[0]
+    enum entry Gigawatt // com.davils.kiro.translation.core.format/MeasureUnit.Gigawatt|null[0]
+    enum entry Gram // com.davils.kiro.translation.core.format/MeasureUnit.Gram|null[0]
+    enum entry Hectare // com.davils.kiro.translation.core.format/MeasureUnit.Hectare|null[0]
+    enum entry Hectopascal // com.davils.kiro.translation.core.format/MeasureUnit.Hectopascal|null[0]
+    enum entry Hertz // com.davils.kiro.translation.core.format/MeasureUnit.Hertz|null[0]
+    enum entry Hour // com.davils.kiro.translation.core.format/MeasureUnit.Hour|null[0]
+    enum entry Inch // com.davils.kiro.translation.core.format/MeasureUnit.Inch|null[0]
+    enum entry Kelvin // com.davils.kiro.translation.core.format/MeasureUnit.Kelvin|null[0]
+    enum entry Kilobit // com.davils.kiro.translation.core.format/MeasureUnit.Kilobit|null[0]
+    enum entry Kilobyte // com.davils.kiro.translation.core.format/MeasureUnit.Kilobyte|null[0]
+    enum entry Kilogram // com.davils.kiro.translation.core.format/MeasureUnit.Kilogram|null[0]
+    enum entry Kilohertz // com.davils.kiro.translation.core.format/MeasureUnit.Kilohertz|null[0]
+    enum entry Kilometer // com.davils.kiro.translation.core.format/MeasureUnit.Kilometer|null[0]
+    enum entry KilometerPerHour // com.davils.kiro.translation.core.format/MeasureUnit.KilometerPerHour|null[0]
+    enum entry Kilopascal // com.davils.kiro.translation.core.format/MeasureUnit.Kilopascal|null[0]
+    enum entry Kilowatt // com.davils.kiro.translation.core.format/MeasureUnit.Kilowatt|null[0]
+    enum entry KilowattHour // com.davils.kiro.translation.core.format/MeasureUnit.KilowattHour|null[0]
+    enum entry Liter // com.davils.kiro.translation.core.format/MeasureUnit.Liter|null[0]
+    enum entry Lux // com.davils.kiro.translation.core.format/MeasureUnit.Lux|null[0]
+    enum entry Megabit // com.davils.kiro.translation.core.format/MeasureUnit.Megabit|null[0]
+    enum entry Megabyte // com.davils.kiro.translation.core.format/MeasureUnit.Megabyte|null[0]
+    enum entry Megahertz // com.davils.kiro.translation.core.format/MeasureUnit.Megahertz|null[0]
+    enum entry Megapascal // com.davils.kiro.translation.core.format/MeasureUnit.Megapascal|null[0]
+    enum entry Megawatt // com.davils.kiro.translation.core.format/MeasureUnit.Megawatt|null[0]
+    enum entry Meter // com.davils.kiro.translation.core.format/MeasureUnit.Meter|null[0]
+    enum entry MeterPerSecond // com.davils.kiro.translation.core.format/MeasureUnit.MeterPerSecond|null[0]
+    enum entry Microsecond // com.davils.kiro.translation.core.format/MeasureUnit.Microsecond|null[0]
+    enum entry Mile // com.davils.kiro.translation.core.format/MeasureUnit.Mile|null[0]
+    enum entry MilePerHour // com.davils.kiro.translation.core.format/MeasureUnit.MilePerHour|null[0]
+    enum entry MileScandinavian // com.davils.kiro.translation.core.format/MeasureUnit.MileScandinavian|null[0]
+    enum entry Milliampere // com.davils.kiro.translation.core.format/MeasureUnit.Milliampere|null[0]
+    enum entry Milliliter // com.davils.kiro.translation.core.format/MeasureUnit.Milliliter|null[0]
+    enum entry Millimeter // com.davils.kiro.translation.core.format/MeasureUnit.Millimeter|null[0]
+    enum entry Millisecond // com.davils.kiro.translation.core.format/MeasureUnit.Millisecond|null[0]
+    enum entry Minute // com.davils.kiro.translation.core.format/MeasureUnit.Minute|null[0]
+    enum entry Month // com.davils.kiro.translation.core.format/MeasureUnit.Month|null[0]
+    enum entry Nanosecond // com.davils.kiro.translation.core.format/MeasureUnit.Nanosecond|null[0]
+    enum entry Ohm // com.davils.kiro.translation.core.format/MeasureUnit.Ohm|null[0]
+    enum entry Ounce // com.davils.kiro.translation.core.format/MeasureUnit.Ounce|null[0]
+    enum entry Percent // com.davils.kiro.translation.core.format/MeasureUnit.Percent|null[0]
+    enum entry Petabyte // com.davils.kiro.translation.core.format/MeasureUnit.Petabyte|null[0]
+    enum entry Pound // com.davils.kiro.translation.core.format/MeasureUnit.Pound|null[0]
+    enum entry Second // com.davils.kiro.translation.core.format/MeasureUnit.Second|null[0]
+    enum entry SquareKilometer // com.davils.kiro.translation.core.format/MeasureUnit.SquareKilometer|null[0]
+    enum entry SquareMeter // com.davils.kiro.translation.core.format/MeasureUnit.SquareMeter|null[0]
+    enum entry Stone // com.davils.kiro.translation.core.format/MeasureUnit.Stone|null[0]
+    enum entry Terabit // com.davils.kiro.translation.core.format/MeasureUnit.Terabit|null[0]
+    enum entry Terabyte // com.davils.kiro.translation.core.format/MeasureUnit.Terabyte|null[0]
+    enum entry Ton // com.davils.kiro.translation.core.format/MeasureUnit.Ton|null[0]
+    enum entry Volt // com.davils.kiro.translation.core.format/MeasureUnit.Volt|null[0]
+    enum entry Watt // com.davils.kiro.translation.core.format/MeasureUnit.Watt|null[0]
+    enum entry Week // com.davils.kiro.translation.core.format/MeasureUnit.Week|null[0]
+    enum entry Yard // com.davils.kiro.translation.core.format/MeasureUnit.Yard|null[0]
+    enum entry Year // com.davils.kiro.translation.core.format/MeasureUnit.Year|null[0]
+
+    final val entries // com.davils.kiro.translation.core.format/MeasureUnit.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.format/MeasureUnit> // com.davils.kiro.translation.core.format/MeasureUnit.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val id // com.davils.kiro.translation.core.format/MeasureUnit.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.translation.core.format/MeasureUnit.id.<get-id>|<get-id>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.format/MeasureUnit // com.davils.kiro.translation.core.format/MeasureUnit.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.format/MeasureUnit> // com.davils.kiro.translation.core.format/MeasureUnit.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.format/RelativeNumeric : kotlin/Enum<com.davils.kiro.translation.core.format/RelativeNumeric> { // com.davils.kiro.translation.core.format/RelativeNumeric|null[0]
+    enum entry Always // com.davils.kiro.translation.core.format/RelativeNumeric.Always|null[0]
+    enum entry Auto // com.davils.kiro.translation.core.format/RelativeNumeric.Auto|null[0]
+
+    final val entries // com.davils.kiro.translation.core.format/RelativeNumeric.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.format/RelativeNumeric> // com.davils.kiro.translation.core.format/RelativeNumeric.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.format/RelativeNumeric // com.davils.kiro.translation.core.format/RelativeNumeric.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.format/RelativeNumeric> // com.davils.kiro.translation.core.format/RelativeNumeric.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.format/RelativeUnit : kotlin/Enum<com.davils.kiro.translation.core.format/RelativeUnit> { // com.davils.kiro.translation.core.format/RelativeUnit|null[0]
+    enum entry Day // com.davils.kiro.translation.core.format/RelativeUnit.Day|null[0]
+    enum entry Hour // com.davils.kiro.translation.core.format/RelativeUnit.Hour|null[0]
+    enum entry Minute // com.davils.kiro.translation.core.format/RelativeUnit.Minute|null[0]
+    enum entry Month // com.davils.kiro.translation.core.format/RelativeUnit.Month|null[0]
+    enum entry Quarter // com.davils.kiro.translation.core.format/RelativeUnit.Quarter|null[0]
+    enum entry Second // com.davils.kiro.translation.core.format/RelativeUnit.Second|null[0]
+    enum entry Week // com.davils.kiro.translation.core.format/RelativeUnit.Week|null[0]
+    enum entry Year // com.davils.kiro.translation.core.format/RelativeUnit.Year|null[0]
+
+    final val entries // com.davils.kiro.translation.core.format/RelativeUnit.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.format/RelativeUnit> // com.davils.kiro.translation.core.format/RelativeUnit.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val id // com.davils.kiro.translation.core.format/RelativeUnit.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.translation.core.format/RelativeUnit.id.<get-id>|<get-id>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.format/RelativeUnit // com.davils.kiro.translation.core.format/RelativeUnit.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.format/RelativeUnit> // com.davils.kiro.translation.core.format/RelativeUnit.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.format/TimePrecision : kotlin/Enum<com.davils.kiro.translation.core.format/TimePrecision> { // com.davils.kiro.translation.core.format/TimePrecision|null[0]
+    enum entry Hour // com.davils.kiro.translation.core.format/TimePrecision.Hour|null[0]
+    enum entry Minute // com.davils.kiro.translation.core.format/TimePrecision.Minute|null[0]
+    enum entry Second // com.davils.kiro.translation.core.format/TimePrecision.Second|null[0]
+
+    final val entries // com.davils.kiro.translation.core.format/TimePrecision.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.format/TimePrecision> // com.davils.kiro.translation.core.format/TimePrecision.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.format/TimePrecision // com.davils.kiro.translation.core.format/TimePrecision.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.format/TimePrecision> // com.davils.kiro.translation.core.format/TimePrecision.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.locale/TextDirection : kotlin/Enum<com.davils.kiro.translation.core.locale/TextDirection> { // com.davils.kiro.translation.core.locale/TextDirection|null[0]
+    enum entry LeftToRight // com.davils.kiro.translation.core.locale/TextDirection.LeftToRight|null[0]
+    enum entry RightToLeft // com.davils.kiro.translation.core.locale/TextDirection.RightToLeft|null[0]
+
+    final val entries // com.davils.kiro.translation.core.locale/TextDirection.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.locale/TextDirection> // com.davils.kiro.translation.core.locale/TextDirection.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.locale/TextDirection // com.davils.kiro.translation.core.locale/TextDirection.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.locale/TextDirection> // com.davils.kiro.translation.core.locale/TextDirection.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.number/CurrencyDisplay : kotlin/Enum<com.davils.kiro.translation.core.number/CurrencyDisplay> { // com.davils.kiro.translation.core.number/CurrencyDisplay|null[0]
+    enum entry Code // com.davils.kiro.translation.core.number/CurrencyDisplay.Code|null[0]
+    enum entry Hidden // com.davils.kiro.translation.core.number/CurrencyDisplay.Hidden|null[0]
+    enum entry Name // com.davils.kiro.translation.core.number/CurrencyDisplay.Name|null[0]
+    enum entry NarrowSymbol // com.davils.kiro.translation.core.number/CurrencyDisplay.NarrowSymbol|null[0]
+    enum entry Symbol // com.davils.kiro.translation.core.number/CurrencyDisplay.Symbol|null[0]
+
+    final val entries // com.davils.kiro.translation.core.number/CurrencyDisplay.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.number/CurrencyDisplay> // com.davils.kiro.translation.core.number/CurrencyDisplay.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.number/CurrencyDisplay // com.davils.kiro.translation.core.number/CurrencyDisplay.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.number/CurrencyDisplay> // com.davils.kiro.translation.core.number/CurrencyDisplay.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.number/CurrencySign : kotlin/Enum<com.davils.kiro.translation.core.number/CurrencySign> { // com.davils.kiro.translation.core.number/CurrencySign|null[0]
+    enum entry Accounting // com.davils.kiro.translation.core.number/CurrencySign.Accounting|null[0]
+    enum entry Standard // com.davils.kiro.translation.core.number/CurrencySign.Standard|null[0]
+
+    final val entries // com.davils.kiro.translation.core.number/CurrencySign.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.number/CurrencySign> // com.davils.kiro.translation.core.number/CurrencySign.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.number/CurrencySign // com.davils.kiro.translation.core.number/CurrencySign.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.number/CurrencySign> // com.davils.kiro.translation.core.number/CurrencySign.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.number/Grouping : kotlin/Enum<com.davils.kiro.translation.core.number/Grouping> { // com.davils.kiro.translation.core.number/Grouping|null[0]
+    enum entry Always // com.davils.kiro.translation.core.number/Grouping.Always|null[0]
+    enum entry Auto // com.davils.kiro.translation.core.number/Grouping.Auto|null[0]
+    enum entry Min2 // com.davils.kiro.translation.core.number/Grouping.Min2|null[0]
+    enum entry Never // com.davils.kiro.translation.core.number/Grouping.Never|null[0]
+
+    final val entries // com.davils.kiro.translation.core.number/Grouping.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.number/Grouping> // com.davils.kiro.translation.core.number/Grouping.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.number/Grouping // com.davils.kiro.translation.core.number/Grouping.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.number/Grouping> // com.davils.kiro.translation.core.number/Grouping.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.number/RoundingMode : kotlin/Enum<com.davils.kiro.translation.core.number/RoundingMode> { // com.davils.kiro.translation.core.number/RoundingMode|null[0]
+    enum entry Ceil // com.davils.kiro.translation.core.number/RoundingMode.Ceil|null[0]
+    enum entry Expand // com.davils.kiro.translation.core.number/RoundingMode.Expand|null[0]
+    enum entry Floor // com.davils.kiro.translation.core.number/RoundingMode.Floor|null[0]
+    enum entry HalfCeil // com.davils.kiro.translation.core.number/RoundingMode.HalfCeil|null[0]
+    enum entry HalfEven // com.davils.kiro.translation.core.number/RoundingMode.HalfEven|null[0]
+    enum entry HalfExpand // com.davils.kiro.translation.core.number/RoundingMode.HalfExpand|null[0]
+    enum entry HalfFloor // com.davils.kiro.translation.core.number/RoundingMode.HalfFloor|null[0]
+    enum entry HalfTrunc // com.davils.kiro.translation.core.number/RoundingMode.HalfTrunc|null[0]
+    enum entry Trunc // com.davils.kiro.translation.core.number/RoundingMode.Trunc|null[0]
+
+    final val entries // com.davils.kiro.translation.core.number/RoundingMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.number/RoundingMode> // com.davils.kiro.translation.core.number/RoundingMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.number/RoundingMode // com.davils.kiro.translation.core.number/RoundingMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.number/RoundingMode> // com.davils.kiro.translation.core.number/RoundingMode.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.number/SignDisplay : kotlin/Enum<com.davils.kiro.translation.core.number/SignDisplay> { // com.davils.kiro.translation.core.number/SignDisplay|null[0]
+    enum entry Always // com.davils.kiro.translation.core.number/SignDisplay.Always|null[0]
+    enum entry Auto // com.davils.kiro.translation.core.number/SignDisplay.Auto|null[0]
+    enum entry ExceptZero // com.davils.kiro.translation.core.number/SignDisplay.ExceptZero|null[0]
+    enum entry Negative // com.davils.kiro.translation.core.number/SignDisplay.Negative|null[0]
+    enum entry Never // com.davils.kiro.translation.core.number/SignDisplay.Never|null[0]
+
+    final val entries // com.davils.kiro.translation.core.number/SignDisplay.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.number/SignDisplay> // com.davils.kiro.translation.core.number/SignDisplay.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.number/SignDisplay // com.davils.kiro.translation.core.number/SignDisplay.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.number/SignDisplay> // com.davils.kiro.translation.core.number/SignDisplay.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.number/TrailingZeros : kotlin/Enum<com.davils.kiro.translation.core.number/TrailingZeros> { // com.davils.kiro.translation.core.number/TrailingZeros|null[0]
+    enum entry Auto // com.davils.kiro.translation.core.number/TrailingZeros.Auto|null[0]
+    enum entry StripIfInteger // com.davils.kiro.translation.core.number/TrailingZeros.StripIfInteger|null[0]
+
+    final val entries // com.davils.kiro.translation.core.number/TrailingZeros.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.number/TrailingZeros> // com.davils.kiro.translation.core.number/TrailingZeros.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.number/TrailingZeros // com.davils.kiro.translation.core.number/TrailingZeros.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.number/TrailingZeros> // com.davils.kiro.translation.core.number/TrailingZeros.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.translation.core.plural/PluralCategory : kotlin/Enum<com.davils.kiro.translation.core.plural/PluralCategory> { // com.davils.kiro.translation.core.plural/PluralCategory|null[0]
+    enum entry Few // com.davils.kiro.translation.core.plural/PluralCategory.Few|null[0]
+    enum entry Many // com.davils.kiro.translation.core.plural/PluralCategory.Many|null[0]
+    enum entry One // com.davils.kiro.translation.core.plural/PluralCategory.One|null[0]
+    enum entry Other // com.davils.kiro.translation.core.plural/PluralCategory.Other|null[0]
+    enum entry Two // com.davils.kiro.translation.core.plural/PluralCategory.Two|null[0]
+    enum entry Zero // com.davils.kiro.translation.core.plural/PluralCategory.Zero|null[0]
+
+    final val entries // com.davils.kiro.translation.core.plural/PluralCategory.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.translation.core.plural/PluralCategory> // com.davils.kiro.translation.core.plural/PluralCategory.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val id // com.davils.kiro.translation.core.plural/PluralCategory.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.translation.core.plural/PluralCategory.id.<get-id>|<get-id>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.translation.core.plural/PluralCategory // com.davils.kiro.translation.core.plural/PluralCategory.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.translation.core.plural/PluralCategory> // com.davils.kiro.translation.core.plural/PluralCategory.values|values#static(){}[0]
+}
+
+final class <#A: kotlin/Any> com.davils.kiro.translation.core.message/TextCatalogs { // com.davils.kiro.translation.core.message/TextCatalogs|null[0]
+    constructor <init>(com.davils.kiro.translation.core.message/TextCatalog<#A>, kotlin.collections/List<com.davils.kiro.translation.core.message/TextCatalog<#A>>) // com.davils.kiro.translation.core.message/TextCatalogs.<init>|<init>(com.davils.kiro.translation.core.message.TextCatalog<1:0>;kotlin.collections.List<com.davils.kiro.translation.core.message.TextCatalog<1:0>>){}[0]
+
+    final fun of(com.davils.kiro.translation.core.format/Formats): #A // com.davils.kiro.translation.core.message/TextCatalogs.of|of(com.davils.kiro.translation.core.format.Formats){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.message/TextCatalogs.toString|toString(){}[0]
+}
+
+final class <#A: out kotlin/Any> com.davils.kiro.translation.core.message/TextCatalog { // com.davils.kiro.translation.core.message/TextCatalog|null[0]
+    constructor <init>(kotlin/String, kotlin/Boolean, kotlin/Function0<#A>) // com.davils.kiro.translation.core.message/TextCatalog.<init>|<init>(kotlin.String;kotlin.Boolean;kotlin.Function0<1:0>){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.message/TextCatalog.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.format/DateStyle { // com.davils.kiro.translation.core.format/DateStyle|null[0]
+    constructor <init>(com.davils.kiro.translation.core.format/DateFields = ..., com.davils.kiro.translation.core.format/DateLength = ...) // com.davils.kiro.translation.core.format/DateStyle.<init>|<init>(com.davils.kiro.translation.core.format.DateFields;com.davils.kiro.translation.core.format.DateLength){}[0]
+
+    final val fields // com.davils.kiro.translation.core.format/DateStyle.fields|{}fields[0]
+        final fun <get-fields>(): com.davils.kiro.translation.core.format/DateFields // com.davils.kiro.translation.core.format/DateStyle.fields.<get-fields>|<get-fields>(){}[0]
+    final val length // com.davils.kiro.translation.core.format/DateStyle.length|{}length[0]
+        final fun <get-length>(): com.davils.kiro.translation.core.format/DateLength // com.davils.kiro.translation.core.format/DateStyle.length.<get-length>|<get-length>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.format/DateStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.format/DateStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.format/DateStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.format/Formats { // com.davils.kiro.translation.core.format/Formats|null[0]
+    constructor <init>(com.davils.kiro.translation.core.locale/Language, kotlin/String? = ..., kotlin/Boolean = ...) // com.davils.kiro.translation.core.format/Formats.<init>|<init>(com.davils.kiro.translation.core.locale.Language;kotlin.String?;kotlin.Boolean){}[0]
+
+    final val direction // com.davils.kiro.translation.core.format/Formats.direction|{}direction[0]
+        final fun <get-direction>(): com.davils.kiro.translation.core.locale/TextDirection // com.davils.kiro.translation.core.format/Formats.direction.<get-direction>|<get-direction>(){}[0]
+    final val firstDayOfWeek // com.davils.kiro.translation.core.format/Formats.firstDayOfWeek|{}firstDayOfWeek[0]
+        final fun <get-firstDayOfWeek>(): kotlinx.datetime/DayOfWeek // com.davils.kiro.translation.core.format/Formats.firstDayOfWeek.<get-firstDayOfWeek>|<get-firstDayOfWeek>(){}[0]
+    final val isDraftAllowed // com.davils.kiro.translation.core.format/Formats.isDraftAllowed|{}isDraftAllowed[0]
+        final fun <get-isDraftAllowed>(): kotlin/Boolean // com.davils.kiro.translation.core.format/Formats.isDraftAllowed.<get-isDraftAllowed>|<get-isDraftAllowed>(){}[0]
+    final val language // com.davils.kiro.translation.core.format/Formats.language|{}language[0]
+        final fun <get-language>(): com.davils.kiro.translation.core.locale/Language // com.davils.kiro.translation.core.format/Formats.language.<get-language>|<get-language>(){}[0]
+    final val region // com.davils.kiro.translation.core.format/Formats.region|{}region[0]
+        final fun <get-region>(): kotlin/String? // com.davils.kiro.translation.core.format/Formats.region.<get-region>|<get-region>(){}[0]
+
+    final fun category(com.davils.kiro.translation.core.number/Decimal, com.davils.kiro.translation.core.number/NumberStyle, com.davils.kiro.translation.core.plural/PluralRules): com.davils.kiro.translation.core.plural/PluralCategory // com.davils.kiro.translation.core.format/Formats.category|category(com.davils.kiro.translation.core.number.Decimal;com.davils.kiro.translation.core.number.NumberStyle;com.davils.kiro.translation.core.plural.PluralRules){}[0]
+    final fun compact(com.davils.kiro.translation.core.number/Decimal, com.davils.kiro.translation.core.format/FormatWidth = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.compact|compact(com.davils.kiro.translation.core.number.Decimal;com.davils.kiro.translation.core.format.FormatWidth){}[0]
+    final fun currency(com.davils.kiro.translation.core.number/Money, com.davils.kiro.translation.core.number/CurrencyStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.currency|currency(com.davils.kiro.translation.core.number.Money;com.davils.kiro.translation.core.number.CurrencyStyle){}[0]
+    final fun date(kotlinx.datetime/LocalDate, com.davils.kiro.translation.core.format/DateStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.date|date(kotlinx.datetime.LocalDate;com.davils.kiro.translation.core.format.DateStyle){}[0]
+    final fun dateTime(kotlinx.datetime/LocalDateTime, com.davils.kiro.translation.core.format/DateStyle = ..., com.davils.kiro.translation.core.format/TimeStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.dateTime|dateTime(kotlinx.datetime.LocalDateTime;com.davils.kiro.translation.core.format.DateStyle;com.davils.kiro.translation.core.format.TimeStyle){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.format/Formats.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.format/Formats.hashCode|hashCode(){}[0]
+    final fun isolated(kotlin/String): kotlin/String // com.davils.kiro.translation.core.format/Formats.isolated|isolated(kotlin.String){}[0]
+    final fun languageName(com.davils.kiro.translation.core.locale/Language): kotlin/String // com.davils.kiro.translation.core.format/Formats.languageName|languageName(com.davils.kiro.translation.core.locale.Language){}[0]
+    final fun list(kotlin.collections/List<kotlin/String>, com.davils.kiro.translation.core.format/ListStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.list|list(kotlin.collections.List<kotlin.String>;com.davils.kiro.translation.core.format.ListStyle){}[0]
+    final fun number(com.davils.kiro.translation.core.number/Decimal, com.davils.kiro.translation.core.number/NumberStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.number|number(com.davils.kiro.translation.core.number.Decimal;com.davils.kiro.translation.core.number.NumberStyle){}[0]
+    final fun number(kotlin/Long, com.davils.kiro.translation.core.number/NumberStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.number|number(kotlin.Long;com.davils.kiro.translation.core.number.NumberStyle){}[0]
+    final fun offset(kotlinx.datetime/UtcOffset): kotlin/String // com.davils.kiro.translation.core.format/Formats.offset|offset(kotlinx.datetime.UtcOffset){}[0]
+    final fun percent(com.davils.kiro.translation.core.number/Decimal, com.davils.kiro.translation.core.number/NumberStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.percent|percent(com.davils.kiro.translation.core.number.Decimal;com.davils.kiro.translation.core.number.NumberStyle){}[0]
+    final fun percentCategory(com.davils.kiro.translation.core.number/Decimal, com.davils.kiro.translation.core.number/NumberStyle, com.davils.kiro.translation.core.plural/PluralRules): com.davils.kiro.translation.core.plural/PluralCategory // com.davils.kiro.translation.core.format/Formats.percentCategory|percentCategory(com.davils.kiro.translation.core.number.Decimal;com.davils.kiro.translation.core.number.NumberStyle;com.davils.kiro.translation.core.plural.PluralRules){}[0]
+    final fun relative(kotlin/Long, com.davils.kiro.translation.core.format/RelativeUnit, com.davils.kiro.translation.core.format/RelativeStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.relative|relative(kotlin.Long;com.davils.kiro.translation.core.format.RelativeUnit;com.davils.kiro.translation.core.format.RelativeStyle){}[0]
+    final fun time(kotlinx.datetime/LocalTime, com.davils.kiro.translation.core.format/TimeStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.time|time(kotlinx.datetime.LocalTime;com.davils.kiro.translation.core.format.TimeStyle){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.format/Formats.toString|toString(){}[0]
+    final fun unit(com.davils.kiro.translation.core.number/Decimal, com.davils.kiro.translation.core.format/MeasureUnit, com.davils.kiro.translation.core.format/FormatWidth = ..., com.davils.kiro.translation.core.number/NumberStyle = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.unit|unit(com.davils.kiro.translation.core.number.Decimal;com.davils.kiro.translation.core.format.MeasureUnit;com.davils.kiro.translation.core.format.FormatWidth;com.davils.kiro.translation.core.number.NumberStyle){}[0]
+    final fun weekday(kotlinx.datetime/DayOfWeek, kotlin/Int = ...): kotlin/String // com.davils.kiro.translation.core.format/Formats.weekday|weekday(kotlinx.datetime.DayOfWeek;kotlin.Int){}[0]
+}
+
+final class com.davils.kiro.translation.core.format/ListStyle { // com.davils.kiro.translation.core.format/ListStyle|null[0]
+    constructor <init>(com.davils.kiro.translation.core.format/ListKind = ..., com.davils.kiro.translation.core.format/FormatWidth = ...) // com.davils.kiro.translation.core.format/ListStyle.<init>|<init>(com.davils.kiro.translation.core.format.ListKind;com.davils.kiro.translation.core.format.FormatWidth){}[0]
+
+    final val kind // com.davils.kiro.translation.core.format/ListStyle.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kiro.translation.core.format/ListKind // com.davils.kiro.translation.core.format/ListStyle.kind.<get-kind>|<get-kind>(){}[0]
+    final val width // com.davils.kiro.translation.core.format/ListStyle.width|{}width[0]
+        final fun <get-width>(): com.davils.kiro.translation.core.format/FormatWidth // com.davils.kiro.translation.core.format/ListStyle.width.<get-width>|<get-width>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.format/ListStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.format/ListStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.format/ListStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.format/RelativeStyle { // com.davils.kiro.translation.core.format/RelativeStyle|null[0]
+    constructor <init>(com.davils.kiro.translation.core.format/RelativeNumeric = ..., com.davils.kiro.translation.core.format/FormatWidth = ...) // com.davils.kiro.translation.core.format/RelativeStyle.<init>|<init>(com.davils.kiro.translation.core.format.RelativeNumeric;com.davils.kiro.translation.core.format.FormatWidth){}[0]
+
+    final val numeric // com.davils.kiro.translation.core.format/RelativeStyle.numeric|{}numeric[0]
+        final fun <get-numeric>(): com.davils.kiro.translation.core.format/RelativeNumeric // com.davils.kiro.translation.core.format/RelativeStyle.numeric.<get-numeric>|<get-numeric>(){}[0]
+    final val width // com.davils.kiro.translation.core.format/RelativeStyle.width|{}width[0]
+        final fun <get-width>(): com.davils.kiro.translation.core.format/FormatWidth // com.davils.kiro.translation.core.format/RelativeStyle.width.<get-width>|<get-width>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.format/RelativeStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.format/RelativeStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.format/RelativeStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.format/TimeStyle { // com.davils.kiro.translation.core.format/TimeStyle|null[0]
+    constructor <init>(com.davils.kiro.translation.core.format/TimePrecision = ..., com.davils.kiro.translation.core.format/HourCycle = ...) // com.davils.kiro.translation.core.format/TimeStyle.<init>|<init>(com.davils.kiro.translation.core.format.TimePrecision;com.davils.kiro.translation.core.format.HourCycle){}[0]
+
+    final val hours // com.davils.kiro.translation.core.format/TimeStyle.hours|{}hours[0]
+        final fun <get-hours>(): com.davils.kiro.translation.core.format/HourCycle // com.davils.kiro.translation.core.format/TimeStyle.hours.<get-hours>|<get-hours>(){}[0]
+    final val precision // com.davils.kiro.translation.core.format/TimeStyle.precision|{}precision[0]
+        final fun <get-precision>(): com.davils.kiro.translation.core.format/TimePrecision // com.davils.kiro.translation.core.format/TimeStyle.precision.<get-precision>|<get-precision>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.format/TimeStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.format/TimeStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.format/TimeStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.locale/Language { // com.davils.kiro.translation.core.locale/Language|null[0]
+    constructor <init>(com.davils.kiro.translation.core.tag/LanguageTag, com.davils.kiro.translation.core.locale/Language?, kotlin/Boolean, com.davils.kiro.translation.core.locale/LocaleData, kotlin.collections/Map<kotlin/String, com.davils.kiro.translation.core.locale/LocaleData>) // com.davils.kiro.translation.core.locale/Language.<init>|<init>(com.davils.kiro.translation.core.tag.LanguageTag;com.davils.kiro.translation.core.locale.Language?;kotlin.Boolean;com.davils.kiro.translation.core.locale.LocaleData;kotlin.collections.Map<kotlin.String,com.davils.kiro.translation.core.locale.LocaleData>){}[0]
+
+    final val direction // com.davils.kiro.translation.core.locale/Language.direction|{}direction[0]
+        final fun <get-direction>(): com.davils.kiro.translation.core.locale/TextDirection // com.davils.kiro.translation.core.locale/Language.direction.<get-direction>|<get-direction>(){}[0]
+    final val fallback // com.davils.kiro.translation.core.locale/Language.fallback|{}fallback[0]
+        final fun <get-fallback>(): com.davils.kiro.translation.core.locale/Language? // com.davils.kiro.translation.core.locale/Language.fallback.<get-fallback>|<get-fallback>(){}[0]
+    final val isDraft // com.davils.kiro.translation.core.locale/Language.isDraft|{}isDraft[0]
+        final fun <get-isDraft>(): kotlin/Boolean // com.davils.kiro.translation.core.locale/Language.isDraft.<get-isDraft>|<get-isDraft>(){}[0]
+    final val nativeName // com.davils.kiro.translation.core.locale/Language.nativeName|{}nativeName[0]
+        final fun <get-nativeName>(): kotlin/String // com.davils.kiro.translation.core.locale/Language.nativeName.<get-nativeName>|<get-nativeName>(){}[0]
+    final val tag // com.davils.kiro.translation.core.locale/Language.tag|{}tag[0]
+        final fun <get-tag>(): com.davils.kiro.translation.core.tag/LanguageTag // com.davils.kiro.translation.core.locale/Language.tag.<get-tag>|<get-tag>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.locale/Language.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.locale/Language.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.locale/Language.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.translation.core.locale/Language.Companion|null[0]
+        final val Root // com.davils.kiro.translation.core.locale/Language.Companion.Root|{}Root[0]
+            final fun <get-Root>(): com.davils.kiro.translation.core.locale/Language // com.davils.kiro.translation.core.locale/Language.Companion.Root.<get-Root>|<get-Root>(){}[0]
+    }
+}
+
+final class com.davils.kiro.translation.core.locale/LanguageMatching { // com.davils.kiro.translation.core.locale/LanguageMatching|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String) // com.davils.kiro.translation.core.locale/LanguageMatching.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.locale/LanguageMatching.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.locale/Languages { // com.davils.kiro.translation.core.locale/Languages|null[0]
+    constructor <init>(com.davils.kiro.translation.core.locale/Language, kotlin.collections/List<com.davils.kiro.translation.core.locale/Language>, com.davils.kiro.translation.core.locale/LanguageMatching) // com.davils.kiro.translation.core.locale/Languages.<init>|<init>(com.davils.kiro.translation.core.locale.Language;kotlin.collections.List<com.davils.kiro.translation.core.locale.Language>;com.davils.kiro.translation.core.locale.LanguageMatching){}[0]
+
+    final val all // com.davils.kiro.translation.core.locale/Languages.all|{}all[0]
+        final fun <get-all>(): kotlin.collections/List<com.davils.kiro.translation.core.locale/Language> // com.davils.kiro.translation.core.locale/Languages.all.<get-all>|<get-all>(){}[0]
+    final val source // com.davils.kiro.translation.core.locale/Languages.source|{}source[0]
+        final fun <get-source>(): com.davils.kiro.translation.core.locale/Language // com.davils.kiro.translation.core.locale/Languages.source.<get-source>|<get-source>(){}[0]
+
+    final fun find(com.davils.kiro.translation.core.tag/LanguageTag): com.davils.kiro.translation.core.locale/Language? // com.davils.kiro.translation.core.locale/Languages.find|find(com.davils.kiro.translation.core.tag.LanguageTag){}[0]
+    final fun negotiate(kotlin.collections/List<com.davils.kiro.translation.core.tag/LanguageTag>, kotlin/Boolean = ...): com.davils.kiro.translation.core.locale/Language? // com.davils.kiro.translation.core.locale/Languages.negotiate|negotiate(kotlin.collections.List<com.davils.kiro.translation.core.tag.LanguageTag>;kotlin.Boolean){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.locale/Languages.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.locale/LocaleData { // com.davils.kiro.translation.core.locale/LocaleData|null[0]
+    constructor <init>(com.davils.kiro.translation.core.locale/LocaleData?, kotlin/String) // com.davils.kiro.translation.core.locale/LocaleData.<init>|<init>(com.davils.kiro.translation.core.locale.LocaleData?;kotlin.String){}[0]
+
+    final fun find(kotlin/String): kotlin/String? // com.davils.kiro.translation.core.locale/LocaleData.find|find(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.locale/LocaleData.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.message/Message { // com.davils.kiro.translation.core.message/Message|null[0]
+    final val id // com.davils.kiro.translation.core.message/Message.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.translation.core.message/Message.id.<get-id>|<get-id>(){}[0]
+    final val literal // com.davils.kiro.translation.core.message/Message.literal|{}literal[0]
+        final fun <get-literal>(): kotlin/String? // com.davils.kiro.translation.core.message/Message.literal.<get-literal>|<get-literal>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.message/Message.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.message/Message.hashCode|hashCode(){}[0]
+    final fun text(com.davils.kiro.translation.core.format/Formats): kotlin/String // com.davils.kiro.translation.core.message/Message.text|text(com.davils.kiro.translation.core.format.Formats){}[0]
+    final fun text(com.davils.kiro.translation.core.locale/Language): kotlin/String // com.davils.kiro.translation.core.message/Message.text|text(com.davils.kiro.translation.core.locale.Language){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.message/Message.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.translation.core.message/Message.Companion|null[0]
+        final fun of(kotlin/String): com.davils.kiro.translation.core.message/Message // com.davils.kiro.translation.core.message/Message.Companion.of|of(kotlin.String){}[0]
+        final fun translated(kotlin/String, kotlin.collections/List<kotlin/Any>, kotlin/Function1<com.davils.kiro.translation.core.format/Formats, kotlin/String>): com.davils.kiro.translation.core.message/Message // com.davils.kiro.translation.core.message/Message.Companion.translated|translated(kotlin.String;kotlin.collections.List<kotlin.Any>;kotlin.Function1<com.davils.kiro.translation.core.format.Formats,kotlin.String>){}[0]
+    }
+}
+
+final class com.davils.kiro.translation.core.number/CurrencyStyle { // com.davils.kiro.translation.core.number/CurrencyStyle|null[0]
+    constructor <init>(com.davils.kiro.translation.core.number/CurrencyDisplay = ..., com.davils.kiro.translation.core.number/CurrencySign = ..., com.davils.kiro.translation.core.number/NumberStyle = ...) // com.davils.kiro.translation.core.number/CurrencyStyle.<init>|<init>(com.davils.kiro.translation.core.number.CurrencyDisplay;com.davils.kiro.translation.core.number.CurrencySign;com.davils.kiro.translation.core.number.NumberStyle){}[0]
+
+    final val display // com.davils.kiro.translation.core.number/CurrencyStyle.display|{}display[0]
+        final fun <get-display>(): com.davils.kiro.translation.core.number/CurrencyDisplay // com.davils.kiro.translation.core.number/CurrencyStyle.display.<get-display>|<get-display>(){}[0]
+    final val number // com.davils.kiro.translation.core.number/CurrencyStyle.number|{}number[0]
+        final fun <get-number>(): com.davils.kiro.translation.core.number/NumberStyle // com.davils.kiro.translation.core.number/CurrencyStyle.number.<get-number>|<get-number>(){}[0]
+    final val sign // com.davils.kiro.translation.core.number/CurrencyStyle.sign|{}sign[0]
+        final fun <get-sign>(): com.davils.kiro.translation.core.number/CurrencySign // com.davils.kiro.translation.core.number/CurrencyStyle.sign.<get-sign>|<get-sign>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.number/CurrencyStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.number/CurrencyStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.number/CurrencyStyle.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.translation.core.number/CurrencyStyle.Companion|null[0]
+        final val Default // com.davils.kiro.translation.core.number/CurrencyStyle.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.translation.core.number/CurrencyStyle // com.davils.kiro.translation.core.number/CurrencyStyle.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kiro.translation.core.number/Decimal : kotlin/Comparable<com.davils.kiro.translation.core.number/Decimal> { // com.davils.kiro.translation.core.number/Decimal|null[0]
+    final fun compareTo(com.davils.kiro.translation.core.number/Decimal): kotlin/Int // com.davils.kiro.translation.core.number/Decimal.compareTo|compareTo(com.davils.kiro.translation.core.number.Decimal){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.number/Decimal.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.number/Decimal.hashCode|hashCode(){}[0]
+    final fun rounded(kotlin/Int, com.davils.kiro.translation.core.number/RoundingMode = ...): com.davils.kiro.translation.core.number/Decimal // com.davils.kiro.translation.core.number/Decimal.rounded|rounded(kotlin.Int;com.davils.kiro.translation.core.number.RoundingMode){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.number/Decimal.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.translation.core.number/Decimal.Companion|null[0]
+        final val Zero // com.davils.kiro.translation.core.number/Decimal.Companion.Zero|{}Zero[0]
+            final fun <get-Zero>(): com.davils.kiro.translation.core.number/Decimal // com.davils.kiro.translation.core.number/Decimal.Companion.Zero.<get-Zero>|<get-Zero>(){}[0]
+
+        final fun of(kotlin/Double): com.davils.kiro.translation.core.number/Decimal // com.davils.kiro.translation.core.number/Decimal.Companion.of|of(kotlin.Double){}[0]
+        final fun of(kotlin/Long): com.davils.kiro.translation.core.number/Decimal // com.davils.kiro.translation.core.number/Decimal.Companion.of|of(kotlin.Long){}[0]
+        final fun of(kotlin/String): com.davils.kiro.translation.core.number/Decimal // com.davils.kiro.translation.core.number/Decimal.Companion.of|of(kotlin.String){}[0]
+        final fun ofOrNull(kotlin/String): com.davils.kiro.translation.core.number/Decimal? // com.davils.kiro.translation.core.number/Decimal.Companion.ofOrNull|ofOrNull(kotlin.String){}[0]
+    }
+}
+
+final class com.davils.kiro.translation.core.number/Money { // com.davils.kiro.translation.core.number/Money|null[0]
+    constructor <init>(com.davils.kiro.translation.core.number/Decimal, kotlin/String) // com.davils.kiro.translation.core.number/Money.<init>|<init>(com.davils.kiro.translation.core.number.Decimal;kotlin.String){}[0]
+
+    final val amount // com.davils.kiro.translation.core.number/Money.amount|{}amount[0]
+        final fun <get-amount>(): com.davils.kiro.translation.core.number/Decimal // com.davils.kiro.translation.core.number/Money.amount.<get-amount>|<get-amount>(){}[0]
+    final val currency // com.davils.kiro.translation.core.number/Money.currency|{}currency[0]
+        final fun <get-currency>(): kotlin/String // com.davils.kiro.translation.core.number/Money.currency.<get-currency>|<get-currency>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.number/Money.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.number/Money.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.number/Money.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.translation.core.number/NumberStyle { // com.davils.kiro.translation.core.number/NumberStyle|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., kotlin/Int? = ..., com.davils.kiro.translation.core.number/Grouping = ..., com.davils.kiro.translation.core.number/SignDisplay = ..., com.davils.kiro.translation.core.number/TrailingZeros = ..., com.davils.kiro.translation.core.number/RoundingMode = ..., kotlin/Int = ...) // com.davils.kiro.translation.core.number/NumberStyle.<init>|<init>(kotlin.Int;kotlin.Int?;kotlin.Int?;kotlin.Int?;kotlin.Int?;com.davils.kiro.translation.core.number.Grouping;com.davils.kiro.translation.core.number.SignDisplay;com.davils.kiro.translation.core.number.TrailingZeros;com.davils.kiro.translation.core.number.RoundingMode;kotlin.Int){}[0]
+
+    final val grouping // com.davils.kiro.translation.core.number/NumberStyle.grouping|{}grouping[0]
+        final fun <get-grouping>(): com.davils.kiro.translation.core.number/Grouping // com.davils.kiro.translation.core.number/NumberStyle.grouping.<get-grouping>|<get-grouping>(){}[0]
+    final val increment // com.davils.kiro.translation.core.number/NumberStyle.increment|{}increment[0]
+        final fun <get-increment>(): kotlin/Int // com.davils.kiro.translation.core.number/NumberStyle.increment.<get-increment>|<get-increment>(){}[0]
+    final val maximumFractionDigits // com.davils.kiro.translation.core.number/NumberStyle.maximumFractionDigits|{}maximumFractionDigits[0]
+        final fun <get-maximumFractionDigits>(): kotlin/Int? // com.davils.kiro.translation.core.number/NumberStyle.maximumFractionDigits.<get-maximumFractionDigits>|<get-maximumFractionDigits>(){}[0]
+    final val maximumSignificantDigits // com.davils.kiro.translation.core.number/NumberStyle.maximumSignificantDigits|{}maximumSignificantDigits[0]
+        final fun <get-maximumSignificantDigits>(): kotlin/Int? // com.davils.kiro.translation.core.number/NumberStyle.maximumSignificantDigits.<get-maximumSignificantDigits>|<get-maximumSignificantDigits>(){}[0]
+    final val minimumFractionDigits // com.davils.kiro.translation.core.number/NumberStyle.minimumFractionDigits|{}minimumFractionDigits[0]
+        final fun <get-minimumFractionDigits>(): kotlin/Int? // com.davils.kiro.translation.core.number/NumberStyle.minimumFractionDigits.<get-minimumFractionDigits>|<get-minimumFractionDigits>(){}[0]
+    final val minimumIntegerDigits // com.davils.kiro.translation.core.number/NumberStyle.minimumIntegerDigits|{}minimumIntegerDigits[0]
+        final fun <get-minimumIntegerDigits>(): kotlin/Int // com.davils.kiro.translation.core.number/NumberStyle.minimumIntegerDigits.<get-minimumIntegerDigits>|<get-minimumIntegerDigits>(){}[0]
+    final val minimumSignificantDigits // com.davils.kiro.translation.core.number/NumberStyle.minimumSignificantDigits|{}minimumSignificantDigits[0]
+        final fun <get-minimumSignificantDigits>(): kotlin/Int? // com.davils.kiro.translation.core.number/NumberStyle.minimumSignificantDigits.<get-minimumSignificantDigits>|<get-minimumSignificantDigits>(){}[0]
+    final val rounding // com.davils.kiro.translation.core.number/NumberStyle.rounding|{}rounding[0]
+        final fun <get-rounding>(): com.davils.kiro.translation.core.number/RoundingMode // com.davils.kiro.translation.core.number/NumberStyle.rounding.<get-rounding>|<get-rounding>(){}[0]
+    final val sign // com.davils.kiro.translation.core.number/NumberStyle.sign|{}sign[0]
+        final fun <get-sign>(): com.davils.kiro.translation.core.number/SignDisplay // com.davils.kiro.translation.core.number/NumberStyle.sign.<get-sign>|<get-sign>(){}[0]
+    final val trailingZeros // com.davils.kiro.translation.core.number/NumberStyle.trailingZeros|{}trailingZeros[0]
+        final fun <get-trailingZeros>(): com.davils.kiro.translation.core.number/TrailingZeros // com.davils.kiro.translation.core.number/NumberStyle.trailingZeros.<get-trailingZeros>|<get-trailingZeros>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.number/NumberStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.number/NumberStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.number/NumberStyle.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.translation.core.number/NumberStyle.Companion|null[0]
+        final val Default // com.davils.kiro.translation.core.number/NumberStyle.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.translation.core.number/NumberStyle // com.davils.kiro.translation.core.number/NumberStyle.Companion.Default.<get-Default>|<get-Default>(){}[0]
+        final val Integer // com.davils.kiro.translation.core.number/NumberStyle.Companion.Integer|{}Integer[0]
+            final fun <get-Integer>(): com.davils.kiro.translation.core.number/NumberStyle // com.davils.kiro.translation.core.number/NumberStyle.Companion.Integer.<get-Integer>|<get-Integer>(){}[0]
+    }
+}
+
+final class com.davils.kiro.translation.core.plural/PluralRules { // com.davils.kiro.translation.core.plural/PluralRules|null[0]
+    final val categories // com.davils.kiro.translation.core.plural/PluralRules.categories|{}categories[0]
+        final fun <get-categories>(): kotlin.collections/Set<com.davils.kiro.translation.core.plural/PluralCategory> // com.davils.kiro.translation.core.plural/PluralRules.categories.<get-categories>|<get-categories>(){}[0]
+
+    final fun categoryOf(com.davils.kiro.translation.core.number/Decimal): com.davils.kiro.translation.core.plural/PluralCategory // com.davils.kiro.translation.core.plural/PluralRules.categoryOf|categoryOf(com.davils.kiro.translation.core.number.Decimal){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.plural/PluralRules.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.translation.core.plural/PluralRules.Companion|null[0]
+        final fun of(kotlin.collections/Map<com.davils.kiro.translation.core.plural/PluralCategory, kotlin/String>): com.davils.kiro.translation.core.plural/PluralRules // com.davils.kiro.translation.core.plural/PluralRules.Companion.of|of(kotlin.collections.Map<com.davils.kiro.translation.core.plural.PluralCategory,kotlin.String>){}[0]
+    }
+}
+
+final class com.davils.kiro.translation.core.tag/LanguageTag { // com.davils.kiro.translation.core.tag/LanguageTag|null[0]
+    final val extensions // com.davils.kiro.translation.core.tag/LanguageTag.extensions|{}extensions[0]
+        final fun <get-extensions>(): kotlin.collections/List<com.davils.kiro.translation.core.tag/TagExtension> // com.davils.kiro.translation.core.tag/LanguageTag.extensions.<get-extensions>|<get-extensions>(){}[0]
+    final val language // com.davils.kiro.translation.core.tag/LanguageTag.language|{}language[0]
+        final fun <get-language>(): kotlin/String // com.davils.kiro.translation.core.tag/LanguageTag.language.<get-language>|<get-language>(){}[0]
+    final val privateUse // com.davils.kiro.translation.core.tag/LanguageTag.privateUse|{}privateUse[0]
+        final fun <get-privateUse>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.translation.core.tag/LanguageTag.privateUse.<get-privateUse>|<get-privateUse>(){}[0]
+    final val region // com.davils.kiro.translation.core.tag/LanguageTag.region|{}region[0]
+        final fun <get-region>(): kotlin/String? // com.davils.kiro.translation.core.tag/LanguageTag.region.<get-region>|<get-region>(){}[0]
+    final val script // com.davils.kiro.translation.core.tag/LanguageTag.script|{}script[0]
+        final fun <get-script>(): kotlin/String? // com.davils.kiro.translation.core.tag/LanguageTag.script.<get-script>|<get-script>(){}[0]
+    final val variants // com.davils.kiro.translation.core.tag/LanguageTag.variants|{}variants[0]
+        final fun <get-variants>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.translation.core.tag/LanguageTag.variants.<get-variants>|<get-variants>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.tag/LanguageTag.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.tag/LanguageTag.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.tag/LanguageTag.toString|toString(){}[0]
+    final fun unicodeValue(kotlin/String): kotlin/String? // com.davils.kiro.translation.core.tag/LanguageTag.unicodeValue|unicodeValue(kotlin.String){}[0]
+    final fun withoutExtensions(): com.davils.kiro.translation.core.tag/LanguageTag // com.davils.kiro.translation.core.tag/LanguageTag.withoutExtensions|withoutExtensions(){}[0]
+
+    final object Companion { // com.davils.kiro.translation.core.tag/LanguageTag.Companion|null[0]
+        final fun of(kotlin/String): com.davils.kiro.translation.core.tag/LanguageTag // com.davils.kiro.translation.core.tag/LanguageTag.Companion.of|of(kotlin.String){}[0]
+        final fun ofOrNull(kotlin/String): com.davils.kiro.translation.core.tag/LanguageTag? // com.davils.kiro.translation.core.tag/LanguageTag.Companion.ofOrNull|ofOrNull(kotlin.String){}[0]
+    }
+}
+
+final class com.davils.kiro.translation.core.tag/TagExtension { // com.davils.kiro.translation.core.tag/TagExtension|null[0]
+    final val singleton // com.davils.kiro.translation.core.tag/TagExtension.singleton|{}singleton[0]
+        final fun <get-singleton>(): kotlin/Char // com.davils.kiro.translation.core.tag/TagExtension.singleton.<get-singleton>|<get-singleton>(){}[0]
+    final val subtags // com.davils.kiro.translation.core.tag/TagExtension.subtags|{}subtags[0]
+        final fun <get-subtags>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.translation.core.tag/TagExtension.subtags.<get-subtags>|<get-subtags>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.translation.core.tag/TagExtension.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.translation.core.tag/TagExtension.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.translation.core.tag/TagExtension.toString|toString(){}[0]
+}
+
+final object com.davils.kiro.translation.core/Limits { // com.davils.kiro.translation.core/Limits|null[0]
+    final const val MAX_DECIMAL_DIGITS // com.davils.kiro.translation.core/Limits.MAX_DECIMAL_DIGITS|{}MAX_DECIMAL_DIGITS[0]
+        final fun <get-MAX_DECIMAL_DIGITS>(): kotlin/Int // com.davils.kiro.translation.core/Limits.MAX_DECIMAL_DIGITS.<get-MAX_DECIMAL_DIGITS>|<get-MAX_DECIMAL_DIGITS>(){}[0]
+    final const val MAX_LIST_ITEMS // com.davils.kiro.translation.core/Limits.MAX_LIST_ITEMS|{}MAX_LIST_ITEMS[0]
+        final fun <get-MAX_LIST_ITEMS>(): kotlin/Int // com.davils.kiro.translation.core/Limits.MAX_LIST_ITEMS.<get-MAX_LIST_ITEMS>|<get-MAX_LIST_ITEMS>(){}[0]
+    final const val MAX_TAG_LENGTH // com.davils.kiro.translation.core/Limits.MAX_TAG_LENGTH|{}MAX_TAG_LENGTH[0]
+        final fun <get-MAX_TAG_LENGTH>(): kotlin/Int // com.davils.kiro.translation.core/Limits.MAX_TAG_LENGTH.<get-MAX_TAG_LENGTH>|<get-MAX_TAG_LENGTH>(){}[0]
+    final const val MAX_WANTED_LANGUAGES // com.davils.kiro.translation.core/Limits.MAX_WANTED_LANGUAGES|{}MAX_WANTED_LANGUAGES[0]
+        final fun <get-MAX_WANTED_LANGUAGES>(): kotlin/Int // com.davils.kiro.translation.core/Limits.MAX_WANTED_LANGUAGES.<get-MAX_WANTED_LANGUAGES>|<get-MAX_WANTED_LANGUAGES>(){}[0]
+}
