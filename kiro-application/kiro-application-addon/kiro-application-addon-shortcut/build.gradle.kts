@@ -16,6 +16,7 @@
 
 plugins {
     id("kiro.ui-serialization-library")
+    id("kiro.translations")
 }
 
 kreate {
@@ -23,6 +24,13 @@ kreate {
         description = "The shortcut addon of Kiro on Kaddon: typed actions and contexts, key sequences, bindings that the " +
             "configuration and the application change while it runs, the conflicts between them, and on screen the " +
             "host that carries them out and the overview that shows them."
+    }
+}
+
+kiroApplication {
+    translations {
+        packageName = "com.davils.kiro.application.addon.shortcut.texts"
+        bundle("shortcut")
     }
 }
 
