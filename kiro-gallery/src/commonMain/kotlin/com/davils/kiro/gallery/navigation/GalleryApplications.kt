@@ -16,17 +16,29 @@
 
 package com.davils.kiro.gallery.navigation
 
+import com.davils.kaddon.core.HostBuilder
 import com.davils.kheck.core.sink.console.console
 import com.davils.kheck.core.terminal.ConsoleTarget
+import com.davils.kiro.application.addon.config.Config
+import com.davils.kiro.application.addon.config.crash.crashReports
+import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.logging.Logging
+import com.davils.kiro.application.addon.logging.config.logging
 import com.davils.kiro.application.addon.navigation.Navigation
-import com.davils.kiro.application.addon.navigation.Router
-import com.davils.kiro.application.addon.navigation.window.WindowPlatform
+import com.davils.kiro.application.addon.navigation.config.appearance
+import com.davils.kiro.application.addon.navigation.config.windows
+import com.davils.kiro.application.addon.navigation.ui.InterfaceBuilder
 import com.davils.kiro.application.addon.process.Process
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kiro
+import com.davils.kiro.gallery.shell.GalleryShell
 
-internal fun galleryApplication(platform: WindowPlatform = WindowPlatform.MULTIPLE): Application = kiro {
+internal const val GALLERY_TITLE: String = "Kiro UI"
+
+internal fun galleryApplication(
+    platform: InterfaceBuilder.() -> Unit = {},
+    addons: HostBuilder.() -> Unit = {},
+): Application = kiro {
     identity {
         name = GALLERY_NAME
         version = GALLERY_VERSION
@@ -34,11 +46,21 @@ internal fun galleryApplication(platform: WindowPlatform = WindowPlatform.MULTIP
     kaddon {
         install(Logging) { kheck { console { target = ConsoleTarget.StandardError } } }
         install(Process)
-        install(Navigation) {
-            this.platform = platform
-            gallery()
+        install(FileSystem) { isVolatileAllowed = true }
+        install(Config) {
+            logging()
+            appearance()
+            windows()
+            crashReports()
         }
+        install(Navigation) {
+            gallery()
+            ui {
+                title { _, text -> "$text · $GALLERY_TITLE" }
+                shell { router -> GalleryShell(router) }
+                platform()
+            }
+        }
+        addons()
     }
 }
-
-internal suspend fun Application.startedRouter(): Router? = host.startedRouter()

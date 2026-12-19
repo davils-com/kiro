@@ -21,13 +21,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.widget.MenuSidebar
 import com.davils.kiro.application.addon.navigation.widget.MenuSidebarGroups
@@ -41,9 +44,10 @@ import com.davils.kiro.ui.components.switch.Switch
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.icons.lucide.Component
 import com.davils.kiro.ui.icons.lucide.Lucide
+import kotlinx.coroutines.launch
 
 @Composable
-internal fun GallerySidebar(menu: MenuTree, appearance: Appearance) {
+internal fun GallerySidebar(menu: MenuTree, appearance: AppearanceState) {
     var query by remember { mutableStateOf("") }
     MenuSidebar(
         menu = menu,
@@ -70,13 +74,19 @@ internal fun GallerySidebar(menu: MenuTree, appearance: Appearance) {
 }
 
 @Composable
-private fun DarkSwitch(appearance: Appearance) {
+private fun DarkSwitch(appearance: AppearanceState) {
+    val scope = rememberCoroutineScope()
+    val isEnforced by appearance.modeEnforcement.collectAsState()
     Row(
         modifier = Modifier.padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Switch(checked = appearance.isDark, onCheckedChange = { dark -> appearance.isDark = dark })
+        Switch(
+            checked = theme.isDark,
+            onCheckedChange = { dark -> val _ = scope.launch { val _ = appearance.showDark(dark) } },
+            enabled = !isEnforced,
+        )
         Label(text = "Dark")
     }
 }

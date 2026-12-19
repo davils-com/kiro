@@ -16,23 +16,19 @@
 
 package com.davils.kiro.gallery
 
-import androidx.compose.ui.window.application
+import com.davils.kiro.application.addon.desktop.Desktop
+import com.davils.kiro.application.addon.navigation.ui.desktop
 import com.davils.kiro.gallery.navigation.galleryApplication
-import com.davils.kiro.gallery.navigation.startedRouter
-import com.davils.kiro.ui.window.application.DesktopEnvironment
-import kotlinx.coroutines.runBlocking
-
-private const val NAME: String = "Kiro UI"
 
 /**
  * Starts the gallery of Kiro as a desktop application.
  *
  * @since 1.0.0
  */
-public fun main() {
-    DesktopEnvironment.prepare(name = NAME)
-    val gallery = galleryApplication()
-    val router = checkNotNull(runBlocking { gallery.startedRouter() }) { "The navigation of the gallery did not start" }
-    application(exitProcessOnExit = false) { GalleryApplication(router = router) }
-    val _ = runBlocking { gallery.stop() }
+public suspend fun main() {
+    val gallery = galleryApplication(
+        platform = { desktop { galleryWindows() } },
+        addons = { install(Desktop) { galleryDesktop() } },
+    )
+    val _ = gallery.run()
 }

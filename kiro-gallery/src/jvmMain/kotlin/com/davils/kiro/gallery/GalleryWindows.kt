@@ -1,0 +1,66 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.gallery
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.FrameWindowScope
+import androidx.compose.ui.window.rememberWindowState
+import com.davils.kiro.application.addon.desktop.Desktop
+import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceBuilder
+import com.davils.kiro.application.addon.navigation.ui.DesktopSession
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.gallery.navigation.GALLERY_TITLE
+import com.davils.kiro.gallery.navigation.MainWindow
+import com.davils.kiro.ui.components.menubar.WindowMenubar
+import com.davils.kiro.ui.window.rememberChromeWindowState
+import com.davils.kiro.ui.window.titlebar.WindowTitle
+import com.davils.kiro.ui.window.tray.TrayNotification
+
+private val WINDOW_SIZE: DpSize = DpSize(width = 1280.dp, height = 860.dp)
+
+internal fun DesktopInterfaceBuilder.galleryWindows() {
+    name = GALLERY_TITLE
+    state { _ -> rememberChromeWindowState(window = rememberWindowState(size = WINDOW_SIZE)) }
+    about {
+        val desktop = application.host.addons.find(Desktop)
+        val _ = desktop?.notify(TrayNotification(title = GALLERY_TITLE, message = "The gallery of Kiro."))
+    }
+    titleBar { session, window, _ ->
+        start { GalleryMenubar(session = session, window = window) }
+        center { WindowTitle(GALLERY_TITLE) }
+    }
+}
+
+@Composable
+private fun FrameWindowScope.GalleryMenubar(session: DesktopSession, window: WindowHandle) {
+    val menus = remember(session) {
+        GalleryMenus(
+            onNewWindow = { session.launch { val _ = router.windows.open(MainWindow) } },
+            onQuit = session::quit,
+        )
+    }
+    WindowMenubar {
+        menus.describe(
+            scope = this,
+            onBack = { session.launch { val _ = window.pages.back() } },
+            onForward = { session.launch { val _ = window.pages.forward() } },
+        )
+    }
+}

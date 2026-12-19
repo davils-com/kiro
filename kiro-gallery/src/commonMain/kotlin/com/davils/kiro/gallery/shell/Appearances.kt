@@ -16,20 +16,16 @@
 
 package com.davils.kiro.gallery.shell
 
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
+import com.davils.kiro.application.addon.navigation.appearance.ColorMode
 import com.davils.kiro.ui.core.Theme
-
-@Stable
-internal class Appearance(isDark: Boolean = false) {
-    var isDark: Boolean by mutableStateOf(isDark)
-
-    val theme: Theme get() = galleryThemeOf(isDark)
-}
 
 internal fun galleryThemeOf(isDark: Boolean): Theme {
     if (isDark) return Theme.dark()
     return Theme.light()
+}
+
+internal suspend fun AppearanceState.showDark(isDark: Boolean): Boolean {
+    val mode = ColorMode.Dark.takeIf { isDark } ?: ColorMode.Light
+    return change { appearance -> appearance.copy(mode = mode) }
 }

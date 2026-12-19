@@ -20,9 +20,9 @@ import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.ShellScope
-import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.gallery.navigation.DemoMenu
 import com.davils.kiro.gallery.navigation.MainWindow
 import com.davils.kiro.gallery.theme
@@ -32,7 +32,7 @@ import com.davils.kiro.ui.components.sidebar.SidebarProvider
 import com.davils.kiro.ui.components.sidebar.rememberSidebarState
 import kotlinx.coroutines.launch
 
-internal class GalleryShell(private val appearance: Appearance, private val windows: WindowRouter) : Shell {
+internal class GalleryShell(private val router: Router) : Shell {
     @Composable
     override fun ShellScope.Content() {
         val scope = rememberCoroutineScope()
@@ -40,10 +40,10 @@ internal class GalleryShell(private val appearance: Appearance, private val wind
         val onNewWindow = {
             val stack = pages.stack.value
             val route = stack.page?.route
-            val _ = scope.launch { val _ = windows.open(kind = MainWindow, route = route) }
+            val _ = scope.launch { val _ = router.windows.open(kind = MainWindow, route = route) }
         }
         SidebarProvider(state = rememberSidebarState(), modifier = Modifier.background(theme.colors.background)) {
-            menu?.let { found -> GallerySidebar(menu = found, appearance = appearance) }
+            menu?.let { found -> GallerySidebar(menu = found, appearance = router.appearance) }
             SidebarInset {
                 GalleryHeader(pages = pages, onNewWindow = onNewWindow)
                 Separator()
@@ -52,5 +52,5 @@ internal class GalleryShell(private val appearance: Appearance, private val wind
         }
     }
 
-    override fun toString(): String = "GalleryShell(isDark=${appearance.isDark})"
+    override fun toString(): String = "GalleryShell"
 }

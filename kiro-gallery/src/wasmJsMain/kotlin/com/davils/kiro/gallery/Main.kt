@@ -16,38 +16,14 @@
 
 package com.davils.kiro.gallery
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.window.ComposeViewport
-import com.davils.kiro.application.addon.navigation.Router
-import com.davils.kiro.application.addon.navigation.host.WebWindow
-import com.davils.kiro.application.addon.navigation.host.WebWindowPlatform
 import com.davils.kiro.gallery.navigation.galleryApplication
-import com.davils.kiro.gallery.navigation.startedRouter
-import com.davils.kiro.gallery.shell.Appearance
-import com.davils.kiro.gallery.shell.GalleryShell
-import com.davils.kiro.ui.core.ThemeProvider
-
-private const val TITLE: String = "Kiro UI"
 
 /**
  * Starts the gallery of Kiro in the browser, filling the page it is loaded into, with an address for every demo.
  *
  * @since 1.0.0
  */
-@OptIn(ExperimentalComposeUiApi::class)
-public fun main() {
-    val gallery = galleryApplication(platform = WebWindowPlatform())
-    ComposeViewport {
-        val appearance = remember { Appearance() }
-        val router by produceState<Router?>(initialValue = null) { value = gallery.startedRouter() }
-        ThemeProvider(theme = appearance.theme) {
-            router?.let { found ->
-                val shell = remember(found) { GalleryShell(appearance = appearance, windows = found.windows) }
-                WebWindow(router = found, shell = shell, title = { _, text -> "$text · $TITLE" })
-            }
-        }
-    }
+public suspend fun main() {
+    val gallery = galleryApplication()
+    val _ = gallery.run()
 }
