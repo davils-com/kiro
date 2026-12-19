@@ -15,6 +15,10 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
 | `kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` of an application, with its coordinated shutdown and its failure handler, and the `Kontext` addon on Kaddon, without a user interface |
 | `kiro-application-addon-config` | `com.davils:kiro-application-addon-config` | The `Config` addon: the configurations of an application through [konfig](https://github.com/davils-com/konfig), with profiles, a policy and live changes, and its crash reports |
+| `kiro-application-addon-translation` | `com.davils:kiro-application-addon-translation` | The `Translation` addon: the language of an application, chosen from the system, by the user or by a policy, and changed while it runs |
+| `kiro-application-gradle` | `com.davils:kiro-application-gradle` | The Gradle plugin `com.davils.kiro.application`, which turns translations in YAML into typed Kotlin |
+| `kiro-translation-core` | `com.davils:kiro-translation-core` | Language tags, messages and the formats of numbers, currencies, units, dates and lists of CLDR, without a user interface |
+| `kiro-translation-data`, `kiro-translation-compiler` | `com.davils:kiro-translation-data`, `com.davils:kiro-translation-compiler` | The data of IANA and CLDR and the compiler the Gradle plugin starts; an application never depends on them |
 | `kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon (JVM only): the splash screen that shows the start of an application, and the tray with its menu and notifications |
 | `kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon: the files of an application through [Katalog](https://github.com/davils-com/katalog) |
 | `kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon: runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
@@ -326,9 +330,89 @@ server?.value?.collect { value -> connect(value.host, value.port) }
 | Block | Text | Needs |
 |---|---|---|
 | `logging()` | `logging.yaml`, or `logging/logging.yaml` with profiles: levels, loggers, console, files, rotation, masking, sampling | `Logging` |
+| `language()` | `language.yaml`: `language`, `region` | `Translation` |
 | `appearance()` | `appearance.yaml`: `mode`, `textScale`, `reducedMotion` | `Navigation` |
 | `windows()` | `state://windows.snapshot`, written by the application | `Navigation` |
 | `crashReports { }` | `state://crashes/`, without the messages of failures | - |
+
+### Translations
+
+Translations are YAML files, one folder per bundle and one file per language, with texts in
+[MessageFormat 2](https://unicode.org/reports/tr35/tr35-messageFormat.html) of Unicode:
+
+```yaml
+# src/commonMain/translations/shop/en.yaml
+cart:
+  # The headline of the cart.
+  title: Cart
+  items: |
+    .input {$count :integer}
+    .match $count
+    0   {{Your cart is empty}}
+    one {{{$count} item}}
+    *   {{{$count} items}}
+```
+
+The plugin checks them when the project is built and generates Kotlin from them:
+
+```kotlin
+plugins {
+    id("com.davils.kiro.application") version "1.0.0"
+}
+
+kiroApplication {
+    translations {
+        packageName = "com.acme.shop"
+        source = "en"
+        languages("de", "ar", "zh-Hant")
+        dialect("de-AT")
+        dialect("bar") {
+            fallback = "de"
+            displayName = "Boarisch"
+        }
+        bundle("shop")
+    }
+}
+```
+
+```kotlin
+install(Translation) { languages(ShopLanguages) }
+install(Config) { language() }
+
+Text(ShopTexts.cart.items(count = 3).text())
+item(destination = Cart, label = ShopTexts.cart.title)
+ShopTexts.cart.title.text(application.formats.value)
+```
+
+- **A message is a value.** It becomes text where it is shown and follows the language, also as a title, in a menu, in
+  the tray and on the splash screen. Its variables are typed: `:integer` is a `Long`, `:number` and `:percent` a
+  `Decimal`, `:currency` a `Money`, `:date`, `:time` and `:datetime` the types of kotlinx-datetime, and
+  `{$host :kiro:select values=|female male other|}` an enum. Markup is refused.
+- **The build finds what is wrong**, with file, line and column, as JSON and SARIF as well: an unknown tag, a missing or
+  surplus key, other variables than in the source language, a missing plural form of the language, a variant nothing
+  reaches, invisible characters.
+- **An outdated translation breaks the build.** When a text of the source language changes, its translations count as
+  outdated until `./gradlew kiroTranslationsReview` confirms them in `translations.lock`; `outdated` makes that a
+  warning. A language with `draft = true` may lack texts and is shown only with `isDraftAllowed`.
+- **Languages** are tags of BCP 47, checked against the registry of IANA, with scripts, regions, variants and dialects.
+  A dialect holds only what differs and takes the rest from its fallback. The wishes of the system or of the browser
+  find the closest language, and a script is never confused with another.
+- **The region is apart from the language**, so English texts can have German dates. `LocalFormats.current` and
+  `application.formats` format numbers, currencies, units, dates, relative times and lists without a message, too.
+- **The language comes** from the policy, then from `language.yaml`, then from the system. `choose` changes it for every
+  window at once and keeps it, the direction of the layout follows, in the browser `lang` and `dir` of the page as well:
+
+```kotlin
+val translator = LocalApplication.current?.host?.addons?.find(Translation)
+translator?.choose(LanguageChoice(language = LanguageTag.of("de"), region = "AT"))
+```
+
+In the browser, the fonts of Kiro have no letters of scripts such as Arabic or Chinese, and the window loads nothing
+from another server by itself. Give the theme a font that has them, or name a server of your own with
+`browser { fallbackFonts = "/fonts/" }`, which holds the Noto fonts under the paths of Google Fonts.
+
+The texts of Kiro itself are translated to German, and to French, Spanish, Italian, Dutch, Polish, Turkish and Arabic
+as drafts. Calendars other than the Gregorian one and the names of time zones are not supported yet.
 
 ### Splash screen and tray
 

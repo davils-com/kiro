@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Lucide icons in `kiro-ui-icons`.** Every icon of Lucide 1.94.0 that is not deprecated, generated from its SVG
   by the build, with the `Icon` composable and a catalog for search.
 - **The components of Kiro in `kiro-ui-components`**, migrated from the user interface of Kide to Compose
-  Multiplatform for the JVM and WebAssembly, without Material and without localization of their own.
+  Multiplatform for the JVM and WebAssembly, without Material.
 - **The audio players of Kiro in `kiro-ui-audio`**, migrated from the media components of Kide: `AudioPlayerBar`,
   `AudioPlayerCard`, `AudioPlayerFull` and `AudioPlayerMini` as separate components with a style each, sharing the
   `AudioPlayerState`, the controls and their `AudioControlsStyle`, tinted by the cover of the track.
@@ -156,6 +156,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Events, meters, spans and log records that never show a route, a link or a title.
   - Guards, controllers, close handlers, menu actions, titles, badges, conditions and stores that fail are contained and
     reported to the failure handler of the host; a failure classified as fatal shuts it down.
+- **Translations**, from YAML files to typed Kotlin:
+  - `kiro-translation-core`, for the JVM and WebAssembly: `LanguageTag` of BCP 47, the negotiation of a language after
+    RFC 4647 and CLDR, `Message`, and `Formats` for numbers, percentages, compact numbers, currencies, units, dates,
+    times, offsets, relative times, lists and the names of languages, with plural and ordinal rules, digits, week days
+    and the direction of every language of CLDR 49.
+  - `kiro-translation-compiler` and `kiro-translation-data`: MessageFormat 2 of LDML 48.2, checked against its official
+    test suite, language tags checked against the registry of IANA, and reports as JSON and SARIF.
+  - The Gradle plugin `com.davils.kiro.application` in `kiro-application-gradle` with `translations { }` and the tasks
+    `kiroTranslationsGenerate`, `kiroTranslationsCheck` and `kiroTranslationsReview`, for Kotlin on the JVM and Kotlin
+    Multiplatform, with the build cache and the configuration cache.
+  - The `Translation` addon in `kiro-application-addon-translation`, `com.davils.kiro.translation`, with `Translator`,
+    `LanguageChoice` and the block `language()` of `Config`.
+  - The extension point `ApplicationTranslations` and `Application.formats` in `kiro-application-core`,
+    `FormatsProvider`, `LocalFormats`, `Message.text()` and `Theme.formats` in `kiro-ui-core`, and `LocalApplication` in
+    `kiro-application-addon-navigation`.
+  - Titles, menus, the tray and the steps, the line and the failure of the splash screen take a `Message` as well.
+  - `browser { }` loads no font from another server by itself; `fallbackFonts` names where the fonts of further scripts
+    come from.
+  - Kiro speaks German, and French, Spanish, Italian, Dutch, Polish, Turkish and Arabic as drafts. The calendar follows
+    the names, the digits and the first day of the week of the language.
 - **Test support in `kiro-application-testing`**: `testApplication`, a test host with the navigation,
   `RecordingPageRouter` and `RecordingWindowRouter`, `ScriptedRouteGuard` and `ScriptedLeaveGuard`,
   `FakeWindowPlatform`, `FakeWindowHandle`, which renders a shell without a router, and `MemorySnapshotStore`.

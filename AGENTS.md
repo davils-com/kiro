@@ -27,7 +27,11 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon, which ties an application to the process of the JVM or to the window of the browser through Knot |
 | `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
 | `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | `testApplication`, and the test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory |
-| `kiro-application/kiro-application-i18n` | - | The stub of i18n; not part of the build until it is planned, and nothing in it is touched before |
+| `kiro-application/kiro-application-addon/kiro-application-addon-translation` | `com.davils:kiro-application-addon-translation` | The `Translation` addon: the language of an application, its choice and its change while it runs, and the block `language()` |
+| `kiro-application/kiro-application-gradle` | `com.davils:kiro-application-gradle` | The Gradle plugin `com.davils.kiro.application` for applications on Kiro; its block `translations { }` runs the compiler |
+| `kiro-translation/kiro-translation-core` | `com.davils:kiro-translation-core` | Language tags, the negotiation of a language, `Message` and the formats of CLDR, without a user interface |
+| `kiro-translation/kiro-translation-data` | `com.davils:kiro-translation-data` | The registry of subtags of IANA and the data of CLDR for the compiler; never part of an application |
+| `kiro-translation/kiro-translation-compiler` | `com.davils:kiro-translation-compiler` | The compiler from YAML with MessageFormat 2 to Kotlin; a program of its own that the Gradle plugin starts |
 
 The root package of a module is `com.davils.kiro.<module without kiro- and with dots>`, such as
 `com.davils.kiro.ui.core`, and its `Automatic-Module-Name`, or for `kiro-application-core` the module of its
@@ -40,7 +44,7 @@ and `kiro-application-addon-desktop`.
 
 - `kiro-application-core` has no user interface, no Compose and no code of a platform. It applies `kiro.kotlin-library`
   and holds `kiro { }` in its root package, the extension points of an application in `failure`, `logging`,
-  `process` and `ui` and the `Kontext` addon. It is the one named Java module of Kiro: its
+  `process` and `ui` and the `Kontext` addon. It is a named Java module like `kiro-translation-core`: its
   `src/jvmMain/java/module-info.java` requires `com.davils.kaddon.core` transitively and exports the root package,
   `failure`, `logging`, `process`, `ui` and the package of the addon, never `internal`. Its tests in
   `src/commonUnitTest/kotlin` run on the JVM and under Node.js. A window, a viewport or anything else that draws comes
@@ -53,6 +57,11 @@ and `kiro-application-addon-desktop`.
   of the process use `RecordingShutdownRuntime` of `knot-testing`.
 - `kiro-application-addon-desktop` is a plain JVM library like `kiro-ui-window`, because the splash screen and the tray
   exist only on the desktop. It composes what `kiro-ui-window` offers and draws nothing of its own.
+- `kiro-application-addon-translation` applies `kiro.serialization-library`, knows nothing of Compose and hands the
+  formats to the application through `ApplicationTranslations`.
+- `kiro-translation-core` applies `kiro.kotlin-library` and depends on Kore only, so that `kiro-ui` can use it.
+  `kiro-translation-data` and `kiro-translation-compiler` are plain JVM libraries, and `kiro-application-gradle` is a
+  Gradle plugin that knows the compiler only by its coordinates and starts it in a process of its own.
 - `kiro-application-testing` applies `kiro.ui-library` and is used by the JVM tests of the navigation and by the tests
   of applications; it holds only test doubles.
 - An art of `kiro-ui-motion` follows one pattern: `XArt(style: XArtStyle? = null)` with its `XArtStyle`, `XArtStyles`,
@@ -103,9 +112,10 @@ These rules are what makes Kiro Kiro. A change that breaks one of them is not me
   `shadow` and `knob`, never a literal in a component.
 - **Values that components hand down come from their style.** `LocalContentColor`, `LocalTextStyle` and
   `LocalIconStyle` are set from the style of the component that provides them.
-- **Texts are parameters.** Kiro has no localization of its own. Every text a component shows or announces is a
-  parameter, or a field of its style, with an English default; a text with values is a function, such as
-  `progress: (current: Int, total: Int) -> String`. Formats such as dates come from a formatter parameter.
+- **Texts are parameters with a translated default.** Every text a component shows or announces is a parameter, or a
+  field of its style; a text with values is a function, such as `progress: (current: Int, total: Int) -> String`. Its
+  default comes from the bundle of the module in the language of `Theme.formats`, never from a literal in the code, and
+  is English without a language. Formats such as dates come from a formatter parameter or from `Formats`.
 
 ## Code rules
 
@@ -141,7 +151,11 @@ The test rules of Kore apply. In addition:
   `kiro-application-addon-filesystem`, `kiro-application-addon-logging` and
   `kiro-application-addon-process`, `kiro.serialization-library` for `kiro-application-addon-config`,
   `kiro.ui-serialization-library` for `kiro-application-addon-navigation`, `kiro.ui-library` for the other
-  modules, among them `kiro-application-testing`.
+  modules, among them `kiro-application-testing`, `kiro.kotlin-library` for `kiro-translation-core`,
+  `kiro.jvm-library` for `kiro-translation-compiler`, `kiro.language-data` for `kiro-translation-data`,
+  `kiro.gradle-plugin` for `kiro-application-gradle` and `kiro.serialization-library` for
+  `kiro-application-addon-translation`. A module with texts of its own applies `kiro.translations` as well and names
+  its package and its bundle.
 - The convention plugins follow Kore, with `kiro.` instead of `kore.`. Kiro adds:
 
   | Plugin | Configures |
@@ -150,15 +164,24 @@ The test rules of Kore apply. In addition:
   | `kiro.ui-library` | `kiro.kotlin-library` and `kiro.compose` for a module of the user interface |
   | `kiro.serialization` | The serialization plugin, composed with the library plugins by `kiro.serialization-library` and `kiro.ui-serialization-library` |
   | `kiro.desktop-library` | The same conventions as `kiro.ui-library` for a plain JVM module, without the targets of Kotlin Multiplatform and the tools of the web; `kiro.platform`, `kiro.api-validation` and `kiro.compose` apply their multiplatform parts only where the multiplatform plugin is applied |
+  | `kiro.jvm-library` | The conventions of a plain JVM library; `kiro.desktop-library` adds Compose to it and `kiro.gradle-plugin` the development of Gradle plugins |
+  | `kiro.language-data` | The archive of CLDR, `generateLanguageData` and `updateLanguageData` |
+  | `kiro.language-standards` | The standards of the translations with the gate of `kiro-translation-data` |
+  | `kiro.translation-compiler` | The plugin of `kiro-application-gradle` with the compiler of this build instead of a published one |
+  | `kiro.translations` | `kiro.translation-compiler` with the languages Kiro speaks, for a module with texts of its own |
   | `kiro.lucide` | The `lucide` configuration and the `generateLucideIcons` task, whose output is part of `commonMain` |
   | `kiro.gallery` | The gallery as an application: the desktop main class, the executable of the browser, Binaryen from the repositories of the settings and the sources of the demos as Compose resources; it applies neither publishing nor API validation, documentation or coverage |
 
-- **The Lucide generator is the one exception** to the rule of Kore that `build-logic` holds no classes and no tasks
-  of its own. It lives in `build-logic/src/main/kotlin/com/davils/kiro/gradle/lucide`, reads the SVGs and metadata of
+- **The generators of Lucide and of the language data are the only exceptions** to the rule of Kore that `build-logic`
+  holds no classes and no tasks of its own. The second lives in `com.davils.kiro.gradle.language`, see Translations. The
+  first lives in `build-logic/src/main/kotlin/com/davils/kiro/gradle/lucide`, reads the SVGs and metadata of
   the pinned release archive of Lucide, never draws an icon by hand, writes one file per icon with the license header,
   KDoc and `@DavilsGenerated`, and is tested by Kotest in `build-logic/src/test/kotlin`. A new icon set or a new
   generator is agreed on with a maintainer first.
-- Lucide and Binaryen come from their GitHub releases through `exclusiveContent` Ivy repositories in the settings,
+- **`build-logic/application` compiles the sources of `kiro-application-gradle` a second time**, so that the modules of
+  Kiro can apply the plugin that is built here. It holds no source of its own, and the plugin must compile without any
+  other module of Kiro.
+- Lucide, CLDR and Binaryen come from their GitHub releases through `exclusiveContent` Ivy repositories in the settings,
   the artifacts of AndroidX that Compose needs from Google through another one. `gradle/verification-metadata.xml` names
   the Binaryen and Node.js archives of every platform the pipeline runs on. Everything else follows the repository rules
   of Kore.
@@ -175,7 +198,7 @@ The test rules of Kore apply. In addition:
 ## Application framework
 
 The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation`, `Desktop`, `Logging`, `Process`,
-`FileSystem` and `Config` in the modules of `kiro-application-addon`; the addon system is
+`FileSystem`, `Config` and `Translation` in the modules of `kiro-application-addon`; the addon system is
 [Kaddon](https://github.com/davils-com/kaddon). An application describes itself with `kiro { }` and installs the addons
 of Kiro next to its own in its `kaddon { }`, such as `install(Navigation) { … }` and `install(Process)`. There is no
 other kind of addon and no block of `kiro { }` for one. These rules keep them fit for critical infrastructure:
@@ -222,7 +245,6 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
   fails or is cancelled closes what it opened before the failure leaves it.
 - **Nothing leaks.** `toString` and log records show ids, profiles, counts and states, never a module, a declaration,
   a setting or the message of an exception.
-- **The stubs become addons** of Kiro when they are planned, each in a round of its own.
 
 ## Files and configuration
 
@@ -244,6 +266,35 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
   defaults; while the application runs the last good value stays. Either way the log and the health say so, and the text
   is never written over.
 - **No record, event or `toString` shows a value**, and a definition with secrets refuses them in plain text.
+
+## Translations
+
+A text that is wrong or missing is an error of the build, never a surprise for a user.
+
+- **The source language decides.** A bundle is a folder with one YAML file per language below `translations`, its texts
+  are MessageFormat 2 of LDML 48.2. The file of the source language defines the keys, the variables and their types; a
+  comment in it becomes KDoc. Every other language has the same keys, a dialect only those that differ.
+- **A translation counts once it was reviewed.** `translations.lock` records the source text each translation was
+  compared with. When that text changes, `kiroTranslationsCheck` fails until somebody compared the translation and ran
+  `kiroTranslationsReview`, which is never run to silence the check. A language nobody reviewed yet is a `draft`.
+- **The languages of Kiro** are English and German, and French, Spanish, Italian, Dutch, Polish, Turkish and Arabic as
+  drafts. An application shows a draft only with `isDraftAllowed`. A draft loses that mark only when a person who
+  speaks the language reviewed it.
+- **Everything is code.** An application parses no text and loads no file while it runs, and every language lies in the
+  program. The compiler has no network, limits the size and the depth of what it reads, refuses invisible and
+  bidirectional characters and writes every text as an escaped literal. Equal input gives equal output.
+- **A `Message` is a value** that becomes text where it is shown, so that titles, menus and trays follow the language. A
+  log, an event and a `toString` show its id and never its arguments.
+- **Values are isolated** from the direction of the text around them, only where the directions could mix.
+- **The data is pinned.** CLDR comes as an archive with its checksum, the registry of IANA lies in
+  `kiro-translation-data` and changes only through its task `updateLanguageData`, which refuses one that is older,
+  incomplete or lacks a subtag. `kiro.language-standards` watches both, the RFCs and the test suite. A new edition is
+  reported and breaks nothing; vendored cases that were changed fail the gate, which is why that module alone fails
+  from HIGH on.
+- **The browser calls nobody.** Compose loads missing fonts from Google unless it is told otherwise; `browser { }` turns
+  that off, and `fallbackFonts` names another source. Only the gallery uses the one of Google.
+- **The formats agree with ICU.** The tests compare them with ICU4J for every locale of CLDR. An exception is a list in
+  the test with its reason, never a wider comparison.
 
 ## Navigation
 

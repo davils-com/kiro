@@ -5,4 +5,6 @@ This product includes software developed by Davils (https://davils.com).
 
 kiro-ui-icons contains icons generated from Lucide (https://lucide.dev), licensed under the ISC License.
 kiro-ui-core contains the fonts Inter, Archivo and Geist Mono, licensed under the SIL Open Font License 1.1.
+kiro-translation-data contains data of the Unicode CLDR, licensed under the Unicode License v3, and the language subtag
+registry of IANA.
 See THIRDPARTY.md for their notices.
