@@ -16,6 +16,7 @@
 
 plugins {
     id("kiro.ui-serialization-library")
+    id("kiro.translations")
 }
 
 kreate {
@@ -24,6 +25,13 @@ kreate {
             "the stack of pages and the guards of every window, menus, links and snapshots, and on screen the " +
             "outlet that shows the stack of a window, the shells and their menus, the inputs of the navigation and " +
             "the hosts of the desktop and the browser."
+    }
+}
+
+kiroApplication {
+    translations {
+        packageName = "com.davils.kiro.application.addon.navigation.texts"
+        bundle("navigation")
     }
 }
 

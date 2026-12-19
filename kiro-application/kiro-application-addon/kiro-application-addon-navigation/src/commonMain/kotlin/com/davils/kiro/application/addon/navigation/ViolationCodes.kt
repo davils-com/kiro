@@ -284,6 +284,14 @@ public object ViolationCodes {
     public val INVALID_BASE_PATH: ViolationCode = ViolationCode("kiro.application.navigation.invalid-base-path")
 
     /**
+     * The address the window of the browser loads fonts from is not one of HTTPS or a path.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_FONT_ADDRESS: ViolationCode =
+        ViolationCode("kiro.application.navigation.invalid-font-address")
+
+    /**
      * A start screen names an addon the application does not install.
      *
      * @since 1.0.0

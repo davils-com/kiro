@@ -13,6 +13,7 @@ public final class com/davils/kiro/application/testing/FakeWindowHandle : com/da
 	public fun toString ()Ljava/lang/String;
 	public final fun updateGeometry (Lcom/davils/kiro/application/addon/navigation/window/WindowGeometry;)V
 	public final fun updateState (Lcom/davils/kiro/application/addon/navigation/window/WindowState;)V
+	public final fun updateTitle (Lcom/davils/kiro/translation/core/message/Message;)V
 	public final fun updateTitle (Ljava/lang/String;)V
 }
 

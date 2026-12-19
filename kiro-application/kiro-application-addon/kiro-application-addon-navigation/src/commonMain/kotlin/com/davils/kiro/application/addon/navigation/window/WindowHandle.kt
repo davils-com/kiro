@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.window
 
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -60,7 +61,7 @@ public interface WindowHandle {
      *
      * @since 1.0.0
      */
-    public val title: StateFlow<String>
+    public val title: StateFlow<Message>
 
     /**
      * The state of the window.

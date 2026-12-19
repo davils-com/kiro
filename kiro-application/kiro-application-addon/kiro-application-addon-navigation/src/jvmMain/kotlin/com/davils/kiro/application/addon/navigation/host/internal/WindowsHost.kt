@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.widget.internal.FrameWindow
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.window.ChromeWindow
 import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.ChromeWindowStyle
@@ -53,8 +54,8 @@ internal class WindowsHost(
     fun Window(window: WindowHandle, chrome: ChromeWindowState) {
         val state by window.state.collectAsState()
         if (state == WindowState.Closed) return
-        val text by window.title.collectAsState()
-        val shown = title(window, text)
+        val message by window.title.collectAsState()
+        val shown = title(window, message.text())
         FocusBridge(windows = router.windows, window = window, chrome = chrome)
         GeometryReport(windows = router.windows, window = window, chrome = chrome)
         ChromeWindow(

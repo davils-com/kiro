@@ -46,6 +46,8 @@ import com.davils.kiro.ui.components.sidebar.SidebarHeader
 import com.davils.kiro.ui.components.sidebar.SidebarSeparator
 import com.davils.kiro.ui.components.sidebar.tree.SidebarTree
 import com.davils.kiro.ui.components.sidebar.tree.SidebarTreeState
+import com.davils.kiro.ui.core.translation.LocalFormats
+import com.davils.kiro.ui.core.translation.text
 
 /**
  * Shows the live [menu] in a `Sidebar`. With [MenuSidebarGroups.Labelled] the items and actions at its top stand in a
@@ -100,6 +102,7 @@ public fun MenuSidebar(
         menu = menu,
         scope = scope,
         icons = icons,
+        formats = LocalFormats.current,
         badge = badge,
         groupBadge = groupBadge,
         style = sidebar,
@@ -146,7 +149,7 @@ private fun Block(block: MenuBlock, view: TreeView) {
 
         is MenuBlock.Group -> {
             SidebarGroup(style = style) {
-                SidebarGroupLabel(text = block.group.label, style = style)
+                SidebarGroupLabel(text = block.group.label.text(), style = style)
                 SidebarGroupContent(style = style) { Tree(nodes = block.group.children, view = view) }
             }
         }

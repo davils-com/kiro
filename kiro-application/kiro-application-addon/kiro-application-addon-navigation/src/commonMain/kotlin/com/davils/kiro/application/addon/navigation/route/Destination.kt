@@ -28,6 +28,7 @@ import com.davils.kiro.application.addon.navigation.route.internal.DestinationSp
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
 import com.davils.kiro.application.addon.navigation.stack.internal.ContextSource
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.collection.immutableSet
@@ -91,7 +92,7 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
     private val hasDecoder: Boolean = spec.codec.decoder != null
     private val decoder: ParameterReader.() -> R =
         spec.codec.decoder ?: { throw NoSuchElementException(MISSING_DECODER) }
-    private val title: ((R) -> String)? = spec.title
+    private val title: ((R) -> Message)? = spec.title
     private val hasController: Boolean = spec.entry.controller != null || controllerClass == Unit::class
     private val controller: (EntryContext<R>) -> C = spec.entry.controller ?: unitController()
     private val hasContent: Boolean = spec.entry.content != null
@@ -179,10 +180,10 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
      * @return the title.
      * @since 1.0.0
      */
-    public fun titleOf(route: R): String = titled(route).getOrDefault(id)
+    public fun titleOf(route: R): Message = titled(route).getOrDefault(Message.of(id))
 
-    internal fun titled(route: R): Result<String> {
-        val written = title ?: return Result.success(id)
+    internal fun titled(route: R): Result<Message> {
+        val written = title ?: return Result.success(Message.of(id))
         return isolated { written(route) }
     }
 

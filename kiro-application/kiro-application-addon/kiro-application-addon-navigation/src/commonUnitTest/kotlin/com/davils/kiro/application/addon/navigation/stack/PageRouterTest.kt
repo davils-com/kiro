@@ -63,7 +63,7 @@ class PageRouterTest : FunSpec({
                 val stack = stack
                 routes() shouldBe listOf(HomeRoute, FIRST)
                 stack.top shouldBeSameInstanceAs result.entry
-                result.entry.title.value shouldBe "Server 1"
+                result.entry.title.value.literal shouldBe "Server 1"
                 stack.entries.map { entry -> entry.lifecycle.value } shouldBe
                     listOf(EntryLifecycle.Inactive, EntryLifecycle.Active)
                 result.isSuccess shouldBe true

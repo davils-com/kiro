@@ -147,12 +147,13 @@ final class com.davils.kiro.application.testing/FakeWindowHandle : com.davils.ki
     final val state // com.davils.kiro.application.testing/FakeWindowHandle.state|{}state[0]
         final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.navigation.window/WindowState> // com.davils.kiro.application.testing/FakeWindowHandle.state.<get-state>|<get-state>(){}[0]
     final val title // com.davils.kiro.application.testing/FakeWindowHandle.title|{}title[0]
-        final fun <get-title>(): kotlinx.coroutines.flow/StateFlow<kotlin/String> // com.davils.kiro.application.testing/FakeWindowHandle.title.<get-title>|<get-title>(){}[0]
+        final fun <get-title>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.translation.core.message/Message> // com.davils.kiro.application.testing/FakeWindowHandle.title.<get-title>|<get-title>(){}[0]
 
     final fun requestFocus() // com.davils.kiro.application.testing/FakeWindowHandle.requestFocus|requestFocus(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.testing/FakeWindowHandle.toString|toString(){}[0]
     final fun updateGeometry(com.davils.kiro.application.addon.navigation.window/WindowGeometry?) // com.davils.kiro.application.testing/FakeWindowHandle.updateGeometry|updateGeometry(com.davils.kiro.application.addon.navigation.window.WindowGeometry?){}[0]
     final fun updateState(com.davils.kiro.application.addon.navigation.window/WindowState) // com.davils.kiro.application.testing/FakeWindowHandle.updateState|updateState(com.davils.kiro.application.addon.navigation.window.WindowState){}[0]
+    final fun updateTitle(com.davils.kiro.translation.core.message/Message) // com.davils.kiro.application.testing/FakeWindowHandle.updateTitle|updateTitle(com.davils.kiro.translation.core.message.Message){}[0]
     final fun updateTitle(kotlin/String) // com.davils.kiro.application.testing/FakeWindowHandle.updateTitle|updateTitle(kotlin.String){}[0]
 }
 

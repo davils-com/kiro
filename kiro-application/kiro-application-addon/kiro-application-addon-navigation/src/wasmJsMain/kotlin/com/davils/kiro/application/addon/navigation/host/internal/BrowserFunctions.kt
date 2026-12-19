@@ -40,6 +40,9 @@ internal external fun goBy(delta: Int)
 @JsFun("(text) => { document.title = text; }")
 internal external fun setTitle(text: String)
 
+@JsFun("(tag, direction) => { document.documentElement.lang = tag; document.documentElement.dir = direction; }")
+internal external fun setLanguage(tag: String, direction: String)
+
 @JsFun(
     "(onPop) => { const listener = (event) => { const state = event.state; " +
         "onPop(state !== null && typeof state === 'object' && typeof state.kiroNavigation === 'number' " +

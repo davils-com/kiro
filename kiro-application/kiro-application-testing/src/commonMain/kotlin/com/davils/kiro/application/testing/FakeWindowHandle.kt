@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowState
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -59,13 +60,13 @@ public class FakeWindowHandle(
     override val id: WindowId = WindowId(UuidV7.random()),
     geometry: WindowGeometry? = null,
 ) : WindowHandle {
-    private val titles: MutableStateFlow<String> = MutableStateFlow(title)
+    private val titles: MutableStateFlow<Message> = MutableStateFlow(Message.of(title))
     private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
     private val geometries: MutableStateFlow<WindowGeometry?> = MutableStateFlow(geometry)
     private val requests: MutableSharedFlow<Unit> =
         MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    override val title: StateFlow<String> = titles.asStateFlow()
+    override val title: StateFlow<Message> = titles.asStateFlow()
 
     override val state: StateFlow<WindowState> = states.asStateFlow()
 
@@ -80,7 +81,17 @@ public class FakeWindowHandle(
      * @since 1.0.0
      */
     public fun updateTitle(text: String) {
-        titles.value = text
+        updateTitle(Message.of(text))
+    }
+
+    /**
+     * Changes the title of the window to a translated one.
+     *
+     * @param message the new title.
+     * @since 1.0.0
+     */
+    public fun updateTitle(message: Message) {
+        titles.value = message
     }
 
     /**

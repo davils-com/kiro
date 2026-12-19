@@ -21,6 +21,7 @@ import com.davils.kiro.application.addon.navigation.menu.IconKey
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.widget.IconResolver
+import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.ui.components.sidebar.SidebarStyle
 import com.davils.kiro.ui.components.sidebar.tree.SidebarTreeScope
 import com.davils.kiro.ui.components.sidebar.tree.SidebarTreeState
@@ -32,6 +33,7 @@ internal class TreeLooks(
     private val menu: MenuTree,
     private val scope: CoroutineScope,
     private val icons: IconResolver,
+    private val formats: Formats,
     private val badge: (Badge) -> String,
     private val groupBadge: (MenuNode.Group, Int) -> String?,
     val style: SidebarStyle,
@@ -42,7 +44,7 @@ internal class TreeLooks(
                 val text = node.badge?.let(badge)
                 item(
                     value = node.id,
-                    label = node.label,
+                    label = node.label.text(formats),
                     icon = iconOf(node.icon),
                     badge = text,
                     enabled = node.isEnabled,
@@ -50,7 +52,7 @@ internal class TreeLooks(
             }
 
             is MenuNode.Action -> {
-                item(value = node.id, label = node.label, icon = iconOf(node.icon)) {
+                item(value = node.id, label = node.label.text(formats), icon = iconOf(node.icon)) {
                     launch(state) { menu.run(node) }
                 }
             }
@@ -58,7 +60,7 @@ internal class TreeLooks(
             is MenuNode.Group -> {
                 sub(
                     value = node.id,
-                    label = node.label,
+                    label = node.label.text(formats),
                     icon = iconOf(node.icon),
                     badge = groupBadge(node, countOf(node)),
                 ) {

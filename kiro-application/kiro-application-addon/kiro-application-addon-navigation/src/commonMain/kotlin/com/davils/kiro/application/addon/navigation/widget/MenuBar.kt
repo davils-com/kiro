@@ -30,10 +30,13 @@ import com.davils.kiro.application.addon.navigation.input.shortcutText
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.menu.Shortcut
+import com.davils.kiro.application.addon.navigation.texts.NavigationTexts
 import com.davils.kiro.application.addon.navigation.widget.internal.MenuEntries
 import com.davils.kiro.application.addon.navigation.widget.internal.PlatformMenubar
 import com.davils.kiro.application.addon.navigation.widget.internal.isMenubarNative
 import com.davils.kiro.application.addon.navigation.widget.internal.looseOf
+import com.davils.kiro.ui.core.translation.LocalFormats
+import com.davils.kiro.ui.core.translation.text
 
 /**
  * Shows the live [menu] as a menubar: on the desktop through the `WindowMenubar` of the window, which goes to the menu
@@ -61,14 +64,15 @@ public fun MenuBar(
     modifier: Modifier = Modifier,
     icons: IconResolver = IconResolver.Lucide,
     shortcut: (shortcut: Shortcut) -> String = ::shortcutText,
-    looseLabel: String = "Go",
+    looseLabel: String = NavigationTexts.menu.loose.text(),
     style: MenuBarStyle = menuBarStyle(),
 ) {
     val nodes by menu.nodes.collectAsState()
     val scope = rememberCoroutineScope()
     val isNative = isMenubarNative()
+    val formats = LocalFormats.current
     val text: (Shortcut) -> String? = ::acceleratorTextOf.takeIf { isNative } ?: shortcut
-    val entries = MenuEntries(menu = menu, scope = scope, icons = icons, shortcut = text)
+    val entries = MenuEntries(menu = menu, scope = scope, icons = icons, formats = formats, shortcut = text)
     val loose = looseOf(nodes)
     val groups = nodes.filterIsInstance<MenuNode.Group>()
     NativeClaim(nodes = nodes, isNative = isNative)
@@ -77,7 +81,14 @@ public fun MenuBar(
             menu(label = looseLabel) { loose.forEach { node -> entries.add(scope = this, node = node) } }
         }
         groups.forEach { group ->
-            menu(label = group.label) { group.children.forEach { node -> entries.add(scope = this, node = node) } }
+            menu(label = group.label.text(formats)) {
+                group.children.forEach { node ->
+                    entries.add(
+                        scope = this,
+                        node = node,
+                    )
+                }
+            }
         }
     }
 }

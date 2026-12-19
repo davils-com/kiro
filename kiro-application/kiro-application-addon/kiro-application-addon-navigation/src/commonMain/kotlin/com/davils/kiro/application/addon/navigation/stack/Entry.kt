@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.stack.internal.EntryContextI
 import com.davils.kiro.application.addon.navigation.stack.internal.EntryState
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -42,9 +43,9 @@ public class Entry internal constructor(
     pages: PageRouter,
     window: WindowHandle?,
 ) {
-    internal val titled: Result<String> = target.titled()
+    internal val titled: Result<Message> = target.titled()
 
-    internal val state: EntryState = EntryState(titled.getOrDefault(target.destination.id))
+    internal val state: EntryState = EntryState(titled.getOrDefault(Message.of(target.destination.id)))
 
     /**
      * The id of the entry.
@@ -72,7 +73,7 @@ public class Entry internal constructor(
      *
      * @since 1.0.0
      */
-    public val title: StateFlow<String> = state.title.asStateFlow()
+    public val title: StateFlow<Message> = state.title.asStateFlow()
 
     /**
      * The lifecycle.

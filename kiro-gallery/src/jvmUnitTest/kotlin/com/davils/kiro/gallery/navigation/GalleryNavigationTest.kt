@@ -64,10 +64,10 @@ class GalleryNavigationTest : FunSpec({
         }
 
         test("name every demo and the other pages") {
-            Demo.titleOf(DemoRoute(category = NAVIGATION, slug = "pagination")) shouldBe "Pagination"
-            Demo.titleOf(DemoRoute(category = NAVIGATION, slug = "missing")) shouldBe "missing"
-            Home.titleOf(HomeRoute) shouldBe "Overview"
-            Missing.titleOf(MissingRoute) shouldBe "Not found"
+            Demo.titleOf(DemoRoute(category = NAVIGATION, slug = "pagination")).literal shouldBe "Pagination"
+            Demo.titleOf(DemoRoute(category = NAVIGATION, slug = "missing")).literal shouldBe "missing"
+            Home.titleOf(HomeRoute).literal shouldBe "Overview"
+            Missing.titleOf(MissingRoute).literal shouldBe "Not found"
             DemoRoute(category = "a", slug = "b").toString() shouldBe "DemoRoute(a/b)"
         }
     }
@@ -80,7 +80,7 @@ class GalleryNavigationTest : FunSpec({
 
                 val shown = demos.map { demo -> demo.category }.toSet()
                 val categories = GalleryCategory.entries.filter { category -> category in shown }
-                groups.map { group -> group.label } shouldBe categories.map { category -> category.label }
+                groups.map { group -> group.label.literal } shouldBe categories.map { category -> category.label }
                 groups.sumOf { group -> group.children.size } shouldBe demos.size
             }
         }

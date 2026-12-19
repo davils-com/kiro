@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowState
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -51,7 +52,7 @@ internal class WindowHandleImpl(
 ) : WindowHandle {
     private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
     private val geometries: MutableStateFlow<WindowGeometry?> = MutableStateFlow(geometry)
-    private val titles: MutableStateFlow<String> = MutableStateFlow("")
+    private val titles: MutableStateFlow<Message> = MutableStateFlow(Untitled)
     private val requests: MutableSharedFlow<Unit> =
         MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -74,7 +75,7 @@ internal class WindowHandleImpl(
 
     override val pages: PageRouter get() = router
 
-    override val title: StateFlow<String> = titles.asStateFlow()
+    override val title: StateFlow<Message> = titles.asStateFlow()
 
     override val state: StateFlow<WindowState> = states.asStateFlow()
 
@@ -111,13 +112,15 @@ internal class WindowHandleImpl(
     private suspend fun follow(stack: BackStack) {
         val title = stack.page?.title
         if (title == null) {
-            titles.value = ""
+            titles.value = Untitled
             return
         }
-        title.collect { text -> titles.value = text }
+        title.collect { message -> titles.value = message }
     }
 
     private companion object {
+        private val Untitled: Message = Message.of("")
+
         fun childOf(parent: CoroutineScope): CoroutineScope {
             val context = parent.coroutineContext
             return CoroutineScope(context + SupervisorJob(context[Job]))

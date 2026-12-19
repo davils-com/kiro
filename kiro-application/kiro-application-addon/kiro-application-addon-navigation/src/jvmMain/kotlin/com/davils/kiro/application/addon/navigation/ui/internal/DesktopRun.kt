@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.ui.internal
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,11 +37,13 @@ import com.davils.kiro.application.addon.navigation.ui.ApplicationPart
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
+import com.davils.kiro.application.addon.navigation.ui.LocalApplication
 import com.davils.kiro.application.addon.navigation.ui.StartScreen
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.ui.core.ApplicationThemeProvider
+import com.davils.kiro.ui.core.translation.FormatsProvider
 import com.davils.kiro.ui.window.application.QuitRequest
 import com.davils.knot.shutdown.ShutdownReason
 import com.davils.knot.shutdown.report.ShutdownReport
@@ -93,9 +96,14 @@ internal class DesktopRun(
         val router = routerOf(application)
         val appearance = router?.run { appearance.value.collectAsState() }
         val theme = configuration.themeFor(appearance?.value ?: Appearance())
-        ApplicationThemeProvider(theme = theme) {
-            if (isOpen) router?.let { found -> inner.Running(found) }
-            if (isStartShown) screen?.let { found -> inner.Starting(found, scope) }
+        val formats by application.formats.collectAsState()
+        FormatsProvider(formats = formats) {
+            ApplicationThemeProvider(theme = theme) {
+                CompositionLocalProvider(LocalApplication provides application) {
+                    if (isOpen) router?.let { found -> inner.Running(found) }
+                    if (isStartShown) screen?.let { found -> inner.Starting(found, scope) }
+                }
+            }
         }
         LaunchedEffect(Unit) {
             ended = perform()

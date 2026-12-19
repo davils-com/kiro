@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.ui.core.translation.text
 
 @Composable
 internal fun BrowserWindow(
@@ -45,8 +46,8 @@ internal fun BrowserWindow(
     val focused by router.windows.focused.collectAsState()
     val window = focused ?: windows.firstOrNull() ?: return
     key(window.id) {
-        val text by window.title.collectAsState()
-        val shown = title(window, text)
+        val message by window.title.collectAsState()
+        val shown = title(window, message.text())
         LaunchedEffect(browser, shown) { browser.retitle(shown) }
         LaunchedEffect(browser, basePath) {
             BrowserHistory(links = router.links, window = window, browser = browser, basePath = basePath).run()

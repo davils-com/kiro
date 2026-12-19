@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.navigation.ui
 import androidx.compose.ui.Modifier
 import com.davils.kiro.application.addon.navigation.ViolationCodes
 import com.davils.kiro.application.addon.navigation.ui.internal.isBasePath
+import com.davils.kiro.application.addon.navigation.ui.internal.isFontAddress
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 
@@ -28,27 +29,38 @@ import com.davils.kore.core.validation.ValidationScope
  * Immutable.
  *
  * @property basePath the path the application is served under; empty at the root.
+ * @property fallbackFonts where the fonts of further scripts are loaded from, or `null` for nowhere.
  * @param modifier the modifier of the window.
  * @since 1.0.0
  */
 public class BrowserInterfaceConfiguration internal constructor(
     public val basePath: String,
+    public val fallbackFonts: String?,
     internal val modifier: Modifier,
 ) : Validatable {
     override fun ValidationScope.validate() {
-        if (isBasePath(basePath)) return
-        fail(
-            ::basePath,
-            "must be empty or a path such as /console without a slash at its end",
-            ViolationCodes.INVALID_BASE_PATH,
-        )
+        if (!isBasePath(basePath)) {
+            fail(
+                ::basePath,
+                "must be empty or a path such as /console without a slash at its end",
+                ViolationCodes.INVALID_BASE_PATH,
+            )
+        }
+        if (!isFontAddress(fallbackFonts)) {
+            fail(
+                ::fallbackFonts,
+                "must be an address of HTTPS or a path, with a slash at its end, such as /fonts/",
+                ViolationCodes.INVALID_FONT_ADDRESS,
+            )
+        }
     }
 
     /**
-     * Shows the path.
+     * Shows the path and where fonts come from.
      *
      * @return the configuration as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "BrowserInterfaceConfiguration(basePath=$basePath)"
+    override fun toString(): String = "BrowserInterfaceConfiguration(basePath=$basePath, " +
+        "fallbackFonts=${fallbackFonts ?: "none"})"
 }

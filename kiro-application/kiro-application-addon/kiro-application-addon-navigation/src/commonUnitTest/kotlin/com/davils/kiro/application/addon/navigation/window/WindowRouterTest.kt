@@ -107,10 +107,10 @@ class WindowRouterTest : FunSpec({
                     .shouldBeInstanceOf<WindowOpenResult.Opened>()
                     .window
                 testCoroutineScheduler.runCurrent()
-                window.title.value shouldBe "home"
+                window.title.value.literal shouldBe "home"
                 window.pages.navigate(ServerPage, ServerRoute(id = 9))
                 testCoroutineScheduler.runCurrent()
-                window.title.value shouldBe "Server 9"
+                window.title.value.literal shouldBe "Server 9"
             }
         }
 

@@ -156,9 +156,9 @@ class EntryTest : FunSpec({
                 router.setStack(PROJECT)
                 val entry = top
                 val panel = checkNotNull(entry.controllerOf(panels))
-                entry.title.value shouldBe "panels"
+                entry.title.value.literal shouldBe "panels"
                 panel.context.title("Project")
-                entry.title.value shouldBe "Project"
+                entry.title.value.literal shouldBe "Project"
                 shouldThrow<IllegalArgumentException> { panel.context.title("x".repeat(Limits.MAX_TITLE_LENGTH + 1)) }
             }
         }

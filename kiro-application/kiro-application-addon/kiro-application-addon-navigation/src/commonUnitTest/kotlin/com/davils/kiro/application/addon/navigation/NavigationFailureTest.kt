@@ -132,10 +132,10 @@ class NavigationFailureTest : FunSpec({
                 menu(Sidebar) { item(route = PROJECT) }
             }) {
                 window.pages.navigate(untitled, PROJECT).isSuccess shouldBe true
-                window.title.awaiting { title -> title == UNTITLED_ID } shouldBe UNTITLED_ID
+                window.title.awaiting { title -> title.literal == UNTITLED_ID }.literal shouldBe UNTITLED_ID
                 val tree = checkNotNull(host.router.menuOf(window, Sidebar))
                 val item = tree.nodes.value.single()
-                item.shouldBeInstanceOf<MenuNode.Item>().label shouldBe UNTITLED_ID
+                item.shouldBeInstanceOf<MenuNode.Item>().label.literal shouldBe UNTITLED_ID
                 awaitReport("navigation \"title\"")
                 calls() shouldNotContain "title"
             }

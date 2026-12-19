@@ -18,6 +18,9 @@
 
 package com.davils.kiro.application.addon.navigation.host.internal
 
+import com.davils.kiro.translation.core.locale.Language
+import com.davils.kiro.translation.core.locale.TextDirection
+
 internal object WindowBrowser : BrowserApi {
     override val location: String get() = locationOf()
 
@@ -37,6 +40,11 @@ internal object WindowBrowser : BrowserApi {
 
     override fun retitle(text: String) {
         setTitle(text)
+    }
+
+    fun speak(language: Language) {
+        val direction = "rtl".takeIf { language.direction == TextDirection.RightToLeft } ?: "ltr"
+        setLanguage(tag = "$language".takeUnless { language == Language.Root }.orEmpty(), direction = direction)
     }
 
     override fun listen(onPop: (marker: Int?) -> Unit): () -> Unit {

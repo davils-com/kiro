@@ -30,8 +30,10 @@ import com.davils.kiro.application.addon.navigation.outlet.Outlet
 import com.davils.kiro.application.addon.navigation.route.Section
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.stack.SectionRouter
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.tabs.Tabs
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.translation.text
 
 /**
  * Shows the sections of an entry as `Tabs` and below them the selected section, each with a back stack of its own:
@@ -49,7 +51,7 @@ import com.davils.kiro.ui.components.text.Text
 public fun SectionTabs(
     sections: SectionRouter,
     modifier: Modifier = Modifier,
-    label: (section: Section) -> String = { section -> titleOf(sections = sections, section = section) },
+    label: @Composable (section: Section) -> String = { section -> titleOf(sections, section).text() },
     style: SectionTabsStyle = sectionTabsStyle(),
     content: @Composable (section: Section, pages: PageRouter) -> Unit = { _, pages -> Outlet(pages = pages) },
 ) {
@@ -68,8 +70,8 @@ public fun SectionTabs(
     }
 }
 
-private fun titleOf(sections: SectionRouter, section: Section): String {
+private fun titleOf(sections: SectionRouter, section: Section): Message {
     val stack = sections.pages(section).stack.value
-    val first = stack.entries.firstOrNull() ?: return section.destination.id
+    val first = stack.entries.firstOrNull() ?: return Message.of(section.destination.id)
     return first.title.value
 }

@@ -20,6 +20,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveGuard
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DisposableHandle
 
@@ -78,6 +79,14 @@ public interface EntryContext<out R : Route> {
      * @since 1.0.0
      */
     public fun title(text: String)
+
+    /**
+     * Sets the translated title of the entry, which follows the language of the application.
+     *
+     * @param message the title.
+     * @since 1.0.0
+     */
+    public fun title(message: Message)
 
     /**
      * Registers [guard], which is asked before the entry is closed, unless it is closed by force.

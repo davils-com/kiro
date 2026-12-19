@@ -31,6 +31,7 @@ import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImp
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.stack.internal.isPermittedFor
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.principal.Principal
@@ -133,7 +134,7 @@ internal class MenuTreeImpl(
         badge.onFailure { cause -> contained(call = ForeignCall.Badge, destination = destination, cause = cause) }
         val node = MenuNode.Item(
             id = id,
-            label = item.label ?: target?.let(::titleOf) ?: destination?.id.orEmpty(),
+            label = item.label ?: target?.let(::titleOf) ?: Message.of(destination?.id.orEmpty()),
             icon = item.icon,
             badge = badge.getOrNull(),
             shortcut = item.shortcut,
@@ -144,7 +145,7 @@ internal class MenuTreeImpl(
         return node.takeIf { isVisible }
     }
 
-    private fun titleOf(target: Target): String? {
+    private fun titleOf(target: Target): Message? {
         val titled = target.titled()
         titled.onFailure { cause ->
             contained(call = ForeignCall.Title, destination = target.destination, cause = cause)

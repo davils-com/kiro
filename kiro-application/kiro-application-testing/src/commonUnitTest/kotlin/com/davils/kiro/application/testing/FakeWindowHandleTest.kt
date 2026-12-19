@@ -38,7 +38,7 @@ class FakeWindowHandleTest : FunSpec({
             val window = FakeWindowHandle(kind = MainWindow)
 
             window.kind shouldBe MainWindow
-            window.title.value shouldBe ""
+            window.title.value.literal shouldBe ""
             window.state.value shouldBe WindowState.Open
             window.geometry.value shouldBe null
             window.pages.stack.value shouldBe BackStack.EMPTY
@@ -60,9 +60,9 @@ class FakeWindowHandleTest : FunSpec({
 
             window.id shouldBe id
             window.pages shouldBe pages
-            window.title.value shouldBe "Servers"
+            window.title.value.literal shouldBe "Servers"
             window.updateTitle("Server 3")
-            window.title.value shouldBe "Server 3"
+            window.title.value.literal shouldBe "Server 3"
             window.updateState(WindowState.Closing)
             window.state.value shouldBe WindowState.Closing
             window.geometry.value shouldBe geometry

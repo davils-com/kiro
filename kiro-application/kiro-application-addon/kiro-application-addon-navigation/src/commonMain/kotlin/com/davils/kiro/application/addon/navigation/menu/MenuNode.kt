@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.menu
 
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuEntry
+import com.davils.kiro.translation.core.message.Message
 
 /**
  * An entry of a live [MenuTree] as the user interface shows it now: only what the principal may see, with its active
@@ -45,7 +46,7 @@ public sealed interface MenuNode {
      */
     public class Item internal constructor(
         override val id: String,
-        public val label: String,
+        public val label: Message,
         public val icon: IconKey?,
         public val badge: Badge?,
         public val shortcut: Shortcut?,
@@ -75,7 +76,7 @@ public sealed interface MenuNode {
      */
     public class Group internal constructor(
         override val id: String,
-        public val label: String,
+        public val label: Message,
         public val icon: IconKey?,
         public val children: List<MenuNode>,
         public val isActive: Boolean,
@@ -116,7 +117,7 @@ public sealed interface MenuNode {
     public class Action internal constructor(
         override val id: String,
         public val name: String,
-        public val label: String,
+        public val label: Message,
         public val icon: IconKey?,
         public val shortcut: Shortcut?,
         entry: MenuEntry.Action,

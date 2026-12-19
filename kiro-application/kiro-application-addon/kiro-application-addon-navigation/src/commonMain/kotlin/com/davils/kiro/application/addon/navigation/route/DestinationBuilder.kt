@@ -25,9 +25,12 @@ import com.davils.kiro.application.addon.navigation.route.internal.CodecSpec
 import com.davils.kiro.application.addon.navigation.route.internal.DestinationSpec
 import com.davils.kiro.application.addon.navigation.route.internal.EntrySpec
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.experimental.ExperimentalTypeInference
+import kotlin.jvm.JvmName
 import kotlin.reflect.KClass
 
 /**
@@ -50,7 +53,7 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
     private val parameters: MutableList<Parameter<*>> = mutableListOf()
     private var encoder: (ParameterWriter.(R) -> Unit)? = null
     private var decoder: (ParameterReader.() -> R)? = null
-    private var title: ((R) -> String)? = null
+    private var title: ((R) -> Message)? = null
     private var controller: ((EntryContext<R>) -> C)? = null
     private var content: (@Composable (C) -> Unit)? = null
     private val guards: MutableList<RouteGuard> = mutableListOf()
@@ -139,6 +142,24 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
      * @since 1.0.0
      */
     public fun title(block: (route: R) -> String) {
+        checkOpen()
+        title = { route -> Message.of(block(route)) }
+    }
+
+    /**
+     * Declares the translated title of an entry, which follows the language of the application, replacing a title
+     * declared before.
+     *
+     * The block runs contained; when it fails, the title is the id of the destination.
+     *
+     * @param block returns the title of a route.
+     * @throws IllegalStateException if the destination was built already.
+     * @since 1.0.0
+     */
+    @JvmName("translatedTitle")
+    @OptIn(ExperimentalTypeInference::class)
+    @OverloadResolutionByLambdaReturnType
+    public fun title(block: (route: R) -> Message) {
         checkOpen()
         title = block
     }

@@ -87,19 +87,25 @@ class MenuTreeTest : FunSpec({
                 val nodes = tree.nodes.value
                 nodes.ids() shouldBe listOf("0", "1", "2")
                 val home = nodes.item(0)
-                home.label shouldBe "Home"
+                home.label.literal shouldBe "Home"
                 home.icon shouldBe IconKey("house")
                 home.shortcut shouldBe shortcut("H", KeyModifier.Primary)
                 home.isActive shouldBe true
                 home.isEnabled shouldBe true
                 nodes[1].shouldBeInstanceOf<MenuNode.Separator>()
                 val group = nodes[2].shouldBeInstanceOf<MenuNode.Group>()
-                group.label shouldBe "Servers"
+                group.label.literal shouldBe "Servers"
                 group.icon shouldBe IconKey("server")
                 group.isActive shouldBe false
                 group.children.ids() shouldBe listOf("2.0", "2.1")
-                group.children.item(0).label shouldBe "Server 1"
-                group.children.item(1).label shouldBe "Second"
+                group.children
+                    .item(0)
+                    .label
+                    .literal shouldBe "Server 1"
+                group.children
+                    .item(1)
+                    .label
+                    .literal shouldBe "Second"
                 tree.key shouldBe Sidebar
                 tree.toString() shouldBe "MenuTree(sidebar, entries=3)"
             }
@@ -144,7 +150,10 @@ class MenuTreeTest : FunSpec({
                 testCoroutineScheduler.runCurrent()
                 tree.nodes.value.ids() shouldBe listOf("0", "1", "2", "3", "5")
                 val admin = tree.nodes.value[2].shouldBeInstanceOf<MenuNode.Group>()
-                admin.children.item(0).label shouldBe "admin"
+                admin.children
+                    .item(0)
+                    .label
+                    .literal shouldBe "admin"
                 tree.nodes.value
                     .last()
                     .shouldBeInstanceOf<MenuNode.Action>()
@@ -191,7 +200,8 @@ class MenuTreeTest : FunSpec({
                     .isEnabled shouldBe true
                 tree.nodes.value
                     .item(1)
-                    .label shouldBe "search"
+                    .label
+                    .literal shouldBe "search"
             }
         }
 
@@ -202,7 +212,7 @@ class MenuTreeTest : FunSpec({
                 val tree = treeOf(window, sidebar)
                 val project = tree.nodes.value.item(0)
                 project.isEnabled shouldBe false
-                project.label shouldBe ""
+                project.label.literal shouldBe ""
                 tree.select(project) shouldBe NavigationResult.NotFound
             }
         }
@@ -232,7 +242,10 @@ class MenuTreeTest : FunSpec({
             desk {
                 val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
                 val tree = treeOf(window, first, second)
-                tree.nodes.value.map { node -> (node as MenuNode.Item).label } shouldBe listOf("home", "Server 1")
+                tree.nodes.value.map { node -> (node as MenuNode.Item).label.literal } shouldBe listOf(
+                    "home",
+                    "Server 1",
+                )
             }
         }
 

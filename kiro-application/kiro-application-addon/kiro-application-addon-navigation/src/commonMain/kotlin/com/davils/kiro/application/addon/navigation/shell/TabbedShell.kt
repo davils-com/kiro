@@ -34,6 +34,7 @@ import com.davils.kiro.application.addon.navigation.widget.ForwardButton
 import com.davils.kiro.application.addon.navigation.widget.internal.activeIdOf
 import com.davils.kiro.ui.components.tabs.Tabs
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.translation.text
 import kotlinx.coroutines.launch
 
 /**
@@ -83,6 +84,6 @@ private fun MenuTabs(menu: MenuTree) {
             item?.let { found -> scope.launch { val _ = menu.select(found) } }
         },
     ) {
-        items.forEach { item -> tab(value = item.id, enabled = item.isEnabled) { Text(item.label) } }
+        items.forEach { item -> tab(value = item.id, enabled = item.isEnabled) { Text(item.label.text()) } }
     }
 }

@@ -30,9 +30,9 @@ private suspend fun nodes(): List<MenuNode> = withGallery { router, window ->
 
 private fun List<MenuNode>.groups(): List<MenuNode.Group> = filterIsInstance<MenuNode.Group>()
 
-private fun MenuNode.Group.labels(): List<String> {
+private fun MenuNode.Group.labels(): List<String?> {
     val items = children.filterIsInstance<MenuNode.Item>()
-    return items.map { item -> item.label }
+    return items.map { item -> item.label.literal }
 }
 
 class GallerySearchTest : FunSpec({
@@ -46,7 +46,7 @@ class GallerySearchTest : FunSpec({
             val groups = nodes().groups()
             val byName = checkNotNull(searchOf(" MENU "))
             val menus = groups.flatMap { group -> group.children.filter(byName) }
-            menus.map { item -> (item as MenuNode.Item).label } shouldBe
+            menus.map { item -> (item as MenuNode.Item).label.literal } shouldBe
                 listOf(
                     "Context Menu",
                     "Dropdown Menu",
@@ -57,7 +57,7 @@ class GallerySearchTest : FunSpec({
                 )
             val byCategory = checkNotNull(searchOf("conversation"))
             val categories = groups.filter(byCategory)
-            categories.map { group -> group.label } shouldBe listOf(GalleryCategory.Conversation.label)
+            categories.map { group -> group.label.literal } shouldBe listOf(GalleryCategory.Conversation.label)
             val conversation = categories.single()
             conversation.labels().size shouldBe demos.count { demo -> demo.category == GalleryCategory.Conversation }
         }

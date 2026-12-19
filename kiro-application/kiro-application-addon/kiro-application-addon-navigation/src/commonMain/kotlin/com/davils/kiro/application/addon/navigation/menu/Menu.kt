@@ -79,7 +79,7 @@ public class Menu internal constructor(public val key: MenuKey, entries: List<Me
                 ViolationCodes.MENU_ITEM_NEEDS_ROUTE,
             )
         }
-        val labels = all.mapNotNull { entry -> entry.label }
+        val labels = all.mapNotNull { entry -> entry.label?.literal }
         val areLabelsValid = labels.all { label -> label.isNotBlank() && label.length <= Limits.MAX_TITLE_LENGTH }
         if (!areLabelsValid) {
             fail("must label with at most ${Limits.MAX_TITLE_LENGTH} characters", ViolationCodes.INVALID_LABEL)

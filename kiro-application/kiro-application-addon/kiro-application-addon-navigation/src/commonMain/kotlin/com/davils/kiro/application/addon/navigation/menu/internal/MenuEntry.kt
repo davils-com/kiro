@@ -22,10 +22,11 @@ import com.davils.kiro.application.addon.navigation.menu.Shortcut
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.flow.StateFlow
 
 internal sealed interface MenuEntry {
-    val label: String?
+    val label: Message?
 
     val icon: IconKey?
 
@@ -35,7 +36,7 @@ internal sealed interface MenuEntry {
         val destination: Destination<*, *>?,
         val route: Route?,
         val isExact: Boolean,
-        override val label: String?,
+        override val label: Message?,
         override val icon: IconKey?,
         val badge: StateFlow<Badge?>?,
         override val shortcut: Shortcut?,
@@ -43,14 +44,14 @@ internal sealed interface MenuEntry {
         override fun toString(): String = "Item(${destination?.id.orEmpty()})"
     }
 
-    class Group(override val label: String, override val icon: IconKey?, val entries: List<MenuEntry>) : MenuEntry {
+    class Group(override val label: Message, override val icon: IconKey?, val entries: List<MenuEntry>) : MenuEntry {
         override val shortcut: Shortcut? get() = null
 
         override fun toString(): String = "Group(entries=${entries.size})"
     }
 
     object Separator : MenuEntry {
-        override val label: String? get() = null
+        override val label: Message? get() = null
 
         override val icon: IconKey? get() = null
 
@@ -61,7 +62,7 @@ internal sealed interface MenuEntry {
 
     class Action(
         val id: String,
-        override val label: String,
+        override val label: Message,
         override val icon: IconKey?,
         override val shortcut: Shortcut?,
         val roles: Set<String>,

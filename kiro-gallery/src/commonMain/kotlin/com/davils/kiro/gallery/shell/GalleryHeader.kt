@@ -46,6 +46,7 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.sidebar.SidebarTrigger
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.lucide.AppWindow
 import com.davils.kiro.ui.icons.lucide.Lucide
 
@@ -83,6 +84,6 @@ private fun Trail(entry: Entry) {
             BreadcrumbItem { Text(found.label) }
             BreadcrumbSeparator()
         }
-        BreadcrumbItem { BreadcrumbPage(text = title) }
+        BreadcrumbItem { BreadcrumbPage(text = title.text()) }
     }
 }

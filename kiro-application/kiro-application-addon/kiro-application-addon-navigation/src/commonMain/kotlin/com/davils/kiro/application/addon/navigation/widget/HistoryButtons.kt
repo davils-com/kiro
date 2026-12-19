@@ -26,9 +26,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.navigation.texts.NavigationTexts
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.InlineScope
 import com.davils.kiro.ui.components.button.Button
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.IconGraphic
 import kotlinx.coroutines.launch
 
@@ -47,7 +49,7 @@ import kotlinx.coroutines.launch
 public fun BackButton(
     pages: PageRouter,
     modifier: Modifier = Modifier,
-    contentDescription: String = "Back",
+    contentDescription: String = NavigationTexts.history.back.text(),
     style: HistoryButtonStyle = historyButtonStyle(),
     icon: @Composable InlineScope.() -> Unit = {
         Icon(icon = style.directed(isForward = false), placement = IconPlacement.Inline)
@@ -79,7 +81,7 @@ public fun BackButton(
 public fun ForwardButton(
     pages: PageRouter,
     modifier: Modifier = Modifier,
-    contentDescription: String = "Forward",
+    contentDescription: String = NavigationTexts.history.forward.text(),
     style: HistoryButtonStyle = historyButtonStyle(),
     icon: @Composable InlineScope.() -> Unit = {
         Icon(icon = style.directed(isForward = true), placement = IconPlacement.Inline)

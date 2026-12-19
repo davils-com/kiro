@@ -20,6 +20,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuNode
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.menu.Shortcut
 import com.davils.kiro.application.addon.navigation.widget.IconResolver
+import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.ui.components.menu.MenuScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -28,13 +29,14 @@ internal class MenuEntries(
     private val menu: MenuTree,
     private val scope: CoroutineScope,
     private val icons: IconResolver,
+    private val formats: Formats,
     private val shortcut: (Shortcut) -> String?,
 ) {
     fun add(scope: MenuScope, node: MenuNode) {
         when (node) {
             is MenuNode.Item -> {
                 scope.item(
-                    label = node.label,
+                    label = node.label.text(formats),
                     onClick = { launch { val _ = menu.select(node) } },
                     enabled = node.isEnabled,
                     icon = node.icon?.let(icons::resolve),
@@ -44,7 +46,7 @@ internal class MenuEntries(
 
             is MenuNode.Action -> {
                 scope.item(
-                    label = node.label,
+                    label = node.label.text(formats),
                     onClick = { launch { val _ = menu.run(node) } },
                     icon = node.icon?.let(icons::resolve),
                     shortcut = node.shortcut?.let(shortcut),
@@ -52,7 +54,7 @@ internal class MenuEntries(
             }
 
             is MenuNode.Group -> {
-                scope.sub(label = node.label, icon = node.icon?.let(icons::resolve)) {
+                scope.sub(label = node.label.text(formats), icon = node.icon?.let(icons::resolve)) {
                     node.children.forEach { child -> add(scope = this, node = child) }
                 }
             }

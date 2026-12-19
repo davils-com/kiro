@@ -63,9 +63,9 @@ private const val SERVERS: String = "Servers"
 private const val NOTHING: String = "Nothing found"
 
 private fun labelOf(node: MenuNode): String = when (node) {
-    is MenuNode.Item -> node.label
-    is MenuNode.Action -> node.label
-    is MenuNode.Group -> node.label
+    is MenuNode.Item -> node.label.literal.orEmpty()
+    is MenuNode.Action -> node.label.literal.orEmpty()
+    is MenuNode.Group -> node.label.literal.orEmpty()
     is MenuNode.Separator -> ""
 }
 
@@ -182,7 +182,7 @@ class MenuSidebarTest : FunSpec({
                             menu = menu,
                             groups = MenuSidebarGroups.Collapsible,
                             filter = query?.let { needle -> { node -> labelOf(node).contains(needle) } },
-                            groupBadge = { group, count -> "${group.label} has $count" },
+                            groupBadge = { group, count -> "${group.label.literal.orEmpty()} has $count" },
                             empty = { Text(NOTHING) },
                         )
                     }

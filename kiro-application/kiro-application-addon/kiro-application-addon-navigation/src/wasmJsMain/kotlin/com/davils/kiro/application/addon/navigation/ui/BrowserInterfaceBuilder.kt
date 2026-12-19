@@ -44,6 +44,20 @@ public class BrowserInterfaceBuilder internal constructor() : ValidatingBuilder<
         }
 
     /**
+     * Where the window loads the Noto font of a script from that the fonts of the theme do not have, such as Arabic: an
+     * address of HTTPS or a path of the same server, with a slash at its end, such as `/fonts/`. Below it lie the files
+     * as Google Fonts names them. `null`, the default, loads nothing, so that no address of a user reaches another
+     * server; such a text then needs a font in the theme that has its letters.
+     *
+     * @since 1.0.0
+     */
+    public var fallbackFonts: String? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * The modifier of the window.
      *
      * @since 1.0.0
@@ -55,5 +69,5 @@ public class BrowserInterfaceBuilder internal constructor() : ValidatingBuilder<
         }
 
     override fun assemble(): BrowserInterfaceConfiguration =
-        BrowserInterfaceConfiguration(basePath = basePath, modifier = modifier)
+        BrowserInterfaceConfiguration(basePath = basePath, fallbackFonts = fallbackFonts, modifier = modifier)
 }

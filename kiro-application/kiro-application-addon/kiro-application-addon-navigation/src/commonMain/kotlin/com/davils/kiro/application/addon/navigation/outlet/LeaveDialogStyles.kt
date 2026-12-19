@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.outlet
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import com.davils.kiro.application.addon.navigation.texts.NavigationTexts
 import com.davils.kiro.ui.components.alertdialog.AlertDialogSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.dialog.DialogStyleKey
@@ -75,8 +76,8 @@ internal fun defaultLeaveDialogStyle(theme: Theme): LeaveDialogStyle {
         size = AlertDialogSize.Default,
         leaveVariant = ButtonVariant.Destructive,
         stayVariant = ButtonVariant.Outline,
-        leaveLabel = "Leave",
-        stayLabel = "Stay",
+        leaveLabel = NavigationTexts.leave.confirm.text(theme.formats),
+        stayLabel = NavigationTexts.leave.stay.text(theme.formats),
     )
 }
 

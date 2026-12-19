@@ -105,7 +105,7 @@ class DestinationTest : FunSpec({
             }
             throwing.linkOf(ProjectRoute("a")) shouldBe null
             throwing.routeOf(link("/projects/a")) shouldBe null
-            throwing.titleOf(ProjectRoute("a")) shouldBe PROJECTS
+            throwing.titleOf(ProjectRoute("a")).literal shouldBe PROJECTS
         }
 
         test("fail a link when a path parameter is unwritten or a value is refused") {
@@ -143,8 +143,8 @@ class DestinationTest : FunSpec({
 
     context("titleOf") {
         test("uses the title of the destination or its id") {
-            ServerPage.titleOf(ServerRoute(SERVER_ID)) shouldBe "Server $SERVER_ID"
-            Home.titleOf(HomeRoute) shouldBe "home"
+            ServerPage.titleOf(ServerRoute(SERVER_ID)).literal shouldBe "Server $SERVER_ID"
+            Home.titleOf(HomeRoute).literal shouldBe "home"
         }
     }
 

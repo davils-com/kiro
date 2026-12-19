@@ -25,12 +25,14 @@ import androidx.compose.ui.Modifier
 import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.navigation.texts.NavigationTexts
 import com.davils.kiro.ui.components.breadcrumb.Breadcrumb
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbEllipsis
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbItem
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbLink
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbPage
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbSeparator
+import com.davils.kiro.ui.core.translation.text
 import kotlinx.coroutines.launch
 
 /**
@@ -49,7 +51,7 @@ import kotlinx.coroutines.launch
 public fun HistoryBreadcrumb(
     pages: PageRouter,
     modifier: Modifier = Modifier,
-    ellipsisDescription: String = "Earlier pages",
+    ellipsisDescription: String = NavigationTexts.history.earlier.text(),
     style: HistoryBreadcrumbStyle = historyBreadcrumbStyle(),
 ) {
     val stack by pages.stack.collectAsState()
@@ -59,6 +61,7 @@ public fun HistoryBreadcrumb(
     val isFolded = entries.size > limit
     val tail = entries.takeLast(limit - 1).takeIf { isFolded } ?: entries.drop(1)
     val folded = entries.drop(1).dropLast(tail.size)
+    val titles = folded.associate { entry -> entry.id to entry.title.value.text() }
     val back = { entry: Entry -> scope.launch { val _ = pages.backTo(entry.id) } }
     val first = entries.firstOrNull() ?: return
     Breadcrumb(modifier = modifier, style = style.breadcrumb) {
@@ -67,7 +70,9 @@ public fun HistoryBreadcrumb(
             BreadcrumbSeparator(style = style.breadcrumb)
             BreadcrumbItem(style = style.breadcrumb) {
                 BreadcrumbEllipsis(contentDescription = ellipsisDescription, style = style.breadcrumb) {
-                    folded.forEach { entry -> item(label = entry.title.value, onClick = { val _ = back(entry) }) }
+                    folded.forEach { entry ->
+                        item(label = titles.getValue(entry.id), onClick = { val _ = back(entry) })
+                    }
                 }
             }
         }
@@ -83,8 +88,9 @@ public fun HistoryBreadcrumb(
 @Composable
 private fun Step(entry: Entry, isCurrent: Boolean, style: HistoryBreadcrumbStyle, onBack: () -> Unit) {
     val title by entry.title.collectAsState()
+    val text = title.text()
     BreadcrumbItem(style = style.breadcrumb) {
-        if (isCurrent) BreadcrumbPage(text = title, style = style.breadcrumb)
-        if (!isCurrent) BreadcrumbLink(text = title, onClick = onBack, style = style.breadcrumb)
+        if (isCurrent) BreadcrumbPage(text = text, style = style.breadcrumb)
+        if (!isCurrent) BreadcrumbLink(text = text, onClick = onBack, style = style.breadcrumb)
     }
 }

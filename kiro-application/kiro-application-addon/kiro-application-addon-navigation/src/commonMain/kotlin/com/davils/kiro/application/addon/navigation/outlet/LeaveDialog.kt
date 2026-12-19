@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.outlet.internal.Latch
+import com.davils.kiro.application.addon.navigation.texts.NavigationTexts
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.alertdialog.AlertDialog
 import com.davils.kiro.ui.components.alertdialog.AlertDialogAction
 import com.davils.kiro.ui.components.alertdialog.AlertDialogCancel
@@ -30,6 +32,8 @@ import com.davils.kiro.ui.components.alertdialog.AlertDialogFooter
 import com.davils.kiro.ui.components.alertdialog.AlertDialogHeader
 import com.davils.kiro.ui.components.alertdialog.AlertDialogTitle
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.translation.LocalFormats
+import com.davils.kiro.ui.core.translation.text
 
 /**
  * The dialog that asks whether an entry may be closed, which an [Outlet] shows for the pending question of its
@@ -50,8 +54,8 @@ public fun LeaveDialog(
     onLeave: () -> Unit,
     onStay: () -> Unit,
     modifier: Modifier = Modifier,
-    title: (request: LeaveRequest) -> String = ::leaveTitleOf,
-    description: (request: LeaveRequest) -> String = ::leaveDescriptionOf,
+    title: (request: LeaveRequest) -> String = leaveTitles(),
+    description: (request: LeaveRequest) -> String = leaveDescriptions(),
     style: LeaveDialogStyle = leaveDialogStyle(),
 ) {
     val latch = remember { Latch<LeaveRequest>() }
@@ -74,10 +78,22 @@ public fun LeaveDialog(
     }
 }
 
-private fun leaveTitleOf(request: LeaveRequest): String = when (request.reason) {
-    LeaveReason.CloseWindow -> "Close this window?"
+@Composable
+private fun leaveTitles(): (request: LeaveRequest) -> String {
+    val formats = LocalFormats.current
+    return { request -> leaveTitleOf(request.reason).text(formats) }
+}
 
-    LeaveReason.Exit -> "Quit the application?"
+@Composable
+private fun leaveDescriptions(): (request: LeaveRequest) -> String {
+    val description = NavigationTexts.leave.description.text()
+    return { _ -> description }
+}
+
+private fun leaveTitleOf(reason: LeaveReason): Message = when (reason) {
+    LeaveReason.CloseWindow -> NavigationTexts.leave.window
+
+    LeaveReason.Exit -> NavigationTexts.leave.application
 
     LeaveReason.Navigate,
     LeaveReason.Back,
@@ -86,10 +102,5 @@ private fun leaveTitleOf(request: LeaveRequest): String = when (request.reason) 
     LeaveReason.Abandoned,
     LeaveReason.Condition,
     LeaveReason.Overflow,
-    -> "Leave this page?"
-}
-
-private fun leaveDescriptionOf(request: LeaveRequest): String {
-    val _ = request
-    return "Changes that are not saved will be lost."
+    -> NavigationTexts.leave.page
 }

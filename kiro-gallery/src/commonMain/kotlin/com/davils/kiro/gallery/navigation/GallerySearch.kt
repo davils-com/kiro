@@ -17,6 +17,7 @@
 package com.davils.kiro.gallery.navigation
 
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
+import com.davils.kiro.translation.core.locale.Language
 
 internal fun searchOf(query: String): ((MenuNode) -> Boolean)? {
     val needle = query.trim()
@@ -25,8 +26,8 @@ internal fun searchOf(query: String): ((MenuNode) -> Boolean)? {
 }
 
 private fun labelOf(node: MenuNode): String = when (node) {
-    is MenuNode.Item -> node.label
-    is MenuNode.Action -> node.label
-    is MenuNode.Group -> node.label
+    is MenuNode.Item -> node.label.text(Language.Root)
+    is MenuNode.Action -> node.label.text(Language.Root)
+    is MenuNode.Group -> node.label.text(Language.Root)
     is MenuNode.Separator -> ""
 }
