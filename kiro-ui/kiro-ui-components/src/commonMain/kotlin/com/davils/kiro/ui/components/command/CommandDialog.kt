@@ -29,6 +29,8 @@ import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
 import com.davils.kiro.ui.components.primitive.overlay.dialogTransitions
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.focus.focusScope
+import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 import com.davils.kiro.ui.core.translation.text
 
 /**
@@ -70,7 +72,12 @@ public fun CommandDialog(
         LaunchedEffect(Unit) { focus.requestFocus() }
         DisposableEffect(state) { onDispose { state.reset() } }
         CommandLayout(
-            modifier = modifier.padding(top = style.dialogOffset).width(style.dialogWidth),
+            modifier = modifier.then(
+                Modifier
+                    .padding(top = style.dialogOffset)
+                    .width(style.dialogWidth)
+                    .focusScope(rememberFocusScopeState()),
+            ),
             state = state,
             texts = CommandTexts(placeholder = placeholder, empty = emptyText),
             panel = style.dialogPanel,

@@ -36,6 +36,8 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusScope
+import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 
 /**
  * A modal dialog in the center of the window, above a scrim that blocks the content behind it.
@@ -96,7 +98,7 @@ internal fun DialogPanel(modifier: Modifier, style: DialogStyle, content: @Compo
                     .widthIn(max = style.maxWidth)
                     .fillMaxWidth()
                     .surface(shape = style.panel.shape, color = style.panel.container, ring = style.panel.ring)
-                    .initialFocus(),
+                    .focusScope(state = rememberFocusScopeState(), isEntered = true),
             ),
             content = content,
         )

@@ -50,7 +50,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import com.davils.kiro.ui.components.dialog.initialFocus
 import com.davils.kiro.ui.components.primitive.motion.spatialSpring
 import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
 import com.davils.kiro.ui.components.primitive.overlay.Physical
@@ -65,6 +64,8 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusScope
+import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 import kotlin.math.roundToInt
 
 /**
@@ -177,7 +178,7 @@ private fun EdgeDrawer(
                 .snapped(snaps = snaps, inset = style.edgeInset)
                 .then(face)
                 .then(drag)
-                .initialFocus(),
+                .focusScope(state = rememberFocusScopeState(), isEntered = true),
         ),
     ) {
         if (isHandleFirst(physical)) handle()
@@ -223,7 +224,7 @@ private fun SideDrawer(
                 .onSizeChanged { size -> extent = size.width.toFloat() }
                 .then(face)
                 .then(drag)
-                .initialFocus(),
+                .focusScope(state = rememberFocusScopeState(), isEntered = true),
         ),
     ) {
         if (isHandleFirst(physical)) handle()

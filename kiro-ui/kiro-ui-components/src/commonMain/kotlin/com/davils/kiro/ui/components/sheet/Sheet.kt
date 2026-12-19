@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.dialog.CloseButton
-import com.davils.kiro.ui.components.dialog.initialFocus
 import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.latched
@@ -41,6 +40,8 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusScope
+import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 
 /**
  * A modal panel that slides in from an edge of the window over a scrim.
@@ -85,7 +86,7 @@ public fun Sheet(
                         .boxShadow(shape = RectangleShape, shadow = style.shadow)
                         .background(style.container)
                         .innerEdge(physical = physical, border = style.border)
-                        .initialFocus(),
+                        .focusScope(state = rememberFocusScopeState(), isEntered = true),
                 ),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(style.gap), content = content)

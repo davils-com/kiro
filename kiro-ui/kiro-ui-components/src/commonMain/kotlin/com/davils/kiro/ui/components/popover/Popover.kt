@@ -16,7 +16,6 @@
 
 package com.davils.kiro.ui.components.popover
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,22 +23,21 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusScope
+import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 
 /**
  * A panel of free content that opens in a popup next to its trigger.
  *
- * The panel takes the focus when it opens. Pressing escape or clicking outside the panel asks to close it through
+ * The panel takes the focus when it opens, or the element in it with `initialFocus` does, and the trigger has it again
+ * once the panel closed. Pressing escape or clicking outside the panel asks to close it through
  * [onExpandedChange].
  *
  * @param expanded whether the popover is open.
@@ -69,8 +67,6 @@ public fun Popover(
             isFocusable = true,
             onDismiss = { onExpandedChange(false) },
         ) {
-            val focus = remember { FocusRequester() }
-            LaunchedEffect(focus) { focus.requestFocus() }
             CompositionLocalProvider(
                 LocalContentColor provides style.panel.content,
                 LocalTextStyle provides style.textStyle,
@@ -79,8 +75,7 @@ public fun Popover(
                     modifier = Modifier
                         .width(style.width)
                         .panel(style.panel)
-                        .focusRequester(focus)
-                        .focusable(),
+                        .focusScope(state = rememberFocusScopeState(), isEntered = true),
                     verticalArrangement = Arrangement.spacedBy(style.gap),
                     content = content,
                 )
