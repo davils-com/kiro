@@ -1,0 +1,68 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+controls:
+  play: تشغيل
+  pause: إيقاف مؤقت
+  previous: المقطع السابق
+  next: المقطع التالي
+  shuffle: تشغيل عشوائي
+  repeat: تكرار
+  mute: كتم الصوت
+  queue: قائمة الانتظار
+  seek: موضع التشغيل
+  nothingPlaying: لا يوجد شيء قيد التشغيل
+
+meter:
+  correlation: ترابط الطور
+  negative: '{-1 :integer}'
+  center: '{0 :integer}'
+  positive: '{1 :integer signDisplay=always}'
+  level: مقياس المستوى
+  resetClip: إعادة تعيين مؤشرات التشوه
+
+scope:
+  goniometer: مقياس الزوايا
+  oscilloscope: راسم الإشارة
+  left: L
+  right: R
+  mid: M
+  side: S
+
+spectrum:
+  analyzer: محلل الطيف
+  bars: أشرطة الطيف
+  radial: طيف شعاعي
+  wave: موجة الطيف
+  spectrogram: مخطط الطيف
+
+timeline:
+  title: المخطط الزمني
+  ruler: مسطرة الوقت
+  waveform: شكل الموجة
+
+clip:
+  selected: محدد
+  muted: مكتوم
+  locked: مقفل
+
+track:
+  mute: كتم المسار
+  solo: تشغيل المسار منفردًا
+  arm: تجهيز المسار للتسجيل
+  muteLetter: M
+  soloLetter: S
+  armLetter: R

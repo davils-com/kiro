@@ -18,7 +18,7 @@ package com.davils.kiro.ui.audio.timeline
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.audio.Messages
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -89,6 +89,6 @@ internal fun defaultClipTimelineStyle(theme: Theme): ClipTimelineStyle {
         playheadWidth = theme.borders.thick,
         scrollStep = theme.spacing(steps = 10f),
         zoomStep = ZOOM_STEP,
-        description = Messages.TIMELINE,
+        description = AudioTexts.timeline.title.text(theme.formats),
     )
 }

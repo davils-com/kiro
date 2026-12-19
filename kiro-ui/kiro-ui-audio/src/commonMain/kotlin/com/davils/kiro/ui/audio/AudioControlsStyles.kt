@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.Colors
 import com.davils.kiro.ui.core.spacing.invoke
@@ -182,7 +183,7 @@ internal fun defaultAudioControlsStyle(theme: Theme): AudioControlsStyle {
         slideShare = SLIDE,
         motion = theme.motion,
         icons = defaultAudioIcons(),
-        labels = defaultAudioLabels(),
+        labels = defaultAudioLabels(theme),
         time = ::clockOf,
     )
 }
@@ -207,17 +208,17 @@ private fun defaultAudioIcons(): AudioIcons = AudioIcons(
     placeholder = Lucide.Disc3,
 )
 
-private fun defaultAudioLabels(): AudioLabels = AudioLabels(
-    play = Messages.PLAY,
-    pause = Messages.PAUSE,
-    previous = Messages.PREVIOUS,
-    next = Messages.NEXT,
-    shuffle = Messages.SHUFFLE,
-    repeat = Messages.REPEAT,
-    mute = Messages.MUTE,
-    queue = Messages.QUEUE,
-    seek = Messages.SEEK,
-    nothingPlaying = Messages.NOTHING_PLAYING,
+private fun defaultAudioLabels(theme: Theme): AudioLabels = AudioLabels(
+    play = AudioTexts.controls.play.text(theme.formats),
+    pause = AudioTexts.controls.pause.text(theme.formats),
+    previous = AudioTexts.controls.previous.text(theme.formats),
+    next = AudioTexts.controls.next.text(theme.formats),
+    shuffle = AudioTexts.controls.shuffle.text(theme.formats),
+    repeat = AudioTexts.controls.repeat.text(theme.formats),
+    mute = AudioTexts.controls.mute.text(theme.formats),
+    queue = AudioTexts.controls.queue.text(theme.formats),
+    seek = AudioTexts.controls.seek.text(theme.formats),
+    nothingPlaying = AudioTexts.controls.nothingPlaying.text(theme.formats),
 )
 
 internal fun clockOf(duration: Duration): String {

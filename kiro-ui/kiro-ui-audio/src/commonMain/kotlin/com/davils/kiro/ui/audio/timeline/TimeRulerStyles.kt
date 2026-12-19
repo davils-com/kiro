@@ -19,7 +19,7 @@ package com.davils.kiro.ui.audio.timeline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
-import com.davils.kiro.ui.audio.Messages
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.audio.timecodeOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -125,6 +125,6 @@ internal fun defaultTimeRulerStyle(theme: Theme): TimeRulerStyle {
         time = { time -> timecodeOf(time = time, framesPerSecond = FRAMES_PER_SECOND) },
         playheadColor = colors.destructive,
         playheadSize = spacing(steps = 3f),
-        description = Messages.TIME_RULER,
+        description = AudioTexts.timeline.ruler.text(theme.formats),
     )
 }

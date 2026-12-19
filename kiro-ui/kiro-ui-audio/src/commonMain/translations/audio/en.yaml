@@ -1,0 +1,107 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+controls:
+  # The button that starts the playback.
+  play: Play
+  # The button that pauses the playback.
+  pause: Pause
+  # The button to the previous track.
+  previous: Previous
+  # The button to the next track.
+  next: Next
+  # The button that plays in random order.
+  shuffle: Shuffle
+  # The button that repeats the playback.
+  repeat: Repeat
+  # The button that turns the sound off.
+  mute: Mute
+  # The button that shows what plays next.
+  queue: Queue
+  # The spoken label of the bar that moves through a track.
+  seek: Seek
+  # Shown while no track is loaded.
+  nothingPlaying: Nothing playing
+
+meter:
+  # The spoken label of the meter of the phase correlation.
+  correlation: Phase correlation
+  # The left end of the scale of the correlation.
+  negative: '{-1 :integer}'
+  # The middle of the scale of the correlation.
+  center: '{0 :integer}'
+  # The right end of the scale of the correlation.
+  positive: '{1 :integer signDisplay=always}'
+  # The spoken label of a level meter.
+  level: Level meter
+  # The spoken label of the button that clears the overload lights.
+  resetClip: Reset clip indicators
+
+scope:
+  # The spoken label of the stereo display.
+  goniometer: Goniometer
+  # The spoken label of the oscilloscope.
+  oscilloscope: Oscilloscope
+  # The letter of the left channel.
+  left: L
+  # The letter of the right channel.
+  right: R
+  # The letter of the sum of both channels.
+  mid: M
+  # The letter of the difference of both channels.
+  side: S
+
+spectrum:
+  # The spoken label of the spectrum analyzer.
+  analyzer: Spectrum analyzer
+  # The spoken label of the spectrum drawn as bars.
+  bars: Spectrum bars
+  # The spoken label of the spectrum drawn as a circle.
+  radial: Radial spectrum
+  # The spoken label of the spectrum drawn as a wave.
+  wave: Spectrum wave
+  # The spoken label of the spectrum over time.
+  spectrogram: Spectrogram
+
+timeline:
+  # The spoken label of the timeline.
+  title: Timeline
+  # The spoken label of the ruler above the timeline.
+  ruler: Time ruler
+  # The spoken label of a waveform.
+  waveform: Waveform
+
+clip:
+  # Announced for a selected clip.
+  selected: Selected
+  # Announced for a clip without sound.
+  muted: Muted
+  # Announced for a clip that cannot be moved.
+  locked: Locked
+
+track:
+  # The spoken label of the button that mutes a track.
+  mute: Mute track
+  # The spoken label of the button that plays only one track.
+  solo: Solo track
+  # The spoken label of the button that prepares a track for recording.
+  arm: Arm track for recording
+  # The letter on the button that mutes a track.
+  muteLetter: M
+  # The letter on the button that plays only one track.
+  soloLetter: S
+  # The letter on the button that prepares a track for recording.
+  armLetter: R

@@ -19,10 +19,10 @@ package com.davils.kiro.ui.audio.meter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
-import com.davils.kiro.ui.audio.Messages
 import com.davils.kiro.ui.audio.signal.DecibelRange
 import com.davils.kiro.ui.audio.signal.Decibels
 import com.davils.kiro.ui.audio.tenthsOf
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.audio.wholeDecibelsOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -133,8 +133,8 @@ internal fun defaultLevelMeterStyle(theme: Theme): LevelMeterStyle {
         scaleLabel = { level -> wholeDecibelsOf(level.value) },
         readout = { level -> tenthsOf(level.value) },
         channel = ::channelOf,
-        description = Messages.LEVEL_METER,
-        resetClip = Messages.RESET_CLIP,
+        description = AudioTexts.meter.level.text(theme.formats),
+        resetClip = AudioTexts.meter.resetClip.text(theme.formats),
     )
 }
 

@@ -18,9 +18,9 @@ package com.davils.kiro.ui.audio.ambient
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.audio.Messages
 import com.davils.kiro.ui.audio.signal.DecibelRange
 import com.davils.kiro.ui.audio.signal.Decibels
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -105,6 +105,6 @@ internal fun defaultRadialSpectrumStyle(theme: Theme): RadialSpectrumStyle {
         capColor = theme.colors.foreground,
         capSize = spacing(steps = 0.75f),
         rest = REST,
-        description = Messages.RADIAL_SPECTRUM,
+        description = AudioTexts.spectrum.radial.text(theme.formats),
     )
 }

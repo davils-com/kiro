@@ -1,0 +1,68 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+controls:
+  play: Oynat
+  pause: Duraklat
+  previous: Önceki parça
+  next: Sonraki parça
+  shuffle: Karışık çal
+  repeat: Yinele
+  mute: Sesi kapat
+  queue: Sıra
+  seek: Oynatma konumu
+  nothingPlaying: Hiçbir şey çalmıyor
+
+meter:
+  correlation: Faz korelasyonu
+  negative: '{-1 :integer}'
+  center: '{0 :integer}'
+  positive: '{1 :integer signDisplay=always}'
+  level: Seviye göstergesi
+  resetClip: Kırpma göstergelerini sıfırla
+
+scope:
+  goniometer: Gonyometre
+  oscilloscope: Osiloskop
+  left: L
+  right: R
+  mid: M
+  side: S
+
+spectrum:
+  analyzer: Spektrum analizörü
+  bars: Spektrum çubukları
+  radial: Radyal spektrum
+  wave: Spektrum dalgası
+  spectrogram: Spektrogram
+
+timeline:
+  title: Zaman çizelgesi
+  ruler: Zaman cetveli
+  waveform: Dalga formu
+
+clip:
+  selected: Seçili
+  muted: Sessiz
+  locked: Kilitli
+
+track:
+  mute: Kanalın sesini kapat
+  solo: Kanalı tek çal
+  arm: Kanalı kayda hazırla
+  muteLetter: M
+  soloLetter: S
+  armLetter: R

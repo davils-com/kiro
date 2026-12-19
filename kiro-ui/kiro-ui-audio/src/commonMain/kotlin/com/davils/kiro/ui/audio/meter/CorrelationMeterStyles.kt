@@ -19,8 +19,8 @@ package com.davils.kiro.ui.audio.meter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
-import com.davils.kiro.ui.audio.Messages
 import com.davils.kiro.ui.audio.tenthsOf
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -100,12 +100,12 @@ internal fun defaultCorrelationMeterStyle(theme: Theme): CorrelationMeterStyle {
             fontFeatureSettings = TABULAR,
         ),
         labelColor = colors.mutedForeground,
-        negative = Messages.NEGATIVE,
-        center = Messages.ZERO,
-        positive = Messages.POSITIVE,
+        negative = AudioTexts.meter.negative.text(theme.formats),
+        center = AudioTexts.meter.center.text(theme.formats),
+        positive = AudioTexts.meter.positive.text(theme.formats),
         response = theme.motion.durations.short,
         motion = theme.motion,
         readout = { value -> tenthsOf(level = value, signed = true) },
-        description = Messages.CORRELATION,
+        description = AudioTexts.meter.correlation.text(theme.formats),
     )
 }

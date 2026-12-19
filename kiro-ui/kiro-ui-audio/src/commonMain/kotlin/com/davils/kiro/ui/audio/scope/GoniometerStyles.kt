@@ -19,7 +19,7 @@ package com.davils.kiro.ui.audio.scope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
-import com.davils.kiro.ui.audio.Messages
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -95,16 +95,16 @@ internal fun defaultGoniometerStyle(theme: Theme): GoniometerStyle {
             fontSize = theme.typography.scale.xs.fontSize * SMALL,
         ),
         labelColor = colors.mutedForeground,
-        left = Messages.LEFT,
-        right = Messages.RIGHT,
-        mid = Messages.MID,
-        side = Messages.SIDE,
+        left = AudioTexts.scope.left.text(theme.formats),
+        right = AudioTexts.scope.right.text(theme.formats),
+        mid = AudioTexts.scope.mid.text(theme.formats),
+        side = AudioTexts.scope.side.text(theme.formats),
         trace = ScopeTrace.Dots,
         traceColor = colors.chart.first,
         traceAlpha = TRACE_ALPHA,
         dotSize = spacing(steps = 0.5f),
         lineWidth = theme.borders.thin,
         gain = GAIN,
-        description = Messages.GONIOMETER,
+        description = AudioTexts.scope.goniometer.text(theme.formats),
     )
 }

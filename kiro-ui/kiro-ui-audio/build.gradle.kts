@@ -16,12 +16,20 @@
 
 plugins {
     id("kiro.ui-library")
+    id("kiro.translations")
 }
 
 kreate {
     project {
         description = "The audio players of Kiro: a bar, a card, a full view and a mini player, tinted by their cover, " +
             "and the audio visualizers: meters, scopes, analyzers, desktop visualizers, the waveform and timeline clips."
+    }
+}
+
+kiroApplication {
+    translations {
+        packageName = "com.davils.kiro.ui.audio.texts"
+        bundle("audio")
     }
 }
 

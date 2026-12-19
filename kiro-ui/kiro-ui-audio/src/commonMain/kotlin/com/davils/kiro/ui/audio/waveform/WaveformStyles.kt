@@ -19,8 +19,8 @@ package com.davils.kiro.ui.audio.waveform
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
-import com.davils.kiro.ui.audio.Messages
 import com.davils.kiro.ui.audio.clockOf
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -107,6 +107,6 @@ internal fun defaultWaveformStyle(theme: Theme): WaveformStyle {
         timeColor = colors.foreground,
         time = ::clockOf,
         seekStep = SEEK_SECONDS.seconds,
-        description = Messages.WAVEFORM,
+        description = AudioTexts.timeline.waveform.text(theme.formats),
     )
 }

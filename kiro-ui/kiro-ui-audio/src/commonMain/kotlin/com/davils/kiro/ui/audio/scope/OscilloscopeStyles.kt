@@ -18,7 +18,7 @@ package com.davils.kiro.ui.audio.scope
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.audio.Messages
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -98,6 +98,6 @@ internal fun defaultOscilloscopeStyle(theme: Theme): OscilloscopeStyle {
         glowWidth = spacing(steps = 1.5f),
         glowAlpha = GLOW_ALPHA,
         gain = GAIN,
-        description = Messages.OSCILLOSCOPE,
+        description = AudioTexts.scope.oscilloscope.text(theme.formats),
     )
 }

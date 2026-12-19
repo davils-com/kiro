@@ -21,10 +21,10 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import com.davils.kiro.ui.audio.Messages
 import com.davils.kiro.ui.audio.signal.DecibelRange
 import com.davils.kiro.ui.audio.signal.Decibels
 import com.davils.kiro.ui.audio.tenthsOf
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -143,8 +143,8 @@ internal fun defaultAudioClipStyle(theme: Theme): AudioClipStyle {
         muted = Lucide.VolumeX,
         locked = Lucide.Lock,
         gainLabel = { gain -> "${tenthsOf(level = gain.value, signed = true)} dB" },
-        selectedLabel = Messages.SELECTED,
-        mutedLabel = Messages.MUTED,
-        lockedLabel = Messages.LOCKED,
+        selectedLabel = AudioTexts.clip.selected.text(theme.formats),
+        mutedLabel = AudioTexts.clip.muted.text(theme.formats),
+        lockedLabel = AudioTexts.clip.locked.text(theme.formats),
     )
 }

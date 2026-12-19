@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import com.davils.kiro.ui.audio.Messages
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -103,11 +103,11 @@ internal fun defaultClipTrackStyle(theme: Theme): ClipTrackStyle {
         muteColor = colors.status.info.foreground,
         soloColor = colors.status.warning.foreground,
         armColor = colors.destructive,
-        mute = Messages.MUTE_LETTER,
-        solo = Messages.SOLO_LETTER,
-        arm = Messages.ARM_LETTER,
-        muteLabel = Messages.MUTE_TRACK,
-        soloLabel = Messages.SOLO_TRACK,
-        armLabel = Messages.ARM_TRACK,
+        mute = AudioTexts.track.muteLetter.text(theme.formats),
+        solo = AudioTexts.track.soloLetter.text(theme.formats),
+        arm = AudioTexts.track.armLetter.text(theme.formats),
+        muteLabel = AudioTexts.track.mute.text(theme.formats),
+        soloLabel = AudioTexts.track.solo.text(theme.formats),
+        armLabel = AudioTexts.track.arm.text(theme.formats),
     )
 }

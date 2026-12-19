@@ -18,9 +18,9 @@ package com.davils.kiro.ui.audio.ambient
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.audio.Messages
 import com.davils.kiro.ui.audio.signal.DecibelRange
 import com.davils.kiro.ui.audio.signal.Decibels
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -104,6 +104,6 @@ internal fun defaultSpectrumBarsStyle(theme: Theme): SpectrumBarsStyle {
         reflection = REFLECTION,
         reflectionAlpha = REFLECTION_ALPHA,
         rest = REST,
-        description = Messages.SPECTRUM_BARS,
+        description = AudioTexts.spectrum.bars.text(theme.formats),
     )
 }

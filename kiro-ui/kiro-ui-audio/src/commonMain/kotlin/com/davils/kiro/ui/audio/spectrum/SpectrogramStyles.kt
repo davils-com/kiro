@@ -21,10 +21,10 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
-import com.davils.kiro.ui.audio.Messages
 import com.davils.kiro.ui.audio.hertzOf
 import com.davils.kiro.ui.audio.signal.DecibelRange
 import com.davils.kiro.ui.audio.signal.Decibels
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.Colors
 import com.davils.kiro.ui.core.spacing.invoke
@@ -109,7 +109,7 @@ internal fun defaultSpectrogramStyle(theme: Theme): SpectrogramStyle {
         labelColor = colors.mutedForeground,
         frequency = ::hertzOf,
         radius = theme.radii.sm,
-        description = Messages.SPECTROGRAM,
+        description = AudioTexts.spectrum.spectrogram.text(theme.formats),
     )
 }
 

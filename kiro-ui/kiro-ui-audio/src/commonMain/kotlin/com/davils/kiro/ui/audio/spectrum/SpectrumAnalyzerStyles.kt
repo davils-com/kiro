@@ -19,11 +19,11 @@ package com.davils.kiro.ui.audio.spectrum
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
-import com.davils.kiro.ui.audio.Messages
 import com.davils.kiro.ui.audio.hertzOf
 import com.davils.kiro.ui.audio.signal.DecibelRange
 import com.davils.kiro.ui.audio.signal.Decibels
 import com.davils.kiro.ui.audio.tenthsOf
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.audio.wholeDecibelsOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -127,6 +127,6 @@ internal fun defaultSpectrumAnalyzerStyle(theme: Theme): SpectrumAnalyzerStyle {
         readoutPadding = spacing(steps = 1.5f),
         readoutRadius = theme.radii.sm,
         readout = { frequency, level -> "${hertzOf(frequency)}Hz  ${tenthsOf(level.value)} dB" },
-        description = Messages.SPECTRUM_ANALYZER,
+        description = AudioTexts.spectrum.analyzer.text(theme.formats),
     )
 }

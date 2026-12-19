@@ -18,9 +18,9 @@ package com.davils.kiro.ui.audio.ambient
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.audio.Messages
 import com.davils.kiro.ui.audio.signal.DecibelRange
 import com.davils.kiro.ui.audio.signal.Decibels
+import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
@@ -97,6 +97,6 @@ internal fun defaultSpectrumWaveStyle(theme: Theme): SpectrumWaveStyle {
         lineAlpha = LINE_ALPHA,
         baseline = Baseline.Bottom,
         rest = REST,
-        description = Messages.SPECTRUM_WAVE,
+        description = AudioTexts.spectrum.wave.text(theme.formats),
     )
 }
