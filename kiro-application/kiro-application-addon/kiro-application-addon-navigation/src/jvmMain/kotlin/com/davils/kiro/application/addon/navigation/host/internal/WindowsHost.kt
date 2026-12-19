@@ -43,7 +43,7 @@ internal class WindowsHost(
     private val platform: DesktopPlatform,
     private val style: ChromeWindowStyle,
     private val title: (WindowHandle, String) -> String,
-    private val options: (WindowHandle) -> WindowOptions,
+    private val options: @Composable (WindowHandle) -> WindowOptions,
     private val shortcuts: Set<MenuKey>,
     private val leaveDialog: @Composable (LeaveRequest?, LeaveConfirmation) -> Unit,
     private val titleBar: WindowTitleBarScope.(WindowHandle, String) -> Unit,

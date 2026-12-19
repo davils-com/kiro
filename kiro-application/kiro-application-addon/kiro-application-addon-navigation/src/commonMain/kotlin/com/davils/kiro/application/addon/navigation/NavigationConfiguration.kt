@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation
 
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
+import com.davils.kiro.application.addon.navigation.internal.RedirectRules
 import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.StackOverflow
@@ -25,6 +26,7 @@ import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIn
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterSettings
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.state.SnapshotStore
+import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
 import com.davils.kore.core.annotation.DavilsInternal
@@ -42,13 +44,13 @@ import kotlinx.coroutines.flow.StateFlow
  * @param kinds the window kinds.
  * @param destinations the destinations.
  * @param menus the menus.
- * @param conditions the reactive redirects of every window.
- * @param fallback the page shown where nothing is left.
+ * @param rules the reactive redirects of every window and the page shown where nothing is left.
  * @property principal the principal whose roles the navigation checks.
  * @property store the snapshot store; `null` when the navigation keeps no snapshot.
  * @property timeouts the timeouts.
  * @property platform what the platform can do with windows.
  * @property overflow what a navigation does that would put more than [Limits.MAX_STACK_DEPTH] entries on a stack.
+ * @param ui how the navigation shows the application; `null` when it draws nothing.
  * @since 1.0.0
  */
 @OptIn(DavilsInternal::class)
@@ -56,13 +58,13 @@ public class NavigationConfiguration internal constructor(
     kinds: List<WindowKind>,
     destinations: List<Destination<*, *>>,
     menus: List<Menu>,
-    conditions: List<RedirectCondition>,
-    internal val fallback: Target?,
+    rules: RedirectRules,
     public val principal: StateFlow<Principal?>,
     public val store: SnapshotStore?,
     public val timeouts: Timeouts,
     public val platform: WindowPlatform,
     public val overflow: StackOverflow,
+    internal val ui: InterfaceConfiguration?,
 ) : Validatable {
     /**
      * The window kinds; the first opens when the host started and no snapshot was restored.
@@ -85,7 +87,9 @@ public class NavigationConfiguration internal constructor(
      */
     public val menus: List<Menu> = menus.immutableList()
 
-    internal val conditions: List<RedirectCondition> = conditions.immutableList()
+    internal val conditions: List<RedirectCondition> = rules.conditions.immutableList()
+
+    internal val fallback: Target? = rules.fallback
 
     override fun ValidationScope.validate() {
         if (kinds.isEmpty()) fail(::kinds, "must declare a window kind", ViolationCodes.MISSING_WINDOW_KIND)

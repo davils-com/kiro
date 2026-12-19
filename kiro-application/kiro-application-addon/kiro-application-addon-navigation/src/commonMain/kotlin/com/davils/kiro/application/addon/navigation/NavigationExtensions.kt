@@ -16,10 +16,13 @@
 
 package com.davils.kiro.application.addon.navigation
 
+import com.davils.kaddon.core.extension.Cardinality
 import com.davils.kaddon.core.extension.ExtensionPoint
 import com.davils.kaddon.core.extension.extensionPoint
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.state.SnapshotStore
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 
 /**
@@ -48,3 +51,23 @@ public val WindowKinds: ExtensionPoint<WindowKind> =
  * @since 1.0.0
  */
 public val MenuEntries: ExtensionPoint<Menu> = extensionPoint(name = "kiro.navigation.menu-entries")
+
+/**
+ * The extension point through which an addon keeps the snapshot of the windows, as `windows` does in the block of
+ * `Config`. It takes one [SnapshotStore], which goes before the one of [NavigationBuilder.snapshots]; a second one is
+ * refused.
+ *
+ * @since 1.0.0
+ */
+public val SnapshotStores: ExtensionPoint<SnapshotStore> =
+    extensionPoint(name = "kiro.navigation.snapshot-stores") { cardinality = Cardinality.Single }
+
+/**
+ * The extension point through which an addon keeps the appearance of the application, as `appearance` does in the block
+ * of `Config`. It takes one [AppearanceState]; a second one is refused. Without one the appearance is forgotten when
+ * the application ends.
+ *
+ * @since 1.0.0
+ */
+public val Appearances: ExtensionPoint<AppearanceState> =
+    extensionPoint(name = "kiro.navigation.appearances") { cardinality = Cardinality.Single }

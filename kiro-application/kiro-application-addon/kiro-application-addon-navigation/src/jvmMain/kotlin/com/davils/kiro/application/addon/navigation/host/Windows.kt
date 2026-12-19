@@ -94,7 +94,7 @@ public fun ApplicationScope.Windows(
     platform: DesktopPlatform = DesktopPlatform.current(),
     style: ChromeWindowStyle = chromeWindowStyle(platform),
     title: (window: WindowHandle, title: String) -> String = { _, text -> text },
-    options: (window: WindowHandle) -> WindowOptions = { _ -> WindowOptions() },
+    options: @Composable (window: WindowHandle) -> WindowOptions = { _ -> WindowOptions() },
     state: @Composable (window: WindowHandle) -> ChromeWindowState = { _ -> rememberChromeWindowState() },
     screens: ScreenApi = ScreenApi.System,
     minimumVisible: DpSize = style.minimumSize,

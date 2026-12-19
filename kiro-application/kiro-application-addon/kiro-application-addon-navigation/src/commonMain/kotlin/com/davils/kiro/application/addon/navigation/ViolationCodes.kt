@@ -266,4 +266,27 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val MISSING_WINDOW_KIND: ViolationCode = ViolationCode("kiro.application.navigation.missing-window-kind")
+
+    /**
+     * The name of the application on the desktop is blank, has several lines or is longer than
+     * [Limits.MAX_APPLICATION_NAME_LENGTH] characters.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_APPLICATION_NAME: ViolationCode =
+        ViolationCode("kiro.application.navigation.invalid-application-name")
+
+    /**
+     * The path a web application is served under is neither empty nor a path without a slash at its end.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_BASE_PATH: ViolationCode = ViolationCode("kiro.application.navigation.invalid-base-path")
+
+    /**
+     * A start screen names an addon the application does not install.
+     *
+     * @since 1.0.0
+     */
+    public val UNKNOWN_ADDON: ViolationCode = ViolationCode("kiro.application.navigation.unknown-addon")
 }

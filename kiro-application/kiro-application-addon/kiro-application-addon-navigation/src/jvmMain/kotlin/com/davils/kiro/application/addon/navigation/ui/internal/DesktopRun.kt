@@ -1,0 +1,196 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.navigation.ui.internal
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.window.ApplicationScope
+import com.davils.kaddon.core.StartFailure
+import com.davils.kaddon.core.addon.AddonHandle
+import com.davils.kaddon.core.extension.Extensions
+import com.davils.kiro.application.addon.navigation.Navigation
+import com.davils.kiro.application.addon.navigation.Router
+import com.davils.kiro.application.addon.navigation.appearance.Appearance
+import com.davils.kiro.application.addon.navigation.ui.ApplicationPart
+import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
+import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfiguration
+import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
+import com.davils.kiro.application.addon.navigation.ui.StartScreen
+import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.WindowRouter
+import com.davils.kiro.application.core.Application
+import com.davils.kiro.ui.core.ApplicationThemeProvider
+import com.davils.kiro.ui.window.application.QuitRequest
+import com.davils.knot.shutdown.ShutdownReason
+import com.davils.knot.shutdown.report.ShutdownReport
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.failureOrNull
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+
+private const val START_SCREEN: String = "start-screen"
+
+private val HANDOVER: Duration = 5.seconds
+
+internal class DesktopRun(
+    private val application: Application,
+    private val configuration: InterfaceConfiguration,
+    private val desktop: DesktopInterfaceConfiguration,
+    private val main: WindowKind,
+    private val screen: StartScreen?,
+    private val parts: Extensions<ApplicationPart>,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+) {
+    private val drawn: CompletableDeferred<Unit> = CompletableDeferred()
+    private val dismissed: CompletableDeferred<Unit> = CompletableDeferred()
+    private val requests: MutableList<QuitRequest> = CopyOnWriteArrayList()
+    private var failure: StartFailure? by mutableStateOf(null)
+    private var isOpen: Boolean by mutableStateOf(false)
+    private var isStartShown: Boolean by mutableStateOf(screen != null)
+    private var ended: Outcome<ShutdownReport, StartFailure>? = null
+
+    val outcome: Outcome<ShutdownReport, StartFailure> get() = checkNotNull(ended) { "The application has not ended" }
+
+    fun answer() {
+        requests.forEach(QuitRequest::confirm)
+    }
+
+    @Composable
+    fun ApplicationScope.Content() {
+        val scope = rememberCoroutineScope()
+        val inner = remember { OrderlyScope { stop(scope) } }
+        val router = routerOf(application)
+        val appearance = router?.run { appearance.value.collectAsState() }
+        val theme = configuration.themeFor(appearance?.value ?: Appearance())
+        ApplicationThemeProvider(theme = theme) {
+            if (isOpen) router?.let { found -> inner.Running(found) }
+            if (isStartShown) screen?.let { found -> inner.Starting(found, scope) }
+        }
+        LaunchedEffect(Unit) {
+            ended = perform()
+            exitApplication()
+        }
+    }
+
+    @Composable
+    private fun ApplicationScope.Starting(screen: StartScreen, scope: CoroutineScope) {
+        val handles by application.host.handles.collectAsState()
+        val states = handles.associate { handle -> handle.id to stateOf(handle) }
+        val start = ApplicationStart(addons = states, failure = failure, onClose = { dismiss(scope) })
+        with(screen) { Content(start) }
+    }
+
+    @Composable
+    private fun ApplicationScope.Running(router: Router) {
+        val scope = rememberCoroutineScope()
+        val session = remember(router) {
+            DesktopSessionImpl(application = application, router = router, main = main, scope = scope)
+        }
+        val windows = DesktopWindows(
+            session = session,
+            configuration = configuration,
+            desktop = desktop,
+            onDrawn = { val _ = drawn.complete(Unit) },
+            onQuitRequest = { request -> requests += request },
+        )
+        with(windows) { Content() }
+        val shown by parts.values.collectAsState()
+        shown.forEach { part -> key(part.value) { with(part.value) { Content(session) } } }
+    }
+
+    private suspend fun perform(): Outcome<ShutdownReport, StartFailure> {
+        val begun = application.host.timeSource.markNow()
+        val started = withContext(dispatcher) { application.start() }
+        val refusal = started.failureOrNull()
+        if (refusal != null) return failed(refusal)
+        remain(begun)
+        isOpen = true
+        handOver()
+        return Outcome.Success(application.shutdown.awaitTermination())
+    }
+
+    private suspend fun failed(refusal: StartFailure): Outcome<ShutdownReport, StartFailure> {
+        val isAwaited = isStartShown && !application.shutdown.isStarted
+        if (isAwaited) {
+            failure = refusal
+            dismissed.await()
+        }
+        val _ = application.stop(ShutdownReason.Requested(source = START_SCREEN))
+        return Outcome.Failure(refusal)
+    }
+
+    private suspend fun remain(begun: TimeMark) {
+        if (!isStartShown) return
+        val minimum = screen?.minimumDuration ?: Duration.ZERO
+        delay(minimum - begun.elapsedNow())
+    }
+
+    private suspend fun handOver() {
+        if (!isStartShown) return
+        val router = application.host.addons.find(Navigation)
+        val isWindowed = router != null && isWindowed(router.windows)
+        if (isWindowed) withTimeoutOrNull(HANDOVER) { drawn.await() }
+        isStartShown = false
+    }
+
+    private fun isWindowed(router: WindowRouter): Boolean {
+        val windows = router.windows.value
+        return windows.isNotEmpty()
+    }
+
+    private fun dismiss(scope: CoroutineScope) {
+        isStartShown = false
+        val _ = dismissed.complete(Unit)
+        stop(scope)
+    }
+
+    private fun stop(scope: CoroutineScope) {
+        val _ = scope.launch { val _ = application.stop() }
+    }
+}
+
+@Composable
+private fun stateOf(handle: AddonHandle) = key(handle) {
+    val state by handle.state.collectAsState()
+    state
+}
+
+@Composable
+private fun routerOf(application: Application): Router? {
+    val host = application.host
+    val handles by host.handles.collectAsState()
+    val handle = handles.firstOrNull { found -> found.id == Navigation.id } ?: return null
+    val state = stateOf(handle)
+    return remember(handle, state) { host.addons.find(Navigation) }
+}

@@ -1,0 +1,159 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.navigation.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithText
+import com.davils.kaddon.core.HostState
+import com.davils.kaddon.core.addon.AddonId
+import com.davils.kaddon.core.addon.AddonState
+import com.davils.kiro.application.addon.navigation.bench.WAIT
+import com.davils.kiro.application.addon.navigation.bench.waitFor
+import com.davils.kiro.application.addon.navigation.bench.waitForGone
+import com.davils.kiro.application.addon.navigation.ui.fixture.BROKEN
+import com.davils.kiro.application.addon.navigation.ui.fixture.GATE_ID
+import com.davils.kiro.application.addon.navigation.ui.fixture.SPLASH
+import com.davils.kiro.application.addon.navigation.ui.fixture.Splash
+import com.davils.kiro.application.addon.navigation.ui.fixture.gateAddon
+import com.davils.kiro.application.addon.navigation.ui.fixture.splashAddon
+import com.davils.kiro.application.addon.navigation.ui.fixture.stageUiTest
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldStartWith
+import kotlinx.coroutines.CompletableDeferred
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+private const val HOME: String = "Home"
+
+private const val SECOND: Long = 1_000L
+
+private val SHORTEST: Duration = 30.seconds
+
+@OptIn(ExperimentalTestApi::class)
+class DesktopRunTest : FunSpec({
+    context("an application that starts") {
+        test("shows its start screen while the addons start and its windows once they run") {
+            val gate = CompletableDeferred<Unit>()
+            val splash = Splash()
+            stageUiTest(
+                describe = {
+                    addons = {
+                        install(gateAddon(gate))
+                        install(splashAddon(splash))
+                    }
+                },
+            ) { stage ->
+                waitFor(SPLASH)
+                waitUntil(timeoutMillis = WAIT) {
+                    val states = splash.start?.addons.orEmpty()
+                    states[AddonId(GATE_ID)] == AddonState.Starting
+                }
+                checkNotNull(splash.start).progress.shouldBeLessThan(1f)
+                stage.windows.titles shouldBe emptyList()
+                gate.complete(Unit) shouldBe true
+                waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
+                waitForGone(SPLASH)
+                checkNotNull(splash.start).progress shouldBe 1f
+            }
+        }
+
+        test("shows its windows without a start screen") {
+            stageUiTest { stage ->
+                waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
+                val _ = stage.application.stop()
+                waitUntil(timeoutMillis = WAIT) { stage.hasExited }
+                stage.outcome shouldStartWith "Success("
+            }
+        }
+
+        test("keeps its start screen for the shortest time it asks for") {
+            val splash = Splash(minimumDuration = SHORTEST)
+            stageUiTest(describe = { addons = { install(splashAddon(splash)) } }) { stage ->
+                mainClock.autoAdvance = false
+                waitUntil(timeoutMillis = WAIT) { stage.isRunning }
+                mainClock.advanceTimeBy(SECOND)
+                onNodeWithText(SPLASH).assertExists()
+                stage.windows.titles shouldBe emptyList()
+                mainClock.advanceTimeBy(SHORTEST.inWholeMilliseconds)
+                mainClock.autoAdvance = true
+                waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
+                waitForGone(SPLASH)
+            }
+        }
+    }
+
+    context("an application that does not start") {
+        test("shows why on its start screen until the user closes it") {
+            val gate = CompletableDeferred<Unit>()
+            val splash = Splash()
+            stageUiTest(
+                describe = {
+                    addons = {
+                        install(gateAddon(gate))
+                        install(splashAddon(splash))
+                    }
+                },
+            ) { stage ->
+                waitFor(SPLASH)
+                gate.completeExceptionally(IllegalStateException("broken")) shouldBe true
+                waitFor(BROKEN)
+                stage.application.host.state.value shouldBe HostState.Failed
+                stage.hasExited shouldBe false
+                checkNotNull(splash.start).toString() shouldContain "isFailed=true"
+                runOnIdle { checkNotNull(splash.start).onClose() }
+                waitUntil(timeoutMillis = WAIT) { stage.hasExited }
+                waitForGone(BROKEN)
+                stage.outcome shouldContain "AddonFailed"
+                stage.windows.titles shouldBe emptyList()
+            }
+        }
+
+        test("ends at once without a start screen") {
+            val gate = CompletableDeferred<Unit>()
+            gate.completeExceptionally(IllegalStateException("broken")) shouldBe true
+            stageUiTest(describe = { addons = { install(gateAddon(gate)) } }) { stage ->
+                waitUntil(timeoutMillis = WAIT) { stage.hasExited }
+                stage.outcome shouldContain "AddonFailed"
+            }
+        }
+
+        test("shuts down when the user closes the start screen before the addons started") {
+            val gate = CompletableDeferred<Unit>()
+            val splash = Splash()
+            stageUiTest(
+                describe = {
+                    addons = {
+                        install(gateAddon(gate))
+                        install(splashAddon(splash))
+                    }
+                },
+            ) { stage ->
+                waitFor(SPLASH)
+                waitUntil(timeoutMillis = WAIT) { splash.start != null }
+                runOnIdle { checkNotNull(splash.start).onClose() }
+                waitForGone(SPLASH)
+                waitUntil(timeoutMillis = WAIT) { stage.application.shutdown.isStarted }
+                gate.complete(Unit) shouldBe true
+                waitUntil(timeoutMillis = WAIT) { stage.hasExited }
+                stage.windows.titles shouldBe emptyList()
+            }
+        }
+    }
+})

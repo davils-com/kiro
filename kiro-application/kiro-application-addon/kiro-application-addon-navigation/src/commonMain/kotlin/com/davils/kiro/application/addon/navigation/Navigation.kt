@@ -19,7 +19,9 @@ package com.davils.kiro.application.addon.navigation
 import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.health.HealthStatus
+import com.davils.kiro.application.addon.navigation.internal.KeptState
 import com.davils.kiro.application.addon.navigation.internal.RouterImpl
+import com.davils.kiro.application.core.ui.ApplicationInterfaces
 import kotlinx.coroutines.flow.MutableStateFlow
 
 private const val ID: String = "com.davils.kiro.navigation"
@@ -35,6 +37,11 @@ private const val ID: String = "com.davils.kiro.navigation"
  * to the meters `kiro.navigation.requests`, `kiro.navigation.guard.duration`, `kiro.navigation.windows.open` and
  * `kiro.navigation.stack.depth`, in the spans `kiro.navigation.navigate` and `kiro.navigation.window` and to the
  * logger of the addon, and never shows a route, a link or a title.
+ *
+ * With a [NavigationBuilder.ui] the addon shows the application as well: `run()` of the application opens its windows
+ * on the desktop or in the browser and ends when the shutdown ended. On the desktop it declares two more extension
+ * points then, `StartScreens` for what shows during the start and `ApplicationParts` for what shows next to the
+ * windows.
  *
  * Code of the application that fails inside the navigation, such as a guard, a controller, a close handler, a menu
  * action, a title, a badge or the snapshot store, is contained: the navigation fails closed and goes on. What it threw
@@ -55,6 +62,7 @@ public val Navigation: Addon<NavigationBuilder, NavigationConfiguration, Router>
         val destinations = declare(Destinations)
         val kinds = declare(WindowKinds)
         val menus = declare(MenuEntries)
+        val kept = KeptState(stores = declare(SnapshotStores), appearances = declare(Appearances))
         val navigation = declare(NavigationPipelines.NAVIGATION)
         val windows = declare(NavigationPipelines.WINDOW)
         val running = MutableStateFlow<RouterImpl?>(null)
@@ -66,9 +74,18 @@ public val Navigation: Addon<NavigationBuilder, NavigationConfiguration, Router>
             val exchange = context
             if (exchange.denial == null) exchange.result = exchange.proceed()
         }
+        settings.ui?.let { ui ->
+            extend(ApplicationInterfaces, ui.platform.present(setup = this, configuration = ui))
+        }
         health { _ -> running.value?.health() ?: HealthStatus.Down }
         start {
-            val router = RouterImpl(context = this, configuration = settings, navigation = navigation, window = windows)
+            val router = RouterImpl(
+                context = this,
+                configuration = settings,
+                navigation = navigation,
+                window = windows,
+                kept = kept,
+            )
             router.follow(destinations = destinations, kinds = kinds, menus = menus)
             running.value = router
             router

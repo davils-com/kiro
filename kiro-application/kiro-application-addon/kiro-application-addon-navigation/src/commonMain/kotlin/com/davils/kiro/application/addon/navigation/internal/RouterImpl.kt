@@ -22,6 +22,8 @@ import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kaddon.core.pipeline.Pipeline
 import com.davils.kiro.application.addon.navigation.NavigationConfiguration
 import com.davils.kiro.application.addon.navigation.Router
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
+import com.davils.kiro.application.addon.navigation.appearance.internal.FollowedAppearance
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationExchange
 import com.davils.kiro.application.addon.navigation.guard.NavigationRequest
@@ -66,6 +68,7 @@ internal class RouterImpl(
     private val configuration: NavigationConfiguration,
     navigation: Pipeline<NavigationRequest, NavigationExchange>,
     window: Pipeline<WindowRequest, WindowExchange>,
+    private val kept: KeptState,
 ) : Router {
     private val scope: CoroutineScope = CoroutineScope(
         context.scope.coroutineContext + SupervisorJob(context.scope.coroutineContext[Job]) + context.dispatcher,
@@ -103,7 +106,13 @@ internal class RouterImpl(
     private val trees: MutableStateFlow<Map<TreeKey, MenuTreeImpl>> = MutableStateFlow(emptyMap())
     private val retained: MutableStateFlow<NavigationSnapshot?> = MutableStateFlow(null)
 
+    private val followed: FollowedAppearance = FollowedAppearance(kept.appearances)
+
+    private val store: SnapshotStore? get() = kept.store ?: configuration.store
+
     override val windows: WindowRouter = router
+
+    override val appearance: AppearanceState = followed
 
     override val destinations: StateFlow<List<Destination<*, *>>> = catalog.destinations
 
@@ -134,10 +143,11 @@ internal class RouterImpl(
                 withdrawn()
             }
         }
+        val _ = scope.launch { followed.follow() }
     }
 
     suspend fun opening() {
-        val restored = configuration.store?.let { store -> restoredFrom(store) }.orEmpty()
+        val restored = store?.let { found -> restoredFrom(found) }.orEmpty()
         val first = configuration.kinds.firstOrNull()?.takeIf { restored.isEmpty() }
         first?.let { kind -> val _ = router.open(kind = kind, route = null) }
     }
@@ -174,7 +184,7 @@ internal class RouterImpl(
     override fun snapshot(): NavigationSnapshot = snapshots.capture()
 
     override suspend fun save(): Boolean {
-        val store = configuration.store ?: return false
+        val store = store ?: return false
         val current = snapshot()
         val text = (retained.value.takeIf { current.windows.isEmpty() } ?: current).text
         val saved = withTimeoutOrNull(timeouts.store) { attempted { store.save(text) } }

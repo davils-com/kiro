@@ -1,6 +1,7 @@
 public final class com/davils/kiro/application/addon/navigation/Limits {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kiro/application/addon/navigation/Limits;
+	public static final field MAX_APPLICATION_NAME_LENGTH I
 	public static final field MAX_CLOSE_HANDLERS I
 	public static final field MAX_CONDITIONS I
 	public static final field MAX_DESTINATIONS I
@@ -44,6 +45,7 @@ public final class com/davils/kiro/application/addon/navigation/NavigationBuilde
 	public final fun setPlatform (Lcom/davils/kiro/application/addon/navigation/window/WindowPlatform;)V
 	public final fun snapshots (Lcom/davils/kiro/application/addon/navigation/state/SnapshotStore;)V
 	public final fun timeouts (Lkotlin/jvm/functions/Function1;)V
+	public final fun ui (Lkotlin/jvm/functions/Function1;)V
 	public final fun windows ([Lcom/davils/kiro/application/addon/navigation/window/WindowKind;)V
 }
 
@@ -160,8 +162,10 @@ public final class com/davils/kiro/application/addon/navigation/NavigationEvent$
 }
 
 public final class com/davils/kiro/application/addon/navigation/NavigationExtensionsKt {
+	public static final fun getAppearances ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 	public static final fun getDestinations ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 	public static final fun getMenuEntries ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+	public static final fun getSnapshotStores ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 	public static final fun getWindowKinds ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
 
@@ -181,6 +185,7 @@ public final class com/davils/kiro/application/addon/navigation/NavigationPipeli
 }
 
 public abstract interface class com/davils/kiro/application/addon/navigation/Router {
+	public abstract fun getAppearance ()Lcom/davils/kiro/application/addon/navigation/appearance/AppearanceState;
 	public abstract fun getDestinations ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getLinks ()Lcom/davils/kiro/application/addon/navigation/link/Links;
 	public abstract fun getWindows ()Lcom/davils/kiro/application/addon/navigation/window/WindowRouter;
@@ -237,6 +242,8 @@ public final class com/davils/kiro/application/addon/navigation/ViolationCodes {
 	public final fun getDUPLICATE_SECTION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_SHORTCUT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getFALLBACK_REQUIRES_ROLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_APPLICATION_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_BASE_PATH-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_ICON-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_ID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_LABEL-J_S2PC0 ()Ljava/lang/String;
@@ -260,6 +267,92 @@ public final class com/davils/kiro/application/addon/navigation/ViolationCodes {
 	public final fun getTOO_MANY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTOO_MANY_CONDITIONS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getUNBOUND_PARAMETER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getUNKNOWN_ADDON-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/appearance/Appearance {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/appearance/Appearance$Companion;
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;FZ)V
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;FZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;FZ)Lcom/davils/kiro/application/addon/navigation/appearance/Appearance;
+	public static synthetic fun copy$default (Lcom/davils/kiro/application/addon/navigation/appearance/Appearance;Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;FZILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/appearance/Appearance;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMode ()Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;
+	public final fun getTextScale ()F
+	public fun hashCode ()I
+	public final fun isDark (Z)Z
+	public final fun isMotionReduced ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/appearance/Appearance$Companion {
+	public final fun getTEXT_SCALES ()Lkotlin/ranges/ClosedFloatingPointRange;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/appearance/AppearanceState {
+	public abstract fun change (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getModeEnforcement ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getValue ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class com/davils/kiro/application/addon/navigation/appearance/ColorMode : java/lang/Enum {
+	public static final field Dark Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;
+	public static final field Light Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;
+	public static final field System Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;
+}
+
+public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;FZ)V
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;FZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMode ()Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
+	public final fun getTextScale ()F
+	public fun hashCode ()I
+	public final fun isMotionReduced ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode : java/lang/Enum {
+	public static final field Companion Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode$Companion;
+	public static final field Dark Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
+	public static final field Light Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
+	public static final field System Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
+	public final fun getColor ()Lcom/davils/kiro/application/addon/navigation/appearance/ColorMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
+	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode;
+}
+
+public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettings$Mode$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/davils/kiro/application/addon/navigation/config/AppearanceSettingsKt {
+	public static final fun getAppearanceConfiguration ()Lcom/davils/konfig/core/ConfigDefinition;
+}
+
+public final class com/davils/kiro/application/addon/navigation/config/NavigationConfigurationsKt {
+	public static final fun appearance (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Lcom/davils/kiro/application/addon/navigation/appearance/Appearance;)V
+	public static synthetic fun appearance$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Lcom/davils/kiro/application/addon/navigation/appearance/Appearance;ILjava/lang/Object;)V
+	public static final fun windows (Lcom/davils/kiro/application/addon/config/ConfigBuilder;)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/guard/ConditionBuilder {
@@ -398,7 +491,7 @@ public final class com/davils/kiro/application/addon/navigation/host/Application
 }
 
 public final class com/davils/kiro/application/addon/navigation/host/WindowsKt {
-	public static final fun Windows-iRFG6Wk (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/window/ChromeWindowStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/window/screen/ScreenApi;JLjava/util/Set;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Windows-iRFG6Wk (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/Router;Lcom/davils/kiro/application/addon/navigation/shell/Shell;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/window/ChromeWindowStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/window/screen/ScreenApi;JLjava/util/Set;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/input/NavigationInputKt {
@@ -1296,6 +1389,91 @@ public final class com/davils/kiro/application/addon/navigation/state/WindowSnap
 	public final fun getKind ()Ljava/lang/String;
 	public final fun getLinks ()Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/ui/ApplicationPart {
+	public abstract fun Content (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/ui/DesktopSession;Landroidx/compose/runtime/Composer;I)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/ui/ApplicationStart {
+	public static final field $stable I
+	public fun <init> (Ljava/util/Map;Lcom/davils/kaddon/core/StartFailure;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Ljava/util/Map;Lcom/davils/kaddon/core/StartFailure;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAddons ()Ljava/util/Map;
+	public final fun getFailure ()Lcom/davils/kaddon/core/StartFailure;
+	public final fun getOnClose ()Lkotlin/jvm/functions/Function0;
+	public final fun getProgress ()F
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/navigation/ui/DesktopExtensionsKt {
+	public static final fun getApplicationParts ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+	public static final fun getStartScreens ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kiro/application/addon/navigation/ui/DesktopInterfaceBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	public final fun about (Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getMinimumVisible-rqqXlrw ()Landroidx/compose/ui/unit/DpSize;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPlatform ()Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;
+	public final fun getScreens ()Lcom/davils/kiro/ui/window/screen/ScreenApi;
+	public final fun links (Lcom/davils/kiro/application/addon/navigation/link/LinkTarget;Lkotlin/jvm/functions/Function3;)V
+	public static synthetic fun links$default (Lcom/davils/kiro/application/addon/navigation/ui/DesktopInterfaceBuilder;Lcom/davils/kiro/application/addon/navigation/link/LinkTarget;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
+	public final fun openFiles (Lkotlin/jvm/functions/Function3;)V
+	public final fun options (Lkotlin/jvm/functions/Function3;)V
+	public final fun setMinimumVisible-06wGZ9Y (Landroidx/compose/ui/unit/DpSize;)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setPlatform (Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;)V
+	public final fun setScreens (Lcom/davils/kiro/ui/window/screen/ScreenApi;)V
+	public final fun settings (Lkotlin/jvm/functions/Function2;)V
+	public final fun state (Lkotlin/jvm/functions/Function3;)V
+	public final fun style (Lkotlin/jvm/functions/Function2;)V
+	public final fun titleBar (Lkotlin/jvm/functions/Function4;)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/ui/DesktopInterfaceConfiguration : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPlatform ()Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/ui/DesktopInterfacesKt {
+	public static final fun desktop (Lcom/davils/kiro/application/addon/navigation/ui/InterfaceBuilder;Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/ui/DesktopSession {
+	public abstract fun getApplication ()Lcom/davils/kiro/application/core/Application;
+	public abstract fun getRouter ()Lcom/davils/kiro/application/addon/navigation/Router;
+	public abstract fun launch (Lkotlin/jvm/functions/Function2;)V
+	public abstract fun quit ()V
+	public abstract fun show ()V
+}
+
+public final class com/davils/kiro/application/addon/navigation/ui/InterfaceBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun leaveDialog (Lkotlin/jvm/functions/Function4;)V
+	public final fun shell (Lcom/davils/kiro/application/addon/navigation/shell/Shell;)V
+	public final fun shell (Lkotlin/jvm/functions/Function1;)V
+	public final fun shortcuts ([Lcom/davils/kiro/application/addon/navigation/menu/MenuKey;)V
+	public final fun theme (Lkotlin/jvm/functions/Function3;)V
+	public final fun title (Lkotlin/jvm/functions/Function2;)V
+}
+
+public final class com/davils/kiro/application/addon/navigation/ui/InterfaceConfiguration : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/kiro/application/addon/navigation/ui/StartScreen {
+	public abstract fun Content (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/ui/ApplicationStart;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun getAddons ()Ljava/util/Set;
+	public abstract fun getMinimumDuration-UwyO8pc ()J
 }
 
 public final class com/davils/kiro/application/addon/navigation/widget/BadgesKt {

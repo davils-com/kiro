@@ -36,6 +36,13 @@ public object Limits {
     public const val MAX_ID_LENGTH: Int = 128
 
     /**
+     * The longest name of an application on the desktop, in characters.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_APPLICATION_NAME_LENGTH: Int = 128
+
+    /**
      * The longest name of a parameter, of a result key and of a denial code, in characters.
      *
      * @since 1.0.0

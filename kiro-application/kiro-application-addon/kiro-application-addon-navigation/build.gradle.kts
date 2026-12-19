@@ -15,7 +15,7 @@
  */
 
 plugins {
-    id("kiro.ui-library")
+    id("kiro.ui-serialization-library")
 }
 
 kreate {
@@ -34,6 +34,8 @@ dependencies {
     commonMainImplementation(libs.knot.failure)
     commonMainApi(libs.kotlinx.coroutines.core)
     commonMainApi(project(":kiro-ui:kiro-ui-components"))
+    commonMainApi(project(":kiro-application:kiro-application-core"))
+    commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-config"))
     commonMainImplementation(libs.compose.navigationevent)
     jvmMainApi(project(":kiro-ui:kiro-ui-window"))
 }

@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.addon.navigation
 
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.link.Links
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
@@ -47,6 +48,14 @@ public interface Router {
      * @since 1.0.0
      */
     public val links: Links
+
+    /**
+     * The appearance of the application, which its theme follows; kept by the addon that extends [Appearances], or
+     * until the application ends without one.
+     *
+     * @since 1.0.0
+     */
+    public val appearance: AppearanceState
 
     /**
      * The destinations the router knows now: those of its configuration and those other addons contribute, live as

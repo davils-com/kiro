@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation
 
 import com.davils.kiro.application.addon.navigation.guard.ConditionBuilder
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
+import com.davils.kiro.application.addon.navigation.internal.RedirectRules
 import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.menu.MenuBuilder
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
@@ -26,6 +27,8 @@ import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.state.SnapshotStore
+import com.davils.kiro.application.addon.navigation.ui.InterfaceBuilder
+import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
 import com.davils.kore.core.annotation.DavilsDsl
@@ -36,7 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Describes the addon [Navigation]: its window kinds, destinations, fallback, principal, menus, snapshot store,
- * timeouts, platform, overflow policy and reactive redirects.
+ * timeouts, platform, overflow policy, reactive redirects and how it shows the application.
  *
  * Not thread-safe: a builder is used only while its block runs.
  *
@@ -52,18 +55,25 @@ public class NavigationBuilder internal constructor() : ValidatingBuilder<Naviga
     private var principal: StateFlow<Principal?> = MutableStateFlow(null)
     private var store: SnapshotStore? = null
     private var timeouts: Timeouts = Timeouts.DEFAULT
+    private var ui: InterfaceConfiguration? = null
+    private var declaredPlatform: WindowPlatform? = null
 
     override val subject: String get() = "navigation"
 
     /**
-     * What the platform can do with windows; [WindowPlatform.MULTIPLE] by default.
+     * What the platform can do with windows. Unless it is set, it is that of the platform the [ui] shows on, such as
+     * one window and tabs in the browser, and [WindowPlatform.MULTIPLE] without a [ui].
      *
      * @since 1.0.0
      */
-    public var platform: WindowPlatform = WindowPlatform.MULTIPLE
+    public var platform: WindowPlatform
+        get() {
+            val shown = ui?.platform
+            return declaredPlatform ?: shown?.windows ?: WindowPlatform.MULTIPLE
+        }
         set(value) {
             checkOpen()
-            field = value
+            declaredPlatform = value
         }
 
     /**
@@ -190,16 +200,31 @@ public class NavigationBuilder internal constructor() : ValidatingBuilder<Naviga
         conditions += ConditionBuilder.conditionOf(condition = condition, to = to, block = block)
     }
 
+    /**
+     * Shows the application to its user, at most once: `run()` of the application then shows its windows on the desktop
+     * or in the browser, with the theme, the shell and the titles described here. Without it the navigation draws
+     * nothing, and the application shows the [Router] itself.
+     *
+     * Only an application described with `kiro { }` can show itself; a plain host refuses the addon with a `ui`.
+     *
+     * @param block describes the interface.
+     * @since 1.0.0
+     */
+    public fun ui(block: InterfaceBuilder.() -> Unit) {
+        val described = nested(builder = InterfaceBuilder(), property = NavigationConfiguration::ui, block = block)
+        ui = described ?: ui
+    }
+
     override fun assemble(): NavigationConfiguration = NavigationConfiguration(
         kinds = kinds.toList(),
         destinations = destinations.toList(),
         menus = menus.toList(),
-        conditions = conditions.toList(),
-        fallback = fallback,
+        rules = RedirectRules(conditions = conditions.toList(), fallback = fallback),
         principal = principal,
         store = store,
         timeouts = timeouts,
         platform = platform,
         overflow = overflow,
+        ui = ui,
     )
 }
