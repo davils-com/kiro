@@ -16,6 +16,7 @@
 
 plugins {
     id("kiro.desktop-library")
+    id("kiro.translations")
 }
 
 kreate {
@@ -23,6 +24,13 @@ kreate {
         description = "The desktop addon of Kiro on Kaddon: the splash screen that shows the start of an " +
             "application, with the addons that start as its steps, and the tray of the operating system with its " +
             "menu and its notifications."
+    }
+}
+
+kiroApplication {
+    translations {
+        packageName = "com.davils.kiro.application.addon.desktop.texts"
+        bundle("desktop")
     }
 }
 

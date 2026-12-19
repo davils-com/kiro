@@ -28,6 +28,7 @@ import com.davils.kiro.application.addon.desktop.tray.TrayEntry
 import com.davils.kiro.application.addon.navigation.ui.ApplicationPart
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.window.tray.Tray
 
 internal class TrayPart(
@@ -43,6 +44,7 @@ internal class TrayPart(
         val extensions by contributions.values.collectAsState()
         val entries = extensions.map { extension -> extension.value }
         val isDark = Theme.current.isDark
+        val formats = LocalFormats.current
         DisposableEffect(shell) {
             shell.appeared()
             onDispose { shell.disappeared() }
@@ -55,6 +57,7 @@ internal class TrayPart(
                     scope = this,
                     session = session,
                     isDark = isDark,
+                    formats = formats,
                     entries = entries,
                     calls = calls,
                 )

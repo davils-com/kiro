@@ -69,9 +69,13 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashBuilde
 	public final fun setSubtitle (Ljava/lang/String;)V
 	public final fun setVendor (Ljava/lang/String;)V
 	public final fun setVersion (Ljava/lang/String;)V
+	public final fun step (Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kiro/translation/core/message/Message;)V
 	public final fun step (Lcom/davils/kaddon/core/addon/Addon;Ljava/lang/String;)V
+	public final fun step-t8TA5nE (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;)V
 	public final fun step-t8TA5nE (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun style (Lkotlin/jvm/functions/Function2;)V
+	public final fun subtitle (Lcom/davils/kiro/translation/core/message/Message;)V
+	public final fun translatedFailure (Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class com/davils/kiro/application/addon/desktop/splash/SplashConfiguration : com/davils/kore/core/validation/Validatable {
@@ -80,7 +84,7 @@ public final class com/davils/kiro/application/addon/desktop/splash/SplashConfig
 	public final fun getEdition ()Ljava/lang/String;
 	public final fun getMinimumDuration-UwyO8pc ()J
 	public final fun getName ()Ljava/lang/String;
-	public final fun getSubtitle ()Ljava/lang/String;
+	public final fun getSubtitle ()Lcom/davils/kiro/translation/core/message/Message;
 	public final fun getVendor ()Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
@@ -122,9 +126,13 @@ public abstract interface class com/davils/kiro/application/addon/desktop/tray/T
 
 public abstract interface class com/davils/kiro/application/addon/desktop/tray/TrayMenuScope : com/davils/kiro/ui/components/menu/MenuScope {
 	public abstract fun contributions ()V
+	public abstract fun getFormats ()Lcom/davils/kiro/translation/core/format/Formats;
 	public abstract fun getSession ()Lcom/davils/kiro/application/addon/navigation/ui/DesktopSession;
 	public abstract fun isDark ()Z
+	public abstract fun quit (Lcom/davils/kiro/translation/core/message/Message;)V
 	public abstract fun quit (Ljava/lang/String;)V
+	public abstract fun show (Lcom/davils/kiro/translation/core/message/Message;)V
 	public abstract fun show (Ljava/lang/String;)V
+	public fun text (Lcom/davils/kiro/translation/core/message/Message;)Ljava/lang/String;
 }
 

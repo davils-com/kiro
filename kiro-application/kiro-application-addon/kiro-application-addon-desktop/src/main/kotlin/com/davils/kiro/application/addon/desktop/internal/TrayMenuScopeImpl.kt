@@ -19,6 +19,8 @@ package com.davils.kiro.application.addon.desktop.internal
 import com.davils.kiro.application.addon.desktop.tray.TrayEntry
 import com.davils.kiro.application.addon.desktop.tray.TrayMenuScope
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.menu.MenuItemVariant
 import com.davils.kiro.ui.components.menu.MenuScope
 import com.davils.kiro.ui.icons.IconGraphic
@@ -27,6 +29,7 @@ internal class TrayMenuScopeImpl(
     private val scope: MenuScope,
     override val session: DesktopSession,
     override val isDark: Boolean,
+    override val formats: Formats,
     private val entries: List<TrayEntry>,
     private val calls: Calls,
 ) : TrayMenuScope, MenuScope by scope {
@@ -100,6 +103,7 @@ internal class TrayMenuScopeImpl(
                 scope = this,
                 session = session,
                 isDark = isDark,
+                formats = formats,
                 entries = emptyList(),
                 calls = calls,
             )
@@ -109,6 +113,14 @@ internal class TrayMenuScopeImpl(
 
     override fun show(label: String) {
         item(label = label, onClick = session::show)
+    }
+
+    override fun show(label: Message) {
+        show(label.text())
+    }
+
+    override fun quit(label: Message) {
+        quit(label.text())
     }
 
     override fun quit(label: String) {

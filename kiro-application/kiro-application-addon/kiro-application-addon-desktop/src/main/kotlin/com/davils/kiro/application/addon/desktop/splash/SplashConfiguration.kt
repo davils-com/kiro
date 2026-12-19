@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.desktop.ViolationCodes
 import com.davils.kiro.application.addon.desktop.internal.SplashLook
 import com.davils.kiro.application.addon.desktop.internal.Step
 import com.davils.kiro.application.addon.desktop.internal.line
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import kotlin.time.Duration
@@ -46,19 +47,19 @@ import kotlin.time.Duration
 public class SplashConfiguration internal constructor(
     public val name: String?,
     public val version: String?,
-    public val subtitle: String?,
+    public val subtitle: Message?,
     public val edition: String?,
     public val vendor: String?,
     public val copyright: String?,
     public val minimumDuration: Duration,
     internal val steps: List<Step>,
-    internal val failure: (StartFailure) -> String,
+    internal val failure: (StartFailure) -> Message,
     internal val look: SplashLook,
 ) : Validatable {
     override fun ValidationScope.validate() {
         line(::name, name)
         line(::version, version)
-        line(::subtitle, subtitle)
+        line(::subtitle, subtitle?.literal)
         line(::edition, edition)
         line(::vendor, vendor)
         line(::copyright, copyright)
@@ -82,7 +83,7 @@ public class SplashConfiguration internal constructor(
     override fun toString(): String = "SplashConfiguration(steps=${steps.size}, minimumDuration=$minimumDuration)"
 
     private fun ValidationScope.validateSteps() {
-        each(::steps, steps) { step -> line(step::label, step.label) }
+        each(::steps, steps) { step -> line(step::label, step.label.literal) }
         if (steps.size > Limits.MAX_STEPS) {
             fail(::steps, "must hold at most ${Limits.MAX_STEPS}", ViolationCodes.TOO_MANY_STEPS)
         }

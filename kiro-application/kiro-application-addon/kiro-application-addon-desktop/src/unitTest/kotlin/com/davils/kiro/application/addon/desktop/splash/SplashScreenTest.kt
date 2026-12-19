@@ -38,6 +38,9 @@ import com.davils.kiro.application.addon.desktop.fixture.NoExit
 import com.davils.kiro.application.addon.desktop.fixture.scoped
 import com.davils.kiro.application.addon.desktop.internal.SplashScreen
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.Theme
@@ -81,6 +84,9 @@ private fun ComposeUiTest.show(screen: SplashScreen, start: ApplicationStart, ho
     }
 }
 
+private fun spokenOf(id: String): Message =
+    Message.translated(id = id, arguments = emptyList()) { formats -> "$id in ${formats.language}" }
+
 @OptIn(ExperimentalTestApi::class)
 class SplashScreenTest : FunSpec({
     context("the steps of the splash screen") {
@@ -94,7 +100,7 @@ class SplashScreenTest : FunSpec({
                 Ledger to AddonState.Starting,
                 Reports to AddonState.Installed,
             )
-            val splash = screen.splashOf(ApplicationStart(addons = states))
+            val splash = screen.splashOf(ApplicationStart(addons = states), Formats(Language.Root))
             splash.steps.map { step -> step.label } shouldBe listOf(REPORTS, LEDGER)
             splash.steps.map { step -> step.status } shouldBe
                 listOf(SplashStepStatus.Pending, SplashStepStatus.Running)
@@ -109,17 +115,20 @@ class SplashScreenTest : FunSpec({
                 step(Hidden, "Hidden")
             }
             val states = mapOf(Ledger to AddonState.Stopped, Reports to AddonState.Failed)
-            val splash = screen.splashOf(ApplicationStart(addons = states, failure = StartFailure.ShuttingDown))
+            val splash = screen.splashOf(
+                ApplicationStart(addons = states, failure = StartFailure.ShuttingDown),
+                Formats(Language.Root),
+            )
             splash.steps.map { step -> step.status } shouldBe
                 listOf(SplashStepStatus.Done, SplashStepStatus.Failed, SplashStepStatus.Skipped)
             splash.failure shouldBe FAILED
-            screen.splashOf(ApplicationStart(addons = emptyMap())).fraction shouldBe 0f
+            screen.splashOf(ApplicationStart(addons = emptyMap()), Formats(Language.Root)).fraction shouldBe 0f
         }
     }
 
     context("the texts of the splash screen") {
         test("are those of the identity unless they are set") {
-            val plain = screenOf {}.splashOf(ApplicationStart(addons = emptyMap()))
+            val plain = screenOf {}.splashOf(ApplicationStart(addons = emptyMap()), Formats(Language.Root))
             plain.name shouldBe TestHosts.NAME
             plain.version shouldBe TestHosts.VERSION.toString()
             plain.failure shouldBe null
@@ -134,7 +143,7 @@ class SplashScreenTest : FunSpec({
                 failure { failure -> "Why: $failure" }
             }
             val start = ApplicationStart(addons = emptyMap(), failure = StartFailure.ShuttingDown)
-            val splash = screen.splashOf(start)
+            val splash = screen.splashOf(start, Formats(Language.Root))
             splash.name shouldBe STUDIO
             splash.version shouldBe "2026.1"
             splash.subtitle shouldBe "Everything at hand"
@@ -142,6 +151,24 @@ class SplashScreenTest : FunSpec({
             splash.vendor shouldBe "Davils"
             splash.copyright shouldBe "© 2026 Davils"
             splash.failure shouldBe "Why: ShuttingDown"
+        }
+    }
+
+    context("the language of the splash screen") {
+        test("is the one of the application, for every text that is translated") {
+            val screen = screenOf {
+                subtitle(spokenOf("line"))
+                step(Ledger, spokenOf("ledger"))
+                failure { _ -> spokenOf("failure") }
+            }
+            val start = ApplicationStart(
+                addons = mapOf(Ledger to AddonState.Failed),
+                failure = StartFailure.ShuttingDown,
+            )
+            val splash = screen.splashOf(start, Formats(Language.Root))
+            splash.subtitle shouldBe "line in und"
+            splash.steps.map { step -> step.label } shouldBe listOf("ledger in und")
+            splash.failure shouldBe "failure in und"
         }
     }
 

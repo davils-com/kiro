@@ -25,6 +25,8 @@ import com.davils.kiro.application.addon.desktop.splash.SplashConfiguration
 import com.davils.kiro.application.addon.desktop.splash.SplashStart
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
 import com.davils.kiro.application.addon.navigation.ui.StartScreen
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.window.splash.Splash
 import com.davils.kiro.ui.window.splash.SplashStep
 import com.davils.kiro.ui.window.splash.SplashStepStatus
@@ -41,7 +43,7 @@ internal class SplashScreen(
 
     @Composable
     override fun ApplicationScope.Content(start: ApplicationStart) {
-        val shown = splashOf(start)
+        val shown = splashOf(start = start, formats = LocalFormats.current)
         val look = splash.look
         val content = look.content
         SplashWindow(
@@ -52,25 +54,25 @@ internal class SplashScreen(
         ) { content(SplashStart(splash = shown, onClose = start.onClose)) }
     }
 
-    fun splashOf(start: ApplicationStart): Splash {
+    fun splashOf(start: ApplicationStart, formats: Formats): Splash {
         val statuses = start.addons.mapValues { (_, state) -> statusOf(state) }
         val begun = statuses.values.count { status -> status == SplashStepStatus.Done }
         return Splash(
             name = splash.name ?: identity.name,
             version = splash.version ?: identity.version.toString(),
-            steps = splash.steps.map { step -> stepOf(step = step, status = statuses[step.addon]) },
-            subtitle = splash.subtitle,
+            steps = splash.steps.map { step -> stepOf(step = step, status = statuses[step.addon], formats = formats) },
+            subtitle = splash.subtitle?.text(formats),
             edition = splash.edition,
             vendor = splash.vendor,
             copyright = splash.copyright,
-            failure = start.failure?.let(splash.failure),
+            failure = start.failure?.let { cause -> splash.failure(cause).text(formats) },
             progress = begun.toFloat() / statuses.size.coerceAtLeast(1),
         )
     }
 
-    private fun stepOf(step: Step, status: SplashStepStatus?): SplashStep = SplashStep(
+    private fun stepOf(step: Step, status: SplashStepStatus?, formats: Formats): SplashStep = SplashStep(
         id = step.addon.value,
-        label = step.label,
+        label = step.label.text(formats),
         status = status ?: SplashStepStatus.Skipped,
     )
 

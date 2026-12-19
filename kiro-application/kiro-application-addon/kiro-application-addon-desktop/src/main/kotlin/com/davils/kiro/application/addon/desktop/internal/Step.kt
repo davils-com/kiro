@@ -17,5 +17,6 @@
 package com.davils.kiro.application.addon.desktop.internal
 
 import com.davils.kaddon.core.addon.AddonId
+import com.davils.kiro.translation.core.message.Message
 
-internal class Step(val addon: AddonId, val label: String)
+internal class Step(val addon: AddonId, val label: Message)

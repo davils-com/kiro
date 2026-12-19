@@ -32,6 +32,7 @@ import com.davils.kiro.application.addon.desktop.fixture.WAIT
 import com.davils.kiro.application.addon.desktop.fixture.entriesAddon
 import com.davils.kiro.application.addon.desktop.fixture.mark
 import com.davils.kiro.application.addon.desktop.fixture.trayUiTest
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.menubar.native.NativeMenuEntry
 import com.davils.kiro.ui.window.tray.TrayNotification
 import com.davils.knot.failure.FailureOrigin
@@ -123,6 +124,24 @@ class TrayTest : FunSpec({
     }
 
     context("the menu of the tray") {
+        test("takes translated labels") {
+            trayUiTest(
+                tray = {
+                    icon { mark }
+                    menu {
+                        show(Message.of(SHOW))
+                        item(label = Message.of(SYNC).text(), onClick = {})
+                        quit(Message.of(QUIT))
+                    }
+                },
+            ) { stage ->
+                stage.labels shouldBe listOf(SHOW, SYNC, QUIT)
+                runOnIdle { stage.click(SHOW) }
+                runOnIdle { stage.click(QUIT) }
+                stage.session.calls shouldBe listOf("show", "quit")
+            }
+        }
+
         test("shows and quits the application and follows the state it reads") {
             var isChosen by mutableStateOf(false)
             trayUiTest(

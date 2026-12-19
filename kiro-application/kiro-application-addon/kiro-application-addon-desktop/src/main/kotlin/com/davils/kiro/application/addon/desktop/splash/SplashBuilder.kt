@@ -23,15 +23,16 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kiro.application.addon.desktop.internal.SplashLook
 import com.davils.kiro.application.addon.desktop.internal.Step
+import com.davils.kiro.application.addon.desktop.texts.DesktopTexts
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.window.splash.SplashWindowStyle
 import com.davils.kiro.ui.window.splash.centered.CenteredSplash
 import com.davils.kiro.ui.window.splash.splashWindowStyle
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import kotlin.experimental.ExperimentalTypeInference
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-
-private const val FAILED: String = "The application could not start."
 
 /**
  * Describes the splash screen of the addon Desktop: what it says, the steps it names and how it looks.
@@ -45,7 +46,8 @@ private const val FAILED: String = "The application could not start."
 @DavilsDsl
 public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConfiguration>() {
     private val steps: MutableList<Step> = mutableListOf()
-    private var failure: (StartFailure) -> String = { _ -> FAILED }
+    private var translatedSubtitle: Message? = null
+    private var failure: (StartFailure) -> Message = { _ -> DesktopTexts.splash.failed }
     private var icon: @Composable () -> Painter? = { null }
     private var style: @Composable () -> SplashWindowStyle = { splashWindowStyle() }
     private var content: @Composable (SplashStart) -> Unit = { start ->
@@ -134,6 +136,17 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
         }
 
     /**
+     * Describes the application in a line that follows its language; it replaces the plain [subtitle].
+     *
+     * @param text the translated line.
+     * @since 1.0.0
+     */
+    public fun subtitle(text: Message) {
+        checkOpen()
+        translatedSubtitle = text
+    }
+
+    /**
      * Names the start of [addon] as a step, in the order of the calls. An application that does not install the addon
      * is refused.
      *
@@ -146,6 +159,18 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
     }
 
     /**
+     * Names the start of [addon] as a step, in the order of the calls. An application that does not install the addon
+     * is refused.
+     *
+     * @param addon the addon.
+     * @param label the translated text of the step, which follows the language of the application.
+     * @since 1.0.0
+     */
+    public fun step(addon: Addon<*, *, *>, label: Message) {
+        step(addon = addon.id, label = label)
+    }
+
+    /**
      * Names the start of the addon with the id [addon] as a step, for an addon whose value is not at hand.
      *
      * @param addon the id of the addon.
@@ -153,6 +178,17 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
      * @since 1.0.0
      */
     public fun step(addon: AddonId, label: String) {
+        step(addon = addon, label = Message.of(label))
+    }
+
+    /**
+     * Names the start of the addon with the id [addon] as a step, for an addon whose value is not at hand.
+     *
+     * @param addon the id of the addon.
+     * @param label the translated text of the step, which follows the language of the application.
+     * @since 1.0.0
+     */
+    public fun step(addon: AddonId, label: Message) {
         checkOpen()
         steps += Step(addon = addon, label = label)
     }
@@ -165,6 +201,21 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
      * @since 1.0.0
      */
     public fun failure(text: (failure: StartFailure) -> String) {
+        checkOpen()
+        failure = { cause -> Message.of(text(cause)) }
+    }
+
+    /**
+     * Sets what the splash screen says when the application does not start. By default it says so without a reason,
+     * because the reason names parts of the application its user does not know.
+     *
+     * @param text returns the translated text, which follows the language of the application.
+     * @since 1.0.0
+     */
+    @JvmName("translatedFailure")
+    @OptIn(ExperimentalTypeInference::class)
+    @OverloadResolutionByLambdaReturnType
+    public fun failure(text: (failure: StartFailure) -> Message) {
         checkOpen()
         failure = text
     }
@@ -205,7 +256,7 @@ public class SplashBuilder internal constructor() : ValidatingBuilder<SplashConf
     override fun assemble(): SplashConfiguration = SplashConfiguration(
         name = name,
         version = version,
-        subtitle = subtitle,
+        subtitle = translatedSubtitle ?: subtitle?.let(Message::of),
         edition = edition,
         vendor = vendor,
         copyright = copyright,
