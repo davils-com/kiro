@@ -56,7 +56,8 @@ class DiskFilesTest : FunSpec({
             directory.readBytes(DataSize(1)).failureOrNull() shouldBe TransferRefusal.Unreadable
             missing.size shouldBe null
             missing.readBytes(DataSize(1)).failureOrNull() shouldBe TransferRefusal.Unreadable
-            transferFile(Path.of("/")).name shouldBe "${Path.of("/")}"
+            val root = Path.of("/").toAbsolutePath()
+            transferFile(root).name shouldBe "$root"
         }
 
         test("is equal to one with the same place") {
