@@ -25,8 +25,8 @@ import io.kotest.property.Arb
 import io.kotest.property.arbitrary.element
 import io.kotest.property.arbitrary.list
 import io.kotest.property.arbitrary.map
-import io.kotest.property.arbitrary.set
 import io.kotest.property.arbitrary.string
+import io.kotest.property.arbitrary.subsequence
 import io.kotest.property.checkAll
 
 private const val LONGEST: Int = 200
@@ -35,7 +35,7 @@ private val allKeys: List<String> = Shortcut.NAMED_KEYS.toList() + ('A'..'Z').ma
 
 private val shortcuts: Arb<Shortcut> = Arb.element(allKeys).map { key -> shortcut(key) }
 
-private val held: Arb<Set<KeyModifier>> = Arb.set(Arb.element(KeyModifier.entries), 0..KeyModifier.entries.size)
+private val held: Arb<Set<KeyModifier>> = Arb.subsequence(KeyModifier.entries).map(List<KeyModifier>::toSet)
 
 class KeySequenceTest : FunSpec({
     context("the text of a sequence") {
