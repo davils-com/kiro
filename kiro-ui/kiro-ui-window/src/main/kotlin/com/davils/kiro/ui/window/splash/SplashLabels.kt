@@ -19,7 +19,7 @@ package com.davils.kiro.ui.window.splash
 import androidx.compose.runtime.Immutable
 
 /**
- * The texts a splash screen shows and announces, in English by default.
+ * The texts a splash screen shows and announces, in the language of the application by default.
  *
  * @property starting the text shown before any step ran.
  * @property close the text of the button that closes a failed start.

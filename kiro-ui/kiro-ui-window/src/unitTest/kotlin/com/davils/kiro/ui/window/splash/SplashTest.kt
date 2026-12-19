@@ -16,6 +16,8 @@
 
 package com.davils.kiro.ui.window.splash
 
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -69,7 +71,7 @@ class SplashTest : FunSpec({
 
     context("labels") {
         test("names the start, the buttons, the version and every status in English") {
-            val labels = SplashMessages.labels
+            val labels = splashLabelsOf(Formats(Language.Root))
 
             labels.starting shouldBe "Starting…"
             labels.close shouldBe CLOSE
@@ -86,8 +88,8 @@ class SplashTest : FunSpec({
         }
 
         test("shows the label of the current step or that the start begins") {
-            sample.stepText(SplashMessages.labels) shouldBe CONFIGURING
-            Splash(name = NAME).stepText(SplashMessages.labels) shouldBe "Starting…"
+            sample.stepText(splashLabelsOf(Formats(Language.Root))) shouldBe CONFIGURING
+            Splash(name = NAME).stepText(splashLabelsOf(Formats(Language.Root))) shouldBe "Starting…"
         }
     }
 })

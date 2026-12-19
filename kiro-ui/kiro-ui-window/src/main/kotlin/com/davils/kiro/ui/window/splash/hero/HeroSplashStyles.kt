@@ -25,9 +25,9 @@ import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.motion.scene.ScenePresets
-import com.davils.kiro.ui.window.splash.SplashMessages
 import com.davils.kiro.ui.window.splash.defaultSplashFailureStyle
 import com.davils.kiro.ui.window.splash.progressStyle
+import com.davils.kiro.ui.window.splash.splashLabelsOf
 import com.davils.kiro.ui.window.textStyleOf
 
 private const val SCRIM_START: Float = 0.15f
@@ -109,6 +109,6 @@ internal fun defaultHeroSplashStyle(theme: Theme): HeroSplashStyle {
         footerStyle = theme.textStyleOf(size = scale.xs),
         progress = theme.progressStyle(),
         failure = defaultSplashFailureStyle(theme),
-        labels = SplashMessages.labels,
+        labels = splashLabelsOf(theme.formats),
     )
 }

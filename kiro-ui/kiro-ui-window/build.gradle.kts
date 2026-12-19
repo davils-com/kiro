@@ -16,12 +16,20 @@
 
 plugins {
     id("kiro.desktop-library")
+    id("kiro.translations")
 }
 
 kreate {
     project {
         description = "The desktop shell of Kiro: framed windows whose title bar looks native on every operating " +
             "system, the tray, the native application menu and the splash screens shown while an application starts."
+    }
+}
+
+kiroApplication {
+    translations {
+        packageName = "com.davils.kiro.ui.window.texts"
+        bundle("window")
     }
 }
 

@@ -20,7 +20,7 @@ import androidx.compose.runtime.Immutable
 
 /**
  * The texts of the application menu that [applicationMenu] adds to the menubar of a window on Windows and Linux,
- * in English by default.
+ * in English by default; [applicationMenuLabels] has them in the language of the application.
  *
  * @property about the text of the item that shows information about the application.
  * @property settings the text of the item that opens the settings.
@@ -29,9 +29,9 @@ import androidx.compose.runtime.Immutable
  */
 @Immutable
 public class ApplicationMenuLabels(
-    public val about: String = ApplicationMessages.ABOUT,
-    public val settings: String = ApplicationMessages.SETTINGS,
-    public val quit: String = ApplicationMessages.QUIT,
+    public val about: String = "About",
+    public val settings: String = "Settings…",
+    public val quit: String = "Quit",
 ) {
     /**
      * Returns a copy of this [ApplicationMenuLabels] with the given values replaced and every other value kept.

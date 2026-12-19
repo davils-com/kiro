@@ -26,9 +26,9 @@ import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.motion.scene.ScenePresets
-import com.davils.kiro.ui.window.splash.SplashMessages
 import com.davils.kiro.ui.window.splash.defaultSplashFailureStyle
 import com.davils.kiro.ui.window.splash.spinnerOf
+import com.davils.kiro.ui.window.splash.splashLabelsOf
 import com.davils.kiro.ui.window.textStyleOf
 
 private const val VENDOR_ALPHA: Float = 0.5f
@@ -124,6 +124,6 @@ internal fun defaultSplitSplashStyle(theme: Theme): SplitSplashStyle {
         vendorLogoSize = spacing(steps = 7f),
         spinner = theme.spinnerOf(steps = 4f),
         failure = defaultSplashFailureStyle(theme),
-        labels = SplashMessages.labels,
+        labels = splashLabelsOf(theme.formats),
     )
 }

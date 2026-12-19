@@ -27,9 +27,9 @@ import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.motion.scene.ScenePresets
-import com.davils.kiro.ui.window.splash.SplashMessages
 import com.davils.kiro.ui.window.splash.defaultSplashFailureStyle
 import com.davils.kiro.ui.window.splash.spinnerOf
+import com.davils.kiro.ui.window.splash.splashLabelsOf
 import com.davils.kiro.ui.window.textStyleOf
 
 /**
@@ -109,6 +109,6 @@ internal fun defaultMinimalSplashStyle(theme: Theme): MinimalSplashStyle {
         isNameShown = true,
         spinner = theme.spinnerOf(steps = 5f),
         failure = failure.copy(textStyle = failure.textStyle.copy(textAlign = TextAlign.Center)),
-        labels = SplashMessages.labels,
+        labels = splashLabelsOf(theme.formats),
     )
 }

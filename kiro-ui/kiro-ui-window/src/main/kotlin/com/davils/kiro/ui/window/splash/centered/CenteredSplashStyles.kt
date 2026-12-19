@@ -31,8 +31,8 @@ import com.davils.kiro.ui.motion.art.geometry.OrbitArt
 import com.davils.kiro.ui.motion.art.geometry.OrbitArtStyleKey
 import com.davils.kiro.ui.motion.scene.Scene
 import com.davils.kiro.ui.motion.scene.scene
-import com.davils.kiro.ui.window.splash.SplashMessages
 import com.davils.kiro.ui.window.splash.defaultSplashFailureStyle
+import com.davils.kiro.ui.window.splash.splashLabelsOf
 import com.davils.kiro.ui.window.textStyleOf
 
 private const val CENTER: Float = 0.5f
@@ -133,7 +133,7 @@ internal fun defaultCenteredSplashStyle(theme: Theme): CenteredSplashStyle {
         stepStyle = theme.textStyleOf(size = scale.xs, weight = FontWeight.Medium),
         footerStyle = theme.textStyleOf(size = scale.xs),
         failure = failure.copy(textStyle = failure.textStyle.merge(centered)),
-        labels = SplashMessages.labels,
+        labels = splashLabelsOf(theme.formats),
     )
 }
 

@@ -18,6 +18,8 @@ package com.davils.kiro.ui.window.splash
 
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.fixture.ValueSample
 import com.davils.kiro.ui.window.splash.centered.CenteredSplashStyles
@@ -35,7 +37,7 @@ private val small: DpSize = DpSize(width = 1.dp, height = 1.dp)
 private fun samples(): List<ValueSample> {
     val theme = Theme.light()
     val step = steps.first()
-    val labels = SplashMessages.labels
+    val labels = splashLabelsOf(Formats(Language.Root))
     val window = SplashWindowStyles.Default.resolve(theme)
     val failure = defaultSplashFailureStyle(theme)
     val split = SplitSplashStyles.Default.resolve(theme)

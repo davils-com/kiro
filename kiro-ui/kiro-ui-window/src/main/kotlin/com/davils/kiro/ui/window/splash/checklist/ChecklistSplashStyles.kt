@@ -31,9 +31,9 @@ import com.davils.kiro.ui.icons.lucide.CircleMinus
 import com.davils.kiro.ui.icons.lucide.CircleX
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.motion.scene.ScenePresets
-import com.davils.kiro.ui.window.splash.SplashMessages
 import com.davils.kiro.ui.window.splash.defaultSplashFailureStyle
 import com.davils.kiro.ui.window.splash.spinnerOf
+import com.davils.kiro.ui.window.splash.splashLabelsOf
 import com.davils.kiro.ui.window.textStyleOf
 
 private const val BAND_FRACTION: Float = 0.42f
@@ -125,6 +125,6 @@ internal fun defaultChecklistSplashStyle(theme: Theme): ChecklistSplashStyle {
         skippedIcon = Lucide.CircleMinus,
         spinner = theme.spinnerOf(steps = 4f),
         failure = defaultSplashFailureStyle(theme),
-        labels = SplashMessages.labels,
+        labels = splashLabelsOf(theme.formats),
     )
 }

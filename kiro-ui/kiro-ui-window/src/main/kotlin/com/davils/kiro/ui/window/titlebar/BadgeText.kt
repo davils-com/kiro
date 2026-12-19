@@ -14,21 +14,18 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.window
+package com.davils.kiro.ui.window.titlebar
 
-internal object Messages {
-    const val CLOSE: String = "Close"
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.ui.window.texts.WindowTexts
 
-    const val MAXIMIZE: String = "Maximize"
-
-    const val MINIMIZE: String = "Minimize"
-
-    const val NOTIFICATIONS: String = "Notifications"
-
-    const val RESTORE: String = "Restore"
-
-    fun badge(count: Int, limit: Int): String {
-        if (count > limit) return "$limit+"
-        return count.toString()
+internal class BadgeText(private val formats: Formats) {
+    fun of(count: Int, limit: Int): String {
+        if (count > limit) return WindowTexts.controls.manyNotifications(limit.toLong()).text(formats)
+        return formats.number(count.toLong())
     }
+
+    override fun equals(other: Any?): Boolean = other is BadgeText && formats == other.formats
+
+    override fun hashCode(): Int = formats.hashCode()
 }

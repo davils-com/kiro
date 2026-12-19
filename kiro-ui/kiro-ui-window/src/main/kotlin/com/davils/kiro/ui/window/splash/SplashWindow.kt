@@ -35,6 +35,8 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.ThemeProvider
+import com.davils.kiro.ui.core.translation.FormatsProvider
+import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.window.WindowOptions
 import com.davils.kiro.ui.window.host.LocalWindowHost
 import com.davils.kiro.ui.window.host.WindowSpec
@@ -83,7 +85,9 @@ public fun SplashWindow(
             withFrameNanos { _ -> }
             native.close()
         }
-        ThemeProvider(theme = current) { SplashFrame(style = style) { scope.content() } }
+        FormatsProvider(formats = LocalFormats.current) {
+            ThemeProvider(theme = current) { SplashFrame(style = style) { scope.content() } }
+        }
     }
 }
 

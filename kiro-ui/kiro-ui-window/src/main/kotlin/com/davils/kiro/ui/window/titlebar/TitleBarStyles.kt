@@ -31,8 +31,6 @@ import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-import com.davils.kiro.ui.window.Messages
-import com.davils.kiro.ui.window.WindowLabels
 import com.davils.kiro.ui.window.colorTransition
 import com.davils.kiro.ui.window.controls.ControlPlacement
 import com.davils.kiro.ui.window.controls.LinuxControls
@@ -142,14 +140,7 @@ internal fun defaultTitleBarStyle(theme: Theme, platform: DesktopPlatform): Titl
         badgeOffset = DpOffset(x = spacing(steps = 1f), y = spacing(steps = -0.5f)),
         badgeLimit = BADGE_LIMIT,
         colorAnimation = theme.colorTransition(),
-        labels = WindowLabels(
-            minimize = Messages.MINIMIZE,
-            maximize = Messages.MAXIMIZE,
-            restore = Messages.RESTORE,
-            close = Messages.CLOSE,
-            notifications = Messages.NOTIFICATIONS,
-            badge = Messages::badge,
-        ),
+        labels = windowLabelsOf(theme.formats),
     )
 }
 
