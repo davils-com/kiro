@@ -1,0 +1,571 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-application-addon-shortcut>
+final enum class com.davils.kiro.application.addon.shortcut.key/KeyModifier : kotlin/Enum<com.davils.kiro.application.addon.shortcut.key/KeyModifier> { // com.davils.kiro.application.addon.shortcut.key/KeyModifier|null[0]
+    enum entry Alt // com.davils.kiro.application.addon.shortcut.key/KeyModifier.Alt|null[0]
+    enum entry Control // com.davils.kiro.application.addon.shortcut.key/KeyModifier.Control|null[0]
+    enum entry Meta // com.davils.kiro.application.addon.shortcut.key/KeyModifier.Meta|null[0]
+    enum entry Primary // com.davils.kiro.application.addon.shortcut.key/KeyModifier.Primary|null[0]
+    enum entry Shift // com.davils.kiro.application.addon.shortcut.key/KeyModifier.Shift|null[0]
+
+    final val entries // com.davils.kiro.application.addon.shortcut.key/KeyModifier.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.shortcut.key/KeyModifier> // com.davils.kiro.application.addon.shortcut.key/KeyModifier.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.shortcut.key/KeyModifier // com.davils.kiro.application.addon.shortcut.key/KeyModifier.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.shortcut.key/KeyModifier> // com.davils.kiro.application.addon.shortcut.key/KeyModifier.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.shortcut.key/KeyPlatform : kotlin/Enum<com.davils.kiro.application.addon.shortcut.key/KeyPlatform> { // com.davils.kiro.application.addon.shortcut.key/KeyPlatform|null[0]
+    enum entry AppleBrowser // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.AppleBrowser|null[0]
+    enum entry Browser // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.Browser|null[0]
+    enum entry Desktop // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.Desktop|null[0]
+    enum entry MacOs // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.MacOs|null[0]
+
+    final val entries // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.shortcut.key/KeyPlatform> // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val isApple // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.isApple|{}isApple[0]
+        final fun <get-isApple>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.isApple.<get-isApple>|<get-isApple>(){}[0]
+    final val isBrowser // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.isBrowser|{}isBrowser[0]
+        final fun <get-isBrowser>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.isBrowser.<get-isBrowser>|<get-isBrowser>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.shortcut.key/KeyPlatform // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.shortcut.key/KeyPlatform> // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.values|values#static(){}[0]
+
+    final object Companion { // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.Companion|null[0]
+        final fun current(): com.davils.kiro.application.addon.shortcut.key/KeyPlatform // com.davils.kiro.application.addon.shortcut.key/KeyPlatform.Companion.current|current(){}[0]
+    }
+}
+
+final enum class com.davils.kiro.application.addon.shortcut.keymap/BindingSource : kotlin/Enum<com.davils.kiro.application.addon.shortcut.keymap/BindingSource> { // com.davils.kiro.application.addon.shortcut.keymap/BindingSource|null[0]
+    enum entry Changed // com.davils.kiro.application.addon.shortcut.keymap/BindingSource.Changed|null[0]
+    enum entry Default // com.davils.kiro.application.addon.shortcut.keymap/BindingSource.Default|null[0]
+    enum entry Enforced // com.davils.kiro.application.addon.shortcut.keymap/BindingSource.Enforced|null[0]
+
+    final val entries // com.davils.kiro.application.addon.shortcut.keymap/BindingSource.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.shortcut.keymap/BindingSource> // com.davils.kiro.application.addon.shortcut.keymap/BindingSource.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.shortcut.keymap/BindingSource // com.davils.kiro.application.addon.shortcut.keymap/BindingSource.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.shortcut.keymap/BindingSource> // com.davils.kiro.application.addon.shortcut.keymap/BindingSource.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.shortcut.keymap/FindingKind : kotlin/Enum<com.davils.kiro.application.addon.shortcut.keymap/FindingKind> { // com.davils.kiro.application.addon.shortcut.keymap/FindingKind|null[0]
+    enum entry Ambiguous // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.Ambiguous|null[0]
+    enum entry DuplicateAction // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.DuplicateAction|null[0]
+    enum entry Invalid // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.Invalid|null[0]
+    enum entry Overridden // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.Overridden|null[0]
+    enum entry Protected // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.Protected|null[0]
+    enum entry Reserved // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.Reserved|null[0]
+    enum entry Shadowed // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.Shadowed|null[0]
+    enum entry TooMany // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.TooMany|null[0]
+    enum entry TypesCharacter // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.TypesCharacter|null[0]
+    enum entry Unavailable // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.Unavailable|null[0]
+    enum entry UnknownAction // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.UnknownAction|null[0]
+
+    final val entries // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.shortcut.keymap/FindingKind> // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val severity // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.severity|{}severity[0]
+        final fun <get-severity>(): com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.severity.<get-severity>|<get-severity>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.shortcut.keymap/FindingKind // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.shortcut.keymap/FindingKind> // com.davils.kiro.application.addon.shortcut.keymap/FindingKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity : kotlin/Enum<com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity> { // com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity|null[0]
+    enum entry Error // com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity.Error|null[0]
+    enum entry Info // com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity.Info|null[0]
+    enum entry Warning // com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity.Warning|null[0]
+
+    final val entries // com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity> // com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity // com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity> // com.davils.kiro.application.addon.shortcut.keymap/FindingSeverity.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kiro.application.addon.shortcut.keymap/KeymapRegistration { // com.davils.kiro.application.addon.shortcut.keymap/KeymapRegistration|null[0]
+    abstract fun close() // com.davils.kiro.application.addon.shortcut.keymap/KeymapRegistration.close|close(){}[0]
+}
+
+abstract fun interface com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyles { // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyles.Companion|null[0]
+        final val Default // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyles // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+abstract interface com.davils.kiro.application.addon.shortcut.keymap/ShortcutStore { // com.davils.kiro.application.addon.shortcut.keymap/ShortcutStore|null[0]
+    abstract val overrides // com.davils.kiro.application.addon.shortcut.keymap/ShortcutStore.overrides|{}overrides[0]
+        abstract fun <get-overrides>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides> // com.davils.kiro.application.addon.shortcut.keymap/ShortcutStore.overrides.<get-overrides>|<get-overrides>(){}[0]
+
+    abstract suspend fun change(kotlin/String, kotlin.collections/List<kotlin/String>?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.keymap/ShortcutStore.change|change(kotlin.String;kotlin.collections.List<kotlin.String>?){}[0]
+}
+
+sealed interface com.davils.kiro.application.addon.shortcut.keymap/Keymap { // com.davils.kiro.application.addon.shortcut.keymap/Keymap|null[0]
+    abstract val actions // com.davils.kiro.application.addon.shortcut.keymap/Keymap.actions|{}actions[0]
+        abstract fun <get-actions>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.addon.shortcut.action/ShortcutAction>> // com.davils.kiro.application.addon.shortcut.keymap/Keymap.actions.<get-actions>|<get-actions>(){}[0]
+    abstract val findings // com.davils.kiro.application.addon.shortcut.keymap/Keymap.findings|{}findings[0]
+        abstract fun <get-findings>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding>> // com.davils.kiro.application.addon.shortcut.keymap/Keymap.findings.<get-findings>|<get-findings>(){}[0]
+    abstract val paused // com.davils.kiro.application.addon.shortcut.keymap/Keymap.paused|{}paused[0]
+        abstract fun <get-paused>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // com.davils.kiro.application.addon.shortcut.keymap/Keymap.paused.<get-paused>|<get-paused>(){}[0]
+    abstract val platform // com.davils.kiro.application.addon.shortcut.keymap/Keymap.platform|{}platform[0]
+        abstract fun <get-platform>(): com.davils.kiro.application.addon.shortcut.key/KeyPlatform // com.davils.kiro.application.addon.shortcut.keymap/Keymap.platform.<get-platform>|<get-platform>(){}[0]
+    abstract val revision // com.davils.kiro.application.addon.shortcut.keymap/Keymap.revision|{}revision[0]
+        abstract fun <get-revision>(): kotlinx.coroutines.flow/StateFlow<kotlin/Long> // com.davils.kiro.application.addon.shortcut.keymap/Keymap.revision.<get-revision>|<get-revision>(){}[0]
+
+    abstract fun bindingsOf(com.davils.kiro.application.addon.shortcut.action/ShortcutAction): kotlin.collections/List<com.davils.kiro.application.addon.shortcut.key/KeySequence> // com.davils.kiro.application.addon.shortcut.keymap/Keymap.bindingsOf|bindingsOf(com.davils.kiro.application.addon.shortcut.action.ShortcutAction){}[0]
+    abstract fun check(com.davils.kiro.application.addon.shortcut.action/ShortcutAction, kotlin.collections/List<com.davils.kiro.application.addon.shortcut.key/KeySequence>): kotlin.collections/List<com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding> // com.davils.kiro.application.addon.shortcut.keymap/Keymap.check|check(com.davils.kiro.application.addon.shortcut.action.ShortcutAction;kotlin.collections.List<com.davils.kiro.application.addon.shortcut.key.KeySequence>){}[0]
+    abstract fun register(kotlin.collections/List<com.davils.kiro.application.addon.shortcut.action/ShortcutAction>): com.davils.kiro.application.addon.shortcut.keymap/KeymapRegistration // com.davils.kiro.application.addon.shortcut.keymap/Keymap.register|register(kotlin.collections.List<com.davils.kiro.application.addon.shortcut.action.ShortcutAction>){}[0]
+    abstract fun sourceOf(com.davils.kiro.application.addon.shortcut.action/ShortcutAction): com.davils.kiro.application.addon.shortcut.keymap/BindingSource // com.davils.kiro.application.addon.shortcut.keymap/Keymap.sourceOf|sourceOf(com.davils.kiro.application.addon.shortcut.action.ShortcutAction){}[0]
+    abstract suspend fun rebind(com.davils.kiro.application.addon.shortcut.action/ShortcutAction, kotlin.collections/List<com.davils.kiro.application.addon.shortcut.key/KeySequence>, kotlin/Boolean = ...): com.davils.kiro.application.addon.shortcut.keymap/RebindResult // com.davils.kiro.application.addon.shortcut.keymap/Keymap.rebind|rebind(com.davils.kiro.application.addon.shortcut.action.ShortcutAction;kotlin.collections.List<com.davils.kiro.application.addon.shortcut.key.KeySequence>;kotlin.Boolean){}[0]
+}
+
+sealed interface com.davils.kiro.application.addon.shortcut.keymap/RebindResult { // com.davils.kiro.application.addon.shortcut.keymap/RebindResult|null[0]
+    final class Refused : com.davils.kiro.application.addon.shortcut.keymap/RebindResult { // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.Refused|null[0]
+        final val findings // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.Refused.findings|{}findings[0]
+            final fun <get-findings>(): kotlin.collections/List<com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding> // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.Refused.findings.<get-findings>|<get-findings>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.Refused.toString|toString(){}[0]
+    }
+
+    final object Applied : com.davils.kiro.application.addon.shortcut.keymap/RebindResult { // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.Applied|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.Applied.toString|toString(){}[0]
+    }
+
+    final object Enforced : com.davils.kiro.application.addon.shortcut.keymap/RebindResult { // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.Enforced|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.Enforced.toString|toString(){}[0]
+    }
+
+    final object NotStored : com.davils.kiro.application.addon.shortcut.keymap/RebindResult { // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.NotStored|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.NotStored.toString|toString(){}[0]
+    }
+
+    final object UnknownAction : com.davils.kiro.application.addon.shortcut.keymap/RebindResult { // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.UnknownAction|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.keymap/RebindResult.UnknownAction.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.shortcut.action/ShortcutAction : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.shortcut.action/ShortcutAction|null[0]
+    final val context // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.context|{}context[0]
+        final fun <get-context>(): com.davils.kiro.application.addon.shortcut.action/ShortcutContext? // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.context.<get-context>|<get-context>(){}[0]
+    final val id // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.id.<get-id>|<get-id>(){}[0]
+    final val isAvailableInDialogs // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.isAvailableInDialogs|{}isAvailableInDialogs[0]
+        final fun <get-isAvailableInDialogs>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.isAvailableInDialogs.<get-isAvailableInDialogs>|<get-isAvailableInDialogs>(){}[0]
+    final val isPreemptive // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.isPreemptive|{}isPreemptive[0]
+        final fun <get-isPreemptive>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.isPreemptive.<get-isPreemptive>|<get-isPreemptive>(){}[0]
+    final val isProtected // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.isProtected|{}isProtected[0]
+        final fun <get-isProtected>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.isProtected.<get-isProtected>|<get-isProtected>(){}[0]
+    final val isRepeatable // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.isRepeatable|{}isRepeatable[0]
+        final fun <get-isRepeatable>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.isRepeatable.<get-isRepeatable>|<get-isRepeatable>(){}[0]
+    final val roles // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.roles|{}roles[0]
+        final fun <get-roles>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.roles.<get-roles>|<get-roles>(){}[0]
+    final val title // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.title|{}title[0]
+        final fun <get-title>(): com.davils.kiro.translation.core.message/Message // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.title.<get-title>|<get-title>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun defaultsOn(com.davils.kiro.application.addon.shortcut.key/KeyPlatform = ...): kotlin.collections/List<com.davils.kiro.application.addon.shortcut.key/KeySequence> // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.defaultsOn|defaultsOn(com.davils.kiro.application.addon.shortcut.key.KeyPlatform){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.action/ShortcutAction.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.shortcut.action/ShortcutAction> { // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder|null[0]
+    final var isAvailableInDialogs // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isAvailableInDialogs|{}isAvailableInDialogs[0]
+        final fun <get-isAvailableInDialogs>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isAvailableInDialogs.<get-isAvailableInDialogs>|<get-isAvailableInDialogs>(){}[0]
+        final fun <set-isAvailableInDialogs>(kotlin/Boolean) // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isAvailableInDialogs.<set-isAvailableInDialogs>|<set-isAvailableInDialogs>(kotlin.Boolean){}[0]
+    final var isPreemptive // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isPreemptive|{}isPreemptive[0]
+        final fun <get-isPreemptive>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isPreemptive.<get-isPreemptive>|<get-isPreemptive>(){}[0]
+        final fun <set-isPreemptive>(kotlin/Boolean) // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isPreemptive.<set-isPreemptive>|<set-isPreemptive>(kotlin.Boolean){}[0]
+    final var isProtected // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isProtected|{}isProtected[0]
+        final fun <get-isProtected>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isProtected.<get-isProtected>|<get-isProtected>(){}[0]
+        final fun <set-isProtected>(kotlin/Boolean) // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isProtected.<set-isProtected>|<set-isProtected>(kotlin.Boolean){}[0]
+    final var isRepeatable // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isRepeatable|{}isRepeatable[0]
+        final fun <get-isRepeatable>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isRepeatable.<get-isRepeatable>|<get-isRepeatable>(){}[0]
+        final fun <set-isRepeatable>(kotlin/Boolean) // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.isRepeatable.<set-isRepeatable>|<set-isRepeatable>(kotlin.Boolean){}[0]
+
+    final fun apple(kotlin/Array<out com.davils.kiro.application.addon.shortcut.key/Shortcut>...) // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.apple|apple(kotlin.Array<out|com.davils.kiro.application.addon.shortcut.key.Shortcut>...){}[0]
+    final fun binding(com.davils.kiro.application.addon.shortcut.key/KeySequence) // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.binding|binding(com.davils.kiro.application.addon.shortcut.key.KeySequence){}[0]
+    final fun binding(com.davils.kiro.application.addon.shortcut.key/Shortcut) // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.binding|binding(com.davils.kiro.application.addon.shortcut.key.Shortcut){}[0]
+    final fun browser(kotlin/Array<out com.davils.kiro.application.addon.shortcut.key/Shortcut>...) // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.browser|browser(kotlin.Array<out|com.davils.kiro.application.addon.shortcut.key.Shortcut>...){}[0]
+    final fun roles(kotlin/Array<out kotlin/String>...) // com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder.roles|roles(kotlin.Array<out|kotlin.String>...){}[0]
+}
+
+final class com.davils.kiro.application.addon.shortcut.action/ShortcutContext { // com.davils.kiro.application.addon.shortcut.action/ShortcutContext|null[0]
+    final val id // com.davils.kiro.application.addon.shortcut.action/ShortcutContext.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.application.addon.shortcut.action/ShortcutContext.id.<get-id>|<get-id>(){}[0]
+    final val title // com.davils.kiro.application.addon.shortcut.action/ShortcutContext.title|{}title[0]
+        final fun <get-title>(): com.davils.kiro.translation.core.message/Message // com.davils.kiro.application.addon.shortcut.action/ShortcutContext.title.<get-title>|<get-title>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.action/ShortcutContext.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.shortcut.action/ShortcutContext.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.action/ShortcutContext.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture { // com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture|null[0]
+    final var isRecording // com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture.isRecording|{}isRecording[0]
+        final fun <get-isRecording>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture.isRecording.<get-isRecording>|<get-isRecording>(){}[0]
+    final var recorded // com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture.recorded|{}recorded[0]
+        final fun <get-recorded>(): com.davils.kiro.application.addon.shortcut.key/KeySequence? // com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture.recorded.<get-recorded>|<get-recorded>(){}[0]
+
+    final fun start() // com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture.start|start(){}[0]
+    final fun stop() // com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture.stop|stop(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.shortcut.config/ShortcutSettings { // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings|null[0]
+    constructor <init>(kotlin.collections/Map<kotlin/String, kotlin.collections/List<kotlin/String>> = ..., kotlin/Long = ...) // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.collections.List<kotlin.String>>;kotlin.Long){}[0]
+
+    final val bindings // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.bindings|{}bindings[0]
+        final fun <get-bindings>(): kotlin.collections/Map<kotlin/String, kotlin.collections/List<kotlin/String>> // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.bindings.<get-bindings>|<get-bindings>(){}[0]
+    final val sequenceTimeoutMillis // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.sequenceTimeoutMillis|{}sequenceTimeoutMillis[0]
+        final fun <get-sequenceTimeoutMillis>(): kotlin/Long // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.sequenceTimeoutMillis.<get-sequenceTimeoutMillis>|<get-sequenceTimeoutMillis>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.davils.kiro.application.addon.shortcut.config/ShortcutSettings> { // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.$serializer|null[0]
+        final val descriptor // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.davils.kiro.application.addon.shortcut.config/ShortcutSettings // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.davils.kiro.application.addon.shortcut.config/ShortcutSettings) // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.davils.kiro.application.addon.shortcut.config.ShortcutSettings){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.Companion|null[0]
+        final val $childSerializers // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.davils.kiro.application.addon.shortcut.config/ShortcutSettings> // com.davils.kiro.application.addon.shortcut.config/ShortcutSettings.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.shortcut.dispatch/KeyClaims { // com.davils.kiro.application.addon.shortcut.dispatch/KeyClaims|null[0]
+    constructor <init>() // com.davils.kiro.application.addon.shortcut.dispatch/KeyClaims.<init>|<init>(){}[0]
+
+    final fun claim(kotlin/Any, kotlin.collections/Set<com.davils.kiro.application.addon.shortcut.key/KeySequence>) // com.davils.kiro.application.addon.shortcut.dispatch/KeyClaims.claim|claim(kotlin.Any;kotlin.collections.Set<com.davils.kiro.application.addon.shortcut.key.KeySequence>){}[0]
+    final fun release(kotlin/Any) // com.davils.kiro.application.addon.shortcut.dispatch/KeyClaims.release|release(kotlin.Any){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.dispatch/KeyClaims.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.shortcut.key/KeySequence { // com.davils.kiro.application.addon.shortcut.key/KeySequence|null[0]
+    final val shortcuts // com.davils.kiro.application.addon.shortcut.key/KeySequence.shortcuts|{}shortcuts[0]
+        final fun <get-shortcuts>(): kotlin.collections/List<com.davils.kiro.application.addon.shortcut.key/Shortcut> // com.davils.kiro.application.addon.shortcut.key/KeySequence.shortcuts.<get-shortcuts>|<get-shortcuts>(){}[0]
+    final val text // com.davils.kiro.application.addon.shortcut.key/KeySequence.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.application.addon.shortcut.key/KeySequence.text.<get-text>|<get-text>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.key/KeySequence.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.shortcut.key/KeySequence.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.key/KeySequence.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.application.addon.shortcut.key/KeySequence.Companion|null[0]
+        final fun parse(kotlin/String): com.davils.kiro.application.addon.shortcut.key/KeySequence? // com.davils.kiro.application.addon.shortcut.key/KeySequence.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.shortcut.key/Shortcut { // com.davils.kiro.application.addon.shortcut.key/Shortcut|null[0]
+    final val isGlobal // com.davils.kiro.application.addon.shortcut.key/Shortcut.isGlobal|{}isGlobal[0]
+        final fun <get-isGlobal>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.key/Shortcut.isGlobal.<get-isGlobal>|<get-isGlobal>(){}[0]
+    final val isValid // com.davils.kiro.application.addon.shortcut.key/Shortcut.isValid|{}isValid[0]
+        final fun <get-isValid>(): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.key/Shortcut.isValid.<get-isValid>|<get-isValid>(){}[0]
+    final val key // com.davils.kiro.application.addon.shortcut.key/Shortcut.key|{}key[0]
+        final fun <get-key>(): kotlin/String // com.davils.kiro.application.addon.shortcut.key/Shortcut.key.<get-key>|<get-key>(){}[0]
+    final val modifiers // com.davils.kiro.application.addon.shortcut.key/Shortcut.modifiers|{}modifiers[0]
+        final fun <get-modifiers>(): kotlin.collections/Set<com.davils.kiro.application.addon.shortcut.key/KeyModifier> // com.davils.kiro.application.addon.shortcut.key/Shortcut.modifiers.<get-modifiers>|<get-modifiers>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.key/Shortcut.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.shortcut.key/Shortcut.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.key/Shortcut.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.application.addon.shortcut.key/Shortcut.Companion|null[0]
+        final val NAMED_KEYS // com.davils.kiro.application.addon.shortcut.key/Shortcut.Companion.NAMED_KEYS|{}NAMED_KEYS[0]
+            final fun <get-NAMED_KEYS>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.application.addon.shortcut.key/Shortcut.Companion.NAMED_KEYS.<get-NAMED_KEYS>|<get-NAMED_KEYS>(){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding { // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding|null[0]
+    final val action // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.action|{}action[0]
+        final fun <get-action>(): kotlin/String? // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.action.<get-action>|<get-action>(){}[0]
+    final val binding // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.binding|{}binding[0]
+        final fun <get-binding>(): com.davils.kiro.application.addon.shortcut.key/KeySequence? // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.binding.<get-binding>|<get-binding>(){}[0]
+    final val context // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.context|{}context[0]
+        final fun <get-context>(): kotlin/String? // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.context.<get-context>|<get-context>(){}[0]
+    final val kind // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kiro.application.addon.shortcut.keymap/FindingKind // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.kind.<get-kind>|<get-kind>(){}[0]
+    final val rival // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.rival|{}rival[0]
+        final fun <get-rival>(): kotlin/String? // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.rival.<get-rival>|<get-rival>(){}[0]
+    final val source // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.source|{}source[0]
+        final fun <get-source>(): com.davils.kiro.application.addon.shortcut.keymap/BindingSource // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.source.<get-source>|<get-source>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides { // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides|null[0]
+    constructor <init>(kotlin.collections/Map<kotlin/String, kotlin.collections/List<kotlin/String>> = ..., kotlin.collections/Set<kotlin/String> = ..., kotlin.time/Duration = ...) // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.collections.List<kotlin.String>>;kotlin.collections.Set<kotlin.String>;kotlin.time.Duration){}[0]
+
+    final val bindings // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.bindings|{}bindings[0]
+        final fun <get-bindings>(): kotlin.collections/Map<kotlin/String, kotlin.collections/List<kotlin/String>> // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.bindings.<get-bindings>|<get-bindings>(){}[0]
+    final val enforced // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.enforced|{}enforced[0]
+        final fun <get-enforced>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.enforced.<get-enforced>|<get-enforced>(){}[0]
+    final val sequenceTimeout // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.sequenceTimeout|{}sequenceTimeout[0]
+        final fun <get-sequenceTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.sequenceTimeout.<get-sequenceTimeout>|<get-sequenceTimeout>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.Companion|null[0]
+        final val DEFAULT_SEQUENCE_TIMEOUT // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.Companion.DEFAULT_SEQUENCE_TIMEOUT|{}DEFAULT_SEQUENCE_TIMEOUT[0]
+            final fun <get-DEFAULT_SEQUENCE_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.shortcut.keymap/ShortcutOverrides.Companion.DEFAULT_SEQUENCE_TIMEOUT.<get-DEFAULT_SEQUENCE_TIMEOUT>|<get-DEFAULT_SEQUENCE_TIMEOUT>(){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle { // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle|null[0]
+    constructor <init>(com.davils.kiro.ui.components.dialog/DialogStyle, com.davils.kiro.ui.components.input/InputStyle, com.davils.kiro.ui.components.kbd/KbdStyle, androidx.compose.ui.text/TextStyle, androidx.compose.ui.graphics/Color, androidx.compose.ui.text/TextStyle, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, kotlin/String, kotlin/String, kotlin/String, kotlin/String) // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.<init>|<init>(com.davils.kiro.ui.components.dialog.DialogStyle;com.davils.kiro.ui.components.input.InputStyle;com.davils.kiro.ui.components.kbd.KbdStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final val dialog // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.dialog|{}dialog[0]
+        final fun <get-dialog>(): com.davils.kiro.ui.components.dialog/DialogStyle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.dialog.<get-dialog>|<get-dialog>(){}[0]
+    final val emptyColor // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.emptyColor|{}emptyColor[0]
+        final fun <get-emptyColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.emptyColor.<get-emptyColor>|<get-emptyColor>(){}[0]
+    final val emptyText // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.emptyText|{}emptyText[0]
+        final fun <get-emptyText>(): kotlin/String // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.emptyText.<get-emptyText>|<get-emptyText>(){}[0]
+    final val gap // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.gap|{}gap[0]
+        final fun <get-gap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.gap.<get-gap>|<get-gap>(){}[0]
+    final val globalTitle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.globalTitle|{}globalTitle[0]
+        final fun <get-globalTitle>(): kotlin/String // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.globalTitle.<get-globalTitle>|<get-globalTitle>(){}[0]
+    final val groupColor // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.groupColor|{}groupColor[0]
+        final fun <get-groupColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.groupColor.<get-groupColor>|<get-groupColor>(){}[0]
+    final val groupStyle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.groupStyle|{}groupStyle[0]
+        final fun <get-groupStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.groupStyle.<get-groupStyle>|<get-groupStyle>(){}[0]
+    final val key // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.key|{}key[0]
+        final fun <get-key>(): com.davils.kiro.ui.components.kbd/KbdStyle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.key.<get-key>|<get-key>(){}[0]
+    final val keyGap // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.keyGap|{}keyGap[0]
+        final fun <get-keyGap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.keyGap.<get-keyGap>|<get-keyGap>(){}[0]
+    final val maxHeight // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.maxHeight|{}maxHeight[0]
+        final fun <get-maxHeight>(): androidx.compose.ui.unit/Dp // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.maxHeight.<get-maxHeight>|<get-maxHeight>(){}[0]
+    final val placeholder // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.placeholder|{}placeholder[0]
+        final fun <get-placeholder>(): kotlin/String // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.placeholder.<get-placeholder>|<get-placeholder>(){}[0]
+    final val rowGap // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.rowGap|{}rowGap[0]
+        final fun <get-rowGap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.rowGap.<get-rowGap>|<get-rowGap>(){}[0]
+    final val rowStyle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.rowStyle|{}rowStyle[0]
+        final fun <get-rowStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.rowStyle.<get-rowStyle>|<get-rowStyle>(){}[0]
+    final val search // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.search|{}search[0]
+        final fun <get-search>(): com.davils.kiro.ui.components.input/InputStyle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.search.<get-search>|<get-search>(){}[0]
+    final val title // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.title|{}title[0]
+        final fun <get-title>(): kotlin/String // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.title.<get-title>|<get-title>(){}[0]
+
+    final fun copy(com.davils.kiro.ui.components.dialog/DialogStyle = ..., com.davils.kiro.ui.components.input/InputStyle = ..., com.davils.kiro.ui.components.kbd/KbdStyle = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.copy|copy(com.davils.kiro.ui.components.dialog.DialogStyle;com.davils.kiro.ui.components.input.InputStyle;com.davils.kiro.ui.components.kbd.KbdStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.shortcut/ShortcutHandling { // com.davils.kiro.application.addon.shortcut/ShortcutHandling|null[0]
+    final val action // com.davils.kiro.application.addon.shortcut/ShortcutHandling.action|{}action[0]
+        final fun <get-action>(): com.davils.kiro.application.addon.shortcut.action/ShortcutAction // com.davils.kiro.application.addon.shortcut/ShortcutHandling.action.<get-action>|<get-action>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut/ShortcutHandling.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.shortcut/ShortcutsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration> { // com.davils.kiro.application.addon.shortcut/ShortcutsBuilder|null[0]
+    final fun actions(kotlin/Array<out com.davils.kiro.application.addon.shortcut.action/ShortcutAction>...) // com.davils.kiro.application.addon.shortcut/ShortcutsBuilder.actions|actions(kotlin.Array<out|com.davils.kiro.application.addon.shortcut.action.ShortcutAction>...){}[0]
+    final fun handle(com.davils.kiro.application.addon.shortcut.action/ShortcutAction, kotlin.coroutines/SuspendFunction0<kotlin/Unit>) // com.davils.kiro.application.addon.shortcut/ShortcutsBuilder.handle|handle(com.davils.kiro.application.addon.shortcut.action.ShortcutAction;kotlin.coroutines.SuspendFunction0<kotlin.Unit>){}[0]
+    final fun principal(kotlinx.coroutines.flow/StateFlow<com.davils.kore.core.principal/Principal?>) // com.davils.kiro.application.addon.shortcut/ShortcutsBuilder.principal|principal(kotlinx.coroutines.flow.StateFlow<com.davils.kore.core.principal.Principal?>){}[0]
+}
+
+final class com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration|null[0]
+    final val actions // com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration.actions|{}actions[0]
+        final fun <get-actions>(): kotlin.collections/List<com.davils.kiro.application.addon.shortcut.action/ShortcutAction> // com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration.actions.<get-actions>|<get-actions>(){}[0]
+    final val principal // com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration.principal|{}principal[0]
+        final fun <get-principal>(): kotlinx.coroutines.flow/StateFlow<com.davils.kore.core.principal/Principal?> // com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration.principal.<get-principal>|<get-principal>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration.toString|toString(){}[0]
+}
+
+sealed class com.davils.kiro.application.addon.shortcut/ShortcutEvent : com.davils.konfetti.core/Event { // com.davils.kiro.application.addon.shortcut/ShortcutEvent|null[0]
+    open fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.shortcut/ShortcutEvent.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.shortcut/ShortcutEvent.hashCode|hashCode(){}[0]
+    open fun toString(): kotlin/String // com.davils.kiro.application.addon.shortcut/ShortcutEvent.toString|toString(){}[0]
+
+    final class Denied : com.davils.kiro.application.addon.shortcut/ShortcutEvent { // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Denied|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Denied.<init>|<init>(kotlin.String){}[0]
+
+        final val action // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Denied.action|{}action[0]
+            final fun <get-action>(): kotlin/String // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Denied.action.<get-action>|<get-action>(){}[0]
+    }
+
+    final class Found : com.davils.kiro.application.addon.shortcut/ShortcutEvent { // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Found|null[0]
+        constructor <init>(com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding) // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Found.<init>|<init>(com.davils.kiro.application.addon.shortcut.keymap.KeymapFinding){}[0]
+
+        final val finding // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Found.finding|{}finding[0]
+            final fun <get-finding>(): com.davils.kiro.application.addon.shortcut.keymap/KeymapFinding // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Found.finding.<get-finding>|<get-finding>(){}[0]
+    }
+
+    final class Started : com.davils.kiro.application.addon.shortcut/ShortcutEvent { // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Started|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Started.<init>|<init>(kotlin.String){}[0]
+
+        final val action // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Started.action|{}action[0]
+            final fun <get-action>(): kotlin/String // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Started.action.<get-action>|<get-action>(){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Companion|null[0]
+        final val TOPIC // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kiro.application.addon.shortcut/ShortcutEvent> // com.davils.kiro.application.addon.shortcut/ShortcutEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+final object com.davils.kiro.application.addon.shortcut/Limits { // com.davils.kiro.application.addon.shortcut/Limits|null[0]
+    final const val MAX_ACTIONS // com.davils.kiro.application.addon.shortcut/Limits.MAX_ACTIONS|{}MAX_ACTIONS[0]
+        final fun <get-MAX_ACTIONS>(): kotlin/Int // com.davils.kiro.application.addon.shortcut/Limits.MAX_ACTIONS.<get-MAX_ACTIONS>|<get-MAX_ACTIONS>(){}[0]
+    final const val MAX_BINDINGS // com.davils.kiro.application.addon.shortcut/Limits.MAX_BINDINGS|{}MAX_BINDINGS[0]
+        final fun <get-MAX_BINDINGS>(): kotlin/Int // com.davils.kiro.application.addon.shortcut/Limits.MAX_BINDINGS.<get-MAX_BINDINGS>|<get-MAX_BINDINGS>(){}[0]
+    final const val MAX_BINDING_LENGTH // com.davils.kiro.application.addon.shortcut/Limits.MAX_BINDING_LENGTH|{}MAX_BINDING_LENGTH[0]
+        final fun <get-MAX_BINDING_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.shortcut/Limits.MAX_BINDING_LENGTH.<get-MAX_BINDING_LENGTH>|<get-MAX_BINDING_LENGTH>(){}[0]
+    final const val MAX_ID_LENGTH // com.davils.kiro.application.addon.shortcut/Limits.MAX_ID_LENGTH|{}MAX_ID_LENGTH[0]
+        final fun <get-MAX_ID_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.shortcut/Limits.MAX_ID_LENGTH.<get-MAX_ID_LENGTH>|<get-MAX_ID_LENGTH>(){}[0]
+    final const val MAX_ROLES // com.davils.kiro.application.addon.shortcut/Limits.MAX_ROLES|{}MAX_ROLES[0]
+        final fun <get-MAX_ROLES>(): kotlin/Int // com.davils.kiro.application.addon.shortcut/Limits.MAX_ROLES.<get-MAX_ROLES>|<get-MAX_ROLES>(){}[0]
+    final const val MAX_ROLE_LENGTH // com.davils.kiro.application.addon.shortcut/Limits.MAX_ROLE_LENGTH|{}MAX_ROLE_LENGTH[0]
+        final fun <get-MAX_ROLE_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.shortcut/Limits.MAX_ROLE_LENGTH.<get-MAX_ROLE_LENGTH>|<get-MAX_ROLE_LENGTH>(){}[0]
+    final const val MAX_STROKES // com.davils.kiro.application.addon.shortcut/Limits.MAX_STROKES|{}MAX_STROKES[0]
+        final fun <get-MAX_STROKES>(): kotlin/Int // com.davils.kiro.application.addon.shortcut/Limits.MAX_STROKES.<get-MAX_STROKES>|<get-MAX_STROKES>(){}[0]
+    final const val MAX_TITLE_LENGTH // com.davils.kiro.application.addon.shortcut/Limits.MAX_TITLE_LENGTH|{}MAX_TITLE_LENGTH[0]
+        final fun <get-MAX_TITLE_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.shortcut/Limits.MAX_TITLE_LENGTH.<get-MAX_TITLE_LENGTH>|<get-MAX_TITLE_LENGTH>(){}[0]
+
+    final val MAX_SEQUENCE_TIMEOUT // com.davils.kiro.application.addon.shortcut/Limits.MAX_SEQUENCE_TIMEOUT|{}MAX_SEQUENCE_TIMEOUT[0]
+        final fun <get-MAX_SEQUENCE_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.shortcut/Limits.MAX_SEQUENCE_TIMEOUT.<get-MAX_SEQUENCE_TIMEOUT>|<get-MAX_SEQUENCE_TIMEOUT>(){}[0]
+}
+
+final object com.davils.kiro.application.addon.shortcut/ViolationCodes { // com.davils.kiro.application.addon.shortcut/ViolationCodes|null[0]
+    final val CONFLICT // com.davils.kiro.application.addon.shortcut/ViolationCodes.CONFLICT|{}CONFLICT[0]
+        final fun <get-CONFLICT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.CONFLICT.<get-CONFLICT>|<get-CONFLICT>(){}[0]
+    final val DUPLICATE_ACTION // com.davils.kiro.application.addon.shortcut/ViolationCodes.DUPLICATE_ACTION|{}DUPLICATE_ACTION[0]
+        final fun <get-DUPLICATE_ACTION>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.DUPLICATE_ACTION.<get-DUPLICATE_ACTION>|<get-DUPLICATE_ACTION>(){}[0]
+    final val INVALID_BINDING // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_BINDING|{}INVALID_BINDING[0]
+        final fun <get-INVALID_BINDING>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_BINDING.<get-INVALID_BINDING>|<get-INVALID_BINDING>(){}[0]
+    final val INVALID_HANDLER // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_HANDLER|{}INVALID_HANDLER[0]
+        final fun <get-INVALID_HANDLER>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_HANDLER.<get-INVALID_HANDLER>|<get-INVALID_HANDLER>(){}[0]
+    final val INVALID_ID // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_ID|{}INVALID_ID[0]
+        final fun <get-INVALID_ID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_ID.<get-INVALID_ID>|<get-INVALID_ID>(){}[0]
+    final val INVALID_OPTION // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_OPTION|{}INVALID_OPTION[0]
+        final fun <get-INVALID_OPTION>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_OPTION.<get-INVALID_OPTION>|<get-INVALID_OPTION>(){}[0]
+    final val INVALID_ROLE // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_ROLE|{}INVALID_ROLE[0]
+        final fun <get-INVALID_ROLE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_ROLE.<get-INVALID_ROLE>|<get-INVALID_ROLE>(){}[0]
+    final val INVALID_TIMEOUT // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_TIMEOUT|{}INVALID_TIMEOUT[0]
+        final fun <get-INVALID_TIMEOUT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_TIMEOUT.<get-INVALID_TIMEOUT>|<get-INVALID_TIMEOUT>(){}[0]
+    final val INVALID_TITLE // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_TITLE|{}INVALID_TITLE[0]
+        final fun <get-INVALID_TITLE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.INVALID_TITLE.<get-INVALID_TITLE>|<get-INVALID_TITLE>(){}[0]
+    final val TOO_MANY // com.davils.kiro.application.addon.shortcut/ViolationCodes.TOO_MANY|{}TOO_MANY[0]
+        final fun <get-TOO_MANY>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.shortcut/ViolationCodes.TOO_MANY.<get-TOO_MANY>|<get-TOO_MANY>(){}[0]
+}
+
+final val com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutAction$stableprop // com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutAction$stableprop|#static{}com_davils_kiro_application_addon_shortcut_action_ShortcutAction$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutActionBuilder$stableprop // com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutActionBuilder$stableprop|#static{}com_davils_kiro_application_addon_shortcut_action_ShortcutActionBuilder$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutContext$stableprop // com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutContext$stableprop|#static{}com_davils_kiro_application_addon_shortcut_action_ShortcutContext$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.capture/com_davils_kiro_application_addon_shortcut_capture_ShortcutCapture$stableprop // com.davils.kiro.application.addon.shortcut.capture/com_davils_kiro_application_addon_shortcut_capture_ShortcutCapture$stableprop|#static{}com_davils_kiro_application_addon_shortcut_capture_ShortcutCapture$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.config/com_davils_kiro_application_addon_shortcut_config_ShortcutSettings$stableprop // com.davils.kiro.application.addon.shortcut.config/com_davils_kiro_application_addon_shortcut_config_ShortcutSettings$stableprop|#static{}com_davils_kiro_application_addon_shortcut_config_ShortcutSettings$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.config/com_davils_kiro_application_addon_shortcut_config_ShortcutSettings_$serializer$stableprop // com.davils.kiro.application.addon.shortcut.config/com_davils_kiro_application_addon_shortcut_config_ShortcutSettings_$serializer$stableprop|#static{}com_davils_kiro_application_addon_shortcut_config_ShortcutSettings_$serializer$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.config/shortcutConfiguration // com.davils.kiro.application.addon.shortcut.config/shortcutConfiguration|{}shortcutConfiguration[0]
+    final fun <get-shortcutConfiguration>(): com.davils.konfig.core/ConfigDefinition<com.davils.kiro.application.addon.shortcut.config/ShortcutSettings> // com.davils.kiro.application.addon.shortcut.config/shortcutConfiguration.<get-shortcutConfiguration>|<get-shortcutConfiguration>(){}[0]
+final val com.davils.kiro.application.addon.shortcut.dispatch/LocalKeyClaims // com.davils.kiro.application.addon.shortcut.dispatch/LocalKeyClaims|{}LocalKeyClaims[0]
+    final fun <get-LocalKeyClaims>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.application.addon.shortcut.dispatch/KeyClaims?> // com.davils.kiro.application.addon.shortcut.dispatch/LocalKeyClaims.<get-LocalKeyClaims>|<get-LocalKeyClaims>(){}[0]
+final val com.davils.kiro.application.addon.shortcut.dispatch/LocalKeymap // com.davils.kiro.application.addon.shortcut.dispatch/LocalKeymap|{}LocalKeymap[0]
+    final fun <get-LocalKeymap>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.application.addon.shortcut.keymap/Keymap?> // com.davils.kiro.application.addon.shortcut.dispatch/LocalKeymap.<get-LocalKeymap>|<get-LocalKeymap>(){}[0]
+final val com.davils.kiro.application.addon.shortcut.dispatch/com_davils_kiro_application_addon_shortcut_dispatch_KeyClaims$stableprop // com.davils.kiro.application.addon.shortcut.dispatch/com_davils_kiro_application_addon_shortcut_dispatch_KeyClaims$stableprop|#static{}com_davils_kiro_application_addon_shortcut_dispatch_KeyClaims$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.key/com_davils_kiro_application_addon_shortcut_key_KeySequence$stableprop // com.davils.kiro.application.addon.shortcut.key/com_davils_kiro_application_addon_shortcut_key_KeySequence$stableprop|#static{}com_davils_kiro_application_addon_shortcut_key_KeySequence$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.key/com_davils_kiro_application_addon_shortcut_key_Shortcut$stableprop // com.davils.kiro.application.addon.shortcut.key/com_davils_kiro_application_addon_shortcut_key_Shortcut$stableprop|#static{}com_davils_kiro_application_addon_shortcut_key_Shortcut$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Begun$stableprop // com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Begun$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Begun$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Found$stableprop // com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Found$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Found$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_None$stableprop // com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_None$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_None$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_KeymapFinding$stableprop // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_KeymapFinding$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_KeymapFinding$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Applied$stableprop // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Applied$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Applied$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Enforced$stableprop // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Enforced$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Enforced$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_NotStored$stableprop // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_NotStored$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_RebindResult_NotStored$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Refused$stableprop // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Refused$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Refused$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_UnknownAction$stableprop // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_UnknownAction$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_RebindResult_UnknownAction$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_ShortcutOverrides$stableprop // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_ShortcutOverrides$stableprop|#static{}com_davils_kiro_application_addon_shortcut_keymap_ShortcutOverrides$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyleKey // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyleKey|{}ShortcutOverviewStyleKey[0]
+    final fun <get-ShortcutOverviewStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyles> // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyleKey.<get-ShortcutOverviewStyleKey>|<get-ShortcutOverviewStyleKey>(){}[0]
+final val com.davils.kiro.application.addon.shortcut.overview/com_davils_kiro_application_addon_shortcut_overview_ShortcutOverviewStyle$stableprop // com.davils.kiro.application.addon.shortcut.overview/com_davils_kiro_application_addon_shortcut_overview_ShortcutOverviewStyle$stableprop|#static{}com_davils_kiro_application_addon_shortcut_overview_ShortcutOverviewStyle$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut.texts/com_davils_kiro_application_addon_shortcut_texts_ShortcutTexts_Overview$stableprop // com.davils.kiro.application.addon.shortcut.texts/com_davils_kiro_application_addon_shortcut_texts_ShortcutTexts_Overview$stableprop|#static{}com_davils_kiro_application_addon_shortcut_texts_ShortcutTexts_Overview$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut/ShortcutActions // com.davils.kiro.application.addon.shortcut/ShortcutActions|{}ShortcutActions[0]
+    final fun <get-ShortcutActions>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.shortcut.action/ShortcutAction> // com.davils.kiro.application.addon.shortcut/ShortcutActions.<get-ShortcutActions>|<get-ShortcutActions>(){}[0]
+final val com.davils.kiro.application.addon.shortcut/ShortcutHandlings // com.davils.kiro.application.addon.shortcut/ShortcutHandlings|{}ShortcutHandlings[0]
+    final fun <get-ShortcutHandlings>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.shortcut/ShortcutHandling> // com.davils.kiro.application.addon.shortcut/ShortcutHandlings.<get-ShortcutHandlings>|<get-ShortcutHandlings>(){}[0]
+final val com.davils.kiro.application.addon.shortcut/ShortcutStores // com.davils.kiro.application.addon.shortcut/ShortcutStores|{}ShortcutStores[0]
+    final fun <get-ShortcutStores>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.shortcut.keymap/ShortcutStore> // com.davils.kiro.application.addon.shortcut/ShortcutStores.<get-ShortcutStores>|<get-ShortcutStores>(){}[0]
+final val com.davils.kiro.application.addon.shortcut/Shortcuts // com.davils.kiro.application.addon.shortcut/Shortcuts|{}Shortcuts[0]
+    final fun <get-Shortcuts>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.shortcut/ShortcutsBuilder, com.davils.kiro.application.addon.shortcut/ShortcutsConfiguration, com.davils.kiro.application.addon.shortcut.keymap/Keymap> // com.davils.kiro.application.addon.shortcut/Shortcuts.<get-Shortcuts>|<get-Shortcuts>(){}[0]
+final val com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_Limits$stableprop // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_Limits$stableprop|#static{}com_davils_kiro_application_addon_shortcut_Limits$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent$stableprop // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent$stableprop|#static{}com_davils_kiro_application_addon_shortcut_ShortcutEvent$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Denied$stableprop // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Denied$stableprop|#static{}com_davils_kiro_application_addon_shortcut_ShortcutEvent_Denied$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Found$stableprop // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Found$stableprop|#static{}com_davils_kiro_application_addon_shortcut_ShortcutEvent_Found$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Started$stableprop // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Started$stableprop|#static{}com_davils_kiro_application_addon_shortcut_ShortcutEvent_Started$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutHandling$stableprop // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutHandling$stableprop|#static{}com_davils_kiro_application_addon_shortcut_ShortcutHandling$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutsBuilder$stableprop // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutsBuilder$stableprop|#static{}com_davils_kiro_application_addon_shortcut_ShortcutsBuilder$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutsConfiguration$stableprop // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutsConfiguration$stableprop|#static{}com_davils_kiro_application_addon_shortcut_ShortcutsConfiguration$stableprop[0]
+final val com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ViolationCodes$stableprop // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ViolationCodes$stableprop|#static{}com_davils_kiro_application_addon_shortcut_ViolationCodes$stableprop[0]
+
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.application.addon.shortcut.capture/shortcutCapture(com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture, com.davils.kiro.application.addon.shortcut.key/KeyPlatform = ...): androidx.compose.ui/Modifier // com.davils.kiro.application.addon.shortcut.capture/shortcutCapture|shortcutCapture@androidx.compose.ui.Modifier(com.davils.kiro.application.addon.shortcut.capture.ShortcutCapture;com.davils.kiro.application.addon.shortcut.key.KeyPlatform){}[0]
+final fun (com.davils.kiro.application.addon.config/ConfigBuilder).com.davils.kiro.application.addon.shortcut.config/shortcuts() // com.davils.kiro.application.addon.shortcut.config/shortcuts|shortcuts@com.davils.kiro.application.addon.config.ConfigBuilder(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutAction$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutAction$stableprop_getter|com_davils_kiro_application_addon_shortcut_action_ShortcutAction$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutActionBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutActionBuilder$stableprop_getter|com_davils_kiro_application_addon_shortcut_action_ShortcutActionBuilder$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutContext$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.action/com_davils_kiro_application_addon_shortcut_action_ShortcutContext$stableprop_getter|com_davils_kiro_application_addon_shortcut_action_ShortcutContext$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.action/shortcutAction(kotlin/String, com.davils.kiro.translation.core.message/Message, com.davils.kiro.application.addon.shortcut.action/ShortcutContext? = ..., kotlin/Function1<com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder, kotlin/Unit> = ...): com.davils.kiro.application.addon.shortcut.action/ShortcutAction // com.davils.kiro.application.addon.shortcut.action/shortcutAction|shortcutAction(kotlin.String;com.davils.kiro.translation.core.message.Message;com.davils.kiro.application.addon.shortcut.action.ShortcutContext?;kotlin.Function1<com.davils.kiro.application.addon.shortcut.action.ShortcutActionBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kiro.application.addon.shortcut.action/shortcutAction(kotlin/String, kotlin/String, com.davils.kiro.application.addon.shortcut.action/ShortcutContext? = ..., kotlin/Function1<com.davils.kiro.application.addon.shortcut.action/ShortcutActionBuilder, kotlin/Unit> = ...): com.davils.kiro.application.addon.shortcut.action/ShortcutAction // com.davils.kiro.application.addon.shortcut.action/shortcutAction|shortcutAction(kotlin.String;kotlin.String;com.davils.kiro.application.addon.shortcut.action.ShortcutContext?;kotlin.Function1<com.davils.kiro.application.addon.shortcut.action.ShortcutActionBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kiro.application.addon.shortcut.action/shortcutContext(kotlin/String, com.davils.kiro.translation.core.message/Message): com.davils.kiro.application.addon.shortcut.action/ShortcutContext // com.davils.kiro.application.addon.shortcut.action/shortcutContext|shortcutContext(kotlin.String;com.davils.kiro.translation.core.message.Message){}[0]
+final fun com.davils.kiro.application.addon.shortcut.action/shortcutContext(kotlin/String, kotlin/String): com.davils.kiro.application.addon.shortcut.action/ShortcutContext // com.davils.kiro.application.addon.shortcut.action/shortcutContext|shortcutContext(kotlin.String;kotlin.String){}[0]
+final fun com.davils.kiro.application.addon.shortcut.capture/com_davils_kiro_application_addon_shortcut_capture_ShortcutCapture$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.capture/com_davils_kiro_application_addon_shortcut_capture_ShortcutCapture$stableprop_getter|com_davils_kiro_application_addon_shortcut_capture_ShortcutCapture$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.capture/rememberShortcutCapture(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.application.addon.shortcut.capture/ShortcutCapture // com.davils.kiro.application.addon.shortcut.capture/rememberShortcutCapture|rememberShortcutCapture(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.config/com_davils_kiro_application_addon_shortcut_config_ShortcutSettings$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.config/com_davils_kiro_application_addon_shortcut_config_ShortcutSettings$stableprop_getter|com_davils_kiro_application_addon_shortcut_config_ShortcutSettings$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.config/com_davils_kiro_application_addon_shortcut_config_ShortcutSettings_$serializer$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.config/com_davils_kiro_application_addon_shortcut_config_ShortcutSettings_$serializer$stableprop_getter|com_davils_kiro_application_addon_shortcut_config_ShortcutSettings_$serializer$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.dispatch/ShortcutHandler(com.davils.kiro.application.addon.shortcut.action/ShortcutAction, kotlin/Boolean, kotlin.coroutines/SuspendFunction0<kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.application.addon.shortcut.dispatch/ShortcutHandler|ShortcutHandler(com.davils.kiro.application.addon.shortcut.action.ShortcutAction;kotlin.Boolean;kotlin.coroutines.SuspendFunction0<kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.dispatch/ShortcutHost(com.davils.kiro.application.addon.shortcut.keymap/Keymap, androidx.compose.ui/Modifier?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.application.addon.shortcut.dispatch/ShortcutHost|ShortcutHost(com.davils.kiro.application.addon.shortcut.keymap.Keymap;androidx.compose.ui.Modifier?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.dispatch/ShortcutLayer(androidx.compose.ui/Modifier?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.application.addon.shortcut.dispatch/ShortcutLayer|ShortcutLayer(androidx.compose.ui.Modifier?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.dispatch/ShortcutScope(com.davils.kiro.application.addon.shortcut.action/ShortcutContext, androidx.compose.ui/Modifier?, kotlin/Boolean, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.application.addon.shortcut.dispatch/ShortcutScope|ShortcutScope(com.davils.kiro.application.addon.shortcut.action.ShortcutContext;androidx.compose.ui.Modifier?;kotlin.Boolean;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.dispatch/com_davils_kiro_application_addon_shortcut_dispatch_KeyClaims$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.dispatch/com_davils_kiro_application_addon_shortcut_dispatch_KeyClaims$stableprop_getter|com_davils_kiro_application_addon_shortcut_dispatch_KeyClaims$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.dispatch/shortcutTextOf(com.davils.kiro.application.addon.shortcut.action/ShortcutAction, androidx.compose.runtime/Composer?, kotlin/Int): kotlin/String? // com.davils.kiro.application.addon.shortcut.dispatch/shortcutTextOf|shortcutTextOf(com.davils.kiro.application.addon.shortcut.action.ShortcutAction;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.key/com_davils_kiro_application_addon_shortcut_key_KeySequence$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.key/com_davils_kiro_application_addon_shortcut_key_KeySequence$stableprop_getter|com_davils_kiro_application_addon_shortcut_key_KeySequence$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.key/com_davils_kiro_application_addon_shortcut_key_Shortcut$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.key/com_davils_kiro_application_addon_shortcut_key_Shortcut$stableprop_getter|com_davils_kiro_application_addon_shortcut_key_Shortcut$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.key/sequence(com.davils.kiro.application.addon.shortcut.key/Shortcut, kotlin/Array<out com.davils.kiro.application.addon.shortcut.key/Shortcut>...): com.davils.kiro.application.addon.shortcut.key/KeySequence // com.davils.kiro.application.addon.shortcut.key/sequence|sequence(com.davils.kiro.application.addon.shortcut.key.Shortcut;kotlin.Array<out|com.davils.kiro.application.addon.shortcut.key.Shortcut>...){}[0]
+final fun com.davils.kiro.application.addon.shortcut.key/shortcut(kotlin/String, kotlin/Array<out com.davils.kiro.application.addon.shortcut.key/KeyModifier>...): com.davils.kiro.application.addon.shortcut.key/Shortcut // com.davils.kiro.application.addon.shortcut.key/shortcut|shortcut(kotlin.String;kotlin.Array<out|com.davils.kiro.application.addon.shortcut.key.KeyModifier>...){}[0]
+final fun com.davils.kiro.application.addon.shortcut.key/shortcutText(com.davils.kiro.application.addon.shortcut.key/KeySequence, com.davils.kiro.application.addon.shortcut.key/KeyPlatform = ...): kotlin/String // com.davils.kiro.application.addon.shortcut.key/shortcutText|shortcutText(com.davils.kiro.application.addon.shortcut.key.KeySequence;com.davils.kiro.application.addon.shortcut.key.KeyPlatform){}[0]
+final fun com.davils.kiro.application.addon.shortcut.key/shortcutText(com.davils.kiro.application.addon.shortcut.key/Shortcut, com.davils.kiro.application.addon.shortcut.key/KeyPlatform = ...): kotlin/String // com.davils.kiro.application.addon.shortcut.key/shortcutText|shortcutText(com.davils.kiro.application.addon.shortcut.key.Shortcut;com.davils.kiro.application.addon.shortcut.key.KeyPlatform){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Begun$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Begun$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Begun$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Found$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Found$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_Found$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_None$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap.internal/com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_None$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_internal_KeyMatch_None$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_KeymapFinding$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_KeymapFinding$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_KeymapFinding$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Applied$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Applied$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Applied$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Enforced$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Enforced$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Enforced$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_NotStored$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_NotStored$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_RebindResult_NotStored$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Refused$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Refused$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_RebindResult_Refused$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_UnknownAction$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_RebindResult_UnknownAction$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_RebindResult_UnknownAction$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_ShortcutOverrides$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.keymap/com_davils_kiro_application_addon_shortcut_keymap_ShortcutOverrides$stableprop_getter|com_davils_kiro_application_addon_shortcut_keymap_ShortcutOverrides$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.overview/PendingShortcut(androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.kbd/KbdStyle?, kotlin/String?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.application.addon.shortcut.overview/PendingShortcut|PendingShortcut(androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.kbd.KbdStyle?;kotlin.String?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.overview/ShortcutOverview(com.davils.kiro.application.addon.shortcut.action/ShortcutAction, androidx.compose.ui/Modifier?, com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverview|ShortcutOverview(com.davils.kiro.application.addon.shortcut.action.ShortcutAction;androidx.compose.ui.Modifier?;com.davils.kiro.application.addon.shortcut.overview.ShortcutOverviewStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.overview/ShortcutOverview(kotlin/Boolean, kotlin/Function1<kotlin/Boolean, kotlin/Unit>, androidx.compose.ui/Modifier?, com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.application.addon.shortcut.overview/ShortcutOverview|ShortcutOverview(kotlin.Boolean;kotlin.Function1<kotlin.Boolean,kotlin.Unit>;androidx.compose.ui.Modifier?;com.davils.kiro.application.addon.shortcut.overview.ShortcutOverviewStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.overview/com_davils_kiro_application_addon_shortcut_overview_ShortcutOverviewStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.overview/com_davils_kiro_application_addon_shortcut_overview_ShortcutOverviewStyle$stableprop_getter|com_davils_kiro_application_addon_shortcut_overview_ShortcutOverviewStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut.overview/shortcutOverviewStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.application.addon.shortcut.overview/ShortcutOverviewStyle // com.davils.kiro.application.addon.shortcut.overview/shortcutOverviewStyle|shortcutOverviewStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.application.addon.shortcut.texts/com_davils_kiro_application_addon_shortcut_texts_ShortcutTexts_Overview$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut.texts/com_davils_kiro_application_addon_shortcut_texts_ShortcutTexts_Overview$stableprop_getter|com_davils_kiro_application_addon_shortcut_texts_ShortcutTexts_Overview$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_Limits$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_Limits$stableprop_getter|com_davils_kiro_application_addon_shortcut_Limits$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent$stableprop_getter|com_davils_kiro_application_addon_shortcut_ShortcutEvent$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Denied$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Denied$stableprop_getter|com_davils_kiro_application_addon_shortcut_ShortcutEvent_Denied$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Found$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Found$stableprop_getter|com_davils_kiro_application_addon_shortcut_ShortcutEvent_Found$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Started$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutEvent_Started$stableprop_getter|com_davils_kiro_application_addon_shortcut_ShortcutEvent_Started$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutHandling$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutHandling$stableprop_getter|com_davils_kiro_application_addon_shortcut_ShortcutHandling$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutsBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutsBuilder$stableprop_getter|com_davils_kiro_application_addon_shortcut_ShortcutsBuilder$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutsConfiguration$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ShortcutsConfiguration$stableprop_getter|com_davils_kiro_application_addon_shortcut_ShortcutsConfiguration$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ViolationCodes$stableprop_getter(): kotlin/Int // com.davils.kiro.application.addon.shortcut/com_davils_kiro_application_addon_shortcut_ViolationCodes$stableprop_getter|com_davils_kiro_application_addon_shortcut_ViolationCodes$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.addon.shortcut/keymap(kotlinx.coroutines/CoroutineScope, com.davils.kiro.application.addon.shortcut.key/KeyPlatform = ..., kotlin/Function1<com.davils.kiro.application.addon.shortcut/ShortcutsBuilder, kotlin/Unit> = ...): com.davils.kiro.application.addon.shortcut.keymap/Keymap // com.davils.kiro.application.addon.shortcut/keymap|keymap(kotlinx.coroutines.CoroutineScope;com.davils.kiro.application.addon.shortcut.key.KeyPlatform;kotlin.Function1<com.davils.kiro.application.addon.shortcut.ShortcutsBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kiro.application.addon.shortcut/shortcutHandling(com.davils.kiro.application.addon.shortcut.action/ShortcutAction, kotlin.coroutines/SuspendFunction0<kotlin/Unit>): com.davils.kiro.application.addon.shortcut/ShortcutHandling // com.davils.kiro.application.addon.shortcut/shortcutHandling|shortcutHandling(com.davils.kiro.application.addon.shortcut.action.ShortcutAction;kotlin.coroutines.SuspendFunction0<kotlin.Unit>){}[0]
+final suspend fun (com.davils.kiro.application.addon.shortcut.keymap/Keymap).com.davils.kiro.application.addon.shortcut.keymap/reset(com.davils.kiro.application.addon.shortcut.action/ShortcutAction): com.davils.kiro.application.addon.shortcut.keymap/RebindResult // com.davils.kiro.application.addon.shortcut.keymap/reset|reset@com.davils.kiro.application.addon.shortcut.keymap.Keymap(com.davils.kiro.application.addon.shortcut.action.ShortcutAction){}[0]

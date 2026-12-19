@@ -1,0 +1,474 @@
+public final class com/davils/kiro/application/addon/shortcut/KeymapsKt {
+	public static final fun keymap (Lkotlinx/coroutines/CoroutineScope;Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;
+	public static synthetic fun keymap$default (Lkotlinx/coroutines/CoroutineScope;Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/Limits {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/shortcut/Limits;
+	public static final field MAX_ACTIONS I
+	public static final field MAX_BINDINGS I
+	public static final field MAX_BINDING_LENGTH I
+	public static final field MAX_ID_LENGTH I
+	public static final field MAX_ROLES I
+	public static final field MAX_ROLE_LENGTH I
+	public static final field MAX_STROKES I
+	public static final field MAX_TITLE_LENGTH I
+	public final fun getMAX_SEQUENCE_TIMEOUT-UwyO8pc ()J
+}
+
+public abstract class com/davils/kiro/application/addon/shortcut/ShortcutEvent : com/davils/konfetti/core/Event {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/application/addon/shortcut/ShortcutEvent$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutEvent$Denied : com/davils/kiro/application/addon/shortcut/ShortcutEvent {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getAction ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutEvent$Found : com/davils/kiro/application/addon/shortcut/ShortcutEvent {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/application/addon/shortcut/keymap/KeymapFinding;)V
+	public final fun getFinding ()Lcom/davils/kiro/application/addon/shortcut/keymap/KeymapFinding;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutEvent$Started : com/davils/kiro/application/addon/shortcut/ShortcutEvent {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getAction ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutExtensionsKt {
+	public static final fun getShortcutActions ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+	public static final fun getShortcutHandlings ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+	public static final fun getShortcutStores ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutHandling {
+	public static final field $stable I
+	public final fun getAction ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutHandlingKt {
+	public static final fun shortcutHandling (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/shortcut/ShortcutHandling;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	public final fun actions ([Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun handle (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lkotlin/jvm/functions/Function1;)V
+	public final fun principal (Lkotlinx/coroutines/flow/StateFlow;)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutsConfiguration : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public final fun getActions ()Ljava/util/List;
+	public final fun getPrincipal ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ShortcutsKt {
+	public static final fun getShortcuts ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/ViolationCodes {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/shortcut/ViolationCodes;
+	public final fun getCONFLICT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_ACTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_BINDING-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_HANDLER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_OPTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ROLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TITLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/action/ShortcutAction : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public final fun defaultsOn (Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;)Ljava/util/List;
+	public static synthetic fun defaultsOn$default (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;ILjava/lang/Object;)Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContext ()Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getRoles ()Ljava/util/Set;
+	public final fun getTitle ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun hashCode ()I
+	public final fun isAvailableInDialogs ()Z
+	public final fun isPreemptive ()Z
+	public final fun isProtected ()Z
+	public final fun isRepeatable ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/action/ShortcutActionBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	public final fun apple ([Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun binding (Lcom/davils/kiro/application/addon/shortcut/key/KeySequence;)V
+	public final fun binding (Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;)V
+	public final fun browser ([Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;)V
+	public final fun isAvailableInDialogs ()Z
+	public final fun isPreemptive ()Z
+	public final fun isProtected ()Z
+	public final fun isRepeatable ()Z
+	public final fun roles ([Ljava/lang/String;)V
+	public final fun setAvailableInDialogs (Z)V
+	public final fun setPreemptive (Z)V
+	public final fun setProtected (Z)V
+	public final fun setRepeatable (Z)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/action/ShortcutActionsKt {
+	public static final fun shortcutAction (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public static final fun shortcutAction (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public static synthetic fun shortcutAction$default (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public static synthetic fun shortcutAction$default (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;
+	public static final fun shortcutContext (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;
+	public static final fun shortcutContext (Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/action/ShortcutContext {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getTitle ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/capture/ShortcutCapture {
+	public static final field $stable I
+	public final fun getRecorded ()Lcom/davils/kiro/application/addon/shortcut/key/KeySequence;
+	public final fun isRecording ()Z
+	public final fun start ()V
+	public final fun stop ()V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/capture/ShortcutCapturesKt {
+	public static final fun rememberShortcutCapture (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/shortcut/capture/ShortcutCapture;
+	public static final fun shortcutCapture (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/shortcut/capture/ShortcutCapture;Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;)Landroidx/compose/ui/Modifier;
+	public static synthetic fun shortcutCapture$default (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/shortcut/capture/ShortcutCapture;Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/config/ShortcutConfigurationsKt {
+	public static final fun shortcuts (Lcom/davils/kiro/application/addon/config/ConfigBuilder;)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/config/ShortcutSettings {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/application/addon/shortcut/config/ShortcutSettings$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;J)V
+	public synthetic fun <init> (Ljava/util/Map;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBindings ()Ljava/util/Map;
+	public final fun getSequenceTimeoutMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/davils/kiro/application/addon/shortcut/config/ShortcutSettings$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/shortcut/config/ShortcutSettings$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/davils/kiro/application/addon/shortcut/config/ShortcutSettings;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/davils/kiro/application/addon/shortcut/config/ShortcutSettings;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/config/ShortcutSettings$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/config/ShortcutSettingsKt {
+	public static final fun getShortcutConfiguration ()Lcom/davils/konfig/core/ConfigDefinition;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/KeyClaims {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun claim (Ljava/lang/Object;Ljava/util/Set;)V
+	public final fun release (Ljava/lang/Object;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/KeyClaimsKt {
+	public static final fun getLocalKeyClaims ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutHandlersKt {
+	public static final fun ShortcutHandler (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun shortcutTextOf (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutHostKt {
+	public static final fun ShortcutHost (Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun getLocalKeymap ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutScopesKt {
+	public static final fun ShortcutLayer (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ShortcutScope (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutContext;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/key/KeyModifier : java/lang/Enum {
+	public static final field Alt Lcom/davils/kiro/application/addon/shortcut/key/KeyModifier;
+	public static final field Control Lcom/davils/kiro/application/addon/shortcut/key/KeyModifier;
+	public static final field Meta Lcom/davils/kiro/application/addon/shortcut/key/KeyModifier;
+	public static final field Primary Lcom/davils/kiro/application/addon/shortcut/key/KeyModifier;
+	public static final field Shift Lcom/davils/kiro/application/addon/shortcut/key/KeyModifier;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/shortcut/key/KeyModifier;
+	public static fun values ()[Lcom/davils/kiro/application/addon/shortcut/key/KeyModifier;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/key/KeyPlatform : java/lang/Enum {
+	public static final field AppleBrowser Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;
+	public static final field Browser Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;
+	public static final field Companion Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform$Companion;
+	public static final field Desktop Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;
+	public static final field MacOs Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isApple ()Z
+	public final fun isBrowser ()Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;
+	public static fun values ()[Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/key/KeyPlatform$Companion {
+	public final fun current ()Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/key/KeySequence {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/application/addon/shortcut/key/KeySequence$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getShortcuts ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/key/KeySequence$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/davils/kiro/application/addon/shortcut/key/KeySequence;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/key/KeysKt {
+	public static final fun sequence (Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;[Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;)Lcom/davils/kiro/application/addon/shortcut/key/KeySequence;
+	public static final fun shortcut (Ljava/lang/String;[Lcom/davils/kiro/application/addon/shortcut/key/KeyModifier;)Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;
+	public static final fun shortcutText (Lcom/davils/kiro/application/addon/shortcut/key/KeySequence;Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;)Ljava/lang/String;
+	public static final fun shortcutText (Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;)Ljava/lang/String;
+	public static synthetic fun shortcutText$default (Lcom/davils/kiro/application/addon/shortcut/key/KeySequence;Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun shortcutText$default (Lcom/davils/kiro/application/addon/shortcut/key/Shortcut;Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/key/Shortcut {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/application/addon/shortcut/key/Shortcut$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getModifiers ()Ljava/util/Set;
+	public fun hashCode ()I
+	public final fun isGlobal ()Z
+	public final fun isValid ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/key/Shortcut$Companion {
+	public final fun getNAMED_KEYS ()Ljava/util/Set;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/BindingSource : java/lang/Enum {
+	public static final field Changed Lcom/davils/kiro/application/addon/shortcut/keymap/BindingSource;
+	public static final field Default Lcom/davils/kiro/application/addon/shortcut/keymap/BindingSource;
+	public static final field Enforced Lcom/davils/kiro/application/addon/shortcut/keymap/BindingSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/shortcut/keymap/BindingSource;
+	public static fun values ()[Lcom/davils/kiro/application/addon/shortcut/keymap/BindingSource;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/FindingKind : java/lang/Enum {
+	public static final field Ambiguous Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field DuplicateAction Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field Invalid Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field Overridden Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field Protected Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field Reserved Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field Shadowed Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field TooMany Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field TypesCharacter Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field Unavailable Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static final field UnknownAction Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getSeverity ()Lcom/davils/kiro/application/addon/shortcut/keymap/FindingSeverity;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public static fun values ()[Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/FindingSeverity : java/lang/Enum {
+	public static final field Error Lcom/davils/kiro/application/addon/shortcut/keymap/FindingSeverity;
+	public static final field Info Lcom/davils/kiro/application/addon/shortcut/keymap/FindingSeverity;
+	public static final field Warning Lcom/davils/kiro/application/addon/shortcut/keymap/FindingSeverity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/shortcut/keymap/FindingSeverity;
+	public static fun values ()[Lcom/davils/kiro/application/addon/shortcut/keymap/FindingSeverity;
+}
+
+public abstract interface class com/davils/kiro/application/addon/shortcut/keymap/Keymap {
+	public abstract fun bindingsOf (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;)Ljava/util/List;
+	public abstract fun check (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Ljava/util/List;)Ljava/util/List;
+	public abstract fun getActions ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getFindings ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getPaused ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getPlatform ()Lcom/davils/kiro/application/addon/shortcut/key/KeyPlatform;
+	public abstract fun getRevision ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun rebind (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Ljava/util/List;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun rebind$default (Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Ljava/util/List;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun register (Ljava/util/List;)Lcom/davils/kiro/application/addon/shortcut/keymap/KeymapRegistration;
+	public abstract fun sourceOf (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;)Lcom/davils/kiro/application/addon/shortcut/keymap/BindingSource;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/KeymapFinding {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()Ljava/lang/String;
+	public final fun getBinding ()Lcom/davils/kiro/application/addon/shortcut/key/KeySequence;
+	public final fun getContext ()Ljava/lang/String;
+	public final fun getKind ()Lcom/davils/kiro/application/addon/shortcut/keymap/FindingKind;
+	public final fun getRival ()Ljava/lang/String;
+	public final fun getSource ()Lcom/davils/kiro/application/addon/shortcut/keymap/BindingSource;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/shortcut/keymap/KeymapRegistration {
+	public abstract fun close ()V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/KeymapResetsKt {
+	public static final fun reset (Lcom/davils/kiro/application/addon/shortcut/keymap/Keymap;Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/application/addon/shortcut/keymap/RebindResult {
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/RebindResult$Applied : com/davils/kiro/application/addon/shortcut/keymap/RebindResult {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/shortcut/keymap/RebindResult$Applied;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/RebindResult$Enforced : com/davils/kiro/application/addon/shortcut/keymap/RebindResult {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/shortcut/keymap/RebindResult$Enforced;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/RebindResult$NotStored : com/davils/kiro/application/addon/shortcut/keymap/RebindResult {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/shortcut/keymap/RebindResult$NotStored;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/RebindResult$Refused : com/davils/kiro/application/addon/shortcut/keymap/RebindResult {
+	public static final field $stable I
+	public final fun getFindings ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/RebindResult$UnknownAction : com/davils/kiro/application/addon/shortcut/keymap/RebindResult {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/shortcut/keymap/RebindResult$UnknownAction;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/ShortcutOverrides {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/application/addon/shortcut/keymap/ShortcutOverrides$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Set;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Set;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBindings ()Ljava/util/Map;
+	public final fun getEnforced ()Ljava/util/Set;
+	public final fun getSequenceTimeout-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/keymap/ShortcutOverrides$Companion {
+	public final fun getDEFAULT_SEQUENCE_TIMEOUT-UwyO8pc ()J
+}
+
+public abstract interface class com/davils/kiro/application/addon/shortcut/keymap/ShortcutStore {
+	public abstract fun change (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getOverrides ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/overview/PendingShortcutKt {
+	public static final fun PendingShortcut (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/kbd/KbdStyle;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewKt {
+	public static final fun ShortcutOverview (Lcom/davils/kiro/application/addon/shortcut/action/ShortcutAction;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ShortcutOverview (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/input/InputStyle;Lcom/davils/kiro/ui/components/kbd/KbdStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JFFFFLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-s7_XlPg (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/input/InputStyle;Lcom/davils/kiro/ui/components/kbd/KbdStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JFFFFLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyle;
+	public static synthetic fun copy-s7_XlPg$default (Lcom/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyle;Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/input/InputStyle;Lcom/davils/kiro/ui/components/kbd/KbdStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JFFFFLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDialog ()Lcom/davils/kiro/ui/components/dialog/DialogStyle;
+	public final fun getEmptyColor-0d7_KjU ()J
+	public final fun getEmptyText ()Ljava/lang/String;
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getGlobalTitle ()Ljava/lang/String;
+	public final fun getGroupColor-0d7_KjU ()J
+	public final fun getGroupStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getKey ()Lcom/davils/kiro/ui/components/kbd/KbdStyle;
+	public final fun getKeyGap-D9Ej5fM ()F
+	public final fun getMaxHeight-D9Ej5fM ()F
+	public final fun getPlaceholder ()Ljava/lang/String;
+	public final fun getRowGap-D9Ej5fM ()F
+	public final fun getRowStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getSearch ()Lcom/davils/kiro/ui/components/input/InputStyle;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyles {
+	public static final field Companion Lcom/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyle;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyles;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStylesKt {
+	public static final fun getShortcutOverviewStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun shortcutOverviewStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/shortcut/overview/ShortcutOverviewStyle;
+}
+
