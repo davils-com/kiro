@@ -16,7 +16,7 @@
 
 package com.davils.kiro.application.addon.desktop
 
-import com.davils.kiro.ui.window.tray.TrayNotification
+import com.davils.kiro.application.addon.desktop.notification.Notifications
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -36,13 +36,9 @@ public interface DesktopShell {
     public val trayVisibility: StateFlow<Boolean>
 
     /**
-     * Sends a notification, which the operating system shows next to the tray. One that is sent while the application
-     * starts waits for the tray.
+     * The notifications of the application.
      *
-     * @param notification the notification.
-     * @return whether it was sent; `false` when the application has no tray, the desktop offers none or a text of the
-     *   notification is longer than [Limits.MAX_TEXT_LENGTH].
      * @since 1.0.0
      */
-    public fun notify(notification: TrayNotification): Boolean
+    public val notifications: Notifications
 }

@@ -24,7 +24,15 @@ import java.util.concurrent.CopyOnWriteArrayList
 internal class RecordingSession(override val application: Application) : DesktopSession {
     val calls: MutableList<String> = CopyOnWriteArrayList()
 
+    val launched: MutableList<suspend DesktopSession.() -> Unit> = CopyOnWriteArrayList()
+
     override val router: Router get() = error("The tray asks for no router")
+
+    suspend fun carryOut() {
+        val actions = launched.toList()
+        launched.clear()
+        actions.forEach { action -> action() }
+    }
 
     override fun show() {
         calls += "show"
@@ -36,5 +44,6 @@ internal class RecordingSession(override val application: Application) : Desktop
 
     override fun launch(action: suspend DesktopSession.() -> Unit) {
         calls += "launch"
+        launched += action
     }
 }

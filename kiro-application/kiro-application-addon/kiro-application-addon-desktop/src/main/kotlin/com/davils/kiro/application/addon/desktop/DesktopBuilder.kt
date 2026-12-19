@@ -16,6 +16,8 @@
 
 package com.davils.kiro.application.addon.desktop
 
+import com.davils.kiro.application.addon.desktop.notification.NotificationsBuilder
+import com.davils.kiro.application.addon.desktop.notification.NotificationsConfiguration
 import com.davils.kiro.application.addon.desktop.splash.SplashBuilder
 import com.davils.kiro.application.addon.desktop.splash.SplashConfiguration
 import com.davils.kiro.application.addon.desktop.tray.TrayBuilder
@@ -24,7 +26,8 @@ import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 
 /**
- * Describes the addon [Desktop]: its splash screen and its tray, each at most once. What is not described is not shown.
+ * Describes the addon [Desktop]: its splash screen, its tray and its notifications, each at most once. What is not
+ * described is not shown.
  *
  * Not thread-safe: a builder is used only while its block runs.
  *
@@ -34,6 +37,7 @@ import com.davils.kore.core.dsl.ValidatingBuilder
 public class DesktopBuilder internal constructor() : ValidatingBuilder<DesktopConfiguration>() {
     private var splash: SplashConfiguration? = null
     private var tray: TrayConfiguration? = null
+    private var notifications: NotificationsConfiguration? = null
 
     override val subject: String get() = "desktop"
 
@@ -59,5 +63,21 @@ public class DesktopBuilder internal constructor() : ValidatingBuilder<DesktopCo
         tray = described ?: tray
     }
 
-    override fun assemble(): DesktopConfiguration = DesktopConfiguration(splash = splash, tray = tray)
+    /**
+     * Describes the notifications of the system. Without it, notifications go to the tray only.
+     *
+     * @param block describes them.
+     * @since 1.0.0
+     */
+    public fun notifications(block: NotificationsBuilder.() -> Unit = {}) {
+        val described = nested(
+            builder = NotificationsBuilder(),
+            property = DesktopConfiguration::notifications,
+            block = block,
+        )
+        notifications = described ?: notifications
+    }
+
+    override fun assemble(): DesktopConfiguration =
+        DesktopConfiguration(splash = splash, tray = tray, notifications = notifications)
 }

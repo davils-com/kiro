@@ -58,4 +58,32 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val MISSING_ICON: ViolationCode = ViolationCode("kiro.application.desktop.missing-icon")
+
+    /**
+     * The id of the application for its notifications has a character the systems do not take, or is too long.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_APPLICATION_ID: ViolationCode = ViolationCode("kiro.application.desktop.invalid-application-id")
+
+    /**
+     * The application asks for no notification or more than [Limits.MAX_PER_MINUTE] within a minute.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_RATE: ViolationCode = ViolationCode("kiro.application.desktop.invalid-rate")
+
+    /**
+     * A notification has more than [Limits.MAX_ACTIONS] actions.
+     *
+     * @since 1.0.0
+     */
+    public val TOO_MANY_ACTIONS: ViolationCode = ViolationCode("kiro.application.desktop.too-many-actions")
+
+    /**
+     * Two actions of a notification have the same id.
+     *
+     * @since 1.0.0
+     */
+    public val DUPLICATE_ACTION: ViolationCode = ViolationCode("kiro.application.desktop.duplicate-action")
 }

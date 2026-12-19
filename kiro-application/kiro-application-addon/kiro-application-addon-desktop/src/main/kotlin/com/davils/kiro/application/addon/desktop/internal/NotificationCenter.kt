@@ -1,0 +1,231 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@file:OptIn(DavilsInternal::class)
+
+package com.davils.kiro.application.addon.desktop.internal
+
+import com.davils.kaddon.core.addon.AddonContext
+import com.davils.kiro.application.addon.desktop.Limits
+import com.davils.kiro.application.addon.desktop.notification.Notification
+import com.davils.kiro.application.addon.desktop.notification.NotificationAvailability
+import com.davils.kiro.application.addon.desktop.notification.NotificationRefusal
+import com.davils.kiro.application.addon.desktop.notification.NotificationRoute
+import com.davils.kiro.application.addon.desktop.notification.Notifications
+import com.davils.kiro.application.addon.desktop.notification.NotificationsConfiguration
+import com.davils.kiro.application.addon.desktop.notification.PermissionRequest
+import com.davils.kiro.application.addon.desktop.notification.SentNotification
+import com.davils.kiro.application.addon.desktop.notification.applicationIdOf
+import com.davils.kiro.application.addon.desktop.notification.isText
+import com.davils.kiro.application.addon.navigation.ui.DesktopSession
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
+import com.davils.kiro.ui.window.notification.NotificationButton
+import com.davils.kiro.ui.window.notification.NotificationCapabilities
+import com.davils.kiro.ui.window.notification.NotificationHost
+import com.davils.kiro.ui.window.notification.NotificationIdentity
+import com.davils.kiro.ui.window.notification.NotificationPermission
+import com.davils.kiro.ui.window.notification.NotificationSpec
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicLong
+
+internal class NotificationCenter(
+    private val context: AddonContext,
+    private val configuration: NotificationsConfiguration?,
+    private val tray: TrayBubbles,
+) : Notifications {
+    private val telemetry: NotificationTelemetry = NotificationTelemetry(context)
+    private val clicks: NotificationClicks = NotificationClicks(telemetry)
+    private val numbers: AtomicLong = AtomicLong()
+    private val found: MutableStateFlow<NotificationAvailability> = MutableStateFlow(availabilityOf(NONE))
+    private val limit: RateLimit = RateLimit(
+        maximum = configuration?.maximumPerMinute ?: Limits.MAX_PER_MINUTE,
+        timeSource = context.timeSource,
+    )
+    private val opening: Deferred<NotificationHost?> = context.scope.async(context.dispatcher) { open() }
+
+    override val availability: StateFlow<NotificationAvailability> = found.asStateFlow()
+
+    fun begin() {
+        if (configuration?.permission != PermissionRequest.OnStart) return
+        val _ = context.scope.launch(context.dispatcher) { val _ = requestPermission() }
+    }
+
+    fun attach(session: DesktopSession) {
+        clicks.attach(session)
+    }
+
+    fun detach(session: DesktopSession) {
+        clicks.detach(session)
+    }
+
+    suspend fun close() {
+        val host = opening.await() ?: return
+        clicks.actionable().forEach { id -> host.withdraw(id) }
+        host.close()
+    }
+
+    override suspend fun requestPermission(): NotificationPermission {
+        val host = opening.await() ?: return found.value.permission
+        return host.requestPermission().also(::seen)
+    }
+
+    override suspend fun send(notification: Notification): Outcome<SentNotification, NotificationRefusal> {
+        val id = notification.tag ?: "${context.host.instance}-${numbers.incrementAndGet()}"
+        val spec = specOf(id = id, notification = notification)
+        val outcome = spec?.let { resolved -> delivered(resolved, notification) }
+            ?: Outcome.Failure(NotificationRefusal.InvalidText)
+        outcome.failureOrNull()?.let(telemetry::refused)
+        outcome.getOrNull()?.let { sent -> telemetry.sent(sent.route) }
+        return outcome
+    }
+
+    override fun toString(): String = "Notifications(${found.value.route})"
+
+    private suspend fun delivered(
+        spec: NotificationSpec,
+        notification: Notification,
+    ): Outcome<SentNotification, NotificationRefusal> {
+        val host = opening.await()
+        val refusal = refusalOf(host)
+        if (refusal != null) return Outcome.Failure(refusal)
+        return host?.let { system -> shown(system, spec, notification) } ?: bubbled(spec)
+    }
+
+    private suspend fun refusalOf(host: NotificationHost?): NotificationRefusal? {
+        val permission = host?.let { system -> permitted(system) } ?: NotificationPermission.Granted
+        val isReachable = host != null || tray.isOffered
+        val known = listOf(
+            NotificationRefusal.Unavailable to !isReachable,
+            NotificationRefusal.NoPermission to (permission != NotificationPermission.Granted),
+        )
+        val first = known.firstOrNull { [_, isRefused] -> isRefused }
+        return first?.first ?: NotificationRefusal.TooMany.takeUnless { limit.tryTake() }
+    }
+
+    private suspend fun permitted(host: NotificationHost): NotificationPermission {
+        val now = host.permission()
+        val isAsking = configuration?.permission == PermissionRequest.OnFirstNotification
+        val permission = now.takeUnless { isAsking && now == NotificationPermission.Undecided }
+        return (permission ?: host.requestPermission()).also(::seen)
+    }
+
+    private suspend fun shown(
+        host: NotificationHost,
+        spec: NotificationSpec,
+        notification: Notification,
+    ): Outcome<SentNotification, NotificationRefusal> {
+        clicks.expect(id = spec.id, notification = notification)
+        val isShown = host.show(spec)
+        if (isShown) return Outcome.Success(sent(host, spec.id, notification))
+        clicks.forget(id = spec.id, notification = notification)
+        return Outcome.Failure(NotificationRefusal.Failed)
+    }
+
+    private fun sent(host: NotificationHost, id: String, notification: Notification): SentNotification =
+        SentNotification(NotificationRoute.System) {
+            val isThere = clicks.forget(id = id, notification = notification)
+            if (isThere) host.withdraw(id)
+        }
+
+    private fun bubbled(spec: NotificationSpec): Outcome<SentNotification, NotificationRefusal> {
+        tray.show(spec)
+        return Outcome.Success(SentNotification(NotificationRoute.Tray) {})
+    }
+
+    private suspend fun open(): NotificationHost? {
+        val described = configuration ?: return unopened()
+        val name = context.host.name
+        val identity = NotificationIdentity(
+            applicationId = described.applicationId ?: applicationIdOf(name),
+            name = described.name ?: name,
+        )
+        val opened = described.hosts.open(identity = identity, scope = context.scope, onSignal = clicks::signal)
+        val host = opened.getOrNull()
+        val obstacle = opened.failureOrNull()
+        val route = NotificationRoute.System.takeIf { host != null } ?: tray.route
+        found.value = NotificationAvailability(
+            route = route,
+            capabilities = host?.capabilities ?: NONE,
+            permission = host?.permission() ?: NotificationPermission.Granted,
+            obstacle = obstacle,
+        )
+        if (host != null) telemetry.opened()
+        obstacle?.let { reason -> telemetry.blocked(obstacle = reason, route = route) }
+        return host
+    }
+
+    private fun unopened(): NotificationHost? {
+        found.update { now -> availabilityOf(now.capabilities, tray.route) }
+        return null
+    }
+
+    private fun seen(permission: NotificationPermission) {
+        found.update { now ->
+            NotificationAvailability(
+                route = now.route,
+                capabilities = now.capabilities,
+                permission = permission,
+                obstacle = now.obstacle,
+            )
+        }
+    }
+
+    private fun specOf(id: String, notification: Notification): NotificationSpec? {
+        val formats = clicks.session?.run { application.formats.value } ?: Formats(Language.Root)
+        val title = notification.title.text(formats)
+        val message = notification.message?.text(formats).orEmpty()
+        val buttons = notification.actions.map { action ->
+            NotificationButton(id = action.id, label = action.label.text(formats))
+        }
+        val lines = buttons.map(NotificationButton::label) + title
+        val isValid = lines.all { line -> isText(line, Limits.MAX_TEXT_LENGTH) }
+        if (!isValid || message.length > Limits.MAX_MESSAGE_LENGTH) return null
+        return NotificationSpec(
+            id = id,
+            title = title,
+            message = message,
+            urgency = notification.urgency,
+            isSilent = notification.isSilent,
+            buttons = buttons,
+        )
+    }
+
+    private companion object {
+        val NONE: NotificationCapabilities =
+            NotificationCapabilities(hasButtons = false, isReplacing = false, isResponsive = false)
+
+        fun availabilityOf(
+            capabilities: NotificationCapabilities,
+            route: NotificationRoute = NotificationRoute.None,
+        ): NotificationAvailability = NotificationAvailability(
+            route = route,
+            capabilities = capabilities,
+            permission = NotificationPermission.Granted,
+            obstacle = null,
+        )
+    }
+}

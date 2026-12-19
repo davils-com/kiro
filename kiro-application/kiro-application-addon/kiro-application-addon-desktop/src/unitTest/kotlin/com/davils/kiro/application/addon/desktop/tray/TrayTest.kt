@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import com.davils.kaddon.core.addon.AddonId
-import com.davils.kiro.application.addon.desktop.Limits
 import com.davils.kiro.application.addon.desktop.fixture.ENTRIES_ID
 import com.davils.kiro.application.addon.desktop.fixture.RecordingLogging
 import com.davils.kiro.application.addon.desktop.fixture.TrayStage
@@ -32,9 +31,12 @@ import com.davils.kiro.application.addon.desktop.fixture.WAIT
 import com.davils.kiro.application.addon.desktop.fixture.entriesAddon
 import com.davils.kiro.application.addon.desktop.fixture.mark
 import com.davils.kiro.application.addon.desktop.fixture.trayUiTest
+import com.davils.kiro.application.addon.desktop.notification.NotificationRoute
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.menubar.native.NativeMenuEntry
-import com.davils.kiro.ui.window.tray.TrayNotification
+import com.davils.kiro.ui.window.notification.NotificationSpec
+import com.davils.kiro.ui.window.notification.NotificationUrgency
+import com.davils.kiro.ui.window.tray.TrayNotificationType
 import com.davils.knot.failure.FailureOrigin
 import com.davils.knot.failure.UnexpectedFailure
 import com.davils.kore.core.annotation.DavilsInternal
@@ -61,6 +63,15 @@ private fun labelOf(entry: NativeMenuEntry): String = when (entry) {
     NativeMenuEntry.Separator -> RULE
 }
 
+private fun specOf(urgency: NotificationUrgency): NotificationSpec = NotificationSpec(
+    id = urgency.name,
+    title = "Done",
+    message = "The export is ready.",
+    urgency = urgency,
+    isSilent = false,
+    buttons = emptyList(),
+)
+
 private val TrayStage.labels: List<String> get() = entries.map(::labelOf)
 
 private fun TrayStage.click(label: String) {
@@ -75,8 +86,7 @@ class TrayTest : FunSpec({
             trayUiTest(tray = { icon { mark } }) { stage ->
                 stage.spec.tooltip shouldBe "studio"
                 stage.entries shouldBe emptyList()
-                stage.shell.trayVisibility.value shouldBe true
-                "${stage.shell}" shouldBe "DesktopShell(trayVisibility=true)"
+                stage.presence.visibility.value shouldBe true
                 runOnIdle { stage.spec.onAction() }
                 stage.session.calls shouldBe listOf("show")
             }
@@ -96,13 +106,13 @@ class TrayTest : FunSpec({
             }
         }
 
-        test("sends a notification, and refuses one that is too long") {
+        test("shows the notifications that the system cannot show") {
             trayUiTest(tray = { icon { mark } }) { stage ->
-                val notification = TrayNotification(title = "Done", message = "The export is ready.")
-                stage.shell.notify(notification) shouldBe true
-                waitUntil(timeoutMillis = WAIT) { stage.host.notifications == listOf(notification) }
-                val long = "a".repeat(Limits.MAX_TEXT_LENGTH + 1)
-                stage.shell.notify(TrayNotification(title = "Done", message = long)) shouldBe false
+                stage.presence.bubbles.route shouldBe NotificationRoute.Tray
+                NotificationUrgency.entries.forEach { urgency -> stage.presence.bubbles.show(specOf(urgency)) }
+                waitUntil(timeoutMillis = WAIT) { stage.host.notifications.size == NotificationUrgency.entries.size }
+                stage.host.notifications.map { bubble -> bubble.type } shouldBe
+                    listOf(TrayNotificationType.None, TrayNotificationType.Info, TrayNotificationType.Warning)
             }
         }
 
@@ -117,8 +127,9 @@ class TrayTest : FunSpec({
             ) { stage ->
                 waitUntil(timeoutMillis = WAIT) { calls.size == 1 }
                 stage.host.shown shouldBe emptyList()
-                stage.shell.trayVisibility.value shouldBe false
-                stage.shell.notify(TrayNotification(title = "Done", message = "Ready")) shouldBe false
+                stage.presence.visibility.value shouldBe false
+                stage.presence.bubbles.isOffered shouldBe false
+                stage.presence.bubbles.route shouldBe NotificationRoute.None
             }
         }
     }

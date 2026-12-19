@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.addon.desktop
 
+import com.davils.kiro.application.addon.desktop.notification.NotificationsConfiguration
 import com.davils.kiro.application.addon.desktop.splash.SplashConfiguration
 import com.davils.kiro.application.addon.desktop.tray.TrayConfiguration
 import com.davils.kore.core.validation.Validatable
@@ -28,11 +29,13 @@ import com.davils.kore.core.validation.ValidationScope
  *
  * @property splash the splash screen, or `null` for none.
  * @property tray the tray, or `null` for none.
+ * @property notifications the notifications of the system, or `null` for those at the tray only.
  * @since 1.0.0
  */
 public class DesktopConfiguration internal constructor(
     public val splash: SplashConfiguration?,
     public val tray: TrayConfiguration?,
+    public val notifications: NotificationsConfiguration?,
 ) : Validatable {
     override fun ValidationScope.validate(): Unit = Unit
 
@@ -42,5 +45,6 @@ public class DesktopConfiguration internal constructor(
      * @return the configuration as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "DesktopConfiguration(splash=${splash != null}, tray=${tray != null})"
+    override fun toString(): String = "DesktopConfiguration(splash=${splash != null}, tray=${tray != null}, " +
+        "notifications=${notifications != null})"
 }

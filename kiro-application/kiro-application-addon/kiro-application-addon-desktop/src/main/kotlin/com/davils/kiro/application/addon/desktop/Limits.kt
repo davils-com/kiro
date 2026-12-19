@@ -26,7 +26,8 @@ import kotlin.time.Duration.Companion.minutes
  */
 public object Limits {
     /**
-     * The longest text of a splash screen, a tooltip and a notification, in characters.
+     * The longest text of a splash screen, a tooltip and the title and the actions of a
+     * notification, in characters.
      *
      * @since 1.0.0
      */
@@ -38,6 +39,48 @@ public object Limits {
      * @since 1.0.0
      */
     public const val MAX_STEPS: Int = 64
+
+    /**
+     * The longest text below the title of a notification, in characters.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_MESSAGE_LENGTH: Int = 1_024
+
+    /**
+     * The most actions of a notification.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_ACTIONS: Int = 3
+
+    /**
+     * The longest id of an application for its notifications, in characters.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_APPLICATION_ID_LENGTH: Int = 128
+
+    /**
+     * The most notifications an application may ask for within a minute.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_PER_MINUTE: Int = 600
+
+    /**
+     * The most notifications whose actions are remembered; an older one shows the window when it is clicked.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_REMEMBERED: Int = 256
+
+    /**
+     * The most clicks that wait until the application shows itself; the oldest is dropped.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_WAITING_CLICKS: Int = 16
 
     /**
      * The longest time a splash screen may ask to show at least.

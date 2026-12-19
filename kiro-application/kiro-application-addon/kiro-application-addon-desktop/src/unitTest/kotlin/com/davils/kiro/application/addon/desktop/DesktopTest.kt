@@ -24,10 +24,13 @@ import com.davils.kiro.application.addon.desktop.fixture.Home
 import com.davils.kiro.application.addon.desktop.fixture.Main
 import com.davils.kiro.application.addon.desktop.fixture.mark
 import com.davils.kiro.application.addon.desktop.fixture.scoped
+import com.davils.kiro.application.addon.desktop.notification.NotificationRefusal
+import com.davils.kiro.application.addon.desktop.notification.NotificationRoute
+import com.davils.kiro.application.addon.desktop.notification.notification
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.testing.testApplication
-import com.davils.kiro.ui.window.tray.TrayNotification
 import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
 import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.assertions.throwables.shouldThrow
@@ -76,12 +79,14 @@ class DesktopTest : FunSpec({
                 application.start().failureOrNull() shouldBe null
                 val shell = checkNotNull(application.host.addons.find(Desktop))
                 shell.trayVisibility.value shouldBe false
-                shell.notify(TrayNotification(title = "Done", message = "Ready")) shouldBe true
+                val sent = shell.notifications.send(notification("Done"))
+                sent.getOrNull()?.route shouldBe NotificationRoute.Tray
+                "$shell" shouldBe "DesktopShell(trayVisibility=false, Notifications(Tray))"
                 application.stop().isClean shouldBe true
             }
         }
 
-        test("sends no notification without a tray") {
+        test("sends no notification without a tray and without those of the system") {
             scoped { scope ->
                 val application = testApplication(scope) {
                     kaddon {
@@ -91,7 +96,8 @@ class DesktopTest : FunSpec({
                 }
                 application.start().failureOrNull() shouldBe null
                 val shell = checkNotNull(application.host.addons.find(Desktop))
-                shell.notify(TrayNotification(title = "Done", message = "Ready")) shouldBe false
+                val sent = shell.notifications.send(notification("Done"))
+                sent.failureOrNull() shouldBe NotificationRefusal.Unavailable
                 val _ = application.stop()
             }
         }
@@ -128,11 +134,11 @@ class DesktopTest : FunSpec({
                     tooltip = "Studio"
                 }
             }
-            "$configuration" shouldBe "DesktopConfiguration(splash=true, tray=true)"
+            "$configuration" shouldBe "DesktopConfiguration(splash=true, tray=true, notifications=false)"
             checkNotNull(configuration.splash).toString() shouldBe "SplashConfiguration(steps=1, minimumDuration=2s)"
             checkNotNull(configuration.tray).toString() shouldBe "TrayConfiguration(hasTooltip=true)"
             configuration.tray.tooltip shouldBe "Studio"
-            "${configured {}}" shouldBe "DesktopConfiguration(splash=false, tray=false)"
+            "${configured {}}" shouldBe "DesktopConfiguration(splash=false, tray=false, notifications=false)"
         }
 
         test("shows in its block what was set before") {

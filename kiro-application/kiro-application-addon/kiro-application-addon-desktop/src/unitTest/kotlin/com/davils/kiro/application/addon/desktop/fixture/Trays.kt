@@ -29,8 +29,8 @@ import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.desktop.TrayEntries
-import com.davils.kiro.application.addon.desktop.internal.DesktopShellImpl
 import com.davils.kiro.application.addon.desktop.internal.TrayPart
+import com.davils.kiro.application.addon.desktop.internal.TrayPresence
 import com.davils.kiro.application.addon.desktop.tray.TrayBuilder
 import com.davils.kiro.application.addon.desktop.tray.TrayEntry
 import com.davils.kiro.application.core.ApplicationBuilder
@@ -101,19 +101,19 @@ internal fun trayUiTest(
             }
             val started = withContext(dispatcher) { described.start() }
             started.failureOrNull() shouldBe null
-            val shell = DesktopShellImpl(isDescribed = true)
+            val presence = TrayPresence(isDescribed = true)
             val builder = TrayBuilder()
             builder.tray()
             val part = TrayPart(
                 tray = builder.build(),
                 name = "studio",
                 contributions = checkNotNull(declared),
-                shell = shell,
+                presence = presence,
             )
             val stage = TrayStage(
                 application = described,
                 host = TrayHostMock(isSupported = isSupported),
-                shell = shell,
+                presence = presence,
                 part = part,
             )
             setContent { stage.Show() }

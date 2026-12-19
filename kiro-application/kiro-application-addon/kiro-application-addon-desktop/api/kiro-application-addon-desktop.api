@@ -3,6 +3,8 @@ public final class com/davils/kiro/application/addon/desktop/DesktopBuilder : co
 	protected fun assemble ()Lcom/davils/kiro/application/addon/desktop/DesktopConfiguration;
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	protected fun getSubject ()Ljava/lang/String;
+	public final fun notifications (Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun notifications$default (Lcom/davils/kiro/application/addon/desktop/DesktopBuilder;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun splash (Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun splash$default (Lcom/davils/kiro/application/addon/desktop/DesktopBuilder;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun tray (Lkotlin/jvm/functions/Function1;)V
@@ -10,6 +12,7 @@ public final class com/davils/kiro/application/addon/desktop/DesktopBuilder : co
 
 public final class com/davils/kiro/application/addon/desktop/DesktopConfiguration : com/davils/kore/core/validation/Validatable {
 	public static final field $stable I
+	public final fun getNotifications ()Lcom/davils/kiro/application/addon/desktop/notification/NotificationsConfiguration;
 	public final fun getSplash ()Lcom/davils/kiro/application/addon/desktop/splash/SplashConfiguration;
 	public final fun getTray ()Lcom/davils/kiro/application/addon/desktop/tray/TrayConfiguration;
 	public fun toString ()Ljava/lang/String;
@@ -25,26 +28,190 @@ public final class com/davils/kiro/application/addon/desktop/DesktopKt {
 }
 
 public abstract interface class com/davils/kiro/application/addon/desktop/DesktopShell {
+	public abstract fun getNotifications ()Lcom/davils/kiro/application/addon/desktop/notification/Notifications;
 	public abstract fun getTrayVisibility ()Lkotlinx/coroutines/flow/StateFlow;
-	public abstract fun notify (Lcom/davils/kiro/ui/window/tray/TrayNotification;)Z
 }
 
 public final class com/davils/kiro/application/addon/desktop/Limits {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kiro/application/addon/desktop/Limits;
+	public static final field MAX_ACTIONS I
+	public static final field MAX_APPLICATION_ID_LENGTH I
+	public static final field MAX_MESSAGE_LENGTH I
+	public static final field MAX_PER_MINUTE I
+	public static final field MAX_REMEMBERED I
 	public static final field MAX_STEPS I
 	public static final field MAX_TEXT_LENGTH I
+	public static final field MAX_WAITING_CLICKS I
 	public final fun getMAX_MINIMUM_DURATION-UwyO8pc ()J
 }
 
 public final class com/davils/kiro/application/addon/desktop/ViolationCodes {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/davils/kiro/application/addon/desktop/ViolationCodes;
+	public final fun getDUPLICATE_ACTION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_STEP-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_APPLICATION_ID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_DURATION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_RATE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_TEXT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_ICON-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_ACTIONS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTOO_MANY_STEPS-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/Notification : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public final fun getActions ()Ljava/util/List;
+	public final fun getMessage ()Lcom/davils/kiro/translation/core/message/Message;
+	public final fun getTag ()Ljava/lang/String;
+	public final fun getTitle ()Lcom/davils/kiro/translation/core/message/Message;
+	public final fun getUrgency ()Lcom/davils/kiro/ui/window/notification/NotificationUrgency;
+	public final fun isSilent ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationAction {
+	public static final field $stable I
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Lcom/davils/kiro/translation/core/message/Message;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationAvailability {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCapabilities ()Lcom/davils/kiro/ui/window/notification/NotificationCapabilities;
+	public final fun getObstacle ()Lcom/davils/kiro/ui/window/notification/NotificationObstacle;
+	public final fun getPermission ()Lcom/davils/kiro/ui/window/notification/NotificationPermission;
+	public final fun getRoute ()Lcom/davils/kiro/application/addon/desktop/notification/NotificationRoute;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	public final fun action (Ljava/lang/String;Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function2;)V
+	public final fun action (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	protected fun assemble ()Lcom/davils/kiro/application/addon/desktop/notification/Notification;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun getTag ()Ljava/lang/String;
+	public final fun getUrgency ()Lcom/davils/kiro/ui/window/notification/NotificationUrgency;
+	public final fun isSilent ()Z
+	public final fun message (Lcom/davils/kiro/translation/core/message/Message;)V
+	public final fun message (Ljava/lang/String;)V
+	public final fun onActivate (Lkotlin/jvm/functions/Function2;)V
+	public final fun setSilent (Z)V
+	public final fun setTag (Ljava/lang/String;)V
+	public final fun setUrgency (Lcom/davils/kiro/ui/window/notification/NotificationUrgency;)V
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationDescriptionsKt {
+	public static final fun notification (Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/desktop/notification/Notification;
+	public static final fun notification (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/desktop/notification/Notification;
+	public static synthetic fun notification$default (Lcom/davils/kiro/translation/core/message/Message;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/desktop/notification/Notification;
+	public static synthetic fun notification$default (Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/desktop/notification/Notification;
+}
+
+public abstract class com/davils/kiro/application/addon/desktop/notification/NotificationEvent : com/davils/konfetti/core/Event {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/application/addon/desktop/notification/NotificationEvent$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationEvent$Clicked : com/davils/kiro/application/addon/desktop/notification/NotificationEvent {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getAction ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationEvent$Refused : com/davils/kiro/application/addon/desktop/notification/NotificationEvent {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/application/addon/desktop/notification/NotificationRefusal;)V
+	public final fun getRefusal ()Lcom/davils/kiro/application/addon/desktop/notification/NotificationRefusal;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationEvent$Sent : com/davils/kiro/application/addon/desktop/notification/NotificationEvent {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/application/addon/desktop/notification/NotificationRoute;)V
+	public final fun getRoute ()Lcom/davils/kiro/application/addon/desktop/notification/NotificationRoute;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationRefusal : java/lang/Enum {
+	public static final field Failed Lcom/davils/kiro/application/addon/desktop/notification/NotificationRefusal;
+	public static final field InvalidText Lcom/davils/kiro/application/addon/desktop/notification/NotificationRefusal;
+	public static final field NoPermission Lcom/davils/kiro/application/addon/desktop/notification/NotificationRefusal;
+	public static final field TooMany Lcom/davils/kiro/application/addon/desktop/notification/NotificationRefusal;
+	public static final field Unavailable Lcom/davils/kiro/application/addon/desktop/notification/NotificationRefusal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/desktop/notification/NotificationRefusal;
+	public static fun values ()[Lcom/davils/kiro/application/addon/desktop/notification/NotificationRefusal;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationRoute : java/lang/Enum {
+	public static final field None Lcom/davils/kiro/application/addon/desktop/notification/NotificationRoute;
+	public static final field System Lcom/davils/kiro/application/addon/desktop/notification/NotificationRoute;
+	public static final field Tray Lcom/davils/kiro/application/addon/desktop/notification/NotificationRoute;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/desktop/notification/NotificationRoute;
+	public static fun values ()[Lcom/davils/kiro/application/addon/desktop/notification/NotificationRoute;
+}
+
+public abstract interface class com/davils/kiro/application/addon/desktop/notification/Notifications {
+	public abstract fun getAvailability ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun requestPermission (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun send (Lcom/davils/kiro/application/addon/desktop/notification/Notification;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/application/addon/desktop/notification/NotificationsBuilder$Companion;
+	public static final field DEFAULT_RATE I
+	protected fun assemble ()Lcom/davils/kiro/application/addon/desktop/notification/NotificationsConfiguration;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getApplicationId ()Ljava/lang/String;
+	public final fun getMaximumPerMinute ()I
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPermission ()Lcom/davils/kiro/application/addon/desktop/notification/PermissionRequest;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun setApplicationId (Ljava/lang/String;)V
+	public final fun setMaximumPerMinute (I)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setPermission (Lcom/davils/kiro/application/addon/desktop/notification/PermissionRequest;)V
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/NotificationsConfiguration : com/davils/kore/core/validation/Validatable {
+	public static final field $stable I
+	public final fun getApplicationId ()Ljava/lang/String;
+	public final fun getMaximumPerMinute ()I
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPermission ()Lcom/davils/kiro/application/addon/desktop/notification/PermissionRequest;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/PermissionRequest : java/lang/Enum {
+	public static final field ByApplication Lcom/davils/kiro/application/addon/desktop/notification/PermissionRequest;
+	public static final field OnFirstNotification Lcom/davils/kiro/application/addon/desktop/notification/PermissionRequest;
+	public static final field OnStart Lcom/davils/kiro/application/addon/desktop/notification/PermissionRequest;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/desktop/notification/PermissionRequest;
+	public static fun values ()[Lcom/davils/kiro/application/addon/desktop/notification/PermissionRequest;
+}
+
+public final class com/davils/kiro/application/addon/desktop/notification/SentNotification {
+	public static final field $stable I
+	public final fun getRoute ()Lcom/davils/kiro/application/addon/desktop/notification/NotificationRoute;
+	public fun toString ()Ljava/lang/String;
+	public final fun withdraw (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/davils/kiro/application/addon/desktop/splash/SplashBuilder : com/davils/kore/core/dsl/ValidatingBuilder {

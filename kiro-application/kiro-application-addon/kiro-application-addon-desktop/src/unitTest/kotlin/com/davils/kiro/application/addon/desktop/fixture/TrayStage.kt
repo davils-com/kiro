@@ -24,8 +24,8 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
-import com.davils.kiro.application.addon.desktop.internal.DesktopShellImpl
 import com.davils.kiro.application.addon.desktop.internal.TrayPart
+import com.davils.kiro.application.addon.desktop.internal.TrayPresence
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.ui.components.menubar.native.NativeMenuEntry
 import com.davils.kiro.ui.core.ApplicationThemeProvider
@@ -43,7 +43,7 @@ import kotlinx.coroutines.withContext
 internal class TrayStage(
     val application: Application,
     val host: TrayHostMock,
-    val shell: DesktopShellImpl,
+    val presence: TrayPresence,
     private val part: TrayPart,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {

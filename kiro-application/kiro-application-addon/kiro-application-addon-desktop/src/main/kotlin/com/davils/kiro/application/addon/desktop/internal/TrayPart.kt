@@ -35,7 +35,7 @@ internal class TrayPart(
     private val tray: TrayConfiguration,
     private val name: String,
     private val contributions: Extensions<TrayEntry>,
-    private val shell: DesktopShellImpl,
+    private val presence: TrayPresence,
 ) : ApplicationPart {
     @Composable
     override fun ApplicationScope.Content(session: DesktopSession) {
@@ -45,9 +45,9 @@ internal class TrayPart(
         val entries = extensions.map { extension -> extension.value }
         val isDark = Theme.current.isDark
         val formats = LocalFormats.current
-        DisposableEffect(shell) {
-            shell.appeared()
-            onDispose { shell.disappeared() }
+        DisposableEffect(presence) {
+            presence.appeared()
+            onDispose { presence.disappeared() }
         }
         Tray(
             icon = icon,
@@ -63,10 +63,10 @@ internal class TrayPart(
                 )
                 scope.describe(tray.menu)
             },
-            state = shell.state,
+            state = presence.bubbles.state,
             onAction = { calls.contained(name = "tray-action") { tray.action(session) } },
             onUnsupported = {
-                shell.withheld()
+                presence.withheld()
                 calls.withoutTray()
                 calls.contained(name = "tray-unsupported") { tray.unsupported(session) }
             },
