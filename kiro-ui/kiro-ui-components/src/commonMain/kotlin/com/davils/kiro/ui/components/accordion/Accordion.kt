@@ -56,6 +56,7 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -135,7 +136,7 @@ private fun <T> AccordionItem(
         border = Border(width = style.focusBorder.width, color = border.value),
         ring = Border(width = style.focusRing.width, color = ring.value),
     )
-    val click = Modifier.pressableCursor(enabled = entry.isEnabled).clickable(
+    val click = Modifier.pressableCursor(enabled = entry.isEnabled).focusAnchor().clickable(
         interactionSource = source,
         indication = null,
         enabled = entry.isEnabled,

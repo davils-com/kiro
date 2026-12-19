@@ -52,6 +52,7 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
+import com.davils.kiro.ui.core.focus.focusAnchor
 
 /**
  * A row of menu triggers, each opening a dropdown menu below it.
@@ -171,7 +172,7 @@ private fun MenubarTrigger(
     val isFocusVisible by source.collectIsFocusVisibleAsState()
     LaunchedEffect(isHovered) { onHover(isHovered) }
     val isActive = isOpen || isHovered || isFocusVisible
-    val click = Modifier.pressableCursor(enabled = menu.isEnabled).clickable(
+    val click = Modifier.pressableCursor(enabled = menu.isEnabled).focusAnchor().clickable(
         interactionSource = source,
         indication = null,
         enabled = menu.isEnabled,

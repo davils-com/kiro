@@ -72,6 +72,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
@@ -122,7 +123,7 @@ public fun Attachment(
     val ring = Border(width = 1.dp, color = style.ring.takeIf { hasFocus } ?: Color.Transparent)
     val border = style.errorBorder.takeIf { state == AttachmentState.Error } ?: style.border
     val click = onClick?.let { action ->
-        Modifier.pressableCursor().clickable(
+        Modifier.pressableCursor().focusAnchor().clickable(
             interactionSource = source,
             indication = null,
             role = Role.Button,

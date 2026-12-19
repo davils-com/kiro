@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
+import com.davils.kiro.ui.core.focus.focusAnchor
 
 @Composable
 internal fun TableRowBackground(index: Int, row: TableRowSpec, style: TableStyle) {
@@ -42,7 +43,7 @@ internal fun TableRowBackground(index: Int, row: TableRowSpec, style: TableStyle
     val isHovered by source.collectIsHoveredAsState()
     val color = animateColor(colorOf(row = row, isHovered = isHovered, style = style), style.colorAnimation)
     val click = row.onClick?.let { onClick ->
-        Modifier.pressableCursor().clickable(
+        Modifier.pressableCursor().focusAnchor().clickable(
             interactionSource = source,
             indication = null,
             role = Role.Button,

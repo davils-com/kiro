@@ -37,6 +37,7 @@ import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 
 /**
@@ -110,10 +111,12 @@ private fun ItemEdge(style: ItemStyle, content: @Composable RowScope.() -> Unit)
     )
 }
 
+@Composable
 private fun Modifier.interactive(source: MutableInteractionSource, onClick: (() -> Unit)?): Modifier {
     if (onClick == null) return this
     val hovering = hoverable(interactionSource = source)
-    return hovering.pressableCursor().clickable(
+    val anchored = hovering.pressableCursor().focusAnchor()
+    return anchored.clickable(
         interactionSource = source,
         indication = null,
         role = Role.Button,

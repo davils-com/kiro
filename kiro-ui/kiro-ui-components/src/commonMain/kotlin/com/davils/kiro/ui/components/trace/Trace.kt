@@ -59,6 +59,7 @@ import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -123,7 +124,7 @@ public fun TraceLine(
     val isLit = onClick != null && isHovered
     val color by animateColor(colorOf(status = status, isLit = isLit, style = style), theme.colorTransition())
     val click = onClick?.let { action ->
-        Modifier.pressableCursor().clickable(
+        Modifier.pressableCursor().focusAnchor().clickable(
             interactionSource = source,
             indication = null,
             role = Role.Button,

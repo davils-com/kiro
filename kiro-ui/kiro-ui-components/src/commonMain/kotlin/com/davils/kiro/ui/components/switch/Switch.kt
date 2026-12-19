@@ -40,6 +40,7 @@ import com.davils.kiro.ui.components.primitive.interaction.collectInteractionSta
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
 
@@ -83,7 +84,7 @@ public fun Switch(
         border = Border(width = style.borderWidth, color = colors.border),
         ring = Border(width = style.ringWidth, color = colors.ring),
     )
-    val toggle = Modifier.pressableCursor(enabled = enabled).toggleable(
+    val toggle = Modifier.pressableCursor(enabled = enabled).focusAnchor().toggleable(
         value = checked,
         interactionSource = source,
         indication = null,

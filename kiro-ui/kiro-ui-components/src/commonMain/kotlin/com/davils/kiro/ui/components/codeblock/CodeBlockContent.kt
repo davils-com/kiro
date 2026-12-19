@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
+import com.davils.kiro.ui.core.focus.focusAnchor
 
 private const val ADDED: String = "+"
 private const val REMOVED_POINT: Int = 0x2212
@@ -97,6 +98,7 @@ public fun CodeBlockScope.CodeBlockContent(
             Column(
                 modifier = Modifier
                     .then(sizing)
+                    .focusAnchor()
                     .focusable(interactionSource = source)
                     .padding(top = top, bottom = bottom),
             ) {

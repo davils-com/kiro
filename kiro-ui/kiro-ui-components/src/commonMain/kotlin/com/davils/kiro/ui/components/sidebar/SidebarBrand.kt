@@ -49,6 +49,7 @@ import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
@@ -89,6 +90,7 @@ public fun SidebarBrand(
     val press = onClick?.let { click ->
         Modifier
             .pressableCursor()
+            .focusAnchor()
             .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = click)
     } ?: Modifier
     Row(

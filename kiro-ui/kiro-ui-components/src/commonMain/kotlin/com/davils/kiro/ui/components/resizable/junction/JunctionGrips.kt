@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import com.davils.kiro.ui.components.resizable.ResizableStyle
 import com.davils.kiro.ui.components.resizable.moveCursor
+import com.davils.kiro.ui.core.focus.focusAnchor
 import kotlin.math.roundToInt
 
 private val columnKeys: Map<Key, Float> = mapOf(Key.DirectionRight to 1f, Key.DirectionLeft to -1f)
@@ -97,6 +98,7 @@ private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: Resiza
             .pointerHoverIcon(moveCursor())
             .then(drag)
             .then(keys)
+            .focusAnchor()
             .focusable(),
         contentAlignment = Alignment.Center,
     ) {

@@ -51,6 +51,7 @@ import com.davils.kiro.ui.components.primitive.roving.rovingKeys
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
 
@@ -175,6 +176,7 @@ public fun <T> RadioGroupScope<T>.RadioGroupItem(
                 .onFocusChanged { focus -> if (focus.isFocused) registry.focused = value }
                 .focusProperties { canFocus = isTabbable }
                 .pressableCursor(enabled = isEnabled)
+                .focusAnchor()
                 .selectable(
                     selected = isChecked,
                     interactionSource = source,

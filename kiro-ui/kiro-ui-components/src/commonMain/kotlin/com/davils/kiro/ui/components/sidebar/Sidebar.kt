@@ -68,6 +68,7 @@ import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 
 /**
@@ -212,6 +213,7 @@ private fun BoxScope.SidebarRail(side: Side, style: SidebarStyle, onToggle: () -
             .then(railLine(color = style.border.takeIf { isHovered } ?: Color.Transparent))
             .hoverable(interactionSource = source)
             .pressableCursor()
+            .focusAnchor()
             .clickable(interactionSource = source, indication = null, onClick = onToggle)
             .semantics { contentDescription = label },
     )

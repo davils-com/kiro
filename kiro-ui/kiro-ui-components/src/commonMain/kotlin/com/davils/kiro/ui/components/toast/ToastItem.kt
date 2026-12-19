@@ -63,6 +63,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.color.StatusColor
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
@@ -98,6 +99,7 @@ internal fun ToastItem(
                     .boxShadow(shape = style.shape, shadow = style.shadow)
                     .then(surfaceOf(face = face, style = style))
                     .hoverable(interactionSource = source)
+                    .focusAnchor()
                     .focusable(interactionSource = source)
                     .semantics { liveRegion = LiveRegionMode.Polite },
             ),
@@ -189,6 +191,7 @@ private fun CloseButton(style: ToastStyle, modifier: Modifier, onClick: () -> Un
     val label = style.closeLabel
     val press = Modifier
         .pressableCursor()
+        .focusAnchor()
         .clickable(role = Role.Button, onClick = onClick)
     Box(
         modifier = modifier.then(

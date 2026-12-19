@@ -48,6 +48,7 @@ import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -103,7 +104,7 @@ public fun <T> NativeSelect(
         next?.let { index -> onSelectedChange(options[index].value) }
         step != null
     }
-    val open = Modifier.pressableCursor(enabled = enabled).clickable(
+    val open = Modifier.pressableCursor(enabled = enabled).focusAnchor().clickable(
         interactionSource = source,
         indication = null,
         enabled = enabled,

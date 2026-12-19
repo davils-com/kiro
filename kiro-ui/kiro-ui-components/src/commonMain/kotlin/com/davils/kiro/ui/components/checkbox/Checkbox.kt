@@ -40,6 +40,7 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.icons.Icon
@@ -96,6 +97,7 @@ public fun Checkbox(
                 .size(style.size)
                 .then(surface)
                 .pressableCursor(enabled = enabled)
+                .focusAnchor()
                 .triStateToggleable(
                     state = toggleableStateOf(checked = checked, isIndeterminate = isIndeterminate),
                     interactionSource = source,

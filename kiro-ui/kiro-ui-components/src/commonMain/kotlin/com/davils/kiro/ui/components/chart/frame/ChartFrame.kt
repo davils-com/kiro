@@ -53,6 +53,7 @@ import com.davils.kiro.ui.components.chart.spec.ChartSpec
 import com.davils.kiro.ui.components.chart.spec.LegendSpec
 import com.davils.kiro.ui.components.chart.spec.TooltipSpec
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.focus.focusAnchor
 import kotlin.math.roundToInt
 
 private val steps: Map<Key, Int> = mapOf(
@@ -92,6 +93,7 @@ internal fun ChartFrame(
                 .then(pointer)
                 .onFocusChanged { focus -> if (!focus.isFocused) hover = null }
                 .then(keys)
+                .focusAnchor()
                 .focusable(enabled = tooltip != null),
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) { draw(hover?.index.takeIf { tooltip != null }, progress.value) }

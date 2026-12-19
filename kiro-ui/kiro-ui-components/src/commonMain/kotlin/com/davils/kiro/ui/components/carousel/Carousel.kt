@@ -49,6 +49,7 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.button.buttonStyle
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.IconGraphic
 import kotlinx.coroutines.launch
 
@@ -95,7 +96,12 @@ public fun Carousel(
         delta != null
     }
     val pageSize = PerViewPageSize(itemsPerView)
-    Box(modifier = modifier.then(Modifier.semantics { isTraversalGroup = true }.then(keys).focusable())) {
+    val focused = Modifier
+        .semantics { isTraversalGroup = true }
+        .then(keys)
+        .focusAnchor()
+        .focusable()
+    Box(modifier = modifier.then(focused)) {
         when (orientation) {
             Orientation.Horizontal -> {
                 HorizontalPager(

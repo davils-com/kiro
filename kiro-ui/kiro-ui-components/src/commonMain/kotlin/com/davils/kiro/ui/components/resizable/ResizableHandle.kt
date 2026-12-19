@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Constraints
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.resizable.junction.HandleActions
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
+import com.davils.kiro.ui.core.focus.focusAnchor
 
 @Composable
 internal fun ResizableHandle(
@@ -95,6 +96,7 @@ internal fun ResizableHandle(
             .pointerHoverIcon(cursor)
             .then(drag)
             .then(keys)
+            .focusAnchor()
             .focusable(interactionSource = source),
         contentAlignment = Alignment.Center,
     ) {

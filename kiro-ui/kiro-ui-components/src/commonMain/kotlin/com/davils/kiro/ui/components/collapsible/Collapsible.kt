@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
+import com.davils.kiro.ui.core.focus.focusAnchor
 
 /**
  * A region that shows or hides its content when its trigger is clicked.
@@ -90,6 +91,7 @@ public fun CollapsibleScope.CollapsibleTrigger(
             Modifier
                 .then(states)
                 .pressableCursor(enabled = scope.isEnabled)
+                .focusAnchor()
                 .clickable(enabled = scope.isEnabled, role = Role.Button, onClick = scope::toggle),
         ),
         verticalAlignment = Alignment.CenterVertically,

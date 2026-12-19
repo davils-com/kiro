@@ -52,6 +52,7 @@ import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.elevation.BoxShadow
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
@@ -83,7 +84,7 @@ internal fun <T> TabTrigger(
             border = Border(width = style.borderWidth, color = colors.border),
             ring = Border(width = style.ringWidth, color = colors.ring),
         )
-    val select = Modifier.pressableCursor(enabled = entry.isEnabled).selectable(
+    val select = Modifier.pressableCursor(enabled = entry.isEnabled).focusAnchor().selectable(
         selected = state.isSelected,
         interactionSource = source,
         indication = null,

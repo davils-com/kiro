@@ -50,6 +50,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -226,6 +227,7 @@ private fun ChoiceShortcut(key: Char, style: QuestionnaireChoiceStyle) {
     }
 }
 
+@Composable
 private fun selectionOf(
     isMultiple: Boolean,
     isChecked: Boolean,
@@ -234,7 +236,7 @@ private fun selectionOf(
     onSelect: () -> Unit,
 ): Modifier {
     if (isMultiple) {
-        return Modifier.pressableCursor(enabled = enabled).toggleable(
+        return Modifier.pressableCursor(enabled = enabled).focusAnchor().toggleable(
             value = isChecked,
             interactionSource = source,
             indication = null,
@@ -244,7 +246,7 @@ private fun selectionOf(
             onSelect()
         }
     }
-    return Modifier.pressableCursor(enabled = enabled).selectable(
+    return Modifier.pressableCursor(enabled = enabled).focusAnchor().selectable(
         selected = isChecked,
         interactionSource = source,
         indication = null,

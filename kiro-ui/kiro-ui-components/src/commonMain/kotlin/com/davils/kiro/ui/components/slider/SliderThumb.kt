@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.setProgress
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 
 @Composable
@@ -85,6 +86,7 @@ internal fun SliderThumb(
             .focusRequester(focusRequester)
             .then(keys)
             .hoverable(interactionSource = source, enabled = track.isEnabled)
+            .focusAnchor()
             .focusable(enabled = track.isEnabled, interactionSource = source)
             .surface(
                 shape = CircleShape,

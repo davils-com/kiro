@@ -55,6 +55,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
@@ -136,6 +137,7 @@ public fun BreadcrumbLink(
             Modifier
                 .pressableCursor()
                 .hoverable(interactionSource = source)
+                .focusAnchor()
                 .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick),
         ),
         color = color.value,
@@ -216,6 +218,7 @@ private fun EllipsisButton(modifier: Modifier, style: BreadcrumbStyle, onClick: 
     )
     val press = Modifier
         .pressableCursor()
+        .focusAnchor()
         .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick)
     EllipsisIcon(
         modifier = modifier.then(

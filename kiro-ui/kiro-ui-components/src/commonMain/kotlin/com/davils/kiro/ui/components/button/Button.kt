@@ -47,6 +47,7 @@ import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.state.InteractionState
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconStyle
@@ -96,7 +97,7 @@ public fun Button(
         border = Border(width = style.borderWidth, color = colors.border),
         ring = Border(width = style.ringWidth, color = colors.ring),
     )
-    val click = Modifier.pressableCursor(enabled = enabled).clickable(
+    val click = Modifier.pressableCursor(enabled = enabled).focusAnchor().clickable(
         interactionSource = source,
         indication = null,
         enabled = enabled,

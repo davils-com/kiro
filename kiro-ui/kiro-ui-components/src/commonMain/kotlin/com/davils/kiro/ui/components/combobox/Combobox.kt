@@ -71,6 +71,7 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
@@ -163,6 +164,7 @@ private fun ComboboxTrigger(
     )
     val press = Modifier
         .pressableCursor()
+        .focusAnchor()
         .clickable(interactionSource = source, indication = null, role = Role.DropdownList, onClick = onToggle)
     Row(
         modifier = Modifier

@@ -46,6 +46,7 @@ import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 
 @Composable
@@ -93,6 +94,7 @@ internal fun CalendarDay(
                 .focusProperties { canFocus = cell.isTabbable }
                 .hoverable(interactionSource = source, enabled = !cell.isDisabled)
                 .pressableCursor(enabled = !cell.isDisabled)
+                .focusAnchor()
                 .clickable(
                     interactionSource = source,
                     indication = null,

@@ -59,6 +59,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.tooltip.Tooltip
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.state.InteractionState
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
@@ -331,15 +332,16 @@ private fun ringOf(state: InteractionState, isOutlined: Boolean, isLit: Boolean,
     return Border(width = 1.dp, color = style.accent.takeIf { isLit } ?: style.border).takeIf { isOutlined }
 }
 
+@Composable
 private fun pressable(source: MutableInteractionSource, isEnabled: Boolean, onClick: () -> Unit): Modifier {
-    val click = Modifier.clickable(
+    val click = Modifier.focusAnchor().clickable(
         interactionSource = source,
         indication = null,
         enabled = isEnabled,
         role = Role.Button,
         onClick = onClick,
     )
-    if (!isEnabled) return Modifier.focusable(interactionSource = source).then(click)
+    if (!isEnabled) return Modifier.focusAnchor().focusable(interactionSource = source).then(click)
     return Modifier.pressableCursor().then(click)
 }
 
