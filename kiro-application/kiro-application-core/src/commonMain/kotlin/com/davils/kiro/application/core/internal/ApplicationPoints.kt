@@ -21,24 +21,36 @@ import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.extension.Extensions
+import com.davils.kiro.application.core.failure.ApplicationFailureSinks
 import com.davils.kiro.application.core.logging.ApplicationLoggings
 import com.davils.kiro.application.core.logging.LoggingProvider
 import com.davils.kiro.application.core.process.ApplicationProcesses
 import com.davils.kiro.application.core.process.ProcessProvider
+import com.davils.kiro.application.core.ui.ApplicationInterface
+import com.davils.kiro.application.core.ui.ApplicationInterfaces
+import com.davils.knot.failure.sink.FailureSink
 
 private const val ID: String = "com.davils.kiro.application"
 
 internal class ApplicationPoints {
     private var declaredLoggings: Extensions<LoggingProvider>? = null
     private var declaredProcesses: Extensions<ProcessProvider>? = null
+    private var declaredSinks: Extensions<FailureSink>? = null
+    private var declaredInterfaces: Extensions<ApplicationInterface>? = null
 
     val loggings: Extensions<LoggingProvider> get() = checkNotNull(declaredLoggings) { UNDECLARED }
 
     val processes: Extensions<ProcessProvider> get() = checkNotNull(declaredProcesses) { UNDECLARED }
 
+    val sinks: Extensions<FailureSink> get() = checkNotNull(declaredSinks) { UNDECLARED }
+
+    val interfaces: Extensions<ApplicationInterface> get() = checkNotNull(declaredInterfaces) { UNDECLARED }
+
     val addon: Addon<UnconfiguredBuilder, Unconfigured, ApplicationPoints> = createAddon(id = ID) {
         declaredLoggings = declare(ApplicationLoggings)
         declaredProcesses = declare(ApplicationProcesses)
+        declaredSinks = declare(ApplicationFailureSinks)
+        declaredInterfaces = declare(ApplicationInterfaces)
         start { this@ApplicationPoints }
     }
 

@@ -24,10 +24,14 @@ import com.davils.kiro.application.core.logging.ApplicationLoggings
 import com.davils.kiro.application.core.logging.LoggingProvider
 import com.davils.kiro.application.core.process.ApplicationProcesses
 import com.davils.kiro.application.core.process.ProcessProvider
+import com.davils.kiro.application.core.ui.ApplicationInterface
+import com.davils.kiro.application.core.ui.ApplicationInterfaces
 
 internal const val LOGGING_ID: String = "com.acme.logging"
 
 internal const val PROCESS_ID: String = "com.acme.process"
+
+internal const val INTERFACE_ID: String = "com.acme.interface"
 
 internal fun loggingAddon(
     provider: LoggingProvider,
@@ -43,4 +47,12 @@ internal fun processAddon(
 ): Addon<UnconfiguredBuilder, Unconfigured, ProcessProvider> = createAddon(id = id) {
     extend(ApplicationProcesses, provider)
     start { provider }
+}
+
+internal fun interfaceAddon(
+    shown: ApplicationInterface,
+    id: String = INTERFACE_ID,
+): Addon<UnconfiguredBuilder, Unconfigured, ApplicationInterface> = createAddon(id = id) {
+    extend(ApplicationInterfaces, shown)
+    start { shown }
 }

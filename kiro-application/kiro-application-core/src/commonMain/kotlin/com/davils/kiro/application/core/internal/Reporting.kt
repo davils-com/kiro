@@ -19,7 +19,10 @@ package com.davils.kiro.application.core.internal
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.failure.FailureHandlerBuilder
 import com.davils.knot.failure.failures
+import com.davils.knot.failure.render.CrashReportRenderer
+import com.davils.knot.failure.render.RenderOptions
 import com.davils.knot.shutdown.Shutdown
+import com.davils.knot.shutdown.log.FailureLogging
 import com.davils.kore.core.validation.violation.ViolationPath
 import kotlinx.coroutines.CoroutineScope
 
@@ -29,6 +32,7 @@ internal class Reporting(
     private val stopping: Shutdown,
     private val scope: CoroutineScope,
     private val refusals: Refusals,
+    private val relay: SinkRelay,
 ) {
     @Suppress("MissingUseCall")
     val failures: FailureHandler = declared() ?: failures(scope) { shutdown = stopping }
@@ -48,6 +52,12 @@ internal class Reporting(
             failures = signals.failureDetail
         }
         plan.failure.invoke(this)
+        sinks {
+            sink(name = ADDONS, sink = relay) {
+                val hasMessages = plan.failureDetail != FailureLogging.Type
+                renderer = CrashReportRenderer.text(RenderOptions(hasMessages = hasMessages))
+            }
+        }
         refusals.reserve(
             block = Plan.FAILURE,
             kept = mapOf(
@@ -59,5 +69,9 @@ internal class Reporting(
             ),
         )
         shutdown = stopping
+    }
+
+    private companion object {
+        const val ADDONS: String = "kiro-addons"
     }
 }

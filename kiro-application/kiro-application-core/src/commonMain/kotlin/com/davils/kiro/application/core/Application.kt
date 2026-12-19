@@ -18,15 +18,21 @@ package com.davils.kiro.application.core
 
 import com.davils.kaddon.core.Host
 import com.davils.kaddon.core.StartFailure
+import com.davils.kaddon.core.extension.Extensions
 import com.davils.kaddon.core.run
 import com.davils.kiro.application.core.internal.ProcessSlot
 import com.davils.kiro.application.core.process.ApplicationProcess
+import com.davils.kiro.application.core.ui.ApplicationInterface
 import com.davils.knot.failure.FailureHandler
+import com.davils.knot.failure.FailureOrigin
 import com.davils.knot.shutdown.Shutdown
 import com.davils.knot.shutdown.ShutdownReason
 import com.davils.knot.shutdown.report.ShutdownReport
+import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.kheck.Logger
+
+private val INTERFACE: FailureOrigin = FailureOrigin.Component(kind = "application", name = "interface")
 
 /**
  * An application of Kiro, as [kiro] describes it: a [host] of Kaddon with the coordinated [shutdown] and the [failures]
@@ -39,12 +45,14 @@ import com.davils.kore.kheck.Logger
  * @property host the host of the addons of the application.
  * @property logger the root of every logger of the application, which writes nothing unless an addon brings a logging.
  * @param slot holds the tie of the application to its process.
+ * @param interfaces the interface an addon shows the application with, if any.
  * @since 1.0.0
  */
 public class Application internal constructor(
     public val host: Host,
     public val logger: Logger,
     private val slot: ProcessSlot,
+    private val interfaces: Extensions<ApplicationInterface>,
 ) {
     /**
      * The coordinated shutdown of the application. A component registers its tasks here.
@@ -82,10 +90,23 @@ public class Application internal constructor(
      * Starts the application and waits until its shutdown ended. When the start fails, the shutdown runs at once and
      * the failure is returned.
      *
+     * An addon that brings an [ApplicationInterface], such as `Navigation` with its `ui { }`, shows the application
+     * meanwhile: what it shows during the start, its windows and what is left of them until the shutdown ended. When
+     * the interface itself fails, its failure is reported to [failures], the application shuts down and the failure is
+     * thrown on.
+     *
      * @return the report of the shutdown, or why the application did not start.
      * @since 1.0.0
      */
-    public suspend fun run(): Outcome<ShutdownReport, StartFailure> = host.run()
+    public suspend fun run(): Outcome<ShutdownReport, StartFailure> {
+        val extension = interfaces.values.value.firstOrNull() ?: return host.run()
+        val shown = attempted { extension.value.run(this) }
+        shown.onFailure { failure ->
+            failures.submit(failure, INTERFACE)
+            val _ = stop()
+        }
+        return shown.getOrThrow()
+    }
 
     /**
      * Shuts the application down and waits until the shutdown ended. A second call waits for the same shutdown.

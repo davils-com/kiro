@@ -39,6 +39,10 @@ public final class com/davils/kiro/application/core/ViolationCodes {
 	public final fun getRESERVED-J_S2PC0 ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/application/core/failure/ApplicationFailureSinksKt {
+	public static final fun getApplicationFailureSinks ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
 public final class com/davils/kiro/application/core/kontext/Binding {
 	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getId-nnLEHfM ()Ljava/lang/String;
@@ -121,5 +125,14 @@ public final class com/davils/kiro/application/core/process/ProcessContext {
 
 public abstract interface class com/davils/kiro/application/core/process/ProcessProvider {
 	public abstract fun bind (Lcom/davils/kiro/application/core/process/ProcessContext;)Lcom/davils/kiro/application/core/process/ApplicationProcess;
+}
+
+public abstract interface class com/davils/kiro/application/core/ui/ApplicationInterface {
+	public abstract fun check (Lcom/davils/kaddon/core/Host;)V
+	public abstract fun run (Lcom/davils/kiro/application/core/Application;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/ui/ApplicationInterfacesKt {
+	public static final fun getApplicationInterfaces ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
 

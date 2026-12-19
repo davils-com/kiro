@@ -55,6 +55,7 @@ internal class Composition(
     private val relay: LogRelay = LogRelay()
     private val log: ApplicationLog = ApplicationLog(relay.logger)
     private val points: ApplicationPoints = ApplicationPoints()
+    private val sinks: SinkRelay = SinkRelay()
     private var logging: LoggingSlot? = null
     private var process: ProcessSlot? = null
     private var handler: FailureHandler? = null
@@ -86,7 +87,12 @@ internal class Composition(
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) { release(after = composed.shutdown) }
         follow(composed.shutdown)
         log.assembled(host = composed, isBound = bound.process != null)
-        return Application(host = composed, logger = relay.logger, slot = bound)
+        return Application(
+            host = composed,
+            logger = relay.logger,
+            slot = bound,
+            interfaces = points.interfaces,
+        )
     }
 
     fun settle() {
@@ -112,9 +118,12 @@ internal class Composition(
         val tied = ProcessSlot(log = log, context = ProcessContext(wiring.shutdown), failures = wiring.failures)
         logging = writing
         process = tied
+        val kept = points.sinks.values.value
+        sinks.use(kept.map { found -> found.value })
         val isLogged = contribute(points.loggings, writing::open)
         if (!isLogged) relay.detach()
         val _ = contribute(points.processes, tied::bind)
+        val _ = contribute(points.interfaces) { shown -> shown.check(checkNotNull(host) { UNFINISHED }) }
         if (refusals.isEmpty) ShutdownTasks(name = name, wiring = wiring, refusals = refusals).register(writing)
     }
 
@@ -128,6 +137,11 @@ internal class Composition(
         val _ = scope.launch {
             points.loggings.values.collect { found ->
                 if (!shutdown.isStarted) logging?.follow(found.firstOrNull()?.value)
+            }
+        }
+        val _ = scope.launch {
+            points.sinks.values.collect { found ->
+                if (!shutdown.isStarted) sinks.use(found.map { extension -> extension.value })
             }
         }
         val _ = scope.launch {
@@ -183,6 +197,7 @@ internal class Composition(
             stopping = stopping,
             scope = scope,
             refusals = refusals,
+            relay = sinks,
         )
         handler = reporting.failures
         events = signals.events
