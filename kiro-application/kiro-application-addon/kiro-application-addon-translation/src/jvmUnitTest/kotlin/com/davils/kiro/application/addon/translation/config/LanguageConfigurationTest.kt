@@ -18,7 +18,17 @@ package com.davils.kiro.application.addon.translation.config
 
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.katalog.directories.HostPath
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.DiskFile
+import com.davils.katalog.files.create
+import com.davils.katalog.files.deleteRecursively
+import com.davils.katalog.files.readText
+import com.davils.katalog.files.realPath
+import com.davils.katalog.files.walk
+import com.davils.katalog.files.write
 import com.davils.kiro.application.addon.config.Config
+import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.directories
 import com.davils.kiro.application.addon.translation.LanguageChoice
@@ -31,16 +41,19 @@ import com.davils.kiro.translation.core.tag.LanguageTag
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.version.SemanticVersion
 import io.kotest.assertions.nondeterministic.eventually
+import io.kotest.core.TestConfiguration
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import java.io.File
+import kotlinx.coroutines.flow.single
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 
 private val PATIENCE: Duration = 20.seconds
 
@@ -48,13 +61,26 @@ private const val TEXT: String = "language.yaml"
 
 private val GERMAN: LanguageTag = LanguageTag.of("de")
 
-private fun File.host(): HostPath = HostPath.parse(canonicalPath)
+private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
+
+private val disk: Disk = diskOn()
+
+private suspend fun TestConfiguration.folder(): DiskDirectory {
+    val folder = disk.temp.directory("kiro-${Uuid.random()}")
+    folder.create { ownerOnly() }
+    afterSpec { val _ = folder.deleteRecursively() }
+    return folder
+}
+
+private suspend fun DiskDirectory.host(): HostPath = HostPath.parse("${realPath()}")
 
 private suspend fun configured(
-    root: File,
-    shared: File? = null,
+    root: DiskDirectory,
+    shared: DiskDirectory? = null,
     block: suspend (application: Application, translator: Translator) -> Unit,
 ) {
+    val place = root.host()
+    val enforced = shared?.host()
     val scope = CoroutineScope(SupervisorJob())
     val application = kiro(scope) {
         identity {
@@ -62,7 +88,10 @@ private suspend fun configured(
             version = SemanticVersion(major = 1, minor = 0, patch = 0)
         }
         kaddon {
-            install(FileSystem) { directories(shared = shared?.host()) { portableRoot = root.host() } }
+            install(FileSystem) {
+                changeablePolicy = ChangeablePolicy.Warn
+                directories(shared = enforced) { portableRoot = place }
+            }
             install(Config) { language() }
             install(Translation) { languages(ShopLanguages) }
         }
@@ -73,14 +102,14 @@ private suspend fun configured(
     scope.cancel()
 }
 
-private fun File.text(): File {
-    val folder = walk().single { file -> file.isDirectory && file.name == "config" }
-    return folder.resolve(TEXT)
+private suspend fun DiskDirectory.text(): DiskFile {
+    val folder = walk { include("**/config") }.single()
+    return disk.file(folder.path.resolve(TEXT))
 }
 
 class LanguageConfigurationTest : FunSpec({
     test("the chosen language is kept for the next start, and a change of the text is spoken at once") {
-        val root = tempdir()
+        val root = folder()
         configured(root) { _, translator ->
             translator.choose(LanguageChoice(language = GERMAN, region = "DE")) shouldBe true
             eventually(PATIENCE) { translator.formats.value.language.tag shouldBe GERMAN }
@@ -88,7 +117,7 @@ class LanguageConfigurationTest : FunSpec({
         root.text().readText() shouldContain "language: de"
         configured(root) { _, translator ->
             eventually(PATIENCE) { translator.formats.value.language.tag shouldBe GERMAN }
-            root.text().writeText("language: en\nregion: US")
+            root.text().write("language: en\nregion: US")
             eventually(PATIENCE) {
                 val formats = translator.formats.value
                 formats.language.tag shouldBe LanguageTag.of("en")
@@ -98,10 +127,10 @@ class LanguageConfigurationTest : FunSpec({
     }
 
     test("a broken text never keeps the application from starting and stays as it is") {
-        val root = tempdir()
+        val root = folder()
         configured(root) { _, _ -> }
         listOf("language: [", "language: nothing at all", "region: Germany").forEach { content ->
-            root.text().writeText(content)
+            root.text().write(content)
             configured(root) { application, translator ->
                 application.host.health().status shouldBe HealthStatus.Degraded
                 translator.choice.value shouldBe LanguageChoice()
@@ -112,20 +141,16 @@ class LanguageConfigurationTest : FunSpec({
     }
 
     test("an administrator enforces a language") {
-        val shared = tempdir().resolve("studio")
-        val policy = shared.resolve("policy")
-        policy.mkdirs() shouldBe true
-        val files = listOf(policy.resolve(TEXT), policy, shared)
-        files.first().writeText("language: de")
-        files.forEach { file -> file.setWritable(false) }
-        configured(root = tempdir(), shared = shared) { _, translator ->
+        val shared = folder().directory("studio")
+        val policy = shared.directory("policy")
+        policy.file(TEXT).write("language: de") { createParents() }
+        configured(root = folder(), shared = shared) { _, translator ->
             eventually(PATIENCE) { translator.enforcement.value shouldBe true }
             translator.formats.value.language.tag shouldBe GERMAN
             translator.choose(LanguageChoice(language = LanguageTag.of("en"))) shouldBe false
             translator.choose(LanguageChoice(language = GERMAN, region = "CH")) shouldBe true
             eventually(PATIENCE) { translator.formats.value.region shouldBe "CH" }
         }
-        files.reversed().forEach { file -> file.setWritable(true) }
     }
 
     test("the settings show what a text holds") {

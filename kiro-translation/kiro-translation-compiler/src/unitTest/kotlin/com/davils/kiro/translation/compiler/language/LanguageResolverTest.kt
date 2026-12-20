@@ -52,8 +52,8 @@ private val REFUSED: Map<String, String> = mapOf(
 private fun dialect(tag: String, fallback: String? = null): LanguageRequest =
     LanguageRequest(tag = tag, fallback = fallback, isDialect = true)
 
-private fun offering(vararg languages: LanguageRequest): Compilation {
-    val workspace = Workspace().write(file = SOURCE, text = TITLE)
+private suspend fun offering(vararg languages: LanguageRequest): Compilation {
+    val workspace = Workspace.create().write(file = SOURCE, text = TITLE)
     languages.forEach { language -> workspace.write(file = "${language.tag}.yaml", text = TITLE) }
     return workspace.compile(languages.toList())
 }
@@ -101,7 +101,7 @@ class LanguageResolverTest : FunSpec({
     }
 
     test("a library has texts but no languages of its own") {
-        val workspace = Workspace().write(file = SOURCE, text = TITLE)
+        val workspace = Workspace.create().write(file = SOURCE, text = TITLE)
         val compiled = workspace.compile(languagesName = "")
         compiled.files.none { file -> "Language" in file.path || "Locale" in file.path } shouldBe true
     }

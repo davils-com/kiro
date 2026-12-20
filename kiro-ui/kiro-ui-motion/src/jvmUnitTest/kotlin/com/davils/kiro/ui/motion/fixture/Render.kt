@@ -19,13 +19,17 @@ package com.davils.kiro.ui.motion.fixture
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.text.TextMeasurer
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.write
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.motion.art.Art
 import com.davils.kiro.ui.motion.color.ArtPalette
 import com.davils.kiro.ui.motion.color.artPaletteOf
 import com.davils.kiro.ui.motion.input.ArtInputs
 import com.davils.kiro.ui.motion.quality.QualityLevel
-import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.ZERO
@@ -57,9 +61,10 @@ internal fun ImageBitmap.colorCount(): Int = pixels().toSet().size
 
 internal fun ImageBitmap.fingerprint(): Int = pixels().contentHashCode()
 
-internal fun ImageBitmap.save(name: String) {
+internal suspend fun ImageBitmap.save(name: String, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
     val directory = System.getenv(RENDER_DIRECTORY) ?: return
-    val target = File(directory, "$name.png")
-    target.parentFile.mkdirs()
-    ImageIO.write(toAwtImage(), "png", target)
+    val bytes = ByteArrayOutputStream()
+    ImageIO.write(toAwtImage(), "png", bytes)
+    val target = Disk(dispatcher).directory(directory)
+    target.file("$name.png").write(bytes.toByteArray()) { createParents() }
 }

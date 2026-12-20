@@ -1,4 +1,5 @@
 public final class com/davils/kiro/translation/compiler/launch/MainKt {
-	public static final fun main ([Ljava/lang/String;)V
+	public static synthetic fun main ([Ljava/lang/String;)V
+	public static final fun main ([Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

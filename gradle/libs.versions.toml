@@ -11,7 +11,7 @@ kaddon = "1.0.0"
 konfetti = "2.1.1"
 kollect = "3.0.0"
 kheck = "3.0.0"
-katalog = "2.0.0"
+katalog = "2.0.1"
 konfig = "2.1.0"
 kaml = "1.2.1"
 
@@ -81,7 +81,10 @@ kontext-testing = { module = "com.davils:kontext-testing", version.ref = "kontex
 # kaml: the YAML of the translations
 kaml-core = { module = "com.davils:kaml-core", version.ref = "kaml" }
 
-# katalog: the file system of the addon FileSystem, its local disk on the JVM and its private file system in the browser
+# katalog: the file system of the addon FileSystem, its local disk on the JVM and its private file system in the browser,
+# and the files of the JVM modules below the addons; the disk and the browser are lifted by a constraint of
+# kiro-application-addon-config, so konfig shares one version with every module
+katalog-files = { module = "com.davils:katalog-files", version.ref = "katalog" }
 katalog-core = { module = "com.davils:katalog-core", version.ref = "katalog" }
 katalog-local = { module = "com.davils:katalog-local", version.ref = "katalog" }
 katalog-web = { module = "com.davils:katalog-web", version.ref = "katalog" }

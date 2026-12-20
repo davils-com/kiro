@@ -16,23 +16,23 @@
 
 package com.davils.kiro.application.addon.filesystem.fixture
 
-import io.kotest.matchers.shouldBe
-import java.io.File
+import com.davils.katalog.files.Entry
+import com.davils.katalog.files.setReadOnly
+import com.davils.katalog.files.toNioPath
 import java.nio.file.Files
 import java.nio.file.attribute.AclEntry
 import java.nio.file.attribute.AclEntryPermission
 import java.nio.file.attribute.AclEntryType
 import java.nio.file.attribute.AclFileAttributeView
-import java.nio.file.attribute.PosixFileAttributeView
-import java.nio.file.attribute.PosixFilePermissions
 
 private val Writing: Set<AclEntryPermission> = setOf(AclEntryPermission.WRITE_DATA, AclEntryPermission.APPEND_DATA)
 
-private fun File.accessList(): AclFileAttributeView? =
-    Files.getFileAttributeView(toPath(), AclFileAttributeView::class.java)
+private fun Entry.accessList(): AclFileAttributeView? =
+    Files.getFileAttributeView(path.toNioPath(), AclFileAttributeView::class.java)
 
-private fun File.denial(): AclEntry {
-    val names = toPath().fileSystem.userPrincipalLookupService
+private fun Entry.denial(): AclEntry {
+    val system = path.toNioPath().fileSystem
+    val names = system.userPrincipalLookupService
     val entry = AclEntry.newBuilder()
     val _ = entry.setType(AclEntryType.DENY)
     val _ = entry.setPrincipal(names.lookupPrincipalByName(System.getProperty("user.name")))
@@ -40,17 +40,12 @@ private fun File.denial(): AclEntry {
     return entry.build()
 }
 
-internal fun File.forbidWriting() {
+internal suspend fun Entry.forbidWriting() {
     val access = accessList()
-    access?.run { acl = listOf(denial()) + acl } ?: run { setWritable(false) shouldBe true }
+    access?.run { acl = listOf(denial()) + acl } ?: setReadOnly(true)
 }
 
-internal fun File.allowWriting() {
+internal suspend fun Entry.allowWriting() {
     val access = accessList()
-    access?.run { acl = acl - denial() } ?: run { setWritable(true) shouldBe true }
-}
-
-internal fun File.posixPermissions(): String? {
-    val view = Files.getFileAttributeView(toPath(), PosixFileAttributeView::class.java)
-    return view?.readAttributes()?.run { PosixFilePermissions.toString(permissions()) }
+    access?.run { acl = acl - denial() } ?: setReadOnly(false)
 }

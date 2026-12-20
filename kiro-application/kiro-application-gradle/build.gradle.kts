@@ -53,6 +53,7 @@ dependencies {
 }
 
 configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
+    dependencies.add(project.dependencies.create(libs.katalog.files.get()))
     dependencies.add(project.dependencies.gradleApi())
     dependencies.add(project.dependencies.gradleTestKit())
     dependencies.add(project.dependencies.create(libs.kotlinx.serialization.json.get()))

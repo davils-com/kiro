@@ -25,7 +25,7 @@ internal class MemoryStorage(override val areas: List<Scheme>) : Storage {
 
     override val polled: List<Scheme> get() = emptyList()
 
-    override val isPolicyChangeable: Boolean get() = false
+    override suspend fun isPolicyChangeable(): Boolean = false
 
     override fun mount(builder: FileSystemBuilder) {
         areas.forEach { area -> builder.mount(area) { memory() } }

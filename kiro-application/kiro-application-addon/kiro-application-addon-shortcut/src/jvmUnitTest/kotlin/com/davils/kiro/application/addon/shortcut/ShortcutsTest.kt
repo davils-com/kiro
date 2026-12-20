@@ -19,7 +19,18 @@ package com.davils.kiro.application.addon.shortcut
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.katalog.directories.HostPath
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.DiskFile
+import com.davils.katalog.files.create
+import com.davils.katalog.files.delete
+import com.davils.katalog.files.deleteRecursively
+import com.davils.katalog.files.readText
+import com.davils.katalog.files.realPath
+import com.davils.katalog.files.walk
+import com.davils.katalog.files.write
 import com.davils.kiro.application.addon.config.Config
+import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.directories
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
@@ -43,17 +54,20 @@ import com.davils.kiro.application.core.logging.ApplicationLoggings
 import com.davils.kiro.application.testing.testApplication
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.assertions.nondeterministic.eventually
+import io.kotest.core.TestConfiguration
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.single
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 
 private const val SECRET: String = "hunter2"
 
@@ -71,28 +85,44 @@ private val search: ShortcutAction = actionOf("search", "Primary+F")
 
 private val Application.keymap: Keymap get() = checkNotNull(host.addons.find(Shortcuts))
 
-private fun described(
+private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
+
+private val disk: Disk = diskOn()
+
+private suspend fun TestConfiguration.folder(): DiskDirectory {
+    val folder = disk.temp.directory("kiro-${Uuid.random()}")
+    folder.create { ownerOnly() }
+    afterSpec { val _ = folder.deleteRecursively() }
+    return folder
+}
+
+private suspend fun DiskDirectory.host(): HostPath = HostPath.parse("${realPath()}")
+
+private suspend fun described(
     scope: CoroutineScope,
     logged: Logged,
-    root: File,
-    shared: File? = null,
+    root: DiskDirectory,
+    shared: DiskDirectory? = null,
     more: ApplicationBuilder.() -> Unit = {},
-): Application = testApplication(scope) {
-    kaddon {
-        val recording = createAddon(id = "com.acme.logging") {
-            extend(ApplicationLoggings, logged)
-            start { logged }
-        }
-        install(recording)
-        install(Shortcuts) { actions(save, search) }
-        install(FileSystem) {
-            directories(shared = shared?.let { file -> HostPath.parse(file.canonicalPath) }) {
-                portableRoot = HostPath.parse(root.canonicalPath)
+): Application {
+    val place = root.host()
+    val enforced = shared?.host()
+    return testApplication(scope) {
+        kaddon {
+            val recording = createAddon(id = "com.acme.logging") {
+                extend(ApplicationLoggings, logged)
+                start { logged }
             }
+            install(recording)
+            install(Shortcuts) { actions(save, search) }
+            install(FileSystem) {
+                changeablePolicy = ChangeablePolicy.Warn
+                directories(shared = enforced) { portableRoot = place }
+            }
+            install(Config) { shortcuts() }
         }
-        install(Config) { shortcuts() }
+        more()
     }
-    more()
 }
 
 private suspend fun Application.started(): Application {
@@ -100,9 +130,9 @@ private suspend fun Application.started(): Application {
     return this
 }
 
-private fun File.text(): File {
-    val directory = walk().single { file -> file.isDirectory && file.name == "config" }
-    return directory.resolve(TEXT)
+private suspend fun DiskDirectory.text(): DiskFile {
+    val folder = walk { include("**/config") }.single()
+    return disk.file(folder.path.resolve(TEXT))
 }
 
 private val Application.kinds: List<FindingKind>
@@ -111,18 +141,18 @@ private val Application.kinds: List<FindingKind>
         return findings.map { finding -> finding.kind }
     }
 
-private suspend fun prepared(scope: CoroutineScope, root: File, text: String): File {
+private suspend fun prepared(scope: CoroutineScope, root: DiskDirectory, text: String): DiskFile {
     val preparing = described(scope, Logged(), root)
     val _ = preparing.started().stop()
     val file = root.text()
-    file.writeText(text)
+    file.write(text)
     return file
 }
 
 class ShortcutsTest : FunSpec({
     context("the text of the user") {
         test("keeps a changed binding for the next start") {
-            val root = tempdir()
+            val root = folder()
             scoped { scope ->
                 val first = described(scope, Logged(), root).started()
                 first.keymap.rebind(save, listOf(keys(FREE), keys("Primary+K S"))) shouldBe RebindResult.Applied
@@ -137,20 +167,20 @@ class ShortcutsTest : FunSpec({
         }
 
         test("applies while the application runs, and its conflict is told once, in every way") {
-            val root = tempdir()
+            val root = folder()
             scoped { scope ->
                 val file = prepared(scope, root, "bindings: {}")
                 val logged = Logged()
                 val application = described(scope, logged, root).started()
                 application.host.health().status shouldBe HealthStatus.Up
-                file.writeText("bindings:\n  save: [F2]\n  search: [F2]")
+                file.write("bindings:\n  save: [F2]\n  search: [F2]")
                 eventually(20.seconds) { logged.conflicts shouldHaveSize 2 }
                 application.keymap.bindingsOf(save).shouldBeEmpty()
                 application.kinds.distinct() shouldBe listOf(FindingKind.Ambiguous)
                 application.host.health().status shouldBe HealthStatus.Degraded
                 logged.conflicts.first() shouldContain "binding=\"F2\""
                 logged.conflicts.first() shouldContain "source=\"Changed\""
-                file.writeText("bindings:\n  save: [F2]")
+                file.write("bindings:\n  save: [F2]")
                 eventually(20.seconds) { logged.count("The shortcuts have no conflict any more") shouldBe 1 }
                 application.keymap.bindingsOf(save) shouldBe listOf(keys(FREE))
                 application.host.health().status shouldBe HealthStatus.Up
@@ -160,7 +190,7 @@ class ShortcutsTest : FunSpec({
         }
 
         test("leaves the defaults when it is broken, and is kept as it is") {
-            val root = tempdir()
+            val root = folder()
             scoped { scope ->
                 listOf("bindings: [\n", "sequenceTimeoutMillis: -1", "other: 1").forEach { text ->
                     val file = prepared(scope, root, text)
@@ -170,13 +200,13 @@ class ShortcutsTest : FunSpec({
                     application.keymap.rebind(save, listOf(keys(FREE))) shouldBe RebindResult.NotStored
                     val _ = application.stop()
                     file.readText() shouldBe text
-                    val _ = file.delete()
+                    file.delete()
                 }
             }
         }
 
         test("loses only the binding that cannot be read, whose text never reaches the log") {
-            val root = tempdir()
+            val root = folder()
             scoped { scope ->
                 val _ = prepared(scope, root, "bindings:\n  save: [hunter2, F2]\n  gone: [F3]")
                 val logged = Logged()
@@ -191,20 +221,16 @@ class ShortcutsTest : FunSpec({
     }
 
     context("the policy of an administrator") {
-        suspend fun enforced(text: String, block: suspend (CoroutineScope, File) -> Unit) {
-            val shared = tempdir().resolve("studio")
-            val policy = shared.resolve("policy")
-            policy.mkdirs() shouldBe true
-            policy.resolve(TEXT).writeText(text)
-            val files = listOf(policy.resolve(TEXT), policy, shared)
-            files.forEach { file -> file.setWritable(false) }
+        suspend fun enforced(text: String, block: suspend (CoroutineScope, DiskDirectory) -> Unit) {
+            val shared = folder().directory("studio")
+            val policy = shared.directory("policy")
+            policy.file(TEXT).write(text) { createParents() }
             scoped { scope -> block(scope, shared) }
-            files.reversed().forEach { file -> file.setWritable(true) }
         }
 
         test("wins over the user and cannot be changed") {
             enforced("bindings:\n  save: [F9]") { scope, shared ->
-                val root = tempdir()
+                val root = folder()
                 val application = described(scope = scope, logged = Logged(), root = root, shared = shared).started()
                 application.keymap.bindingsOf(save) shouldBe listOf(keys("F9"))
                 application.keymap.sourceOf(save) shouldBe BindingSource.Enforced
@@ -217,7 +243,7 @@ class ShortcutsTest : FunSpec({
 
         test("refuses the start when a binding in it cannot be read") {
             enforced("bindings:\n  save: [Hyper+X]") { scope, shared ->
-                val application = described(scope = scope, logged = Logged(), root = tempdir(), shared = shared)
+                val application = described(scope = scope, logged = Logged(), root = folder(), shared = shared)
                 application.start().failureOrNull() shouldNotBe null
                 val _ = application.stop()
             }
@@ -227,7 +253,7 @@ class ShortcutsTest : FunSpec({
     test("what the keys start is told by its id, with a denial, a failure and a handler in the wrong place") {
         scoped { scope ->
             val logged = Logged()
-            val application = described(scope, logged, tempdir()).started()
+            val application = described(scope, logged, folder()).started()
             val runner = application.keymap.impl.runner
             val denied = actionOf("denied", "F5") { roles("operator") }
             runner.run(run = ActionRun(action = search, owner = search) {}, scope = scope)
@@ -249,7 +275,7 @@ class ShortcutsTest : FunSpec({
     test("another addon contributes an action while the application runs, with what it does") {
         scoped { scope ->
             val logged = Logged()
-            val application = described(scope, logged, tempdir()).started()
+            val application = described(scope, logged, folder()).started()
             val late = actionOf("late", "F7")
             val addon = createAddon(id = "com.acme.late") {
                 extend(ShortcutHandlings, shortcutHandling(late) {})

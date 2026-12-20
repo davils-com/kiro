@@ -33,6 +33,8 @@ dependencies {
 
     constraints {
         commonMainApi(libs.kaml.core)
+        commonMainApi(libs.katalog.local)
+        commonMainApi(libs.katalog.web)
     }
 }
 

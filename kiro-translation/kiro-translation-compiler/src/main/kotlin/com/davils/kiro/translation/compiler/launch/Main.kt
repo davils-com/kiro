@@ -16,8 +16,10 @@
 
 package com.davils.kiro.translation.compiler.launch
 
-import java.nio.file.Path
-import kotlin.io.path.writeText
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.NativeUse
+import com.davils.katalog.files.write
+import kotlin.coroutines.EmptyCoroutineContext
 
 /**
  * Runs the translation compiler; only the Gradle plugin of Kiro calls it, in a process of its own.
@@ -28,9 +30,10 @@ import kotlin.io.path.writeText
  * @param arguments the path of the file with the request.
  * @since 1.0.0
  */
-public fun main(arguments: Array<String>) {
-    val request = LaunchRequest.read(Path.of(arguments.single()))
+public suspend fun main(arguments: Array<String>) {
+    val disk = Disk(EmptyCoroutineContext) { native = NativeUse.Never }
+    val request = LaunchRequest.read(disk.file(arguments.single()))
     val compilation = Launcher.run(request)
     compilation.diagnostics.forEach { diagnostic -> System.err.println(diagnostic.render()) }
-    request.verdict.writeText("${compilation.isAccepted}")
+    request.verdict.write("${compilation.isAccepted}") { fast() }
 }

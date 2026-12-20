@@ -124,10 +124,10 @@ class FileSystemTest : FunSpec({
                 }
                 files.mounts.map { mount -> mount.scheme } shouldBe storage.areas
                 storage.polled shouldBe emptyList()
-                storage.isPolicyChangeable shouldBe false
+                storage.isPolicyChangeable() shouldBe false
                 NoStorage.backend shouldBe "none"
                 NoStorage.polled shouldBe emptyList()
-                NoStorage.isPolicyChangeable shouldBe false
+                NoStorage.isPolicyChangeable() shouldBe false
                 files.close()
             }
         }

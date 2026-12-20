@@ -17,6 +17,11 @@
 package com.davils.kiro.application.addon.logging.config.fixture
 
 import com.davils.katalog.directories.HostPath
+import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.DiskFile
+import com.davils.katalog.files.realPath
+import com.davils.katalog.files.walk
+import com.davils.katalog.files.write
 import com.davils.kheck.core.LoggingBuilder
 import com.davils.kheck.core.sink.custom.sink
 import com.davils.kheck.testing.CapturingSink
@@ -32,30 +37,34 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.version.SemanticVersion
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
-import java.io.File
+import kotlinx.coroutines.flow.single
 
 internal const val MEMORY: String = "memory"
 
-internal class Studio(private val root: File) {
+internal class Studio(private val root: DiskDirectory) {
     val sink: CapturingSink = CapturingSink()
 
-    private val directory: File get() = root.walk().single { file -> file.isDirectory && file.name == "config" }
+    suspend fun text(): DiskFile {
+        val directory = root.walk { include("**/config") }.single()
+        return root.disk.file(directory.path.resolve("logging.yaml"))
+    }
 
-    val text: File get() = directory.resolve("logging.yaml")
-
-    fun application(
+    suspend fun application(
         scope: CoroutineScope,
         kheck: LoggingBuilder.() -> Unit = { sink(MEMORY, sink) },
         config: ConfigBuilder.() -> Unit = { logging() },
-    ): Application = kiro(scope) {
-        identity {
-            name = "studio"
-            version = SemanticVersion(major = 1, minor = 0, patch = 0)
-        }
-        kaddon {
-            install(Logging) { kheck(kheck) }
-            install(FileSystem) { directories { portableRoot = HostPath.parse(root.canonicalPath) } }
-            install(Config, configure = config)
+    ): Application {
+        val place = HostPath.parse("${root.realPath()}")
+        return kiro(scope) {
+            identity {
+                name = "studio"
+                version = SemanticVersion(major = 1, minor = 0, patch = 0)
+            }
+            kaddon {
+                install(Logging) { kheck(kheck) }
+                install(FileSystem) { directories { portableRoot = place } }
+                install(Config, configure = config)
+            }
         }
     }
 
@@ -63,6 +72,6 @@ internal class Studio(private val root: File) {
         val preparing = application(scope) {}
         preparing.start().failureOrNull() shouldBe null
         val _ = preparing.stop()
-        text.writeText(content)
+        text().write(content)
     }
 }

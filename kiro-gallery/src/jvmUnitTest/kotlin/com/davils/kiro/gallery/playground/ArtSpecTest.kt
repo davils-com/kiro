@@ -17,6 +17,10 @@
 package com.davils.kiro.gallery.playground
 
 import androidx.compose.ui.unit.IntSize
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.find
+import com.davils.katalog.files.readText
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.motion.color.ArtPalette
 import com.davils.kiro.ui.motion.color.ArtPalettes
@@ -27,26 +31,29 @@ import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.single
+import kotlinx.coroutines.flow.toSet
 import kotlin.time.Duration.Companion.seconds
 
 private const val WIDTH: Int = 160
 private const val HEIGHT: Int = 100
 private const val MOMENT: Int = 3
 
-private val motionSources: File = File("../kiro-ui/kiro-ui-motion/src/commonMain/kotlin")
+private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
+
+private val motionSources: DiskDirectory = diskOn().directory("../kiro-ui/kiro-ui-motion/src/commonMain/kotlin")
 private val artClass: Regex = Regex(
     pattern = """^public class (\w+Art)\(public val style: \w+\? = null\)""",
     option = RegexOption.MULTILINE,
 )
 private val styleField: Regex = Regex(pattern = """^\s+public val (\w+): """, option = RegexOption.MULTILINE)
 
-private fun sources(): List<File> = motionSources.walkTopDown().toList()
-
-private fun artsInSources(): Set<String> {
-    val files = sources().filter { file -> file.name.endsWith("Art.kt") }
-    val names = files.mapNotNull { file -> nameOf(file.readText()) }
-    return names.toSet()
+private suspend fun artsInSources(): Set<String> {
+    val files = motionSources.find("**/*Art.kt")
+    return files.mapNotNull { file -> nameOf(file.readText()) }.toSet()
 }
 
 private fun nameOf(text: String): String? {
@@ -54,8 +61,8 @@ private fun nameOf(text: String): String? {
     return match.groupValues[1]
 }
 
-private fun fieldsOf(style: String): List<String> {
-    val file = sources().single { candidate -> candidate.name == "$style.kt" }
+private suspend fun fieldsOf(style: String): List<String> {
+    val file = motionSources.find("**/$style.kt").single()
     val header = file.readText().substringAfter("public class $style(")
     val fields = styleField.findAll(header.substringBefore("\n) {"))
     return fields.map { match -> match.groupValues[1] }.toList()

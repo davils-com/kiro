@@ -31,7 +31,7 @@ private const val FEW: Int = 8
 private const val SHEET_WIDTH: Int = 480
 private const val SHEET_HEIGHT: Int = 300
 
-internal fun Art.saveSheet(name: String, times: List<Duration>) {
+internal suspend fun Art.saveSheet(name: String, times: List<Duration>) {
     val light = Theme.light()
     val dark = Theme.dark()
     val rows = listOf(

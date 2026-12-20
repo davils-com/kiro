@@ -28,6 +28,7 @@ kreate {
 dependencies {
     commonMainApi(libs.kore.core)
     commonMainApi(libs.bundles.compose)
+    jvmMainImplementation(libs.katalog.files)
 
     constraints {
         commonMainApi(libs.kotlinx.atomicfu)

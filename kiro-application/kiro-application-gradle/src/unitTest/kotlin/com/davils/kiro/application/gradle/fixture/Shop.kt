@@ -21,7 +21,7 @@ internal object Shop {
 
     fun build(name: String): String = fixture("$name.gradle")
 
-    fun write(consumer: Consumer, folder: String) {
+    suspend fun write(consumer: Consumer, folder: String) {
         files.forEach { file -> consumer.write(path = "$folder/shop/$file", content = fixture("shop/$file")) }
     }
 }

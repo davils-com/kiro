@@ -22,7 +22,7 @@ import com.davils.kiro.application.addon.filesystem.internal.Storage
 
 private const val ROUNDS: Int = 3
 
-internal class Missing(override val isPolicyChangeable: Boolean) : Storage {
+internal class Missing(private val isPolicyChangeable: Boolean) : Storage {
     private var rounds: Int = 0
 
     val isDone: Boolean get() = rounds > ROUNDS
@@ -36,6 +36,8 @@ internal class Missing(override val isPolicyChangeable: Boolean) : Storage {
             rounds += 1
             return listOf(Scheme.of("policy")).filterNot { isDone }
         }
+
+    override suspend fun isPolicyChangeable(): Boolean = isPolicyChangeable
 
     override fun mount(builder: FileSystemBuilder) = Unit
 }

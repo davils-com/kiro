@@ -26,7 +26,9 @@ internal interface Storage {
 
     val polled: List<Scheme>
 
-    val isPolicyChangeable: Boolean
+    suspend fun isPolicyChangeable(): Boolean
+
+    suspend fun surveyed(): Storage = this
 
     fun mount(builder: FileSystemBuilder)
 }
