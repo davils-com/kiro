@@ -14,6 +14,7 @@ kheck = "3.0.0"
 katalog = "2.0.1"
 konfig = "2.1.0"
 kaml = "1.2.1"
+krypt = "2.0.0"
 
 # compose
 compose = "1.13.0"
@@ -92,6 +93,8 @@ katalog-web = { module = "com.davils:katalog-web", version.ref = "katalog" }
 konfig-store = { module = "com.davils:konfig-store", version.ref = "konfig" }
 konfig-testing = { module = "com.davils:konfig-testing", version.ref = "konfig" }
 kheck-konfig = { module = "com.davils:kheck-konfig", version.ref = "kheck" }
+# krypt: the encryption, the key sets and the audit entries of the vault of the addon Secrets
+krypt-keyset = { module = "com.davils:krypt-keyset", version.ref = "krypt" }
 # kaddon: the addon system the addons of kiro-application-core are built on, and the test hosts of their tests
 kaddon-core = { module = "com.davils:kaddon-core", version.ref = "kaddon" }
 kaddon-testing = { module = "com.davils:kaddon-testing", version.ref = "kaddon" }
