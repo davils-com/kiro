@@ -32,7 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.dropdownmenu.DropdownMenu
-import com.davils.kiro.ui.components.label.Label
+import com.davils.kiro.ui.components.field.LabelledControl
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
@@ -77,9 +77,8 @@ internal fun SidebarDemo() {
     var isIconMode by remember { mutableStateOf(true) }
     val tree = rememberSidebarTreeState(selected = HOME)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        LabelledControl(label = "Collapse to icons") {
             Switch(checked = isIconMode, onCheckedChange = { checked -> isIconMode = checked })
-            Label(text = "Collapse to icons")
         }
         Box(modifier = Modifier.size(width = 760.dp, height = 520.dp)) {
             SidebarProvider(state = remember { SidebarState() }) {

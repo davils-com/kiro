@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
-import com.davils.kiro.ui.components.label.Label
+import com.davils.kiro.ui.components.field.LabelledControl
 import com.davils.kiro.ui.components.select.Select
 import com.davils.kiro.ui.components.switch.Switch
 import com.davils.kiro.ui.components.text.Text
@@ -46,7 +46,7 @@ internal fun PlaygroundToolbar(state: PlaygroundState) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Select(selected = state.spec, onSelectedChange = state::select, modifier = Modifier.width(200.dp)) {
-            artFamilies.forEach { (family, specs) ->
+            artFamilies.forEach { [family, specs] ->
                 group(label = family) { specs.forEach { spec -> option(value = spec, label = spec.name) } }
             }
         }
@@ -58,8 +58,9 @@ internal fun PlaygroundToolbar(state: PlaygroundState) {
             PalettePreset.entries.forEach { preset -> option(value = preset, label = preset.name) }
         }
         Spacer(modifier = Modifier.weight(1f))
-        Switch(checked = state.isDiagnosticsShown, onCheckedChange = { shown -> state.isDiagnosticsShown = shown })
-        Label(text = "Diagnostics")
+        LabelledControl(label = "Diagnostics") {
+            Switch(checked = state.isDiagnosticsShown, onCheckedChange = { shown -> state.isDiagnosticsShown = shown })
+        }
         Button(onClick = state.playback::toggle, variant = ButtonVariant.Outline) {
             Icon(icon = Lucide.Pause.takeIf { isPlaying } ?: Lucide.Play, placement = IconPlacement.Leading)
             Text("Pause".takeIf { isPlaying } ?: "Play")

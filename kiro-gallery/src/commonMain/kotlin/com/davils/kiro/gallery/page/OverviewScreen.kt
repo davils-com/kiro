@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,7 +65,7 @@ internal fun OverviewScreen(pages: PageRouter) {
     ScreenFrame {
         Column(modifier = Modifier.widthIn(max = 960.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text = "Kiro UI", style = title)
+                Text(text = "Kiro UI", modifier = Modifier.semantics { heading() }, style = title)
                 Text(
                     text = summary.text(),
                     color = theme.colors.mutedForeground,
@@ -90,7 +92,7 @@ private fun CategoryLinks(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon = category.icon, contentDescription = null)
-            Text(text = category.title.text(), style = style)
+            Text(text = category.title.text(), modifier = Modifier.semantics { heading() }, style = style)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             demos.forEach { demo ->

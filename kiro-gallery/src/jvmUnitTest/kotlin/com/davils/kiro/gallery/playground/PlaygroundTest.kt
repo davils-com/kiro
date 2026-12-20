@@ -41,8 +41,7 @@ private const val TIME: Float = 10f
 
 @OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.slide(name: String, to: Float) {
-    val slider = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress) and
-        hasAnyAncestor(hasContentDescription(name))
+    val slider = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress) and hasContentDescription(name)
     val node = onAllNodes(slider).onFirst()
     node.performSemanticsAction(SemanticsActions.SetProgress) { set -> val _ = set(to) }
     waitForIdle()

@@ -18,12 +18,6 @@ package com.davils.kiro.gallery.shell
 
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
-import com.davils.kiro.ui.core.Theme
-
-internal fun galleryThemeOf(isDark: Boolean): Theme {
-    if (isDark) return Theme.dark()
-    return Theme.light()
-}
 
 internal suspend fun AppearanceState.showDark(isDark: Boolean): Boolean {
     val mode = ColorMode.Dark.takeIf { isDark } ?: ColorMode.Light

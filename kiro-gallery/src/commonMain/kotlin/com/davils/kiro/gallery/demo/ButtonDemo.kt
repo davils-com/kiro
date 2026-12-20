@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
@@ -49,6 +52,7 @@ private fun Buttons(enabled: Boolean) {
         Button(onClick = {}, enabled = enabled, variant = ButtonVariant.Link) { Text("Link") }
         Button(
             onClick = {},
+            modifier = Modifier.semantics { contentDescription = "Add" },
             enabled = enabled,
             size = ButtonSize.Icon,
         ) { Icon(icon = Lucide.Plus, placement = IconPlacement.Inline) }

@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.gallery.theme
+import com.davils.kiro.ui.components.field.NamedControl
 import com.davils.kiro.ui.components.label.Label
 import com.davils.kiro.ui.components.select.Select
 import com.davils.kiro.ui.components.slider.Slider
@@ -86,15 +87,15 @@ internal fun LabeledSlider(
             Label(text = name, modifier = Modifier.weight(1f))
             Text(text = valueText, color = theme.colors.mutedForeground, maxLines = 1)
         }
-        Slider(
-            value = value,
-            onValueChange = onChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = name },
-            valueRange = control.range,
-            step = control.step,
-        )
+        NamedControl(name = name) {
+            Slider(
+                value = value,
+                onValueChange = onChange,
+                modifier = Modifier.fillMaxWidth(),
+                valueRange = control.range,
+                step = control.step,
+            )
+        }
     }
 }
 

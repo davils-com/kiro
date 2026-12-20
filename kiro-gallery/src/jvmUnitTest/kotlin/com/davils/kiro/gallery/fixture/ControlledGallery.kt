@@ -27,14 +27,14 @@ import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.gallery.shell.GalleryShell
-import com.davils.kiro.gallery.shell.galleryThemeOf
+import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.ThemeProvider
 
 @Composable
 internal fun ControlledGallery(router: Router, window: WindowHandle) {
     val appearance by router.appearance.value.collectAsState()
     val shell = remember(router) { GalleryShell(router) }
-    val theme = galleryThemeOf(appearance.isDark(isSystemDark = false))
+    val theme = Theme.dark().takeIf { appearance.isDark(isSystemDark = false) } ?: Theme.light()
     ThemeProvider(theme = theme) { WindowContent(router = router, window = window, shell = shell) }
 }
 

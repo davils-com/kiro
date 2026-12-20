@@ -16,23 +16,18 @@
 
 package com.davils.kiro.gallery.demo
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.label.Label
+import com.davils.kiro.ui.components.field.LabelledControl
 import com.davils.kiro.ui.components.switch.Switch
 
 @Composable
 internal fun SwitchDemo() {
     var isAirplane by remember { mutableStateOf(false) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    LabelledControl(label = "Airplane mode") {
         Switch(checked = isAirplane, onCheckedChange = { checked -> isAirplane = checked })
-        Label(text = "Airplane mode")
     }
 }

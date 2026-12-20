@@ -16,16 +16,12 @@
 
 package com.davils.kiro.gallery.demo
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.label.Label
+import com.davils.kiro.ui.components.field.LabelledControl
 import com.davils.kiro.ui.components.radiogroup.RadioGroup
 import com.davils.kiro.ui.components.radiogroup.RadioGroupItem
 
@@ -34,9 +30,8 @@ internal fun RadioGroupDemo() {
     var plan by remember { mutableStateOf("comfortable") }
     RadioGroup(selected = plan, onSelectedChange = { chosen -> plan = chosen }) {
         listOf("default", "comfortable", "compact").forEach { value ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            LabelledControl(label = value.replaceFirstChar { first -> first.uppercase() }) {
                 RadioGroupItem(value = value)
-                Label(text = value.replaceFirstChar { first -> first.uppercase() })
             }
         }
     }

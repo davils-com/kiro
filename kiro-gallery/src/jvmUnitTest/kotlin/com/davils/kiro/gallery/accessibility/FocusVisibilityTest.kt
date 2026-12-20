@@ -1,0 +1,112 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@file:OptIn(ExperimentalTestApi::class)
+
+package com.davils.kiro.gallery.accessibility
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.unit.dp
+import com.davils.kiro.gallery.demo.demos
+import com.davils.kiro.gallery.page.DemoSection
+import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.ThemeProvider
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
+
+private const val SETTLE: Long = 700L
+
+private const val STEPS: Int = 12
+
+private const val AROUND: Float = 6f
+
+private const val VISIBLE: Int = 12
+
+private val moving: Set<String> = setOf("Motion Playground")
+
+private val light: Theme = Theme.light()
+
+private val still: Theme = light.copy(motion = light.motion.copy(isReduced = true))
+
+private fun ComposeUiTest.pixels(): PixelMap {
+    val page = onAllNodes(isRoot())[0]
+    return page.captureToImage().toPixelMap()
+}
+
+private fun ComposeUiTest.focused(): SemanticsNode? {
+    val matcher = SemanticsMatcher.expectValue(SemanticsProperties.Focused, true)
+    val nodes = onAllNodes(matcher).fetchSemanticsNodes()
+    return nodes.lastOrNull()
+}
+
+private fun changesIn(bounds: Rect, before: PixelMap, after: PixelMap): Int {
+    val area = bounds.inflate(AROUND)
+    val rows = area.top.toInt().coerceAtLeast(0) until area.bottom.toInt().coerceAtMost(after.height)
+    val columns = area.left.toInt().coerceAtLeast(0) until area.right.toInt().coerceAtMost(after.width)
+    return rows.sumOf { y -> columns.count { x -> before[x, y] != after[x, y] } }
+}
+
+private fun hiddenFocusOf(section: DemoSection): List<String> {
+    val hidden = mutableListOf<String>()
+    runSkikoComposeUiTest(size = Size(width = 1_200f, height = 1_400f)) {
+        mainClock.autoAdvance = false
+        setContent {
+            ThemeProvider(theme = still) {
+                Column(Modifier.fillMaxSize().background(still.colors.background).padding(20.dp)) { section.content() }
+            }
+        }
+        mainClock.advanceTimeBy(SETTLE)
+        val seen = mutableSetOf<Int>()
+        repeat(STEPS) {
+            val before = pixels()
+            onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.Tab) }
+            mainClock.advanceTimeBy(SETTLE)
+            val node = focused()?.takeIf { found -> seen.add(found.id) }
+            val changed = node?.let { found -> changesIn(found.boundsInRoot, before, pixels()) }
+            if (changed != null && changed < VISIBLE) {
+                hidden += "${node.config.getOrNull(SemanticsProperties.ContentDescription) ?: node.config}"
+            }
+        }
+    }
+    return hidden
+}
+
+class FocusVisibilityTest : FunSpec({
+    val sections = demos.flatMap { demo -> demo.sections }
+    sections.filter { section -> section.name !in moving }.forEach { section ->
+        test("${section.name} shows where the keyboard is") { hiddenFocusOf(section) shouldBe emptyList() }
+    }
+})

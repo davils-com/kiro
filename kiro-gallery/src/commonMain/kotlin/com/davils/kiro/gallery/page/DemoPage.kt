@@ -16,6 +16,7 @@
 
 package com.davils.kiro.gallery.page
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,8 +36,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.gallery.theme
@@ -58,6 +62,8 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 
 private const val QUARTER_TURN: Float = 90f
 
+private val CollapsedInset: Dp = 12.dp
+
 @Composable
 internal fun DemoPage(demo: GalleryDemo) {
     val typography = theme.typography
@@ -68,7 +74,7 @@ internal fun DemoPage(demo: GalleryDemo) {
     )
     val isTitled = demo.sections.size > 1
     Column(modifier = Modifier.widthIn(max = 960.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        Text(text = demo.name, style = title)
+        Text(text = demo.name, modifier = Modifier.semantics { heading() }, style = title)
         demo.sections.forEach { section ->
             key(section) { DemoSectionView(section = section, isTitled = isTitled) }
         }
@@ -93,7 +99,7 @@ private fun DemoSectionView(section: DemoSection, isTitled: Boolean) {
     )
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (isTitled) {
-            Text(text = section.name, style = heading)
+            Text(text = section.name, modifier = Modifier.semantics { heading() }, style = heading)
         }
         Box(
             modifier = Modifier
@@ -113,9 +119,10 @@ private fun DemoSectionView(section: DemoSection, isTitled: Boolean) {
 private fun DemoSource(file: String, code: String, isShown: Boolean, onShownChange: (Boolean) -> Unit) {
     val toggle = GalleryTexts.code.hide.takeIf { isShown } ?: GalleryTexts.code.show
     val turn = animateFloatAsState(targetValue = QUARTER_TURN.takeIf { isShown } ?: 0f)
+    val inset by animateDpAsState(targetValue = 0.dp.takeIf { isShown } ?: CollapsedInset)
     Collapsible(expanded = isShown, onExpandedChange = onShownChange, modifier = Modifier.fillMaxWidth()) {
         CodeBlock(modifier = Modifier.fillMaxWidth()) {
-            CodeBlockHeader {
+            CodeBlockHeader(modifier = Modifier.padding(bottom = inset)) {
                 CollapsibleTrigger(modifier = Modifier.weight(1f)) {
                     Icon(
                         icon = Lucide.ChevronRight,

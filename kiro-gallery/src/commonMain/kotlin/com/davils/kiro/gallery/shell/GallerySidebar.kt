@@ -16,8 +16,6 @@
 
 package com.davils.kiro.gallery.shell
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -27,7 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
@@ -38,7 +35,7 @@ import com.davils.kiro.gallery.demo.demos
 import com.davils.kiro.gallery.navigation.searchOf
 import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.gallery.theme
-import com.davils.kiro.ui.components.label.Label
+import com.davils.kiro.ui.components.field.LabelledControl
 import com.davils.kiro.ui.components.sidebar.SidebarBrand
 import com.davils.kiro.ui.components.sidebar.SidebarInput
 import com.davils.kiro.ui.components.switch.Switch
@@ -87,17 +84,12 @@ internal fun GallerySidebar(menu: MenuTree, appearance: AppearanceState, modifie
 @Composable
 private fun DarkSwitch(appearance: AppearanceState) {
     val scope = rememberCoroutineScope()
-    val isEnforced by appearance.modeEnforcement.collectAsState()
-    Row(
-        modifier = Modifier.padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val enforcement by appearance.enforcement.collectAsState()
+    LabelledControl(label = GalleryTexts.shell.dark.text(), modifier = Modifier.padding(8.dp)) {
         Switch(
             checked = theme.isDark,
             onCheckedChange = { dark -> val _ = scope.launch { val _ = appearance.showDark(dark) } },
-            enabled = !isEnforced,
+            enabled = !enforcement.isModeEnforced,
         )
-        Label(text = GalleryTexts.shell.dark.text())
     }
 }

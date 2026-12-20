@@ -49,7 +49,7 @@ internal fun ClipboardDemo() {
     var text by remember { mutableStateOf("Copied from Kiro") }
     var shown by remember { mutableStateOf("Copy something here or in another program.") }
     Column(modifier = Modifier.width(420.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Input(value = text, onValueChange = { typed -> text = typed })
+        Input(value = text, onValueChange = { typed -> text = typed }, placeholder = "Text to copy")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = {

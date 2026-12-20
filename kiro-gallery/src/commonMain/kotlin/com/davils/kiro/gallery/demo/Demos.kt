@@ -21,6 +21,7 @@ import com.davils.kiro.gallery.page.GalleryCategory
 import com.davils.kiro.gallery.page.GalleryDemo
 
 internal val demos: List<GalleryDemo> = listOf(
+    GalleryDemo(name = "Accessibility", category = GalleryCategory.Utilities) { AccessibilityDemo() },
     GalleryDemo(name = "Accordion", category = GalleryCategory.Layout) { AccordionDemo() },
     GalleryDemo(name = "Alert", category = GalleryCategory.Feedback) { AlertDemo() },
     GalleryDemo(name = "Alert Dialog", category = GalleryCategory.Overlays) { AlertDialogDemo() },

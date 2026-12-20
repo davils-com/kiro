@@ -24,10 +24,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.field.NamedControl
 import com.davils.kiro.ui.components.slider.Slider
 
 @Composable
 internal fun SliderDemo() {
     var volume by remember { mutableFloatStateOf(0.5f) }
-    Slider(value = volume, onValueChange = { moved -> volume = moved }, modifier = Modifier.width(320.dp))
+    NamedControl(name = "Volume") {
+        Slider(value = volume, onValueChange = { moved -> volume = moved }, modifier = Modifier.width(320.dp))
+    }
 }

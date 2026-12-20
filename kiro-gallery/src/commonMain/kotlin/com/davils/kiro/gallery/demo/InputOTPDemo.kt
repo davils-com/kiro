@@ -21,6 +21,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.inputotp.InputOtp
 
 private const val LENGTH: Int = 6
@@ -29,7 +32,8 @@ private const val HALF: Int = 3
 @Composable
 internal fun InputOTPDemo() {
     var code by remember { mutableStateOf("") }
-    InputOtp(value = code, onValueChange = { typed -> code = typed }, length = LENGTH) {
+    val named = Modifier.semantics { contentDescription = "Code" }
+    InputOtp(value = code, onValueChange = { typed -> code = typed }, length = LENGTH, modifier = named) {
         group(0 until HALF)
         separator()
         group(HALF until LENGTH)

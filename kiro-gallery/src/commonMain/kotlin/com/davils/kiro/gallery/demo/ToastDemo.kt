@@ -32,7 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
-import com.davils.kiro.ui.components.label.Label
+import com.davils.kiro.ui.components.field.LabelledControl
 import com.davils.kiro.ui.components.switch.Switch
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.toast.ToastAction
@@ -64,13 +64,15 @@ internal fun ToastDemo() {
     var isTimerShown by remember { mutableStateOf(false) }
     Column(modifier = Modifier.width(560.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Switch(checked = isRich, onCheckedChange = { checked -> isRich = checked })
-            Label(text = "Rich colors")
-            Switch(checked = isTimerShown, onCheckedChange = { checked -> isTimerShown = checked })
-            Label(text = "Timer")
+            LabelledControl(label = "Rich colors") {
+                Switch(checked = isRich, onCheckedChange = { checked -> isRich = checked })
+            }
+            LabelledControl(label = "Timer") {
+                Switch(checked = isTimerShown, onCheckedChange = { checked -> isTimerShown = checked })
+            }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            variants.forEach { (label, type) ->
+            variants.forEach { [label, type] ->
                 Button(
                     onClick = { showVariant(toaster = toaster, label = label, type = type) },
                     variant = ButtonVariant.Outline,

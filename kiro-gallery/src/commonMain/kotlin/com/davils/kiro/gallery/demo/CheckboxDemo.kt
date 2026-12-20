@@ -16,23 +16,18 @@
 
 package com.davils.kiro.gallery.demo
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.checkbox.Checkbox
-import com.davils.kiro.ui.components.label.Label
+import com.davils.kiro.ui.components.field.LabelledControl
 
 @Composable
 internal fun CheckboxDemo() {
     var isAccepted by remember { mutableStateOf(false) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    LabelledControl(label = "Accept terms and conditions") {
         Checkbox(checked = isAccepted, onCheckedChange = { checked -> isAccepted = checked })
-        Label(text = "Accept terms and conditions")
     }
 }
