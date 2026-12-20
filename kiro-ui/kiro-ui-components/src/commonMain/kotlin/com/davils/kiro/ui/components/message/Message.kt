@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 
@@ -161,7 +162,7 @@ private fun RowScope.MessageAvatar(avatar: @Composable () -> Unit, context: Mess
         modifier = Modifier
             .align(Alignment.Bottom)
             .offset(y = -lift)
-            .defaultMinSize(minWidth = style.avatarMinSize)
+            .defaultMinSize(minWidth = style.avatarMinSize.scaledWithText())
             .clip(style.avatarShape)
             .surface(shape = style.avatarShape, color = style.avatarContainer),
         contentAlignment = Alignment.Center,

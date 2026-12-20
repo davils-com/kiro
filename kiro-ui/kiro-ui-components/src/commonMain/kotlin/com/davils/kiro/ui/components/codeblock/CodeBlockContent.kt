@@ -44,6 +44,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
 
@@ -135,7 +136,7 @@ private fun CodeLine(
                 DisableSelection {
                     BasicText(
                         text = line.toString(),
-                        modifier = Modifier.widthIn(min = style.gutterMinWidth),
+                        modifier = Modifier.widthIn(min = style.gutterMinWidth.scaledWithText()),
                         style = code.copy(color = style.muted, textAlign = TextAlign.End),
                     )
                 }

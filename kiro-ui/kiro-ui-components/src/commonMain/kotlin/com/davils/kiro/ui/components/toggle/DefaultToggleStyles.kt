@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
+import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.mix
@@ -31,7 +32,6 @@ import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.core.typography.TextSize
 
-private const val DISABLED_ALPHA: Float = 0.5f
 private const val PRESS_MIX_LIGHT: Float = 0.08f
 private const val PRESS_MIX_DARK: Float = 0.15f
 
@@ -86,9 +86,9 @@ internal fun defaultToggleStyle(theme: Theme, variant: ToggleVariant, size: Togg
             border = borderOf(isBordered = isBordered, theme = theme),
         ),
         checkedColors = checkedColorsOf(theme = theme, isBordered = isBordered),
-        borderWidth = borderWidthOf(isBordered),
+        borderWidth = borderWidthOf(theme = theme, isBordered = isBordered),
         ringWidth = theme.focusRing.width,
-        disabledAlpha = DISABLED_ALPHA,
+        disabledAlpha = theme.disabledAlpha,
         colorAnimation = theme.colorTransition(),
     )
 }
@@ -117,7 +117,7 @@ private fun borderOf(isBordered: Boolean, theme: Theme): Color {
     return Color.Transparent
 }
 
-private fun borderWidthOf(isBordered: Boolean): Dp {
-    if (isBordered) return 1.dp
+private fun borderWidthOf(theme: Theme, isBordered: Boolean): Dp {
+    if (isBordered) return theme.borders.thin
     return 0.dp
 }

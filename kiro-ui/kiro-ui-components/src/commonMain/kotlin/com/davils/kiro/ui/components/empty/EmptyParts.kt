@@ -28,8 +28,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
@@ -46,7 +49,7 @@ import com.davils.kiro.ui.icons.LocalIconStyle
 public fun EmptyScope.EmptyHeader(modifier: Modifier = Modifier, content: @Composable EmptyScope.() -> Unit) {
     val emptyStyle = style
     Column(
-        modifier = modifier.widthIn(max = emptyStyle.maxContentWidth),
+        modifier = modifier.widthIn(max = emptyStyle.maxContentWidth.scaledWithText()),
         verticalArrangement = Arrangement.spacedBy(emptyStyle.headerGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -84,7 +87,7 @@ public fun EmptyScope.EmptyMedia(
  */
 @Composable
 public fun EmptyScope.EmptyTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text = text, modifier = modifier, style = style.titleStyle)
+    Text(text = text, modifier = modifier.semantics { heading() }, style = style.titleStyle)
 }
 
 /**
@@ -113,7 +116,7 @@ public fun EmptyScope.EmptyContent(modifier: Modifier = Modifier, content: @Comp
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .widthIn(max = emptyStyle.maxContentWidth),
+            .widthIn(max = emptyStyle.maxContentWidth.scaledWithText()),
         verticalArrangement = Arrangement.spacedBy(emptyStyle.contentGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -130,7 +133,7 @@ private fun IconMedia(modifier: Modifier, style: EmptyStyle, content: @Composabl
     ) {
         Box(
             modifier = modifier
-                .size(style.iconMediaSize)
+                .size(style.iconMediaSize.scaledWithText())
                 .then(surface),
             contentAlignment = Alignment.Center,
             content = content,

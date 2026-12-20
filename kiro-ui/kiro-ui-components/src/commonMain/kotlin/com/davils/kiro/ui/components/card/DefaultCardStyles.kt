@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.Border
@@ -42,7 +43,7 @@ internal fun defaultCardStyle(theme: Theme, size: CardSize): CardStyle {
         shape = RoundedCornerShape(theme.radii.xl),
         container = colors.card,
         content = colors.cardForeground,
-        ring = Border(width = 1.dp, color = colors.foreground.copy(alpha = RING_ALPHA)),
+        ring = Border(width = theme.borders.thin, color = theme.outlineColor(RING_ALPHA)),
         spacing = spacing,
         textStyle = theme.textStyleOf(size = scale.sm),
         headerGap = 4.dp,
@@ -55,7 +56,7 @@ internal fun defaultCardStyle(theme: Theme, size: CardSize): CardStyle {
         descriptionStyle = theme.textStyleOf(size = scale.sm),
         descriptionColor = colors.mutedForeground,
         footerContainer = colors.muted.copy(alpha = FOOTER_ALPHA),
-        footerBorder = Border(width = 1.dp, color = colors.border),
+        footerBorder = Border(width = theme.borders.thin, color = colors.border),
     )
 }
 

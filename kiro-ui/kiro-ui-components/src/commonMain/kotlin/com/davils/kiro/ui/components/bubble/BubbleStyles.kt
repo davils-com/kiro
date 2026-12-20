@@ -25,7 +25,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.darkAware
+import com.davils.kiro.ui.components.primitive.inputTint
+import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.mix
@@ -75,7 +78,7 @@ private val paints: Map<BubbleVariant, (Theme) -> BubblePaint> = mapOf(
     },
     BubbleVariant.Outline to { theme ->
         val colors = theme.colors
-        val hover = colors.input.copy(alpha = INPUT).takeIf { theme.isDark } ?: colors.muted
+        val hover = theme.inputTint(INPUT).takeIf { theme.isDark } ?: colors.muted
         BubblePaint(container = colors.background, content = colors.foreground, hover = hover)
     },
     BubbleVariant.Ghost to { theme ->
@@ -87,8 +90,8 @@ private val paints: Map<BubbleVariant, (Theme) -> BubblePaint> = mapOf(
         val destructive = theme.colors.destructive
         BubblePaint(
             container = destructive.copy(alpha = theme.darkAware(light = 0.1f, dark = 0.2f)),
-            content = destructive,
-            hover = destructive.copy(alpha = theme.darkAware(light = 0.2f, dark = 0.3f)),
+            content = theme.tintedDestructive(),
+            hover = destructive.copy(alpha = theme.darkAware(light = 0.2f, dark = 0.25f)),
         )
     },
 )
@@ -150,7 +153,7 @@ internal fun defaultBubbleStyle(theme: Theme, variant: BubbleVariant): BubbleSty
         hover = paint.hover,
         border = colors.border.takeIf { variant == BubbleVariant.Outline } ?: Color.Transparent,
         focusBorder = colors.ring,
-        ring = colors.ring.copy(alpha = HALF),
+        ring = theme.ringColor(),
         ringWidth = 3.dp,
         padding = PaddingValues(0.dp).takeIf { isGhost } ?: PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         textStyle = theme.textStyleOf(size = size, lineHeight = theme.typography.leading.relaxed),

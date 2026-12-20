@@ -19,11 +19,12 @@ package com.davils.kiro.ui.components.input
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
-import com.davils.kiro.ui.components.primitive.darkAware
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.mix
@@ -43,7 +44,7 @@ internal fun defaultInputStyle(theme: Theme): InputStyle = InputStyle(
     padding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
     text = inputTextStyleOf(theme),
     colors = fieldColorsOf(theme),
-    borderWidth = 1.dp,
+    borderWidth = theme.borders.thin,
     ringWidth = theme.focusRing.width,
     disabledAlpha = DISABLED_ALPHA,
     colorAnimation = theme.colorTransition(),
@@ -68,9 +69,9 @@ internal fun inputTextStyleOf(theme: Theme): InputTextStyle = InputTextStyle(
 internal fun fieldColorsOf(theme: Theme): StateColors {
     val colors = theme.colors
     val input = colors.input
-    val fill = input.copy(alpha = theme.darkAware(light = 0f, dark = DARK_FILL))
+    val fill = theme.inputTint(DARK_FILL).takeIf { theme.isDark } ?: Color.Transparent
     val lightFill = colors.muted.mix(colors.foreground, amount = DISABLED_FILL_LIGHT_MIX)
-    val disabledFill = input.takeIf { theme.isDark } ?: lightFill
+    val disabledFill = theme.inputTint(1f).takeIf { theme.isDark } ?: lightFill
     val disabledBorder = input.copy(alpha = DISABLED_BORDER_DARK).takeIf { theme.isDark } ?: colors.border
     val base = theme.controlColors(
         container = StateValue(default = fill, disabled = disabledFill),

@@ -32,14 +32,18 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.primitive.interaction.Target
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
@@ -72,7 +76,9 @@ public fun Switch(
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val state = source.collectInteractionState(isDisabled = !enabled, isInvalid = isInvalid)
     val colors = paletteOf(checked = checked, style = style).animate(state = state, animation = style.colorAnimation)
-    val travel = style.width - style.borderWidth * 2 - style.thumb.size
+    val width = style.width.scaledWithText()
+    val thumb = style.thumb.size.scaledWithText()
+    val travel = width - style.borderWidth * 2 - thumb
     val offset = animateDpAsState(targetValue = offsetOf(checked = checked, travel = travel), style.thumbAnimation)
     val thumbColor = animateColor(
         targetValue = thumbColorOf(checked = checked, style = style),
@@ -96,17 +102,22 @@ public fun Switch(
         modifier = modifier.then(
             Modifier
                 .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha))
-                .size(width = style.width, height = style.height)
+                .size(width = width, height = style.height.scaledWithText())
                 .then(surface)
+                .fieldControl(isInvalid = isInvalid) { if (enabled) onCheckedChange(!checked) }
                 .then(toggle)
                 .padding(style.borderWidth),
         ),
         contentAlignment = Alignment.CenterStart,
     ) {
+        Box(modifier = Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
+            val drawn = DpSize(width = width, height = style.height.scaledWithText())
+            Target(drawn = drawn, enabled = enabled) { onCheckedChange(!checked) }
+        }
         Box(
             modifier = Modifier
                 .offset { IntOffset(x = offset.value.roundToPx(), y = 0) }
-                .size(style.thumb.size)
+                .size(thumb)
                 .surface(shape = CircleShape, color = thumbColor.value, border = style.thumb.border),
         )
     }

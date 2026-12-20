@@ -93,7 +93,7 @@ internal fun defaultTableStyle(theme: Theme): TableStyle {
         selectedColor = muted,
         footerColor = muted.copy(alpha = HALF),
         footerTextStyle = theme.textStyleOf(size = sm, weight = FontWeight.Medium),
-        border = Border(width = 1.dp, color = theme.colors.border),
+        border = Border(width = theme.borders.thin, color = theme.colors.border),
         captionStyle = theme.textStyleOf(size = sm),
         captionColor = theme.colors.mutedForeground,
         captionSpacing = 16.dp,

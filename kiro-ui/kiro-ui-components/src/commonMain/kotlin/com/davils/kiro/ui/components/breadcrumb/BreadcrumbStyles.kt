@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.primitive.darkAware
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -29,8 +28,6 @@ import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.ChevronRight
 import com.davils.kiro.ui.icons.lucide.Ellipsis
 import com.davils.kiro.ui.icons.lucide.Lucide
-
-private const val LIGHT_MUTED_ALPHA: Float = 0.65f
 
 /**
  * Resolves the [BreadcrumbStyle] of a [Breadcrumb] for a theme.
@@ -79,7 +76,7 @@ internal fun defaultBreadcrumbStyle(theme: Theme): BreadcrumbStyle = BreadcrumbS
     gap = 6.dp,
     itemGap = 4.dp,
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-    color = theme.colors.mutedForeground.copy(alpha = theme.darkAware(light = LIGHT_MUTED_ALPHA, dark = 1f)),
+    color = theme.colors.mutedForeground,
     hoverColor = theme.colors.foreground,
     pageColor = theme.colors.foreground,
     separatorIcon = Lucide.ChevronRight,

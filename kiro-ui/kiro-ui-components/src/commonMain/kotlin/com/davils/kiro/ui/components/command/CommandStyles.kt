@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.inputgroup.defaultInputGroupStyle
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.tabs.TabsVariant
@@ -87,7 +88,7 @@ public fun commandStyle(): CommandStyle = CommandStyleKey.current.resolve(theme)
 
 internal fun defaultCommandStyle(theme: Theme): CommandStyle {
     val colors = theme.colors
-    val soft = colors.input.copy(alpha = SOFT)
+    val soft = theme.inputTint(SOFT)
     val input = defaultInputGroupStyle(theme)
     val menu = defaultMenuStyle(theme)
     return CommandStyle(
@@ -133,7 +134,7 @@ internal fun defaultCommandStyle(theme: Theme): CommandStyle {
             container = colors.popover,
             content = colors.popoverForeground,
             shape = RoundedCornerShape(theme.radii.xl),
-            ring = Border(width = 1.dp, color = colors.border),
+            ring = Border(width = theme.borders.thin, color = colors.border),
             shadow = theme.shadows.lg,
             padding = 4.dp,
         ),

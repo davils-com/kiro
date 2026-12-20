@@ -83,7 +83,7 @@ internal fun defaultSheetStyle(theme: Theme): SheetStyle {
     return SheetStyle(
         container = theme.colors.popover,
         content = theme.colors.popoverForeground,
-        border = Border(width = 1.dp, color = theme.colors.border),
+        border = Border(width = theme.borders.thin, color = theme.colors.border),
         shadow = theme.shadows.lg,
         gap = 16.dp,
         textStyle = dialog.textStyle,

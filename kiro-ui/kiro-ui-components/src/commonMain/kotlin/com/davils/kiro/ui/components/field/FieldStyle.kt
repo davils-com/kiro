@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Dp
  * @property legendStyle the text style of a [FieldLegend] of the variant [FieldLegendVariant.Legend].
  * @property legendLabelStyle the text style of a [FieldLegend] of the variant [FieldLegendVariant.Label].
  * @property labelStyle the text style of a [FieldLabel].
+ * @property requiredMark the mark after the label of a required [Field].
  * @property titleStyle the text style of a [FieldTitle].
  * @property descriptionStyle the text style of a [FieldDescription] and of the label of a [FieldSeparator].
  * @property descriptionColor the color of a [FieldDescription] and of the label of a [FieldSeparator].
@@ -62,6 +63,7 @@ public class FieldStyle(
     public val legendStyle: TextStyle,
     public val legendLabelStyle: TextStyle,
     public val labelStyle: TextStyle,
+    public val requiredMark: String,
     public val titleStyle: TextStyle,
     public val descriptionStyle: TextStyle,
     public val descriptionColor: Color,
@@ -89,6 +91,7 @@ public class FieldStyle(
      * @param legendStyle the new value of [legendStyle].
      * @param legendLabelStyle the new value of [legendLabelStyle].
      * @param labelStyle the new value of [labelStyle].
+     * @param requiredMark the new value of [requiredMark].
      * @param titleStyle the new value of [titleStyle].
      * @param descriptionStyle the new value of [descriptionStyle].
      * @param descriptionColor the new value of [descriptionColor].
@@ -116,6 +119,7 @@ public class FieldStyle(
         legendStyle: TextStyle = this.legendStyle,
         legendLabelStyle: TextStyle = this.legendLabelStyle,
         labelStyle: TextStyle = this.labelStyle,
+        requiredMark: String = this.requiredMark,
         titleStyle: TextStyle = this.titleStyle,
         descriptionStyle: TextStyle = this.descriptionStyle,
         descriptionColor: Color = this.descriptionColor,
@@ -140,6 +144,7 @@ public class FieldStyle(
         legendStyle = legendStyle,
         legendLabelStyle = legendLabelStyle,
         labelStyle = labelStyle,
+        requiredMark = requiredMark,
         titleStyle = titleStyle,
         descriptionStyle = descriptionStyle,
         descriptionColor = descriptionColor,
@@ -170,6 +175,7 @@ public class FieldStyle(
         "legendStyle=$legendStyle, " +
         "legendLabelStyle=$legendLabelStyle, " +
         "labelStyle=$labelStyle, " +
+        "requiredMark=$requiredMark, " +
         "titleStyle=$titleStyle, " +
         "descriptionStyle=$descriptionStyle, " +
         "descriptionColor=$descriptionColor, " +
@@ -195,6 +201,7 @@ public class FieldStyle(
         legendStyle,
         legendLabelStyle,
         labelStyle,
+        requiredMark,
         titleStyle,
         descriptionStyle,
         descriptionColor,

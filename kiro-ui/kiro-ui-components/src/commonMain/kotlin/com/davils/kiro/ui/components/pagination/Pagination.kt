@@ -39,6 +39,7 @@ import com.davils.kiro.ui.components.button.buttonStyle
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
@@ -163,7 +164,10 @@ public fun PaginationEllipsis(
     style: PaginationStyle = paginationStyle(),
 ) {
     Box(
-        modifier = modifier.size(style.ellipsisBox).semantics { this.contentDescription = contentDescription },
+        modifier = modifier.size(style.ellipsisBox.scaledWithText()).semantics {
+            this.contentDescription =
+                contentDescription
+        },
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalIconStyle provides IconStyle(size = style.iconSize)) {

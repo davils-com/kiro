@@ -30,6 +30,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -37,8 +42,12 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.scrollarea.ScrollDirection
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.translation.text
+
+private const val MAX_COLUMNS: Float = 1_000f
 
 /**
  * Shows rows of cells in columns, with an optional caption below them.
@@ -57,6 +66,7 @@ public fun Table(modifier: Modifier = Modifier, style: TableStyle = tableStyle()
     val scope = TableScopeImpl().apply(content)
     val rows = scope.rows
     val headHeight = with(LocalDensity.current) { style.headHeight.roundToPx() }
+    val bodies = rows.indices.filter { index -> rows[index].kind == TableRowKind.Body }
     val minimums = rows.map { row -> headHeight.takeIf { row.kind == TableRowKind.Head } ?: 0 }
     Column(modifier = modifier.fillMaxWidth()) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -70,10 +80,11 @@ public fun Table(modifier: Modifier = Modifier, style: TableStyle = tableStyle()
                                     index = index,
                                     row = row,
                                     style = style,
+                                    place = placeOf(index = index, bodies = bodies),
                                 )
                             }
                         },
-                        modifier = Modifier.widthIn(min = viewport),
+                        modifier = Modifier.widthIn(min = viewport).semantics { isTraversalGroup = true },
                         measurePolicy = TableMeasurePolicy(minRowHeights = minimums),
                     )
                 }
@@ -91,13 +102,14 @@ public fun Table(modifier: Modifier = Modifier, style: TableStyle = tableStyle()
 }
 
 @Composable
-private fun TableRowContent(index: Int, row: TableRowSpec, style: TableStyle) {
-    TableRowBackground(index = index, row = row, style = style)
+private fun TableRowContent(index: Int, row: TableRowSpec, style: TableStyle, place: String?) {
+    TableRowBackground(index = index, row = row, style = style, place = place)
     val starts = row.cells.runningFold(0) { column, cell -> column + cell.span }
     row.cells.forEachIndexed { position, cell ->
         Box(
             modifier = Modifier
                 .layoutId(TableSlot.Cell(row = index, column = starts[position], span = cell.span))
+                .headed(header = cell.header, order = orderOf(row = index, column = starts[position]))
                 .padding(
                     horizontal = horizontalPaddingOf(row = row, style = style),
                     vertical = verticalPaddingOf(row, style),
@@ -116,6 +128,22 @@ private fun TableRowContent(index: Int, row: TableRowSpec, style: TableStyle) {
         }
     }
 }
+
+@Composable
+private fun placeOf(index: Int, bodies: List<Int>): String? {
+    val position = bodies.indexOf(index).takeIf { found -> found >= 0 } ?: return null
+    return ComponentTexts.dataTable.row(row = position + 1L, total = bodies.size.toLong()).text()
+}
+
+private fun Modifier.headed(header: String?, order: Float): Modifier {
+    if (header == null) return semantics { traversalIndex = order }
+    return semantics(mergeDescendants = true) {
+        traversalIndex = order
+        text = AnnotatedString(header)
+    }
+}
+
+internal fun orderOf(row: Int, column: Int): Float = row + (column + 1f) / MAX_COLUMNS
 
 private fun horizontalPaddingOf(row: TableRowSpec, style: TableStyle): Dp {
     if (row.kind == TableRowKind.Head) return style.headPadding

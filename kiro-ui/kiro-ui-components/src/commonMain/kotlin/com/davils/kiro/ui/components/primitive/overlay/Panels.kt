@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
@@ -48,7 +49,7 @@ internal fun Theme.popoverPanel(padding: Dp = 10.dp, radius: Dp = radii.lg): Pan
     container = colors.popover,
     content = colors.popoverForeground,
     shape = RoundedCornerShape(radius),
-    ring = Border(width = 1.dp, color = colors.foreground.copy(alpha = RING_ALPHA)),
+    ring = Border(width = borders.thin, color = outlineColor(RING_ALPHA)),
     shadow = shadows.md,
     padding = padding,
 )

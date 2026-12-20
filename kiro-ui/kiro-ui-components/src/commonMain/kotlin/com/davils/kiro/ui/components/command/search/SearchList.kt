@@ -25,13 +25,20 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.menu.HighlightAnnouncement
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuRow
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.core.accessibility.announced
+import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.translation.text
 
 @Composable
 internal fun SearchList(
@@ -42,7 +49,11 @@ internal fun SearchList(
     onCloseAll: () -> Unit,
 ) {
     val entries = entriesOf(sections)
-    ScrollArea(modifier = Modifier.fillMaxWidth().heightIn(max = look.listMaxHeight)) {
+    val results = ComponentTexts.search.results(entries.size.toLong()).text()
+    HighlightAnnouncement(entries = entries, controller = controller)
+    ScrollArea(
+        modifier = Modifier.fillMaxWidth().heightIn(max = look.listMaxHeight.scaledWithText()).announced(results),
+    ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             if (entries.isEmpty()) {
                 Text(
@@ -98,7 +109,7 @@ private fun SectionView(
                         entry = entry,
                         isHighlighted = controller.highlighted == index,
                         style = look.item,
-                        onHover = { controller.highlighted = index },
+                        onHover = { controller.point(index) },
                         onActivate = { controller.activate(entries = entries, index = index, onCloseAll = onCloseAll) },
                     )
                 }
@@ -111,7 +122,10 @@ private fun SectionView(
 private fun Heading(text: String, look: SearchLook) {
     Text(
         text = text,
-        modifier = Modifier.padding(horizontal = look.headingHorizontalPadding, vertical = look.headingVerticalPadding),
+        modifier = Modifier.semantics { heading() }.padding(
+            horizontal = look.headingHorizontalPadding,
+            vertical = look.headingVerticalPadding,
+        ),
         style = look.headingStyle,
         color = look.headingColor,
     )

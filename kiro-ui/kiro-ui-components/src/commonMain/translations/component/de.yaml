@@ -22,6 +22,9 @@ carousel:
   previous: Vorherige Folie
   next: Nächste Folie
 
+chart:
+  summary: 'Diagramm mit {$series}, {$points :integer} Punkte von {$first} bis {$last}'
+
 codeBlock:
   copy: Kopieren
   copied: Kopiert
@@ -38,6 +41,11 @@ command:
 
 dataTable:
   empty: Keine Ergebnisse.
+  selectRow: 'Zeile {$row :integer} auswählen'
+  selectAll: Alle Zeilen auswählen
+  row: 'Zeile {$row :integer} von {$total :integer}'
+  ascending: aufsteigend sortiert
+  descending: absteigend sortiert
 
 datePicker:
   placeholder: Datum auswählen
@@ -52,6 +60,10 @@ dropZone:
   description: oder hier einfügen
   browse: oder zum Auswählen klicken oder einfügen
   paste: Einfügen
+
+field:
+  required: Pflichtfeld
+  invalid: ungültig
 
 messageScroller:
   scrollToEnd: Zum Ende scrollen
@@ -70,6 +82,13 @@ questionnaire:
 
 resizable:
   junction: Größe in beide Richtungen ändern
+
+search:
+  results: |
+    .input {$count :integer}
+    .match $count
+    one {{{$count} Ergebnis}}
+    *   {{{$count} Ergebnisse}}
 
 sidebar:
   toggle: Seitenleiste ein- oder ausblenden

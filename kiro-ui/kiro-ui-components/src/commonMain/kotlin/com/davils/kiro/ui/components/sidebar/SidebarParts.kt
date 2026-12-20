@@ -41,6 +41,7 @@ import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.state.StateValue
 
@@ -177,7 +178,7 @@ public fun SidebarGroupLabel(text: String, modifier: Modifier = Modifier, style:
         ),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Text(text = text, style = style.labelStyle, color = style.labelColor, maxLines = 1)
+        Text(text = text, style = style.labelStyle, color = style.labelColor, maxLines = 1.linesScaledWithText())
     }
 }
 

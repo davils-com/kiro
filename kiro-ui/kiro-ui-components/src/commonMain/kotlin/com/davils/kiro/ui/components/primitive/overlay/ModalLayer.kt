@@ -24,6 +24,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import com.davils.kiro.ui.core.accessibility.pane
 
 @Composable
 internal fun ModalLayer(
@@ -48,6 +50,7 @@ internal fun ModalLayer(
     content: @Composable () -> Unit,
 ) {
     val presence = remember { MutableTransitionState(false) }
+    val bond = remember { PaneBond() }
     presence.targetState = isOpen
     val isShown = presence.currentState || presence.targetState
     if (!isShown) return
@@ -81,7 +84,10 @@ internal fun ModalLayer(
                 enter = transitions.panelEnter,
                 exit = transitions.panelExit,
             ) {
-                Box(modifier = Modifier.pointerInput(Unit) { detectTapGestures {} }) { content() }
+                val panel = Modifier
+                    .pointerInput(Unit) { detectTapGestures {} }
+                    .pane(title = bond.title, description = bond.description, isModal = true)
+                CompositionLocalProvider(LocalPane provides bond) { Box(modifier = panel) { content() } }
             }
         }
     }

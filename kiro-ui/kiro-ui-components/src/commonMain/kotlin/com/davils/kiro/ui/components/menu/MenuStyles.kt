@@ -23,8 +23,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.davils.kiro.ui.components.primitive.darkAware
+import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.StyleKey
@@ -37,7 +39,6 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val DESTRUCTIVE_LIGHT: Float = 0.1f
 private const val DESTRUCTIVE_DARK: Float = 0.2f
 private const val WIDEST_TRACKING: Float = 0.1f
-private const val DISABLED_ALPHA: Float = 0.5f
 
 private const val SUB_OPEN_MILLIS: Int = 100
 private const val SUB_CLOSE_MILLIS: Int = 300
@@ -113,7 +114,7 @@ internal fun defaultMenuStyle(theme: Theme): MenuStyle {
         iconSize = 16.dp,
         highlight = colors.accent,
         highlightContent = colors.accentForeground,
-        destructive = colors.destructive,
+        destructive = theme.tintedDestructive(),
         destructiveHighlight = colors.destructive.copy(
             alpha = theme.darkAware(light = DESTRUCTIVE_LIGHT, dark = DESTRUCTIVE_DARK),
         ),
@@ -127,6 +128,6 @@ internal fun defaultMenuStyle(theme: Theme): MenuStyle {
         subIcon = Lucide.ChevronRight,
         subOpenDelay = SUB_OPEN_MILLIS.milliseconds,
         subCloseDelay = SUB_CLOSE_MILLIS.milliseconds,
-        disabledAlpha = DISABLED_ALPHA,
+        disabledAlpha = theme.disabledAlpha,
     )
 }

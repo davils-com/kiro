@@ -34,6 +34,7 @@ import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -45,12 +46,12 @@ private val SECOND_HALF: IntRange = 3..5
 @OptIn(ExperimentalTestApi::class)
 class InputOtpTest : FunSpec({
     context("styles") {
-        test("swap the fill and the border of the slots in dark mode") {
+        test("tint the fill and draw the border of the slots in dark mode") {
             val dark = Theme.dark()
             val colors = InputOtpStyles.Default.resolve(dark).colors
 
-            colors.container.default shouldBe dark.colors.input
-            colors.border.default shouldBe dark.colors.input.copy(alpha = 0.3f)
+            colors.container.default shouldBe dark.inputTint(1f)
+            colors.border.default shouldBe dark.colors.input
         }
 
         test("are size-8 slots joined into rounded-lg groups with a blinking caret") {

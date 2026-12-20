@@ -21,6 +21,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.inputgroup.defaultInputGroupStyle
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.components.select.defaultSelectStyle
@@ -83,7 +84,7 @@ public fun comboboxStyle(): ComboboxStyle = ComboboxStyleKey.current.resolve(the
 
 internal fun defaultComboboxStyle(theme: Theme): ComboboxStyle {
     val search = defaultInputGroupStyle(theme)
-    val soft = theme.colors.input.copy(alpha = SOFT)
+    val soft = theme.inputTint(SOFT)
     return ComboboxStyle(
         trigger = defaultSelectStyle(theme = theme, size = SelectSize.Default),
         triggerIcon = Lucide.ChevronsUpDown,

@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.darkAware
+import com.davils.kiro.ui.components.primitive.inputTint
+import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
@@ -36,7 +38,6 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 import kotlin.time.Duration.Companion.seconds
 
 private const val DARK_FILL: Float = 0.3f
-private const val HALF: Float = 0.5f
 private const val SOFT: Float = 0.1f
 private const val BORDER_LIGHT: Float = 0.3f
 private const val BORDER_DARK: Float = 0.4f
@@ -93,6 +94,8 @@ public fun interface CodeBlockStyles {
 public fun codeBlockStyle(variant: CodeBlockVariant, size: CodeBlockSize): CodeBlockStyle =
     CodeBlockStyleKey.current.resolve(theme, variant, size)
 
+private fun fillOf(theme: Theme): Color = theme.inputTint(DARK_FILL).takeIf { theme.isDark } ?: Color.Transparent
+
 internal fun defaultCodeBlockStyle(theme: Theme, variant: CodeBlockVariant, size: CodeBlockSize): CodeBlockStyle {
     require(variant in known) { "No default style for the code block variant $variant." }
     require(size in sizes) { "No default style for the code block size $size." }
@@ -104,12 +107,10 @@ internal fun defaultCodeBlockStyle(theme: Theme, variant: CodeBlockVariant, size
     val destructiveBorder = colors.destructive.copy(alpha = theme.darkAware(light = BORDER_LIGHT, dark = BORDER_DARK))
     return CodeBlockStyle(
         shape = RoundedCornerShape(theme.radii.lg),
-        border = Border(width = 1.dp, color = destructiveBorder.takeIf { isDestructive } ?: colors.input),
+        border = Border(width = theme.borders.thin, color = destructiveBorder.takeIf { isDestructive } ?: colors.input),
         focusBorder = colors.ring,
-        ring = Border(width = theme.focusRing.width, color = colors.ring.copy(alpha = HALF)),
-        container = Color.Transparent.takeIf { isDestructive } ?: colors.input.copy(
-            alpha = theme.darkAware(light = 0f, dark = DARK_FILL),
-        ),
+        ring = Border(width = theme.focusRing.width, color = theme.ringColor()),
+        container = Color.Transparent.takeIf { isDestructive } ?: fillOf(theme),
         content = colors.destructive.takeIf { isDestructive } ?: colors.foreground,
         muted = colors.destructive.takeIf { isDestructive } ?: colors.mutedForeground,
         titleStyle = theme.textStyleOf(size = text, weight = FontWeight.Medium),
@@ -128,7 +129,7 @@ internal fun defaultCodeBlockStyle(theme: Theme, variant: CodeBlockVariant, size
         removedMarker = colors.destructive,
         highlighted = colors.muted,
         actionSurface = colors.background,
-        actionRing = Border(width = 1.dp, color = colors.foreground.copy(alpha = SOFT)),
+        actionRing = Border(width = theme.borders.thin, color = colors.foreground.copy(alpha = SOFT)),
         iconSize = 14.dp,
         copyIcon = Lucide.Copy,
         copiedIcon = Lucide.Check,

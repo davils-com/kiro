@@ -46,6 +46,7 @@ import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 
@@ -81,10 +82,11 @@ internal fun CalendarDay(
         color = colors.container,
         ring = Border(width = style.ringWidth, color = colors.ring),
     )
-    Box(modifier = Modifier.size(style.cellSize).then(background), contentAlignment = Alignment.Center) {
+    val size = style.cellSize.scaledWithText()
+    Box(modifier = Modifier.size(size).then(background), contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
-                .size(style.cellSize)
+                .size(size)
                 .alpha(disabledAlphaOf(isDisabled = cell.isDisabled, alpha = style.day.disabledAlpha))
                 .then(face)
                 .then(described)

@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.input.fieldColorsOf
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.darkAware
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -34,8 +36,6 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val INVALID_RING_LIGHT: Float = 0.2f
 private const val INVALID_RING_DARK: Float = 0.4f
-private const val DISABLED_ALPHA: Float = 0.5f
-private const val DARK_BORDER: Float = 0.3f
 
 /**
  * Derives the style of an [InputOtp] from the tokens of a theme.
@@ -93,7 +93,7 @@ internal fun defaultInputOtpStyle(theme: Theme): InputOtpStyle = InputOtpStyle(
     radius = theme.radii.lg,
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
     colors = slotColorsOf(theme),
-    borderWidth = 1.dp,
+    borderWidth = theme.borders.thin,
     ringWidth = theme.focusRing.width,
     invalidRing = theme.colors.destructive.copy(
         alpha = theme.darkAware(light = INVALID_RING_LIGHT, dark = INVALID_RING_DARK),
@@ -107,7 +107,7 @@ internal fun defaultInputOtpStyle(theme: Theme): InputOtpStyle = InputOtpStyle(
         color = theme.colors.foreground,
         period = 1.seconds.takeUnless { theme.motion.isReduced },
     ),
-    disabledAlpha = DISABLED_ALPHA,
+    disabledAlpha = theme.disabledAlpha,
     colorAnimation = theme.colorTransition(),
 )
 
@@ -116,7 +116,7 @@ private fun slotColorsOf(theme: Theme): StateColors {
     if (!theme.isDark) return colors
     val input = theme.colors.input
     return colors.copy(
-        container = colors.container.copy(default = input),
-        border = colors.border.copy(default = input.copy(alpha = DARK_BORDER)),
+        container = colors.container.copy(default = theme.inputTint(1f)),
+        border = colors.border.copy(default = input),
     )
 }

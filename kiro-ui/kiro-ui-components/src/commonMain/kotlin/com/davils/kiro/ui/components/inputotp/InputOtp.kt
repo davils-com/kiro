@@ -50,12 +50,14 @@ import com.davils.kiro.ui.components.buttongroup.GroupItem
 import com.davils.kiro.ui.components.buttongroup.LocalGroupItem
 import com.davils.kiro.ui.components.buttongroup.joinedTo
 import com.davils.kiro.ui.components.buttongroup.shapeOr
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.motion.fadeBy
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.primitive.textfield.rememberValueField
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.focus.textInput
 import com.davils.kiro.ui.core.state.InteractionState
@@ -130,6 +132,7 @@ public fun InputOtp(
         modifier = modifier.then(
             Modifier
                 .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha))
+                .fieldControl(isInvalid = isInvalid)
                 .textInput()
                 .focusAnchor(),
         ),
@@ -178,7 +181,7 @@ private fun OtpSlot(char: Char?, isActive: Boolean, state: OtpSlots, style: Inpu
         modifier = Modifier
             .joinedTo(item = item, overlap = style.borderWidth)
             .zIndex(layerOf(isActive))
-            .size(style.slotSize)
+            .size(style.slotSize.scaledWithText())
             .surface(
                 shape = item.shapeOr(RoundedCornerShape(style.radius)),
                 color = style.colors.container.default,
@@ -199,7 +202,11 @@ private fun Caret(caret: InputOtpCaret) {
             blinking(period.inWholeMilliseconds.toInt()),
         )
     } ?: Modifier
-    Box(modifier = Modifier.size(width = caret.width, height = caret.height).then(blink).background(caret.color))
+    Box(
+        modifier = Modifier.size(width = caret.width, height = caret.height.scaledWithText()).then(blink).background(
+            caret.color,
+        ),
+    )
 }
 
 @Composable

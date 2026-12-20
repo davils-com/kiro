@@ -52,6 +52,7 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -66,6 +67,7 @@ import com.davils.kiro.ui.components.primitive.motion.animatedWidth
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -135,11 +137,17 @@ public fun Sidebar(
     val isOpen = context.state.isOpen || collapsible == SidebarCollapsible.None
     val isPadded = context.variant != SidebarVariant.Sidebar
     val iconWidth = style.iconWidth + (style.floatingPadding * 2).takeIf { isPadded }.orZero()
-    val target = targetWidthOf(isOpen = isOpen, collapsible = collapsible, full = style.width, icon = iconWidth)
+    val full = style.width.scaledWithText()
+    val target = targetWidthOf(
+        isOpen = isOpen,
+        collapsible = collapsible,
+        full = full,
+        icon = iconWidth.scaledWithText(),
+    )
     val width = animateDpAsState(targetValue = target, animationSpec = style.widthAnimation)
     val isIconCollapsed = !isOpen && collapsible == SidebarCollapsible.Icon
     val iconPanel = Modifier.animatedWidth(width)
-    val panelWidth = iconPanel.takeIf { collapsible == SidebarCollapsible.Icon } ?: Modifier.width(style.width)
+    val panelWidth = iconPanel.takeIf { collapsible == SidebarCollapsible.Icon } ?: Modifier.width(full)
     val alignment = Alignment.End.takeIf { side == Side.Start } ?: Alignment.Start
     CompositionLocalProvider(
         LocalIconCollapsed provides isIconCollapsed,
@@ -214,7 +222,7 @@ private fun BoxScope.SidebarRail(side: Side, style: SidebarStyle, onToggle: () -
             .hoverable(interactionSource = source)
             .pressableCursor()
             .focusAnchor()
-            .clickable(interactionSource = source, indication = null, onClick = onToggle)
+            .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onToggle)
             .semantics { contentDescription = label },
     )
 }

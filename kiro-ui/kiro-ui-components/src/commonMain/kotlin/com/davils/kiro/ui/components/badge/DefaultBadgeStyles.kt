@@ -24,6 +24,7 @@ import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.darkAware
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
@@ -56,7 +57,7 @@ internal fun defaultBadgeStyle(theme: Theme, variant: BadgeVariant): BadgeStyle 
         textStyle = theme.textStyleOf(size = theme.typography.scale.xs, weight = FontWeight.Medium),
         iconSize = 12.dp,
         colors = colors(theme),
-        borderWidth = 1.dp,
+        borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
         isUnderlinedOnHover = variant == BadgeVariant.Link,
         colorAnimation = theme.colorTransition(),
@@ -84,7 +85,7 @@ private fun destructiveColors(theme: Theme): StateColors {
     val container = destructive.copy(alpha = theme.darkAware(light = DESTRUCTIVE_LIGHT, dark = DESTRUCTIVE_DARK))
     return theme.controlColors(
         container = StateValue(default = container, hovered = destructive.copy(alpha = DESTRUCTIVE_HOVER)),
-        content = StateValue(default = destructive),
+        content = StateValue(default = theme.tintedDestructive()),
         focusRing = destructive.copy(
             alpha = theme.darkAware(light = DESTRUCTIVE_RING_LIGHT, dark = DESTRUCTIVE_RING_DARK),
         ),

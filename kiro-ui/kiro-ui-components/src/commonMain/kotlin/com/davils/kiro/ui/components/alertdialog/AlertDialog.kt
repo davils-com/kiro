@@ -30,6 +30,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.InlineScope
@@ -40,10 +42,13 @@ import com.davils.kiro.ui.components.dialog.DialogPanel
 import com.davils.kiro.ui.components.dialog.DialogStyle
 import com.davils.kiro.ui.components.dialog.dialogStyle
 import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
+import com.davils.kiro.ui.components.primitive.overlay.PaneDescription
+import com.davils.kiro.ui.components.primitive.overlay.PaneTitle
 import com.davils.kiro.ui.components.primitive.overlay.dialogTransitions
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
 
@@ -143,7 +148,7 @@ public fun AlertDialogMedia(modifier: Modifier = Modifier, content: @Composable 
     val colors = theme.colors
     Box(
         modifier = modifier
-            .size(MEDIA_SIZE)
+            .size(MEDIA_SIZE.scaledWithText())
             .surface(shape = RoundedCornerShape(theme.radii.md), color = colors.muted),
         contentAlignment = Alignment.Center,
     ) {
@@ -161,9 +166,10 @@ public fun AlertDialogMedia(modifier: Modifier = Modifier, content: @Composable 
  */
 @Composable
 public fun AlertDialogTitle(text: String, modifier: Modifier = Modifier, style: DialogStyle = dialogStyle()) {
+    PaneTitle(text)
     Text(
         text = text,
-        modifier = modifier,
+        modifier = modifier.semantics { heading() },
         style = style.titleStyle.copy(textAlign = alignOf(LocalAlertDialogSize.current)),
     )
 }
@@ -179,6 +185,7 @@ public fun AlertDialogTitle(text: String, modifier: Modifier = Modifier, style: 
  */
 @Composable
 public fun AlertDialogDescription(text: String, modifier: Modifier = Modifier, style: DialogStyle = dialogStyle()) {
+    PaneDescription(text)
     Text(
         text = text,
         modifier = modifier,

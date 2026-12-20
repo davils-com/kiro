@@ -48,6 +48,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.interaction.expandable
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.roving.rovingMoveOf
 import com.davils.kiro.ui.components.primitive.roving.rovingTarget
@@ -152,6 +153,7 @@ private fun <T> AccordionItem(
                 .focusRequester(focusRequester)
                 .then(keys)
                 .hoverable(interactionSource = source, enabled = entry.isEnabled)
+                .expandable(isExpanded = isExpanded, enabled = entry.isEnabled) { onToggle() }
                 .then(click)
                 .padding(vertical = style.triggerPadding),
             horizontalArrangement = Arrangement.SpaceBetween,

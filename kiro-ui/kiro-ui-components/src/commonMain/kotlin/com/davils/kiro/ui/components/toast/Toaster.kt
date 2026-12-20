@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
@@ -49,6 +50,7 @@ import com.davils.kiro.ui.components.primitive.motion.spatialSpring
 import com.davils.kiro.ui.components.primitive.motion.tweenOf
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import kotlin.math.abs
 
 private const val RESISTANCE: Float = 0.15f
@@ -59,8 +61,8 @@ private const val EXIT_SHIFT: Float = 0.5f
  * the focus.
  *
  * The newest toast is in front and the older ones peek out behind it, smaller with each step. While the pointer is
- * over the stack, it expands to show every toast and the timers of the toasts pause. A dismissible toast can be swiped
- * away horizontally.
+ * over the stack or the focus is in it, it expands to show every toast and the timers of the toasts pause. A
+ * dismissible toast can be swiped away horizontally.
  *
  * @param toaster the state that holds the toasts.
  * @param modifier the modifier of the stack.
@@ -85,7 +87,9 @@ public fun Toaster(
     val shown = toaster.toasts.takeLast(style.visibleCount)
     if (shown.isEmpty()) return
     val density = LocalDensity.current
-    var isExpanded by remember { mutableStateOf(false) }
+    var isHovered by remember { mutableStateOf(false) }
+    var hasFocus by remember { mutableStateOf(false) }
+    val isExpanded = isHovered || hasFocus
     val heights = remember { mutableStateMapOf<ToastId, Int>() }
     val isTopEdge = isTop(position)
     val newestFirst = shown.reversed()
@@ -106,16 +110,16 @@ public fun Toaster(
         isTimerShown = isTimerShown,
         swipe = swipeOf(position),
     )
-    val provider = remember(position, density) {
-        CornerPositionProvider(position = position, offset = with(density) { style.edgeOffset.roundToPx() })
-    }
+    val offset = with(density) { style.edgeOffset.roundToPx() }
+    val provider = remember(position, offset) { CornerPositionProvider(position = position, offset = offset) }
     Popup(popupPositionProvider = provider, properties = PopupProperties(focusable = false)) {
         Box(
             modifier = modifier.then(
                 Modifier
-                    .width(style.width)
+                    .width(style.width.scaledWithText())
                     .animatedHeight(height)
-                    .hoverTracking(onHover = { hovered -> isExpanded = hovered }),
+                    .hoverTracking(onHover = { hovered -> isHovered = hovered })
+                    .onFocusChanged { focus -> hasFocus = focus.hasFocus },
             ),
             contentAlignment = Alignment.TopCenter.takeIf { isTopEdge } ?: Alignment.BottomCenter,
         ) {

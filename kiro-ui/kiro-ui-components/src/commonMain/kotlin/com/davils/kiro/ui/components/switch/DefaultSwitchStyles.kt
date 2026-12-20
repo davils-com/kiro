@@ -20,14 +20,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
-import com.davils.kiro.ui.components.primitive.darkAware
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.transition
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
 
-private const val DARK_TRACK: Float = 0.8f
-private const val DISABLED_ALPHA: Float = 0.5f
 private const val LIGHT_OUTLINE: Float = 0.25f
 
 private val metricsBySize: Map<SwitchSize, SwitchMetrics> = mapOf(
@@ -38,7 +37,7 @@ private val metricsBySize: Map<SwitchSize, SwitchMetrics> = mapOf(
 internal fun defaultSwitchStyle(theme: Theme, size: SwitchSize): SwitchStyle {
     val metrics = requireNotNull(metricsBySize[size]) { "No default style for the switch size $size." }
     val colors = theme.colors
-    val track = colors.input.copy(alpha = theme.darkAware(light = 1f, dark = DARK_TRACK))
+    val track = colors.input
     val unchecked = theme.controlColors(
         container = StateValue(default = track),
         content = StateValue(default = Color.Transparent),
@@ -50,13 +49,13 @@ internal fun defaultSwitchStyle(theme: Theme, size: SwitchSize): SwitchStyle {
             size = metrics.thumb,
             color = thumbColorOf(theme = theme, dark = colors.foreground),
             checkedColor = thumbColorOf(theme = theme, dark = colors.primaryForeground),
-            border = Border(width = 1.dp, color = outlineOf(theme)),
+            border = Border(width = theme.borders.thin, color = outlineOf(theme)),
         ),
         colors = unchecked,
         checkedColors = unchecked.copy(container = StateValue(default = colors.primary)),
-        borderWidth = 1.dp,
+        borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
-        disabledAlpha = DISABLED_ALPHA,
+        disabledAlpha = theme.disabledAlpha,
         colorAnimation = theme.colorTransition(),
         thumbAnimation = theme.transition(),
     )
@@ -64,7 +63,7 @@ internal fun defaultSwitchStyle(theme: Theme, size: SwitchSize): SwitchStyle {
 
 private fun outlineOf(theme: Theme): Color {
     if (theme.isDark) return theme.colors.background
-    return theme.colors.foreground.copy(alpha = LIGHT_OUTLINE)
+    return theme.outlineColor(LIGHT_OUTLINE)
 }
 
 private fun thumbColorOf(theme: Theme, dark: Color): Color {

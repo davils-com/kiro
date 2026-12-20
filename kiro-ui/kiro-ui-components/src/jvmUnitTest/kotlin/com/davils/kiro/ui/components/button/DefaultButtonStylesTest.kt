@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.mix
 import io.kotest.assertions.throwables.shouldThrow
@@ -31,6 +32,8 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+
+private const val HOVER: Float = 1.6f
 
 class DefaultButtonStylesTest : FunSpec({
     val light = Theme.light()
@@ -106,16 +109,16 @@ class DefaultButtonStylesTest : FunSpec({
             colors.content.default shouldBe light.colors.primaryForeground
         }
 
-        test("outline swaps the fill and the border of the input in dark mode") {
+        test("outline tints the fill and draws the border of the input in dark mode") {
             val lightOutline = style(variant = ButtonVariant.Outline).colors
             val darkOutline = style(variant = ButtonVariant.Outline, theme = dark).colors
 
             lightOutline.container.default shouldBe light.colors.background
             lightOutline.container.hovered shouldBe light.colors.muted
             lightOutline.border.default shouldBe light.colors.border
-            darkOutline.container.default shouldBe dark.colors.input
-            darkOutline.container.hovered shouldBe dark.colors.input.copy(alpha = 0.25f)
-            darkOutline.border.default shouldBe dark.colors.input.copy(alpha = 0.3f)
+            darkOutline.container.default shouldBe dark.inputTint(1f)
+            darkOutline.container.hovered shouldBe dark.inputTint(HOVER)
+            darkOutline.border.default shouldBe dark.colors.input
         }
 
         test("secondary mixes five percent of the foreground into its hover") {
@@ -135,7 +138,7 @@ class DefaultButtonStylesTest : FunSpec({
             val darkColors = style(variant = ButtonVariant.Destructive, theme = dark).colors
 
             lightColors.container.default shouldBe light.colors.destructive.copy(alpha = 0.1f)
-            darkColors.container.hovered shouldBe dark.colors.destructive.copy(alpha = 0.3f)
+            darkColors.container.hovered shouldBe dark.colors.destructive.copy(alpha = 0.25f)
             lightColors.ring.focusVisible shouldBe light.colors.destructive.copy(alpha = 0.2f)
             darkColors.ring.focusVisible shouldBe dark.colors.destructive.copy(alpha = 0.4f)
         }
@@ -163,7 +166,7 @@ class DefaultButtonStylesTest : FunSpec({
             val darkColors = style(theme = dark).colors
 
             lightColors.border.invalid shouldBe light.colors.destructive
-            darkColors.border.invalid shouldBe dark.colors.destructive.copy(alpha = 0.5f)
+            darkColors.border.invalid shouldBe dark.colors.destructive
             darkColors.ring.invalid shouldBe dark.colors.destructive.copy(alpha = 0.4f)
         }
 

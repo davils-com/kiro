@@ -41,6 +41,8 @@ private const val HINT: String = "Add to library"
 private const val FAR: Float = 200f
 
 @OptIn(ExperimentalTestApi::class)
+private fun tagOf(side: Side): String = "$TAG$side"
+
 class TooltipTest : FunSpec({
     context("styles") {
         test("are inverted text-xs bubbles without delay") {
@@ -63,7 +65,7 @@ class TooltipTest : FunSpec({
                             Side.entries.forEach { side ->
                                 Tooltip(
                                     tooltip = { Text("$HINT $side") },
-                                    modifier = Modifier.testTag("$TAG$side"),
+                                    modifier = Modifier.testTag(tagOf(side)),
                                     placement = Placement(side = side),
                                 ) {
                                     Text("Hover $side")
@@ -74,11 +76,14 @@ class TooltipTest : FunSpec({
                 }
 
                 Side.entries.forEach { side ->
-                    onNodeWithTag("$TAG$side").performMouseInput { moveTo(center) }
+                    onNodeWithTag(tagOf(side)).performMouseInput { moveTo(center) }
                     waitForIdle()
                     onNodeWithText("$HINT $side").assertExists()
+                    onNodeWithTag(tagOf(side)).performMouseInput { moveTo(Offset(x = -FAR, y = -FAR)) }
+                    waitForIdle()
                 }
-                onNodeWithTag("$TAG${Side.End}").performMouseInput {
+                onNodeWithTag(tagOf(Side.End)).performMouseInput {
+                    moveTo(center)
                     press()
                     release()
                     moveTo(Offset(x = -FAR, y = -FAR))

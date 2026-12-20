@@ -22,6 +22,9 @@ carousel:
   previous: Vorige dia
   next: Volgende dia
 
+chart:
+  summary: 'Grafiek van {$series}, {$points :integer} punten van {$first} tot {$last}'
+
 codeBlock:
   copy: Kopiëren
   copied: Gekopieerd
@@ -38,6 +41,11 @@ command:
 
 dataTable:
   empty: Geen resultaten.
+  selectRow: 'Rij {$row :integer} selecteren'
+  selectAll: Alle rijen selecteren
+  row: 'Rij {$row :integer} van {$total :integer}'
+  ascending: oplopend gesorteerd
+  descending: aflopend gesorteerd
 
 datePicker:
   placeholder: Kies een datum
@@ -52,6 +60,10 @@ dropZone:
   description: of plak het hier
   browse: of klik om te kiezen, of plak het
   paste: Plakken
+
+field:
+  required: verplicht
+  invalid: ongeldig
 
 messageScroller:
   scrollToEnd: Naar het einde scrollen
@@ -70,6 +82,9 @@ questionnaire:
 
 resizable:
   junction: Grootte in beide richtingen wijzigen
+
+search:
+  results: 'Resultaten: {$count :integer}'
 
 sidebar:
   toggle: Zijbalk tonen of verbergen

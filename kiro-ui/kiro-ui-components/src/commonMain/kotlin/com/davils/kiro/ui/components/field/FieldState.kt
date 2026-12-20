@@ -19,7 +19,12 @@ package com.davils.kiro.ui.components.field
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 
-internal val LocalField = staticCompositionLocalOf { FieldState(isInvalid = false, isDisabled = false) }
+internal val LocalField = staticCompositionLocalOf { FieldState() }
 
 @Immutable
-internal data class FieldState(val isInvalid: Boolean, val isDisabled: Boolean)
+internal data class FieldState(
+    val isInvalid: Boolean = false,
+    val isDisabled: Boolean = false,
+    val isRequired: Boolean = false,
+    val bond: FieldBond? = null,
+)

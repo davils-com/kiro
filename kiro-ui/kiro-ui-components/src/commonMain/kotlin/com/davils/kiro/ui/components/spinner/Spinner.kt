@@ -29,12 +29,10 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -66,7 +64,7 @@ public fun Spinner(
         icon = style.icon,
         contentDescription = contentDescription,
         modifier = modifier
-            .semantics { liveRegion = LiveRegionMode.Polite }
+            .announced(contentDescription)
             .graphicsLayer { rotationZ = rotation },
         style = IconStyle(size = style.size),
     )

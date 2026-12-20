@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -57,6 +58,7 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.skeleton.Skeleton
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.tooltip.Tooltip
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -183,7 +185,7 @@ public fun SidebarGroupAction(
     Box(
         modifier = modifier.then(
             Modifier
-                .size(style.actionSize)
+                .size(style.actionSize.scaledWithText())
                 .surface(shape = style.buttonShape, color = container)
                 .hoverable(interactionSource = source)
                 .then(pressable(source = source, isEnabled = true, onClick = onClick))
@@ -218,8 +220,8 @@ public fun BoxScope.SidebarMenuBadge(
             Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = ACTION_TOP, end = ACTION_END)
-                .height(style.actionSize)
-                .widthIn(min = style.actionSize)
+                .height(style.actionSize.scaledWithText())
+                .widthIn(min = style.actionSize.scaledWithText())
                 .padding(horizontal = ACTION_END),
         ),
         contentAlignment = Alignment.Center,
@@ -246,14 +248,14 @@ public fun SidebarMenuSkeleton(
         modifier = modifier.then(
             Modifier
                 .fillMaxWidth()
-                .height(skeletonHeight)
+                .height(skeletonHeight.scaledWithText())
                 .padding(horizontal = style.buttonPadding),
         ),
         horizontalArrangement = Arrangement.spacedBy(style.buttonGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (isIconShown) Skeleton(modifier = Modifier.size(style.iconSize))
-        Skeleton(modifier = Modifier.height(style.iconSize).fillMaxWidth(SKELETON_FRACTION))
+        if (isIconShown) Skeleton(modifier = Modifier.size(style.iconSize.scaledWithText()))
+        Skeleton(modifier = Modifier.height(style.iconSize.scaledWithText()).fillMaxWidth(SKELETON_FRACTION))
     }
 }
 
@@ -281,7 +283,7 @@ internal fun SidebarButtonRow(
         modifier = modifier.then(
             Modifier
                 .fillMaxWidth()
-                .height(height)
+                .heightIn(min = height.scaledWithText())
                 .surface(shape = style.buttonShape, color = container, ring = ring)
                 .clipToBounds()
                 .semantics { selected = isActive }

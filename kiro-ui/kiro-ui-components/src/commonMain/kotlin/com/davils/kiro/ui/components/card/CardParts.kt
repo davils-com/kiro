@@ -30,6 +30,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.style.Border
@@ -71,7 +73,7 @@ public fun CardScope.CardHeader(
  */
 @Composable
 public fun CardScope.CardTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text = text, modifier = modifier, style = style.titleStyle)
+    Text(text = text, modifier = modifier.semantics { heading() }, style = style.titleStyle)
 }
 
 /**

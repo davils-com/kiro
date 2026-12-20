@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
@@ -82,6 +83,7 @@ internal fun SliderThumb(
     }
     Box(
         modifier = Modifier
+            .fieldControl()
             .then(semantics)
             .focusRequester(focusRequester)
             .then(keys)

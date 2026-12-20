@@ -30,9 +30,16 @@ public interface TableRowScope {
      *
      * @param span the number of columns the cell covers, at least one.
      * @param alignment the horizontal alignment of the content in the cell.
+     * @param header the header of the column, which a screen reader says before the texts of the cell, or `null` for a
+     *   cell that says enough by itself.
      * @param content the content of the cell.
      * @throws IllegalArgumentException if [span] is less than one.
      * @since 1.0.0
      */
-    public fun cell(span: Int = 1, alignment: Alignment.Horizontal = Alignment.Start, content: @Composable () -> Unit)
+    public fun cell(
+        span: Int = 1,
+        alignment: Alignment.Horizontal = Alignment.Start,
+        header: String? = null,
+        content: @Composable () -> Unit,
+    )
 }

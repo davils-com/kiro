@@ -22,6 +22,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
@@ -89,7 +90,7 @@ internal fun defaultDialogStyle(theme: Theme): DialogStyle {
             container = colors.popover,
             content = colors.popoverForeground,
             shape = RoundedCornerShape(theme.radii.xl),
-            ring = Border(width = 1.dp, color = colors.foreground.copy(alpha = RING_ALPHA)),
+            ring = Border(width = theme.borders.thin, color = theme.outlineColor(RING_ALPHA)),
             shadow = BoxShadow.None,
             padding = 16.dp,
         ),
@@ -108,7 +109,7 @@ internal fun defaultDialogStyle(theme: Theme): DialogStyle {
         descriptionStyle = theme.textStyleOf(size = scale.sm),
         descriptionColor = colors.mutedForeground,
         footerContainer = colors.muted.copy(alpha = FOOTER_ALPHA),
-        footerBorder = Border(width = 1.dp, color = colors.border),
+        footerBorder = Border(width = theme.borders.thin, color = colors.border),
         footerGap = 8.dp,
         closeIcon = Lucide.X,
         closeOffset = 8.dp,

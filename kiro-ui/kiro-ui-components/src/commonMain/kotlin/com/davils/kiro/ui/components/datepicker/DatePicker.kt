@@ -31,11 +31,15 @@ import com.davils.kiro.ui.components.calendar.Calendar
 import com.davils.kiro.ui.components.calendar.CalendarOptions
 import com.davils.kiro.ui.components.calendar.CalendarSelection
 import com.davils.kiro.ui.components.calendar.settled
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.popover.Popover
+import com.davils.kiro.ui.components.primitive.interaction.expandable
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.translation.text
 import kotlinx.datetime.LocalDate
 
@@ -64,21 +68,23 @@ public fun DatePicker(
 ) {
     val formatter = options.settled().formatter
     var isOpen by remember { mutableStateOf(false) }
+    val shown = date?.let(formatter::date) ?: placeholder
+    val named = modifier.width(style.triggerWidth.scaledWithText()).fieldControl(value = shown)
     Popover(
         expanded = isOpen,
         onExpandedChange = { expanded -> isOpen = expanded },
         trigger = {
             Button(
                 onClick = { isOpen = !isOpen },
-                modifier = modifier.width(style.triggerWidth),
+                modifier = named.expandable(isExpanded = isOpen) { expanded -> isOpen = expanded },
                 variant = ButtonVariant.Outline,
                 style = style.trigger,
             ) {
                 Icon(icon = style.icon, placement = IconPlacement.Leading)
                 Text(
-                    text = date?.let(formatter::date) ?: placeholder,
+                    text = shown,
                     color = style.placeholderColor.takeIf { date == null } ?: style.trigger.colors.content.default,
-                    maxLines = 1,
+                    maxLines = 1.linesScaledWithText(),
                 )
                 Spacer(modifier = Modifier.weight(1f))
             }

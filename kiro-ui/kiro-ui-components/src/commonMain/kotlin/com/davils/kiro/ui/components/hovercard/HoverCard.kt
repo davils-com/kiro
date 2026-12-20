@@ -32,6 +32,7 @@ import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.delayedVisibility
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.primitive.overlay.panel
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 
@@ -81,7 +82,7 @@ public fun HoverCard(
                 Box(
                     modifier = Modifier
                         .hoverTracking(onHover = { hovered -> isContentHovered = hovered })
-                        .width(style.width)
+                        .width(style.width.scaledWithText())
                         .panel(style.panel),
                     content = content,
                 )

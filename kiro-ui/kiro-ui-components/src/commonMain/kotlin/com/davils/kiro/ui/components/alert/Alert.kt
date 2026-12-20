@@ -25,14 +25,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.Urgency
+import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.icons.Icon
@@ -63,13 +63,14 @@ public fun Alert(
     style: AlertStyle = alertStyle(variant),
     content: @Composable AlertScope.() -> Unit,
 ) {
+    val bond = remember { AlertBond() }
     val surface = Modifier.surface(shape = style.shape, color = style.container, border = style.border)
     Box(
         modifier = modifier.then(
             Modifier
                 .fillMaxWidth()
                 .then(surface)
-                .semantics { liveRegion = LiveRegionMode.Assertive },
+                .announced(text = bond.text, urgency = Urgency.Assertive),
         ),
     ) {
         CompositionLocalProvider(LocalContentColor provides style.content, LocalTextStyle provides style.textStyle) {
@@ -88,7 +89,7 @@ public fun Alert(
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(style.gap)) {
-                    AlertScopeImpl(columnScope = this, style = style).content()
+                    AlertScopeImpl(columnScope = this, style = style, bond = bond).content()
                 }
             }
             action?.let { slot ->

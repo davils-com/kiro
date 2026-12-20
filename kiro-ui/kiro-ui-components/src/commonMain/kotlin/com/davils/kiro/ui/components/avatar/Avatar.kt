@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.style.Border
@@ -67,7 +68,7 @@ public fun Avatar(
     fallback: @Composable BoxScope.() -> Unit = {},
 ) {
     val ring = Modifier.surface(shape = style.shape, color = style.fallbackContainer, ring = LocalAvatarRing.current)
-    Box(modifier = modifier.size(style.size)) {
+    Box(modifier = modifier.size(style.size.scaledWithText())) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -112,7 +113,7 @@ private fun BoxScope.AvatarBadge(style: AvatarStyle, content: @Composable () -> 
     Box(
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .size(style.badgeSize)
+            .size(style.badgeSize.scaledWithText())
             .then(surface),
         contentAlignment = Alignment.Center,
     ) {

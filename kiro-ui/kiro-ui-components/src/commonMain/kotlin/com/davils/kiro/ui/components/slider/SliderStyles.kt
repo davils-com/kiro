@@ -21,14 +21,13 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-
-private const val RING_ALPHA: Float = 0.5f
-private const val DISABLED_ALPHA: Float = 0.5f
 
 /**
  * Derives the style of a [Slider] and a [RangeSlider] from the tokens of a theme.
@@ -87,9 +86,9 @@ internal fun defaultSliderStyle(theme: Theme): SliderStyle = SliderStyle(
     rangeColor = theme.colors.primary,
     thumbSize = 12.dp,
     thumbColor = Color.White,
-    thumbBorder = Border(width = 1.dp, color = theme.colors.ring),
-    ring = Border(width = theme.focusRing.width, color = theme.colors.ring.copy(alpha = RING_ALPHA)),
+    thumbBorder = Border(width = theme.borders.thin, color = theme.colors.ring),
+    ring = Border(width = theme.focusRing.width, color = theme.ringColor()),
     minLength = 160.dp,
-    disabledAlpha = DISABLED_ALPHA,
+    disabledAlpha = theme.disabledAlpha,
     colorAnimation = theme.colorTransition(),
 )

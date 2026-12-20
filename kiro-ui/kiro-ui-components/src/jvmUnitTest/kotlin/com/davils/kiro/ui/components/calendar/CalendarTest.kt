@@ -69,14 +69,14 @@ class CalendarTest : FunSpec({
     }
 
     context("outside days") {
-        test("are grayed out more strongly in light mode than in dark mode") {
+        test("are grayed out but stay readable") {
             val light = Theme.light()
             val dark = Theme.dark()
 
             val lightDay = CalendarStyles.Default.resolve(light).day
             val darkDay = CalendarStyles.Default.resolve(dark).day
 
-            lightDay.outsideContent shouldBe light.colors.mutedForeground.copy(alpha = 0.5f)
+            lightDay.outsideContent shouldBe light.colors.mutedForeground
             darkDay.outsideContent shouldBe dark.colors.mutedForeground
         }
     }

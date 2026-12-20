@@ -20,13 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
-private const val DISABLED_ALPHA: Float = 0.5f
+private const val REQUIRED_MARK: String = " *"
 
 /**
  * Derives the [FieldStyle] of a field from the tokens of a theme.
@@ -84,6 +85,7 @@ internal fun defaultFieldStyle(theme: Theme): FieldStyle {
         legendStyle = theme.textStyleOf(size = scale.base, weight = FontWeight.Medium),
         legendLabelStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium),
         labelStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium, lineHeight = leading.snug),
+        requiredMark = REQUIRED_MARK,
         titleStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium, lineHeight = leading.snug),
         descriptionStyle = theme.textStyleOf(size = scale.sm, lineHeight = leading.normal),
         descriptionColor = theme.colors.mutedForeground,
@@ -91,7 +93,7 @@ internal fun defaultFieldStyle(theme: Theme): FieldStyle {
         errorIndent = 16.dp,
         errorGap = 4.dp,
         invalidColor = theme.colors.destructive,
-        disabledAlpha = DISABLED_ALPHA,
+        disabledAlpha = theme.disabledAlpha,
         controlNudge = 1.dp,
         responsiveBreakpoint = 448.dp,
         separatorHeight = 20.dp,

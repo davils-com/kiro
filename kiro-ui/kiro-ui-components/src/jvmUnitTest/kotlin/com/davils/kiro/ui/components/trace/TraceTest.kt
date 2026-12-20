@@ -32,7 +32,7 @@ import io.kotest.matchers.shouldBe
 
 private const val FAILED: String = "Failed"
 private const val SEARCH: String = "Searching the web"
-private const val PENDING: Float = 0.6f
+private const val PENDING: Float = 0.9f
 
 @OptIn(ExperimentalTestApi::class)
 class TraceTest : FunSpec({

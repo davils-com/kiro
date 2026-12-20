@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -57,11 +57,13 @@ import com.davils.kiro.ui.components.command.search.SearchList
 import com.davils.kiro.ui.components.command.search.SearchLook
 import com.davils.kiro.ui.components.command.search.SearchSection
 import com.davils.kiro.ui.components.command.search.ranked
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuKeys
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.expandable
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
@@ -70,6 +72,8 @@ import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
@@ -168,10 +172,12 @@ private fun ComboboxTrigger(
         .clickable(interactionSource = source, indication = null, role = Role.DropdownList, onClick = onToggle)
     Row(
         modifier = Modifier
-            .widthIn(min = style.minWidth)
-            .height(trigger.height)
+            .widthIn(min = style.minWidth.scaledWithText())
+            .heightIn(min = trigger.height.scaledWithText())
             .then(face)
             .hoverable(interactionSource = source)
+            .fieldControl(value = text ?: placeholder)
+            .expandable(isExpanded = isOpen) { onToggle() }
             .then(press)
             .then(modifier)
             .padding(start = trigger.startPadding, end = trigger.endPadding),
@@ -190,7 +196,7 @@ private fun RowScope.TriggerValue(text: String?, placeholder: String, content: C
         modifier = Modifier.weight(1f),
         style = trigger.textStyle,
         color = trigger.placeholderColor.takeIf { text == null } ?: content,
-        maxLines = 1,
+        maxLines = 1.linesScaledWithText(),
     )
     CompositionLocalProvider(
         LocalIconStyle provides IconStyle(size = trigger.iconSize, color = trigger.iconColor),

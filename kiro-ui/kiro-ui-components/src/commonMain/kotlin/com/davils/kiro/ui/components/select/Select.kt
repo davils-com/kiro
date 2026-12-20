@@ -22,8 +22,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,11 +45,13 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuPanel
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.expandable
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
@@ -56,6 +59,8 @@ import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -125,9 +130,11 @@ public fun <T> Select(
             modifier = Modifier
                 .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha))
                 .fillMaxWidth()
-                .height(style.height)
+                .heightIn(min = style.height.scaledWithText())
                 .then(face)
                 .hoverable(interactionSource = source, enabled = enabled)
+                .fieldControl(value = scope.selectedLabel ?: scope.placeholder, isInvalid = isInvalid)
+                .expandable(isExpanded = isOpen, enabled = enabled) { expanded -> isOpen = expanded }
                 .then(open)
                 .then(keys)
                 .padding(start = style.startPadding, end = style.endPadding),
@@ -151,13 +158,13 @@ public fun <T> Select(
 }
 
 @Composable
-private fun SelectValue(label: String?, placeholder: String, content: Color, style: SelectStyle) {
+private fun RowScope.SelectValue(label: String?, placeholder: String, content: Color, style: SelectStyle) {
     Text(
         text = label ?: placeholder,
-        modifier = Modifier.padding(end = style.gap),
+        modifier = Modifier.weight(1f).padding(end = style.gap),
         style = style.textStyle,
         color = style.placeholderColor.takeIf { label == null } ?: content,
-        maxLines = 1,
+        maxLines = 1.linesScaledWithText(),
     )
     CompositionLocalProvider(LocalIconStyle provides IconStyle(size = style.iconSize, color = style.iconColor)) {
         Icon(icon = style.icon, contentDescription = null)

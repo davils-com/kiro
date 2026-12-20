@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -46,7 +47,7 @@ internal fun DrawScope.drawBars(
     val gap = style.barGap.toPx()
     val slots = 1.takeIf { geometry.frame.isStacked } ?: bars.size
     val thickness = maxOf(a = (inner - gap * (slots - 1)) / maxOf(a = slots, b = 1), b = 1f)
-    bars.forEachIndexed { slot, (mark, bar) ->
+    bars.forEachIndexed { slot, [mark, bar] ->
         val shift = 0.takeIf { geometry.frame.isStacked } ?: slot
         geometry.spans[mark].forEachIndexed { index, span ->
             val offset = geometry.categories.center(index) - inner / 2 + shift * (thickness + gap)
@@ -76,9 +77,14 @@ internal fun DrawScope.drawLines(
     progress: Float,
 ) {
     clipRect(right = geometry.plot.left + (size.width - geometry.plot.left) * progress) {
-        lines.forEach { (mark, line) ->
+        lines.forEach { [mark, line] ->
             val points = geometry.spans[mark].mapIndexed { index, span -> geometry.pointOf(index, span.end) }
-            val stroke = Stroke(width = line.strokeWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val stroke = Stroke(
+                width = line.strokeWidth.toPx(),
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round,
+                pathEffect = dashOf(mark = mark, style = style),
+            )
             drawPath(path = ChartCurves.path(points, line.curve), color = colors[mark], style = stroke)
             if (line.isDotShown) {
                 points.forEach { point ->
@@ -97,11 +103,12 @@ internal fun DrawScope.drawAreas(
     geometry: CartesianGeometry,
     areas: List<IndexedValue<CartesianMark.Area>>,
     colors: List<Color>,
+    style: ChartStyle,
     progress: Float,
 ) {
     val plot = geometry.plot
     clipRect(right = plot.left + (size.width - plot.left) * progress) {
-        areas.forEach { (mark, area) ->
+        areas.forEach { [mark, area] ->
             val spans = geometry.spans[mark]
             val tops = spans.mapIndexed { index, span -> geometry.pointOf(index, span.end) }
             val bases = spans.mapIndexed { index, span -> geometry.pointOf(index, span.start) }.reversed()
@@ -111,8 +118,9 @@ internal fun DrawScope.drawAreas(
             ChartCurves.extend(fill, bases, area.curve)
             fill.close()
             val color = colors[mark]
+            val edge = Stroke(width = area.strokeWidth.toPx(), pathEffect = dashOf(mark = mark, style = style))
             drawPath(path = fill, brush = fillOf(color = color, area = area, top = plot.top, bottom = plot.bottom))
-            drawPath(path = outline, color = color, style = Stroke(width = area.strokeWidth.toPx()))
+            drawPath(path = outline, color = color, style = edge)
         }
     }
 }
@@ -128,6 +136,12 @@ internal fun DrawScope.drawActiveDots(
         val point: Offset = geometry.pointOf(index, geometry.spans[mark][index].end)
         drawCircle(color = colors[mark], radius = style.activeDotRadius.toPx(), center = point)
     }
+}
+
+private fun DrawScope.dashOf(mark: Int, style: ChartStyle): PathEffect? {
+    val length = style.dashes.getOrNull(mark % maxOf(a = style.dashes.size, b = 1))?.toPx() ?: 0f
+    if (length == 0f) return null
+    return PathEffect.dashPathEffect(floatArrayOf(length, length))
 }
 
 private fun fillOf(color: Color, area: CartesianMark.Area, top: Float, bottom: Float): Brush {

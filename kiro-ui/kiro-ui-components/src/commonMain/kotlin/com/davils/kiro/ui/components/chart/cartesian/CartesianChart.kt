@@ -87,7 +87,7 @@ private fun DrawScope.drawCartesian(
     active?.let { index -> drawCursor(geometry = geometry, index = index, style = style) }
     val marks = spec.marks.withIndex()
     drawBars(geometry = geometry, bars = marks.only(), colors = colors, style = style, progress = progress)
-    drawAreas(geometry = geometry, areas = marks.only(), colors = colors, progress = progress)
+    drawAreas(geometry = geometry, areas = marks.only(), colors = colors, style = style, progress = progress)
     drawLines(geometry = geometry, lines = marks.only(), colors = colors, style = style, progress = progress)
     val pointed = spec.marks.indices.filter { index -> spec.marks[index] !is CartesianMark.Bar }
     active?.let { index ->
@@ -102,4 +102,4 @@ private fun DrawScope.drawCartesian(
 }
 
 private inline fun <reified T : CartesianMark> Iterable<IndexedValue<CartesianMark>>.only(): List<IndexedValue<T>> =
-    mapNotNull { (index, mark) -> (mark as? T)?.let { typed -> IndexedValue(index, typed) } }
+    mapNotNull { [index, mark] -> (mark as? T)?.let { typed -> IndexedValue(index, typed) } }

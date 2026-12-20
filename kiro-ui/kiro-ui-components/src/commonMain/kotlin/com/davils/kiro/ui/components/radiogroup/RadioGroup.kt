@@ -26,6 +26,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -38,12 +39,18 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.field.FieldState
+import com.davils.kiro.ui.components.field.LocalField
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.checkColors
 import com.davils.kiro.ui.components.primitive.checkedColors
 import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.interaction.Target
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
@@ -51,11 +58,10 @@ import com.davils.kiro.ui.components.primitive.roving.rovingKeys
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
-
-private const val DISABLED_ALPHA: Float = 0.5f
 
 /**
  * A group of radio items, of which at most one is selected; [content] adds the items with [RadioGroupItem].
@@ -105,12 +111,14 @@ public fun <T> RadioGroup(
         },
     )
     val arranged = Arrangement.spacedBy(style.groupGap)
-    val grouped = modifier.selectableGroup().then(keys)
+    val named = modifier.fieldControl(isInvalid = isInvalid)
+    val grouped = named.selectableGroup().then(keys)
+    val unbound: @Composable () -> Unit = {
+        CompositionLocalProvider(LocalField provides FieldState()) { group.content() }
+    }
     when (orientation) {
         Orientation.Vertical -> {
-            Column(modifier = grouped, verticalArrangement = arranged) {
-                group.content()
-            }
+            Column(modifier = grouped, verticalArrangement = arranged) { unbound() }
         }
 
         Orientation.Horizontal -> {
@@ -118,9 +126,7 @@ public fun <T> RadioGroup(
                 modifier = grouped,
                 horizontalArrangement = arranged,
                 verticalAlignment = Alignment.CenterVertically,
-            ) {
-                group.content()
-            }
+            ) { unbound() }
         }
     }
 }
@@ -170,12 +176,13 @@ public fun <T> RadioGroupScope<T>.RadioGroupItem(
         modifier = modifier.then(
             Modifier
                 .alpha(disabledAlphaOf(isDisabled = !isEnabled, alpha = style.disabledAlpha))
-                .size(style.size)
+                .size(style.size.scaledWithText())
                 .then(surface)
                 .focusRequester(requester)
                 .onFocusChanged { focus -> if (focus.isFocused) registry.focused = value }
                 .focusProperties { canFocus = isTabbable }
                 .pressableCursor(enabled = isEnabled)
+                .fieldControl { if (isEnabled) group.onSelect(value) }
                 .focusAnchor()
                 .selectable(
                     selected = isChecked,
@@ -188,8 +195,11 @@ public fun <T> RadioGroupScope<T>.RadioGroupItem(
         ),
         contentAlignment = Alignment.Center,
     ) {
+        val size = style.size.scaledWithText()
+        Target(drawn = DpSize(width = size, height = size), enabled = isEnabled) { group.onSelect(value) }
         if (isChecked) {
-            Box(modifier = Modifier.size(style.dotSize).surface(shape = CircleShape, color = colors.content))
+            val dot = Modifier.size(style.dotSize.scaledWithText())
+            Box(modifier = dot.surface(shape = CircleShape, color = colors.content))
         }
     }
 }
@@ -200,9 +210,9 @@ internal fun defaultRadioStyle(theme: Theme): RadioStyle = RadioStyle(
     groupGap = 8.dp,
     colors = theme.checkColors(),
     checkedColors = theme.checkedColors(),
-    borderWidth = 1.dp,
+    borderWidth = theme.borders.thin,
     ringWidth = theme.focusRing.width,
-    disabledAlpha = DISABLED_ALPHA,
+    disabledAlpha = theme.disabledAlpha,
     colorAnimation = theme.colorTransition(),
 )
 

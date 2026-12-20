@@ -29,16 +29,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.checkColors
 import com.davils.kiro.ui.components.primitive.checkedColors
 import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.interaction.Target
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
@@ -50,8 +55,6 @@ import com.davils.kiro.ui.icons.LocalIconStyle
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Minus
-
-private const val DISABLED_ALPHA: Float = 0.5f
 
 /**
  * A box that the user checks or unchecks, with an optional indeterminate state for a choice that is only partly made.
@@ -94,9 +97,10 @@ public fun Checkbox(
         modifier = modifier.then(
             Modifier
                 .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha))
-                .size(style.size)
+                .size(style.size.scaledWithText())
                 .then(surface)
                 .pressableCursor(enabled = enabled)
+                .fieldControl(isInvalid = isInvalid) { if (enabled) onCheckedChange(!checked) }
                 .focusAnchor()
                 .triStateToggleable(
                     state = toggleableStateOf(checked = checked, isIndeterminate = isIndeterminate),
@@ -109,6 +113,8 @@ public fun Checkbox(
         ),
         contentAlignment = Alignment.Center,
     ) {
+        val size = style.size.scaledWithText()
+        Target(drawn = DpSize(width = size, height = size), enabled = enabled) { onCheckedChange(!checked) }
         markOf(checked = checked, isIndeterminate = isIndeterminate, indicator = style.indicator)?.let { mark ->
             CompositionLocalProvider(
                 LocalContentColor provides colors.content,
@@ -125,14 +131,14 @@ internal fun defaultCheckboxStyle(theme: Theme): CheckboxStyle = CheckboxStyle(
     shape = RoundedCornerShape(4.dp),
     colors = theme.checkColors(),
     checkedColors = theme.checkedColors(),
-    borderWidth = 1.dp,
+    borderWidth = theme.borders.thin,
     ringWidth = theme.focusRing.width,
     indicator = CheckboxIndicator(
         size = 14.dp,
         checkedIcon = Lucide.Check,
         indeterminateIcon = Lucide.Minus,
     ),
-    disabledAlpha = DISABLED_ALPHA,
+    disabledAlpha = theme.disabledAlpha,
     colorAnimation = theme.colorTransition(),
 )
 

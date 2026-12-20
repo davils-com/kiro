@@ -20,7 +20,7 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
@@ -43,6 +43,7 @@ import com.davils.kiro.ui.components.primitive.interaction.rememberPressPulse
 import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -104,7 +105,7 @@ public fun Toggle(
                 .joinedTo(item = groupItem, overlap = style.borderWidth)
                 .zIndex(layerOf(isFocusVisible = state.isFocusVisible))
                 .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha))
-                .height(style.height)
+                .heightIn(min = style.height.scaledWithText())
                 .widthIn(min = style.minWidth)
                 .then(surface)
                 .hoverable(interactionSource = source, enabled = enabled)

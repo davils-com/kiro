@@ -45,6 +45,7 @@ import com.davils.kiro.ui.components.dropdownmenu.DropdownMenu
 import com.davils.kiro.ui.components.menu.MenuScope
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.overlay.Align
@@ -53,6 +54,7 @@ import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -137,6 +139,7 @@ public fun BreadcrumbLink(
             Modifier
                 .pressableCursor()
                 .hoverable(interactionSource = source)
+                .focusOutline(source = source, shape = style.ellipsisShape)
                 .focusAnchor()
                 .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick),
         ),
@@ -224,6 +227,7 @@ private fun EllipsisButton(modifier: Modifier, style: BreadcrumbStyle, onClick: 
         modifier = modifier.then(
             Modifier
                 .surface(shape = style.ellipsisShape, color = container.value)
+                .focusOutline(source = source, shape = style.ellipsisShape)
                 .hoverable(interactionSource = source)
                 .then(press),
         ),
@@ -233,7 +237,7 @@ private fun EllipsisButton(modifier: Modifier, style: BreadcrumbStyle, onClick: 
 
 @Composable
 private fun EllipsisIcon(modifier: Modifier, style: BreadcrumbStyle) {
-    Box(modifier = modifier.size(style.ellipsisBox), contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.size(style.ellipsisBox.scaledWithText()), contentAlignment = Alignment.Center) {
         CompositionLocalProvider(LocalIconStyle provides IconStyle(size = style.ellipsisSize)) {
             Icon(icon = style.ellipsisIcon, contentDescription = null)
         }

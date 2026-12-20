@@ -39,6 +39,7 @@ import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.menu.MenuItemVariant
 import com.davils.kiro.ui.components.menu.MenuStyles
+import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -63,7 +64,7 @@ class DropdownMenuTest : FunSpec({
 
             style.panel.padding shouldBe 4.dp
             style.highlight shouldBe light.colors.accent
-            style.destructive shouldBe light.colors.destructive
+            style.destructive shouldBe light.tintedDestructive()
             style.subPanel.shadow shouldBe light.shadows.lg
         }
     }

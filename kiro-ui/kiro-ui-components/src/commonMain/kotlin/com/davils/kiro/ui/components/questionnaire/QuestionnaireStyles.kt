@@ -26,6 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.inputTint
+import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -131,16 +134,16 @@ private fun defaultChoiceStyle(theme: Theme): QuestionnaireChoiceStyle {
         shape = RoundedCornerShape(theme.radii.lg),
         padding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
         gap = 10.dp,
-        container = colors.input.copy(alpha = DARK_CHOICE).takeIf { isDark } ?: Color.Transparent,
+        container = theme.inputTint(DARK_CHOICE).takeIf { isDark } ?: Color.Transparent,
         hover = colors.muted.copy(alpha = HALF),
         checkedContainer = colors.muted,
         border = colors.input,
         checkedBorder = colors.primary.copy(alpha = CHECKED_BORDER),
         invalidBorder = colors.destructive,
         focusBorder = colors.ring,
-        ring = colors.ring.copy(alpha = HALF),
-        ringWidth = 3.dp,
-        disabledAlpha = HALF,
+        ring = theme.ringColor(),
+        ringWidth = theme.focusRing.width,
+        disabledAlpha = theme.disabledAlpha,
         labelStyle = theme.textStyleOf(size = theme.typography.scale.sm, lineHeight = theme.typography.leading.snug),
         labelGap = 2.dp,
         descriptionColor = colors.mutedForeground,
@@ -149,7 +152,7 @@ private fun defaultChoiceStyle(theme: Theme): QuestionnaireChoiceStyle {
         radioShape = CircleShape,
         indicatorOffset = 1.8.dp,
         indicatorBorder = colors.input,
-        indicatorContainer = colors.input.copy(alpha = DARK_INDICATOR).takeIf { isDark } ?: Color.Transparent,
+        indicatorContainer = theme.inputTint(DARK_INDICATOR).takeIf { isDark } ?: Color.Transparent,
         indicatorChecked = colors.primary,
         indicatorContent = colors.primaryForeground,
         dotSize = 8.dp,

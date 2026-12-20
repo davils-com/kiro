@@ -27,6 +27,8 @@ import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.button.defaultButtonStyle
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.darkAware
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -108,10 +110,10 @@ internal fun defaultCalendarStyle(theme: Theme): CalendarStyle {
             todayContainer = muted,
             rangeContainer = muted,
             rangeContent = colors.foreground,
-            outsideContent = colors.mutedForeground.copy(alpha = theme.darkAware(light = HALF, dark = 1f)),
+            outsideContent = colors.mutedForeground,
             focusBorder = colors.ring,
-            focusRing = colors.ring.copy(alpha = HALF),
-            disabledAlpha = HALF,
+            focusRing = theme.ringColor(),
+            disabledAlpha = theme.disabledAlpha,
         ),
         navButton = navigation.copy(height = 28.dp, minWidth = 28.dp),
         previousIcon = Lucide.ChevronLeft,

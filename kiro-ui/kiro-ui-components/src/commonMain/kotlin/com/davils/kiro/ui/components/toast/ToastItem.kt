@@ -35,7 +35,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,10 +50,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.motion.turnBy
@@ -61,6 +59,9 @@ import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.Urgency
+import com.davils.kiro.ui.core.accessibility.announced
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.color.StatusColor
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -95,13 +96,13 @@ internal fun ToastItem(
         Box(
             modifier = modifier.then(
                 Modifier
-                    .width(style.width)
+                    .width(style.width.scaledWithText())
                     .boxShadow(shape = style.shape, shadow = style.shadow)
                     .then(surfaceOf(face = face, style = style))
                     .hoverable(interactionSource = source)
                     .focusAnchor()
                     .focusable(interactionSource = source)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
+                    .announced(text = spokenOf(toast), urgency = urgencyOf(toast.type)),
             ),
         ) {
             ToastBody(toast = toast, status = status, onDismiss = onDismiss, style = style)
@@ -163,6 +164,13 @@ private fun rememberTimer(toast: Toast, isPaused: Boolean, style: ToastStyle, on
     return remaining
 }
 
+private fun spokenOf(toast: Toast): String = listOfNotNull(toast.title, toast.description).joinToString(separator = " ")
+
+private fun urgencyOf(type: ToastType): Urgency {
+    if (type == ToastType.Error) return Urgency.Assertive
+    return Urgency.Polite
+}
+
 private fun surfaceOf(face: ToastFace, style: ToastStyle): Modifier =
     Modifier.surface(shape = style.shape, color = face.container, border = Border(style.border.width, face.border))
 
@@ -197,7 +205,7 @@ private fun CloseButton(style: ToastStyle, modifier: Modifier, onClick: () -> Un
         modifier = modifier.then(
             Modifier
                 .padding(style.padding / CLOSE_INSET)
-                .size(style.closeSize)
+                .size(style.closeSize.scaledWithText())
                 .semantics { contentDescription = label }
                 .then(press),
         ),
@@ -232,13 +240,14 @@ private fun spinning(): State<Float> {
 private fun ToastActionButton(action: ToastAction, style: ToastActionStyle, onDismiss: () -> Unit) {
     val click = Modifier
         .pressableCursor()
-        .clickable {
+        .focusAnchor()
+        .clickable(role = Role.Button) {
             action.onClick()
             onDismiss()
         }
     Box(
         modifier = Modifier
-            .height(style.height)
+            .heightIn(min = style.height.scaledWithText())
             .background(color = style.container, shape = style.shape)
             .then(click)
             .padding(horizontal = style.horizontalPadding),

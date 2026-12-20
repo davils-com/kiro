@@ -70,7 +70,7 @@ class AttachmentTest : FunSpec({
             small.mediaSize shouldBe 32.dp
             tiny.mediaSize shouldBe 28.dp
             tiny.shape shouldBe RoundedCornerShape(light.radii.lg)
-            tiny.errorDescription() shouldBe tiny.errorContent.copy(alpha = 0.8f)
+            tiny.errorDescription() shouldBe tiny.errorContent
         }
 
         test("reject an unknown size") {

@@ -22,6 +22,9 @@ carousel:
   previous: Önceki slayt
   next: Sonraki slayt
 
+chart:
+  summary: '{$series} grafiği, {$first} ile {$last} arasında {$points :integer} nokta'
+
 codeBlock:
   copy: Kopyala
   copied: Kopyalandı
@@ -38,6 +41,11 @@ command:
 
 dataTable:
   empty: Sonuç yok.
+  selectRow: '{$row :integer}. satırı seç'
+  selectAll: Tüm satırları seç
+  row: 'Satır {$row :integer} / {$total :integer}'
+  ascending: artan sırada
+  descending: azalan sırada
 
 datePicker:
   placeholder: Tarih seçin
@@ -52,6 +60,10 @@ dropZone:
   description: veya buraya yapıştırın
   browse: veya seçmek için tıklayın ya da yapıştırın
   paste: Yapıştır
+
+field:
+  required: zorunlu
+  invalid: geçersiz
 
 messageScroller:
   scrollToEnd: Sona kaydır
@@ -70,6 +82,9 @@ questionnaire:
 
 resizable:
   junction: Her iki yönde yeniden boyutlandır
+
+search:
+  results: 'Sonuç sayısı: {$count :integer}'
 
 sidebar:
   toggle: Kenar çubuğunu göster veya gizle

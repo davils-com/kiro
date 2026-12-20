@@ -47,11 +47,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.primitive.motion.spatialSpring
 import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
+import com.davils.kiro.ui.components.primitive.overlay.PaneDescription
+import com.davils.kiro.ui.components.primitive.overlay.PaneTitle
 import com.davils.kiro.ui.components.primitive.overlay.Physical
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.drawerTransitions
@@ -339,9 +343,10 @@ public fun ColumnScope.DrawerFooter(
  */
 @Composable
 public fun DrawerTitle(text: String, modifier: Modifier = Modifier, style: DrawerStyle = drawerStyle()) {
+    PaneTitle(text)
     Text(
         text = text,
-        modifier = modifier,
+        modifier = modifier.semantics { heading() },
         style = style.titleStyle.copy(textAlign = alignOf(LocalDrawerPhysical.current)),
     )
 }
@@ -356,6 +361,7 @@ public fun DrawerTitle(text: String, modifier: Modifier = Modifier, style: Drawe
  */
 @Composable
 public fun DrawerDescription(text: String, modifier: Modifier = Modifier, style: DrawerStyle = drawerStyle()) {
+    PaneDescription(text)
     Text(
         text = text,
         modifier = modifier,

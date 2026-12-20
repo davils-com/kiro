@@ -65,7 +65,7 @@ class SwitchTest : FunSpec({
             small.thumb.size shouldBe 12.dp
             small.thumb.color shouldBe dark.colors.foreground
             small.thumb.checkedColor shouldBe dark.colors.primaryForeground
-            small.colors.container.default shouldBe dark.colors.input.copy(alpha = 0.8f)
+            small.colors.container.default shouldBe dark.colors.input
         }
 
         test("outline the thumb in a dark tone in light mode and in the background in dark mode") {

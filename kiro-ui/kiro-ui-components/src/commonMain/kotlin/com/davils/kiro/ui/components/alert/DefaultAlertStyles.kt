@@ -24,8 +24,6 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.StatusColor
 import com.davils.kiro.ui.core.style.Border
 
-private const val DESCRIPTION_ALPHA: Float = 0.9f
-
 private val colorsByVariant: Map<AlertVariant, (Theme) -> AlertColors> = mapOf(
     AlertVariant.Default to { theme ->
         AlertColors(
@@ -39,7 +37,7 @@ private val colorsByVariant: Map<AlertVariant, (Theme) -> AlertColors> = mapOf(
         val destructive = theme.colors.destructive
         AlertColors(
             content = destructive,
-            description = destructive.copy(alpha = DESCRIPTION_ALPHA),
+            description = destructive,
             container = theme.colors.card,
             border = theme.colors.border,
         )
@@ -51,7 +49,7 @@ private val colorsByVariant: Map<AlertVariant, (Theme) -> AlertColors> = mapOf(
 
 private fun statusColorsOf(status: StatusColor): AlertColors = AlertColors(
     content = status.foreground,
-    description = status.foreground.copy(alpha = DESCRIPTION_ALPHA),
+    description = status.foreground,
     container = status.surface,
     border = status.border,
 )
@@ -64,7 +62,7 @@ internal fun defaultAlertStyle(theme: Theme, variant: AlertVariant): AlertStyle 
         shape = RoundedCornerShape(theme.radii.lg),
         container = colors.container,
         content = colors.content,
-        border = Border(width = 1.dp, color = colors.border),
+        border = Border(width = theme.borders.thin, color = colors.border),
         horizontalPadding = 10.dp,
         verticalPadding = 8.dp,
         gap = 2.dp,

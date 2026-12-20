@@ -35,6 +35,7 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 
 /**
  * Shows a text field for the answer to the current question of a [Questionnaire], which takes the kind
@@ -83,7 +84,7 @@ public fun QuestionnaireInput(modifier: Modifier = Modifier, placeholder: String
 public fun QuestionnaireActions(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     val style = questionnaire().style
     Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = style.actionsMinHeight),
+        modifier = modifier.fillMaxWidth().heightIn(min = style.actionsMinHeight.scaledWithText()),
         horizontalArrangement = Arrangement.spacedBy(style.actionsGap),
         verticalAlignment = Alignment.CenterVertically,
         content = content,

@@ -27,6 +27,8 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val DEFAULT_SECONDS: Int = 4
 
+private val lasting: Set<ToastType> = setOf(ToastType.Loading, ToastType.Error)
+
 /**
  * Holds the toasts of a [Toaster] and shows, updates and dismisses them.
  *
@@ -155,18 +157,14 @@ public class ToasterState {
         public val DefaultDuration: Duration = DEFAULT_SECONDS.seconds
 
         /**
-         * Returns the default duration of a toast of a type: [DefaultDuration], or `null` for [ToastType.Loading],
-         * which stays
-         * until it is dismissed.
+         * Returns the default duration of a toast of a type: [DefaultDuration], or `null` for [ToastType.Loading]
+         * and [ToastType.Error], which stay until they are dismissed.
          *
          * @param type the type of the toast.
          * @return the default duration, or `null`.
          * @since 1.0.0
          */
-        public fun durationOf(type: ToastType): Duration? = DefaultDuration.takeUnless {
-            type ==
-                ToastType.Loading
-        }
+        public fun durationOf(type: ToastType): Duration? = DefaultDuration.takeUnless { type in lasting }
     }
 }
 

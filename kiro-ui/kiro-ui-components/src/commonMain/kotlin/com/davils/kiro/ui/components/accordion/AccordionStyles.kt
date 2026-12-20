@@ -30,8 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.collapsible.CollapsibleStyle
 import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.motion.fadeTransition
 import com.davils.kiro.ui.components.primitive.motion.sizeTransition
+import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -41,8 +43,6 @@ import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.ChevronDown
 import com.davils.kiro.ui.icons.lucide.ChevronUp
 import com.davils.kiro.ui.icons.lucide.Lucide
-
-private const val HALF: Float = 0.5f
 
 /**
  * Derives the [AccordionStyle] of an [Accordion] from a theme; the value of [AccordionStyleKey] in the component styles
@@ -96,10 +96,10 @@ internal fun defaultAccordionStyle(theme: Theme): AccordionStyle = AccordionStyl
     collapseIcon = Lucide.ChevronUp,
     contentTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
     contentPadding = 10.dp,
-    divider = Border(width = 1.dp, color = theme.colors.border),
-    focusBorder = Border(width = 1.dp, color = theme.colors.ring),
-    focusRing = Border(width = theme.focusRing.width, color = theme.colors.ring.copy(alpha = HALF)),
-    disabledAlpha = HALF,
+    divider = Border(width = theme.borders.thin, color = theme.colors.border),
+    focusBorder = Border(width = theme.borders.thin, color = theme.colors.ring),
+    focusRing = Border(width = theme.focusRing.width, color = theme.ringColor()),
+    disabledAlpha = theme.disabledAlpha,
     colorAnimation = theme.colorTransition(),
     motion = accordionMotion(theme),
 )

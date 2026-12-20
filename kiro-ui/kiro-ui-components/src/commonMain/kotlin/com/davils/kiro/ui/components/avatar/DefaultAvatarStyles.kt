@@ -42,7 +42,7 @@ internal fun defaultAvatarStyle(theme: Theme, size: AvatarSize): AvatarStyle {
     return AvatarStyle(
         size = metrics.size,
         shape = CircleShape,
-        outline = Border(width = 1.dp, color = colors.border),
+        outline = Border(width = theme.borders.thin, color = colors.border),
         outlineBlendMode = blendModeOf(theme),
         fallbackContainer = colors.muted,
         fallbackContent = colors.mutedForeground,

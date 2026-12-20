@@ -43,12 +43,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.motion.fadeTransition
 import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
@@ -98,6 +101,7 @@ public fun SidebarBrand(
             Modifier
                 .fillMaxWidth()
                 .surface(shape = style.buttonShape, color = container.value)
+                .focusOutline(source = source, shape = style.buttonShape, color = style.ring)
                 .hoverable(interactionSource = source)
                 .then(press)
                 .padding(style.buttonPadding / 2),
@@ -125,7 +129,10 @@ public fun SidebarBrand(
 @Composable
 private fun BrandTile(logo: IconGraphic, style: SidebarStyle) {
     Box(
-        modifier = Modifier.size(style.brandSize).surface(shape = style.brandShape, color = style.brandContainer),
+        modifier = Modifier.size(style.brandSize.scaledWithText()).surface(
+            shape = style.brandShape,
+            color = style.brandContainer,
+        ),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(
@@ -140,13 +147,18 @@ private fun BrandTile(logo: IconGraphic, style: SidebarStyle) {
 private fun BrandText(title: String, subtitle: String?, style: SidebarStyle, trailing: (@Composable () -> Unit)?) {
     Row(horizontalArrangement = Arrangement.spacedBy(style.buttonGap), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = style.brandTitleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = title,
+                style = style.brandTitleStyle,
+                maxLines = 1.linesScaledWithText(),
+                overflow = TextOverflow.Ellipsis,
+            )
             subtitle?.let { text ->
                 Text(
                     text = text,
                     style = style.brandSubtitleStyle,
                     color = style.brandSubtitleColor,
-                    maxLines = 1,
+                    maxLines = 1.linesScaledWithText(),
                 )
             }
         }

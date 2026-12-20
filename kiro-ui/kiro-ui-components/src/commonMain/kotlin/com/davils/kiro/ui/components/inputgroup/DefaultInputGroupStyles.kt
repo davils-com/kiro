@@ -22,18 +22,17 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.input.fieldColorsOf
 import com.davils.kiro.ui.components.input.inputTextStyleOf
 import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
-
-private const val DISABLED_ALPHA: Float = 0.5f
 
 internal fun defaultInputGroupStyle(theme: Theme): InputGroupStyle = InputGroupStyle(
     minHeight = 32.dp,
     shape = RoundedCornerShape(theme.radii.lg),
     colors = fieldColorsOf(theme),
-    borderWidth = 1.dp,
+    borderWidth = theme.borders.thin,
     ringWidth = theme.focusRing.width,
-    disabledAlpha = DISABLED_ALPHA,
+    disabledAlpha = theme.disabledAlpha,
     colorAnimation = theme.colorTransition(),
     control = InputGroupControlStyle(
         text = inputTextStyleOf(theme),

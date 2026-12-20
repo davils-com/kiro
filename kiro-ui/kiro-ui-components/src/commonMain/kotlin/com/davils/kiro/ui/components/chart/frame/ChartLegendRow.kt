@@ -32,6 +32,7 @@ import com.davils.kiro.ui.components.chart.ChartLegendStyle
 import com.davils.kiro.ui.components.chart.spec.LegendSpec
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
@@ -62,7 +63,12 @@ internal fun ChartLegendRow(items: List<LegendItem>, spec: LegendSpec, style: Ch
 private fun LegendMark(item: LegendItem, isIconHidden: Boolean, style: ChartLegendStyle) {
     val icon = item.icon?.takeIf { !isIconHidden }
     if (icon == null) {
-        Box(modifier = Modifier.size(style.swatchSize).surface(shape = style.swatchShape, color = item.color))
+        Box(
+            modifier = Modifier.size(style.swatchSize.scaledWithText()).surface(
+                shape = style.swatchShape,
+                color = item.color,
+            ),
+        )
         return
     }
     CompositionLocalProvider(LocalIconStyle provides IconStyle(size = style.iconSize, color = style.iconColor)) {

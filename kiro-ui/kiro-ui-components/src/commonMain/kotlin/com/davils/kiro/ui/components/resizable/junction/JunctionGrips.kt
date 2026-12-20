@@ -19,12 +19,14 @@ package com.davils.kiro.ui.components.resizable.junction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.resizable.ResizableStyle
 import com.davils.kiro.ui.components.resizable.moveCursor
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -90,6 +93,7 @@ private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: Resiza
         column != null || row != null
     }
     val label = style.junctionLabel
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .offset { centered(point = latest.point, size = hit.roundToPx()) }
@@ -98,8 +102,9 @@ private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: Resiza
             .pointerHoverIcon(moveCursor())
             .then(drag)
             .then(keys)
+            .focusOutline(source = source, shape = style.gripShape)
             .focusAnchor()
-            .focusable(),
+            .focusable(interactionSource = source),
         contentAlignment = Alignment.Center,
     ) {
         if (isGripShown) {

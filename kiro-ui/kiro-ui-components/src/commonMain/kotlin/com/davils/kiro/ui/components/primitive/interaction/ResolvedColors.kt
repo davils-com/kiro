@@ -94,7 +94,8 @@ public fun StateColors.animate(state: InteractionState, animation: AnimationSpec
     val container = animateColor(targetValue = container.resolve(state), animationSpec = animation)
     val content = animateColor(targetValue = content.resolve(state), animationSpec = animation)
     val border = animateColor(targetValue = border.resolve(state), animationSpec = animation)
-    val ring = animateColor(targetValue = ring.resolve(state), animationSpec = animation)
+    val focused = state.copy(isInvalid = state.isInvalid && !state.isFocusVisible)
+    val ring = animateColor(targetValue = ring.resolve(focused), animationSpec = animation)
     return ResolvedColors(
         container = container.value,
         content = content.value,

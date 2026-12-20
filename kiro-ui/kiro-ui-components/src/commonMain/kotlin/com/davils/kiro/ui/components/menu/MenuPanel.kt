@@ -126,6 +126,7 @@ private fun MenuPanelBody(
         if (isFocusRequested && !isOpenSub) focus.requestFocus()
     }
     SubMenuTimers(controller = controller, entries = entries, style = style)
+    HighlightAnnouncement(entries = entries, controller = controller)
     val coordinates = remember { PanelCoordinates() }
     val keys = MenuKeys(
         entries = entries,

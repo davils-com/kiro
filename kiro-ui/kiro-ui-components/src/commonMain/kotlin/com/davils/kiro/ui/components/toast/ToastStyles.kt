@@ -111,7 +111,7 @@ internal fun defaultToastStyle(theme: Theme): ToastStyle {
         gap = 6.dp,
         container = colors.popover,
         content = colors.popoverForeground,
-        border = Border(width = 1.dp, color = colors.border),
+        border = Border(width = theme.borders.thin, color = colors.border),
         shape = RoundedCornerShape(theme.radii.lg),
         shadow = BoxShadow(
             listOf(ShadowLayer(offsetY = 4.dp, blur = 12.dp, color = Color.Black.copy(alpha = SHADOW_ALPHA))),

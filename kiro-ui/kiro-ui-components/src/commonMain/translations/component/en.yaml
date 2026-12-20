@@ -26,6 +26,10 @@ carousel:
   # The spoken label of the button to the next slide.
   next: Next slide
 
+chart:
+  # The spoken description of a chart that has none of its own.
+  summary: 'Chart of {$series}, {$points :integer} points from {$first} to {$last}'
+
 codeBlock:
   # The button that copies a block of code.
   copy: Copy
@@ -51,6 +55,16 @@ command:
 dataTable:
   # Shown in a table without rows.
   empty: No results.
+  # The spoken label of the checkbox that selects a row of a table.
+  selectRow: 'Select row {$row :integer}'
+  # The spoken label of the checkbox that selects every row of a page.
+  selectAll: Select all rows
+  # Spoken before a row of a table.
+  row: 'Row {$row :integer} of {$total :integer}'
+  # Added to the spoken label of a column the table is sorted by, from small to large.
+  ascending: sorted ascending
+  # Added to the spoken label of a column the table is sorted by, from large to small.
+  descending: sorted descending
 
 datePicker:
   # Shown while no date is chosen.
@@ -73,6 +87,12 @@ dropZone:
   browse: or click to choose, or paste it
   # The spoken name of the action that pastes the clipboard into the area.
   paste: Paste
+
+field:
+  # Added to the spoken label of a field that has to be filled in.
+  required: required
+  # Added to the spoken label of a field with a wrong value.
+  invalid: invalid
 
 messageScroller:
   # The spoken label of the button that scrolls to the newest message.
@@ -101,6 +121,14 @@ questionnaire:
 resizable:
   # The spoken label of a handle that resizes panels in both directions.
   junction: Resize in both directions
+
+search:
+  # Spoken after a search, a filter or another page changed how many entries are shown.
+  results: |
+    .input {$count :integer}
+    .match $count
+    one {{{$count} result}}
+    *   {{{$count} results}}
 
 sidebar:
   # The spoken label of the button that opens and closes the sidebar.

@@ -23,7 +23,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.StyleKey
@@ -32,7 +34,6 @@ import com.davils.kiro.ui.core.style.current
 private const val HALF: Float = 0.5f
 private const val ERROR_BORDER: Float = 0.3f
 private const val ERROR_MEDIA: Float = 0.1f
-private const val ERROR_TEXT: Float = 0.8f
 private const val PENDING: Float = 0.6f
 private const val DASH: Float = 4f
 
@@ -103,7 +104,7 @@ internal fun defaultAttachmentStyle(theme: Theme, size: AttachmentSize): Attachm
         border = colors.border,
         errorBorder = colors.destructive.copy(alpha = ERROR_BORDER),
         hover = colors.muted.copy(alpha = HALF),
-        ring = colors.ring.copy(alpha = HALF),
+        ring = theme.ringColor(),
         gap = size.pick(xs = 6.dp, sm = 10.dp, default = 8.dp),
         contentPadding = size.pick(xs = 6.dp, sm = 8.dp, default = 10.dp),
         contentVerticalPadding = size.pick(xs = 4.dp, sm = 6.dp, default = 8.dp),
@@ -115,7 +116,7 @@ internal fun defaultAttachmentStyle(theme: Theme, size: AttachmentSize): Attachm
         mediaShape = RoundedCornerShape(theme.radii.md.takeIf { isXs } ?: theme.radii.lg),
         mediaContainer = colors.muted,
         errorMedia = colors.destructive.copy(alpha = ERROR_MEDIA),
-        errorContent = colors.destructive,
+        errorContent = theme.tintedDestructive(),
         iconSize = 14.dp.takeIf { isXs } ?: 16.dp,
         textStyle = theme.textStyleOf(size = text, lineHeight = theme.typography.leading.tight),
         titleStyle = theme.textStyleOf(
@@ -137,7 +138,7 @@ private fun AttachmentSize.pick(xs: Dp, sm: Dp, default: Dp): Dp {
     return sm.takeIf { this == AttachmentSize.Sm } ?: default
 }
 
-internal fun AttachmentStyle.errorDescription(): Color = errorContent.copy(alpha = ERROR_TEXT)
+internal fun AttachmentStyle.errorDescription(): Color = errorContent
 
 /**
  * The key of the attachment styles in the component styles of a theme, named `attachment`.

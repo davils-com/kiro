@@ -33,10 +33,15 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+
+private const val CHOICE: Float = 0.2f
+
+private const val INDICATOR: Float = 0.3f
 
 private const val TOTAL: Int = 3
 private const val TOOLS: String = "Your tools"
@@ -65,8 +70,8 @@ class QuestionnaireTest : FunSpec({
             val dark = Theme.dark()
             val style = QuestionnaireStyles.Default.resolve(dark)
 
-            style.choice.container shouldBe dark.colors.input.copy(alpha = 0.2f)
-            style.choice.indicatorContainer shouldBe dark.colors.input.copy(alpha = 0.3f)
+            style.choice.container shouldBe dark.inputTint(CHOICE)
+            style.choice.indicatorContainer shouldBe dark.inputTint(INDICATOR)
         }
     }
 

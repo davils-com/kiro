@@ -45,12 +45,15 @@ import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
+
+private const val HOVER: Float = 0.5f
 
 private const val APPLE: String = "Apple"
 private const val BANANA: String = "Banana"
@@ -71,7 +74,7 @@ class SelectTest : FunSpec({
 
             small.height shouldBe 28.dp
             regular.iconColor shouldBe light.colors.mutedForeground
-            night.colors.container.hovered shouldBe dark.colors.input.copy(alpha = 0.5f)
+            night.colors.container.hovered shouldBe dark.inputTint(HOVER)
             shouldThrow<IllegalArgumentException> { SelectStyles.Default.resolve(light, Unknown) }
         }
     }

@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.Dp
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
@@ -64,7 +65,7 @@ public fun SkeletonText(
         repeat(lines) { line ->
             val width = lastLineFraction.takeIf { line == lines - 1 && lines > 1 } ?: 1f
             Skeleton(
-                modifier = Modifier.fillMaxWidth(width).height(style.lineHeight),
+                modifier = Modifier.fillMaxWidth(width).height(style.lineHeight.scaledWithText()),
                 shape = SkeletonShape.Pill,
                 style = style,
             )
@@ -82,7 +83,11 @@ public fun SkeletonText(
  */
 @Composable
 public fun SkeletonAvatar(modifier: Modifier = Modifier, size: Dp? = null, style: SkeletonStyle = skeletonStyle()) {
-    Skeleton(modifier = modifier.size(size ?: style.avatarSize), shape = SkeletonShape.Circle, style = style)
+    Skeleton(
+        modifier = modifier.size(size ?: style.avatarSize.scaledWithText()),
+        shape = SkeletonShape.Circle,
+        style = style,
+    )
 }
 
 /**
@@ -188,7 +193,7 @@ public fun SkeletonTable(
 @Composable
 private fun Line(fraction: Float, style: SkeletonStyle) {
     Skeleton(
-        modifier = Modifier.fillMaxWidth(fraction).height(style.lineHeight),
+        modifier = Modifier.fillMaxWidth(fraction).height(style.lineHeight.scaledWithText()),
         shape = SkeletonShape.Pill,
         style = style,
     )

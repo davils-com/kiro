@@ -26,9 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
+import com.davils.kiro.ui.components.primitive.overlay.PaneTitle
 import com.davils.kiro.ui.components.primitive.overlay.dialogTransitions
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusScope
 import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 import com.davils.kiro.ui.core.translation.text
@@ -68,6 +70,7 @@ public fun CommandDialog(
         transitions = dialogTransitions(theme.motion),
         alignment = Alignment.TopCenter,
     ) {
+        PaneTitle(placeholder)
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { focus.requestFocus() }
         DisposableEffect(state) { onDispose { state.reset() } }
@@ -75,7 +78,7 @@ public fun CommandDialog(
             modifier = modifier.then(
                 Modifier
                     .padding(top = style.dialogOffset)
-                    .width(style.dialogWidth)
+                    .width(style.dialogWidth.scaledWithText())
                     .focusScope(rememberFocusScopeState()),
             ),
             state = state,

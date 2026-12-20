@@ -18,6 +18,6 @@ package com.davils.kiro.ui.components.alert
 
 import androidx.compose.foundation.layout.ColumnScope
 
-internal class AlertScopeImpl(columnScope: ColumnScope, override val style: AlertStyle) :
+internal class AlertScopeImpl(columnScope: ColumnScope, override val style: AlertStyle, val bond: AlertBond) :
     AlertScope,
     ColumnScope by columnScope

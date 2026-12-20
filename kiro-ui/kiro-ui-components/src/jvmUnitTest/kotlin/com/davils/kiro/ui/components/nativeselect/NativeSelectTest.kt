@@ -46,12 +46,15 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import kotlin.math.abs
+
+private const val HOVER: Float = 0.5f
 
 private const val TODO: String = "Todo"
 private const val DONE: String = "Done"
@@ -80,7 +83,7 @@ class NativeSelectTest : FunSpec({
 
             small.height shouldBe 28.dp
             small.shape shouldBe RoundedCornerShape(8.dp)
-            small.colors.container.hovered shouldBe dark.colors.input.copy(alpha = 0.5f)
+            small.colors.container.hovered shouldBe dark.inputTint(HOVER)
         }
 
         test("need a style of their own for custom sizes") {

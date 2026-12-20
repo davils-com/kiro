@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
@@ -42,6 +42,7 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.roving.rovingMoveOf
 import com.davils.kiro.ui.components.primitive.roving.rovingTarget
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalTextStyle
 
 /**
@@ -140,7 +141,8 @@ private fun <T> TabPanel(entry: TabEntry<T>?, style: TabsStyle) {
     CompositionLocalProvider(LocalTextStyle provides style.contentTextStyle, content = content)
 }
 
+@Composable
 private fun sizeOf(orientation: Orientation, style: TabsStyle): Modifier = when (orientation) {
-    Orientation.Horizontal -> Modifier.width(IntrinsicSize.Max).height(style.listHeight)
+    Orientation.Horizontal -> Modifier.width(IntrinsicSize.Max).heightIn(min = style.listHeight.scaledWithText())
     Orientation.Vertical -> Modifier.width(IntrinsicSize.Max)
 }

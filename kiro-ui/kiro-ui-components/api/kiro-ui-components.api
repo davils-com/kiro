@@ -1196,7 +1196,7 @@ public final class com/davils/kiro/ui/components/chart/ChartConfig {
 }
 
 public final class com/davils/kiro/ui/components/chart/ChartContainerKt {
-	public static final fun ChartContainer (Lcom/davils/kiro/ui/components/chart/ChartConfig;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/chart/ChartStyle;Ljava/lang/Float;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ChartContainer (Lcom/davils/kiro/ui/components/chart/ChartConfig;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/chart/ChartStyle;Ljava/lang/Float;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/chart/ChartCurve : java/lang/Enum {
@@ -1285,9 +1285,9 @@ public final class com/davils/kiro/ui/components/chart/ChartSeries {
 
 public final class com/davils/kiro/ui/components/chart/ChartStyle {
 	public static final field $stable I
-	public synthetic fun <init> (Ljava/util/List;Landroidx/compose/ui/text/TextStyle;JJJJJJJFFFFFFFFFFILandroidx/compose/animation/core/Easing;Lcom/davils/kiro/ui/components/chart/ChartTooltipStyle;Lcom/davils/kiro/ui/components/chart/ChartLegendStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-yYoKj3I (Ljava/util/List;Landroidx/compose/ui/text/TextStyle;JJJJJJJFFFFFFFFFFILandroidx/compose/animation/core/Easing;Lcom/davils/kiro/ui/components/chart/ChartTooltipStyle;Lcom/davils/kiro/ui/components/chart/ChartLegendStyle;)Lcom/davils/kiro/ui/components/chart/ChartStyle;
-	public static synthetic fun copy-yYoKj3I$default (Lcom/davils/kiro/ui/components/chart/ChartStyle;Ljava/util/List;Landroidx/compose/ui/text/TextStyle;JJJJJJJFFFFFFFFFFILandroidx/compose/animation/core/Easing;Lcom/davils/kiro/ui/components/chart/ChartTooltipStyle;Lcom/davils/kiro/ui/components/chart/ChartLegendStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/chart/ChartStyle;
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/text/TextStyle;JJJJJJJFFFFFFFFFFILandroidx/compose/animation/core/Easing;Lcom/davils/kiro/ui/components/chart/ChartTooltipStyle;Lcom/davils/kiro/ui/components/chart/ChartLegendStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-wVwGxrk (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/text/TextStyle;JJJJJJJFFFFFFFFFFILandroidx/compose/animation/core/Easing;Lcom/davils/kiro/ui/components/chart/ChartTooltipStyle;Lcom/davils/kiro/ui/components/chart/ChartLegendStyle;)Lcom/davils/kiro/ui/components/chart/ChartStyle;
+	public static synthetic fun copy-wVwGxrk$default (Lcom/davils/kiro/ui/components/chart/ChartStyle;Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/text/TextStyle;JJJJJJJFFFFFFFFFFILandroidx/compose/animation/core/Easing;Lcom/davils/kiro/ui/components/chart/ChartTooltipStyle;Lcom/davils/kiro/ui/components/chart/ChartLegendStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/chart/ChartStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActiveDotRadius-D9Ej5fM ()F
 	public final fun getAnimationEasing ()Landroidx/compose/animation/core/Easing;
@@ -1297,6 +1297,7 @@ public final class com/davils/kiro/ui/components/chart/ChartStyle {
 	public final fun getBarGap-D9Ej5fM ()F
 	public final fun getCursorFill-0d7_KjU ()J
 	public final fun getCursorLine-0d7_KjU ()J
+	public final fun getDashes ()Ljava/util/List;
 	public final fun getDotRadius-D9Ej5fM ()F
 	public final fun getGridColor-0d7_KjU ()J
 	public final fun getLabelColor-0d7_KjU ()J
@@ -1328,6 +1329,10 @@ public final class com/davils/kiro/ui/components/chart/ChartStyles$Companion {
 public final class com/davils/kiro/ui/components/chart/ChartStylesKt {
 	public static final fun chartStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/chart/ChartStyle;
 	public static final fun getChartStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/components/chart/ChartTableKt {
+	public static final fun ChartTable (Lcom/davils/kiro/ui/components/chart/ChartConfig;Ljava/util/List;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/table/TableStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/chart/ChartTooltipIndicator : java/lang/Enum {
@@ -2176,8 +2181,12 @@ public final class com/davils/kiro/ui/components/empty/EmptyStylesKt {
 	public static final fun getEmptyStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
 }
 
+public final class com/davils/kiro/ui/components/field/FieldControlKt {
+	public static final fun fieldControl (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+}
+
 public final class com/davils/kiro/ui/components/field/FieldKt {
-	public static final fun Field (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/field/FieldOrientation;ZZLcom/davils/kiro/ui/components/field/FieldStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Field (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/field/FieldOrientation;ZZZLcom/davils/kiro/ui/components/field/FieldStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun FieldGroup (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/field/FieldStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun FieldLegend (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/field/FieldLegendVariant;Lcom/davils/kiro/ui/components/field/FieldStyle;Landroidx/compose/runtime/Composer;II)V
 	public static final fun FieldSet (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/field/FieldStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
@@ -2211,9 +2220,9 @@ public final class com/davils/kiro/ui/components/field/FieldPartsKt {
 
 public final class com/davils/kiro/ui/components/field/FieldStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;FFJFFFFFJFJLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-UYJBlXY (FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;FFJFFFFFJFJ)Lcom/davils/kiro/ui/components/field/FieldStyle;
-	public static synthetic fun copy-UYJBlXY$default (Lcom/davils/kiro/ui/components/field/FieldStyle;FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;FFJFFFFFJFJILjava/lang/Object;)Lcom/davils/kiro/ui/components/field/FieldStyle;
+	public synthetic fun <init> (FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;FFJFFFFFJFJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-hGoNPxU (FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;FFJFFFFFJFJ)Lcom/davils/kiro/ui/components/field/FieldStyle;
+	public static synthetic fun copy-hGoNPxU$default (Lcom/davils/kiro/ui/components/field/FieldStyle;FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;FFJFFFFFJFJILjava/lang/Object;)Lcom/davils/kiro/ui/components/field/FieldStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getContentGap-D9Ej5fM ()F
 	public final fun getControlNudge-D9Ej5fM ()F
@@ -2230,6 +2239,7 @@ public final class com/davils/kiro/ui/components/field/FieldStyle {
 	public final fun getLegendLabelStyle ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getLegendSpacing-D9Ej5fM ()F
 	public final fun getLegendStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getRequiredMark ()Ljava/lang/String;
 	public final fun getResponsiveBreakpoint-D9Ej5fM ()F
 	public final fun getSeparatorBackground-0d7_KjU ()J
 	public final fun getSeparatorColor-0d7_KjU ()J
@@ -2254,6 +2264,14 @@ public final class com/davils/kiro/ui/components/field/FieldStyles$Companion {
 public final class com/davils/kiro/ui/components/field/FieldStylesKt {
 	public static final fun fieldStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/field/FieldStyle;
 	public static final fun getFieldStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/components/field/LabelledControlKt {
+	public static final fun LabelledControl (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLcom/davils/kiro/ui/components/label/LabelStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/components/field/NamedControlKt {
+	public static final fun NamedControl (Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 }
 
 public final class com/davils/kiro/ui/components/hovercard/HoverCardKt {
@@ -2740,11 +2758,12 @@ public final class com/davils/kiro/ui/components/label/LabelKt {
 
 public final class com/davils/kiro/ui/components/label/LabelStyle {
 	public static final field $stable I
-	public fun <init> (Landroidx/compose/ui/text/TextStyle;F)V
-	public final fun copy (Landroidx/compose/ui/text/TextStyle;F)Lcom/davils/kiro/ui/components/label/LabelStyle;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/components/label/LabelStyle;Landroidx/compose/ui/text/TextStyle;FILjava/lang/Object;)Lcom/davils/kiro/ui/components/label/LabelStyle;
+	public synthetic fun <init> (Landroidx/compose/ui/text/TextStyle;FFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-wH6b6FI (Landroidx/compose/ui/text/TextStyle;FF)Lcom/davils/kiro/ui/components/label/LabelStyle;
+	public static synthetic fun copy-wH6b6FI$default (Lcom/davils/kiro/ui/components/label/LabelStyle;Landroidx/compose/ui/text/TextStyle;FFILjava/lang/Object;)Lcom/davils/kiro/ui/components/label/LabelStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDisabledAlpha ()F
+	public final fun getGap-D9Ej5fM ()F
 	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -3403,6 +3422,10 @@ public final class com/davils/kiro/ui/components/popover/PopoverStylesKt {
 
 public final class com/davils/kiro/ui/components/primitive/interaction/ColorAnimationKt {
 	public static final fun animateColor-Iv8Zu3U (JLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+}
+
+public final class com/davils/kiro/ui/components/primitive/interaction/FocusOutlineKt {
+	public static final fun focusOutline-q9LK7_k (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/interaction/InteractionSource;Landroidx/compose/ui/graphics/Shape;JFLandroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/davils/kiro/ui/components/primitive/interaction/InteractionStateKt {
@@ -4544,8 +4567,8 @@ public final class com/davils/kiro/ui/components/table/TableKt {
 }
 
 public abstract interface class com/davils/kiro/ui/components/table/TableRowScope {
-	public abstract fun cell (ILandroidx/compose/ui/Alignment$Horizontal;Lkotlin/jvm/functions/Function2;)V
-	public static synthetic fun cell$default (Lcom/davils/kiro/ui/components/table/TableRowScope;ILandroidx/compose/ui/Alignment$Horizontal;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public abstract fun cell (ILandroidx/compose/ui/Alignment$Horizontal;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun cell$default (Lcom/davils/kiro/ui/components/table/TableRowScope;ILandroidx/compose/ui/Alignment$Horizontal;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 }
 
 public abstract interface class com/davils/kiro/ui/components/table/TableScope {
@@ -5042,7 +5065,7 @@ public final class com/davils/kiro/ui/components/togglegroup/ToggleGroupStylesKt
 }
 
 public final class com/davils/kiro/ui/components/tooltip/TooltipKt {
-	public static final fun Tooltip (Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Lcom/davils/kiro/ui/components/tooltip/TooltipStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Tooltip (Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Ljava/lang/String;Lcom/davils/kiro/ui/components/tooltip/TooltipStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/tooltip/TooltipStyle {

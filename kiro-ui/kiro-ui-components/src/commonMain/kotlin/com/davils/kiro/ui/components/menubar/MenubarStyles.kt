@@ -81,10 +81,10 @@ public fun menubarStyle(): MenubarStyle = MenubarStyleKey.current.resolve(theme)
 
 internal fun defaultMenubarStyle(theme: Theme): MenubarStyle = MenubarStyle(
     height = 32.dp,
-    padding = 3.dp,
+    padding = 2.dp,
     gap = 2.dp,
     shape = RoundedCornerShape(theme.radii.lg),
-    border = Border(width = 1.dp, color = theme.colors.border),
+    border = Border(width = theme.borders.thin, color = theme.colors.border),
     triggerShape = RoundedCornerShape(theme.radii.sm),
     triggerHorizontalPadding = 6.dp,
     triggerVerticalPadding = 2.dp,

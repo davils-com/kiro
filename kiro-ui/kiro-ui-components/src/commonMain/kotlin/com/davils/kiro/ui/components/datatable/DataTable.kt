@@ -20,8 +20,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
@@ -31,6 +38,8 @@ import com.davils.kiro.ui.components.table.Table
 import com.davils.kiro.ui.components.table.TableRowScope
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.core.accessibility.LocalAnnouncer
+import com.davils.kiro.ui.core.accessibility.Urgency
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.IconGraphic
 
@@ -68,6 +77,8 @@ public fun <T> DataTable(
     val view = state.view(data = data, columns = columns)
     val keys = view.rows.map(key)
     val span = view.columns.size + selectionSpanOf(isSelectable)
+    val results = ComponentTexts.search.results(view.rowCount.toLong()).text()
+    ResultAnnouncement(text = results, state = state)
     Table(modifier = modifier, style = style.table) {
         header {
             if (isSelectable) selectAll(keys = keys, state = state)
@@ -77,9 +88,23 @@ public fun <T> DataTable(
             val rowKey = keys[index]
             row(isSelected = rowKey in state.selected) {
                 if (isSelectable) {
-                    cell { Checkbox(checked = rowKey in state.selected, onCheckedChange = { state.toggleRow(rowKey) }) }
+                    cell {
+                        val label = ComponentTexts.dataTable.selectRow(index + 1L).text()
+                        Checkbox(
+                            checked = rowKey in state.selected,
+                            onCheckedChange = { state.toggleRow(rowKey) },
+                            modifier = Modifier.semantics { contentDescription = label },
+                        )
+                    }
                 }
-                view.columns.forEach { column -> cell(alignment = column.alignment) { column.cell(row) } }
+                view.columns.forEach { column ->
+                    cell(alignment = column.alignment, header = column.header) {
+                        column
+                            .cell(
+                                row,
+                            )
+                    }
+                }
             }
         }
         if (view.rows.isEmpty()) {
@@ -97,12 +122,25 @@ public fun <T> DataTable(
     }
 }
 
+@Composable
+private fun ResultAnnouncement(text: String, state: DataTableState<*>) {
+    val announcer = LocalAnnouncer.current
+    val asked = Pair(state.filter, state.page)
+    var last by remember { mutableStateOf(asked) }
+    LaunchedEffect(asked) {
+        if (asked != last) announcer.announce(text = text, urgency = Urgency.Polite)
+        last = asked
+    }
+}
+
 private fun <T> TableRowScope.selectAll(keys: List<Any>, state: DataTableState<T>) {
     val count = keys.count { key -> key in state.selected }
     cell {
+        val label = ComponentTexts.dataTable.selectAll.text()
         Checkbox(
             checked = keys.isNotEmpty() && count == keys.size,
             onCheckedChange = { state.toggleRows(keys) },
+            modifier = Modifier.semantics { contentDescription = label },
             isIndeterminate = count in 1 until keys.size,
         )
     }
@@ -115,7 +153,13 @@ private fun <T> TableRowScope.head(column: DataTableColumn<T>, state: DataTableS
         return
     }
     cell(alignment = column.alignment) {
-        Button(onClick = { state.sortBy(column) }, variant = ButtonVariant.Ghost, size = ButtonSize.Sm) {
+        val label = listOfNotNull(column.header, orderOf(column = column, sort = state.sort)).joinToString(", ")
+        Button(
+            onClick = { state.sortBy(column) },
+            modifier = Modifier.semantics { contentDescription = label },
+            variant = ButtonVariant.Ghost,
+            size = ButtonSize.Sm,
+        ) {
             Text(column.header)
             Icon(
                 icon = sortIconOf(column = column, sort = state.sort, style = style),
@@ -123,6 +167,13 @@ private fun <T> TableRowScope.head(column: DataTableColumn<T>, state: DataTableS
             )
         }
     }
+}
+
+@Composable
+private fun <T> orderOf(column: DataTableColumn<T>, sort: DataTableSort<T>?): String? {
+    val active = sort?.takeIf { current -> current.column == column } ?: return null
+    val texts = ComponentTexts.dataTable
+    return texts.descending.text().takeIf { active.isDescending } ?: texts.ascending.text()
 }
 
 private fun <T> sortIconOf(column: DataTableColumn<T>, sort: DataTableSort<T>?, style: DataTableStyle): IconGraphic {

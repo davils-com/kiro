@@ -24,5 +24,6 @@ import androidx.compose.ui.Alignment
 internal data class TableCellSpec(
     val span: Int,
     val alignment: Alignment.Horizontal,
+    val header: String?,
     val content: @Composable () -> Unit,
 )

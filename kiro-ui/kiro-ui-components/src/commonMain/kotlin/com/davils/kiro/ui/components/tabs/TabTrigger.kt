@@ -49,6 +49,7 @@ import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.elevation.BoxShadow
@@ -97,7 +98,7 @@ internal fun <T> TabTrigger(
             Modifier
                 .zIndex(layerOf(interaction.isFocusVisible))
                 .alpha(disabledAlphaOf(isDisabled = !entry.isEnabled, alpha = style.disabledAlpha))
-                .heightIn(min = style.triggerHeight)
+                .heightIn(min = style.triggerHeight.scaledWithText())
                 .drawBehind { drawIndicator(color = indicator.value, orientation = orientation, style = style) }
                 .then(face)
                 .focusRequester(requester)

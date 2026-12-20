@@ -20,7 +20,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,12 +40,15 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.expandable
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -87,6 +90,7 @@ public fun <T> NativeSelect(
 ) {
     val entries = NativeSelectScopeImpl<T>().apply(content).entries
     val options = entries.filterIsInstance<NativeSelectEntry.Option<T>>()
+    val chosen = options.find { option -> option.value == selected }
     var isOpen by remember { mutableStateOf(false) }
     var anchorWidth by remember { mutableIntStateOf(0) }
     val source = remember { MutableInteractionSource() }
@@ -98,12 +102,7 @@ public fun <T> NativeSelect(
         border = Border(width = style.borderWidth, color = colors.border),
         ring = Border(width = style.ringWidth, color = colors.ring),
     )
-    val keys = Modifier.onKeyEvent { event ->
-        val step = arrowSteps[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
-        val next = step?.let { delta -> stepFrom(options = options, index = indexOf(options, selected), delta = delta) }
-        next?.let { index -> onSelectedChange(options[index].value) }
-        step != null
-    }
+    val keys = steppingKeys(options = options, selected = selected, onSelectedChange = onSelectedChange)
     val open = Modifier.pressableCursor(enabled = enabled).focusAnchor().clickable(
         interactionSource = source,
         indication = null,
@@ -115,10 +114,12 @@ public fun <T> NativeSelect(
         modifier = modifier.then(
             Modifier
                 .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha))
-                .height(style.height)
+                .heightIn(min = style.height.scaledWithText())
                 .onSizeChanged { measured -> anchorWidth = measured.width }
                 .then(surface)
                 .hoverable(interactionSource = source, enabled = enabled)
+                .fieldControl(value = chosen?.label, isInvalid = isInvalid)
+                .expandable(isExpanded = isOpen, enabled = enabled) { expanded -> isOpen = expanded }
                 .then(open.then(keys)),
         ),
         contentAlignment = Alignment.CenterStart,
@@ -143,6 +144,17 @@ public fun <T> NativeSelect(
             )
         }
     }
+}
+
+private fun <T> steppingKeys(
+    options: List<NativeSelectEntry.Option<T>>,
+    selected: T,
+    onSelectedChange: (T) -> Unit,
+): Modifier = Modifier.onKeyEvent { event ->
+    val step = arrowSteps[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
+    val next = step?.let { delta -> stepFrom(options = options, index = indexOf(options, selected), delta = delta) }
+    next?.let { index -> onSelectedChange(options[index].value) }
+    step != null
 }
 
 @Composable

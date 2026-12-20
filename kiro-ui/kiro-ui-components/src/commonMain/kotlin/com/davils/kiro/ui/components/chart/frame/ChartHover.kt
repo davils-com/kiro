@@ -18,4 +18,4 @@ package com.davils.kiro.ui.components.chart.frame
 
 import androidx.compose.ui.geometry.Offset
 
-internal data class ChartHover(val index: Int, val position: Offset)
+internal data class ChartHover(val index: Int, val position: Offset, val isPointed: Boolean)

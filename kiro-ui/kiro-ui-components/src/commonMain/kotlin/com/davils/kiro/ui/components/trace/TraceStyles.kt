@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.collapsible.defaultCollapsibleStyle
+import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -30,9 +31,7 @@ import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.ChevronRight
 import com.davils.kiro.ui.icons.lucide.Lucide
 
-private const val PENDING_ALPHA: Float = 0.6f
-private const val DESCRIPTION_ALPHA: Float = 0.7f
-private const val RING_ALPHA: Float = 0.5f
+private const val PENDING_ALPHA: Float = 0.9f
 private const val SHIMMER_MILLIS: Int = 2000
 
 /**
@@ -97,10 +96,10 @@ internal fun defaultTraceStyle(theme: Theme): TraceStyle {
         hoverColor = colors.foreground,
         errorColor = colors.destructive,
         pendingAlpha = PENDING_ALPHA,
-        descriptionColor = colors.mutedForeground.copy(alpha = colors.mutedForeground.alpha * DESCRIPTION_ALPHA),
+        descriptionColor = colors.mutedForeground,
         iconSize = 16.dp,
         shape = RoundedCornerShape(theme.radii.md),
-        ring = Border(width = theme.focusRing.width, color = colors.ring.copy(alpha = RING_ALPHA)),
+        ring = Border(width = theme.focusRing.width, color = theme.ringColor()),
         chevron = Lucide.ChevronRight,
         contentStyle = theme.textStyleOf(size = sm, lineHeight = theme.typography.leading.relaxed),
         contentBorder = colors.border,

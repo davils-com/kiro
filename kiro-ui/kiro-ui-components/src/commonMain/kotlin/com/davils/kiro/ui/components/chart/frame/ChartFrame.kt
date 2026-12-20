@@ -20,6 +20,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -45,6 +47,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.components.chart.ChartLegendPosition
@@ -52,6 +56,7 @@ import com.davils.kiro.ui.components.chart.ChartStyle
 import com.davils.kiro.ui.components.chart.spec.ChartSpec
 import com.davils.kiro.ui.components.chart.spec.LegendSpec
 import com.davils.kiro.ui.components.chart.spec.TooltipSpec
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.focusAnchor
 import kotlin.math.roundToInt
@@ -77,6 +82,9 @@ internal fun ChartFrame(
     val progress = rememberProgress(style)
     val tooltip = spec.tooltip
     val items = target.legend()
+    val source = remember { MutableInteractionSource() }
+    val described = chart().description ?: summaryOf(target)
+    HoverAnnouncement(target = target, hover = hover, spec = tooltip)
     val pointer = Modifier.hoverInput { position -> hover = position?.let { point -> hoverAt(current, point) } }
     val keys = Modifier.onKeyEvent { event ->
         val step = steps[event.key].takeIf { event.type == KeyEventType.KeyDown && current.count > 0 }
@@ -93,8 +101,10 @@ internal fun ChartFrame(
                 .then(pointer)
                 .onFocusChanged { focus -> if (!focus.isFocused) hover = null }
                 .then(keys)
+                .semantics { contentDescription = described }
+                .focusOutline(source = source, shape = RectangleShape)
                 .focusAnchor()
-                .focusable(enabled = tooltip != null),
+                .focusable(enabled = tooltip != null, interactionSource = source),
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) { draw(hover?.index.takeIf { tooltip != null }, progress.value) }
             val active = hover
@@ -164,13 +174,13 @@ private fun Modifier.hoverInput(onHover: (Offset?) -> Unit): Modifier = pointerI
 
 private fun hoverAt(target: ChartTarget, point: Offset): ChartHover? {
     val index = target.indexAt(point) ?: return null
-    return ChartHover(index = index, position = point)
+    return ChartHover(index = index, position = point, isPointed = true)
 }
 
 private fun moved(hover: ChartHover?, delta: Int, target: ChartTarget): ChartHover {
     val first = (target.count - 1).takeIf { delta < 0 } ?: 0
     val index = hover?.let { active -> (active.index + delta).mod(target.count) } ?: first
-    return ChartHover(index = index, position = target.anchorOf(index))
+    return ChartHover(index = index, position = target.anchorOf(index), isPointed = false)
 }
 
 private fun placedOf(position: Float, size: Int, limit: Int, offset: Int): Int {

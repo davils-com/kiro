@@ -18,32 +18,40 @@ package com.davils.kiro.ui.components.label
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 
 /**
  * How a [Label] looks: its text style and its alpha while disabled.
  *
  * @property textStyle the text style of the label.
  * @property disabledAlpha the alpha of the label while it is disabled.
+ * @property gap the space between a label and the control beside it.
  * @since 1.0.0
  */
 @Immutable
 public class LabelStyle(
     public val textStyle: TextStyle,
     public val disabledAlpha: Float,
+    public val gap: Dp,
 ) {
     /**
      * Returns a copy of this [LabelStyle] with the given values replaced and every other value kept.
      *
      * @param textStyle the new value of [textStyle].
      * @param disabledAlpha the new value of [disabledAlpha].
+     * @param gap the new value of [gap].
      * @return the copy.
      * @since 1.0.0
      */
-    public fun copy(textStyle: TextStyle = this.textStyle, disabledAlpha: Float = this.disabledAlpha): LabelStyle =
-        LabelStyle(
-            textStyle = textStyle,
-            disabledAlpha = disabledAlpha,
-        )
+    public fun copy(
+        textStyle: TextStyle = this.textStyle,
+        disabledAlpha: Float = this.disabledAlpha,
+        gap: Dp = this.gap,
+    ): LabelStyle = LabelStyle(
+        textStyle = textStyle,
+        disabledAlpha = disabledAlpha,
+        gap = gap,
+    )
 
     override fun equals(other: Any?): Boolean = other is LabelStyle && values() == other.values()
 
@@ -51,10 +59,12 @@ public class LabelStyle(
 
     override fun toString(): String = "LabelStyle(" +
         "textStyle=$textStyle, " +
-        "disabledAlpha=$disabledAlpha)"
+        "disabledAlpha=$disabledAlpha, " +
+        "gap=$gap)"
 
     private fun values(): List<Any?> = listOf(
         textStyle,
         disabledAlpha,
+        gap,
     )
 }

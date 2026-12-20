@@ -26,6 +26,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.icons.IconStyle
@@ -79,7 +80,7 @@ public fun AvatarGroupScope.AvatarGroupCount(modifier: Modifier = Modifier, cont
     ) {
         Box(
             modifier = modifier
-                .size(style.size)
+                .size(style.size.scaledWithText())
                 .then(surface),
             contentAlignment = Alignment.Center,
             content = content,

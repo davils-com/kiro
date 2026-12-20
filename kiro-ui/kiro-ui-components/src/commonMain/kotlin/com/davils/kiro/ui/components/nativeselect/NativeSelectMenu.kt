@@ -32,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,17 +41,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import com.davils.kiro.ui.components.menu.HighlightAnnouncement
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.AnchorPositionProvider
@@ -68,8 +64,6 @@ import com.davils.kiro.ui.icons.LocalIconStyle
 
 private val MENU_PADDING = 5.dp
 
-private val confirmKeys: Set<Key> = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar)
-
 @Composable
 internal fun <T> NativeSelectMenu(
     entries: List<NativeSelectEntry<T>>,
@@ -82,18 +76,12 @@ internal fun <T> NativeSelectMenu(
     val offset = with(LocalDensity.current) { style.offset.roundToPx() }
     val provider = rememberMenuPosition(offset)
     val options = entries.filterIsInstance<NativeSelectEntry.Option<T>>()
-    var highlighted by remember { mutableIntStateOf(indexOf(options = options, value = selected)) }
+    val highlight = remember { OptionHighlight(options = options, first = indexOf(options, selected)) }
+    highlight.options = options
+    HighlightAnnouncement(text = highlight.option?.label, isPointed = highlight.isPointed)
     val focus = remember { FocusRequester() }
     LaunchedEffect(focus) { focus.requestFocus() }
-    val keys = Modifier.onKeyEvent { event ->
-        val isDown = event.type == KeyEventType.KeyDown
-        val step = arrowSteps[event.key]?.takeIf { isDown }
-        val next = step?.let { delta -> stepFrom(options = options, index = highlighted, delta = delta) }
-        next?.let { index -> highlighted = index }
-        val chosen = options.getOrNull(highlighted)?.takeIf { isDown && event.key in confirmKeys }
-        chosen?.let { option -> onSelect(option.value) }
-        step != null || chosen != null
-    }
+    val keys = Modifier.onKeyEvent { event -> highlight.handle(event = event, onSelect = onSelect) }
     Popup(
         popupPositionProvider = provider,
         onDismissRequest = onDismiss,
@@ -127,9 +115,9 @@ internal fun <T> NativeSelectMenu(
                             MenuOption(
                                 option = entry,
                                 isSelected = entry.value == selected,
-                                isHighlighted = index == highlighted,
+                                isHighlighted = index == highlight.index,
                                 style = style,
-                                onHover = { highlighted = index },
+                                onHover = { highlight.point(index) },
                                 onSelect = { onSelect(entry.value) },
                             )
                         }

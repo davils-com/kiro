@@ -33,6 +33,7 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.message.MessageAlign
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.toColor
@@ -42,6 +43,8 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
+
+private const val FILL: Float = 0.3f
 
 private const val LONG: String = "A message that is long enough to wrap, because it keeps going and going and going on."
 private const val TOLERANCE: Double = 0.01
@@ -93,7 +96,7 @@ class BubbleTest : FunSpec({
             val outline = BubbleStyles.Default.resolve(dark, BubbleVariant.Outline)
             val destructive = BubbleStyles.Default.resolve(dark, BubbleVariant.Destructive)
 
-            outline.hover shouldBe dark.colors.input.copy(alpha = 0.3f)
+            outline.hover shouldBe dark.inputTint(FILL)
             outline.border shouldBe dark.colors.border
             destructive.container shouldBe dark.colors.destructive.copy(alpha = 0.2f)
         }

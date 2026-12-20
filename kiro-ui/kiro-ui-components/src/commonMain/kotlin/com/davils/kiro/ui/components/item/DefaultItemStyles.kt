@@ -84,7 +84,7 @@ internal fun defaultItemStyle(theme: Theme, variant: ItemVariant, size: ItemSize
     return ItemStyle(
         shape = RoundedCornerShape(theme.radii.lg),
         colors = colors(theme),
-        borderWidth = 1.dp,
+        borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
         gap = metrics.gap,
         horizontalPadding = metrics.horizontalPadding,

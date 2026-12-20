@@ -23,7 +23,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuNesting
 import com.davils.kiro.ui.components.menu.MenuPanel
+import com.davils.kiro.ui.components.primitive.interaction.expandable
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
@@ -51,6 +52,7 @@ import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
 
@@ -96,7 +98,7 @@ public fun Menubar(
     Row(
         modifier = modifier.then(
             Modifier
-                .height(style.height)
+                .heightIn(min = style.height.scaledWithText())
                 .surface(shape = style.shape, color = Color.Transparent, border = style.border)
                 .padding(style.padding)
                 .onPreviewKeyEvent(bar::handle),
@@ -187,6 +189,7 @@ private fun MenubarTrigger(
             .surface(shape = style.triggerShape, color = container)
             .focusRequester(focusRequester)
             .hoverable(interactionSource = source, enabled = menu.isEnabled)
+            .expandable(isExpanded = isOpen, enabled = menu.isEnabled) { onClick() }
             .then(click)
             .padding(horizontal = style.triggerHorizontalPadding, vertical = style.triggerVerticalPadding),
         style = style.triggerTextStyle,

@@ -25,10 +25,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.input.InputStyle
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.style.Border
 
@@ -59,9 +61,10 @@ internal fun FieldBox(
                 Modifier
                     .graphicsLayer { this.alpha = alpha }
                     .fillMaxWidth()
-                    .heightIn(min = style.minHeight, max = style.maxHeight)
+                    .heightIn(min = style.minHeight.scaledWithText(), max = style.maxHeight.scaledWithText())
                     .then(surface)
-                    .hoverable(interactionSource = source, enabled = enabled),
+                    .hoverable(interactionSource = source, enabled = enabled)
+                    .fieldControl(fallback = text.placeholder, isInvalid = isInvalid),
             ),
             enabled = enabled,
             options = options,

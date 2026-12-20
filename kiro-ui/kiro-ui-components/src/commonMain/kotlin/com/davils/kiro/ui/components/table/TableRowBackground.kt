@@ -31,14 +31,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.core.focus.focusAnchor
 
 @Composable
-internal fun TableRowBackground(index: Int, row: TableRowSpec, style: TableStyle) {
+internal fun TableRowBackground(index: Int, row: TableRowSpec, style: TableStyle, place: String?) {
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
     val color = animateColor(colorOf(row = row, isHovered = isHovered, style = style), style.colorAnimation)
@@ -54,10 +57,16 @@ internal fun TableRowBackground(index: Int, row: TableRowSpec, style: TableStyle
         modifier = Modifier
             .layoutId(TableSlot.Background(index))
             .drawBehind { drawRow(fill = color.value, row = row, style = style) }
-            .semantics { selected = row.isSelected }
+            .semantics { described(row = row, index = index, place = place) }
             .hoverable(interactionSource = source)
             .then(click),
     )
+}
+
+private fun SemanticsPropertyReceiver.described(row: TableRowSpec, index: Int, place: String?) {
+    selected = row.isSelected
+    traversalIndex = index.toFloat()
+    place?.let { text -> contentDescription = text }
 }
 
 private fun DrawScope.drawRow(fill: Color, row: TableRowSpec, style: TableStyle) {

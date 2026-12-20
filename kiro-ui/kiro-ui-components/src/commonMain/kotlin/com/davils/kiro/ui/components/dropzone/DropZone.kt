@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.transfer.content.TransferContent
 import com.davils.kiro.ui.transfer.drag.DropFilter
@@ -100,7 +101,7 @@ public fun DropZone(
         modifier = modifier.then(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = style.minHeight)
+                .heightIn(min = style.minHeight.scaledWithText())
                 .alpha(style.disabledAlpha.takeUnless { enabled } ?: 1f)
                 .then(target)
                 .surface(shape = style.shape, color = colors.container, ring = ringOf(interaction, style))

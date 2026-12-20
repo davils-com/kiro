@@ -38,6 +38,8 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
  * @param modifier the modifier of the container.
  * @param style the style of the chart.
  * @param aspectRatio the ratio of the width to the height of the container, or `null` to let [modifier] size it.
+ * @param description what the chart shows, as a screen reader says it, or `null` to let it name the series and the
+ * number of points. Say what the chart is meant to tell, such as that the revenue doubled.
  * @param content the chart.
  * @since 1.0.0
  */
@@ -47,9 +49,12 @@ public fun ChartContainer(
     modifier: Modifier = Modifier,
     style: ChartStyle = chartStyle(),
     aspectRatio: Float? = style.aspectRatio,
+    description: String? = null,
     content: @Composable () -> Unit,
 ) {
-    val context = remember(config, style) { ChartContext(config = config, style = style) }
+    val context = remember(config, style, description) {
+        ChartContext(config = config, style = style, description = description)
+    }
     val ratio = aspectRatio?.let { value -> Modifier.aspectRatio(value) } ?: Modifier
     CompositionLocalProvider(
         LocalChart provides context,

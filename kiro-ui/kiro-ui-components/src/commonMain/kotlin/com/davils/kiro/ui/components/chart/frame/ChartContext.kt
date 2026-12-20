@@ -25,7 +25,7 @@ import com.davils.kiro.ui.components.chart.ChartStyle
 internal val LocalChart = staticCompositionLocalOf<ChartContext?> { null }
 
 @Immutable
-internal data class ChartContext(val config: ChartConfig, val style: ChartStyle) {
+internal data class ChartContext(val config: ChartConfig, val style: ChartStyle, val description: String? = null) {
     val palette: ChartPalette = ChartPalette(config = config, colors = style.palette)
 }
 

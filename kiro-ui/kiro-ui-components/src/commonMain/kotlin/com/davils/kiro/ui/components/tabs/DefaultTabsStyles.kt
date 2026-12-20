@@ -23,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.elevation.BoxShadow
@@ -31,7 +33,6 @@ import com.davils.kiro.ui.core.style.StateColors
 
 private const val IDLE_ALPHA: Float = 0.6f
 private const val DARK_ACTIVE: Float = 0.3f
-private const val DISABLED_ALPHA: Float = 0.5f
 
 private val known: Set<TabsVariant> = setOf(TabsVariant.Default, TabsVariant.Line)
 
@@ -54,13 +55,13 @@ internal fun defaultTabsStyle(theme: Theme, variant: TabsVariant): TabsStyle {
         textStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
         iconSize = 16.dp,
         colors = triggerColorsOf(theme = theme, isLine = isLine),
-        borderWidth = 1.dp,
+        borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
         activeShadow = theme.shadows.sm.takeUnless { isLine } ?: BoxShadow.None,
         indicator = TabsIndicator(color = colors.foreground, thickness = 2.dp, offset = 5.dp, verticalOffset = 4.dp)
             .takeIf { isLine },
         contentTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-        disabledAlpha = DISABLED_ALPHA,
+        disabledAlpha = theme.disabledAlpha,
         colorAnimation = theme.colorTransition(),
     )
 }
@@ -78,6 +79,6 @@ private fun triggerColorsOf(theme: Theme, isLine: Boolean): StateColors {
 }
 
 private fun activeContainerOf(theme: Theme): Color {
-    if (theme.isDark) return theme.colors.input.copy(alpha = DARK_ACTIVE)
+    if (theme.isDark) return theme.inputTint(DARK_ACTIVE)
     return theme.colors.background
 }

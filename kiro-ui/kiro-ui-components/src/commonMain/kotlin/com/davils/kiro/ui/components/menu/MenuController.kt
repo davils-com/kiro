@@ -26,7 +26,17 @@ import com.davils.kiro.ui.components.menu.intent.isInSafeArea
 
 @Stable
 internal class MenuController {
-    var highlighted: Int? by mutableStateOf(null)
+    private var marked: Int? by mutableStateOf(null)
+
+    var isPointed: Boolean by mutableStateOf(false)
+        private set
+
+    var highlighted: Int?
+        get() = marked
+        set(value) {
+            isPointed = false
+            marked = value
+        }
 
     var openSub: Int? by mutableStateOf(null)
         private set
@@ -66,6 +76,11 @@ internal class MenuController {
         }
     }
 
+    fun point(index: Int) {
+        marked = index
+        isPointed = true
+    }
+
     fun hover(entries: List<MenuEntry>, index: Int) {
         val isHeldBack = openSub != null && index != openSub && isInSafeArea()
         if (isHeldBack) {
@@ -73,7 +88,7 @@ internal class MenuController {
             return
         }
         deferred = null
-        highlighted = index
+        point(index)
         wantedSub = index.takeIf { entries.getOrNull(it) is MenuEntry.Sub }
     }
 

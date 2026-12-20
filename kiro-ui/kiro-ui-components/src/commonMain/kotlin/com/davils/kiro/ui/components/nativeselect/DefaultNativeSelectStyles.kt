@@ -22,7 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
-import com.davils.kiro.ui.components.primitive.darkAware
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.inputTint
+import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.state.StateValue
@@ -35,7 +37,6 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 private const val DARK_FILL: Float = 0.3f
 private const val DARK_HOVER: Float = 0.5f
 private const val MENU_RING: Float = 0.1f
-private const val DISABLED_ALPHA: Float = 0.5f
 
 private val small: Set<NativeSelectSize> = setOf(NativeSelectSize.Sm)
 private val known: Set<NativeSelectSize> = setOf(NativeSelectSize.Default, NativeSelectSize.Sm)
@@ -51,7 +52,7 @@ internal fun defaultNativeSelectStyle(theme: Theme, size: NativeSelectSize): Nat
         padding = PaddingValues(start = 10.dp, top = vertical, end = 32.dp, bottom = vertical),
         textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
         colors = selectColorsOf(theme),
-        borderWidth = 1.dp,
+        borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
         icon = NativeSelectIcon(
             icon = Lucide.ChevronDown,
@@ -60,15 +61,15 @@ internal fun defaultNativeSelectStyle(theme: Theme, size: NativeSelectSize): Nat
             endPadding = 10.dp,
         ),
         menu = menuStyleOf(theme),
-        disabledAlpha = DISABLED_ALPHA,
+        disabledAlpha = theme.disabledAlpha,
         colorAnimation = theme.colorTransition(),
     )
 }
 
 private fun selectColorsOf(theme: Theme): StateColors {
     val input = theme.colors.input
-    val fill = input.copy(alpha = theme.darkAware(light = 0f, dark = DARK_FILL))
-    val hovered = input.copy(alpha = DARK_HOVER).takeIf { theme.isDark }
+    val fill = theme.inputTint(DARK_FILL).takeIf { theme.isDark } ?: Color.Transparent
+    val hovered = theme.inputTint(DARK_HOVER).takeIf { theme.isDark }
     return theme.controlColors(
         container = StateValue(default = fill, hovered = hovered),
         content = StateValue(default = theme.colors.foreground),
@@ -80,7 +81,7 @@ private fun menuStyleOf(theme: Theme): NativeSelectMenuStyle = NativeSelectMenuS
     container = theme.colors.popover,
     content = theme.colors.popoverForeground,
     shape = RoundedCornerShape(theme.radii.lg),
-    ring = Border(width = 1.dp, color = theme.colors.foreground.copy(alpha = MENU_RING)),
+    ring = Border(width = theme.borders.thin, color = theme.outlineColor(MENU_RING)),
     shadow = theme.shadows.md,
     padding = 4.dp,
     offset = 4.dp,
@@ -93,5 +94,5 @@ private fun menuStyleOf(theme: Theme): NativeSelectMenuStyle = NativeSelectMenuS
     groupTextStyle = theme.textStyleOf(size = theme.typography.scale.xs),
     groupColor = theme.colors.mutedForeground,
     check = NativeSelectIcon(icon = Lucide.Check, size = 16.dp, color = Color.Unspecified, endPadding = 8.dp),
-    disabledAlpha = DISABLED_ALPHA,
+    disabledAlpha = theme.disabledAlpha,
 )

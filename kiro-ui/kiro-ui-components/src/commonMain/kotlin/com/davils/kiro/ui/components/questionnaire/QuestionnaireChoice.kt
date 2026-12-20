@@ -48,6 +48,7 @@ import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -137,7 +138,7 @@ public fun QuestionnaireChoice(
             Modifier
                 .fillMaxWidth()
                 .alpha(style.disabledAlpha.takeIf { !enabled } ?: 1f)
-                .heightIn(min = style.minHeight)
+                .heightIn(min = style.minHeight.scaledWithText())
                 .then(face)
                 .hoverable(interactionSource = source, enabled = enabled)
                 .then(selection)
@@ -187,7 +188,7 @@ private fun ChoiceIndicator(style: QuestionnaireChoiceStyle, isMultiple: Boolean
     Box(
         modifier = Modifier
             .offset(y = style.indicatorOffset)
-            .size(style.indicatorSize)
+            .size(style.indicatorSize.scaledWithText())
             .surface(shape = shape, color = fill, border = Border(width = 1.dp, color = edge)),
         contentAlignment = Alignment.Center,
     ) {
@@ -198,7 +199,12 @@ private fun ChoiceIndicator(style: QuestionnaireChoiceStyle, isMultiple: Boolean
 @Composable
 private fun IndicatorMark(style: QuestionnaireChoiceStyle, isMultiple: Boolean) {
     if (!isMultiple) {
-        Box(modifier = Modifier.size(style.dotSize).surface(shape = style.radioShape, color = style.indicatorContent))
+        Box(
+            modifier = Modifier.size(style.dotSize.scaledWithText()).surface(
+                shape = style.radioShape,
+                color = style.indicatorContent,
+            ),
+        )
         return
     }
     CompositionLocalProvider(
@@ -213,7 +219,7 @@ private fun ChoiceShortcut(key: Char, style: QuestionnaireChoiceStyle) {
     Box(
         modifier = Modifier
             .offset(y = style.indicatorOffset)
-            .size(style.shortcutSize)
+            .size(style.shortcutSize.scaledWithText())
             .surface(
                 shape = style.shortcutShape,
                 color = style.shortcutContainer,

@@ -45,11 +45,14 @@ import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.mix
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+
+private const val FILL: Float = 0.3f
 
 private const val PLACEHOLDER: String = "Email"
 
@@ -75,14 +78,14 @@ class InputTest : FunSpec({
         test("fill with the input color in dark mode") {
             val style = InputStyles.Input.resolve(dark)
 
-            style.colors.container.default shouldBe dark.colors.input.copy(alpha = 0.3f)
+            style.colors.container.default shouldBe dark.inputTint(FILL)
         }
 
         test("look like the outline button with gray text when disabled") {
             val darkColors = InputStyles.Input.resolve(dark).colors
             val lightColors = InputStyles.Input.resolve(light).colors
 
-            darkColors.container.disabled shouldBe dark.colors.input
+            darkColors.container.disabled shouldBe dark.inputTint(1f)
             darkColors.border.disabled shouldBe dark.colors.input.copy(alpha = 0.3f)
             darkColors.content.disabled shouldBe dark.colors.mutedForeground
             lightColors.container.disabled shouldBe light.colors.muted.mix(light.colors.foreground, amount = 0.04f)

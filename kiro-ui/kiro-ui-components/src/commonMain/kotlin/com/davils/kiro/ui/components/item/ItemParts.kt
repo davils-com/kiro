@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
 
@@ -81,7 +82,13 @@ public fun ItemScope.ItemContent(modifier: Modifier = Modifier, content: @Compos
  */
 @Composable
 public fun ItemContentScope.ItemTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text = text, modifier = modifier, style = style.titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(
+        text = text,
+        modifier = modifier,
+        style = style.titleStyle,
+        maxLines = 1.linesScaledWithText(),
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /**
@@ -99,7 +106,7 @@ public fun ItemContentScope.ItemDescription(text: String, modifier: Modifier = M
         modifier = modifier,
         style = style.descriptionStyle,
         color = style.descriptionColor,
-        maxLines = DESCRIPTION_LINES,
+        maxLines = DESCRIPTION_LINES.linesScaledWithText(),
         overflow = TextOverflow.Ellipsis,
     )
 }

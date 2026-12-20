@@ -71,12 +71,12 @@ public fun ButtonGroup(
 
 internal fun defaultButtonGroupStyle(theme: Theme): ButtonGroupStyle = ButtonGroupStyle(
     radius = theme.radii.lg,
-    overlap = 1.dp,
+    overlap = theme.borders.thin,
     separatorColor = theme.colors.input,
-    separatorThickness = 1.dp,
+    separatorThickness = theme.borders.thin,
     separatorInset = 1.dp,
     textContainer = theme.colors.muted,
-    textBorder = Border(width = 1.dp, color = theme.colors.border),
+    textBorder = Border(width = theme.borders.thin, color = theme.colors.border),
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
     textPadding = 10.dp,
     textGap = 8.dp,

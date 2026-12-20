@@ -24,7 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.primitive.disabledAlpha
+import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -117,13 +120,13 @@ private fun defaultDropZoneStyle(theme: Theme): DropZoneStyle {
         refused = DropZoneColors(
             container = colors.destructive.copy(alpha = TINT),
             border = colors.destructive,
-            content = colors.destructive,
-            icon = colors.destructive,
+            content = theme.tintedDestructive(),
+            icon = theme.tintedDestructive(),
         ),
         colorAnimation = theme.colorTransition(),
-        outlineWidth = 1.dp,
+        outlineWidth = theme.borders.thin,
         dash = 4.dp,
-        ring = Border(width = theme.focusRing.width, color = colors.ring.copy(alpha = theme.focusRing.alpha)),
+        ring = Border(width = theme.focusRing.width, color = theme.ringColor()),
         minHeight = 160.dp,
         padding = 24.dp,
         gap = 8.dp,
@@ -133,7 +136,7 @@ private fun defaultDropZoneStyle(theme: Theme): DropZoneStyle {
         titleStyle = title.copy(textAlign = TextAlign.Center),
         descriptionStyle = description.copy(textAlign = TextAlign.Center),
         descriptionColor = colors.mutedForeground,
-        disabledAlpha = HALF,
+        disabledAlpha = theme.disabledAlpha,
         refusedDuration = 3.seconds,
         title = texts.title.text(formats),
         overTitle = texts.over.text(formats),

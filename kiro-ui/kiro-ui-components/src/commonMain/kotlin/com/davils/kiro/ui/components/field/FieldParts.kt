@@ -27,18 +27,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.separator.Separator
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.Urgency
+import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 
@@ -71,7 +73,8 @@ public fun FieldContent(
 }
 
 /**
- * The label of a [Field], faded while the field is disabled.
+ * The label of a [Field], faded while the field is disabled. It names the control of the field, and a click on it
+ * reaches the control.
  *
  * In a horizontal field, the label shares the width that the control leaves.
  *
@@ -82,7 +85,15 @@ public fun FieldContent(
  */
 @Composable
 public fun FieldLabel(text: String, modifier: Modifier = Modifier, style: FieldStyle = fieldStyle()) {
-    Text(text = text, modifier = modifier.layoutId(FieldSlot.Label).then(disabledOf(style)), style = style.labelStyle)
+    val field = LocalField.current
+    Bound(text = text) { bond, named -> bond.label = named }
+    val spoken = Modifier.semantics { if (field.isRequired) contentDescription = text }
+    val look = disabledOf(style).then(spoken.activating(field.bond))
+    Text(
+        text = "$text${style.requiredMark}".takeIf { field.isRequired } ?: text,
+        modifier = modifier.layoutId(FieldSlot.Label).then(look),
+        style = style.labelStyle,
+    )
 }
 
 /**
@@ -95,7 +106,12 @@ public fun FieldLabel(text: String, modifier: Modifier = Modifier, style: FieldS
  */
 @Composable
 public fun FieldTitle(text: String, modifier: Modifier = Modifier, style: FieldStyle = fieldStyle()) {
-    Text(text = text, modifier = modifier.then(disabledOf(style)), style = style.titleStyle)
+    Bound(text = text) { bond, named -> bond.title = named }
+    Text(
+        text = text,
+        modifier = modifier.then(disabledOf(style)).activating(LocalField.current.bond),
+        style = style.titleStyle,
+    )
 }
 
 /**
@@ -108,6 +124,7 @@ public fun FieldTitle(text: String, modifier: Modifier = Modifier, style: FieldS
  */
 @Composable
 public fun FieldDescription(text: String, modifier: Modifier = Modifier, style: FieldStyle = fieldStyle()) {
+    Bound(text = text) { bond, named -> bond.description = named }
     Text(text = text, modifier = modifier, style = style.descriptionStyle, color = style.descriptionColor)
 }
 
@@ -125,8 +142,13 @@ public fun FieldDescription(text: String, modifier: Modifier = Modifier, style: 
 @Composable
 public fun FieldError(messages: List<String>, modifier: Modifier = Modifier, style: FieldStyle = fieldStyle()) {
     val unique = messages.distinct()
+    val bond = LocalField.current.bond
+    DisposableEffect(bond, unique) {
+        bond?.errors = unique
+        onDispose { bond?.errors = emptyList() }
+    }
     if (unique.isEmpty()) return
-    val alert = modifier.semantics { liveRegion = LiveRegionMode.Assertive }
+    val alert = modifier.announced(text = unique.joinToString(separator = " "), urgency = Urgency.Assertive)
     if (unique.size == 1) {
         Text(text = unique.single(), modifier = alert, style = style.errorStyle, color = style.invalidColor)
         return
@@ -182,6 +204,15 @@ public fun FieldSeparator(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun Bound(text: String, bind: (FieldBond, String?) -> Unit) {
+    val bond = LocalField.current.bond ?: return
+    DisposableEffect(bond, text) {
+        bind(bond, text)
+        onDispose { bind(bond, null) }
     }
 }
 

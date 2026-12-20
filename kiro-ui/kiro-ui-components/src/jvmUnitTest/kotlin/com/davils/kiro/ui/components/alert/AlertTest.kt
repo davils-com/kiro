@@ -59,7 +59,7 @@ class AlertTest : FunSpec({
             val style = AlertStyles.Default.resolve(light, AlertVariant.Destructive)
 
             style.content shouldBe light.colors.destructive
-            style.descriptionColor shouldBe light.colors.destructive.copy(alpha = 0.9f)
+            style.descriptionColor shouldBe light.colors.destructive
         }
 
         test("need a style of their own for custom variants") {

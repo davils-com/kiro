@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.core.Theme
 
@@ -51,4 +50,4 @@ public fun Separator(
 }
 
 internal fun defaultSeparatorStyle(theme: Theme): SeparatorStyle =
-    SeparatorStyle(thickness = 1.dp, color = theme.colors.border)
+    SeparatorStyle(thickness = theme.borders.thin, color = theme.colors.border)

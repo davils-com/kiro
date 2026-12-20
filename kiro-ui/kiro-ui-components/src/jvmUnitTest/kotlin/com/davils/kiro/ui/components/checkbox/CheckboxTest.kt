@@ -38,9 +38,12 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+
+private const val FILL: Float = 0.3f
 
 @OptIn(ExperimentalTestApi::class)
 class CheckboxTest : FunSpec({
@@ -64,7 +67,7 @@ class CheckboxTest : FunSpec({
 
             val style = CheckboxStyles.Default.resolve(dark)
 
-            style.colors.container.default shouldBe dark.colors.input.copy(alpha = 0.3f)
+            style.colors.container.default shouldBe dark.inputTint(FILL)
         }
     }
 

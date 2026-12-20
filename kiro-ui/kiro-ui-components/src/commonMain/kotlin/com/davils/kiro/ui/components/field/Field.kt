@@ -24,9 +24,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -74,7 +76,7 @@ public fun FieldLegend(
 ) {
     Text(
         text = text,
-        modifier = modifier.padding(bottom = style.legendSpacing),
+        modifier = modifier.padding(bottom = style.legendSpacing).semantics { heading() },
         style = legendStyleOf(variant = variant, style = style),
     )
 }
@@ -101,7 +103,8 @@ public fun FieldGroup(
 }
 
 /**
- * One field of a form: a control together with its [FieldLabel], [FieldDescription] and [FieldError].
+ * One field of a form: a control together with its [FieldLabel], [FieldDescription] and [FieldError], which a screen
+ * reader says with the control.
  *
  * The field fills the available width, and assistive technologies traverse it as one group. While it is invalid, its
  * content takes the [FieldStyle.invalidColor] as the content color; while it is disabled, its label and title are
@@ -112,6 +115,7 @@ public fun FieldGroup(
  * @param orientation how the field lays out its children.
  * @param isInvalid whether the value of the field is invalid.
  * @param isDisabled whether the field is disabled; the control itself is disabled through its own parameter.
+ * @param isRequired whether the field has to be filled in, which its label marks and a screen reader says.
  * @param style the style of the field.
  * @param content the children of the field: its label or content and its control.
  * @since 1.0.0
@@ -122,12 +126,19 @@ public fun Field(
     orientation: FieldOrientation = FieldOrientation.Vertical,
     isInvalid: Boolean = false,
     isDisabled: Boolean = false,
+    isRequired: Boolean = false,
     style: FieldStyle = fieldStyle(),
     content: @Composable () -> Unit,
 ) {
+    val bond = remember { FieldBond() }
     val color = contentColorOf(isInvalid = isInvalid, style = style, current = LocalContentColor.current)
     CompositionLocalProvider(
-        LocalField provides FieldState(isInvalid = isInvalid, isDisabled = isDisabled),
+        LocalField provides FieldState(
+            isInvalid = isInvalid,
+            isDisabled = isDisabled,
+            isRequired = isRequired,
+            bond = bond,
+        ),
         LocalContentColor provides color,
     ) {
         val grouped = modifier

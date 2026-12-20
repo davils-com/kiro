@@ -28,9 +28,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.dialog.CloseButton
 import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
+import com.davils.kiro.ui.components.primitive.overlay.PaneDescription
+import com.davils.kiro.ui.components.primitive.overlay.PaneTitle
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.latched
 import com.davils.kiro.ui.components.primitive.overlay.physicalSideOf
@@ -155,7 +159,8 @@ public fun ColumnScope.SheetFooter(
  */
 @Composable
 public fun SheetTitle(text: String, modifier: Modifier = Modifier, style: SheetStyle = sheetStyle()) {
-    Text(text = text, modifier = modifier, style = style.titleStyle)
+    PaneTitle(text)
+    Text(text = text, modifier = modifier.semantics { heading() }, style = style.titleStyle)
 }
 
 /**
@@ -168,5 +173,6 @@ public fun SheetTitle(text: String, modifier: Modifier = Modifier, style: SheetS
  */
 @Composable
 public fun SheetDescription(text: String, modifier: Modifier = Modifier, style: SheetStyle = sheetStyle()) {
+    PaneDescription(text)
     Text(text = text, modifier = modifier, style = style.descriptionStyle, color = style.descriptionColor)
 }

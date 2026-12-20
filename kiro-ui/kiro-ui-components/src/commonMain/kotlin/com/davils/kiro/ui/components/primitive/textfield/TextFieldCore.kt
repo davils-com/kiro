@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.input.InputTextStyle
 import com.davils.kiro.ui.components.text.Text
@@ -64,7 +65,13 @@ internal fun TextFieldCore(
     val decorator = TextFieldDecorator { innerTextField ->
         Box(modifier = Modifier.padding(padding), contentAlignment = alignment) {
             text.placeholder?.takeIf { text.value.isEmpty() }?.let { placeholder ->
-                Text(text = placeholder, style = textStyle, color = style.placeholderColor)
+                Text(
+                    text = placeholder,
+                    style = textStyle,
+                    color = style.placeholderColor,
+                    maxLines = placeholderLinesOf(isSingleLine),
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             innerTextField()
         }
@@ -109,6 +116,11 @@ internal fun TextFieldCore(
 private fun alignmentOf(isSingleLine: Boolean): Alignment {
     if (isSingleLine) return Alignment.CenterStart
     return Alignment.TopStart
+}
+
+private fun placeholderLinesOf(isSingleLine: Boolean): Int {
+    if (isSingleLine) return 1
+    return Int.MAX_VALUE
 }
 
 private fun lineLimitsOf(isSingleLine: Boolean): TextFieldLineLimits {

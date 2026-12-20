@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.icons.IconStyle
@@ -69,7 +70,7 @@ public fun Marker(
             modifier = modifier.then(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = style.minHeight)
+                    .heightIn(min = style.minHeight.scaledWithText())
                     .then(borderOf(variant = variant, style = style)),
             ),
             horizontalArrangement = Arrangement.spacedBy(style.gap),
@@ -97,7 +98,7 @@ public fun MarkerIcon(
     content: @Composable () -> Unit,
 ) {
     Box(
-        modifier = modifier.size(style.iconSize).semantics { hideFromAccessibility() },
+        modifier = modifier.size(style.iconSize.scaledWithText()).semantics { hideFromAccessibility() },
         contentAlignment = Alignment.Center,
     ) {
         content()

@@ -19,7 +19,7 @@ package com.davils.kiro.ui.components.kbd
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.icons.IconStyle
@@ -50,7 +51,7 @@ public fun Kbd(modifier: Modifier = Modifier, style: KbdStyle = kbdStyle(), cont
     Row(
         modifier = modifier.then(
             Modifier
-                .height(style.height)
+                .heightIn(min = style.height.scaledWithText())
                 .widthIn(min = style.minWidth)
                 .surface(shape = style.shape, color = style.container)
                 .padding(horizontal = style.horizontalPadding),

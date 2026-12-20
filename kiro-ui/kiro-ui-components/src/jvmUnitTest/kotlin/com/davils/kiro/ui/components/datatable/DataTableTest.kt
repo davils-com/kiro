@@ -61,8 +61,8 @@ class DataTableTest : FunSpec({
                     }
                 }
 
-                onNodeWithText(EMAIL).performClick()
-                onNodeWithText(EMAIL).performClick()
+                onAllNodesWithText(EMAIL)[0].performClick()
+                onAllNodesWithText(EMAIL)[0].performClick()
                 onAllNodesWithText("ok")[0].assertExists()
             }
 

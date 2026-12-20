@@ -22,6 +22,9 @@ carousel:
   previous: Poprzedni slajd
   next: Następny slajd
 
+chart:
+  summary: 'Wykres: {$series}, punkty: {$points :integer}, od {$first} do {$last}'
+
 codeBlock:
   copy: Kopiuj
   copied: Skopiowano
@@ -38,6 +41,11 @@ command:
 
 dataTable:
   empty: Brak wyników.
+  selectRow: 'Zaznacz wiersz {$row :integer}'
+  selectAll: Zaznacz wszystkie wiersze
+  row: 'Wiersz {$row :integer} z {$total :integer}'
+  ascending: posortowane rosnąco
+  descending: posortowane malejąco
 
 datePicker:
   placeholder: Wybierz datę
@@ -52,6 +60,10 @@ dropZone:
   description: lub wklej tutaj
   browse: lub kliknij, aby wybrać, albo wklej
   paste: Wklej
+
+field:
+  required: wymagane
+  invalid: nieprawidłowe
 
 messageScroller:
   scrollToEnd: Przewiń do końca
@@ -70,6 +82,9 @@ questionnaire:
 
 resizable:
   junction: Zmień rozmiar w obu kierunkach
+
+search:
+  results: 'Wyniki: {$count :integer}'
 
 sidebar:
   toggle: Pokaż lub ukryj pasek boczny

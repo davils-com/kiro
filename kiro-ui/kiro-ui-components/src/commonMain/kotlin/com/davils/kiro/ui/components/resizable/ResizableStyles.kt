@@ -78,11 +78,11 @@ public val ResizableStyleKey: StyleKey<ResizableStyles> = StyleKey(name = "resiz
 public fun resizableStyle(): ResizableStyle = ResizableStyleKey.current.resolve(theme)
 
 internal fun defaultResizableStyle(theme: Theme): ResizableStyle = ResizableStyle(
-    thickness = 1.dp,
+    thickness = theme.borders.thin,
     hitArea = 4.dp,
     color = theme.colors.border,
     focusColor = theme.colors.ring,
-    focusWidth = 1.dp,
+    focusWidth = theme.borders.thin,
     gripLength = 24.dp,
     gripThickness = 4.dp,
     gripShape = RoundedCornerShape(theme.radii.lg),

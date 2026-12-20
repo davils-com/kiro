@@ -3,6 +3,7 @@ component de calendar.nextMonth f37a739cd37fa0bf
 component de calendar.previousMonth 603409c91d98fce2
 component de carousel.next cdc93d1c8fe9a2af
 component de carousel.previous bfb549220c60fc91
+component de chart.summary 9a5643a2facf1876
 component de codeBlock.copied 8d525e5f158b9afe
 component de codeBlock.copy e21f935f11d7e966
 component de combobox.empty 32b55cc60c89785d
@@ -11,7 +12,12 @@ component de combobox.search 7f55382219f0202c
 component de command.all a52ace420f2175d0
 component de command.empty 7ecdbfee6d1ce285
 component de command.placeholder 14d048ecc3bd0384
+component de dataTable.ascending 816773c63e8a2fed
+component de dataTable.descending b8dcd319bc73b11f
 component de dataTable.empty c9a4ff4843dbab2b
+component de dataTable.row 76a82b6521f43de0
+component de dataTable.selectAll 9cf6c2bf95fb9747
+component de dataTable.selectRow e6e1b23f19c3fa20
 component de datePicker.placeholder 29241ab2d244f21e
 component de dialog.close 7d9eb7acb13e2462
 component de dropZone.browse 23ac2b93f07b6c09
@@ -20,6 +26,8 @@ component de dropZone.over ceb4e0c7a2614779
 component de dropZone.paste f3380f7b44bd70af
 component de dropZone.refused 524ec45eb2b4fae1
 component de dropZone.title e9d29898056004c2
+component de field.invalid f1234d75178d892a
+component de field.required d0a3630555bbec7f
 component de messageScroller.scrollToEnd b634df9b233c1ccd
 component de pagination.next 1ff57a29d7c9d11b
 component de pagination.previous a57b08a480b822a0
@@ -30,6 +38,7 @@ component de questionnaire.required b504b662563f655d
 component de questionnaire.skip 28d03596d24eeb4e
 component de questionnaire.submit 155f816c0407310c
 component de resizable.junction f15060499adea18a
+component de search.results 4d51953486b91975
 component de sidebar.toggle 1d4c17db52f714ab
 component de spinner.loading dc380888c4e2c776
 component de toast.close 7d9eb7acb13e2462

@@ -47,7 +47,7 @@ class BreadcrumbTest : FunSpec({
             val style = BreadcrumbStyles.Default.resolve(light)
 
             style.gap shouldBe 6.dp
-            style.color shouldBe light.colors.mutedForeground.copy(alpha = 0.65f)
+            style.color shouldBe light.colors.mutedForeground
             style.pageColor shouldBe light.colors.foreground
             style.separatorSize shouldBe 14.dp
         }

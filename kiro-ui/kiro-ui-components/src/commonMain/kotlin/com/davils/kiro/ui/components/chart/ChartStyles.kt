@@ -22,10 +22,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -78,12 +80,15 @@ public fun interface ChartStyles {
 @ReadOnlyComposable
 public fun chartStyle(): ChartStyle = ChartStyleKey.current.resolve(theme)
 
+private val dashes: List<Dp> = listOf(0.dp, 8.dp, 3.dp, 14.dp, 5.dp)
+
 internal fun defaultChartStyle(theme: Theme): ChartStyle {
     val colors = theme.colors
     val chart = colors.chart
     val xs = theme.textStyleOf(size = theme.typography.scale.xs)
     return ChartStyle(
         palette = listOf(chart.first, chart.second, chart.third, chart.fourth, chart.fifth),
+        dashes = dashes.takeIf { theme.contrast == Contrast.High }.orEmpty(),
         textStyle = xs,
         tickColor = colors.mutedForeground,
         labelColor = colors.foreground,

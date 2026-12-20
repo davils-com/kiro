@@ -42,6 +42,7 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.icons.Icon
@@ -138,7 +139,7 @@ public fun CodeBlockTitle(text: String, modifier: Modifier = Modifier, icon: Ico
         horizontalArrangement = Arrangement.spacedBy(TitleGap),
     ) {
         icon?.let { glyph -> Icon(icon = glyph, contentDescription = null) }
-        Text(text = text, color = color, maxLines = 1)
+        Text(text = text, color = color, maxLines = 1.linesScaledWithText())
     }
 }
 

@@ -23,11 +23,20 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.davils.kiro.ui.components.primitive.overlay.LocalPane
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
+import com.davils.kiro.ui.components.primitive.overlay.PaneBond
+import com.davils.kiro.ui.components.primitive.overlay.PaneDescription
+import com.davils.kiro.ui.components.primitive.overlay.PaneTitle
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.pane
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusScope
@@ -59,6 +68,7 @@ public fun Popover(
     style: PopoverStyle = popoverStyle(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val bond = remember { PaneBond() }
     Box(modifier = modifier) {
         trigger()
         OverlayPopup(
@@ -70,11 +80,13 @@ public fun Popover(
             CompositionLocalProvider(
                 LocalContentColor provides style.panel.content,
                 LocalTextStyle provides style.textStyle,
+                LocalPane provides bond,
             ) {
                 Column(
                     modifier = Modifier
-                        .width(style.width)
+                        .width(style.width.scaledWithText())
                         .panel(style.panel)
+                        .pane(title = bond.title, description = bond.description)
                         .focusScope(state = rememberFocusScopeState(), isEntered = true),
                     verticalArrangement = Arrangement.spacedBy(style.gap),
                     content = content,
@@ -111,7 +123,8 @@ public fun PopoverHeader(
  */
 @Composable
 public fun PopoverTitle(text: String, modifier: Modifier = Modifier, style: PopoverStyle = popoverStyle()) {
-    Text(text = text, modifier = modifier, style = style.titleStyle)
+    PaneTitle(text)
+    Text(text = text, modifier = modifier.semantics { heading() }, style = style.titleStyle)
 }
 
 /**
@@ -124,5 +137,6 @@ public fun PopoverTitle(text: String, modifier: Modifier = Modifier, style: Popo
  */
 @Composable
 public fun PopoverDescription(text: String, modifier: Modifier = Modifier, style: PopoverStyle = popoverStyle()) {
+    PaneDescription(text)
     Text(text = text, modifier = modifier, color = style.descriptionColor)
 }

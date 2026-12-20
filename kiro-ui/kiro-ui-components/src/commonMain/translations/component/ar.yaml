@@ -22,6 +22,9 @@ carousel:
   previous: الشريحة السابقة
   next: الشريحة التالية
 
+chart:
+  summary: 'مخطط {$series}، عدد النقاط {$points :integer} من {$first} إلى {$last}'
+
 codeBlock:
   copy: نسخ
   copied: تم النسخ
@@ -38,6 +41,11 @@ command:
 
 dataTable:
   empty: لا توجد نتائج.
+  selectRow: 'تحديد الصف {$row :integer}'
+  selectAll: تحديد كل الصفوف
+  row: 'الصف {$row :integer} من {$total :integer}'
+  ascending: مرتب تصاعديًا
+  descending: مرتب تنازليًا
 
 datePicker:
   placeholder: اختر تاريخًا
@@ -52,6 +60,10 @@ dropZone:
   description: أو الصقه هنا
   browse: أو انقر للاختيار أو الصقه
   paste: لصق
+
+field:
+  required: مطلوب
+  invalid: غير صالح
 
 messageScroller:
   scrollToEnd: التمرير إلى النهاية
@@ -70,6 +82,9 @@ questionnaire:
 
 resizable:
   junction: تغيير الحجم في الاتجاهين
+
+search:
+  results: 'النتائج: {$count :integer}'
 
 sidebar:
   toggle: إظهار الشريط الجانبي أو إخفاؤه

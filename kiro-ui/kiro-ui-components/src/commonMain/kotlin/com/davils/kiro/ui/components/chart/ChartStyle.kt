@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.Dp
  * How the charts in a [ChartContainer] look: their colors, text style, margins, marks, animation, tooltip and legend.
  *
  * @property palette the colors of the series without a color of their own, taken in turn by their position.
+ * @property dashes the lengths of the dashes of the lines, taken in turn by their position, where zero draws a
+ * solid line; an empty list draws only solid lines. They tell lines apart for a person who cannot by their color.
  * @property textStyle the text style of the labels drawn in a chart, which the container also hands down to its
  * content.
  * @property tickColor the color of the tick labels of the axes and of the labels around a [RadarChart].
@@ -59,6 +61,7 @@ import androidx.compose.ui.unit.Dp
 @Immutable
 public class ChartStyle(
     public val palette: List<Color>,
+    public val dashes: List<Dp>,
     public val textStyle: TextStyle,
     public val tickColor: Color,
     public val labelColor: Color,
@@ -86,6 +89,7 @@ public class ChartStyle(
      * Returns a copy of this [ChartStyle] with the given values replaced and every other value kept.
      *
      * @param palette the new value of [palette].
+     * @param dashes the new value of [dashes].
      * @param textStyle the new value of [textStyle].
      * @param tickColor the new value of [tickColor].
      * @param labelColor the new value of [labelColor].
@@ -113,6 +117,7 @@ public class ChartStyle(
      */
     public fun copy(
         palette: List<Color> = this.palette,
+        dashes: List<Dp> = this.dashes,
         textStyle: TextStyle = this.textStyle,
         tickColor: Color = this.tickColor,
         labelColor: Color = this.labelColor,
@@ -137,6 +142,7 @@ public class ChartStyle(
         legend: ChartLegendStyle = this.legend,
     ): ChartStyle = ChartStyle(
         palette = palette,
+        dashes = dashes,
         textStyle = textStyle,
         tickColor = tickColor,
         labelColor = labelColor,
@@ -167,6 +173,7 @@ public class ChartStyle(
 
     override fun toString(): String = "ChartStyle(" +
         "palette=$palette, " +
+        "dashes=$dashes, " +
         "textStyle=$textStyle, " +
         "tickColor=$tickColor, " +
         "labelColor=$labelColor, " +
@@ -192,6 +199,7 @@ public class ChartStyle(
 
     private fun values(): List<Any?> = listOf(
         palette,
+        dashes,
         textStyle,
         tickColor,
         labelColor,

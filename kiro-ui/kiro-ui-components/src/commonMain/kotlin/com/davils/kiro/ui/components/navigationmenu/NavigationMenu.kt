@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -57,6 +57,7 @@ import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuNesting
 import com.davils.kiro.ui.components.menu.MenuPanel
 import com.davils.kiro.ui.components.menu.menuStyle
+import com.davils.kiro.ui.components.primitive.interaction.expandable
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.primitive.motion.turnBy
@@ -70,8 +71,10 @@ import com.davils.kiro.ui.components.primitive.roving.rovingTarget
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -226,19 +229,25 @@ private fun NavigationTrigger(
 ) {
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
+    val isFocusVisible by source.collectIsFocusVisibleAsState()
     LaunchedEffect(isHovered) { onHover(isHovered) }
     val turn = animateFloatAsState(
         targetValue = HALF_TURN.takeIf { isOpen } ?: 0f,
         animationSpec = theme.sizeTransition(),
     )
-    val container = backgroundOf(isHovered = isHovered, isOpen = isOpen || entry.isActive, style = style)
+    val container = backgroundOf(
+        isHovered = isHovered || isFocusVisible,
+        isOpen = isOpen || entry.isActive,
+        style = style,
+    )
     Row(
         modifier = Modifier
-            .height(style.triggerHeight)
+            .heightIn(min = style.triggerHeight.scaledWithText())
             .surface(shape = style.triggerShape, color = container)
             .focusRequester(focusRequester)
             .onFocusChanged { focus -> if (focus.isFocused) onFocused() }
             .hoverable(interactionSource = source)
+            .expandable(isExpanded = isOpen, enabled = entry.hasPanel) { onClick() }
             .then(pressable(source = source, onClick = onClick))
             .padding(horizontal = style.triggerHorizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(style.chevronGap),
@@ -274,7 +283,8 @@ public fun NavigationMenuLink(
 ) {
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
-    val container = backgroundOf(isHovered = isHovered, isOpen = isActive, style = style)
+    val isFocusVisible by source.collectIsFocusVisibleAsState()
+    val container = backgroundOf(isHovered = isHovered || isFocusVisible, isOpen = isActive, style = style)
     Column(
         modifier = modifier.then(
             Modifier

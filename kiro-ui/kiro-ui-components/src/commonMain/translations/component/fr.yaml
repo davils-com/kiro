@@ -22,6 +22,9 @@ carousel:
   previous: Diapositive précédente
   next: Diapositive suivante
 
+chart:
+  summary: 'Graphique de {$series}, {$points :integer} points de {$first} à {$last}'
+
 codeBlock:
   copy: Copier
   copied: Copié
@@ -38,6 +41,11 @@ command:
 
 dataTable:
   empty: Aucun résultat.
+  selectRow: 'Sélectionner la ligne {$row :integer}'
+  selectAll: Sélectionner toutes les lignes
+  row: 'Ligne {$row :integer} sur {$total :integer}'
+  ascending: tri croissant
+  descending: tri décroissant
 
 datePicker:
   placeholder: Choisir une date
@@ -52,6 +60,10 @@ dropZone:
   description: ou collez ici
   browse: ou cliquez pour choisir, ou collez
   paste: Coller
+
+field:
+  required: obligatoire
+  invalid: non valide
 
 messageScroller:
   scrollToEnd: Faire défiler jusqu’à la fin
@@ -70,6 +82,9 @@ questionnaire:
 
 resizable:
   junction: Redimensionner dans les deux sens
+
+search:
+  results: 'Résultats : {$count :integer}'
 
 sidebar:
   toggle: Afficher ou masquer la barre latérale

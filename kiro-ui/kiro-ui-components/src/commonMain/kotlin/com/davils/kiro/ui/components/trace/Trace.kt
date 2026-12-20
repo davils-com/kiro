@@ -56,6 +56,8 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.text.ShimmerText
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
@@ -165,7 +167,7 @@ public fun TraceIcon(
     style: TraceStyle = traceStyle(),
     content: @Composable () -> Unit,
 ) {
-    Box(modifier = modifier.size(style.iconSize), contentAlignment = Alignment.Center) { content() }
+    Box(modifier = modifier.size(style.iconSize.scaledWithText()), contentAlignment = Alignment.Center) { content() }
 }
 
 /**
@@ -181,7 +183,7 @@ public fun TraceIcon(
 public fun TraceTitle(text: String, modifier: Modifier = Modifier, style: TraceStyle = traceStyle()) {
     val isShimmering = LocalTraceStatus.current == TraceStatus.Running && !theme.motion.isReduced
     if (!isShimmering) {
-        Text(text = text, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = text, modifier = modifier, maxLines = 1.linesScaledWithText(), overflow = TextOverflow.Ellipsis)
         return
     }
     ShimmerText(text = text, highlight = style.shimmerColor, modifier = modifier, durationMillis = style.shimmerMillis)
@@ -197,7 +199,7 @@ public fun TraceTitle(text: String, modifier: Modifier = Modifier, style: TraceS
  */
 @Composable
 public fun TraceDescription(text: String, modifier: Modifier = Modifier, style: TraceStyle = traceStyle()) {
-    Text(text = text, modifier = modifier, color = style.descriptionColor, maxLines = 1)
+    Text(text = text, modifier = modifier, color = style.descriptionColor, maxLines = 1.linesScaledWithText())
 }
 
 /**

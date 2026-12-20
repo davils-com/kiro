@@ -70,6 +70,8 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.text.ShimmerText
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -183,7 +185,9 @@ public fun AttachmentMedia(
     val isError = context.state == AttachmentState.Error
     val isVertical = context.orientation == Orientation.Vertical
     val isDim = variant == AttachmentMediaVariant.Image && context.state !in settled
-    val sizing = Modifier.fillMaxWidth().aspectRatio(1f).takeIf { isVertical } ?: Modifier.size(style.mediaSize)
+    val sizing = Modifier.fillMaxWidth().aspectRatio(1f).takeIf { isVertical } ?: Modifier.size(
+        style.mediaSize.scaledWithText(),
+    )
     Box(
         modifier = modifier.then(
             Modifier
@@ -246,7 +250,7 @@ public fun AttachmentTitle(text: String, modifier: Modifier = Modifier) {
         )
         return
     }
-    Text(text = text, modifier = modifier, style = context.style.titleStyle, maxLines = 1)
+    Text(text = text, modifier = modifier, style = context.style.titleStyle, maxLines = 1.linesScaledWithText())
 }
 
 /**
@@ -268,7 +272,7 @@ public fun AttachmentDescription(text: String, modifier: Modifier = Modifier) {
         modifier = modifier.padding(top = 2.dp),
         style = style.descriptionStyle,
         color = color,
-        maxLines = 1,
+        maxLines = 1.linesScaledWithText(),
     )
 }
 

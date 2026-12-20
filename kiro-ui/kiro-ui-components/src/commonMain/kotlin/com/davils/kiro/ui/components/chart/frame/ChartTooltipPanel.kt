@@ -42,6 +42,7 @@ import com.davils.kiro.ui.components.chart.spec.TooltipSpec
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -119,7 +120,12 @@ private fun TooltipIndicator(row: TooltipRow, isNested: Boolean, spec: TooltipSp
     if (spec.isIndicatorHidden) return
     when (spec.indicator) {
         ChartTooltipIndicator.Dot -> {
-            Box(modifier = Modifier.size(style.indicatorSize).surface(shape = style.indicatorShape, color = row.color))
+            Box(
+                modifier = Modifier.size(style.indicatorSize.scaledWithText()).surface(
+                    shape = style.indicatorShape,
+                    color = row.color,
+                ),
+            )
         }
 
         ChartTooltipIndicator.Line -> {

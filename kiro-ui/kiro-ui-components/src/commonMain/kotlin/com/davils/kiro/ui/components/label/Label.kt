@@ -20,12 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.layout.lineBox
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
-
-private const val DISABLED_ALPHA: Float = 0.5f
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 
 /**
  * Shows a label on a single line, such as the name of a form control.
@@ -49,7 +50,7 @@ public fun Label(
         text = text,
         modifier = modifier.alpha(alpha).lineBox(style.textStyle),
         style = style.textStyle,
-        maxLines = 1,
+        maxLines = 1.linesScaledWithText(),
     )
 }
 
@@ -59,7 +60,8 @@ internal fun defaultLabelStyle(theme: Theme): LabelStyle = LabelStyle(
         weight = FontWeight.Medium,
         lineHeight = theme.typography.leading.none,
     ),
-    disabledAlpha = DISABLED_ALPHA,
+    disabledAlpha = theme.disabledAlpha,
+    gap = 8.dp,
 )
 
 private fun alphaOf(isDisabled: Boolean, style: LabelStyle): Float {

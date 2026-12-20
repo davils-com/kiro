@@ -41,6 +41,7 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
+import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -48,6 +49,8 @@ import com.davils.kiro.ui.icons.lucide.User
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+
+private const val FILL: Float = 0.3f
 
 private const val ACCOUNT: String = "Account"
 private const val PASSWORD: String = "Password"
@@ -76,7 +79,7 @@ class TabsTest : FunSpec({
 
             line.indicator?.color shouldBe dark.colors.foreground
             line.listGap shouldBe 4.dp
-            raised.colors.container.selected shouldBe dark.colors.input.copy(alpha = 0.3f)
+            raised.colors.container.selected shouldBe dark.inputTint(FILL)
             raised.colors.border.selected shouldBe dark.colors.input
             raised.colors.content.default shouldBe dark.colors.mutedForeground
         }

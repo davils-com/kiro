@@ -41,11 +41,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.TextFieldCore
 import com.davils.kiro.ui.components.primitive.textfield.collectFieldState
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.style.Border
@@ -108,12 +110,13 @@ internal fun InputGroupLayout(
         border = Border(width = style.borderWidth, color = colors.border),
         ring = Border(width = style.ringWidth, color = colors.ring),
     )
+    val isFixed = isFixedHeight(control = control, addons = addons)
     Column(
         modifier = modifier.then(
             Modifier
                 .graphicsLayer { this.alpha = alpha }
                 .fillMaxWidth()
-                .groupHeight(isFixed = isFixedHeight(control = control, addons = addons), height = style.minHeight)
+                .groupHeight(isFixed = isFixed, height = style.minHeight.scaledWithText())
                 .then(surface)
                 .padding(style.borderWidth),
         ),
@@ -128,7 +131,8 @@ internal fun InputGroupLayout(
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(focus)
-                        .heightIn(min = minHeightOf(control = control, style = style.control)),
+                        .fieldControl(fallback = control.text.placeholder, isInvalid = isInvalid)
+                        .heightIn(min = minHeightOf(control = control, style = style.control).scaledWithText()),
                     enabled = enabled,
                     options = control.options,
                     isSingleLine = control.isSingleLine,

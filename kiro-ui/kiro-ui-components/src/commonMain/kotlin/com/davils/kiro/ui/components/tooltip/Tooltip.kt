@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +39,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
@@ -47,6 +53,9 @@ import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.delayedVisibility
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.primitive.overlay.physicalSideOf
+import com.davils.kiro.ui.core.accessibility.LocalAnnouncer
+import com.davils.kiro.ui.core.accessibility.Urgency
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.LocalInputModality
@@ -58,12 +67,15 @@ private const val ARROW_INSET_DP: Float = 2f
  * Shows a short label in a popup beside its trigger while the pointer is over the trigger or the trigger has the
  * keyboard focus, with an arrow that points at the trigger.
  *
- * The tooltip opens after the open delay of its style and closes after its close delay. A press on the trigger closes
- * it. The popup does not take the focus.
+ * The tooltip opens after the open delay of its style and closes after its close delay, and stays while the pointer is
+ * over it, so that it can be read in peace. A press on the trigger and the Escape key close it. The popup does not take
+ * the focus.
  *
  * @param tooltip the content of the tooltip, in a row with the content color and text style of the style.
  * @param modifier the modifier of the box around the trigger.
  * @param placement the side of the trigger that the tooltip opens on and its alignment along that side.
+ * @param label the text of the tooltip, which a screen reader says when the keyboard reaches the trigger, or `null`
+ * when the trigger says it already.
  * @param style the style of the tooltip.
  * @param trigger the content that the tooltip belongs to.
  * @since 1.0.0
@@ -73,22 +85,33 @@ public fun Tooltip(
     tooltip: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
     placement: Placement = Placement(side = Side.Top),
+    label: String? = null,
     style: TooltipStyle = tooltipStyle(),
     trigger: @Composable () -> Unit,
 ) {
     var isHovered by remember { mutableStateOf(false) }
     var isFocused by remember { mutableStateOf(false) }
+    var isHeld by remember { mutableStateOf(false) }
+    var isDismissed by remember { mutableStateOf(false) }
     val isKeyboard = LocalInputModality.current?.isKeyboard != false
     val isKeyboardFocused = isFocused && isKeyboard
-    val isWanted = isHovered || isKeyboardFocused
+    val isAsked = isHovered || isKeyboardFocused || isHeld
+    val isWanted = isAsked && !isDismissed
+    LaunchedEffect(isAsked) { if (!isAsked) isDismissed = false }
     val isVisible = delayedVisibility(isWanted = isWanted, openDelay = style.openDelay, closeDelay = style.closeDelay)
     val physical = physicalSideOf(side = placement.side, isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
-    Box(
-        modifier = modifier
-            .hoverTracking(onHover = { hovered -> isHovered = hovered }, onPress = { isHovered = false })
-            .onFocusChanged { focus -> isFocused = focus.hasFocus },
-    ) {
+    val escape = Modifier.onPreviewKeyEvent { event ->
+        val isClosing = event.type == KeyEventType.KeyDown && event.key == Key.Escape && isVisible && isWanted
+        if (isClosing) isDismissed = true
+        isClosing
+    }
+    val tracked = modifier.hoverTracking(
+        onHover = { hovered -> isHovered = hovered },
+        onPress = { isHovered = false },
+    )
+    Box(modifier = tracked.onFocusChanged { focus -> isFocused = focus.hasFocus }.then(escape)) {
         trigger()
+        TooltipSpeech(label = label, isSpoken = isVisible && isKeyboardFocused)
         OverlayPopup(
             isOpen = isVisible && isWanted,
             placement = placement,
@@ -101,7 +124,8 @@ public fun Tooltip(
             ) {
                 Row(
                     modifier = Modifier
-                        .widthIn(max = style.maxWidth)
+                        .hoverTracking(onHover = { hovered -> isHeld = hovered })
+                        .widthIn(max = style.maxWidth.scaledWithText())
                         .drawBehind { drawArrow(physical = physical, style = style) }
                         .background(color = style.container, shape = style.shape)
                         .padding(horizontal = style.horizontalPadding, vertical = style.verticalPadding),
@@ -111,6 +135,14 @@ public fun Tooltip(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TooltipSpeech(label: String?, isSpoken: Boolean) {
+    val announcer = LocalAnnouncer.current
+    LaunchedEffect(label, isSpoken) {
+        if (isSpoken) label?.let { text -> announcer.announce(text = text, urgency = Urgency.Polite) }
     }
 }
 

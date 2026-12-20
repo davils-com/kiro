@@ -18,10 +18,8 @@ package com.davils.kiro.ui.components.dropzone
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
@@ -57,7 +55,7 @@ public fun DropZoneScope.DropZoneIcon(
 public fun DropZoneScope.DropZoneTitle(modifier: Modifier = Modifier, text: String = style.titleOf(status)) {
     Text(
         text = text,
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.announced(text),
         style = style.titleStyle,
         color = colors.content,
     )

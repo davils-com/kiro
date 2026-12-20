@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.components.carousel
 
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.offset
@@ -25,10 +26,12 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -48,6 +51,7 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.button.buttonStyle
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.IconGraphic
@@ -95,12 +99,14 @@ public fun Carousel(
         delta?.let { amount -> step(amount * sign) }
         delta != null
     }
+    val source = remember { MutableInteractionSource() }
     val pageSize = PerViewPageSize(itemsPerView)
     val focused = Modifier
         .semantics { isTraversalGroup = true }
         .then(keys)
+        .focusOutline(source = source, shape = RectangleShape)
         .focusAnchor()
-        .focusable()
+        .focusable(interactionSource = source)
     Box(modifier = modifier.then(focused)) {
         when (orientation) {
             Orientation.Horizontal -> {

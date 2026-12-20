@@ -45,6 +45,7 @@ import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.icons.IconGraphic
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -149,7 +150,7 @@ private fun DayOrBlank(
 ) {
     val isHidden = cell.isOutside && !options.isOutsideDayShown
     if (isHidden) {
-        Box(modifier = Modifier.size(style.cellSize))
+        Box(modifier = Modifier.size(style.cellSize.scaledWithText()))
         return
     }
     CalendarDay(
@@ -171,7 +172,8 @@ private fun CalendarHeader(
     style: CalendarStyle,
     isReversed: Boolean,
 ) {
-    Box(modifier = Modifier.fillMaxWidth().height(style.cellSize), contentAlignment = Alignment.Center) {
+    val row = Modifier.fillMaxWidth().height(style.cellSize.scaledWithText())
+    Box(modifier = row, contentAlignment = Alignment.Center) {
         Text(text = options.formatter.caption(month), style = style.captionStyle)
         NavButton(
             icon = iconOf(isReversed = isReversed, forward = style.previousIcon, backward = style.nextIcon),
@@ -213,9 +215,9 @@ private fun Weekdays(options: CalendarSettings, style: CalendarStyle) {
     val first = weekStartOf(date = today(), firstDayOfWeek = options.firstDayOfWeek)
     val week = weeksOf(month = first.yearMonth, firstDayOfWeek = options.firstDayOfWeek).first()
     Row {
-        if (options.isWeekNumberShown) Box(modifier = Modifier.size(style.cellSize))
+        if (options.isWeekNumberShown) Box(modifier = Modifier.size(style.cellSize.scaledWithText()))
         week.forEach { date ->
-            Box(modifier = Modifier.width(style.cellSize), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.width(style.cellSize.scaledWithText()), contentAlignment = Alignment.Center) {
                 Text(
                     text = options.formatter.weekday(date.dayOfWeek),
                     style = style.weekdayStyle,
@@ -228,7 +230,7 @@ private fun Weekdays(options: CalendarSettings, style: CalendarStyle) {
 
 @Composable
 private fun WeekNumber(text: String, style: CalendarStyle) {
-    Box(modifier = Modifier.size(style.cellSize), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(style.cellSize.scaledWithText()), contentAlignment = Alignment.Center) {
         Text(text = text, style = style.weekdayStyle, color = style.weekdayColor)
     }
 }

@@ -25,14 +25,19 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnit
 import com.davils.kiro.ui.components.primitive.motion.fadeTransition
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.Contrast
+import com.davils.kiro.ui.core.color.mix
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.core.typography.TextSize
 
-private const val HALF: Float = 0.5f
+private const val DISABLED_ALPHA: Float = 0.5f
+private const val STRONG_DISABLED_ALPHA: Float = 0.65f
+private const val INPUT_TINT: Float = 0.15f
+private const val LINK_SHADE: Float = 0.45f
+private const val DESTRUCTIVE_SHADE: Float = 0.2f
 private const val INVALID_RING_LIGHT: Float = 0.2f
 private const val INVALID_RING_DARK: Float = 0.4f
-private const val INVALID_BORDER_DARK: Float = 0.5f
 private const val CHECK_DARK_FILL: Float = 0.3f
 
 internal fun Theme.colorTransition(): AnimationSpec<Color> = transition()
@@ -40,7 +45,7 @@ internal fun Theme.colorTransition(): AnimationSpec<Color> = transition()
 internal fun <T> Theme.transition(): AnimationSpec<T> = fadeTransition()
 
 internal fun Theme.checkColors(): StateColors {
-    val fill = colors.input.copy(alpha = darkAware(light = 0f, dark = CHECK_DARK_FILL))
+    val fill = inputTint(CHECK_DARK_FILL).takeIf { isDark } ?: Color.Transparent
     return controlColors(
         container = StateValue(default = fill),
         content = StateValue(default = colors.foreground),
@@ -67,6 +72,30 @@ internal fun Theme.textStyleOf(
     lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
 )
 
+internal val Theme.disabledAlpha: Float
+    get() = STRONG_DISABLED_ALPHA.takeIf { contrast == Contrast.High } ?: DISABLED_ALPHA
+
+internal fun Theme.ringColor(): Color = colors.ring.copy(alpha = focusRing.alpha)
+
+internal fun Theme.outlineColor(alpha: Float): Color =
+    colors.border.takeIf { contrast == Contrast.High } ?: colors.foreground.copy(alpha = alpha)
+
+internal fun Theme.inputTint(strength: Float): Color {
+    if (contrast == Contrast.High) return colors.muted
+    val dark = colors.foreground.copy(alpha = INPUT_TINT * strength)
+    return dark.takeIf { isDark } ?: colors.border.copy(alpha = strength)
+}
+
+internal fun Theme.linkColor(): Color {
+    if (!isDark) return colors.primary
+    return colors.primary.mix(colors.foreground, amount = LINK_SHADE)
+}
+
+internal fun Theme.tintedDestructive(): Color {
+    if (isDark) return colors.destructive
+    return colors.destructive.mix(colors.foreground, amount = DESTRUCTIVE_SHADE)
+}
+
 internal fun Theme.darkAware(light: Float, dark: Float): Float {
     if (isDark) return dark
     return light
@@ -77,7 +106,7 @@ internal fun Theme.controlColors(
     content: StateValue<Color>,
     border: Color = Color.Transparent,
     focusBorder: Color = colors.ring,
-    focusRing: Color = colors.ring.copy(alpha = HALF),
+    focusRing: Color = ringColor(),
 ): StateColors {
     val destructive = colors.destructive
     return StateColors(
@@ -86,7 +115,7 @@ internal fun Theme.controlColors(
         border = StateValue(
             default = border,
             focusVisible = focusBorder,
-            invalid = destructive.copy(alpha = darkAware(light = 1f, dark = INVALID_BORDER_DARK)),
+            invalid = destructive,
         ),
         ring = StateValue(
             default = Color.Transparent,
