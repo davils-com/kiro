@@ -64,19 +64,19 @@ internal class BrowserInterface(
             val formats by application.formats.collectAsState()
             LaunchedEffect(formats) { WindowBrowser.speak(formats.language) }
             FormatsProvider(formats = formats) {
-                ThemeProvider(theme = configuration.themeFor(appearance)) {
-                    CompositionLocalProvider(LocalApplication provides application) {
-                        WebWindow(
-                            router = router,
-                            shell = remember {
-                                ScaledShell(shell = configuration.shell(router), appearance = router.appearance)
-                            },
-                            modifier = browser.modifier,
-                            basePath = browser.basePath,
-                            title = configuration.title,
-                            shortcuts = configuration.shortcuts,
-                            leaveDialog = configuration.leaveDialog,
-                        )
+                configuration.Preferred(appearance = appearance, logger = application.logger) { theme ->
+                    ThemeProvider(theme = theme) {
+                        CompositionLocalProvider(LocalApplication provides application) {
+                            WebWindow(
+                                router = router,
+                                shell = remember { configuration.shell(router) },
+                                modifier = browser.modifier,
+                                basePath = browser.basePath,
+                                title = configuration.title,
+                                shortcuts = configuration.shortcuts,
+                                leaveDialog = configuration.leaveDialog,
+                            )
+                        }
                     }
                 }
             }

@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.appearance.internal
 
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceEnforcement
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,20 +36,20 @@ internal class FollowedAppearance(private val sources: Extensions<AppearanceStat
         }
 
     private val current: MutableStateFlow<Appearance> = MutableStateFlow(source.value.value)
-    private val enforced: MutableStateFlow<Boolean> = MutableStateFlow(source.modeEnforcement.value)
+    private val enforced: MutableStateFlow<AppearanceEnforcement> = MutableStateFlow(source.enforcement.value)
 
     override val value: StateFlow<Appearance> = current.asStateFlow()
 
-    override val modeEnforcement: StateFlow<Boolean> = enforced.asStateFlow()
+    override val enforcement: StateFlow<AppearanceEnforcement> = enforced.asStateFlow()
 
     override suspend fun change(transform: (Appearance) -> Appearance): Boolean = source.change(transform)
 
     suspend fun follow() {
         sources.values.collectLatest { found ->
             val state = found.firstOrNull()?.value ?: own
-            combine(state.value, state.modeEnforcement, ::Pair).collect { [appearance, isEnforced] ->
+            combine(state.value, state.enforcement, ::Pair).collect { [appearance, enforcement] ->
                 current.value = appearance
-                enforced.value = isEnforced
+                enforced.value = enforcement
             }
         }
     }

@@ -35,11 +35,11 @@ public interface AppearanceState {
     public val value: StateFlow<Appearance>
 
     /**
-     * Whether an administrator enforces the colour mode, so that a switch for it is shown disabled.
+     * What an administrator enforces, so that a switch for it is shown disabled.
      *
      * @since 1.0.0
      */
-    public val modeEnforcement: StateFlow<Boolean>
+    public val enforcement: StateFlow<AppearanceEnforcement>
 
     /**
      * Changes the appearance and keeps it, where an addon keeps it.

@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.config.internal
 
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceEnforcement
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.config.AppearanceSettings
 import com.davils.konfig.store.Config
@@ -29,23 +30,31 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-private val MODE: JsonPointer = JsonPointer.of("mode")
+private fun enforcementOf(config: Config<AppearanceSettings>): AppearanceEnforcement {
+    val isEnforced = { key: String -> config.isEnforced(JsonPointer.of(key)) }
+    return AppearanceEnforcement(
+        isModeEnforced = isEnforced("mode"),
+        isTextScaleEnforced = isEnforced("textScale"),
+        isContrastEnforced = isEnforced("contrast"),
+        isMotionEnforced = isEnforced("motion"),
+    )
+}
 
 internal class KeptAppearance(defaults: Appearance) : AppearanceState {
     private val current: MutableStateFlow<Appearance> = MutableStateFlow(defaults)
-    private val enforced: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private val enforced: MutableStateFlow<AppearanceEnforcement> = MutableStateFlow(AppearanceEnforcement())
     private val kept: MutableStateFlow<Config<AppearanceSettings>?> = MutableStateFlow(null)
 
     override val value: StateFlow<Appearance> = current.asStateFlow()
 
-    override val modeEnforcement: StateFlow<Boolean> = enforced.asStateFlow()
+    override val enforcement: StateFlow<AppearanceEnforcement> = enforced.asStateFlow()
 
     fun keep(config: Config<AppearanceSettings>, scope: CoroutineScope) {
         kept.value = config
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             config.value.collect { settings ->
                 current.value = settings.appearance()
-                enforced.value = config.isEnforced(MODE)
+                enforced.value = enforcementOf(config)
             }
         }
     }

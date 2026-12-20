@@ -22,22 +22,28 @@ import androidx.compose.runtime.remember
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
+import com.davils.kiro.ui.core.accessibility.Contrast
+import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
 
 @Composable
 internal fun themeOf(appearance: Appearance): Theme {
     val isDark = appearance.isDark(isSystemInDarkTheme())
-    return remember(isDark) { themeOf(isDark) }
+    val preferences = LocalAccessibilityPreferences.current
+    return remember(isDark, preferences) { themeOf(isDark = isDark, preferences = preferences) }
 }
 
-internal fun themeOf(isDark: Boolean): Theme {
-    if (isDark) return Theme.dark()
-    return Theme.light()
+internal fun themeOf(isDark: Boolean, preferences: AccessibilityPreferences): Theme {
+    val isStrong = preferences.contrast == Contrast.High
+    if (isStrong) return preferences.palette?.let(Theme::of) ?: Theme.highContrast(isDark)
+    return Theme.dark().takeIf { isDark } ?: Theme.light()
 }
 
 @Composable
 internal fun InterfaceConfiguration.themeFor(appearance: Appearance): Theme {
     val theme = theme(appearance)
-    return remember(theme, appearance.isMotionReduced) { adapted(theme, appearance.isMotionReduced) }
+    val isMotionReduced = LocalAccessibilityPreferences.current.isMotionReduced
+    return remember(theme, isMotionReduced) { adapted(theme, isMotionReduced) }
 }
 
 internal fun adapted(theme: Theme, isMotionReduced: Boolean): Theme {

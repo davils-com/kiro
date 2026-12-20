@@ -95,13 +95,17 @@ internal class DesktopRun(
         val inner = remember { OrderlyScope { stop(scope) } }
         val router = routerOf(application)
         val appearance = router?.run { appearance.value.collectAsState() }
-        val theme = configuration.themeFor(appearance?.value ?: Appearance())
         val formats by application.formats.collectAsState()
         FormatsProvider(formats = formats) {
-            ApplicationThemeProvider(theme = theme) {
-                CompositionLocalProvider(LocalApplication provides application) {
-                    if (isOpen) router?.let { found -> inner.Running(found) }
-                    if (isStartShown) screen?.let { found -> inner.Starting(found, scope) }
+            configuration.Preferred(
+                appearance = appearance?.value ?: Appearance(),
+                logger = application.logger,
+            ) { theme ->
+                ApplicationThemeProvider(theme = theme) {
+                    CompositionLocalProvider(LocalApplication provides application) {
+                        if (isOpen) router?.let { found -> inner.Running(found) }
+                        if (isStartShown) screen?.let { found -> inner.Starting(found, scope) }
+                    }
                 }
             }
         }

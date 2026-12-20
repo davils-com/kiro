@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.appearance.internal
 
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceEnforcement
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +29,7 @@ internal class VolatileAppearance : AppearanceState {
 
     override val value: StateFlow<Appearance> = current.asStateFlow()
 
-    override val modeEnforcement: StateFlow<Boolean> = MutableStateFlow(false)
+    override val enforcement: StateFlow<AppearanceEnforcement> = MutableStateFlow(AppearanceEnforcement())
 
     override suspend fun change(transform: (Appearance) -> Appearance): Boolean {
         current.update(transform)

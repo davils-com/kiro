@@ -18,6 +18,8 @@ package com.davils.kiro.application.addon.navigation.config
 
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
+import com.davils.kiro.application.addon.navigation.appearance.ContrastMode
+import com.davils.kiro.application.addon.navigation.appearance.MotionMode
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.configuration
 import com.davils.konfig.core.policy.OnUnknown
@@ -43,27 +45,28 @@ public val appearanceConfiguration: ConfigDefinition<AppearanceSettings> = confi
  *
  * @property mode `system`, `light` or `dark`.
  * @property textScale the size of the texts as a multiple of the size the system asks for.
- * @property isMotionReduced whether the components change without movement, the key `reducedMotion`.
+ * @property contrast `system`, `standard` or `high`.
+ * @property motion `system`, `reduced` or `full`.
  * @since 1.0.0
  */
 @Serializable
 public class AppearanceSettings(
     public val mode: Mode = Mode.System,
     public val textScale: Float = 1f,
-    @SerialName("reducedMotion")
-    public val isMotionReduced: Boolean = false,
+    public val contrast: Contrast = Contrast.System,
+    public val motion: Motion = Motion.System,
 ) {
     override fun equals(other: Any?): Boolean = other is AppearanceSettings && values() == other.values()
 
     override fun hashCode(): Int = values().hashCode()
 
     override fun toString(): String =
-        "AppearanceSettings(mode=$mode, textScale=$textScale, isMotionReduced=$isMotionReduced)"
+        "AppearanceSettings(mode=$mode, textScale=$textScale, contrast=$contrast, motion=$motion)"
 
     internal fun appearance(): Appearance =
-        Appearance(mode = mode.color, textScale = textScale, isMotionReduced = isMotionReduced)
+        Appearance(mode = mode.color, textScale = textScale, contrast = contrast.mode, motion = motion.mode)
 
-    private fun values(): List<Any> = listOf(mode, textScale, isMotionReduced)
+    private fun values(): List<Any> = listOf(mode, textScale, contrast, motion)
 
     /**
      * The colour mode as a text holds it.
@@ -98,11 +101,78 @@ public class AppearanceSettings(
         Dark(ColorMode.Dark),
     }
 
+    /**
+     * The contrast as a text holds it.
+     *
+     * @property mode the mode of the navigation.
+     * @since 1.0.0
+     */
+    @Serializable
+    public enum class Contrast(public val mode: ContrastMode) {
+        /**
+         * Follows the system.
+         *
+         * @since 1.0.0
+         */
+        @SerialName("system")
+        System(ContrastMode.System),
+
+        /**
+         * Always the contrast of the theme.
+         *
+         * @since 1.0.0
+         */
+        @SerialName("standard")
+        Standard(ContrastMode.Standard),
+
+        /**
+         * Always a strong contrast.
+         *
+         * @since 1.0.0
+         */
+        @SerialName("high")
+        High(ContrastMode.High),
+    }
+
+    /**
+     * The motion as a text holds it.
+     *
+     * @property mode the mode of the navigation.
+     * @since 1.0.0
+     */
+    @Serializable
+    public enum class Motion(public val mode: MotionMode) {
+        /**
+         * Follows the system.
+         *
+         * @since 1.0.0
+         */
+        @SerialName("system")
+        System(MotionMode.System),
+
+        /**
+         * Always without movement.
+         *
+         * @since 1.0.0
+         */
+        @SerialName("reduced")
+        Reduced(MotionMode.Reduced),
+
+        /**
+         * Always as the theme says.
+         *
+         * @since 1.0.0
+         */
+        @SerialName("full")
+        Full(MotionMode.Full),
+    }
+
     internal companion object {
         fun of(appearance: Appearance): AppearanceSettings = AppearanceSettings(
             mode = Mode.entries.first { mode -> mode.color == appearance.mode },
             textScale = appearance.textScale,
-            isMotionReduced = appearance.isMotionReduced,
+            contrast = Contrast.entries.first { contrast -> contrast.mode == appearance.contrast },
+            motion = Motion.entries.first { motion -> motion.mode == appearance.motion },
         )
     }
 }

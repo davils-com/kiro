@@ -26,6 +26,7 @@ import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.ui.internal.InterfacePlatform
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.PreferenceSource
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 
@@ -42,6 +43,7 @@ public class InterfaceConfiguration internal constructor(
     internal val title: (WindowHandle, String) -> String,
     internal val shortcuts: Set<MenuKey>,
     internal val leaveDialog: @Composable (LeaveRequest?, LeaveConfirmation) -> Unit,
+    internal val preferences: PreferenceSource,
     internal val platform: InterfacePlatform,
 ) : Validatable {
     override fun ValidationScope.validate(): Unit = Unit

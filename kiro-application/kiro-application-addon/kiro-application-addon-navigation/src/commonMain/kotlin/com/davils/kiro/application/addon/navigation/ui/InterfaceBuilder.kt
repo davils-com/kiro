@@ -27,9 +27,11 @@ import com.davils.kiro.application.addon.navigation.shell.PlainShell
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.ui.internal.InterfacePlatform
 import com.davils.kiro.application.addon.navigation.ui.internal.platformInterface
+import com.davils.kiro.application.addon.navigation.ui.internal.systemPreferences
 import com.davils.kiro.application.addon.navigation.ui.internal.themeOf
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.PreferenceSource
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import com.davils.kore.core.validation.Validatable
@@ -55,6 +57,7 @@ public class InterfaceBuilder internal constructor() : ValidatingBuilder<Interfa
     private var leaveDialog: @Composable (LeaveRequest?, LeaveConfirmation) -> Unit = { request, asked ->
         LeaveDialog(request = request, onLeave = asked::confirm, onStay = asked::cancel)
     }
+    private var preferences: PreferenceSource = systemPreferences()
     private var platform: InterfacePlatform? = null
 
     override val subject: String get() = "interface"
@@ -62,8 +65,9 @@ public class InterfaceBuilder internal constructor() : ValidatingBuilder<Interfa
     /**
      * Sets the theme of everything the application shows: its windows, its tray, its menus and its start screen. It is
      * read again when the appearance or a state it reads changes, so it changes while the application runs. Reduced
-     * motion and the scale of the texts are applied to every theme; light and dark are up to it, such as with
-     * [Appearance.isDark].
+     * motion and the scale of the texts are applied to every theme. Light and dark are up to it, such as with
+     * [Appearance.isDark], and so is a strong contrast: take [Theme.highContrast] while the contrast of
+     * [com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences] is high, as the theme of Kiro does.
      *
      * @param theme returns the theme for the appearance of the application.
      * @since 1.0.0
@@ -128,6 +132,18 @@ public class InterfaceBuilder internal constructor() : ValidatingBuilder<Interfa
         leaveDialog = dialog
     }
 
+    /**
+     * Sets what tells the wishes of the person for contrast, motion and the size of the texts; by default the system
+     * does. The [Appearance] of the application is put over it.
+     *
+     * @param source the source of the preferences.
+     * @since 1.0.0
+     */
+    public fun preferences(source: PreferenceSource) {
+        checkOpen()
+        preferences = source
+    }
+
     internal fun <C : Validatable, B : ValidatingBuilder<C>> platform(
         builder: B,
         block: B.() -> Unit,
@@ -143,6 +159,7 @@ public class InterfaceBuilder internal constructor() : ValidatingBuilder<Interfa
         title = title,
         shortcuts = shortcuts.toSet(),
         leaveDialog = leaveDialog,
+        preferences = preferences,
         platform = platform ?: platformInterface(),
     )
 }

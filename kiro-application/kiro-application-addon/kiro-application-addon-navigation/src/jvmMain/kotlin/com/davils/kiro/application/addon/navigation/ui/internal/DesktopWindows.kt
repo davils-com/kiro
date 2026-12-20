@@ -43,8 +43,7 @@ internal class DesktopWindows(
         Menu()
         val router = session.router
         val shell = remember(router) {
-            val scaled = ScaledShell(shell = configuration.shell(router), appearance = router.appearance)
-            DrawnShell(shell = scaled, onDrawn = onDrawn)
+            DrawnShell(shell = configuration.shell(router), onDrawn = onDrawn)
         }
         val frame = desktop.frame
         val style = frame.style?.invoke() ?: chromeWindowStyle(desktop.platform)

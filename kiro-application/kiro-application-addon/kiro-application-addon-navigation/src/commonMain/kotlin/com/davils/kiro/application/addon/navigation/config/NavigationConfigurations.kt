@@ -29,7 +29,7 @@ import com.davils.kiro.application.addon.navigation.config.internal.WindowsConne
  * The application installs the addon `Navigation` with a `ui`. The text has no profiles and lies at the root of
  * `config://`. One that is not valid never keeps the application from starting: the defaults apply, the health is
  * degraded and the text stays as it is until it is repaired. An administrator enforces a value with the same text in
- * the policy; `AppearanceState.modeEnforcement` tells a switch for it to be disabled.
+ * the policy; `AppearanceState.enforcement` tells a switch for it to be disabled.
  *
  * @param defaults the appearance where no text sets one.
  * @since 1.0.0

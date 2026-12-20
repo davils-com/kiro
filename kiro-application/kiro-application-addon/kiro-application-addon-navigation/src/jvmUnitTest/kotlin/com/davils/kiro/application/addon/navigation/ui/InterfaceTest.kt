@@ -21,6 +21,7 @@ package com.davils.kiro.application.addon.navigation.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,8 @@ import com.davils.kaddon.testing.testHost
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.ViolationCodes
+import com.davils.kiro.application.addon.navigation.appearance.ContrastMode
+import com.davils.kiro.application.addon.navigation.appearance.MotionMode
 import com.davils.kiro.application.addon.navigation.bench.EDITOR_PAGE
 import com.davils.kiro.application.addon.navigation.bench.Editor
 import com.davils.kiro.application.addon.navigation.bench.EditorRoute
@@ -44,10 +47,11 @@ import com.davils.kiro.application.addon.navigation.ui.fixture.SPLASH
 import com.davils.kiro.application.addon.navigation.ui.fixture.Splash
 import com.davils.kiro.application.addon.navigation.ui.fixture.splashAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.stageUiTest
-import com.davils.kiro.application.addon.navigation.ui.internal.themeOf
 import com.davils.kiro.application.testing.testApplication
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
+import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.window.WindowOptions
 import com.davils.kiro.ui.window.chromeWindowStyle
 import com.davils.kiro.ui.window.rememberChromeWindowState
@@ -60,6 +64,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -88,7 +93,7 @@ class InterfaceTest : FunSpec({
             stageUiTest(
                 describe = {
                     ui = {
-                        theme { themeOf(isDark) }
+                        theme { Theme.dark().takeIf { isDark } ?: Theme.light() }
                         shell(shell)
                     }
                     addons = { install(splashAddon(Splash())) }
@@ -97,6 +102,36 @@ class InterfaceTest : FunSpec({
                 waitFor("dark false")
                 runOnIdle { isDark = true }
                 waitFor("dark true")
+            }
+        }
+
+        test("follows what the person asked the system for, until the application says otherwise") {
+            val system = MutableStateFlow<AccessibilityPreferences?>(null)
+            val routers = CopyOnWriteArrayList<Router>()
+            val shown = Shell {
+                val theme = Theme.current
+                val scale = LocalDensity.current.fontScale
+                Text(text = "${theme.contrast} ${theme.motion.isReduced} $scale")
+            }
+            stageUiTest(
+                describe = {
+                    ui = {
+                        preferences { system }
+                        shell { router ->
+                            routers += router
+                            shown
+                        }
+                    }
+                },
+            ) { _ ->
+                waitFor("Standard false 1.0")
+                system.value =
+                    AccessibilityPreferences(contrast = Contrast.High, isMotionReduced = true, textScale = 1.5f)
+                waitFor("High true 1.5")
+                val _ = routers.first().appearance.change { appearance ->
+                    appearance.copy(contrast = ContrastMode.Standard, motion = MotionMode.Full, textScale = 2f)
+                }
+                waitFor("Standard false 3.0")
             }
         }
 

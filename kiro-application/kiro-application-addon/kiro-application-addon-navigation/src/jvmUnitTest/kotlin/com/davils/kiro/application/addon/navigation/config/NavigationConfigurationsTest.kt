@@ -25,8 +25,11 @@ import com.davils.kiro.application.addon.filesystem.directories
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
+import com.davils.kiro.application.addon.navigation.appearance.AppearanceEnforcement
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.appearance.ColorMode
+import com.davils.kiro.application.addon.navigation.appearance.ContrastMode
+import com.davils.kiro.application.addon.navigation.appearance.MotionMode
 import com.davils.kiro.application.addon.navigation.config.fixture.Home
 import com.davils.kiro.application.addon.navigation.config.fixture.Main
 import com.davils.kiro.application.addon.navigation.config.fixture.scoped
@@ -92,9 +95,13 @@ class NavigationConfigurationsTest : FunSpec({
                 root.text(TEXT).readText() shouldContain "mode: dark"
                 val second = started(scope, root) { appearance() }
                 eventually(5.seconds) { second.appearance.value.value.mode shouldBe ColorMode.Dark }
-                root.text(TEXT).writeText("mode: light\nreducedMotion: true")
+                root.text(TEXT).writeText("mode: light\ncontrast: high\nmotion: reduced")
                 eventually(20.seconds) {
-                    second.appearance.value.value shouldBe Appearance(mode = ColorMode.Light, isMotionReduced = true)
+                    second.appearance.value.value shouldBe Appearance(
+                        mode = ColorMode.Light,
+                        contrast = ContrastMode.High,
+                        motion = MotionMode.Reduced,
+                    )
                 }
                 val _ = second.stop()
             }
@@ -122,14 +129,15 @@ class NavigationConfigurationsTest : FunSpec({
             val shared = tempdir().resolve("studio")
             val policy = shared.resolve("policy")
             policy.mkdirs() shouldBe true
-            policy.resolve(TEXT).writeText("mode: dark")
+            policy.resolve(TEXT).writeText("mode: dark\ncontrast: high")
             listOf(policy.resolve(TEXT), policy, shared).forEach { file -> file.setWritable(false) }
             scoped { scope ->
                 val application = started(scope, tempdir(), shared) { appearance() }
-                eventually(5.seconds) { application.appearance.modeEnforcement.value shouldBe true }
+                val enforced = AppearanceEnforcement(isModeEnforced = true, isContrastEnforced = true)
+                eventually(5.seconds) { application.appearance.enforcement.value shouldBe enforced }
                 application.appearance.value.value.mode shouldBe ColorMode.Dark
                 application.appearance.change { shown -> shown.copy(mode = ColorMode.Light) } shouldBe false
-                application.appearance.change { shown -> shown.copy(isMotionReduced = true) } shouldBe true
+                application.appearance.change { shown -> shown.copy(motion = MotionMode.Reduced) } shouldBe true
                 val _ = application.stop()
             }
             listOf(shared, policy, policy.resolve(TEXT)).forEach { file -> file.setWritable(true) }
@@ -140,7 +148,7 @@ class NavigationConfigurationsTest : FunSpec({
                 val application = started(scope, tempdir()) {}
                 application.appearance.change { shown -> shown.copy(mode = ColorMode.Dark) } shouldBe true
                 eventually(5.seconds) { application.appearance.value.value.mode shouldBe ColorMode.Dark }
-                application.appearance.modeEnforcement.value shouldBe false
+                application.appearance.enforcement.value shouldBe AppearanceEnforcement()
                 val _ = application.stop()
             }
         }
@@ -167,6 +175,6 @@ class NavigationConfigurationsTest : FunSpec({
         val settings = AppearanceSettings(mode = AppearanceSettings.Mode.Dark)
         settings shouldBe AppearanceSettings(mode = AppearanceSettings.Mode.Dark)
         settings.hashCode() shouldBe AppearanceSettings(mode = AppearanceSettings.Mode.Dark).hashCode()
-        "$settings" shouldBe "AppearanceSettings(mode=Dark, textScale=1.0, isMotionReduced=false)"
+        "$settings" shouldBe "AppearanceSettings(mode=Dark, textScale=1.0, contrast=System, motion=System)"
     }
 })

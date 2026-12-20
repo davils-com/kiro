@@ -18,9 +18,6 @@ package com.davils.kiro.application.addon.shortcut.overview
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.application.addon.shortcut.dispatch.internal.LocalKeyDispatcher
 import com.davils.kiro.application.addon.shortcut.key.KeySequence
 import com.davils.kiro.application.addon.shortcut.key.Shortcut
@@ -30,6 +27,7 @@ import com.davils.kiro.ui.components.kbd.KbdGroup
 import com.davils.kiro.ui.components.kbd.KbdStyle
 import com.davils.kiro.ui.components.kbd.kbdStyle
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.announced
 
 /**
  * Shows the keys of a sequence that has begun and waits for its next shortcut, such as `Ctrl+K …` in a status bar,
@@ -46,8 +44,7 @@ public fun PendingShortcut(modifier: Modifier = Modifier, style: KbdStyle = kbdS
     val pending = dispatcher.pending ?: return
     val shortcuts = pending.strokes.map { stroke -> Shortcut(key = stroke.key, modifiers = stroke.modifiers) }
     val text = shortcutText(KeySequence(shortcuts), dispatcher.keymap.platform)
-    val polite = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    KbdGroup(modifier = modifier.then(polite), style = style) {
+    KbdGroup(modifier = modifier.announced("$text $waiting"), style = style) {
         Kbd(style = style) { Text(text) }
         Text(waiting)
     }
