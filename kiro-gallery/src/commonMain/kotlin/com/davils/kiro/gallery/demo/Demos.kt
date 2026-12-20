@@ -206,6 +206,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Plain Shell") { PlainShellDemo() },
         ),
     ),
+    GalleryDemo(name = "Secrets", category = GalleryCategory.Utilities) { SecretsDemo() },
     GalleryDemo(name = "Shortcuts", category = GalleryCategory.Utilities) { ShortcutsDemo() },
     GalleryDemo(name = "Sidebar", category = GalleryCategory.Layout) { SidebarDemo() },
     GalleryDemo(name = "Skeleton", category = GalleryCategory.Feedback) { SkeletonDemo() },
