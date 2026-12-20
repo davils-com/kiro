@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.window.titlebar.TitleBarStyle
@@ -60,6 +61,7 @@ internal fun ControlButton(
         modifier = modifier.then(
             Modifier
                 .surface(shape = shape, color = colors.container)
+                .focusOutline(source = source, shape = shape)
                 .hoverable(interactionSource = source)
                 .clickable(
                     interactionSource = source,

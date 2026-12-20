@@ -109,6 +109,12 @@ public final class com/davils/kiro/ui/window/WindowOptions {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/window/accessibility/SystemPreferences {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/ui/window/accessibility/SystemPreferences;
+	public final fun getCurrent ()Lcom/davils/kiro/ui/core/accessibility/PreferenceSource;
+}
+
 public final class com/davils/kiro/ui/window/action/NotificationBellKt {
 	public static final fun NotificationBell (ILkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/window/titlebar/TitleBarStyle;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/runtime/Composer;II)V
 }

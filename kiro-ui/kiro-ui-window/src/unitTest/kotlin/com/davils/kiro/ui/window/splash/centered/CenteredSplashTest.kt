@@ -72,6 +72,9 @@ private const val MOMENT: Long = 200
 private const val HALF: Float = 0.5f
 private const val PIXEL: Float = 1f
 
+private val assertive: SemanticsMatcher =
+    SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Assertive)
+
 private val polite: SemanticsMatcher =
     SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
 
@@ -253,7 +256,7 @@ class CenteredSplashTest : FunSpec({
 
                 onNodeWithText(WORKSPACE).assertIsDisplayed()
                 onNodeWithText(FAILURE).assertIsDisplayed()
-                onNodeWithText(FAILURE).assert(polite)
+                onNodeWithText(FAILURE).assert(assertive)
                 onNodeWithText(CLOSE).performClick()
                 onNodeWithText(RETRY).performClick()
             }

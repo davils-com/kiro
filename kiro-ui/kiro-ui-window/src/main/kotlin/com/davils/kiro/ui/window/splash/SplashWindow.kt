@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
@@ -35,6 +36,8 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.ThemeProvider
+import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
+import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import com.davils.kiro.ui.core.translation.FormatsProvider
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.window.WindowOptions
@@ -42,6 +45,8 @@ import com.davils.kiro.ui.window.host.LocalWindowHost
 import com.davils.kiro.ui.window.host.WindowSpec
 import com.davils.kiro.ui.window.theme
 import com.davils.kore.core.annotation.DavilsInternal
+
+private const val MAX_ZOOM: Float = 2f
 
 /**
  * Opens the window of a splash screen: without a frame, fixed in size, in the center of the primary screen, with
@@ -54,7 +59,7 @@ import com.davils.kore.core.annotation.DavilsInternal
  * @param title the title of the window, which the task bar shows.
  * @param icon the icon of the window, or `null` for the icon of the application.
  * @param style how the window looks.
- * @param size the size the window opens with.
+ * @param size the size the window opens with, which grows with its content while the texts are scaled, up to twice.
  * @param content the splash screen, such as a [com.davils.kiro.ui.window.splash.split.SplitSplash].
  * @since 1.0.0
  */
@@ -69,7 +74,9 @@ public fun SplashWindow(
 ) {
     val current = theme
     val native = LocalNativeSplash.current
-    val state = rememberWindowState(position = WindowPosition(Alignment.Center), size = size)
+    val scale = LocalDensity.current.fontScale * LocalAccessibilityPreferences.current.textScale
+    val zoom = scale.coerceIn(minimumValue = 1f, maximumValue = MAX_ZOOM)
+    val state = rememberWindowState(position = WindowPosition(Alignment.Center), size = size * zoom)
     val spec = WindowSpec(
         onCloseRequest = onCloseRequest,
         state = state,
@@ -86,7 +93,9 @@ public fun SplashWindow(
             native.close()
         }
         FormatsProvider(formats = LocalFormats.current) {
-            ThemeProvider(theme = current) { SplashFrame(style = style) { scope.content() } }
+            ThemeProvider(theme = current) {
+                SplashFrame(style = style) { ZoomedWithText(maximum = MAX_ZOOM) { scope.content() } }
+            }
         }
     }
 }

@@ -22,12 +22,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.Urgency
+import com.davils.kiro.ui.core.accessibility.announced
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 
 @Composable
 internal fun SplashFailure(
@@ -41,10 +41,10 @@ internal fun SplashFailure(
     Column(verticalArrangement = Arrangement.spacedBy(style.gap), horizontalAlignment = alignment) {
         Text(
             text = message,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.announced(text = message, urgency = Urgency.Assertive),
             style = style.textStyle,
             color = style.color,
-            maxLines = style.maxLines,
+            maxLines = style.maxLines.linesScaledWithText(),
             overflow = TextOverflow.Ellipsis,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(style.actionGap)) {

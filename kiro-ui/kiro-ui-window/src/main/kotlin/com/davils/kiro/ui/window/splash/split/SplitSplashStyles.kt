@@ -31,7 +31,7 @@ import com.davils.kiro.ui.window.splash.spinnerOf
 import com.davils.kiro.ui.window.splash.splashLabelsOf
 import com.davils.kiro.ui.window.textStyleOf
 
-private const val VENDOR_ALPHA: Float = 0.5f
+private const val VENDOR_ALPHA: Float = 0.9f
 private const val VENDOR_SATURATION: Float = 0f
 private const val VENDOR_ROTATION: Float = 90f
 

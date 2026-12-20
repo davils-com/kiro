@@ -113,7 +113,7 @@ internal object ObjectiveC {
             created
         }
 
-    private fun selector(name: String): MemorySegment = named(function = "sel_registerName", name = name)
+    fun selector(name: String): MemorySegment = named(function = "sel_registerName", name = name)
 
     private fun isNil(instance: MemorySegment): Boolean = instance.address() == 0L
 

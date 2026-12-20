@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.window.FrameWindowScope
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.window.ChromeWindowStyle
 import com.davils.kiro.ui.window.titlebar.TitleBarLayout
 import com.davils.kiro.ui.window.titlebar.TitleBarStyle
@@ -46,11 +47,12 @@ internal fun FrameWindowScope.ChromeFrameLayout(
     content: @Composable FrameWindowScope.() -> Unit,
 ) {
     val isDark = Theme.current.isDark
+    val height = titleBarStyle.height.scaledWithText()
     LaunchedEffect(
         frame,
-        titleBarStyle.height,
+        height,
         isDark,
-    ) { frame.prepare(titleBarHeight = titleBarStyle.height, isDark = isDark) }
+    ) { frame.prepare(titleBarHeight = height, isDark = isDark) }
     val shape = shapeOf(frame = frame, style = style)
     val slots = WindowTitleBarScopeImpl(window = this).apply(titleBar).slots
     Box(

@@ -32,14 +32,18 @@ private const val TEMPLATE_IMAGES: String = "apple.awt.enableTemplateImages"
 
 private val keys: List<String> = listOf(NAME, SCREEN_MENU_BAR, APPEARANCE, TEMPLATE_IMAGES)
 
+private fun preparing(platform: DesktopPlatform, written: MutableList<Pair<String, String>>) {
+    DesktopEnvironment.prepare(name = "Kiro", platform = platform, hasBridge = true) { key, value ->
+        written += key to value
+    }
+}
+
 class DesktopEnvironmentTest : FunSpec({
     context("prepare") {
         test("names the application and enables the native menu bar, appearance and template images on macOS") {
             val written = mutableListOf<Pair<String, String>>()
 
-            DesktopEnvironment.prepare(name = "Kiro", platform = DesktopPlatform.MacOs) { key, value ->
-                written += key to value
-            }
+            preparing(DesktopPlatform.MacOs, written)
 
             written shouldBe listOf(
                 NAME to "Kiro",
@@ -53,10 +57,22 @@ class DesktopEnvironmentTest : FunSpec({
             val written = mutableListOf<Pair<String, String>>()
 
             listOf(DesktopPlatform.Windows, DesktopPlatform.Linux, DesktopPlatform.Other).forEach { platform ->
-                DesktopEnvironment.prepare(name = "Kiro", platform = platform) { key, value -> written += key to value }
+                DesktopEnvironment.prepare(name = "Kiro", platform = platform, hasBridge = false) { key, value ->
+                    written += key to value
+                }
             }
 
             written.shouldBeEmpty()
+        }
+
+        test("lets screen readers in on Windows where the runtime can") {
+            val written = mutableListOf<Pair<String, String>>()
+
+            preparing(DesktopPlatform.Windows, written)
+
+            written shouldBe listOf(
+                "javax.accessibility.assistive_technologies" to "com.sun.java.accessibility.AccessBridge",
+            )
         }
 
         test("rejects a blank name") {

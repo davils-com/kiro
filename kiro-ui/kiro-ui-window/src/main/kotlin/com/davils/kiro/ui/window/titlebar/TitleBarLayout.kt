@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.style.Border
@@ -62,7 +63,7 @@ internal fun TitleBarLayout(
     val bar = modifier.then(
         Modifier
             .fillMaxWidth()
-            .height(style.height)
+            .height(style.height.scaledWithText())
             .drawBehind { drawBar(color = background.value, divider = style.divider) }
             .then(maximizeOnDoubleTap(actions = actions, chrome = chrome)),
     )

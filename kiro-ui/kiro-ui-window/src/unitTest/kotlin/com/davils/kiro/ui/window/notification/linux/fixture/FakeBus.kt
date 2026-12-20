@@ -39,6 +39,7 @@ private const val OWNER: String = ":1.7"
 internal class FakeBus(
     private val capabilities: List<String>?,
     private val greeting: String,
+    private val settings: MutableMap<String, DbusWriter.() -> Unit> = mutableMapOf(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AutoCloseable {
     private val directory: Path = Files.createTempDirectory("kiro")
@@ -115,6 +116,9 @@ internal class FakeBus(
     private fun answer(call: DbusMessage) {
         calls += call
         val body = DbusWriter()
+        val setting = settingOf(call)
+        if (call.member == "Read" && setting == null) return refuse(call)
+        setting?.invoke(body)
         when (call.member) {
             "Hello" -> body.string(":1.42")
             "GetCapabilities" -> body.strings(capabilities ?: return)
@@ -122,6 +126,17 @@ internal class FakeBus(
         }
         val fields = mapOf(DbusMessage.REPLY_SERIAL to call.serial, DbusMessage.SENDER to OWNER)
         send(DbusMessage(type = DbusMessage.REPLY, serial = 1, fields = fields, body = body.toByteArray()).encoded())
+    }
+
+    private fun settingOf(call: DbusMessage): (DbusWriter.() -> Unit)? {
+        if (call.member != "Read") return null
+        val reader = call.reader()
+        return settings["${reader.string()} ${reader.string()}"]
+    }
+
+    private fun refuse(call: DbusMessage) {
+        val fields = mapOf(DbusMessage.REPLY_SERIAL to call.serial, DbusMessage.SENDER to OWNER)
+        send(DbusMessage(type = DbusMessage.ERROR, serial = 1, fields = fields).encoded())
     }
 
     private fun line(channel: SocketChannel) {

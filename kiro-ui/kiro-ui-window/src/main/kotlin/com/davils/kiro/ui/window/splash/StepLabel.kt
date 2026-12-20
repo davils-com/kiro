@@ -27,13 +27,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.accessibility.announced
+import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.motion.Motion
 import com.davils.kiro.ui.window.fading
 import com.davils.kiro.ui.window.sliding
@@ -57,10 +56,10 @@ internal fun StepLabel(
     ) { label ->
         Text(
             text = label,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.announced(label),
             style = style,
             color = color,
-            maxLines = 1,
+            maxLines = 1.linesScaledWithText(),
             overflow = TextOverflow.Ellipsis,
         )
     }

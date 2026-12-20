@@ -68,6 +68,9 @@ import io.kotest.matchers.shouldBe
 private const val VENDOR_LOGO: String = "vendor-logo"
 private const val LATER: Long = 1_000
 
+private val assertive: SemanticsMatcher =
+    SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Assertive)
+
 private val polite: SemanticsMatcher =
     SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
 
@@ -176,7 +179,7 @@ class SplitSplashTest : FunSpec({
 
                 onNodeWithText(WORKSPACE).assertIsDisplayed()
                 onNodeWithText(FAILURE).assertIsDisplayed()
-                onNodeWithText(FAILURE).assert(polite)
+                onNodeWithText(FAILURE).assert(assertive)
                 onNodeWithContentDescription("Failed").assertIsDisplayed()
                 onNodeWithContentDescription("Running").assertDoesNotExist()
                 onNodeWithText(CLOSE).performClick()

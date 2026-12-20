@@ -23,11 +23,16 @@ private const val INT: Int = 4
 
 private const val STRUCT: Int = 8
 
+private const val MAX_DEPTH: Int = 4
+
 internal class DbusReader(bytes: ByteArray, order: ByteOrder) {
     private val buffer: ByteBuffer = ByteBuffer.wrap(bytes).order(order)
 
     private val readers: Map<String, () -> Any> =
         mapOf("s" to ::string, "o" to ::string, "g" to ::signature, "u" to ::int)
+
+    private val values: Map<String, () -> Any> =
+        mapOf("b" to ::truth, "u" to ::int, "i" to ::int, "d" to ::double, "s" to ::string)
 
     fun align(boundary: Int) {
         val padding = (boundary - buffer.position() % boundary) % boundary
@@ -67,6 +72,20 @@ internal class DbusReader(bytes: ByteArray, order: ByteOrder) {
                 this[code] = variant()
             }
         }
+    }
+
+    fun value(depth: Int = 0): Any? {
+        if (depth > MAX_DEPTH) throw DbusException("A value is nested too deeply")
+        val kind = signature()
+        if (kind == "v") return value(depth + 1)
+        return values[kind]?.invoke()
+    }
+
+    private fun truth(): Boolean = int() != 0
+
+    private fun double(): Double {
+        align(STRUCT)
+        return buffer.getDouble()
     }
 
     private fun variant(): Any {
