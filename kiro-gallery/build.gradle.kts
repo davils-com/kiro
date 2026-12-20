@@ -22,6 +22,10 @@ plugins {
 kreate {
     project {
         description = "The gallery of Kiro: every component in the light and the dark theme, on the desktop and in the browser."
+
+        tests {
+            timeoutMinutes = 20
+        }
     }
 }
 
