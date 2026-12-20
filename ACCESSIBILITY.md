@@ -55,6 +55,9 @@ need `--enable-native-access=ALL-UNNAMED`. An application packaged for Windows i
 - `fieldControl` on controls of its own, `announced` on messages of its own, and language people understand.
 - A check of its own screens with `accessibilityFindingsOf` in a test, and with a person who uses a screen reader.
 
+A secure field tells a screen reader its name and how many characters it holds, never the characters, which Compose
+would hand on.
+
 ## How it is checked
 
 Tests run `accessibilityFindingsOf` over every demo of the gallery in both themes, in both themes of high contrast and

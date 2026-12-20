@@ -24,6 +24,7 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon: the files of an application through [Katalog](https://github.com/davils-com/katalog) |
 | `kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon: runs [kheck](https://github.com/davils-com/kheck) behind every logger of the application |
 | `kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon: ties the application to the process of the JVM or to the window of the browser |
+| `kiro-application-addon-secret` | `com.davils:kiro-application-addon-secret` | The `Secrets` addon: passwords, tokens and keys encrypted with [Krypt](https://github.com/davils-com/krypt), with the root key in the keychain of macOS, Windows or Linux |
 | `kiro-application-addon-shortcut` | `com.davils:kiro-application-addon-shortcut` | The `Shortcuts` addon: keyboard shortcuts for the whole application and for parts of a window, key sequences, bindings that the user and an administrator change, the conflicts between them, and an overview |
 | `kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: typed routes, destinations with their content, the stack and the guards of every window, menus, links and snapshots, and the shells, widgets and hosts that show them on the desktop and in the browser |
 | `kiro-application-testing` | `com.davils:kiro-application-testing` | Test support: a test application, and test doubles for the navigation: a test host, recording routers, scripted guards, a fake window platform and a snapshot store in memory |
@@ -460,6 +461,61 @@ server?.value?.collect { value -> connect(value.host, value.port) }
 | `appearance()` | `appearance.yaml`: `mode`, `textScale`, `contrast`, `motion` | `Navigation` |
 | `windows()` | `state://windows.snapshot`, written by the application | `Navigation` |
 | `crashReports { }` | `state://crashes/`, without the messages of failures | - |
+
+### Secrets
+
+`Secrets` keeps the passwords, tokens and keys of an application. They never stand in a configuration: the text refers
+to them, and the vault opens before the configuration is read.
+
+```kotlin
+install(FileSystem)
+install(Secrets) {
+    lockAfter = 15.minutes
+    audit {
+        isRequired = true
+        sink(remoteAudit)
+    }
+}
+install(Config) {
+    secretVault()
+    configuration(ServerConfig)
+}
+```
+
+```yaml
+# server.yaml
+password: ${secret:database/password}
+```
+
+```kotlin
+val vault = application.host.addons.find(Secrets) ?: return
+SecretText.adopt(typed).use { password -> vault.write(SecretName("database/password"), password) }
+vault.read(SecretName("database/password")) { password -> connect(password) }
+```
+
+- **One encrypted file**, `data://secrets/vault.krypt`, holds every secret, its name and its times. Krypt encrypts it
+  with AES-256-GCM and binds every part to its place, so a file that was changed, mixed or cut off is refused.
+- **The root key lies in the keychain**, and so does the last revision of the file, so an old file is refused as well.
+
+| System | Where the root key lies | Needs |
+|---|---|---|
+| macOS | The keychain, the protected one for an application with the entitlement | `--enable-native-access=ALL-UNNAMED` |
+| Windows | The Credential Manager, for this computer only | `--enable-native-access=ALL-UNNAMED` |
+| Linux desktop | The Secret Service of GNOME, KDE or KeePassXC, over an encrypted session | - |
+| No keychain | A passphrase, through `Desktop` or the console | `timeouts { start = 5.minutes }` in `kaddon` |
+| Browser | A key of WebCrypto that cannot be read, in IndexedDB | A secure context |
+| Server | A key service of the application, with `keyService(hsm)` | - |
+
+- **A weaker protection is never silent.** A passphrase and the browser degrade the health and are logged as a warning;
+  `minimumProtection = Protection.Keychain` forbids both. A vault never changes to a weaker protection by itself.
+- **The lock** overwrites the keys after `lockAfter` without an access, on `lock()` and when the application stops.
+- **The audit trail** in `logs://secrets/audit.log` tells every access, never a value. Its lines are chained and sealed;
+  `maintenance.verifyAudit()` finds a change. With `isRequired`, an access that cannot be recorded is refused.
+- **There is no way back without the root key.** When the keychain is lost, such as after an administrator reset the
+  password of a user, the secrets are lost too, and `maintenance.reset()` begins a new vault. Keep the originals where
+  they can be entered again.
+
+[SECURITY.md](SECURITY.md#the-vault) tells what the vault protects against and what it does not.
 
 ### Translations
 

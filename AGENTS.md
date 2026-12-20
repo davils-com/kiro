@@ -10,6 +10,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 
 | Module | Artifact | Purpose |
 |---|---|---|
+| `kiro-platform/kiro-platform-foreign` | `com.davils:kiro-platform-foreign` | Native functions through `java.lang.foreign` and the session bus of a Linux desktop, on the JVM only; everything in it is `@DavilsInternal` |
 | `kiro-ui/kiro-ui-core` | `com.davils:kiro-ui-core` | The theme: color roles, typography and the bundled fonts, radii, spacing, border widths, elevation, motion, the focus ring, icon tokens, interaction states and the `ComponentStyles` registry |
 | `kiro-ui/kiro-ui-icons` | `com.davils:kiro-ui-icons` | The `Icon` composable and the complete Lucide set, generated from the SVGs of the pinned Lucide release |
 | `kiro-ui/kiro-ui-components` | `com.davils:kiro-ui-components` | The components, from buttons and inputs to menus, dialogs, tables, calendars and charts |
@@ -26,6 +27,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-application/kiro-application-addon/kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon, the only part of Kiro that touches a file, with Katalog |
 | `kiro-application/kiro-application-addon/kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon, which runs kheck |
 | `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon, which ties an application to the process of the JVM or to the window of the browser through Knot |
+| `kiro-application/kiro-application-addon/kiro-application-addon-secret` | `com.davils:kiro-application-addon-secret` | The `Secrets` addon: the encrypted vault, its key guards, the keychains of the systems, the lock and the audit trail |
 | `kiro-application/kiro-application-addon/kiro-application-addon-shortcut` | `com.davils:kiro-application-addon-shortcut` | The `Shortcuts` addon: actions, contexts and key sequences, the keymap with its conflicts, the host that carries them out, the overview and the capture of keys; it knows nothing of the navigation, which builds on it |
 | `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
 | `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | `testApplication`, and the test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory |
@@ -41,8 +43,8 @@ The root package of a module is `com.davils.kiro.<module without kiro- and with 
 
 ## Targets
 
-Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`
-and `kiro-application-addon-desktop`.
+Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`,
+`kiro-application-addon-desktop` and `kiro-platform-foreign`.
 
 - `kiro-application-core` has no user interface, no Compose and no code of a platform. It applies `kiro.kotlin-library`
   and holds `kiro { }` in its root package, the extension points of an application in `failure`, `logging`,
@@ -200,7 +202,7 @@ The test rules of Kore apply. In addition:
 ## Application framework
 
 The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation`, `Shortcuts`, `Desktop`, `Logging`,
-`Process`, `FileSystem`, `Config` and `Translation` in the modules of `kiro-application-addon`; the addon system is
+`Process`, `FileSystem`, `Config`, `Secrets` and `Translation` in the modules of `kiro-application-addon`; the addon system is
 [Kaddon](https://github.com/davils-com/kaddon). An application describes itself with `kiro { }` and installs the addons
 of Kiro next to its own in its `kaddon { }`, such as `install(Navigation) { … }` and `install(Process)`. There is no
 other kind of addon and no block of `kiro { }` for one. These rules keep them fit for critical infrastructure:
@@ -252,8 +254,8 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
 
 - **Only `FileSystem` touches a file.** Every other module of Kiro reads and writes through the file system of Katalog
   that the addon hands out, by the schemes `config`, `data`, `cache`, `state`, `logs`, `system` and `policy`. The one
-  exception is `TransferFile` of `kiro-ui-transfer`, which reads, never writes, a file a person dropped or pasted, up to
-  a limit the caller names; `kiro-ui` cannot depend on an addon.
+  exception is `TransferFile` of `kiro-ui-transfer`, which reads, never writes, a file a person dropped or pasted through
+  `katalog-files`, up to a limit the caller names; `kiro-ui` cannot depend on an addon.
 - **`FileSystem` is the second exception to "its stop closes".** It closes in the phase `Flush` after the task
   `kiro.<name>.logging`, whose name a test guards, because the logging may write to a file until then, and in its stop
   only when it is unloaded.
@@ -271,6 +273,24 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
   is never written over.
 - **No record, event or `toString` shows a value**, and a definition with secrets refuses them in plain text. The one
   exception is a binding of `Shortcuts` that was read and checked, because a conflict cannot be found without its keys.
+
+## Secrets
+
+- **Files go through Katalog only.** The addons use the file system `FileSystem` hands out, a module below them
+  `katalog-files`, and neither ever `java.nio.file` or `java.io`. That holds for tests and their fixtures as well.
+- **The file comes first, the keychain second.** A change is written to the file, and then the root key and the revision
+  to the keychain, so a stop in between never locks anyone out. `VaultStore` is the only place that does either.
+- **A vault never gets weaker by itself.** Only `KeychainFailure.Absent` leads to a passphrase, and only for a new
+  vault. Every other failure is told and leaves the vault closed.
+- **Everything that is read from the file is hostile.** `ByteReader` checks a length before it takes it, `AttackTest`
+  changes every byte, and a new field of the file is part of what is authenticated.
+- **A new kind of failure is a value of `SecretFailure`**, never an exception that leaves the addon.
+- **No value leaves the vault but through a block.** No record, event, line of the audit trail, exception or `toString`
+  shows one; `AttackTest` looks for it.
+- **A keychain keeps `keepsItsContract`.** The test runs against fakes everywhere, against the Credential Manager on the
+  pipeline, and against the one of this computer with `KIRO_KEYCHAIN_TESTS=true`. It uses names of its own below
+  `com.davils.kiro.test` and deletes them.
+- **What the numbers of Windows and macOS mean** comes from their headers and is never guessed.
 
 ## Transfer and notifications
 
