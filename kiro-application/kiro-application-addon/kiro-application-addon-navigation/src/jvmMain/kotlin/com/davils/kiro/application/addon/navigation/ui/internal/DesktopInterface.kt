@@ -20,6 +20,7 @@ import androidx.compose.ui.window.awaitApplication
 import com.davils.kaddon.core.Host
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.extension.Extensions
+import com.davils.kiro.application.addon.navigation.ui.ApplicationDialog
 import com.davils.kiro.application.addon.navigation.ui.ApplicationPart
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
@@ -38,6 +39,7 @@ internal class DesktopInterface(
     private val main: WindowKind,
     private val screens: Extensions<StartScreen>,
     private val parts: Extensions<ApplicationPart>,
+    private val dialogs: Extensions<ApplicationDialog>,
 ) : ApplicationInterface {
     override fun check(host: Host) {
         val extension = screens.values.value.firstOrNull() ?: return
@@ -64,6 +66,7 @@ internal class DesktopInterface(
             main = main,
             screen = extension?.value,
             parts = parts,
+            dialogs = dialogs,
         )
     }
 }

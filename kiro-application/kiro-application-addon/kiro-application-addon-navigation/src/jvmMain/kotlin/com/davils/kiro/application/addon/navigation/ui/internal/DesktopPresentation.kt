@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.navigation.ui.internal
 import com.davils.kaddon.core.addon.AddonSetup
 import com.davils.kiro.application.addon.navigation.NavigationConfiguration
 import com.davils.kiro.application.addon.navigation.Router
+import com.davils.kiro.application.addon.navigation.ui.ApplicationDialogs
 import com.davils.kiro.application.addon.navigation.ui.ApplicationParts
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
@@ -35,6 +36,7 @@ internal class DesktopPresentation(private val desktop: DesktopInterfaceConfigur
     ): ApplicationInterface {
         val screens = setup.declare(StartScreens)
         val parts = setup.declare(ApplicationParts)
+        val dialogs = setup.declare(ApplicationDialogs)
         val kinds = setup.configuration.kinds
         return DesktopInterface(
             configuration = configuration,
@@ -42,6 +44,7 @@ internal class DesktopPresentation(private val desktop: DesktopInterfaceConfigur
             main = kinds.first(),
             screens = screens,
             parts = parts,
+            dialogs = dialogs,
         )
     }
 

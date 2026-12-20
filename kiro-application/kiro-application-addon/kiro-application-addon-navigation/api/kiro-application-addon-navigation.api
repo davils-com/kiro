@@ -1437,6 +1437,10 @@ public final class com/davils/kiro/application/addon/navigation/state/WindowSnap
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class com/davils/kiro/application/addon/navigation/ui/ApplicationDialog {
+	public abstract fun Content (Landroidx/compose/ui/window/ApplicationScope;Landroidx/compose/runtime/Composer;I)V
+}
+
 public abstract interface class com/davils/kiro/application/addon/navigation/ui/ApplicationPart {
 	public abstract fun Content (Landroidx/compose/ui/window/ApplicationScope;Lcom/davils/kiro/application/addon/navigation/ui/DesktopSession;Landroidx/compose/runtime/Composer;I)V
 }
@@ -1453,6 +1457,7 @@ public final class com/davils/kiro/application/addon/navigation/ui/ApplicationSt
 }
 
 public final class com/davils/kiro/application/addon/navigation/ui/DesktopExtensionsKt {
+	public static final fun getApplicationDialogs ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 	public static final fun getApplicationParts ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 	public static final fun getStartScreens ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }

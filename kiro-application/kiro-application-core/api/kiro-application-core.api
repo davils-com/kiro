@@ -109,6 +109,52 @@ public abstract interface class com/davils/kiro/application/core/logging/Logging
 	public abstract fun open (Lcom/davils/kiro/application/core/logging/LoggingContext;)Lcom/davils/kiro/application/core/logging/ApplicationLogging;
 }
 
+public final class com/davils/kiro/application/core/passphrase/ApplicationPassphrasesKt {
+	public static final fun getApplicationPassphrases ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public abstract interface class com/davils/kiro/application/core/passphrase/PassphraseAnswer {
+}
+
+public final class com/davils/kiro/application/core/passphrase/PassphraseAnswer$Cancelled : com/davils/kiro/application/core/passphrase/PassphraseAnswer {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/passphrase/PassphraseAnswer$Cancelled;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/passphrase/PassphraseAnswer$Given : com/davils/kiro/application/core/passphrase/PassphraseAnswer {
+	public fun <init> ([C)V
+	public final fun getCharacters ()[C
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/passphrase/PassphraseAnswer$Unavailable : com/davils/kiro/application/core/passphrase/PassphraseAnswer {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/passphrase/PassphraseAnswer$Unavailable;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/passphrase/PassphrasePrompt {
+	public abstract fun ask (Lcom/davils/kiro/application/core/passphrase/PassphraseRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/passphrase/PassphrasePurpose : java/lang/Enum {
+	public static final field Create Lcom/davils/kiro/application/core/passphrase/PassphrasePurpose;
+	public static final field Unlock Lcom/davils/kiro/application/core/passphrase/PassphrasePurpose;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/passphrase/PassphrasePurpose;
+	public static fun values ()[Lcom/davils/kiro/application/core/passphrase/PassphrasePurpose;
+}
+
+public final class com/davils/kiro/application/core/passphrase/PassphraseRequest {
+	public fun <init> (Lcom/davils/kiro/application/core/passphrase/PassphrasePurpose;II)V
+	public synthetic fun <init> (Lcom/davils/kiro/application/core/passphrase/PassphrasePurpose;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempt ()I
+	public final fun getMinimumLength ()I
+	public final fun getPurpose ()Lcom/davils/kiro/application/core/passphrase/PassphrasePurpose;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kiro/application/core/process/ApplicationProcess {
 	public fun ended (Lcom/davils/knot/shutdown/report/ShutdownReport;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun release ()V
