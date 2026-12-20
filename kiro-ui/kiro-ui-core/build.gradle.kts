@@ -29,6 +29,7 @@ dependencies {
     commonMainApi(libs.kore.core)
     commonMainApi(libs.bundles.compose)
     commonMainImplementation(libs.compose.resources)
+    jvmMainImplementation(libs.jbr.api)
 
     constraints {
         jvmMainApi(libs.jbr.api)

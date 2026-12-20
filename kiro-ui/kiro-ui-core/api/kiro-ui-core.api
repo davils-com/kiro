@@ -1,29 +1,31 @@
 public final class com/davils/kiro/ui/core/IconTokens {
 	public static final field $stable I
 	public fun <init> ()V
-	public synthetic fun <init> (FFZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (FFZLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-8Feqmps (FFZ)Lcom/davils/kiro/ui/core/IconTokens;
-	public static synthetic fun copy-8Feqmps$default (Lcom/davils/kiro/ui/core/IconTokens;FFZILjava/lang/Object;)Lcom/davils/kiro/ui/core/IconTokens;
+	public synthetic fun <init> (FFZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFZZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-kHDZbjc (FFZZ)Lcom/davils/kiro/ui/core/IconTokens;
+	public static synthetic fun copy-kHDZbjc$default (Lcom/davils/kiro/ui/core/IconTokens;FFZZILjava/lang/Object;)Lcom/davils/kiro/ui/core/IconTokens;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getSize-D9Ej5fM ()F
 	public final fun getStrokeWidth ()F
 	public fun hashCode ()I
 	public final fun isNonScalingStroke ()Z
+	public final fun isScaledWithText ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/ui/core/Theme {
 	public static final field $stable I
 	public static final field Companion Lcom/davils/kiro/ui/core/Theme$Companion;
-	public fun <init> (Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/typography/Typography;Lcom/davils/kiro/ui/core/shape/Radii;Lcom/davils/kiro/ui/core/spacing/Spacing;Lcom/davils/kiro/ui/core/style/BorderWidths;Lcom/davils/kiro/ui/core/elevation/Shadows;Lcom/davils/kiro/ui/core/motion/Motion;Lcom/davils/kiro/ui/core/focus/FocusRing;Lcom/davils/kiro/ui/core/IconTokens;Lcom/davils/kiro/ui/core/style/ComponentStyles;ZLandroidx/compose/ui/text/intl/LocaleList;Lcom/davils/kiro/translation/core/format/Formats;)V
-	public synthetic fun <init> (Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/typography/Typography;Lcom/davils/kiro/ui/core/shape/Radii;Lcom/davils/kiro/ui/core/spacing/Spacing;Lcom/davils/kiro/ui/core/style/BorderWidths;Lcom/davils/kiro/ui/core/elevation/Shadows;Lcom/davils/kiro/ui/core/motion/Motion;Lcom/davils/kiro/ui/core/focus/FocusRing;Lcom/davils/kiro/ui/core/IconTokens;Lcom/davils/kiro/ui/core/style/ComponentStyles;ZLandroidx/compose/ui/text/intl/LocaleList;Lcom/davils/kiro/translation/core/format/Formats;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy (Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/typography/Typography;Lcom/davils/kiro/ui/core/shape/Radii;Lcom/davils/kiro/ui/core/spacing/Spacing;Lcom/davils/kiro/ui/core/style/BorderWidths;Lcom/davils/kiro/ui/core/elevation/Shadows;Lcom/davils/kiro/ui/core/motion/Motion;Lcom/davils/kiro/ui/core/focus/FocusRing;Lcom/davils/kiro/ui/core/IconTokens;Lcom/davils/kiro/ui/core/style/ComponentStyles;ZLandroidx/compose/ui/text/intl/LocaleList;Lcom/davils/kiro/translation/core/format/Formats;)Lcom/davils/kiro/ui/core/Theme;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/typography/Typography;Lcom/davils/kiro/ui/core/shape/Radii;Lcom/davils/kiro/ui/core/spacing/Spacing;Lcom/davils/kiro/ui/core/style/BorderWidths;Lcom/davils/kiro/ui/core/elevation/Shadows;Lcom/davils/kiro/ui/core/motion/Motion;Lcom/davils/kiro/ui/core/focus/FocusRing;Lcom/davils/kiro/ui/core/IconTokens;Lcom/davils/kiro/ui/core/style/ComponentStyles;ZLandroidx/compose/ui/text/intl/LocaleList;Lcom/davils/kiro/translation/core/format/Formats;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/Theme;
+	public fun <init> (Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/typography/Typography;Lcom/davils/kiro/ui/core/shape/Radii;Lcom/davils/kiro/ui/core/spacing/Spacing;Lcom/davils/kiro/ui/core/style/BorderWidths;Lcom/davils/kiro/ui/core/elevation/Shadows;Lcom/davils/kiro/ui/core/motion/Motion;Lcom/davils/kiro/ui/core/focus/FocusRing;Lcom/davils/kiro/ui/core/IconTokens;Lcom/davils/kiro/ui/core/style/ComponentStyles;ZLcom/davils/kiro/ui/core/accessibility/Contrast;Landroidx/compose/ui/text/intl/LocaleList;Lcom/davils/kiro/translation/core/format/Formats;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/typography/Typography;Lcom/davils/kiro/ui/core/shape/Radii;Lcom/davils/kiro/ui/core/spacing/Spacing;Lcom/davils/kiro/ui/core/style/BorderWidths;Lcom/davils/kiro/ui/core/elevation/Shadows;Lcom/davils/kiro/ui/core/motion/Motion;Lcom/davils/kiro/ui/core/focus/FocusRing;Lcom/davils/kiro/ui/core/IconTokens;Lcom/davils/kiro/ui/core/style/ComponentStyles;ZLcom/davils/kiro/ui/core/accessibility/Contrast;Landroidx/compose/ui/text/intl/LocaleList;Lcom/davils/kiro/translation/core/format/Formats;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/typography/Typography;Lcom/davils/kiro/ui/core/shape/Radii;Lcom/davils/kiro/ui/core/spacing/Spacing;Lcom/davils/kiro/ui/core/style/BorderWidths;Lcom/davils/kiro/ui/core/elevation/Shadows;Lcom/davils/kiro/ui/core/motion/Motion;Lcom/davils/kiro/ui/core/focus/FocusRing;Lcom/davils/kiro/ui/core/IconTokens;Lcom/davils/kiro/ui/core/style/ComponentStyles;ZLcom/davils/kiro/ui/core/accessibility/Contrast;Landroidx/compose/ui/text/intl/LocaleList;Lcom/davils/kiro/translation/core/format/Formats;)Lcom/davils/kiro/ui/core/Theme;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/core/color/Colors;Lcom/davils/kiro/ui/core/typography/Typography;Lcom/davils/kiro/ui/core/shape/Radii;Lcom/davils/kiro/ui/core/spacing/Spacing;Lcom/davils/kiro/ui/core/style/BorderWidths;Lcom/davils/kiro/ui/core/elevation/Shadows;Lcom/davils/kiro/ui/core/motion/Motion;Lcom/davils/kiro/ui/core/focus/FocusRing;Lcom/davils/kiro/ui/core/IconTokens;Lcom/davils/kiro/ui/core/style/ComponentStyles;ZLcom/davils/kiro/ui/core/accessibility/Contrast;Landroidx/compose/ui/text/intl/LocaleList;Lcom/davils/kiro/translation/core/format/Formats;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/Theme;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBorders ()Lcom/davils/kiro/ui/core/style/BorderWidths;
 	public final fun getColors ()Lcom/davils/kiro/ui/core/color/Colors;
 	public final fun getComponents ()Lcom/davils/kiro/ui/core/style/ComponentStyles;
+	public final fun getContrast ()Lcom/davils/kiro/ui/core/accessibility/Contrast;
 	public final fun getFocusRing ()Lcom/davils/kiro/ui/core/focus/FocusRing;
 	public final fun getFormats ()Lcom/davils/kiro/translation/core/format/Formats;
 	public final fun getIcons ()Lcom/davils/kiro/ui/core/IconTokens;
@@ -42,13 +44,101 @@ public final class com/davils/kiro/ui/core/Theme$Companion {
 	public final fun dark (Lcom/davils/kiro/ui/core/color/Colors;)Lcom/davils/kiro/ui/core/Theme;
 	public static synthetic fun dark$default (Lcom/davils/kiro/ui/core/Theme$Companion;Lcom/davils/kiro/ui/core/color/Colors;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/Theme;
 	public final fun getCurrent (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/core/Theme;
+	public final fun highContrast (Z)Lcom/davils/kiro/ui/core/Theme;
 	public final fun light (Lcom/davils/kiro/ui/core/color/Colors;)Lcom/davils/kiro/ui/core/Theme;
 	public static synthetic fun light$default (Lcom/davils/kiro/ui/core/Theme$Companion;Lcom/davils/kiro/ui/core/color/Colors;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/Theme;
+	public final fun of (Lcom/davils/kiro/ui/core/accessibility/SystemPalette;)Lcom/davils/kiro/ui/core/Theme;
 }
 
 public final class com/davils/kiro/ui/core/ThemeProviderKt {
 	public static final fun ApplicationThemeProvider (Lcom/davils/kiro/ui/core/Theme;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 	public static final fun ThemeProvider (Lcom/davils/kiro/ui/core/Theme;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+}
+
+public final class com/davils/kiro/ui/core/accessibility/AccessibilityPreferences {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/ui/core/accessibility/Contrast;ZFLcom/davils/kiro/ui/core/accessibility/SystemPalette;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/core/accessibility/Contrast;ZFLcom/davils/kiro/ui/core/accessibility/SystemPalette;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Lcom/davils/kiro/ui/core/accessibility/Contrast;ZFLcom/davils/kiro/ui/core/accessibility/SystemPalette;)Lcom/davils/kiro/ui/core/accessibility/AccessibilityPreferences;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/core/accessibility/AccessibilityPreferences;Lcom/davils/kiro/ui/core/accessibility/Contrast;ZFLcom/davils/kiro/ui/core/accessibility/SystemPalette;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/accessibility/AccessibilityPreferences;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContrast ()Lcom/davils/kiro/ui/core/accessibility/Contrast;
+	public final fun getPalette ()Lcom/davils/kiro/ui/core/accessibility/SystemPalette;
+	public final fun getTextScale ()F
+	public fun hashCode ()I
+	public final fun isMotionReduced ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/accessibility/AnnouncementsKt {
+	public static final fun announced (Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/ui/core/accessibility/Urgency;)Landroidx/compose/ui/Modifier;
+	public static synthetic fun announced$default (Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/ui/core/accessibility/Urgency;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+}
+
+public abstract interface class com/davils/kiro/ui/core/accessibility/Announcer {
+	public static final field Companion Lcom/davils/kiro/ui/core/accessibility/Announcer$Companion;
+	public abstract fun announce (Ljava/lang/String;Lcom/davils/kiro/ui/core/accessibility/Urgency;)V
+}
+
+public final class com/davils/kiro/ui/core/accessibility/Announcer$Companion {
+	public final fun getSystem ()Lcom/davils/kiro/ui/core/accessibility/Announcer;
+}
+
+public final class com/davils/kiro/ui/core/accessibility/Contrast : java/lang/Enum {
+	public static final field High Lcom/davils/kiro/ui/core/accessibility/Contrast;
+	public static final field Standard Lcom/davils/kiro/ui/core/accessibility/Contrast;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/core/accessibility/Contrast;
+	public static fun values ()[Lcom/davils/kiro/ui/core/accessibility/Contrast;
+}
+
+public final class com/davils/kiro/ui/core/accessibility/LocalAccessibilityPreferencesKt {
+	public static final fun getLocalAccessibilityPreferences ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class com/davils/kiro/ui/core/accessibility/LocalAnnouncerKt {
+	public static final fun getLocalAnnouncer ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class com/davils/kiro/ui/core/accessibility/PanesKt {
+	public static final fun pane (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Z)Landroidx/compose/ui/Modifier;
+	public static synthetic fun pane$default (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+}
+
+public abstract interface class com/davils/kiro/ui/core/accessibility/PreferenceSource {
+	public abstract fun watch ()Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/davils/kiro/ui/core/accessibility/SystemPalette {
+	public static final field $stable I
+	public synthetic fun <init> (JJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-4JmcsL4 (JJJJJJJ)Lcom/davils/kiro/ui/core/accessibility/SystemPalette;
+	public static synthetic fun copy-4JmcsL4$default (Lcom/davils/kiro/ui/core/accessibility/SystemPalette;JJJJJJJILjava/lang/Object;)Lcom/davils/kiro/ui/core/accessibility/SystemPalette;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackground-0d7_KjU ()J
+	public final fun getControl-0d7_KjU ()J
+	public final fun getControlForeground-0d7_KjU ()J
+	public final fun getDisabledForeground-0d7_KjU ()J
+	public final fun getForeground-0d7_KjU ()J
+	public final fun getHighlight-0d7_KjU ()J
+	public final fun getHighlightForeground-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/accessibility/TextScaleKt {
+	public static final fun ZoomedWithText (FLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun linesScaledWithText (ILandroidx/compose/runtime/Composer;I)I
+	public static final fun scaledWithText-8Feqmps (FLandroidx/compose/runtime/Composer;I)F
+}
+
+public final class com/davils/kiro/ui/core/accessibility/Urgency : java/lang/Enum {
+	public static final field Assertive Lcom/davils/kiro/ui/core/accessibility/Urgency;
+	public static final field Polite Lcom/davils/kiro/ui/core/accessibility/Urgency;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/core/accessibility/Urgency;
+	public static fun values ()[Lcom/davils/kiro/ui/core/accessibility/Urgency;
 }
 
 public final class com/davils/kiro/ui/core/color/ChartColors {
@@ -108,8 +198,11 @@ public final class com/davils/kiro/ui/core/color/Colors {
 }
 
 public final class com/davils/kiro/ui/core/color/Colors$Companion {
-	public final fun dark ()Lcom/davils/kiro/ui/core/color/Colors;
-	public final fun light ()Lcom/davils/kiro/ui/core/color/Colors;
+	public final fun dark (Lcom/davils/kiro/ui/core/accessibility/Contrast;)Lcom/davils/kiro/ui/core/color/Colors;
+	public static synthetic fun dark$default (Lcom/davils/kiro/ui/core/color/Colors$Companion;Lcom/davils/kiro/ui/core/accessibility/Contrast;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/color/Colors;
+	public final fun light (Lcom/davils/kiro/ui/core/accessibility/Contrast;)Lcom/davils/kiro/ui/core/color/Colors;
+	public static synthetic fun light$default (Lcom/davils/kiro/ui/core/color/Colors$Companion;Lcom/davils/kiro/ui/core/accessibility/Contrast;ILjava/lang/Object;)Lcom/davils/kiro/ui/core/color/Colors;
+	public final fun of (Lcom/davils/kiro/ui/core/accessibility/SystemPalette;)Lcom/davils/kiro/ui/core/color/Colors;
 }
 
 public final class com/davils/kiro/ui/core/color/Oklch {
@@ -591,6 +684,43 @@ public final class com/davils/kiro/ui/core/style/StyleKey {
 	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public final fun defaultFor (Lcom/davils/kiro/ui/core/Theme;)Ljava/lang/Object;
 	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/testing/AccessibilityAuditKt {
+	public static final fun accessibilityFindingsOf (Ljava/lang/Iterable;)Ljava/util/List;
+}
+
+public final class com/davils/kiro/ui/core/testing/AccessibilityFinding {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/core/testing/AccessibilityRule;Ljava/lang/String;Landroidx/compose/ui/geometry/Rect;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBounds ()Landroidx/compose/ui/geometry/Rect;
+	public final fun getElement ()Ljava/lang/String;
+	public final fun getRule ()Lcom/davils/kiro/ui/core/testing/AccessibilityRule;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/testing/AccessibilityRule : java/lang/Enum {
+	public static final field KnownRole Lcom/davils/kiro/ui/core/testing/AccessibilityRule;
+	public static final field LabelledField Lcom/davils/kiro/ui/core/testing/AccessibilityRule;
+	public static final field LargeTarget Lcom/davils/kiro/ui/core/testing/AccessibilityRule;
+	public static final field NamedControl Lcom/davils/kiro/ui/core/testing/AccessibilityRule;
+	public static final field TitledDialog Lcom/davils/kiro/ui/core/testing/AccessibilityRule;
+	public static final field UncutText Lcom/davils/kiro/ui/core/testing/AccessibilityRule;
+	public final fun getCriterion ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/core/testing/AccessibilityRule;
+	public static fun values ()[Lcom/davils/kiro/ui/core/testing/AccessibilityRule;
+}
+
+public final class com/davils/kiro/ui/core/testing/AnnouncerMock : com/davils/kiro/ui/core/accessibility/Announcer {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun announce (Ljava/lang/String;Lcom/davils/kiro/ui/core/accessibility/Urgency;)V
+	public final fun clear ()V
+	public final fun getAnnouncements ()Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
 }
 

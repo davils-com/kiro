@@ -19,10 +19,15 @@ package com.davils.kiro.ui.core
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.locale.Language
+import com.davils.kiro.ui.core.accessibility.Contrast
+import com.davils.kiro.ui.core.accessibility.SystemPalette
 import com.davils.kiro.ui.core.color.Colors
+import com.davils.kiro.ui.core.elevation.ShadowStrength
 import com.davils.kiro.ui.core.elevation.Shadows
 import com.davils.kiro.ui.core.focus.FocusRing
 import com.davils.kiro.ui.core.motion.Motion
@@ -49,6 +54,8 @@ import com.davils.kiro.ui.core.typography.Typography
  * @property icons how icons are drawn by default.
  * @property components the overrides of the styles of the components.
  * @property isDark whether the theme is dark, which some styles use to pick their tints.
+ * @property contrast how strongly the theme sets things apart, which some styles use to draw a solid border or color in
+ * place of a tint.
  * @property localeList the languages text is shaped for, or null for the languages of the platform.
  * @property formats the language and the formats of the built-in texts of the components. While its language is the
  * root, a [ThemeProvider] replaces it by the one of the application.
@@ -67,6 +74,7 @@ public class Theme(
     public val icons: IconTokens = IconTokens(),
     public val components: ComponentStyles = ComponentStyles.Default,
     public val isDark: Boolean = false,
+    public val contrast: Contrast = Contrast.Standard,
     public val localeList: LocaleList? = null,
     public val formats: Formats = Formats(Language.Root),
 ) {
@@ -84,6 +92,7 @@ public class Theme(
      * @param icons the new value of [icons].
      * @param components the new value of [components].
      * @param isDark the new value of [isDark].
+     * @param contrast the new value of [contrast].
      * @param localeList the new value of [localeList].
      * @param formats the new value of [formats].
      * @return the copy.
@@ -101,6 +110,7 @@ public class Theme(
         icons: IconTokens = this.icons,
         components: ComponentStyles = this.components,
         isDark: Boolean = this.isDark,
+        contrast: Contrast = this.contrast,
         localeList: LocaleList? = this.localeList,
         formats: Formats = this.formats,
     ): Theme = Theme(
@@ -115,6 +125,7 @@ public class Theme(
         icons = icons,
         components = components,
         isDark = isDark,
+        contrast = contrast,
         localeList = localeList,
         formats = formats,
     )
@@ -135,6 +146,7 @@ public class Theme(
         "icons=$icons, " +
         "components=$components, " +
         "isDark=$isDark, " +
+        "contrast=$contrast, " +
         "localeList=${localeList ?: "null"}, " +
         "formats=$formats)"
 
@@ -150,6 +162,7 @@ public class Theme(
         icons,
         components,
         isDark,
+        contrast,
         localeList,
         formats,
     )
@@ -188,5 +201,39 @@ public class Theme(
          * @since 1.0.0
          */
         public fun dark(colors: Colors = Colors.dark()): Theme = Theme(colors = colors, isDark = true)
+
+        /**
+         * Returns the theme of Kiro for a person who needs a strong contrast: solid borders in place of shadows, a full
+         * focus ring and texts with a contrast of at least 7 to 1.
+         *
+         * @param isDark whether the theme is dark.
+         * @return the theme with the contrast [Contrast.High].
+         * @since 1.0.0
+         */
+        public fun highContrast(isDark: Boolean): Theme {
+            val colors = Colors.dark(Contrast.High).takeIf { isDark } ?: Colors.light(Contrast.High)
+            return contrasting(colors = colors, isDark = isDark)
+        }
+
+        /**
+         * Returns the theme of Kiro in the colors a person chose in the system.
+         *
+         * @param palette the colors of the system.
+         * @return the theme with the contrast [Contrast.High].
+         * @since 1.0.0
+         */
+        public fun of(palette: SystemPalette): Theme {
+            val isDark = palette.background.luminance() < palette.foreground.luminance()
+            return contrasting(colors = Colors.of(palette), isDark = isDark)
+        }
+
+        private fun contrasting(colors: Colors, isDark: Boolean): Theme = Theme(
+            colors = colors,
+            borders = BorderWidths(thin = 2.dp, thick = 3.dp),
+            shadows = Shadows.from(color = colors.shadow, strength = ShadowStrength(faint = 0f, soft = 0f, deep = 0f)),
+            focusRing = FocusRing(alpha = 1f),
+            isDark = isDark,
+            contrast = Contrast.High,
+        )
     }
 }

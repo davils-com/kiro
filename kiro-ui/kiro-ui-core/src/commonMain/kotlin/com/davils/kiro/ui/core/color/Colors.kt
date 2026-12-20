@@ -18,6 +18,8 @@ package com.davils.kiro.ui.core.color
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import com.davils.kiro.ui.core.accessibility.Contrast
+import com.davils.kiro.ui.core.accessibility.SystemPalette
 
 /**
  * The color roles of a theme. Every color that a component of Kiro draws comes from one of these roles, directly or
@@ -238,17 +240,35 @@ public class Colors(
         /**
          * Returns the light color scheme of Kiro: dark text on white surfaces with a violet primary color.
          *
+         * @param contrast how strongly the colors are set apart.
          * @return the light color scheme.
          * @since 1.0.0
          */
-        public fun light(): Colors = ColorPresets.light
+        public fun light(contrast: Contrast = Contrast.Standard): Colors = when (contrast) {
+            Contrast.Standard -> ColorPresets.light
+            Contrast.High -> HighContrastPresets.light
+        }
 
         /**
          * Returns the dark color scheme of Kiro: light text on near black surfaces with a violet primary color.
          *
+         * @param contrast how strongly the colors are set apart.
          * @return the dark color scheme.
          * @since 1.0.0
          */
-        public fun dark(): Colors = ColorPresets.dark
+        public fun dark(contrast: Contrast = Contrast.Standard): Colors = when (contrast) {
+            Contrast.Standard -> ColorPresets.dark
+            Contrast.High -> HighContrastPresets.dark
+        }
+
+        /**
+         * Returns the color scheme of a person who chose the colors of the system themselves. It uses no other color,
+         * so a status or a destructive action shows itself by its icon and its text.
+         *
+         * @param palette the colors of the system.
+         * @return the color scheme.
+         * @since 1.0.0
+         */
+        public fun of(palette: SystemPalette): Colors = colorsOf(palette = palette, base = ColorPresets.light)
     }
 }

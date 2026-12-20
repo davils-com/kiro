@@ -20,13 +20,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.Density
 import com.davils.kiro.translation.core.locale.Language
+import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.FocusRegions
@@ -45,8 +49,9 @@ internal val LocalTheme: ProvidableCompositionLocal<Theme> = staticCompositionLo
  * Provides a theme to its content, together with the content color, the body text style and the tracking of the
  * input modality that decides when controls show their focus ring.
  *
- * Place it once at the root of a window or of a screen. A nested provider replaces the theme for its own content
- * and reuses the input modality of the outer provider. If the typography of [theme] uses
+ * Place it once at the root of a window or of a screen, where it also scales the texts as the
+ * [LocalAccessibilityPreferences] ask for. A nested provider replaces the theme for its own content and reuses the
+ * input modality and the scale of the outer provider. If the typography of [theme] uses
  * [com.davils.kiro.ui.core.typography.FontFamilies.Bundled], the provider loads the bundled fonts and hands its
  * content a theme with the loaded families. A theme without a language of its own gets the one of [LocalFormats].
  *
@@ -114,12 +119,23 @@ private fun withFormats(theme: Theme): Theme {
 }
 
 @Composable
+@ReadOnlyComposable
+private fun scaled(density: Density): Density {
+    val scale = LocalAccessibilityPreferences.current.textScale
+    return Density(density = density.density, fontScale = density.fontScale * scale)
+}
+
+@Composable
 private fun InputModalityScope(content: @Composable () -> Unit) {
     if (LocalInputModality.current != null) return content()
     val modality = remember { InputModality() }
     val scope = remember { FocusScopeState() }
     val regions = remember { FocusRegions() }
-    CompositionLocalProvider(LocalInputModality provides modality, LocalFocusRegions provides regions) {
+    CompositionLocalProvider(
+        LocalInputModality provides modality,
+        LocalFocusRegions provides regions,
+        LocalDensity provides scaled(LocalDensity.current),
+    ) {
         Box(
             modifier = Modifier.trackInputModality(modality).focusScope(scope),
             propagateMinConstraints = true,

@@ -19,6 +19,8 @@ package com.davils.kiro.ui.core.fixture
 import androidx.compose.ui.graphics.Color
 import com.davils.kiro.ui.core.IconTokens
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
+import com.davils.kiro.ui.core.accessibility.SystemPalette
 import com.davils.kiro.ui.core.color.Colors
 import com.davils.kiro.ui.core.color.Oklch
 import com.davils.kiro.ui.core.elevation.ShadowLayer
@@ -51,11 +53,39 @@ private val defaults: Theme = Theme.light()
 private val red: StateValue<Color> = StateValue(default = Color.Red)
 
 internal fun tokenSamples(): List<TokenSample> = colorSamples() +
+    accessibilitySamples() +
     elevationSamples() +
     motionSamples() +
     shapeSamples() +
     stateSamples() +
     typographySamples()
+
+private fun accessibilitySamples(): List<TokenSample> {
+    val preferences = AccessibilityPreferences()
+    val palette = SystemPalette(
+        background = Color.Black,
+        foreground = Color.White,
+        control = Color.Black,
+        controlForeground = Color.White,
+        highlight = Color.Yellow,
+        highlightForeground = Color.Black,
+        disabledForeground = Color.Gray,
+    )
+    return listOf(
+        TokenSample(
+            name = "AccessibilityPreferences",
+            value = preferences,
+            copy = preferences.copy(),
+            changed = preferences.copy(isMotionReduced = true),
+        ),
+        TokenSample(
+            name = "SystemPalette",
+            value = palette,
+            copy = palette.copy(),
+            changed = palette.copy(highlight = Color.Red),
+        ),
+    )
+}
 
 private fun colorSamples(): List<TokenSample> {
     val colors = Colors.light()

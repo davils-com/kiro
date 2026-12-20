@@ -82,6 +82,8 @@ class InputModalityTest : FunSpec({
         test("starts with the pointer and follows the last input") {
             val modality = InputModality()
 
+            modality.isKeyboard shouldBe true
+            modality.onPointer()
             modality.isKeyboard shouldBe false
             modality.onKeyboard()
             modality.isKeyboard shouldBe true
@@ -91,22 +93,22 @@ class InputModalityTest : FunSpec({
     }
 
     context("focus visible") {
-        test("shows focus once the keyboard is used and hides it after a pointer press") {
+        test("shows focus until a pointer is pressed and again once the keyboard is used") {
             val themed: @Composable (@Composable () -> Unit) -> Unit = { content ->
                 ThemeProvider(theme = Theme.light(), content = content)
             }
 
             focusVisibility(around = themed) { isFocusVisible ->
                 waitForIdle()
-                isFocusVisible() shouldBe false
-
-                onNodeWithTag(TAG).performKeyInput { pressKey(Key.A) }
-                waitForIdle()
                 isFocusVisible() shouldBe true
 
                 onNodeWithTag(TAG).performMouseInput { click() }
                 waitForIdle()
                 isFocusVisible() shouldBe false
+
+                onNodeWithTag(TAG).performKeyInput { pressKey(Key.A) }
+                waitForIdle()
+                isFocusVisible() shouldBe true
             }
         }
 
@@ -120,7 +122,7 @@ class InputModalityTest : FunSpec({
 
         test("is tracked once for nested themes") {
             val initial: Pair<InputModality?, InputModality?> = null to null
-            val (outer, inner) = observed(initial = initial) { observe ->
+            val [outer, inner] = observed(initial = initial) { observe ->
                 ThemeProvider(theme = Theme.light()) {
                     val nearest = LocalInputModality.current
                     ThemeProvider(theme = Theme.dark()) { observe(nearest to LocalInputModality.current) }

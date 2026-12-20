@@ -33,13 +33,12 @@ class ColorsTest : FunSpec({
             hexDistance(actual = colors.foreground, expected = "#0a0a0a") shouldBeLessThanOrEqual 1
         }
 
-        test("draws borders, inputs and muted surfaces in a visible gray") {
+        test("draws borders and muted surfaces in a soft gray") {
             val border = hexDistance(actual = colors.border, expected = "#d9d9d9")
             val muted = hexDistance(actual = colors.muted, expected = "#f0f0f0")
 
             border shouldBeLessThanOrEqual 2
             muted shouldBeLessThanOrEqual 2
-            colors.input shouldBe colors.border
             colors.sidebar.border shouldBe colors.border
         }
 
@@ -64,8 +63,8 @@ class ColorsTest : FunSpec({
     context("dark") {
         val colors = Colors.dark()
 
-        test("uses the darker purple primary of the website") {
-            hexDistance(actual = colors.primary, expected = "#6e11b0") shouldBeLessThanOrEqual 1
+        test("uses a purple primary that stands out from the page") {
+            hexDistance(actual = colors.primary, expected = "#920cf0") shouldBeLessThanOrEqual 1
         }
 
         test("draws borders in white at ten percent") {

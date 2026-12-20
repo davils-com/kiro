@@ -52,10 +52,10 @@ internal object ColorPresets {
             mutedForeground = neutral(lightness = 0.5),
             accent = neutral(lightness = 0.955),
             accentForeground = neutral(lightness = 0.205),
-            destructive = oklch(lightness = 0.577, chroma = 0.245, hue = 27.325),
+            destructive = oklch(lightness = 0.56, chroma = 0.245, hue = 27.325),
             border = neutral(lightness = 0.885),
-            input = neutral(lightness = 0.885),
-            ring = neutral(lightness = 0.708),
+            input = neutral(lightness = 0.63),
+            ring = neutral(lightness = 0.62),
             brand = brand,
             line = foreground.copy(alpha = LINE_ALPHA),
             scrim = black,
@@ -70,7 +70,7 @@ internal object ColorPresets {
                 accent = neutral(lightness = 0.955),
                 accentForeground = neutral(lightness = 0.205),
                 border = neutral(lightness = 0.885),
-                ring = neutral(lightness = 0.708),
+                ring = neutral(lightness = 0.62),
             ),
             status = StatusColors(
                 info = StatusColor(
@@ -89,7 +89,7 @@ internal object ColorPresets {
                     border = oklch(lightness = 0.924, chroma = 0.12, hue = 95.746),
                 ),
                 error = StatusColor(
-                    foreground = oklch(lightness = 0.577, chroma = 0.245, hue = 27.325),
+                    foreground = oklch(lightness = 0.56, chroma = 0.245, hue = 27.325),
                     surface = oklch(lightness = 0.971, chroma = 0.013, hue = 17.38),
                     border = oklch(lightness = 0.885, chroma = 0.062, hue = 18.334),
                 ),
@@ -106,7 +106,7 @@ internal object ColorPresets {
             cardForeground = foreground,
             popover = neutral(lightness = 0.205),
             popoverForeground = foreground,
-            primary = oklch(lightness = 0.438, chroma = 0.218, hue = 303.724),
+            primary = oklch(lightness = 0.54, chroma = 0.28, hue = 302.321),
             primaryForeground = oklch(lightness = 0.977, chroma = 0.014, hue = 308.299),
             secondary = oklch(lightness = 0.274, chroma = 0.006, hue = 286.033),
             secondaryForeground = foreground,
@@ -116,8 +116,8 @@ internal object ColorPresets {
             accentForeground = foreground,
             destructive = oklch(lightness = 0.704, chroma = 0.191, hue = 22.216),
             border = neutral(lightness = 1.0, alpha = 0.1),
-            input = neutral(lightness = 1.0, alpha = 0.15),
-            ring = neutral(lightness = 0.556),
+            input = neutral(lightness = 1.0, alpha = 0.36),
+            ring = neutral(lightness = 0.58),
             brand = brand,
             line = foreground.copy(alpha = LINE_ALPHA),
             scrim = black,
@@ -127,12 +127,12 @@ internal object ColorPresets {
             sidebar = SidebarColors(
                 background = neutral(lightness = 0.205),
                 foreground = foreground,
-                primary = oklch(lightness = 0.627, chroma = 0.265, hue = 303.9),
+                primary = oklch(lightness = 0.558, chroma = 0.288, hue = 302.321),
                 primaryForeground = oklch(lightness = 0.977, chroma = 0.014, hue = 308.299),
                 accent = neutral(lightness = 0.269),
                 accentForeground = foreground,
                 border = neutral(lightness = 1.0, alpha = 0.1),
-                ring = neutral(lightness = 0.556),
+                ring = neutral(lightness = 0.58),
             ),
             status = StatusColors(
                 info = StatusColor(
@@ -158,7 +158,4 @@ internal object ColorPresets {
             ),
         )
     }
-
-    private fun neutral(lightness: Double, alpha: Double = 1.0): Color =
-        oklch(lightness = lightness, chroma = 0.0, hue = 0.0, alpha = alpha)
 }

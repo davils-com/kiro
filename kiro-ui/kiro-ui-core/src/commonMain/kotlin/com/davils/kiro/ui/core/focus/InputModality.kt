@@ -37,12 +37,12 @@ public class InputModality {
     private var textKey: Any? = null
 
     /**
-     * Whether the last input came from the keyboard; false until the first key is pressed and after every press of a
-     * pointer.
+     * Whether the last input came from the keyboard. It is `true` until the first press of a pointer, so that the focus
+     * shows from the first key on.
      *
      * @since 1.0.0
      */
-    public var isKeyboard: Boolean by mutableStateOf(false)
+    public var isKeyboard: Boolean by mutableStateOf(true)
         private set
 
     /**

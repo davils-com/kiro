@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 
 /**
@@ -48,9 +49,11 @@ public fun Icon(
     modifier: Modifier = Modifier,
     style: IconStyle = LocalIconStyle.current,
 ) {
-    val resolved = style.resolve(tokens = Theme.current.icons, contentColor = LocalContentColor.current)
+    val tokens = Theme.current.icons
+    val resolved = style.resolve(tokens = tokens, contentColor = LocalContentColor.current)
+    val size = resolved.size.scaledWithText().takeIf { tokens.isScaledWithText } ?: resolved.size
     val geometry = remember(icon) { icon.toGeometry() }
-    Canvas(modifier = modifier.size(resolved.size).described(contentDescription)) {
+    Canvas(modifier = modifier.size(size).described(contentDescription)) {
         drawIcon(geometry = geometry, style = resolved)
     }
 }
