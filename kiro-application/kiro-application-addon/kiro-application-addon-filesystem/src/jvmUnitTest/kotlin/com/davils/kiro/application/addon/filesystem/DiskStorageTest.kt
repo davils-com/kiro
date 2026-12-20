@@ -25,6 +25,9 @@ import com.davils.katalog.core.writeText
 import com.davils.katalog.directories.HostPath
 import com.davils.kiro.application.addon.filesystem.fixture.APPLICATION
 import com.davils.kiro.application.addon.filesystem.fixture.RecordingLogging
+import com.davils.kiro.application.addon.filesystem.fixture.allowWriting
+import com.davils.kiro.application.addon.filesystem.fixture.forbidWriting
+import com.davils.kiro.application.addon.filesystem.fixture.posixPermissions
 import com.davils.kiro.application.addon.filesystem.fixture.scoped
 import com.davils.kiro.application.addon.filesystem.fixture.studio
 import com.davils.kiro.application.addon.filesystem.internal.SharedDirectory
@@ -39,8 +42,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.attribute.PosixFilePermissions
 
 private const val TEXT: String = "port: 1"
 
@@ -65,11 +66,11 @@ private fun enforcing(parent: File): File {
 }
 
 private fun File.protect() {
-    walkBottomUp().forEach { file -> file.setWritable(false) shouldBe true }
+    walkBottomUp().forEach { file -> file.forbidWriting() }
 }
 
 private fun File.unprotect() {
-    walkTopDown().forEach { file -> file.setWritable(true) shouldBe true }
+    walkTopDown().forEach { file -> file.allowWriting() }
 }
 
 class DiskStorageTest : FunSpec({
@@ -84,8 +85,7 @@ class DiskStorageTest : FunSpec({
                 val schemes = files.mounts.map { mount -> mount.scheme.value }
                 schemes shouldContainAll listOf("config", "data", "cache", "state", "logs")
                 val written = root.walk().single { file -> file.name == "server.yaml" }
-                val permissions = Files.getPosixFilePermissions(written.toPath())
-                PosixFilePermissions.toString(permissions) shouldBe "rw-------"
+                written.posixPermissions()?.let { permissions -> permissions shouldBe "rw-------" }
                 application.stop().isClean shouldBe true
             }
         }
@@ -167,8 +167,9 @@ class DiskStorageTest : FunSpec({
             SharedDirectory(shared.host(), user = "root").isChangeable() shouldBe false
             SharedDirectory(tempdir().host(), user = USER).isChangeable() shouldBe false
             SharedDirectory(shared.host(), user = USER).isChangeable() shouldBe true
-            shared.setWritable(false) shouldBe true
+            shared.forbidWriting()
             SharedDirectory(shared.host(), user = USER).isChangeable() shouldBe true
+            shared.allowWriting()
             shared.protect()
             SharedDirectory(shared.host(), user = USER).isChangeable() shouldBe false
             shared.unprotect()
