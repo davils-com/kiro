@@ -29,6 +29,8 @@ controls:
   repeat: Repeat
   # The button that turns the sound off.
   mute: Mute
+  # The spoken label of the slider for the volume.
+  volume: Volume
   # The button that shows what plays next.
   queue: Queue
   # The spoken label of the bar that moves through a track.

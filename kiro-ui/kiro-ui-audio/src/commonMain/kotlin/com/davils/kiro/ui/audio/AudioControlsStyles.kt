@@ -43,7 +43,7 @@ import com.davils.kiro.ui.icons.lucide.VolumeX
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private const val SECONDARY_ALPHA: Float = 0.7f
+private const val SECONDARY_ALPHA: Float = 0.8f
 private const val TRACK_ALPHA: Float = 0.2f
 private const val BUFFER_ALPHA: Float = 0.35f
 private const val HOVER_ALPHA: Float = 0.12f
@@ -132,7 +132,7 @@ internal fun defaultAudioControlsStyle(theme: Theme): AudioControlsStyle {
     val sans = theme.typography.families.sans
     val spacing = theme.spacing
     val colors = theme.colors
-    val (light, dark) = contentsOf(colors)
+    val [light, dark] = contentsOf(colors)
     return AudioControlsStyle(
         gap = spacing(steps = 3f),
         titleStyle = TextStyle(fontFamily = sans, fontSize = scale.sm.fontSize, fontWeight = FontWeight.SemiBold),
@@ -216,6 +216,7 @@ private fun defaultAudioLabels(theme: Theme): AudioLabels = AudioLabels(
     shuffle = AudioTexts.controls.shuffle.text(theme.formats),
     repeat = AudioTexts.controls.repeat.text(theme.formats),
     mute = AudioTexts.controls.mute.text(theme.formats),
+    volume = AudioTexts.controls.volume.text(theme.formats),
     queue = AudioTexts.controls.queue.text(theme.formats),
     seek = AudioTexts.controls.seek.text(theme.formats),
     nothingPlaying = AudioTexts.controls.nothingPlaying.text(theme.formats),

@@ -22,6 +22,7 @@ controls:
   shuffle: Willekeurige volgorde
   repeat: Herhalen
   mute: Dempen
+  volume: Volume
   queue: Wachtrij
   seek: Afspeelpositie
   nothingPlaying: Er wordt niets afgespeeld

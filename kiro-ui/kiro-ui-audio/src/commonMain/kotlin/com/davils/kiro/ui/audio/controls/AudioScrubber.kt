@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -53,10 +54,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.audio.AudioAction
 import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.AudioPlayerState
@@ -68,6 +72,8 @@ import com.davils.kiro.ui.core.focus.focusAnchor
 import kotlin.time.Duration
 
 private const val IDLE: Float = -1f
+
+private val Smallest: Dp = 24.dp
 
 private val stepKeys: Map<Key, Int> = mapOf(Key.DirectionRight to 1, Key.DirectionLeft to -1)
 private val hoverEvents: Map<PointerEventType, Boolean> = mapOf(
@@ -96,7 +102,9 @@ public fun AudioScrubber(
 ) {
     val latest by rememberUpdatedState(onAction)
     val duration = state.track?.duration ?: Duration.ZERO
-    var isActive by remember { mutableStateOf(false) }
+    var isHovered by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
+    val isActive = isHovered || isFocused
     val dragged = remember { mutableFloatStateOf(IDLE) }
     val hovered = remember { mutableFloatStateOf(IDLE) }
     val thumb = animateDpAsState(
@@ -108,21 +116,18 @@ public fun AudioScrubber(
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent()
-                hoverEvents[event.type]?.let { isOver -> isActive = isOver }
+                hoverEvents[event.type]?.let { isOver -> isHovered = isOver }
                 hovered.floatValue = fractionOf(event = event, width = size.width.toFloat())
             }
         }
     }
     val gestures = gesturesOf(duration = duration, dragged = dragged, seekTo = seekTo)
-    val keys = Modifier.onKeyEvent { event ->
-        val step = stepKeys[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
-        step?.let { direction -> latest(AudioAction.Seek(state.position + style.seekStep * direction)) }
-        step != null
-    }
+    val keys = steppingKeys { direction -> latest(AudioAction.Seek(state.position + style.seekStep * direction)) }
     val label = style.labels.seek
     val measurer = rememberTextMeasurer()
     val described = Modifier.semantics {
         contentDescription = label
+        stateDescription = "${style.time(state.position)} / ${style.time(duration)}"
         progressBarRangeInfo = ProgressBarRangeInfo(current = state.progress, range = 0f..1f)
         setProgress { target ->
             seekTo(target)
@@ -140,17 +145,24 @@ public fun AudioScrubber(
         modifier = modifier.then(
             Modifier
                 .fillMaxWidth()
-                .height(style.thumbActiveSize)
+                .height(maxOf(a = style.thumbActiveSize, b = Smallest))
                 .pointerHoverIcon(PointerIcon.Hand)
                 .then(hovering)
                 .then(gestures)
                 .then(keys)
+                .onFocusChanged { focus -> isFocused = focus.isFocused }
                 .focusAnchor()
                 .focusable()
                 .then(described)
                 .then(drawing),
         ),
     )
+}
+
+private fun steppingKeys(onStep: (Int) -> Unit): Modifier = Modifier.onKeyEvent { event ->
+    val step = stepKeys[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
+    step?.let(onStep)
+    step != null
 }
 
 private fun gesturesOf(duration: Duration, dragged: MutableFloatState, seekTo: (Float) -> Unit): Modifier {
@@ -223,7 +235,7 @@ private fun DrawScope.drawTrack(
     val bar = style.trackHeight.toPx()
     val top = Offset(x = 0f, y = (size.height - bar) / 2f)
     val radius = CornerRadius(bar / 2f)
-    val (accent, track) = colors
+    val [accent, track] = colors
     drawRoundRect(
         color = track.copy(alpha = style.trackAlpha),
         topLeft = top,

@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.audio.full
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,6 +40,7 @@ import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.Track
 import com.davils.kiro.ui.audio.controls.AudioCover
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
@@ -79,6 +82,7 @@ private fun QueueRow(
     onClick: () -> Unit,
 ) {
     val content = LocalContentColor.current
+    val source = remember { MutableInteractionSource() }
     val secondary = content.copy(alpha = controlsStyle.secondaryAlpha)
     val highlight = Modifier.surface(
         shape = style.queueRowShape,
@@ -90,7 +94,8 @@ private fun QueueRow(
             .then(highlight)
             .pointerHoverIcon(PointerIcon.Hand)
             .focusAnchor()
-            .clickable(role = Role.Button, onClick = onClick)
+            .focusOutline(source = source, shape = style.queueRowShape, color = content)
+            .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick)
             .padding(style.queueRowPadding),
         horizontalArrangement = Arrangement.spacedBy(style.queueRowGap),
         verticalAlignment = Alignment.CenterVertically,

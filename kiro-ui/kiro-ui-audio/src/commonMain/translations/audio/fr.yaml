@@ -22,6 +22,7 @@ controls:
   shuffle: Lecture aléatoire
   repeat: Répéter
   mute: Couper le son
+  volume: Volume
   queue: File d’attente
   seek: Position de lecture
   nothingPlaying: Aucune lecture en cours

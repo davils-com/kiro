@@ -42,6 +42,7 @@ import com.davils.kiro.ui.audio.controls.TransportControls
 import com.davils.kiro.ui.audio.controls.VolumeControl
 import com.davils.kiro.ui.audio.palette.rememberCoverPalette
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 
 /**
@@ -77,52 +78,59 @@ public fun AudioPlayerBar(
         )
     },
 ) {
-    val palette = rememberCoverPalette(track = state.track, style = controlsStyle)
-    val face = Modifier.surface(
-        shape = style.shape,
-        color = lerp(start = style.container, stop = palette.dominant, fraction = style.tint),
-        border = style.border,
-    )
-    CompositionLocalProvider(LocalContentColor provides style.content) {
-        Row(
-            modifier = modifier.then(
-                Modifier
-                    .fillMaxWidth()
-                    .height(style.height)
-                    .then(face)
-                    .padding(horizontal = style.padding),
-            ),
-            horizontalArrangement = Arrangement.spacedBy(style.gap),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    ZoomedWithText {
+        val palette = rememberCoverPalette(track = state.track, style = controlsStyle)
+        val face = Modifier.surface(
+            shape = style.shape,
+            color = lerp(start = style.container, stop = palette.dominant, fraction = style.tint),
+            border = style.border,
+        )
+        CompositionLocalProvider(LocalContentColor provides style.content) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = modifier.then(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(style.height)
+                        .then(face)
+                        .padding(horizontal = style.padding),
+                ),
                 horizontalArrangement = Arrangement.spacedBy(style.gap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                cover(Modifier.size(style.coverSize))
-                TrackInfo(state = state, modifier = Modifier.weight(1f, fill = false), style = controlsStyle)
-                AudioVisualizer(isPlaying = state.isPlaying, color = palette.vibrant, style = controlsStyle)
-            }
-            Column(modifier = Modifier.weight(style.centerWeight), horizontalAlignment = Alignment.CenterHorizontally) {
-                TransportControls(state = state, onAction = onAction, accent = palette.vibrant, style = controlsStyle)
-                AudioTimeline(state = state, onAction = onAction, accent = palette.vibrant, style = controlsStyle)
-            }
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(style.gap / 2, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                onQueueClick?.let { click ->
-                    IconAction(
-                        icon = controlsStyle.icons.queue,
-                        label = controlsStyle.labels.queue,
-                        tint = null,
-                        style = controlsStyle,
-                        onClick = click,
-                    )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(style.gap),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    cover(Modifier.size(style.coverSize))
+                    TrackInfo(state = state, modifier = Modifier.weight(1f, fill = false), style = controlsStyle)
+                    AudioVisualizer(isPlaying = state.isPlaying, color = palette.vibrant, style = controlsStyle)
                 }
-                VolumeControl(state = state, onAction = onAction, style = controlsStyle, accent = palette.vibrant)
+                Column(
+                    modifier = Modifier.weight(style.centerWeight),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    TransportControls(
+                        state = state,
+                        onAction = onAction,
+                        accent = palette.vibrant,
+                        style = controlsStyle,
+                    )
+                    AudioTimeline(state = state, onAction = onAction, accent = palette.vibrant, style = controlsStyle)
+                }
+                val ending = Arrangement.spacedBy(style.gap / 2, Alignment.End)
+                Row(Modifier.weight(1f), ending, verticalAlignment = Alignment.CenterVertically) {
+                    onQueueClick?.let { click ->
+                        IconAction(
+                            icon = controlsStyle.icons.queue,
+                            label = controlsStyle.labels.queue,
+                            tint = null,
+                            style = controlsStyle,
+                            onClick = click,
+                        )
+                    }
+                    VolumeControl(state = state, onAction = onAction, style = controlsStyle, accent = palette.vibrant)
+                }
             }
         }
     }

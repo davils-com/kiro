@@ -19,6 +19,7 @@ package com.davils.kiro.ui.audio.waveform
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.key.Key
@@ -56,6 +58,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.davils.kiro.ui.audio.signal.WaveformChannel
 import com.davils.kiro.ui.audio.signal.WaveformPeaks
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.focus.focusAnchor
 import kotlin.time.Duration
 
@@ -89,6 +92,7 @@ public fun Waveform(
     val played = rememberUpdatedState(progress.coerceIn(minimumValue = 0f, maximumValue = 1f))
     val hovered = remember { mutableFloatStateOf(IDLE) }
     val measurer = rememberTextMeasurer()
+    val source = remember { MutableInteractionSource() }
     val seekTo = { fraction: Float ->
         seek(
             peaks.duration * fraction.coerceIn(minimumValue = 0f, maximumValue = 1f).toDouble(),
@@ -109,8 +113,9 @@ public fun Waveform(
                 .then(hoverOf(hovered))
                 .then(gesturesOf(peaks = peaks, hovered = hovered, seekTo = seekTo))
                 .then(keys)
+                .focusOutline(source = source, shape = RectangleShape)
                 .focusAnchor()
-                .focusable()
+                .focusable(interactionSource = source)
                 .then(drawing)
                 .semantics {
                     contentDescription = style.description

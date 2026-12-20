@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.resizing
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -66,6 +67,7 @@ internal fun IconAction(
         modifier = Modifier
             .size(style.actionSize)
             .surface(shape = CircleShape, color = hover)
+            .focusOutline(source = source, shape = CircleShape, color = content)
             .hoverable(interactionSource = source)
             .pointerHoverIcon(PointerIcon.Hand)
             .focusAnchor()

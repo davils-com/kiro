@@ -19,12 +19,12 @@ package com.davils.kiro.ui.audio.timeline
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
-private const val BRIGHT: Float = 0.5f
+private const val GLARE: Float = 0.05f
 
 internal fun AudioClipStyle.tintOf(clip: Clip): Color = tints[clip.tint.mod(tints.size)]
 
-internal fun AudioClipStyle.nameOf(clip: Clip): Color = darkName.takeIf {
-    tintOf(
-        clip,
-    ).luminance() > BRIGHT
-} ?: lightName
+internal fun AudioClipStyle.nameOf(clip: Clip): Color {
+    val tint = tintOf(clip).luminance() + GLARE
+    val isDarkClearer = tint / (darkName.luminance() + GLARE) > (lightName.luminance() + GLARE) / tint
+    return darkName.takeIf { isDarkClearer } ?: lightName
+}

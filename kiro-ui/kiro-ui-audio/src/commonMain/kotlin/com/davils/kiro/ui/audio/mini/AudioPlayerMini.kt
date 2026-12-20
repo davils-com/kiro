@@ -45,6 +45,7 @@ import com.davils.kiro.ui.audio.controls.PlayPauseButton
 import com.davils.kiro.ui.audio.controls.TrackInfo
 import com.davils.kiro.ui.audio.palette.rememberCoverPalette
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 
 private const val FULL_TURN: Float = 360f
@@ -80,36 +81,38 @@ public fun AudioPlayerMini(
         )
     },
 ) {
-    val palette = rememberCoverPalette(track = state.track, style = controlsStyle)
-    val inner = style.height - style.padding * 2
-    val face = Modifier.surface(
-        shape = style.shape,
-        color = lerp(start = style.container, stop = palette.dominant, fraction = style.tint),
-        border = style.border,
-    )
-    CompositionLocalProvider(LocalContentColor provides style.content) {
-        Row(
-            modifier = modifier.then(
-                Modifier
-                    .widthIn(max = style.maxWidth)
-                    .height(style.height)
-                    .then(face)
-                    .padding(horizontal = style.padding),
-            ),
-            horizontalArrangement = Arrangement.spacedBy(style.gap),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            cover(Modifier.size(inner))
-            TrackInfo(state = state, modifier = Modifier.weight(1f), isArtistShown = false, style = controlsStyle)
-            AudioVisualizer(isPlaying = state.isPlaying, color = palette.vibrant, style = controlsStyle)
-            PlayWithProgress(
-                state = state,
-                onAction = onAction,
-                ring = palette.vibrant,
-                size = inner,
-                style = style,
-                controlsStyle = controlsStyle,
-            )
+    ZoomedWithText {
+        val palette = rememberCoverPalette(track = state.track, style = controlsStyle)
+        val inner = style.height - style.padding * 2
+        val face = Modifier.surface(
+            shape = style.shape,
+            color = lerp(start = style.container, stop = palette.dominant, fraction = style.tint),
+            border = style.border,
+        )
+        CompositionLocalProvider(LocalContentColor provides style.content) {
+            Row(
+                modifier = modifier.then(
+                    Modifier
+                        .widthIn(max = style.maxWidth)
+                        .height(style.height)
+                        .then(face)
+                        .padding(horizontal = style.padding),
+                ),
+                horizontalArrangement = Arrangement.spacedBy(style.gap),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                cover(Modifier.size(inner))
+                TrackInfo(state = state, modifier = Modifier.weight(1f), isArtistShown = false, style = controlsStyle)
+                AudioVisualizer(isPlaying = state.isPlaying, color = palette.vibrant, style = controlsStyle)
+                PlayWithProgress(
+                    state = state,
+                    onAction = onAction,
+                    ring = palette.vibrant,
+                    size = inner,
+                    style = style,
+                    controlsStyle = controlsStyle,
+                )
+            }
         }
     }
 }

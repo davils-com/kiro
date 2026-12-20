@@ -182,9 +182,9 @@ public final class com/davils/kiro/ui/audio/AudioIcons {
 
 public final class com/davils/kiro/ui/audio/AudioLabels {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/audio/AudioLabels;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/audio/AudioLabels;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/audio/AudioLabels;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/audio/AudioLabels;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/audio/AudioLabels;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/audio/AudioLabels;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getMute ()Ljava/lang/String;
 	public final fun getNext ()Ljava/lang/String;
@@ -196,6 +196,7 @@ public final class com/davils/kiro/ui/audio/AudioLabels {
 	public final fun getRepeat ()Ljava/lang/String;
 	public final fun getSeek ()Ljava/lang/String;
 	public final fun getShuffle ()Ljava/lang/String;
+	public final fun getVolume ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

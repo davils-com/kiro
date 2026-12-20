@@ -44,6 +44,7 @@ import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.audioControlsStyle
 import com.davils.kiro.ui.audio.resizing
 import com.davils.kiro.ui.audio.springing
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.focus.focusAnchor
 
@@ -118,6 +119,7 @@ public fun PlayPauseButton(
                 .size(size)
                 .then(pressing)
                 .surface(shape = CircleShape, color = container)
+                .focusOutline(source = source, shape = CircleShape, color = content)
                 .pointerHoverIcon(PointerIcon.Hand)
                 .focusAnchor()
                 .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onToggle)

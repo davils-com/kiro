@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import kotlin.time.DurationUnit
 
 /**
@@ -77,51 +78,55 @@ public fun AudioClip(
     style: AudioClipStyle = audioClipStyle(),
     badges: @Composable RowScope.() -> Unit = { ClipBadges(clip = clip, style = style) },
 ) {
-    val current by rememberUpdatedState(clip)
-    val act by rememberUpdatedState(onAction)
-    val hovered = remember { mutableStateOf<ClipZone?>(null) }
-    val dragged = remember { mutableStateOf<ClipZone?>(null) }
-    val measurer = rememberTextMeasurer()
-    val width = (clip.length.toDouble(DurationUnit.SECONDS) * zoom).toFloat().dp
-    val geometryOf = { size: IntSize, density: Density ->
-        ClipGeometry(
-            clip = current,
-            width = size.width.toFloat(),
-            height = size.height.toFloat(),
-            perSecond = zoom * density.density,
+    ZoomedWithText {
+        val current by rememberUpdatedState(clip)
+        val act by rememberUpdatedState(onAction)
+        val hovered = remember { mutableStateOf<ClipZone?>(null) }
+        val dragged = remember { mutableStateOf<ClipZone?>(null) }
+        val measurer = rememberTextMeasurer()
+        val width = (clip.length.toDouble(DurationUnit.SECONDS) * zoom).toFloat().dp
+        val geometryOf = { size: IntSize, density: Density ->
+            ClipGeometry(
+                clip = current,
+                width = size.width.toFloat(),
+                height = size.height.toFloat(),
+                perSecond = zoom * density.density,
+                style = style,
+                density = density,
+            )
+        }
+        val pointer = ClipPointer(geometryOf = geometryOf, hovered = hovered, dragged = dragged) { action ->
+            act(action)
+        }
+        val drawing = clipDrawing(
+            clip = clip,
+            zoom = zoom,
+            marks = ClipMarks(isSelected = isSelected, hovered = hovered, dragged = dragged.value),
+            measurer = measurer,
             style = style,
-            density = density,
         )
-    }
-    val pointer = ClipPointer(geometryOf = geometryOf, hovered = hovered, dragged = dragged) { action -> act(action) }
-    val drawing = clipDrawing(
-        clip = clip,
-        zoom = zoom,
-        marks = ClipMarks(isSelected = isSelected, hovered = hovered, dragged = dragged.value),
-        measurer = measurer,
-        style = style,
-    )
-    Box(
-        modifier = modifier.then(
-            Modifier
-                .width(width)
-                .fillMaxHeight()
-                .graphicsLayer { alpha = style.mutedAlpha.takeIf { clip.isMuted } ?: 1f }
-                .pointerHoverIcon(iconOf(zone = hovered.value, isLocked = clip.isLocked))
-                .then(pointer.modifier(keys = listOf(clip.id, zoom, style)) { current.id })
-                .then(drawing)
-                .semantics {
-                    contentDescription = clip.name
-                    role = Role.Button
-                    if (isSelected) stateDescription = style.selectedLabel
-                    onClick {
-                        act(TimelineAction.Select(clip.id))
-                        true
-                    }
-                },
-        ),
-    ) {
-        ClipHeader(name = clip.name, color = style.nameOf(clip), style = style, badges = badges)
+        Box(
+            modifier = modifier.then(
+                Modifier
+                    .width(width)
+                    .fillMaxHeight()
+                    .graphicsLayer { alpha = style.mutedAlpha.takeIf { clip.isMuted } ?: 1f }
+                    .pointerHoverIcon(iconOf(zone = hovered.value, isLocked = clip.isLocked))
+                    .then(pointer.modifier(keys = listOf(clip.id, zoom, style)) { current.id })
+                    .then(drawing)
+                    .semantics {
+                        contentDescription = clip.name
+                        role = Role.Button
+                        if (isSelected) stateDescription = style.selectedLabel
+                        onClick {
+                            act(TimelineAction.Select(clip.id))
+                            true
+                        }
+                    },
+            ),
+        ) {
+            ClipHeader(name = clip.name, color = style.nameOf(clip), style = style, badges = badges)
+        }
     }
 }
 

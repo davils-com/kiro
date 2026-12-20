@@ -28,6 +28,7 @@ import androidx.compose.runtime.Immutable
  * @property shuffle the spoken label of the button that shuffles the queue.
  * @property repeat the spoken label of the button that repeats the queue or the track.
  * @property mute the spoken label of the button that mutes the player.
+ * @property volume the spoken label of the slider for the volume.
  * @property queue the title of the queue and the spoken label of the button that shows it.
  * @property seek the spoken label of the bar that shows and changes the position in a track.
  * @property nothingPlaying the text in place of a title while no track is loaded.
@@ -42,6 +43,7 @@ public class AudioLabels(
     public val shuffle: String,
     public val repeat: String,
     public val mute: String,
+    public val volume: String,
     public val queue: String,
     public val seek: String,
     public val nothingPlaying: String,
@@ -56,6 +58,7 @@ public class AudioLabels(
      * @param shuffle the new value of [shuffle].
      * @param repeat the new value of [repeat].
      * @param mute the new value of [mute].
+     * @param volume the new value of [volume].
      * @param queue the new value of [queue].
      * @param seek the new value of [seek].
      * @param nothingPlaying the new value of [nothingPlaying].
@@ -70,6 +73,7 @@ public class AudioLabels(
         shuffle: String = this.shuffle,
         repeat: String = this.repeat,
         mute: String = this.mute,
+        volume: String = this.volume,
         queue: String = this.queue,
         seek: String = this.seek,
         nothingPlaying: String = this.nothingPlaying,
@@ -81,6 +85,7 @@ public class AudioLabels(
         shuffle = shuffle,
         repeat = repeat,
         mute = mute,
+        volume = volume,
         queue = queue,
         seek = seek,
         nothingPlaying = nothingPlaying,
@@ -98,6 +103,7 @@ public class AudioLabels(
         "shuffle=$shuffle, " +
         "repeat=$repeat, " +
         "mute=$mute, " +
+        "volume=$volume, " +
         "queue=$queue, " +
         "seek=$seek, " +
         "nothingPlaying=$nothingPlaying)"
@@ -110,6 +116,7 @@ public class AudioLabels(
         shuffle,
         repeat,
         mute,
+        volume,
         queue,
         seek,
         nothingPlaying,

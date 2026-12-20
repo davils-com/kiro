@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Duration
@@ -59,22 +60,24 @@ public fun TimeRuler(
     modifier: Modifier = Modifier,
     style: TimeRulerStyle = timeRulerStyle(),
 ) {
-    val act by rememberUpdatedState(onAction)
-    val measurer = rememberTextMeasurer()
-    Canvas(
-        modifier = modifier.then(
-            Modifier
-                .fillMaxWidth()
-                .height(style.height)
-                .pointerHoverIcon(PointerIcon.Hand)
-                .then(seekingOf(state = state, act = { action -> act(action) }))
-                .semantics { contentDescription = style.description },
-        ),
-    ) {
-        drawRect(color = style.background)
-        val perSecond = state.zoom * density
-        drawTicks(scroll = state.scroll, perSecond = perSecond, measurer = measurer, style = style)
-        drawHead(x = xOf(time = state.playhead - state.scroll, perSecond = perSecond), style = style)
+    ZoomedWithText {
+        val act by rememberUpdatedState(onAction)
+        val measurer = rememberTextMeasurer()
+        Canvas(
+            modifier = modifier.then(
+                Modifier
+                    .fillMaxWidth()
+                    .height(style.height)
+                    .pointerHoverIcon(PointerIcon.Hand)
+                    .then(seekingOf(state = state, act = { action -> act(action) }))
+                    .semantics { contentDescription = style.description },
+            ),
+        ) {
+            drawRect(color = style.background)
+            val perSecond = state.zoom * density
+            drawTicks(scroll = state.scroll, perSecond = perSecond, measurer = measurer, style = style)
+            drawHead(x = xOf(time = state.playhead - state.scroll, perSecond = perSecond), style = style)
+        }
     }
 }
 

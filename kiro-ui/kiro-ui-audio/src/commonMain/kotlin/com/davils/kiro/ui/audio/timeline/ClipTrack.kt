@@ -41,6 +41,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import kotlin.math.roundToInt
 
 /**
@@ -67,47 +68,49 @@ public fun ClipTrack(
     clipStyle: AudioClipStyle = audioClipStyle(),
     controls: @Composable RowScope.() -> Unit = { LaneToggles(lane = lane, onAction = onAction, style = style) },
 ) {
-    val act by rememberUpdatedState(onAction)
-    Row(
-        modifier = modifier.then(
-            Modifier
-                .fillMaxWidth()
-                .height(style.height)
-                .drawBehind {
-                    val y = size.height - style.separatorWidth.toPx() / 2f
-                    drawLine(
-                        color = style.separatorColor,
-                        start = Offset(x = 0f, y = y),
-                        end = Offset(x = size.width, y = y),
-                        strokeWidth = style.separatorWidth.toPx(),
-                    )
-                },
-        ),
-    ) {
-        TrackHeader(name = lane.name, style = style, controls = controls)
-        Box(
-            modifier = Modifier
-                .weight(weight = 1f, fill = true)
-                .fillMaxHeight()
-                .background(style.laneColor)
-                .clipToBounds()
-                .pointerInput(lane.id) { detectTapGestures { act(TimelineAction.Select(null)) } },
+    ZoomedWithText {
+        val act by rememberUpdatedState(onAction)
+        Row(
+            modifier = modifier.then(
+                Modifier
+                    .fillMaxWidth()
+                    .height(style.height)
+                    .drawBehind {
+                        val y = size.height - style.separatorWidth.toPx() / 2f
+                        drawLine(
+                            color = style.separatorColor,
+                            start = Offset(x = 0f, y = y),
+                            end = Offset(x = size.width, y = y),
+                            strokeWidth = style.separatorWidth.toPx(),
+                        )
+                    },
+            ),
         ) {
-            lane.clips.forEach { clip ->
-                key(clip.id.value) {
-                    AudioClip(
-                        clip = clip,
-                        zoom = state.zoom,
-                        onAction = onAction,
-                        modifier = Modifier
-                            .padding(vertical = style.clipInset)
-                            .offset {
-                                val x = xOf(time = clip.start - state.scroll, perSecond = state.zoom * density)
-                                IntOffset(x = x.roundToInt(), y = 0)
-                            },
-                        isSelected = state.selection == clip.id,
-                        style = clipStyle,
-                    )
+            TrackHeader(name = lane.name, style = style, controls = controls)
+            Box(
+                modifier = Modifier
+                    .weight(weight = 1f, fill = true)
+                    .fillMaxHeight()
+                    .background(style.laneColor)
+                    .clipToBounds()
+                    .pointerInput(lane.id) { detectTapGestures { act(TimelineAction.Select(null)) } },
+            ) {
+                lane.clips.forEach { clip ->
+                    key(clip.id.value) {
+                        AudioClip(
+                            clip = clip,
+                            zoom = state.zoom,
+                            onAction = onAction,
+                            modifier = Modifier
+                                .padding(vertical = style.clipInset)
+                                .offset {
+                                    val x = xOf(time = clip.start - state.scroll, perSecond = state.zoom * density)
+                                    IntOffset(x = x.roundToInt(), y = 0)
+                                },
+                            isSelected = state.selection == clip.id,
+                            style = clipStyle,
+                        )
+                    }
                 }
             }
         }

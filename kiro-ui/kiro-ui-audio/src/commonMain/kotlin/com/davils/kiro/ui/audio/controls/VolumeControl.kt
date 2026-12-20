@@ -34,6 +34,7 @@ import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.audioControlsStyle
 import com.davils.kiro.ui.audio.fading
+import com.davils.kiro.ui.components.field.NamedControl
 import com.davils.kiro.ui.components.slider.Slider
 import com.davils.kiro.ui.components.slider.SliderStyle
 import com.davils.kiro.ui.components.slider.sliderStyle
@@ -79,12 +80,14 @@ public fun VolumeControl(
                 onAction(AudioAction.Mute)
             }
         }
-        Slider(
-            value = level * PERCENT,
-            onValueChange = { value -> onAction(AudioAction.Volume(value / PERCENT)) },
-            modifier = Modifier.width(width),
-            style = slider,
-        )
+        NamedControl(name = style.labels.volume) {
+            Slider(
+                value = level * PERCENT,
+                onValueChange = { value -> onAction(AudioAction.Volume(value / PERCENT)) },
+                modifier = Modifier.width(width),
+                style = slider,
+            )
+        }
     }
 }
 
@@ -106,5 +109,5 @@ private fun wheelOf(event: PointerEvent): Float {
 internal fun iconOf(level: Float, style: AudioControlsStyle): IconGraphic {
     val icons = style.icons
     val steps = listOf(0f to icons.muted, style.volumeQuiet to icons.quiet, style.volumeMedium to icons.medium)
-    return steps.firstOrNull { (limit, _) -> level <= limit }?.second ?: icons.loud
+    return steps.firstOrNull { [limit, _] -> level <= limit }?.second ?: icons.loud
 }

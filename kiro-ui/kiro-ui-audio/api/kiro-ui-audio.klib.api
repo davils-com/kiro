@@ -1751,7 +1751,7 @@ final class com.davils.kiro.ui.audio/AudioIcons { // com.davils.kiro.ui.audio/Au
 }
 
 final class com.davils.kiro.ui.audio/AudioLabels { // com.davils.kiro.ui.audio/AudioLabels|null[0]
-    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String) // com.davils.kiro.ui.audio/AudioLabels.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/String) // com.davils.kiro.ui.audio/AudioLabels.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
 
     final val mute // com.davils.kiro.ui.audio/AudioLabels.mute|{}mute[0]
         final fun <get-mute>(): kotlin/String // com.davils.kiro.ui.audio/AudioLabels.mute.<get-mute>|<get-mute>(){}[0]
@@ -1773,8 +1773,10 @@ final class com.davils.kiro.ui.audio/AudioLabels { // com.davils.kiro.ui.audio/A
         final fun <get-seek>(): kotlin/String // com.davils.kiro.ui.audio/AudioLabels.seek.<get-seek>|<get-seek>(){}[0]
     final val shuffle // com.davils.kiro.ui.audio/AudioLabels.shuffle|{}shuffle[0]
         final fun <get-shuffle>(): kotlin/String // com.davils.kiro.ui.audio/AudioLabels.shuffle.<get-shuffle>|<get-shuffle>(){}[0]
+    final val volume // com.davils.kiro.ui.audio/AudioLabels.volume|{}volume[0]
+        final fun <get-volume>(): kotlin/String // com.davils.kiro.ui.audio/AudioLabels.volume.<get-volume>|<get-volume>(){}[0]
 
-    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): com.davils.kiro.ui.audio/AudioLabels // com.davils.kiro.ui.audio/AudioLabels.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): com.davils.kiro.ui.audio/AudioLabels // com.davils.kiro.ui.audio/AudioLabels.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.audio/AudioLabels.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.audio/AudioLabels.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.audio/AudioLabels.toString|toString(){}[0]

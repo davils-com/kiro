@@ -35,6 +35,7 @@ import com.davils.kiro.ui.audio.controls.AudioTimeline
 import com.davils.kiro.ui.audio.controls.CoverBackdrop
 import com.davils.kiro.ui.audio.controls.TrackInfo
 import com.davils.kiro.ui.audio.controls.TransportControls
+import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 
 /**
@@ -60,21 +61,23 @@ public fun AudioPlayerCard(
         AudioCover(track = state.track, isPlaying = state.isPlaying, modifier = coverModifier, style = controlsStyle)
     },
 ) {
-    CoverBackdrop(
-        track = state.track,
-        modifier = modifier.width(style.width).clip(style.shape),
-        style = controlsStyle,
-    ) {
-        Column(
-            modifier = Modifier.padding(style.padding),
-            verticalArrangement = Arrangement.spacedBy(style.gap),
-            horizontalAlignment = Alignment.CenterHorizontally,
+    ZoomedWithText {
+        CoverBackdrop(
+            track = state.track,
+            modifier = modifier.width(style.width).clip(style.shape),
+            style = controlsStyle,
         ) {
-            cover(Modifier.fillMaxWidth().aspectRatio(1f))
-            TrackInfo(state = state, modifier = Modifier.fillMaxWidth(), isCentered = true, style = controlsStyle)
-            val accent = LocalContentColor.current
-            AudioTimeline(state = state, onAction = onAction, accent = accent, style = controlsStyle)
-            TransportControls(state = state, onAction = onAction, accent = accent, style = controlsStyle)
+            Column(
+                modifier = Modifier.padding(style.padding),
+                verticalArrangement = Arrangement.spacedBy(style.gap),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                cover(Modifier.fillMaxWidth().aspectRatio(1f))
+                TrackInfo(state = state, modifier = Modifier.fillMaxWidth(), isCentered = true, style = controlsStyle)
+                val accent = LocalContentColor.current
+                AudioTimeline(state = state, onAction = onAction, accent = accent, style = controlsStyle)
+                TransportControls(state = state, onAction = onAction, accent = accent, style = controlsStyle)
+            }
         }
     }
 }

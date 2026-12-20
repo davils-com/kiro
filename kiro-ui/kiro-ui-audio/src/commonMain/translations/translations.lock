@@ -12,6 +12,7 @@ audio de controls.queue 3b2fe03e36893916
 audio de controls.repeat b6b7a0065808a62e
 audio de controls.seek 67ae3405bcd4df1f
 audio de controls.shuffle 317cb3a7efadd989
+audio de controls.volume b10fb966d72063f5
 audio de meter.center 3649ea6d7f0cdf27
 audio de meter.correlation 17a58e6b4784ae13
 audio de meter.level 04a277ed7d1aef10

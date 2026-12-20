@@ -22,6 +22,7 @@ controls:
   shuffle: تشغيل عشوائي
   repeat: تكرار
   mute: كتم الصوت
+  volume: مستوى الصوت
   queue: قائمة الانتظار
   seek: موضع التشغيل
   nothingPlaying: لا يوجد شيء قيد التشغيل

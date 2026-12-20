@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import kotlin.math.pow
 import kotlin.time.Duration.Companion.seconds
 
@@ -70,43 +71,51 @@ public fun ClipTimeline(
     clipStyle: AudioClipStyle = audioClipStyle(),
     rulerStyle: TimeRulerStyle = timeRulerStyle(),
 ) {
-    val act by rememberUpdatedState(onAction)
-    val shape = RoundedCornerShape(style.radius)
-    val wheeling = wheelOf(
-        state = state,
-        header = trackStyle.headerWidth,
-        style = style,
-        act = { action -> act(action) },
-    )
-    Column(
-        modifier = modifier.then(
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(color = style.background, shape = shape)
-                .border(width = style.borderWidth, color = style.border, shape = shape)
-                .then(wheeling)
-                .then(playheadOf(state = state, header = trackStyle.headerWidth, style = style))
-                .semantics { contentDescription = style.description },
-        ),
-    ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .width(trackStyle.headerWidth)
-                    .height(rulerStyle.height)
-                    .background(rulerStyle.background),
-            )
-            TimeRuler(
-                state = state,
-                onAction = onAction,
-                modifier = Modifier.weight(weight = 1f, fill = true),
-                style = rulerStyle,
-            )
-        }
-        state.lanes.forEach { lane ->
-            key(lane.id.value) {
-                ClipTrack(lane = lane, state = state, onAction = onAction, style = trackStyle, clipStyle = clipStyle)
+    ZoomedWithText {
+        val act by rememberUpdatedState(onAction)
+        val shape = RoundedCornerShape(style.radius)
+        val wheeling = wheelOf(
+            state = state,
+            header = trackStyle.headerWidth,
+            style = style,
+            act = { action -> act(action) },
+        )
+        Column(
+            modifier = modifier.then(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(color = style.background, shape = shape)
+                    .border(width = style.borderWidth, color = style.border, shape = shape)
+                    .then(wheeling)
+                    .then(playheadOf(state = state, header = trackStyle.headerWidth, style = style))
+                    .semantics { contentDescription = style.description },
+            ),
+        ) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .width(trackStyle.headerWidth)
+                        .height(rulerStyle.height)
+                        .background(rulerStyle.background),
+                )
+                TimeRuler(
+                    state = state,
+                    onAction = onAction,
+                    modifier = Modifier.weight(weight = 1f, fill = true),
+                    style = rulerStyle,
+                )
+            }
+            state.lanes.forEach { lane ->
+                key(lane.id.value) {
+                    ClipTrack(
+                        lane = lane,
+                        state = state,
+                        onAction = onAction,
+                        style = trackStyle,
+                        clipStyle = clipStyle,
+                    )
+                }
             }
         }
     }

@@ -22,6 +22,7 @@ controls:
   shuffle: Karışık çal
   repeat: Yinele
   mute: Sesi kapat
+  volume: Ses düzeyi
   queue: Sıra
   seek: Oynatma konumu
   nothingPlaying: Hiçbir şey çalmıyor

@@ -33,8 +33,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextMeasurer
@@ -89,6 +91,7 @@ public fun LevelMeter(
                 .pointerInput(Unit) { detectTapGestures { reset() } }
                 .semantics {
                     contentDescription = style.description
+                    role = Role.Button
                     stateDescription = described.joinToString(separator = ", ")
                     onClick(label = style.resetClip) {
                         reset()

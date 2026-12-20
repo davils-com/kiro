@@ -22,6 +22,7 @@ controls:
   shuffle: Orden aleatorio
   repeat: Repetir
   mute: Silenciar
+  volume: Volumen
   queue: Cola
   seek: Posición de reproducción
   nothingPlaying: No se reproduce nada

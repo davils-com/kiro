@@ -22,6 +22,7 @@ controls:
   shuffle: Zufallswiedergabe
   repeat: Wiederholen
   mute: Stummschalten
+  volume: Lautstärke
   queue: Warteschlange
   seek: Wiedergabeposition
   nothingPlaying: Keine Wiedergabe

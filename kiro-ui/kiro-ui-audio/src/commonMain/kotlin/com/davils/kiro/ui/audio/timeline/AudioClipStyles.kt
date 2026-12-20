@@ -33,12 +33,12 @@ import com.davils.kiro.ui.icons.lucide.Lock
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.VolumeX
 
-private const val HEADER_ALPHA: Float = 0.85f
+private const val HEADER_ALPHA: Float = 1f
 private const val BODY_ALPHA: Float = 0.22f
 private const val PEAK_ALPHA: Float = 0.5f
 private const val BORDER_ALPHA: Float = 0.9f
 private const val HOVER_ALPHA: Float = 0.06f
-private const val MUTED_ALPHA: Float = 0.4f
+private const val MUTED_ALPHA: Float = 0.85f
 private const val FADE_ALPHA: Float = 0.45f
 private const val QUIETEST: Float = -36f
 private const val LOUDEST: Float = 12f

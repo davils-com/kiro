@@ -52,6 +52,7 @@ import com.davils.kiro.ui.audio.controls.TransportControls
 import com.davils.kiro.ui.audio.controls.VolumeControl
 import com.davils.kiro.ui.audio.fading
 import com.davils.kiro.ui.audio.resizing
+import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 
 /**
@@ -84,36 +85,38 @@ public fun AudioPlayerFull(
         AudioQueue(state = state, onAction = onAction, style = style, controlsStyle = controlsStyle)
     },
 ) {
-    var isQueueShown by remember { mutableStateOf(isQueueInitiallyShown) }
-    val motion = controlsStyle.motion
-    CoverBackdrop(track = state.track, modifier = modifier.fillMaxSize(), style = controlsStyle) {
-        Row(modifier = Modifier.fillMaxSize().padding(style.padding)) {
-            Column(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(style.gap, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(modifier = Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
-                    cover(
-                        Modifier
-                            .sizeIn(maxWidth = style.coverSize, maxHeight = style.coverSize)
-                            .aspectRatio(1f, matchHeightConstraintsFirst = true),
-                    )
+    ZoomedWithText {
+        var isQueueShown by remember { mutableStateOf(isQueueInitiallyShown) }
+        val motion = controlsStyle.motion
+        CoverBackdrop(track = state.track, modifier = modifier.fillMaxSize(), style = controlsStyle) {
+            Row(modifier = Modifier.fillMaxSize().padding(style.padding)) {
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(style.gap, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(modifier = Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
+                        cover(
+                            Modifier
+                                .sizeIn(maxWidth = style.coverSize, maxHeight = style.coverSize)
+                                .aspectRatio(1f, matchHeightConstraintsFirst = true),
+                        )
+                    }
+                    FullControls(
+                        state = state,
+                        onAction = onAction,
+                        isQueueShown = isQueueShown,
+                        style = style,
+                        controlsStyle = controlsStyle,
+                    ) { isQueueShown = !isQueueShown }
                 }
-                FullControls(
-                    state = state,
-                    onAction = onAction,
-                    isQueueShown = isQueueShown,
-                    style = style,
-                    controlsStyle = controlsStyle,
-                ) { isQueueShown = !isQueueShown }
-            }
-            AnimatedVisibility(
-                visible = isQueueShown,
-                enter = expandHorizontally(motion.resizing()) + fadeIn(motion.fading()),
-                exit = shrinkHorizontally(motion.resizing()) + fadeOut(motion.fading()),
-            ) {
-                queue()
+                AnimatedVisibility(
+                    visible = isQueueShown,
+                    enter = expandHorizontally(motion.resizing()) + fadeIn(motion.fading()),
+                    exit = shrinkHorizontally(motion.resizing()) + fadeOut(motion.fading()),
+                ) {
+                    queue()
+                }
             }
         }
     }
