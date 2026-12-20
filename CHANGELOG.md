@@ -41,6 +41,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Modifier.dragSource` and `Modifier.dropTarget` within a window, between windows and with other programs, with the
     action the person chose and a `DropTargetState` to show it.
   - What comes from outside is held to `Limits` and never deserialized.
+- **Accessibility**, as [ACCESSIBILITY.md](ACCESSIBILITY.md) describes it:
+  - The contrast, the motion, the size of texts and the colors a person chose in macOS, Windows, Linux or a browser,
+    followed while the application runs, as `LocalAccessibilityPreferences` and `PreferenceSource` in `kiro-ui-core` and
+    `SystemPreferences` in `kiro-ui-window`. `Appearance` overrides them with `contrast` and `motion`.
+  - `Theme.highContrast` and `Theme.of(palette)`, with texts of at least 7 to 1.
+  - `announced`, `pane` and `LocalAnnouncer` for screen readers, also on the desktop, where Compose hands on no live
+    region. Dialogs, alerts, toasts, menus, results and the points of a chart are said.
+  - `Field` ties its label, its description, its requirement and its error to the control; `LabelledControl`,
+    `NamedControl` and `fieldControl` do so for single controls and for controls of an application. `ChartTable` shows a
+    chart as a table.
+  - Every component grows with the size of texts, with `scaledWithText`, `linesScaledWithText` and `ZoomedWithText` for
+    components of an application.
+  - `accessibilityFindingsOf` finds missing names, roles and labels, small targets and cut texts in a test.
+  - `DesktopEnvironment.prepare` switches on the Java Access Bridge on Windows.
 - **`DropZone` in `kiro-ui-components`**, an area to drop and paste into that the keyboard and a screen reader reach.
   `CodeBlockCopyButton` claims a copy only when the clipboard took it.
 - **The gallery of Kiro in `kiro-gallery`**, which shows every component in the light and the dark theme with the
@@ -220,6 +234,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The colors of the light and the dark theme are stronger**, so that fields, the focus ring, errors and destructive
+  actions reach the level AA of WCAG. The main color of the dark theme is lighter, and dark fields have a darker fill.
+- **`AppearanceState.enforcement` replaces `modeEnforcement`** and tells every value an administrator enforces;
+  `Appearance.motion` replaces `isMotionReduced`, and `motion` replaces `reducedMotion` in `appearance.yaml`.
+- **An error toast stays until it is dismissed**, and the toasts wait while the focus is in them.
 - **The shuffle of the audio player draws from `SecureEntropy` of Kore**, by Fisher and Yates, instead of
   sorting by random UUIDs.
 - **`DesktopPlatform.current()` asks Knot** for the operating system; the platforms it reports are unchanged.
@@ -228,6 +247,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The focus shows from the first Tab on**, on the buttons of the audio players, links of a breadcrumb, window buttons,
+  the waveform, the carousel and the grips between panels as well.
+- **A tooltip stays open while the pointer is on it** and closes with Escape.
 - **The assurance gate aggregates every published module.** `kiro-ui-audio` was missing from it.
 - **The `Spectrogram` draws its frequency marks when it is lower than a label.** Placing a label threw an
   `IllegalArgumentException`, which broke the gallery.

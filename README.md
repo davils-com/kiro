@@ -72,6 +72,33 @@ dependencies {
 }
 ```
 
+## Accessibility
+
+Kiro follows WCAG 2.2 at the level AA by itself: names and roles for screen readers, texts that grow to three times
+their size, a theme of high contrast, reduced motion and a visible focus. [ACCESSIBILITY.md](ACCESSIBILITY.md) says what
+that covers on each platform and what it does not.
+
+- **The wishes of the person come from the system**, also when they change: contrast, motion and the size of texts.
+  An application overrides them with `Appearance`, a person in `appearance.yaml`.
+- **A field says everything that belongs to it**, its label, its description, that it is required and what is wrong:
+
+  ```kotlin
+  Field(isInvalid = problem != null, isRequired = true) {
+      FieldLabel(text = "E-mail")
+      Input(value = email, onValueChange = { typed -> email = typed })
+      FieldError(messages = listOfNotNull(problem))
+  }
+  LabelledControl(label = "Send me news") { Checkbox(checked = news, onCheckedChange = { wanted -> news = wanted }) }
+  ```
+
+- **What appears by itself is said** with `Modifier.announced(text)`, or with `LocalAnnouncer` for what is not a text on
+  the screen.
+- **A test finds what is missing** on your own screens: names, roles, labels, small targets and cut texts.
+
+  ```kotlin
+  accessibilityFindingsOf(onAllNodes(isRoot()).fetchSemanticsNodes()) shouldBe emptyList()
+  ```
+
 ## Motion
 
 `kiro-ui-motion` draws generative art behind an interface, calm by default and themeable down to every value:
@@ -430,7 +457,7 @@ server?.value?.collect { value -> connect(value.host, value.port) }
 |---|---|---|
 | `logging()` | `logging.yaml`, or `logging/logging.yaml` with profiles: levels, loggers, console, files, rotation, masking, sampling | `Logging` |
 | `language()` | `language.yaml`: `language`, `region` | `Translation` |
-| `appearance()` | `appearance.yaml`: `mode`, `textScale`, `reducedMotion` | `Navigation` |
+| `appearance()` | `appearance.yaml`: `mode`, `textScale`, `contrast`, `motion` | `Navigation` |
 | `windows()` | `state://windows.snapshot`, written by the application | `Navigation` |
 | `crashReports { }` | `state://crashes/`, without the messages of failures | - |
 

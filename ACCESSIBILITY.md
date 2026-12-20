@@ -1,0 +1,70 @@
+# Accessibility of Kiro
+
+Kiro follows the [Web Content Accessibility Guidelines 2.2](https://www.w3.org/TR/WCAG22/) at the level AA, which
+EN 301 549 builds on as well. This is what the framework does by itself, what a platform limits and what stays with an
+application. It is a statement of the maintainers, not a certificate.
+
+## What Kiro follows
+
+| Criterion | What Kiro does |
+|---|---|
+| 1.1.1 Non-text content | An icon without a description is decoration and stays silent. A chart describes itself, `description` says more, and `ChartTable` shows its values as a table |
+| 1.3.1 Info and relationships | A `Field` ties its label, description, requirement and error to its control. Titles are headings, a cell says its column, a row its place |
+| 1.4.1 Use of color | A status has an icon and a text; a strong contrast draws the lines of a chart with different dashes |
+| 1.4.3 Contrast of texts | At least 4.5 to 1 in the light and the dark theme, 7 to 1 in `Theme.highContrast` |
+| 1.4.4 Resize text | Texts can be scaled from half to three times their size. At twice the size nothing is cut |
+| 1.4.11 Contrast of marks | At least 3 to 1 for the borders of fields, the focus ring and the main color |
+| 1.4.13 Content on hover or focus | A tooltip stays while the pointer is on it and closes with Escape |
+| 2.1.1 Keyboard | Every control works with the keyboard, dragging is never the only way |
+| 2.3.3 Animation | Reduced motion stops movement in every component |
+| 2.4.3 Focus order | Focus scopes keep the order and return the focus to where it was |
+| 2.4.7 Focus visible | Every control shows its focus from the first key on |
+| 2.5.8 Target size | Small controls can be hit in an area of 24 by 24 dp; a click on a label uses its control |
+| 3.3.1, 3.3.2 Errors and labels | A field says what is wrong, at once and with its name; `isRequired` marks and says that it must be filled in |
+| 4.1.2 Name, role, value | Every control has a role; a choice, a menu and an accordion say whether they are open |
+| 4.1.3 Status messages | Toasts, alerts, errors, results of a search or a filter and the steps of a splash are said |
+
+## What follows the system
+
+| System | Contrast | Motion | Size of texts | Screen reader |
+|---|---|---|---|---|
+| macOS | Increase contrast | Reduce motion | Not offered to applications | VoiceOver |
+| Windows | Contrast themes with their colors | Animation effects | Text size | NVDA and JAWS through the Java Access Bridge |
+| Linux | Settings portal, GNOME | Settings portal, GNOME | GNOME | None, Compose has no bridge to AT-SPI |
+| Browser | `prefers-contrast`, `forced-colors` with their colors | `prefers-reduced-motion` | Font size of the browser | Every screen reader of the browser |
+
+The `Navigation` addon follows them while the application runs. A person or an administrator overrides each of them in
+`appearance.yaml`. On the desktop announcements need the JetBrains Runtime, and macOS and the size of texts on Windows
+need `--enable-native-access=ALL-UNNAMED`. An application packaged for Windows includes the module `jdk.accessibility`.
+
+## What a platform limits
+
+- **Desktop:** Compose hands on the role, the name, the value and whether something is open or selected, but not
+  headings, live regions, dialogs or tables. Kiro says announcements through the runtime and puts the column, the place
+  and the error into the names. Jumping from heading to heading and moving through a table by cells is not possible.
+  Kiro sets the headings anyway, so they work once Compose hands them on.
+- **Browser:** Compose has no roles for the rows and cells of a table and does not say whether a menu is open. Cells say
+  their column instead.
+- **Colors of the system:** with a contrast theme of Windows or forced colors every series of a chart has the same
+  color. Lines differ by their dashes, bars only by their tooltip and by `ChartTable`.
+
+## What stays with the application
+
+- Names for icon buttons, with `contentDescription` or `NamedControl`, and descriptions of its own pictures.
+- Colors of a theme of its own: `theme { }` gets the wishes of the person from `LocalAccessibilityPreferences`.
+- `fieldControl` on controls of its own, `announced` on messages of its own, and language people understand.
+- A check of its own screens with `accessibilityFindingsOf` in a test, and with a person who uses a screen reader.
+
+## How it is checked
+
+Tests run `accessibilityFindingsOf` over every demo of the gallery in both themes, in both themes of high contrast and
+with texts of twice the size, measure the contrast of every text in the picture, and press Tab through every demo to see
+that the focus shows. `ColorContrastTest` guards the colors of the themes.
+
+With a person at a Mac, VoiceOver read a field with its error, the options of a select, a dialog when it opened and a
+toast in December 2026, and the gallery followed Increase contrast and Reduce motion while it ran. Windows with NVDA and
+its contrast themes, a Linux desktop and the screen readers of browsers are built but were not tried by a person yet.
+
+In a browser the roles, names, headings and live regions of a field, a toast and a dialog were read from the page, and
+the gallery followed more contrast, forced colors and a larger font size while it ran. These wishes were simulated in the
+page, not set in a browser.

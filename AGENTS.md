@@ -315,6 +315,27 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
   where `initialFocus()` says the same.
 - **A page that comes takes the focus, a page that goes takes none**, and a back returns to the element that had it.
 
+## Accessibility
+
+Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; a change that alters it changes the file.
+
+- **Every control has a name and a role.** A control of a form calls `fieldControl`, so that a `Field` can name it. A
+  control whose text is its value, such as a select, hands that value over, because a name hides the text.
+- **What appears by itself is said with `announced`**, never with `liveRegion`: Compose hands live regions to a browser
+  only. What opens over the page registers its title through `PaneTitle`. A highlight that moves without the focus is
+  said by `HighlightAnnouncement`, and only when the keys moved it.
+- **A size that holds a text grows with it.** Heights are minimums, `heightIn(min = style.height.scaledWithText())`;
+  boxes, icons and widths use `scaledWithText`, a limit of lines `linesScaledWithText`. What is drawn as one picture is
+  wrapped in `ZoomedWithText`.
+- **A color that carries a text or a mark has enough contrast**, 4.5 to 1 and 3 to 1. Styles take `ringColor`,
+  `outlineColor`, `inputTint`, `disabledAlpha` and `tintedDestructive` from `ThemeStyles.kt`, which also follow a strong
+  contrast, instead of fading a role themselves. No text is faded to look secondary; it takes `mutedForeground`.
+- **The focus is visible.** A control without a ring of its own uses `focusOutline`.
+- **The wishes of the system come through a `PreferenceSource`.** It never fails and never blocks the start; `null` says
+  that the system does not tell them.
+- **The gallery guards all of this.** Every demo is checked in five settings by the tests in `gallery/accessibility`, so
+  a new component needs a demo that names its controls. A finding is fixed, never left out.
+
 ## Translations
 
 A text that is wrong or missing is an error of the build, never a surprise for a user.
