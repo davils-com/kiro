@@ -30,6 +30,7 @@ check:
       - ":kiro-ui:kiro-ui-audio:clean"
       - ":kiro-ui:kiro-ui-transfer:clean"
       - ":kiro-ui:kiro-ui-motion:clean"
+      - ":kiro-platform:kiro-platform-foreign:clean"
       - ":kiro-ui:kiro-ui-window:clean"
       - ":kiro-application:kiro-application-core:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:clean"
@@ -52,6 +53,7 @@ check:
       - ":kiro-ui:kiro-ui-audio:jvmJar"
       - ":kiro-ui:kiro-ui-transfer:jvmJar"
       - ":kiro-ui:kiro-ui-motion:jvmJar"
+      - ":kiro-platform:kiro-platform-foreign:jar"
       - ":kiro-ui:kiro-ui-window:jar"
       - ":kiro-application:kiro-application-core:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:jar"
@@ -74,6 +76,7 @@ check:
       - "kiro-ui/kiro-ui-audio/build/libs/*.jar"
       - "kiro-ui/kiro-ui-transfer/build/libs/*.jar"
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
+      - "kiro-platform/kiro-platform-foreign/build/libs/*.jar"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-desktop/build/libs/*.jar"
@@ -122,6 +125,7 @@ publish:
     - ":kiro-ui:kiro-ui-audio:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-transfer:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-motion:publishAllPublicationsToDavilsRepository"
+    - ":kiro-platform:kiro-platform-foreign:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-window:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-core:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:publishAllPublicationsToDavilsRepository"
@@ -201,6 +205,9 @@ release:
       - path: com/davils/kiro-ui-motion
         artifact: kiro-ui-motion
         task: ":kiro-ui:kiro-ui-motion:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-foreign
+        artifact: kiro-platform-foreign
+        task: ":kiro-platform:kiro-platform-foreign:publishMavenPublicationToDavilsRepository"
       - path: com/davils/kiro-ui-window
         artifact: kiro-ui-window
         task: ":kiro-ui:kiro-ui-window:publishMavenPublicationToDavilsRepository"
@@ -323,6 +330,7 @@ release:
       - "kiro-ui/kiro-ui-transfer/build/libs/*.klib"
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
       - "kiro-ui/kiro-ui-motion/build/libs/*.klib"
+      - "kiro-platform/kiro-platform-foreign/build/libs/*.jar"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.klib"

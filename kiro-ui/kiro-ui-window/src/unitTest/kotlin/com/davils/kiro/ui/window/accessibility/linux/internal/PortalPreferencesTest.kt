@@ -14,12 +14,15 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.window.accessibility.linux.internal
 
+import com.davils.kiro.platform.foreign.dbus.DbusWriter
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.window.notification.linux.fixture.FakeBus
-import com.davils.kiro.ui.window.notification.linux.internal.DbusWriter
+import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineDispatcher

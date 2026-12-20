@@ -14,9 +14,13 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.window.notification.linux.internal
+@file:OptIn(DavilsInternal::class)
 
-import java.nio.file.Path
+package com.davils.kiro.platform.foreign.dbus
+
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PathStyle
+import com.davils.kore.core.annotation.DavilsInternal
 
 private const val ADDRESS: String = "DBUS_SESSION_BUS_ADDRESS"
 
@@ -30,27 +34,42 @@ private const val HEX: Int = 16
 
 private const val ESCAPE_LENGTH: Int = 2
 
-internal object DbusAddress {
-    fun of(environment: (String) -> String?): Path? {
+/**
+ * Finds the socket of the session bus.
+ *
+ * @since 1.0.0
+ */
+@DavilsInternal
+public object DbusAddress {
+    /**
+     * Reads the address from `DBUS_SESSION_BUS_ADDRESS`, or takes the default below `XDG_RUNTIME_DIR` when none is set.
+     *
+     * @param environment the variables of the environment.
+     * @return the path of the socket, or `null` if the bus has none.
+     * @since 1.0.0
+     */
+    public fun of(environment: (String) -> String?): FilePath? {
         val address = environment(ADDRESS)
         val addresses = address.orEmpty().split(';')
         val named = addresses.firstNotNullOfOrNull(::pathOf)
         return named ?: defaultOf(environment).takeIf { address.isNullOrBlank() }
     }
 
-    private fun defaultOf(environment: (String) -> String?): Path? {
+    private fun defaultOf(environment: (String) -> String?): FilePath? {
         val runtime = environment(RUNTIME)?.ifBlank { null }
-        return runtime?.let { directory -> Path.of(directory, "bus") }
+        return runtime?.let(::parsed)?.resolve("bus")
     }
 
-    private fun pathOf(address: String): Path? {
+    private fun pathOf(address: String): FilePath? {
         if (!address.startsWith(TRANSPORT)) return null
         val parameters = address.removePrefix(TRANSPORT).split(',')
         val named = parameters.firstOrNull { parameter -> parameter.startsWith(PATH) }
         val path = named.orEmpty().removePrefix(PATH)
         val decoded = unescaped(path)
-        return decoded?.ifEmpty { null }?.let(Path::of)
+        return decoded?.ifEmpty { null }?.let(::parsed)
     }
+
+    private fun parsed(text: String): FilePath? = FilePath.parseOrNull(text, PathStyle.Posix)
 
     private fun unescaped(text: String): String? {
         val parts = text.split('%')

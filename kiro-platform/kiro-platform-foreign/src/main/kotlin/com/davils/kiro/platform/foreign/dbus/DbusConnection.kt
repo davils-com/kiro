@@ -14,13 +14,18 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.window.notification.linux.internal
+@file:OptIn(DavilsInternal::class)
 
+package com.davils.kiro.platform.foreign.dbus
+
+import com.davils.katalog.files.FilePath
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -28,7 +33,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.net.UnixDomainSocketAddress
 import java.nio.ByteBuffer
 import java.nio.channels.SocketChannel
-import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
 
@@ -36,7 +40,13 @@ private const val LINE_LIMIT: Int = 1_024
 
 private const val LINE_FEED: Byte = 0x0A
 
-internal class DbusConnection private constructor(
+/**
+ * A connection to the session bus over its socket. Calls may run at once; an answer finds its call by the serial.
+ *
+ * @since 1.0.0
+ */
+@DavilsInternal
+public class DbusConnection private constructor(
     private val channel: SocketChannel,
     private val dispatcher: CoroutineDispatcher,
     private val timeout: Duration,
@@ -45,7 +55,14 @@ internal class DbusConnection private constructor(
     private val waiting: MutableMap<Int, CompletableDeferred<DbusMessage?>> = ConcurrentHashMap()
     private var lastSerial: Int = 0
 
-    suspend fun call(call: DbusCall): DbusMessage? {
+    /**
+     * Calls a method and waits for its answer, at most as long as the timeout of the connection.
+     *
+     * @param call the call.
+     * @return the answer, or `null` if the service refused the call, did not answer in time or the connection ended.
+     * @since 1.0.0
+     */
+    public suspend fun call(call: DbusCall): DbusMessage? {
         val answer = CompletableDeferred<DbusMessage?>()
         var serial = 0
         val replied = attempted {
@@ -62,14 +79,26 @@ internal class DbusConnection private constructor(
         return replied.getOrNull()?.takeIf { reply -> reply.type == DbusMessage.REPLY }
     }
 
-    fun listen(scope: CoroutineScope, onSignal: (DbusMessage) -> Unit) {
+    /**
+     * Begins to read from the bus. It must run before the first [call].
+     *
+     * @param scope the scope the reading runs in.
+     * @param onSignal is handed every signal, on the thread that reads.
+     * @since 1.0.0
+     */
+    public fun listen(scope: CoroutineScope, onSignal: (DbusMessage) -> Unit) {
         val _ = scope.launch(dispatcher) {
             val _ = attempted { while (true) receive(onSignal) }
             close()
         }
     }
 
-    fun close() {
+    /**
+     * Closes the socket; every call that waits ends without an answer.
+     *
+     * @since 1.0.0
+     */
+    public fun close() {
         channel.close()
         waiting.values.forEach { answer -> answer.complete(null) }
     }
@@ -117,20 +146,37 @@ internal class DbusConnection private constructor(
         if (!answer.startsWith(command)) throw DbusException("The bus refused the authentication")
     }
 
-    companion object {
-        suspend fun open(path: Path, dispatcher: CoroutineDispatcher, timeout: Duration): DbusConnection? {
+    /**
+     * Opens connections.
+     *
+     * @since 1.0.0
+     */
+    public companion object {
+        /**
+         * Connects to the bus and authenticates as the user of the process.
+         *
+         * @param path the path of the socket.
+         * @param dispatcher runs what blocks.
+         * @param timeout how long the opening and every call may take.
+         * @return the connection, or `null` if the bus refused it or did not answer in time.
+         * @since 1.0.0
+         */
+        public suspend fun open(path: FilePath, dispatcher: CoroutineDispatcher, timeout: Duration): DbusConnection? {
             val opened = withTimeoutOrNull(timeout) { attempted { connected(path, dispatcher, timeout) } }
             return opened?.getOrNull()
         }
 
-        private suspend fun connected(path: Path, dispatcher: CoroutineDispatcher, timeout: Duration): DbusConnection =
-            withContext(dispatcher) {
-                val channel = SocketChannel.open(UnixDomainSocketAddress.of(path))
-                val connection = DbusConnection(channel = channel, dispatcher = dispatcher, timeout = timeout)
-                val authenticated = attempted { connection.authenticate() }
-                authenticated.onFailure { channel.close() }
-                authenticated.getOrThrow()
-                connection
-            }
+        private suspend fun connected(
+            path: FilePath,
+            dispatcher: CoroutineDispatcher,
+            timeout: Duration,
+        ): DbusConnection = runInterruptible(dispatcher) {
+            val channel = SocketChannel.open(UnixDomainSocketAddress.of(path.toString()))
+            val connection = DbusConnection(channel = channel, dispatcher = dispatcher, timeout = timeout)
+            val authenticated = runCatching { connection.authenticate() }
+            authenticated.onFailure { channel.close() }
+            authenticated.getOrThrow()
+            connection
+        }
     }
 }

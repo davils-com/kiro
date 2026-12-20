@@ -14,17 +14,41 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.window.notification.linux.internal
+@file:OptIn(DavilsInternal::class)
 
-internal class DbusCall(
-    val destination: String,
-    val path: String,
-    val interfaceName: String,
-    val member: String,
-    val signature: String = "",
-    val write: DbusWriter.() -> Unit = {},
+package com.davils.kiro.platform.foreign.dbus
+
+import com.davils.kore.core.annotation.DavilsInternal
+
+/**
+ * A call of a method on the bus.
+ *
+ * @property destination the name of the service.
+ * @property path the path of the object.
+ * @property interfaceName the interface of the method.
+ * @property member the name of the method.
+ * @property signature the types of the arguments, empty for none.
+ * @property write writes the arguments.
+ * @constructor Describes the call.
+ * @since 1.0.0
+ */
+@DavilsInternal
+public class DbusCall(
+    public val destination: String,
+    public val path: String,
+    public val interfaceName: String,
+    public val member: String,
+    public val signature: String = "",
+    public val write: DbusWriter.() -> Unit = {},
 ) {
-    fun message(serial: Int): DbusMessage {
+    /**
+     * Writes the call as a message.
+     *
+     * @param serial the number the reply names.
+     * @return the message.
+     * @since 1.0.0
+     */
+    public fun message(serial: Int): DbusMessage {
         val fields = buildMap {
             put(DbusMessage.PATH, path)
             put(DbusMessage.INTERFACE, interfaceName)

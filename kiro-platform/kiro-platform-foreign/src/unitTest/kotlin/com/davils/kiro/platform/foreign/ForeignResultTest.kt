@@ -13,9 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:OptIn(DavilsInternal::class)
 
-package com.davils.kiro.ui.window.notification.foreign.internal
+package com.davils.kiro.platform.foreign
 
-internal fun interface ForeignCallback {
-    fun call(arguments: Array<Any?>): Any?
-}
+import com.davils.kore.core.annotation.DavilsInternal
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
+
+class ForeignResultTest : FunSpec({
+    test("shows the result and the error") {
+        "${ForeignResult(value = 0, error = 2)}" shouldBe "ForeignResult(value=0, error=2)"
+    }
+})

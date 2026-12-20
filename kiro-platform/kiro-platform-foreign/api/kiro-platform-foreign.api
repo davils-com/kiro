@@ -1,0 +1,142 @@
+public final class com/davils/kiro/platform/foreign/Foreign {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/Foreign;
+	public final fun callback (Ljava/util/List;Ljava/lang/foreign/MemoryLayout;Lcom/davils/kiro/platform/foreign/ForeignCallback;)Ljava/lang/foreign/MemorySegment;
+	public static synthetic fun callback$default (Lcom/davils/kiro/platform/foreign/Foreign;Ljava/util/List;Ljava/lang/foreign/MemoryLayout;Lcom/davils/kiro/platform/foreign/ForeignCallback;ILjava/lang/Object;)Ljava/lang/foreign/MemorySegment;
+	public final fun checked (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)Lcom/davils/kiro/platform/foreign/ForeignResult;
+	public final fun integer (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)I
+	public final fun isAllowed ()Z
+	public final fun library (Ljava/lang/String;)Ljava/lang/foreign/SymbolLookup;
+	public final fun long (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)J
+	public final fun pointer (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)Ljava/lang/foreign/MemorySegment;
+	public final fun run (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)V
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/ForeignCallback {
+	public abstract fun call ([Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/foreign/ForeignResult {
+	public fun <init> (II)V
+	public final fun getError ()I
+	public final fun getValue ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusAddress {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/dbus/DbusAddress;
+	public final fun of (Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/files/FilePath;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusCall {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getInterfaceName ()Ljava/lang/String;
+	public final fun getMember ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getSignature ()Ljava/lang/String;
+	public final fun getWrite ()Lkotlin/jvm/functions/Function1;
+	public final fun message (I)Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusConnection {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/dbus/DbusConnection$Companion;
+	public synthetic fun <init> (Ljava/nio/channels/SocketChannel;Lkotlinx/coroutines/CoroutineDispatcher;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun call (Lcom/davils/kiro/platform/foreign/dbus/DbusCall;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun close ()V
+	public final fun listen (Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusConnection$Companion {
+	public final fun open-exY8QGI (Lcom/davils/katalog/files/FilePath;Lkotlinx/coroutines/CoroutineDispatcher;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusException : java/io/IOException {
+	public static final field serialVersionUID J
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusMessage {
+	public static final field CALL I
+	public static final field Companion Lcom/davils/kiro/platform/foreign/dbus/DbusMessage$Companion;
+	public static final field DESTINATION I
+	public static final field ERROR I
+	public static final field INTERFACE I
+	public static final field MEMBER I
+	public static final field PATH I
+	public static final field PREFIX I
+	public static final field REPLY I
+	public static final field REPLY_SERIAL I
+	public static final field SENDER I
+	public static final field SIGNAL I
+	public static final field SIGNATURE I
+	public fun <init> (IILjava/util/Map;[BLjava/nio/ByteOrder;)V
+	public synthetic fun <init> (IILjava/util/Map;[BLjava/nio/ByteOrder;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun encoded ()[B
+	public final fun getInterfaceName ()Ljava/lang/String;
+	public final fun getMember ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getReplyTo ()Ljava/lang/Integer;
+	public final fun getSender ()Ljava/lang/String;
+	public final fun getSerial ()I
+	public final fun getSignature ()Ljava/lang/String;
+	public final fun getType ()I
+	public final fun reader ()Lcom/davils/kiro/platform/foreign/dbus/DbusReader;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusMessage$Companion {
+	public final fun decoded ([B)Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;
+	public final fun remainderOf ([B)I
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusMock : java/lang/AutoCloseable {
+	public fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun callsOf (Ljava/lang/String;)Ljava/util/List;
+	public fun close ()V
+	public final fun getCalls ()Ljava/util/List;
+	public final fun getEnvironment ()Lkotlin/jvm/functions/Function1;
+	public final fun refuse (Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;)V
+	public final fun reply (Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun reply$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun send ([B)V
+	public final fun signal (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun signal$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun start (Lkotlinx/coroutines/CoroutineScope;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusReader {
+	public fun <init> ([BLjava/nio/ByteOrder;)V
+	public final fun align (I)V
+	public final fun byte ()I
+	public final fun bytes ()[B
+	public final fun fields ()Ljava/util/Map;
+	public final fun int ()I
+	public final fun pairs ()Ljava/util/Map;
+	public final fun signature ()Ljava/lang/String;
+	public final fun string ()Ljava/lang/String;
+	public final fun strings ()Ljava/util/List;
+	public final fun value (I)Ljava/lang/Object;
+	public static synthetic fun value$default (Lcom/davils/kiro/platform/foreign/dbus/DbusReader;IILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusWriter {
+	public fun <init> ()V
+	public final fun align (I)V
+	public final fun array (ILkotlin/jvm/functions/Function1;)V
+	public final fun boolean (Z)V
+	public final fun byte (I)V
+	public final fun bytes ([B)V
+	public final fun dictionary (Ljava/util/Map;)V
+	public final fun int (I)V
+	public final fun pairs (Ljava/util/Map;)V
+	public final fun raw ([B)V
+	public final fun signature (Ljava/lang/String;)V
+	public final fun string (Ljava/lang/String;)V
+	public final fun strings (Ljava/util/List;)V
+	public final fun toByteArray ()[B
+	public final fun variant (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+}
+

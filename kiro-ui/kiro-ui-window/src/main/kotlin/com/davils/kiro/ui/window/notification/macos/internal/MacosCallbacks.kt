@@ -18,8 +18,8 @@
 
 package com.davils.kiro.ui.window.notification.macos.internal
 
+import com.davils.kiro.platform.foreign.Foreign
 import com.davils.kiro.ui.window.notification.NotificationSignal
-import com.davils.kiro.ui.window.notification.foreign.internal.Foreign
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.isolated

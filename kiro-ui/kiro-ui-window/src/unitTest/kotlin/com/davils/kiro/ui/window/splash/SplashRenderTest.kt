@@ -25,11 +25,15 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.write
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.fixture.Themed
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 
 private const val RENDER_DIRECTORY: String = "KIRO_RENDER_DIR"
@@ -65,6 +69,8 @@ private fun failedIfRunning(status: SplashStepStatus): SplashStepStatus {
     return status
 }
 
+private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
+
 @OptIn(ExperimentalTestApi::class)
 private fun render(variant: RenderedVariant, theme: Theme, splash: Splash, file: String) {
     val size = variant.size(theme)
@@ -80,9 +86,10 @@ private fun render(variant: RenderedVariant, theme: Theme, splash: Splash, file:
         val image = onNodeWithTag(SPLASH).captureToImage()
         (image.width > 0) shouldBe true
         val directory = System.getenv(RENDER_DIRECTORY) ?: return@runSkikoComposeUiTest
-        val target = File(directory, "$file.png")
-        target.parentFile.mkdirs()
-        ImageIO.write(image.toAwtImage(), "png", target)
+        val bytes = ByteArrayOutputStream()
+        ImageIO.write(image.toAwtImage(), "png", bytes)
+        val target = diskOn().directory(directory)
+        target.file("$file.png").write(bytes.toByteArray()) { createParents() }
     }
 }
 

@@ -113,6 +113,7 @@ kreate {
             enabled = isRoot
             members = setOf(
                 ":",
+                ":kiro-platform:kiro-platform-foreign",
                 ":kiro-ui:kiro-ui-core",
                 ":kiro-ui:kiro-ui-icons",
                 ":kiro-ui:kiro-ui-components",

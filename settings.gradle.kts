@@ -199,6 +199,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "kiro"
 
+include(":kiro-platform:kiro-platform-foreign")
 include(":kiro-ui:kiro-ui-core")
 include(":kiro-ui:kiro-ui-icons")
 include(":kiro-ui:kiro-ui-components")

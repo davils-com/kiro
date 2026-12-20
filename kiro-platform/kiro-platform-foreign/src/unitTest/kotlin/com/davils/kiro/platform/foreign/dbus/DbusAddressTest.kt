@@ -14,13 +14,19 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.window.notification.linux.internal
+@file:OptIn(DavilsInternal::class)
 
+package com.davils.kiro.platform.foreign.dbus
+
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PathStyle
+import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import java.nio.file.Path
 
-private fun pathOf(address: String?, runtime: String? = null): Path? {
+private fun posix(text: String): FilePath = FilePath.parse(text, PathStyle.Posix)
+
+private fun pathOf(address: String?, runtime: String? = null): FilePath? {
     val variables = mapOf("DBUS_SESSION_BUS_ADDRESS" to address, "XDG_RUNTIME_DIR" to runtime)
     return DbusAddress.of(variables::get)
 }
@@ -28,19 +34,20 @@ private fun pathOf(address: String?, runtime: String? = null): Path? {
 class DbusAddressTest : FunSpec({
     context("the address of the bus") {
         test("is the first path it names") {
-            pathOf("unix:path=/run/user/1000/bus,guid=1") shouldBe Path.of("/run/user/1000/bus")
-            pathOf("tcp:host=a;unix:abstract=/tmp/x;unix:path=/b") shouldBe Path.of("/b")
-            pathOf("unix:path=/tmp/a%20%c3%a4b") shouldBe Path.of("/tmp/a äb")
+            pathOf("unix:path=/run/user/1000/bus,guid=1") shouldBe posix("/run/user/1000/bus")
+            pathOf("tcp:host=a;unix:abstract=/tmp/x;unix:path=/b") shouldBe posix("/b")
+            pathOf("unix:path=/tmp/a%20%c3%a4b") shouldBe posix("/tmp/a äb")
         }
 
         test("is the one of the session when none is set") {
-            pathOf(address = null, runtime = "/run/user/1000") shouldBe Path.of("/run/user/1000/bus")
+            pathOf(address = null, runtime = "/run/user/1000") shouldBe posix("/run/user/1000/bus")
             pathOf(address = "", runtime = "") shouldBe null
         }
 
         test("is unknown when the bus has no path or a broken one") {
             pathOf(address = "unix:abstract=/tmp/x", runtime = "/run/user/1000") shouldBe null
             pathOf("unix:path=/tmp/%zz") shouldBe null
+            pathOf("unix:path=/tmp/%00") shouldBe null
         }
     }
 })

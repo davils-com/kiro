@@ -14,11 +14,22 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.window.notification.linux.internal
+@file:OptIn(DavilsInternal::class)
 
+package com.davils.kiro.platform.foreign.dbus
+
+import com.davils.kore.core.annotation.DavilsInternal
 import java.io.IOException
 
-internal class DbusException(message: String) : IOException(message) {
+/**
+ * Tells that the bus or a service broke the protocol. The message never holds what was sent.
+ *
+ * @param message what was broken.
+ * @constructor Tells what was broken.
+ * @since 1.0.0
+ */
+@DavilsInternal
+public class DbusException(message: String) : IOException(message) {
     private companion object {
         const val serialVersionUID: Long = 1L
     }

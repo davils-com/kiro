@@ -18,12 +18,12 @@
 
 package com.davils.kiro.ui.window.notification.windows.internal
 
+import com.davils.kiro.platform.foreign.Foreign
 import com.davils.kiro.ui.window.notification.NotificationHost
 import com.davils.kiro.ui.window.notification.NotificationHosts
 import com.davils.kiro.ui.window.notification.NotificationIdentity
 import com.davils.kiro.ui.window.notification.NotificationObstacle
 import com.davils.kiro.ui.window.notification.NotificationSignal
-import com.davils.kiro.ui.window.notification.foreign.internal.Foreign
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.isolated
