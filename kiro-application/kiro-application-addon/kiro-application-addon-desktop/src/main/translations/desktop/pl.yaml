@@ -16,3 +16,17 @@
 
 splash:
   failed: Nie udało się uruchomić aplikacji.
+
+passphrase:
+  create: Wybierz hasło
+  unlock: Wpisz hasło
+  createHint: 'Ten komputer nie ma pęku kluczy, dlatego zapisane hasła chroni jedno hasło. Nikt nie może go odzyskać: bez niego zapisane hasła przepadną.'
+  unlockHint: Chroni zapisane hasła tej aplikacji.
+  label: Hasło
+  repeat: Powtórz hasło
+  length: 'Minimalna długość: {$length :integer}'
+  different: Wpisane hasła są różne.
+  wrong: To hasło jest nieprawidłowe.
+  save: Zapisz
+  open: Odblokuj
+  cancel: Anuluj

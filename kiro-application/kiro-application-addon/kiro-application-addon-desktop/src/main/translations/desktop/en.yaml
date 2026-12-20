@@ -17,3 +17,22 @@
 splash:
   # Shown on the splash screen when the start failed.
   failed: The application could not start.
+
+passphrase:
+  # The title of the window that asks for a new passphrase.
+  create: Choose a passphrase
+  # The title of the window that asks for the passphrase chosen before.
+  unlock: Enter the passphrase
+  # Shown below the title when the passphrase is chosen.
+  createHint: 'This computer has no keychain, so a passphrase protects the saved passwords. Nobody can restore it: without it, the saved passwords are lost.'
+  # Shown below the title when the passphrase is entered.
+  unlockHint: It protects the saved passwords of this application.
+  label: Passphrase
+  repeat: Passphrase again
+  # How many characters a new passphrase has at least.
+  length: 'Minimum length: {$length :integer}'
+  different: The two entries differ.
+  wrong: This passphrase is wrong.
+  save: Save
+  open: Unlock
+  cancel: Cancel

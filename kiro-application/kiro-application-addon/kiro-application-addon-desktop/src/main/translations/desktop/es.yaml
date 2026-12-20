@@ -16,3 +16,17 @@
 
 splash:
   failed: No se pudo iniciar la aplicación.
+
+passphrase:
+  create: Elegir una frase de contraseña
+  unlock: Introducir la frase de contraseña
+  createHint: 'Este equipo no tiene llavero, por lo que una frase de contraseña protege las contraseñas guardadas. Nadie puede recuperarla: sin ella, las contraseñas guardadas se pierden.'
+  unlockHint: Protege las contraseñas guardadas de esta aplicación.
+  label: Frase de contraseña
+  repeat: Repetir la frase de contraseña
+  length: 'Longitud mínima: {$length :integer}'
+  different: Las dos entradas son diferentes.
+  wrong: Esta frase de contraseña es incorrecta.
+  save: Guardar
+  open: Desbloquear
+  cancel: Cancelar
