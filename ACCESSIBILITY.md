@@ -45,6 +45,10 @@ need `--enable-native-access=ALL-UNNAMED`. An application packaged for Windows i
   Kiro sets the headings anyway, so they work once Compose hands them on.
 - **Browser:** Compose has no roles for the rows and cells of a table and does not say whether a menu is open. Cells say
   their column instead.
+- **Roles Compose lacks:** there is no role for a link, an option of a list or a slider in two directions. Links,
+  such as `SkipNavLink`, `LinkOverlay`, the links of `Prose` and the entries of `TableOfContents`, are said as buttons;
+  the options of a `Listbox` as radio buttons or check boxes; the area of `ColorPicker` as one slider whose value names
+  saturation and brightness.
 - **Colors of the system:** with a contrast theme of Windows or forced colors every series of a chart has the same
   color. Lines differ by their dashes, bars only by their tooltip and by `ChartTable`.
 

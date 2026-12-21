@@ -7,10 +7,16 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 
 | Module | Artifact | What it holds |
 |---|---|---|
-| `kiro-ui-core` | `com.davils:kiro-ui-core` | The theme: colors, typography and the bundled fonts, radii, spacing, borders, elevation, motion, focus and the registry of component styles |
+| `kiro-ui-core` | `com.davils:kiro-ui-core` | The theme: colors, typography and the bundled fonts, radii, spacing, the sizes of controls, borders, elevation, motion, focus and the registry of component styles |
 | `kiro-ui-icons` | `com.davils:kiro-ui-icons` | The `Icon` composable and every icon of Lucide, generated from its SVGs |
 | `kiro-ui-components` | `com.davils:kiro-ui-components` | Buttons, inputs, menus, dialogs, sheets, tables, calendars, charts and more |
 | `kiro-ui-audio` | `com.davils:kiro-ui-audio` | Audio players as a bar, a card, a full view and a mini player, tinted by their cover, and audio visualizers: level meters, goniometer, oscilloscope, spectrum analyzer, spectrogram, desktop visualizers, waveform and timeline clips |
+| `kiro-ui-ai` | `com.davils:kiro-ui-ai` | Assistant views: chat and composer, reasoning, plans, tasks, tool calls and approvals, sources and inline citations, artifacts, canvas, context meter, persona and pickers of models, voices and microphones |
+| `kiro-ui-code` | `com.davils:kiro-ui-code` | Developer views: a code editor, a terminal with ANSI colors, stack traces, test results, commits, package changes, masked environment variables, endpoint schemas, sandboxes with their runs and a web preview frame; they show what you report and run nothing themselves |
+| `kiro-ui-data` | `com.davils:kiro-ui-data` | Data views: the data list of one record, trees of files and of nodes, the kanban board, the gantt chart and reference tables of shortcuts and of types |
+| `kiro-ui-media` | `com.davils:kiro-ui-media` | Media views: phone and browser frames, a frame for media and panels, a before and after comparison, an image cropper, an image zoom, a QR code, a signature pad and a video player chrome around your own surface |
+| `kiro-ui-effects` | `com.davils:kiro-ui-effects` | Animated effects made of motion and geometry alone: marquees, a ticker with rolling digits, a moving highlight, animated tooltips, cursors, a beam between two elements, a path drawn stroke by stroke, a pixel reveal, testimonials and a tilting card, pin and marquee |
+| `kiro-ui-map` | `com.davils:kiro-ui-map` | An interactive map that pans and zooms by pointer, touch and keyboard, with markers, popups, routes and controls; tiles come from a source the application supplies, a flat grid by default |
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The clipboard and drag and drop, for texts, links, images, files and objects of the application, within a window, between windows and with other programs |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
