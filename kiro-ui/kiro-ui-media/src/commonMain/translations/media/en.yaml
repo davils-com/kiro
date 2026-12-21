@@ -1,0 +1,95 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+comparison:
+  # The spoken label of the divider between the two contents of a comparison.
+  label: Divider between before and after
+  # The spoken position of the divider: how much of the width shows the first content.
+  value: 'Before: {$percent :integer} %'
+
+imageCropper:
+  # The spoken label of the crop rectangle of an image cropper.
+  label: Crop area
+  # The spoken place and size of the crop rectangle, in percent of the picture.
+  value: 'Left {$left :integer} %, top {$top :integer} %, width {$width :integer} %, height {$height :integer} %'
+  # The accessibility action that moves the crop rectangle to the left.
+  moveLeft: Move left
+  # The accessibility action that moves the crop rectangle to the right.
+  moveRight: Move right
+  # The accessibility action that moves the crop rectangle up.
+  moveUp: Move up
+  # The accessibility action that moves the crop rectangle down.
+  moveDown: Move down
+  # The accessibility action that makes the crop rectangle larger.
+  enlarge: Enlarge
+  # The accessibility action that makes the crop rectangle smaller.
+  reduce: Reduce
+
+imageZoom:
+  # The spoken action of a picture that opens enlarged.
+  enlarge: Enlarge
+  # The spoken action of an enlarged picture that returns to its place.
+  close: Close
+  # The title of the layer that shows a picture enlarged.
+  title: Enlarged picture
+
+qrCode:
+  # The spoken name of a QR code, with the text it holds.
+  label: 'QR code: {$content}'
+
+signaturePad:
+  # The spoken label of the area a signature is drawn on.
+  label: Signature
+  # The spoken state of a signature pad nobody signed yet.
+  empty: Empty
+  # The spoken state of a signature pad that holds a signature.
+  signed: Signed
+  # The text on an empty signature pad.
+  hint: Sign here
+  # The button that removes the last stroke of a signature.
+  undo: Undo stroke
+  # The button that removes the whole signature.
+  clear: Clear signature
+  # The label and the placeholder of the input that takes a typed name as the signature.
+  typed: Type your name instead
+
+videoPlayer:
+  # The spoken label of the picture of a video player, which starts and pauses it.
+  video: Video
+  # The button that starts the playback.
+  play: Play
+  # The button that pauses the playback.
+  pause: Pause
+  # The spoken label of the bar that moves through a video.
+  seek: Seek
+  # The spoken position in a video: the time played and the whole length.
+  time: '{$position} of {$duration}'
+  # The button that turns the sound off.
+  mute: Mute
+  # The button that turns the sound on again.
+  unmute: Unmute
+  # The spoken label of the slider for the volume.
+  volume: Volume
+  # The button that opens the menu of playback speeds.
+  speed: Playback speed
+  # A playback speed as a factor of the normal speed.
+  rate: '{$rate :number}×'
+  # The button that shows or hides the captions.
+  captions: Captions
+  # The button that shows the video on the whole screen.
+  fullscreen: Full screen
+  # The button that leaves the full screen.
+  exitFullscreen: Exit full screen
