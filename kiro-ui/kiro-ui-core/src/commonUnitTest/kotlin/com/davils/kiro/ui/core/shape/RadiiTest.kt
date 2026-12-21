@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.core.shape
 
 import androidx.compose.ui.unit.dp
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -39,6 +40,26 @@ class RadiiTest : FunSpec({
 
             radii.sm shouldBe 12.dp
             radii.xl4 shouldBe 52.dp
+        }
+    }
+
+    context("the smoothing of the corners") {
+        test("is the smoothing of Kiro unless another one is asked for") {
+            Radii.from().smoothing shouldBe ContinuousShape.DEFAULT_SMOOTHING
+            Radii.from(smoothing = 0f).smoothing shouldBe 0f
+        }
+
+        test("lies between 0 and 1") {
+            shouldThrow<IllegalArgumentException> { Radii.from(smoothing = 1.5f) }
+            shouldThrow<IllegalArgumentException> { Radii.from().copy(smoothing = -0.1f) }
+        }
+
+        test("shapes every surface of the theme") {
+            val radii = Radii.from(smoothing = 0.3f)
+
+            radii.shape(radius = radii.md) shouldBe ContinuousShape(radius = radii.md, smoothing = 0.3f)
+            radii.shape(topStart = 1.dp, topEnd = 2.dp, bottomEnd = 3.dp, bottomStart = 4.dp) shouldBe
+                ContinuousShape(topStart = 1.dp, topEnd = 2.dp, bottomEnd = 3.dp, bottomStart = 4.dp, smoothing = 0.3f)
         }
     }
 })

@@ -19,12 +19,12 @@ package com.davils.kiro.ui.core.color
 import androidx.compose.runtime.Immutable
 
 /**
- * The colors of the four statuses a message can have.
+ * The colors of the status of a message, an action or a value.
  *
- * @property info the colors of an informational message.
- * @property success the colors of a success.
- * @property warning the colors of a warning.
- * @property error the colors of an error.
+ * @property info the colors of a neutral notice.
+ * @property success the colors of something that went well.
+ * @property warning the colors of something that needs attention.
+ * @property critical the colors of an error, of invalid input and of a destructive action.
  * @since 1.0.0
  */
 @Immutable
@@ -32,7 +32,7 @@ public class StatusColors(
     public val info: StatusColor,
     public val success: StatusColor,
     public val warning: StatusColor,
-    public val error: StatusColor,
+    public val critical: StatusColor,
 ) {
     /**
      * Returns a copy of this [StatusColors] with the given values replaced and every other value kept.
@@ -40,7 +40,7 @@ public class StatusColors(
      * @param info the new value of [info].
      * @param success the new value of [success].
      * @param warning the new value of [warning].
-     * @param error the new value of [error].
+     * @param critical the new value of [critical].
      * @return the copy.
      * @since 1.0.0
      */
@@ -48,12 +48,12 @@ public class StatusColors(
         info: StatusColor = this.info,
         success: StatusColor = this.success,
         warning: StatusColor = this.warning,
-        error: StatusColor = this.error,
+        critical: StatusColor = this.critical,
     ): StatusColors = StatusColors(
         info = info,
         success = success,
         warning = warning,
-        error = error,
+        critical = critical,
     )
 
     override fun equals(other: Any?): Boolean = other is StatusColors && values() == other.values()
@@ -64,12 +64,12 @@ public class StatusColors(
         "info=$info, " +
         "success=$success, " +
         "warning=$warning, " +
-        "error=$error)"
+        "critical=$critical)"
 
     private fun values(): List<Any?> = listOf(
         info,
         success,
         warning,
-        error,
+        critical,
     )
 }

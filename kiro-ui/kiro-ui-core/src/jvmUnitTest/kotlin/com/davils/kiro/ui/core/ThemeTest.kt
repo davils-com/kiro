@@ -100,7 +100,9 @@ class ThemeTest : FunSpec({
                 ThemeProvider(theme = Theme.dark()) { observe(LocalContentColor.current) }
             }
 
-            color shouldBe Theme.dark().colors.foreground
+            val dark = Theme.dark()
+
+            color shouldBe dark.colors.content.strong
         }
 
         test("sets body text in the sans family at the base size") {

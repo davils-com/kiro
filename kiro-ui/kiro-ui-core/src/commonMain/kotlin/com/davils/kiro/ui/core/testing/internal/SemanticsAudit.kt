@@ -109,7 +109,8 @@ private fun SemanticsNode.isDescribed(): Boolean {
     return described.orEmpty().any(String::isNotBlank)
 }
 
-private fun SemanticsNode.isField(): Boolean = SemanticsActions.SetText in config
+private fun SemanticsNode.isField(): Boolean =
+    SemanticsActions.SetText in config || SemanticsProperties.EditableText in config
 
 private fun SemanticsNode.hasRole(): Boolean =
     SemanticsProperties.Role in config || SemanticsProperties.ProgressBarRangeInfo in config

@@ -32,6 +32,7 @@ import com.davils.kiro.ui.core.elevation.Shadows
 import com.davils.kiro.ui.core.focus.FocusRing
 import com.davils.kiro.ui.core.motion.Motion
 import com.davils.kiro.ui.core.shape.Radii
+import com.davils.kiro.ui.core.spacing.ControlSizes
 import com.davils.kiro.ui.core.spacing.Spacing
 import com.davils.kiro.ui.core.style.BorderWidths
 import com.davils.kiro.ui.core.style.ComponentStyles
@@ -59,6 +60,7 @@ import com.davils.kiro.ui.core.typography.Typography
  * @property localeList the languages text is shaped for, or null for the languages of the platform.
  * @property formats the language and the formats of the built-in texts of the components. While its language is the
  * root, a [ThemeProvider] replaces it by the one of the application.
+ * @property sizes the measures of the controls, by size and by how tightly they are packed.
  * @since 1.0.0
  */
 @Immutable
@@ -77,6 +79,7 @@ public class Theme(
     public val contrast: Contrast = Contrast.Standard,
     public val localeList: LocaleList? = null,
     public val formats: Formats = Formats(Language.Root),
+    public val sizes: ControlSizes = ControlSizes.from(),
 ) {
     /**
      * Returns a copy of this [Theme] with the given values replaced and every other value kept.
@@ -95,6 +98,7 @@ public class Theme(
      * @param contrast the new value of [contrast].
      * @param localeList the new value of [localeList].
      * @param formats the new value of [formats].
+     * @param sizes the new value of [sizes].
      * @return the copy.
      * @since 1.0.0
      */
@@ -113,6 +117,7 @@ public class Theme(
         contrast: Contrast = this.contrast,
         localeList: LocaleList? = this.localeList,
         formats: Formats = this.formats,
+        sizes: ControlSizes = this.sizes,
     ): Theme = Theme(
         colors = colors,
         typography = typography,
@@ -128,6 +133,7 @@ public class Theme(
         contrast = contrast,
         localeList = localeList,
         formats = formats,
+        sizes = sizes,
     )
 
     override fun equals(other: Any?): Boolean = other is Theme && values() == other.values()
@@ -148,7 +154,8 @@ public class Theme(
         "isDark=$isDark, " +
         "contrast=$contrast, " +
         "localeList=${localeList ?: "null"}, " +
-        "formats=$formats)"
+        "formats=$formats, " +
+        "sizes=$sizes)"
 
     private fun values(): List<Any?> = listOf(
         colors,
@@ -165,6 +172,7 @@ public class Theme(
         contrast,
         localeList,
         formats,
+        sizes,
     )
 
     /**

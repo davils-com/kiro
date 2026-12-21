@@ -23,7 +23,7 @@ import com.davils.kiro.ui.core.observed
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
-private val accentKey: StyleKey<Color> = StyleKey(name = "accent") { theme -> theme.colors.accent }
+private val accentKey: StyleKey<Color> = StyleKey(name = "accent") { theme -> theme.colors.fill.hover }
 
 class CurrentStyleTest : FunSpec({
     context("current") {
@@ -32,7 +32,9 @@ class CurrentStyleTest : FunSpec({
                 ThemeProvider(theme = Theme.dark()) { observe(accentKey.current) }
             }
 
-            style shouldBe Theme.dark().colors.accent
+            val dark = Theme.dark()
+
+            style shouldBe dark.colors.fill.hover
         }
 
         test("follows the overrides of the theme") {

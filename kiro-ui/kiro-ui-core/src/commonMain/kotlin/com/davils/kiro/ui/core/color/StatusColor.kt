@@ -20,36 +20,46 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * The colors of one status, such as an error.
+ * The colors of one status, such as a critical one.
  *
- * @property foreground the color of text and icons that show the status.
- * @property surface the color of a surface that shows the status.
- * @property border the color of the border of such a surface.
+ * @property solid the color of a filled surface that shows the status, such as a button or a dot.
+ * @property onSolid the color of text and icons on [solid].
+ * @property soft the color of a quiet surface that shows the status, such as an alert.
+ * @property content the color of text and icons that show the status on a neutral or a [soft] surface.
+ * @property stroke the color of the border of a [soft] surface.
  * @since 1.0.0
  */
 @Immutable
 public class StatusColor(
-    public val foreground: Color,
-    public val surface: Color,
-    public val border: Color,
+    public val solid: Color,
+    public val onSolid: Color,
+    public val soft: Color,
+    public val content: Color,
+    public val stroke: Color,
 ) {
     /**
      * Returns a copy of this [StatusColor] with the given values replaced and every other value kept.
      *
-     * @param foreground the new value of [foreground].
-     * @param surface the new value of [surface].
-     * @param border the new value of [border].
+     * @param solid the new value of [solid].
+     * @param onSolid the new value of [onSolid].
+     * @param soft the new value of [soft].
+     * @param content the new value of [content].
+     * @param stroke the new value of [stroke].
      * @return the copy.
      * @since 1.0.0
      */
     public fun copy(
-        foreground: Color = this.foreground,
-        surface: Color = this.surface,
-        border: Color = this.border,
+        solid: Color = this.solid,
+        onSolid: Color = this.onSolid,
+        soft: Color = this.soft,
+        content: Color = this.content,
+        stroke: Color = this.stroke,
     ): StatusColor = StatusColor(
-        foreground = foreground,
-        surface = surface,
-        border = border,
+        solid = solid,
+        onSolid = onSolid,
+        soft = soft,
+        content = content,
+        stroke = stroke,
     )
 
     override fun equals(other: Any?): Boolean = other is StatusColor && values() == other.values()
@@ -57,13 +67,17 @@ public class StatusColor(
     override fun hashCode(): Int = values().hashCode()
 
     override fun toString(): String = "StatusColor(" +
-        "foreground=$foreground, " +
-        "surface=$surface, " +
-        "border=$border)"
+        "solid=$solid, " +
+        "onSolid=$onSolid, " +
+        "soft=$soft, " +
+        "content=$content, " +
+        "stroke=$stroke)"
 
     private fun values(): List<Any?> = listOf(
-        foreground,
-        surface,
-        border,
+        solid,
+        onSolid,
+        soft,
+        content,
+        stroke,
     )
 }

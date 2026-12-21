@@ -18,7 +18,7 @@ package com.davils.kiro.ui.core.color
 
 import androidx.compose.ui.graphics.Color
 
-private const val LINE_ALPHA: Float = 0.14f
+private const val HAIRLINE_ALPHA: Float = 0.14f
 
 internal object ColorPresets {
     private val brand = oklch(lightness = 0.539128, chroma = 0.287217, hue = 294.099)
@@ -26,6 +26,8 @@ internal object ColorPresets {
     private val black = Color.Black
 
     private val white = Color.White
+
+    private val onAccent = oklch(lightness = 0.977, chroma = 0.014, hue = 308.299)
 
     private val chart = ChartColors(
         first = oklch(lightness = 0.827, chroma = 0.119, hue = 306.383),
@@ -36,126 +38,148 @@ internal object ColorPresets {
     )
 
     val light: Colors by lazy {
-        val foreground = neutral(lightness = 0.145)
+        val strong = tinted(lightness = 0.145, chroma = 0.012)
         Colors(
-            background = neutral(lightness = 1.0),
-            foreground = foreground,
-            card = neutral(lightness = 1.0),
-            cardForeground = foreground,
-            popover = neutral(lightness = 1.0),
-            popoverForeground = foreground,
-            primary = oklch(lightness = 0.496, chroma = 0.265, hue = 301.924),
-            primaryForeground = oklch(lightness = 0.977, chroma = 0.014, hue = 308.299),
-            secondary = oklch(lightness = 0.955, chroma = 0.001, hue = 286.375),
-            secondaryForeground = oklch(lightness = 0.21, chroma = 0.006, hue = 285.885),
-            muted = neutral(lightness = 0.955),
-            mutedForeground = neutral(lightness = 0.5),
-            accent = neutral(lightness = 0.955),
-            accentForeground = neutral(lightness = 0.205),
-            destructive = oklch(lightness = 0.56, chroma = 0.245, hue = 27.325),
-            border = neutral(lightness = 0.885),
-            input = neutral(lightness = 0.63),
-            ring = neutral(lightness = 0.62),
-            brand = brand,
-            line = foreground.copy(alpha = LINE_ALPHA),
-            scrim = black,
-            shadow = black,
-            knob = white,
-            chart = chart,
-            sidebar = SidebarColors(
-                background = neutral(lightness = 0.985),
-                foreground = foreground,
-                primary = oklch(lightness = 0.558, chroma = 0.288, hue = 302.321),
-                primaryForeground = oklch(lightness = 0.977, chroma = 0.014, hue = 308.299),
-                accent = neutral(lightness = 0.955),
-                accentForeground = neutral(lightness = 0.205),
-                border = neutral(lightness = 0.885),
-                ring = neutral(lightness = 0.62),
+            surface = SurfaceColors(
+                canvas = tinted(lightness = 0.968, chroma = 0.004),
+                sunken = tinted(lightness = 0.95, chroma = 0.005),
+                raised = white,
+                overlay = white,
+            ),
+            content = ContentColors(
+                strong = strong,
+                default = tinted(lightness = 0.3, chroma = 0.012),
+                subtle = tinted(lightness = 0.468, chroma = 0.012),
+                faint = tinted(lightness = 0.61, chroma = 0.01),
+            ),
+            accent = AccentColors(
+                solid = oklch(lightness = 0.496, chroma = 0.265, hue = 301.924),
+                onSolid = onAccent,
+                hover = oklch(lightness = 0.46, chroma = 0.255, hue = 301.924),
+                pressed = oklch(lightness = 0.42, chroma = 0.24, hue = 301.924),
+                soft = oklch(lightness = 0.955, chroma = 0.03, hue = 303.0),
+                content = oklch(lightness = 0.45, chroma = 0.25, hue = 301.924),
+            ),
+            fill = FillColors(
+                soft = tinted(lightness = 0.955),
+                hover = tinted(lightness = 0.94),
+                pressed = tinted(lightness = 0.915),
+            ),
+            stroke = StrokeColors(
+                hairline = strong.copy(alpha = HAIRLINE_ALPHA),
+                default = tinted(lightness = 0.885),
+                strong = tinted(lightness = 0.78),
+                field = tinted(lightness = 0.62),
+                focus = tinted(lightness = 0.61),
             ),
             status = StatusColors(
                 info = StatusColor(
-                    foreground = oklch(lightness = 0.488, chroma = 0.243, hue = 264.376),
-                    surface = oklch(lightness = 0.97, chroma = 0.014, hue = 254.604),
-                    border = oklch(lightness = 0.882, chroma = 0.059, hue = 254.128),
+                    solid = oklch(lightness = 0.488, chroma = 0.243, hue = 264.376),
+                    onSolid = white,
+                    soft = oklch(lightness = 0.97, chroma = 0.014, hue = 254.604),
+                    content = oklch(lightness = 0.488, chroma = 0.243, hue = 264.376),
+                    stroke = oklch(lightness = 0.882, chroma = 0.059, hue = 254.128),
                 ),
                 success = StatusColor(
-                    foreground = oklch(lightness = 0.527, chroma = 0.154, hue = 150.069),
-                    surface = oklch(lightness = 0.982, chroma = 0.018, hue = 155.826),
-                    border = oklch(lightness = 0.925, chroma = 0.084, hue = 155.995),
+                    solid = oklch(lightness = 0.5, chroma = 0.15, hue = 150.069),
+                    onSolid = white,
+                    soft = oklch(lightness = 0.982, chroma = 0.018, hue = 155.826),
+                    content = oklch(lightness = 0.48, chroma = 0.15, hue = 150.069),
+                    stroke = oklch(lightness = 0.925, chroma = 0.084, hue = 155.995),
                 ),
                 warning = StatusColor(
-                    foreground = oklch(lightness = 0.555, chroma = 0.163, hue = 48.998),
-                    surface = oklch(lightness = 0.987, chroma = 0.022, hue = 95.277),
-                    border = oklch(lightness = 0.924, chroma = 0.12, hue = 95.746),
+                    solid = oklch(lightness = 0.52, chroma = 0.155, hue = 48.998),
+                    onSolid = white,
+                    soft = oklch(lightness = 0.987, chroma = 0.022, hue = 95.277),
+                    content = oklch(lightness = 0.5, chroma = 0.15, hue = 48.998),
+                    stroke = oklch(lightness = 0.924, chroma = 0.12, hue = 95.746),
                 ),
-                error = StatusColor(
-                    foreground = oklch(lightness = 0.56, chroma = 0.245, hue = 27.325),
-                    surface = oklch(lightness = 0.971, chroma = 0.013, hue = 17.38),
-                    border = oklch(lightness = 0.885, chroma = 0.062, hue = 18.334),
+                critical = StatusColor(
+                    solid = oklch(lightness = 0.52, chroma = 0.22, hue = 27.325),
+                    onSolid = white,
+                    soft = oklch(lightness = 0.971, chroma = 0.013, hue = 17.38),
+                    content = oklch(lightness = 0.52, chroma = 0.22, hue = 27.325),
+                    stroke = oklch(lightness = 0.885, chroma = 0.062, hue = 18.334),
                 ),
             ),
+            scrim = black,
+            shadow = black,
+            knob = white,
+            brand = brand,
+            chart = chart,
         )
     }
 
     val dark: Colors by lazy {
-        val foreground = neutral(lightness = 0.985)
+        val strong = tinted(lightness = 0.985, chroma = 0.003)
         Colors(
-            background = neutral(lightness = 0.145),
-            foreground = foreground,
-            card = neutral(lightness = 0.205),
-            cardForeground = foreground,
-            popover = neutral(lightness = 0.205),
-            popoverForeground = foreground,
-            primary = oklch(lightness = 0.54, chroma = 0.28, hue = 302.321),
-            primaryForeground = oklch(lightness = 0.977, chroma = 0.014, hue = 308.299),
-            secondary = oklch(lightness = 0.274, chroma = 0.006, hue = 286.033),
-            secondaryForeground = foreground,
-            muted = neutral(lightness = 0.269),
-            mutedForeground = neutral(lightness = 0.708),
-            accent = neutral(lightness = 0.269),
-            accentForeground = foreground,
-            destructive = oklch(lightness = 0.704, chroma = 0.191, hue = 22.216),
-            border = neutral(lightness = 1.0, alpha = 0.1),
-            input = neutral(lightness = 1.0, alpha = 0.36),
-            ring = neutral(lightness = 0.58),
-            brand = brand,
-            line = foreground.copy(alpha = LINE_ALPHA),
-            scrim = black,
-            shadow = black,
-            knob = white,
-            chart = chart,
-            sidebar = SidebarColors(
-                background = neutral(lightness = 0.205),
-                foreground = foreground,
-                primary = oklch(lightness = 0.558, chroma = 0.288, hue = 302.321),
-                primaryForeground = oklch(lightness = 0.977, chroma = 0.014, hue = 308.299),
-                accent = neutral(lightness = 0.269),
-                accentForeground = foreground,
-                border = neutral(lightness = 1.0, alpha = 0.1),
-                ring = neutral(lightness = 0.58),
+            surface = SurfaceColors(
+                canvas = tinted(lightness = 0.158, chroma = 0.008),
+                sunken = tinted(lightness = 0.125, chroma = 0.008),
+                raised = tinted(lightness = 0.205, chroma = 0.01),
+                overlay = tinted(lightness = 0.205, chroma = 0.01),
+            ),
+            content = ContentColors(
+                strong = strong,
+                default = tinted(lightness = 0.87),
+                subtle = tinted(lightness = 0.708, chroma = 0.01),
+                faint = tinted(lightness = 0.58, chroma = 0.01),
+            ),
+            accent = AccentColors(
+                solid = oklch(lightness = 0.54, chroma = 0.28, hue = 302.321),
+                onSolid = onAccent,
+                hover = oklch(lightness = 0.58, chroma = 0.27, hue = 302.321),
+                pressed = oklch(lightness = 0.5, chroma = 0.27, hue = 302.321),
+                soft = oklch(lightness = 0.3, chroma = 0.1, hue = 302.321),
+                content = oklch(lightness = 0.78, chroma = 0.15, hue = 304.0),
+            ),
+            fill = FillColors(
+                soft = tinted(lightness = 0.269, chroma = 0.01),
+                hover = tinted(lightness = 0.295, chroma = 0.01),
+                pressed = tinted(lightness = 0.33, chroma = 0.01),
+            ),
+            stroke = StrokeColors(
+                hairline = strong.copy(alpha = HAIRLINE_ALPHA),
+                default = neutral(lightness = 1.0, alpha = 0.1),
+                strong = neutral(lightness = 1.0, alpha = 0.2),
+                field = neutral(lightness = 1.0, alpha = 0.36),
+                focus = tinted(lightness = 0.58),
             ),
             status = StatusColors(
                 info = StatusColor(
-                    foreground = oklch(lightness = 0.707, chroma = 0.165, hue = 254.624),
-                    surface = oklch(lightness = 0.282, chroma = 0.091, hue = 267.935),
-                    border = oklch(lightness = 0.379, chroma = 0.146, hue = 265.522),
+                    solid = oklch(lightness = 0.5, chroma = 0.2, hue = 262.0),
+                    onSolid = white,
+                    soft = oklch(lightness = 0.282, chroma = 0.091, hue = 267.935),
+                    content = oklch(lightness = 0.707, chroma = 0.165, hue = 254.624),
+                    stroke = oklch(lightness = 0.379, chroma = 0.146, hue = 265.522),
                 ),
                 success = StatusColor(
-                    foreground = oklch(lightness = 0.792, chroma = 0.209, hue = 151.711),
-                    surface = oklch(lightness = 0.266, chroma = 0.065, hue = 152.934),
-                    border = oklch(lightness = 0.393, chroma = 0.095, hue = 152.535),
+                    solid = oklch(lightness = 0.48, chroma = 0.13, hue = 151.0),
+                    onSolid = white,
+                    soft = oklch(lightness = 0.266, chroma = 0.065, hue = 152.934),
+                    content = oklch(lightness = 0.792, chroma = 0.209, hue = 151.711),
+                    stroke = oklch(lightness = 0.393, chroma = 0.095, hue = 152.535),
                 ),
                 warning = StatusColor(
-                    foreground = oklch(lightness = 0.828, chroma = 0.189, hue = 84.429),
-                    surface = oklch(lightness = 0.279, chroma = 0.077, hue = 45.635),
-                    border = oklch(lightness = 0.414, chroma = 0.112, hue = 45.904),
+                    solid = oklch(lightness = 0.5, chroma = 0.13, hue = 55.0),
+                    onSolid = white,
+                    soft = oklch(lightness = 0.279, chroma = 0.077, hue = 45.635),
+                    content = oklch(lightness = 0.828, chroma = 0.189, hue = 84.429),
+                    stroke = oklch(lightness = 0.414, chroma = 0.112, hue = 45.904),
                 ),
-                error = StatusColor(
-                    foreground = oklch(lightness = 0.704, chroma = 0.191, hue = 22.216),
-                    surface = oklch(lightness = 0.258, chroma = 0.092, hue = 26.042),
-                    border = oklch(lightness = 0.396, chroma = 0.141, hue = 25.723),
+                critical = StatusColor(
+                    solid = oklch(lightness = 0.5, chroma = 0.2, hue = 26.0),
+                    onSolid = white,
+                    soft = oklch(lightness = 0.258, chroma = 0.092, hue = 26.042),
+                    content = oklch(lightness = 0.704, chroma = 0.191, hue = 22.216),
+                    stroke = oklch(lightness = 0.396, chroma = 0.141, hue = 25.723),
                 ),
             ),
+            scrim = black,
+            shadow = black,
+            knob = white,
+            brand = brand,
+            chart = chart,
         )
     }
 }

@@ -105,6 +105,16 @@ class AccessibilityAuditTest : FunSpec({
             } shouldBe listOf(AccessibilityRule.LabelledField)
         }
 
+        test("takes a field that cannot be edited for a field") {
+            rulesOf {
+                BasicTextField(
+                    state = rememberTextFieldState("fixed"),
+                    modifier = Modifier.height(30.dp).semantics { contentDescription = "Key" },
+                    readOnly = true,
+                )
+            } shouldBe emptyList()
+        }
+
         test("finds a dialog without a title") {
             rulesOf {
                 Box(Modifier.size(9.dp).semantics { dialog() })

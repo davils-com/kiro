@@ -16,47 +16,57 @@
 
 package com.davils.kiro.ui.core.color
 
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
+
+private const val NEAR_GREY: Float = 0.04f
+
+private const val TINT: Int = 6
 
 class ColorsTest : FunSpec({
     context("light") {
         val colors = Colors.light()
 
         test("uses the purple primary of the website") {
-            hexDistance(actual = colors.primary, expected = "#8200db") shouldBeLessThanOrEqual 1
+            hexDistance(actual = colors.accent.solid, expected = "#8200db") shouldBeLessThanOrEqual 1
         }
 
-        test("uses the neutral foreground of the website") {
-            hexDistance(actual = colors.foreground, expected = "#0a0a0a") shouldBeLessThanOrEqual 1
+        test("tints its neutrals with a breath of violet and keeps them near grey") {
+            val neutrals = listOf(colors.content.strong, colors.content.subtle, colors.fill.soft, colors.stroke.default)
+
+            neutrals.forEach { neutral ->
+                withClue("$neutral") {
+                    (neutral.blue > neutral.green) shouldBe true
+                    (neutral.red > neutral.green) shouldBe true
+                    (neutral.blue - neutral.green < NEAR_GREY) shouldBe true
+                }
+            }
         }
 
-        test("draws borders and muted surfaces in a soft gray") {
-            val border = hexDistance(actual = colors.border, expected = "#d9d9d9")
-            val muted = hexDistance(actual = colors.muted, expected = "#f0f0f0")
-
-            border shouldBeLessThanOrEqual 2
-            muted shouldBeLessThanOrEqual 2
-            colors.sidebar.border shouldBe colors.border
+        test("draws strong text near black, and borders and soft fills in a light grey") {
+            hexDistance(actual = colors.content.strong, expected = "#0a0a0a") shouldBeLessThanOrEqual TINT
+            hexDistance(actual = colors.stroke.default, expected = "#d9d9d9") shouldBeLessThanOrEqual TINT
+            hexDistance(actual = colors.fill.soft, expected = "#f0f0f0") shouldBeLessThanOrEqual TINT
         }
 
-        test("reports errors in the destructive color") {
-            colors.status.error.foreground shouldBe colors.destructive
+        test("fills a critical surface in the color of critical text") {
+            colors.status.critical.solid shouldBe colors.status.critical.content
         }
 
-        test("tells the statuses apart by their foreground") {
+        test("tells the statuses apart by their content") {
             val status = colors.status
-            val foregrounds = listOf(status.info.foreground, status.success.foreground, status.warning.foreground)
+            val contents = listOf(status.info.content, status.success.content, status.warning.content)
 
-            foregrounds.toSet().size shouldBe foregrounds.size
+            contents.toSet().size shouldBe contents.size
         }
 
         test("draws lines in the foreground at fourteen percent") {
             val fourteenPercent = 0.14f
 
-            colors.line shouldBe colors.foreground.copy(alpha = fourteenPercent)
+            colors.stroke.hairline shouldBe colors.content.strong.copy(alpha = fourteenPercent)
         }
     }
 
@@ -64,13 +74,14 @@ class ColorsTest : FunSpec({
         val colors = Colors.dark()
 
         test("uses a purple primary that stands out from the page") {
-            hexDistance(actual = colors.primary, expected = "#920cf0") shouldBeLessThanOrEqual 1
+            hexDistance(actual = colors.accent.solid, expected = "#920cf0") shouldBeLessThanOrEqual 1
         }
 
         test("draws borders in white at ten percent") {
             val tenPercent = 0.1
 
-            colors.border.alpha.toDouble() should nearCoordinate(tenPercent)
+            colors.stroke.default.alpha
+                .toDouble() should nearCoordinate(tenPercent)
         }
 
         test("shares the brand color with the light colors") {
