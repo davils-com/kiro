@@ -43,6 +43,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.toggle.ToggleSize
 import com.davils.kiro.ui.components.toggle.ToggleVariant
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -54,13 +55,13 @@ class ToggleGroupTest : FunSpec({
     val light = Theme.light()
 
     context("styles") {
-        test("space items by 2 and tighten joined items to px-2") {
+        test("space items by two steps and tighten joined items to the same") {
             val style = ToggleGroupStyles.Default.resolve(light, ToggleVariant.Outline, ToggleSize.Sm)
 
-            style.spacing shouldBe 8.dp
-            style.joinedPadding shouldBe 8.dp
-            style.item.height shouldBe 28.dp
-            style.radius shouldBe 10.dp
+            style.spacing shouldBe light.spacing(steps = 2f)
+            style.joinedPadding shouldBe light.spacing(steps = 2f)
+            style.item.height shouldBe light.sizes.sm.height
+            style.radius shouldBe light.radii.lg
         }
     }
 

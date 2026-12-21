@@ -21,23 +21,34 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
 @OptIn(ExperimentalTestApi::class)
 class PaginationTest : FunSpec({
     context("styles") {
-        test("space links by 0.5 and tighten the edge links to pl-1.5") {
-            val style = PaginationStyles.Default.resolve(Theme.light())
+        test("space links by half a step and tighten the edge links to a step and a half") {
+            val light = Theme.light()
+            val style = PaginationStyles.Default.resolve(light)
 
-            style.gap shouldBe 2.dp
-            style.edgePadding shouldBe 6.dp
-            style.ellipsisBox shouldBe 32.dp
+            style.gap shouldBe light.spacing(steps = 0.5f)
+            style.edgePadding shouldBe light.spacing(steps = 1.5f)
+            style.ellipsisBox shouldBe light.sizes.md.height
+            style.iconSize shouldBe light.sizes.md.icon
+        }
+
+        test("follow the density of the theme") {
+            val light = Theme.light()
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+
+            PaginationStyles.Default.resolve(compact).ellipsisBox shouldBe compact.sizes.md.height
         }
     }
 

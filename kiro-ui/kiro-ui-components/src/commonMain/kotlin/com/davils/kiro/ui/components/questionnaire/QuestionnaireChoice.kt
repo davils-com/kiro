@@ -40,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
@@ -130,7 +129,7 @@ public fun QuestionnaireChoice(
     val face = Modifier.surface(
         shape = style.shape,
         color = container,
-        border = Border(width = 1.dp, color = border),
+        border = Border(width = theme.borders.thin, color = border),
         ring = Border(style.ringWidth, ring),
     )
     Row(
@@ -189,7 +188,7 @@ private fun ChoiceIndicator(style: QuestionnaireChoiceStyle, isMultiple: Boolean
         modifier = Modifier
             .offset(y = style.indicatorOffset)
             .size(style.indicatorSize.scaledWithText())
-            .surface(shape = shape, color = fill, border = Border(width = 1.dp, color = edge)),
+            .surface(shape = shape, color = fill, border = Border(width = theme.borders.thin, color = edge)),
         contentAlignment = Alignment.Center,
     ) {
         if (isChecked) IndicatorMark(style = style, isMultiple = isMultiple)
@@ -223,7 +222,7 @@ private fun ChoiceShortcut(key: Char, style: QuestionnaireChoiceStyle) {
             .surface(
                 shape = style.shortcutShape,
                 color = style.shortcutContainer,
-                border = Border(width = 1.dp, color = style.shortcutBorder),
+                border = Border(width = theme.borders.thin, color = style.shortcutBorder),
             ),
         contentAlignment = Alignment.Center,
     ) {

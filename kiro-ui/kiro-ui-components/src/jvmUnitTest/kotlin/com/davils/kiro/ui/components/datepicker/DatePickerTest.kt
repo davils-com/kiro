@@ -37,6 +37,7 @@ import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
@@ -47,12 +48,12 @@ import kotlin.math.abs
 @OptIn(ExperimentalTestApi::class)
 class DatePickerTest : FunSpec({
     context("styles") {
-        test("use a w-60 outline trigger with a muted placeholder") {
+        test("use an outline trigger of 60 steps with a muted placeholder") {
             val light = Theme.light()
             val style = DatePickerStyles.Default.resolve(light)
 
-            style.triggerWidth shouldBe 240.dp
-            style.placeholderColor shouldBe light.colors.mutedForeground
+            style.triggerWidth shouldBe light.spacing(steps = 60f)
+            style.placeholderColor shouldBe light.colors.content.subtle
             style.popover.panel.padding shouldBe 0.dp
         }
     }

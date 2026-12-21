@@ -178,10 +178,10 @@ private fun navigationToPopoverSamples(): List<ValueSample> {
 private fun overlaySamples(): List<ValueSample> {
     val colors = theme.colors
     val resolved = ResolvedColors(
-        container = colors.background,
-        content = colors.foreground,
-        border = colors.border,
-        ring = colors.ring,
+        container = colors.surface.canvas,
+        content = colors.content.strong,
+        border = colors.stroke.default,
+        ring = colors.stroke.focus,
     )
     val transitions = dialogTransitions(motion = theme.motion)
     val panel = defaultPopoverStyle(theme).panel

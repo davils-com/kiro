@@ -14,6 +14,17 @@
 # limitations under the License.
 #
 
+actionBar:
+  label: Acciones de la selección
+  selection: 'Seleccionados: {$count :integer}'
+  close: Borrar la selección
+
+angleSlider:
+  value: '{$value :number}°'
+
+autocomplete:
+  clear: Borrar
+
 calendar:
   previousMonth: Ir al mes anterior
   nextMonth: Ir al mes siguiente
@@ -29,6 +40,14 @@ codeBlock:
   copy: Copiar
   copied: Copiado
 
+colorPicker:
+  area: Saturación y brillo
+  areaValue: 'Saturación {$saturation}, brillo {$brightness}'
+  hue: Tono
+  alpha: Opacidad
+  hex: Color hexadecimal
+  swatch: 'Color {$hex}'
+
 combobox:
   empty: No se encontraron elementos.
   placeholder: Seleccionar un elemento...
@@ -39,6 +58,20 @@ command:
   empty: No se encontraron resultados.
   placeholder: Escribe un comando o busca...
 
+copyField:
+  copy: Copiar
+  copied: Copiado
+  failed: No se pudo copiar
+  done: Copiado al portapapeles
+
+creditCard:
+  label: Tarjeta de pago
+  front: Anverso
+  back: Reverso
+  holder: Titular
+  expiry: Válida hasta
+  securityCode: Código de seguridad
+
 dataTable:
   empty: Sin resultados.
   selectRow: 'Seleccionar la fila {$row :integer}'
@@ -46,6 +79,19 @@ dataTable:
   row: 'Fila {$row :integer} de {$total :integer}'
   ascending: orden ascendente
   descending: orden descendente
+
+dateInput:
+  day: Día
+  month: Mes
+  year: Año
+  hour: Hora
+  minute: Minuto
+  dayPlaceholder: dd
+  monthPlaceholder: mm
+  yearPlaceholder: aaaa
+  hourPlaceholder: hh
+  minutePlaceholder: mm
+  empty: Vacío
 
 datePicker:
   placeholder: Elegir una fecha
@@ -61,16 +107,58 @@ dropZone:
   browse: o haga clic para elegir, o péguelo
   paste: Pegar
 
+editable:
+  edit: Editar
+  submit: Guardar
+  cancel: Cancelar
+
 field:
   required: obligatorio
   invalid: no válido
 
+floatingPanel:
+  handle: 'Mover {$title}'
+  minimize: Minimizar
+  maximize: Maximizar
+  restore: Restaurar
+  close: Cerrar
+
+hint:
+  description: '{$text}, atajo {$shortcut}'
+
+listbox:
+  empty: Sin opciones
+
 messageScroller:
   scrollToEnd: Desplazarse hasta el final
+
+miniCalendar:
+  previous: Mostrar los días anteriores
+  next: Mostrar los días siguientes
+  today: Hoy
+
+numberInput:
+  decrement: Disminuir
+  increment: Aumentar
 
 pagination:
   previous: Anterior
   next: Siguiente
+
+passwordInput:
+  show: Mostrar la contraseña
+  hide: Ocultar la contraseña
+
+pinList:
+  pinned: Fijados
+  others: Otros
+  pin: 'Fijar {$name}'
+  unpin: 'Desfijar {$name}'
+  nowPinned: '{$name} fijado'
+  nowUnpinned: '{$name} desfijado'
+
+prose:
+  number: '{$index :integer}.'
 
 questionnaire:
   previous: Anterior
@@ -79,6 +167,9 @@ questionnaire:
   submit: Enviar
   required: Responde a esta pregunta.
   progress: 'Pregunta {$current :integer} de {$total :integer}'
+
+rating:
+  value: '{$value :number} de {$max :integer} estrellas'
 
 resizable:
   junction: Cambiar el tamaño en ambas direcciones
@@ -89,8 +180,54 @@ search:
 sidebar:
   toggle: Mostrar u ocultar la barra lateral
 
+skipNav:
+  label: Saltar al contenido
+
+sortableList:
+  handle: 'Reordenar {$name}'
+  grabbed: '{$name} recogido, posición {$position :integer} de {$count :integer}. Usa las flechas para moverlo, Espacio para soltarlo, Escape para devolverlo.'
+  moved: '{$name} movido a la posición {$position :integer} de {$count :integer}'
+  dropped: '{$name} soltado en la posición {$position :integer} de {$count :integer}'
+  cancelled: '{$name} devuelto a la posición {$position :integer} de {$count :integer}'
+
 spinner:
   loading: Cargando
 
+steps:
+  position: 'Paso {$position :integer} de {$count :integer}'
+  completed: Completado
+  current: Paso actual
+  upcoming: Pendiente
+
+tableOfContents:
+  title: En esta página
+
+tagsInput:
+  remove: 'Quitar {$tag}'
+  clear: Quitar todas las etiquetas
+  added: 'Añadido: {$tag}'
+  removed: 'Quitado: {$tag}'
+  cleared: Todas las etiquetas quitadas
+  refused: 'No añadido: {$tag}'
+
+timer:
+  days: Días
+  hours: Horas
+  minutes: Minutos
+  seconds: Segundos
+  milliseconds: Milisegundos
+  complete: Se acabó el tiempo
+  part: '{$value} {$unit}'
+
 toast:
   close: Cerrar
+
+toggleTooltip:
+  trigger: Más información
+
+tour:
+  progress: 'Paso {$current :integer} de {$total :integer}'
+  back: Atrás
+  next: Siguiente
+  finish: Listo
+  close: Cerrar la guía

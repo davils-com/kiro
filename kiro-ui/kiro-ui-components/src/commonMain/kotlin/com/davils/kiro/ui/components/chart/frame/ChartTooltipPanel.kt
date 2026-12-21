@@ -42,7 +42,9 @@ import com.davils.kiro.ui.components.chart.spec.TooltipSpec
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -59,7 +61,7 @@ internal fun ChartTooltipPanel(
 ) {
     val isNested = model.rows.size == 1 && spec.indicator != ChartTooltipIndicator.Dot
     val label = model.label?.takeIf { !spec.isLabelHidden }
-    val edge = Border(width = 1.dp, color = style.border)
+    val edge = Border(width = theme.borders.thin, color = style.border)
     Column(
         modifier = modifier.then(
             Modifier
@@ -81,9 +83,10 @@ internal fun ChartTooltipPanel(
 @Composable
 private fun TooltipLine(row: TooltipRow, label: String?, spec: TooltipSpec, style: ChartTooltipStyle) {
     val isDot = spec.indicator == ChartTooltipIndicator.Dot
+    val gap = theme.spacing(steps = 2f)
     Row(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(gap),
         verticalAlignment = Alignment.CenterVertically.takeIf { isDot } ?: Alignment.Top,
     ) {
         TooltipIndicator(row = row, isNested = label != null, spec = spec, style = style)
@@ -98,7 +101,7 @@ private fun TooltipLine(row: TooltipRow, label: String?, spec: TooltipSpec, styl
             }
             Text(
                 text = spec.format(row.value),
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier.padding(start = gap),
                 style = style.valueStyle,
                 color = style.valueColor,
             )
@@ -145,7 +148,7 @@ private fun TooltipIndicator(row: TooltipRow, isNested: Boolean, spec: TooltipSp
 
 @Composable
 private fun DashedIndicator(row: TooltipRow, isNested: Boolean, style: ChartTooltipStyle) {
-    val inset = 2.dp.takeIf { isNested } ?: 0.dp
+    val inset = theme.spacing(steps = 0.5f).takeIf { isNested } ?: 0.dp
     Canvas(modifier = Modifier.padding(vertical = inset).width(style.dashWidth).fillMaxHeight()) {
         val dash = DASH * density
         drawLine(

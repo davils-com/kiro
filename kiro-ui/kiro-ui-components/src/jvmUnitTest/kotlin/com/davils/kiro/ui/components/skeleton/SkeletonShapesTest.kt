@@ -28,11 +28,15 @@ import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -40,7 +44,29 @@ private const val WIDTH: Int = 320
 
 @OptIn(ExperimentalTestApi::class)
 class SkeletonShapesTest : FunSpec({
-    val style = SkeletonStyles.Default.resolve(Theme.light())
+    val light = Theme.light()
+    val style = SkeletonStyles.Default.resolve(light)
+
+    context("styles") {
+        test("take lines, gaps and the avatar from the spacing and the button from the large control size") {
+            style.radius shouldBe light.radii.md
+            style.lineHeight shouldBe light.spacing(steps = 3.5f)
+            style.lineGap shouldBe light.spacing(2f)
+            style.gap shouldBe light.spacing(steps = 3f)
+            style.avatarSize shouldBe light.spacing(steps = 10f)
+            style.imageIconSize shouldBe light.spacing(steps = 8f)
+            style.buttonSize shouldBe DpSize(width = light.spacing(steps = 24f), height = light.sizes.lg.height)
+        }
+
+        test("follow the density of the theme with the height of the button") {
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+
+            SkeletonStyles.Default
+                .resolve(compact)
+                .buttonSize
+                .height shouldBe compact.sizes.lg.height
+        }
+    }
 
     context("shapes") {
         test("outline rectangles, rounded boxes, pills and circles") {

@@ -52,6 +52,7 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.transfer.clipboard.LocalTransferClipboard
 import com.davils.kiro.ui.transfer.content.TransferContent
 import com.davils.kiro.ui.transfer.content.TransferKind
@@ -241,6 +242,19 @@ class DropZoneTest : FunSpec({
                 onNodeWithText("title false", useUnmergedTree = true).assertExists()
                 onNodeWithText(TITLE, useUnmergedTree = true).assertDoesNotExist()
             }
+        }
+
+        test("derives its lengths from the spacing and its hover from the soft fill") {
+            val light = Theme.light()
+            val style = DropZoneStyles.Default.resolve(light)
+
+            style.minHeight shouldBe light.spacing(steps = 40f)
+            style.padding shouldBe light.spacing(steps = 6f)
+            style.gap shouldBe light.spacing(steps = 2f)
+            style.dash shouldBe light.spacing(steps = 1f)
+            style.iconSize shouldBe light.spacing(steps = 6f)
+            style.outlineWidth shouldBe light.borders.thin
+            style.hovered.container shouldBe light.colors.fill.soft
         }
 
         test("has colors for every state") {

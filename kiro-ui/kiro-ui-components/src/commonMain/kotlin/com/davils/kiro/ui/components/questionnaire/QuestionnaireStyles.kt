@@ -23,18 +23,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-import com.davils.kiro.ui.core.typography.TextSize
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Lucide
 
@@ -102,25 +99,25 @@ internal fun defaultQuestionnaireStyle(theme: Theme): QuestionnaireStyle {
     val sm = theme.textStyleOf(size = scale.sm)
     val progress = theme.textStyleOf(size = scale.xs, weight = FontWeight.Medium)
     return QuestionnaireStyle(
-        gap = 16.dp,
+        gap = theme.spacing(steps = 4f),
         progressStyle = progress.copy(fontFeatureSettings = "tnum"),
-        progressColor = colors.mutedForeground,
+        progressColor = colors.content.subtle,
         titleStyle = theme.textStyleOf(
             size = scale.base,
             weight = FontWeight.Medium,
             lineHeight = theme.typography.leading.snug,
             family = theme.typography.families.heading,
         ),
-        titleSpacing = 16.dp,
+        titleSpacing = theme.spacing(steps = 4f),
         descriptionStyle = sm,
-        descriptionColor = colors.mutedForeground,
-        choicesGap = 8.dp,
+        descriptionColor = colors.content.subtle,
+        choicesGap = theme.spacing(steps = 2f),
         choice = defaultChoiceStyle(theme),
         errorStyle = sm,
-        errorColor = colors.destructive,
-        errorSpacing = 8.dp,
-        actionsGap = 8.dp,
-        actionsMinHeight = 32.dp,
+        errorColor = colors.status.critical.content,
+        errorSpacing = theme.spacing(steps = 2f),
+        actionsGap = theme.spacing(steps = 2f),
+        actionsMinHeight = theme.sizes.md.height,
         labels = questionnaireLabelsOf(theme.formats),
     )
 }
@@ -128,45 +125,46 @@ internal fun defaultQuestionnaireStyle(theme: Theme): QuestionnaireStyle {
 private fun defaultChoiceStyle(theme: Theme): QuestionnaireChoiceStyle {
     val colors = theme.colors
     val isDark = theme.isDark
-    val shortcut = TextSize(fontSize = 10.sp, lineHeight = 1.em)
+    val typography = theme.typography
     return QuestionnaireChoiceStyle(
-        minHeight = 44.dp,
+        minHeight = theme.spacing(steps = 11f),
         shape = RoundedCornerShape(theme.radii.lg),
-        padding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-        gap = 10.dp,
+        padding = PaddingValues(horizontal = theme.spacing(steps = 3f), vertical = theme.spacing(steps = 2.5f)),
+        gap = theme.spacing(steps = 2.5f),
         container = theme.inputTint(DARK_CHOICE).takeIf { isDark } ?: Color.Transparent,
-        hover = colors.muted.copy(alpha = HALF),
-        checkedContainer = colors.muted,
-        border = colors.input,
-        checkedBorder = colors.primary.copy(alpha = CHECKED_BORDER),
-        invalidBorder = colors.destructive,
-        focusBorder = colors.ring,
+        hover = colors.fill.soft.copy(alpha = HALF),
+        checkedContainer = colors.fill.soft,
+        border = colors.stroke.field,
+        checkedBorder = colors.accent.solid.copy(alpha = CHECKED_BORDER),
+        invalidBorder = colors.status.critical.content,
+        focusBorder = colors.stroke.focus,
         ring = theme.ringColor(),
         ringWidth = theme.focusRing.width,
         disabledAlpha = theme.disabledAlpha,
-        labelStyle = theme.textStyleOf(size = theme.typography.scale.sm, lineHeight = theme.typography.leading.snug),
-        labelGap = 2.dp,
-        descriptionColor = colors.mutedForeground,
-        indicatorSize = 16.dp,
-        indicatorShape = RoundedCornerShape(4.dp),
+        labelStyle = theme.textStyleOf(size = typography.scale.sm, lineHeight = typography.leading.snug),
+        labelGap = theme.spacing(steps = 0.5f),
+        descriptionColor = colors.content.subtle,
+        indicatorSize = theme.spacing(steps = 4f),
+        indicatorShape = RoundedCornerShape(theme.spacing(steps = 1f)),
         radioShape = CircleShape,
-        indicatorOffset = 1.8.dp,
-        indicatorBorder = colors.input,
+        indicatorOffset = theme.spacing(steps = 0.45f),
+        indicatorBorder = colors.stroke.field,
         indicatorContainer = theme.inputTint(DARK_INDICATOR).takeIf { isDark } ?: Color.Transparent,
-        indicatorChecked = colors.primary,
-        indicatorContent = colors.primaryForeground,
-        dotSize = 8.dp,
+        indicatorChecked = colors.accent.solid,
+        indicatorContent = colors.accent.onSolid,
+        dotSize = theme.spacing(steps = 2f),
         checkIcon = Lucide.Check,
-        checkSize = 14.dp,
-        shortcutSize = 20.dp,
+        checkSize = theme.spacing(steps = 3.5f),
+        shortcutSize = theme.spacing(steps = 5f),
         shortcutShape = RoundedCornerShape(theme.radii.md),
-        shortcutBorder = colors.input,
-        shortcutContainer = colors.background,
+        shortcutBorder = colors.stroke.field,
+        shortcutContainer = colors.surface.canvas,
         shortcutStyle = theme.textStyleOf(
-            size = shortcut,
+            size = typography.scale.xs,
             weight = FontWeight.Medium,
-            family = theme.typography.families.mono,
+            lineHeight = typography.leading.none,
+            family = typography.families.mono,
         ),
-        shortcutColor = colors.mutedForeground,
+        shortcutColor = colors.content.subtle,
     )
 }

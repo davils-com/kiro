@@ -16,14 +16,22 @@
 
 package com.davils.kiro.ui.components.sidebar
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
@@ -32,36 +40,56 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.findings
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Plus
 import com.davils.kiro.ui.icons.lucide.User
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 
 private const val HOME: String = "Home"
 private const val INBOX: String = "Inbox"
 private const val TOGGLE: String = "Toggle Sidebar"
+private const val RAIL_LINE: Int = 7
 
 @OptIn(ExperimentalTestApi::class)
 class SidebarTest : FunSpec({
     context("styles") {
-        test("are 16rem wide, 3rem as icons and use the sidebar colors") {
+        test("are sixty-four steps wide, twelve as icons and use the sidebar colors") {
             val light = Theme.light()
             val style = SidebarStyles.Default.resolve(light)
 
-            style.width shouldBe 256.dp
-            style.iconWidth shouldBe 48.dp
-            style.container shouldBe light.colors.sidebar.background
-            style.accent shouldBe light.colors.sidebar.accent
+            style.width shouldBe light.spacing(steps = 64f)
+            style.iconWidth shouldBe light.spacing(steps = 12f)
+            style.section shouldBe light.spacing(2f)
+            style.buttonPadding shouldBe light.spacing(2f)
+            style.actionSize shouldBe light.spacing(steps = 5f)
+            style.iconSize shouldBe light.sizes.md.icon
+            style.railWidth shouldBe light.spacing(steps = 6f)
+            style.container shouldBe light.colors.surface.raised
+            style.accent shouldBe light.colors.fill.hover
+        }
+
+        test("take the heights of their rows from the control sizes, which follow the density") {
+            val compact = Theme.light().copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+            val style = SidebarStyles.Default.resolve(compact)
+
+            style.labelHeight shouldBe compact.sizes.md.height
+            style.subHeight shouldBe compact.sizes.sm.height
         }
     }
 
@@ -206,6 +234,78 @@ class SidebarTest : FunSpec({
                 onNodeWithText("Hidden").assertDoesNotExist()
                 onNodeWithText(HOME).performMouseInput { moveTo(center) }
                 waitForIdle()
+            }
+        }
+
+        test("sizes its menu buttons by the control sizes of the theme") {
+            val compact = reducedMotion.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = compact) {
+                        SidebarMenuButton(onClick = {}, modifier = Modifier.testTag(TAG)) { Text(HOME) }
+                        SidebarMenuButton(
+                            onClick = {},
+                            modifier = Modifier.testTag(INBOX),
+                            size = SidebarMenuButtonSize.Lg,
+                        ) { Text(INBOX) }
+                    }
+                }
+
+                onNodeWithTag(TAG).assertHeightIsEqualTo(compact.sizes.md.height)
+                onNodeWithTag(INBOX).assertHeightIsEqualTo(compact.spacing(steps = 12f))
+            }
+        }
+
+        test("shows a rail that is a large target and stays clear of the items") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        SidebarProvider(state = SidebarState(), modifier = Modifier.height(48.dp)) {
+                            Sidebar(modifier = Modifier.testTag(TAG), isRailShown = true) {
+                                SidebarGroup {
+                                    SidebarMenuItem {
+                                        SidebarMenuButton(onClick = {}) { Text(HOME) }
+                                        SidebarMenuAction(
+                                            onClick = {},
+                                            icon = Lucide.Plus,
+                                            contentDescription = "More",
+                                        )
+                                    }
+                                }
+                            }
+                            SidebarInset { Text("Main") }
+                        }
+                    }
+                }
+
+                val sidebar = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
+                val rail = onNodeWithContentDescription(TOGGLE).getUnclippedBoundsInRoot()
+                rail.width shouldBe 24.dp
+                sidebar.right - rail.left shouldBe 8.dp
+                findings() shouldBe emptyList()
+            }
+        }
+
+        test("shows the keyboard focus on its rail in the ring color") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        SidebarProvider(state = SidebarState(), modifier = Modifier.height(48.dp)) {
+                            Sidebar(isRailShown = true) { Text("Fixed") }
+                            SidebarInset { Text("Main") }
+                        }
+                    }
+                }
+
+                val rail = onNodeWithContentDescription(TOGGLE)
+                val idle = rail.captureToImage().toPixelMap()
+                onRoot().performKeyInput { pressKey(Key.Tab) }
+                waitForIdle()
+                rail.assertIsFocused()
+                val focused = rail.captureToImage().toPixelMap()
+                idle[RAIL_LINE, idle.height / 2] shouldNotBe reducedMotion.colors.stroke.focus
+                focused[RAIL_LINE, focused.height / 2] shouldBe reducedMotion.colors.stroke.focus
             }
         }
 

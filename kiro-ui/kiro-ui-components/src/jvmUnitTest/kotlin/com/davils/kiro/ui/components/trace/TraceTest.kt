@@ -41,8 +41,8 @@ class TraceTest : FunSpec({
             val light = Theme.light()
             val style = TraceStyles.Default.resolve(light)
 
-            style.color shouldBe light.colors.mutedForeground
-            style.errorColor shouldBe light.colors.destructive
+            style.color shouldBe light.colors.content.subtle
+            style.errorColor shouldBe light.colors.status.critical.content
             style.pendingAlpha shouldBe PENDING
         }
     }

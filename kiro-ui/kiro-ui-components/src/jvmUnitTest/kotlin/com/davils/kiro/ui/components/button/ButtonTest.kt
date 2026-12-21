@@ -130,7 +130,9 @@ class ButtonTest : FunSpec({
                 setContent { Themed { Button(onClick = {}) { record(LocalContentColor.current) } } }
             }
 
-            color shouldBe Theme.light().colors.primaryForeground
+            val light = Theme.light()
+
+            color shouldBe light.colors.accent.onSolid
         }
     }
 

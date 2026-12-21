@@ -73,10 +73,10 @@ class SliderTest : FunSpec({
             val style = SliderStyles.Default.resolve(light)
 
             style.trackThickness shouldBe 4.dp
-            style.trackColor shouldBe light.colors.muted
-            style.rangeColor shouldBe light.colors.primary
+            style.trackColor shouldBe light.colors.fill.soft
+            style.rangeColor shouldBe light.colors.accent.solid
             style.thumbSize shouldBe 12.dp
-            style.thumbBorder.color shouldBe light.colors.ring
+            style.thumbBorder.color shouldBe light.colors.stroke.focus
             style.minLength shouldBe 160.dp
         }
     }

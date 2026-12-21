@@ -42,7 +42,7 @@ internal fun <T> Theme.tweenOf(duration: Duration, easing: Easing): FiniteAnimat
 
 internal fun millisOf(duration: Duration): Int = duration.inWholeMilliseconds.toInt()
 
-private fun <T> Theme.springOf(token: MotionSpring): FiniteAnimationSpec<T> {
+internal fun <T> Theme.springOf(token: MotionSpring): FiniteAnimationSpec<T> {
     if (motion.isReduced) return snap()
     return spring(dampingRatio = token.dampingRatio, stiffness = token.stiffness)
 }

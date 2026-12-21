@@ -65,15 +65,18 @@ class BadgeTest : FunSpec({
         }
 
         test("follow the colors of each variant") {
-            style(BadgeVariant.Default).colors.container.default shouldBe light.colors.primary
-            style(BadgeVariant.Secondary).colors.container.default shouldBe light.colors.secondary
+            style(BadgeVariant.Default).colors.container.default shouldBe light.colors.accent.solid
+            style(BadgeVariant.Secondary).colors.container.default shouldBe light.colors.fill.soft
             style(BadgeVariant.Destructive).colors.container.default shouldBe
-                light.colors.destructive.copy(alpha = 0.1f)
+                light.colors.status.critical.content
+                    .copy(alpha = 0.1f)
             style(BadgeVariant.Destructive, dark).colors.container.default shouldBe
-                dark.colors.destructive.copy(alpha = 0.2f)
-            style(BadgeVariant.Outline).colors.border.default shouldBe light.colors.border
+                dark.colors.status.critical.content
+                    .copy(alpha = 0.2f)
+            style(BadgeVariant.Outline).colors.border.default shouldBe light.colors.stroke.default
             style(BadgeVariant.Ghost).colors.container.default shouldBe Color.Transparent
-            style(BadgeVariant.Ghost, dark).colors.container.hovered shouldBe dark.colors.muted.copy(alpha = 0.5f)
+            style(BadgeVariant.Ghost, dark).colors.container.hovered shouldBe dark.colors.fill.soft
+                .copy(alpha = 0.5f)
             style(BadgeVariant.Link).isUnderlinedOnHover shouldBe true
         }
 

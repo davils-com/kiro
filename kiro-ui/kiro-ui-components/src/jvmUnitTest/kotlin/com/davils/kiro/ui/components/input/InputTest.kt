@@ -41,13 +41,15 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.mix
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
@@ -62,17 +64,18 @@ class InputTest : FunSpec({
     val dark = Theme.dark()
 
     context("styles") {
-        test("are h-8 rounded-lg px-2.5 py-1 with text-sm and a muted placeholder") {
+        test("take the medium control size, the large radius, small text and a muted placeholder") {
             val style = InputStyles.Input.resolve(light)
+            val control = light.sizes.md
 
-            style.minHeight shouldBe 32.dp
-            style.maxHeight shouldBe 32.dp
-            style.shape shouldBe RoundedCornerShape(10.dp)
-            style.padding shouldBe PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-            style.text.textStyle.fontSize shouldBe 14.sp
-            style.text.placeholderColor shouldBe light.colors.mutedForeground
-            style.colors.border.default shouldBe light.colors.input
-            style.colors.border.focusVisible shouldBe light.colors.ring
+            style.minHeight shouldBe control.height
+            style.maxHeight shouldBe control.height
+            style.shape shouldBe RoundedCornerShape(light.radii.lg)
+            style.padding shouldBe PaddingValues(horizontal = control.padding, vertical = light.spacing(steps = 1f))
+            style.text.textStyle.fontSize shouldBe light.typography.scale.sm.fontSize
+            style.text.placeholderColor shouldBe light.colors.content.subtle
+            style.colors.border.default shouldBe light.colors.stroke.field
+            style.colors.border.focusVisible shouldBe light.colors.stroke.focus
         }
 
         test("fill with the input color in dark mode") {
@@ -86,23 +89,34 @@ class InputTest : FunSpec({
             val lightColors = InputStyles.Input.resolve(light).colors
 
             darkColors.container.disabled shouldBe dark.inputTint(1f)
-            darkColors.border.disabled shouldBe dark.colors.input.copy(alpha = 0.3f)
-            darkColors.content.disabled shouldBe dark.colors.mutedForeground
-            lightColors.container.disabled shouldBe light.colors.muted.mix(light.colors.foreground, amount = 0.04f)
-            lightColors.border.disabled shouldBe light.colors.border
-            lightColors.content.disabled shouldBe light.colors.mutedForeground
+            darkColors.border.disabled shouldBe dark.colors.stroke.field
+                .copy(alpha = 0.3f)
+            darkColors.content.disabled shouldBe dark.colors.content.subtle
+            lightColors.container.disabled shouldBe light.colors.fill.soft.mix(
+                light.colors.content.strong,
+                amount = 0.04f,
+            )
+            lightColors.border.disabled shouldBe light.colors.stroke.default
+            lightColors.content.disabled shouldBe light.colors.content.subtle
         }
 
         test("do not dim a disabled field as a whole") {
             InputStyles.Input.resolve(light).disabledAlpha shouldBe 1f
         }
 
-        test("let the textarea grow from min-h-16 with py-2") {
+        test("let the textarea grow from sixteen steps with a padding of two") {
             val style = InputStyles.Textarea.resolve(light)
 
-            style.minHeight shouldBe 64.dp
+            style.minHeight shouldBe light.spacing(steps = 16f)
             style.maxHeight shouldBe Dp.Unspecified
-            style.padding shouldBe PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+            style.padding shouldBe
+                PaddingValues(horizontal = light.sizes.md.padding, vertical = light.spacing(steps = 2f))
+        }
+
+        test("follow the density of the theme") {
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+
+            InputStyles.Input.resolve(compact).minHeight shouldBe compact.sizes.md.height
         }
     }
 

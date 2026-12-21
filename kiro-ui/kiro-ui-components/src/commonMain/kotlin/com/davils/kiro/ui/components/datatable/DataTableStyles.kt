@@ -18,10 +18,10 @@ package com.davils.kiro.ui.components.datatable
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.table.defaultTableStyle
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.ArrowDown
@@ -74,7 +74,7 @@ public fun dataTableStyle(): DataTableStyle = DataTableStyleKey.current.resolve(
 
 internal fun defaultDataTableStyle(theme: Theme): DataTableStyle = DataTableStyle(
     table = defaultTableStyle(theme),
-    emptyHeight = 96.dp,
+    emptyHeight = theme.spacing(steps = 24f),
     unsortedIcon = Lucide.ArrowUpDown,
     ascendingIcon = Lucide.ArrowUp,
     descendingIcon = Lucide.ArrowDown,

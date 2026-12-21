@@ -14,6 +14,17 @@
 # limitations under the License.
 #
 
+actionBar:
+  label: Seçim eylemleri
+  selection: 'Seçilen: {$count :integer}'
+  close: Seçimi temizle
+
+angleSlider:
+  value: '{$value :number}°'
+
+autocomplete:
+  clear: Temizle
+
 calendar:
   previousMonth: Önceki aya git
   nextMonth: Sonraki aya git
@@ -29,6 +40,14 @@ codeBlock:
   copy: Kopyala
   copied: Kopyalandı
 
+colorPicker:
+  area: Doygunluk ve parlaklık
+  areaValue: 'Doygunluk {$saturation}, parlaklık {$brightness}'
+  hue: Ton
+  alpha: Opaklık
+  hex: Onaltılık renk
+  swatch: 'Renk {$hex}'
+
 combobox:
   empty: Öğe bulunamadı.
   placeholder: Bir öğe seçin...
@@ -39,6 +58,20 @@ command:
   empty: Sonuç bulunamadı.
   placeholder: Bir komut yazın veya arayın...
 
+copyField:
+  copy: Kopyala
+  copied: Kopyalandı
+  failed: Kopyalanamadı
+  done: Panoya kopyalandı
+
+creditCard:
+  label: Ödeme kartı
+  front: Ön yüz
+  back: Arka yüz
+  holder: Kart sahibi
+  expiry: Son kullanma
+  securityCode: Güvenlik kodu
+
 dataTable:
   empty: Sonuç yok.
   selectRow: '{$row :integer}. satırı seç'
@@ -46,6 +79,19 @@ dataTable:
   row: 'Satır {$row :integer} / {$total :integer}'
   ascending: artan sırada
   descending: azalan sırada
+
+dateInput:
+  day: Gün
+  month: Ay
+  year: Yıl
+  hour: Saat
+  minute: Dakika
+  dayPlaceholder: gg
+  monthPlaceholder: aa
+  yearPlaceholder: yyyy
+  hourPlaceholder: ss
+  minutePlaceholder: dd
+  empty: Boş
 
 datePicker:
   placeholder: Tarih seçin
@@ -61,16 +107,58 @@ dropZone:
   browse: veya seçmek için tıklayın ya da yapıştırın
   paste: Yapıştır
 
+editable:
+  edit: Düzenle
+  submit: Kaydet
+  cancel: İptal
+
 field:
   required: zorunlu
   invalid: geçersiz
 
+floatingPanel:
+  handle: 'Taşı: {$title}'
+  minimize: Simge durumuna küçült
+  maximize: Ekranı kapla
+  restore: Önceki boyut
+  close: Kapat
+
+hint:
+  description: '{$text}, kısayol {$shortcut}'
+
+listbox:
+  empty: Seçenek yok
+
 messageScroller:
   scrollToEnd: Sona kaydır
+
+miniCalendar:
+  previous: Önceki günleri göster
+  next: Sonraki günleri göster
+  today: Bugün
+
+numberInput:
+  decrement: Azalt
+  increment: Artır
 
 pagination:
   previous: Önceki
   next: Sonraki
+
+passwordInput:
+  show: Parolayı göster
+  hide: Parolayı gizle
+
+pinList:
+  pinned: Sabitlenenler
+  others: Diğerleri
+  pin: 'Sabitle: {$name}'
+  unpin: 'Sabitlemeyi kaldır: {$name}'
+  nowPinned: '{$name} sabitlendi'
+  nowUnpinned: '{$name} sabitlemesi kaldırıldı'
+
+prose:
+  number: '{$index :integer}.'
 
 questionnaire:
   previous: Önceki
@@ -79,6 +167,9 @@ questionnaire:
   submit: Gönder
   required: Lütfen bu soruyu yanıtlayın.
   progress: 'Soru {$current :integer}/{$total :integer}'
+
+rating:
+  value: '{$max :integer} üzerinden {$value :number} yıldız'
 
 resizable:
   junction: Her iki yönde yeniden boyutlandır
@@ -89,8 +180,54 @@ search:
 sidebar:
   toggle: Kenar çubuğunu göster veya gizle
 
+skipNav:
+  label: İçeriğe geç
+
+sortableList:
+  handle: 'Yeniden sırala: {$name}'
+  grabbed: '{$name} alındı, konum {$position :integer} / {$count :integer}. Taşımak için ok tuşlarını, bırakmak için Boşluk tuşunu, geri koymak için Escape tuşunu kullanın.'
+  moved: '{$name} taşındı, konum {$position :integer} / {$count :integer}'
+  dropped: '{$name} bırakıldı, konum {$position :integer} / {$count :integer}'
+  cancelled: '{$name} geri kondu, konum {$position :integer} / {$count :integer}'
+
 spinner:
   loading: Yükleniyor
 
+steps:
+  position: 'Adım {$position :integer} / {$count :integer}'
+  completed: Tamamlandı
+  current: Geçerli adım
+  upcoming: Başlanmadı
+
+tableOfContents:
+  title: Bu sayfada
+
+tagsInput:
+  remove: 'Kaldır: {$tag}'
+  clear: Tüm etiketleri kaldır
+  added: 'Eklendi: {$tag}'
+  removed: 'Kaldırıldı: {$tag}'
+  cleared: Tüm etiketler kaldırıldı
+  refused: 'Eklenmedi: {$tag}'
+
+timer:
+  days: Gün
+  hours: Saat
+  minutes: Dakika
+  seconds: Saniye
+  milliseconds: Milisaniye
+  complete: Süre doldu
+  part: '{$value} {$unit}'
+
 toast:
   close: Kapat
+
+toggleTooltip:
+  trigger: Daha fazla bilgi
+
+tour:
+  progress: 'Adım {$current :integer} / {$total :integer}'
+  back: Geri
+  next: İleri
+  finish: Bitti
+  close: Turu kapat

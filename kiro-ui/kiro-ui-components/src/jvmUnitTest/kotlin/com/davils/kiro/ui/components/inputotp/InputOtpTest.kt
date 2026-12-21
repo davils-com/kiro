@@ -36,6 +36,9 @@ import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.seconds
@@ -51,20 +54,31 @@ class InputOtpTest : FunSpec({
             val colors = InputOtpStyles.Default.resolve(dark).colors
 
             colors.container.default shouldBe dark.inputTint(1f)
-            colors.border.default shouldBe dark.colors.input
+            colors.border.default shouldBe dark.colors.stroke.field
         }
 
         test("are size-8 slots joined into rounded-lg groups with a blinking caret") {
             val light = Theme.light()
             val style = InputOtpStyles.Default.resolve(light)
 
-            style.slotSize shouldBe 32.dp
-            style.radius shouldBe 10.dp
-            style.colors.border.default shouldBe light.colors.input
-            style.invalidRing shouldBe light.colors.destructive.copy(alpha = 0.2f)
+            style.slotSize shouldBe light.sizes.md.height
+            style.radius shouldBe light.radii.lg
+            style.gap shouldBe light.spacing(steps = 2f)
+            style.separatorSize shouldBe light.sizes.md.icon
+            style.caret.width shouldBe light.borders.thin
+            style.caret.height shouldBe light.spacing(steps = 4f)
+            style.colors.border.default shouldBe light.colors.stroke.field
+            style.invalidRing shouldBe light.colors.status.critical.content
+                .copy(alpha = 0.2f)
             style.caret.period shouldBe 1.seconds
             val still = InputOtpStyles.Default.resolve(reducedMotion)
             still.caret.period shouldBe null
+        }
+
+        test("follow the density of the theme") {
+            val compact = Theme.light().copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+
+            InputOtpStyles.Default.resolve(compact).slotSize shouldBe compact.sizes.md.height
         }
     }
 

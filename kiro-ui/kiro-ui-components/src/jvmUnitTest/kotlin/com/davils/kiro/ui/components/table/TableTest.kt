@@ -34,6 +34,7 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -47,15 +48,19 @@ private const val ODD: Int = 101
 @OptIn(ExperimentalTestApi::class)
 class TableTest : FunSpec({
     context("styles") {
-        test("use h-10 heads, p-2 cells and muted hover rows") {
+        test("use heads of ten steps, cells padded by two steps and muted hover rows") {
             val light = Theme.light()
             val style = TableStyles.Default.resolve(light)
 
-            style.headHeight shouldBe 40.dp
-            style.cellPadding shouldBe 8.dp
-            style.hoverColor shouldBe light.colors.muted.copy(alpha = 0.5f)
-            style.selectedColor shouldBe light.colors.muted
-            style.border.color shouldBe light.colors.border
+            style.headHeight shouldBe light.spacing(steps = 10f)
+            style.headPadding shouldBe light.spacing(2f)
+            style.cellPadding shouldBe light.spacing(2f)
+            style.captionSpacing shouldBe light.spacing(steps = 4f)
+            style.border.width shouldBe light.borders.thin
+            style.hoverColor shouldBe light.colors.fill.soft
+                .copy(alpha = 0.5f)
+            style.selectedColor shouldBe light.colors.fill.soft
+            style.border.color shouldBe light.colors.stroke.default
         }
     }
 

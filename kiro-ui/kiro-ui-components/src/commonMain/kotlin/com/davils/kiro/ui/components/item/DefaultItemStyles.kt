@@ -24,37 +24,17 @@ import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.core.typography.TextSize
 
 private const val MUTED_ALPHA: Float = 0.5f
 
-private val metricsBySize: Map<ItemSize, ItemMetrics> = mapOf(
-    ItemSize.Default to ItemMetrics(
-        gap = 10.dp,
-        horizontalPadding = 12.dp,
-        verticalPadding = 10.dp,
-        imageSize = 40.dp,
-        contentGap = 4.dp,
-        isCompact = false,
-    ),
-    ItemSize.Sm to ItemMetrics(
-        gap = 10.dp,
-        horizontalPadding = 12.dp,
-        verticalPadding = 10.dp,
-        imageSize = 32.dp,
-        contentGap = 4.dp,
-        isCompact = false,
-    ),
-    ItemSize.Xs to ItemMetrics(
-        gap = 8.dp,
-        horizontalPadding = 10.dp,
-        verticalPadding = 8.dp,
-        imageSize = 24.dp,
-        contentGap = 0.dp,
-        isCompact = true,
-    ),
+private val metricsBySize: Map<ItemSize, (Theme) -> ItemMetrics> = mapOf(
+    ItemSize.Default to { theme -> regular(theme = theme, imageSteps = 10f) },
+    ItemSize.Sm to { theme -> regular(theme = theme, imageSteps = 8f) },
+    ItemSize.Xs to ::compact,
 )
 
 private val colorsByVariant: Map<ItemVariant, (Theme) -> StateColors> = mapOf(
@@ -69,18 +49,25 @@ private val colorsByVariant: Map<ItemVariant, (Theme) -> StateColors> = mapOf(
         colorsOf(
             theme = theme,
             container = Color.Transparent,
-            border = theme.colors.border,
+            border = theme.colors.stroke.default,
         )
     },
     ItemVariant.Muted to { theme ->
-        colorsOf(theme = theme, container = theme.colors.muted.copy(alpha = MUTED_ALPHA), border = Color.Transparent)
+        colorsOf(
+            theme = theme,
+            container = theme.colors.fill.soft
+                .copy(alpha = MUTED_ALPHA),
+            border = Color.Transparent,
+        )
     },
 )
 
 internal fun defaultItemStyle(theme: Theme, variant: ItemVariant, size: ItemSize): ItemStyle {
-    val metrics = requireNotNull(metricsBySize[size]) { "No default style for the item size $size." }
+    val measured = requireNotNull(metricsBySize[size]) { "No default style for the item size $size." }
     val colors = requireNotNull(colorsByVariant[variant]) { "No default style for the item variant $variant." }
+    val metrics = measured(theme)
     val scale = theme.typography.scale
+    val partGap = theme.spacing(steps = 2f)
     return ItemStyle(
         shape = RoundedCornerShape(theme.radii.lg),
         colors = colors(theme),
@@ -90,10 +77,10 @@ internal fun defaultItemStyle(theme: Theme, variant: ItemVariant, size: ItemSize
         horizontalPadding = metrics.horizontalPadding,
         verticalPadding = metrics.verticalPadding,
         textStyle = theme.textStyleOf(size = scale.sm),
-        mediaGap = 8.dp,
+        mediaGap = partGap,
         imageSize = metrics.imageSize,
         imageShape = RoundedCornerShape(theme.radii.sm),
-        iconSize = 16.dp,
+        iconSize = theme.sizes.md.icon,
         contentGap = metrics.contentGap,
         titleStyle = theme.textStyleOf(
             size = scale.sm,
@@ -104,11 +91,29 @@ internal fun defaultItemStyle(theme: Theme, variant: ItemVariant, size: ItemSize
             size = descriptionSizeOf(theme, metrics),
             lineHeight = theme.typography.leading.normal,
         ),
-        descriptionColor = theme.colors.mutedForeground,
-        actionsGap = 8.dp,
+        descriptionColor = theme.colors.content.subtle,
+        actionsGap = partGap,
         colorAnimation = theme.colorTransition(),
     )
 }
+
+private fun regular(theme: Theme, imageSteps: Float): ItemMetrics = ItemMetrics(
+    gap = theme.spacing(steps = 2.5f),
+    horizontalPadding = theme.spacing(steps = 3f),
+    verticalPadding = theme.spacing(steps = 2.5f),
+    imageSize = theme.spacing(imageSteps),
+    contentGap = theme.spacing(steps = 1f),
+    isCompact = false,
+)
+
+private fun compact(theme: Theme): ItemMetrics = ItemMetrics(
+    gap = theme.spacing(steps = 2f),
+    horizontalPadding = theme.spacing(steps = 2.5f),
+    verticalPadding = theme.spacing(steps = 2f),
+    imageSize = theme.spacing(steps = 6f),
+    contentGap = 0.dp,
+    isCompact = true,
+)
 
 private fun descriptionSizeOf(theme: Theme, metrics: ItemMetrics): TextSize {
     if (metrics.isCompact) return theme.typography.scale.xs
@@ -116,7 +121,7 @@ private fun descriptionSizeOf(theme: Theme, metrics: ItemMetrics): TextSize {
 }
 
 private fun colorsOf(theme: Theme, container: Color, border: Color): StateColors = theme.controlColors(
-    container = StateValue(default = container, hovered = theme.colors.muted),
-    content = StateValue(default = theme.colors.foreground),
+    container = StateValue(default = container, hovered = theme.colors.fill.soft),
+    content = StateValue(default = theme.colors.content.strong),
     border = border,
 )

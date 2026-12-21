@@ -17,12 +17,15 @@
 package com.davils.kiro.ui.components.inputgroup
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyle
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.button.defaultButtonStyle
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 
 private val adjustments: Map<InputGroupButtonSize, (Theme, ButtonStyle) -> ButtonStyle> = mapOf(
     InputGroupButtonSize.Xs to ::extraSmall,
@@ -40,30 +43,33 @@ internal fun defaultInputGroupButtonStyle(
     return adjust(theme, defaultButtonStyle(theme, variant, ButtonSize.Default))
 }
 
-private fun extraSmall(theme: Theme, base: ButtonStyle): ButtonStyle = base.copy(
-    height = 24.dp,
-    horizontalPadding = 6.dp,
-    gap = 4.dp,
-    shape = RoundedCornerShape(theme.radii.lg - 3.dp),
-    iconSize = 14.dp,
-)
+private fun extraSmall(theme: Theme, base: ButtonStyle): ButtonStyle {
+    val control = theme.sizes.xs
+    return base.copy(
+        height = control.height,
+        horizontalPadding = theme.spacing(steps = 1.5f),
+        gap = control.gap,
+        shape = insetShape(theme),
+        iconSize = theme.sizes.sm.icon,
+    )
+}
 
 private fun small(theme: Theme, base: ButtonStyle): ButtonStyle =
-    base.copy(gap = 8.dp, shape = RoundedCornerShape(theme.radii.lg))
+    base.copy(gap = wideGap(theme), shape = outerShape(theme))
 
-private fun iconExtraSmall(theme: Theme, base: ButtonStyle): ButtonStyle = base.copy(
-    height = 24.dp,
-    minWidth = 24.dp,
-    horizontalPadding = 0.dp,
-    iconEdgePadding = 0.dp,
-    gap = 8.dp,
-    shape = RoundedCornerShape(theme.radii.lg - 3.dp),
-)
+private fun iconExtraSmall(theme: Theme, base: ButtonStyle): ButtonStyle {
+    val side = theme.sizes.xs.height
+    return square(theme = theme, base = base).copy(height = side, minWidth = side, shape = insetShape(theme))
+}
 
-private fun iconSmall(theme: Theme, base: ButtonStyle): ButtonStyle = base.copy(
-    minWidth = 32.dp,
-    horizontalPadding = 0.dp,
-    iconEdgePadding = 0.dp,
-    gap = 8.dp,
-    shape = RoundedCornerShape(theme.radii.lg),
-)
+private fun iconSmall(theme: Theme, base: ButtonStyle): ButtonStyle =
+    square(theme = theme, base = base).copy(minWidth = base.height, shape = outerShape(theme))
+
+private fun square(theme: Theme, base: ButtonStyle): ButtonStyle =
+    base.copy(horizontalPadding = 0.dp, iconEdgePadding = 0.dp, gap = wideGap(theme))
+
+private fun wideGap(theme: Theme): Dp = theme.spacing(steps = 2f)
+
+private fun outerShape(theme: Theme): Shape = RoundedCornerShape(theme.radii.lg)
+
+private fun insetShape(theme: Theme): Shape = RoundedCornerShape(theme.radii.lg - theme.spacing(steps = 0.75f))

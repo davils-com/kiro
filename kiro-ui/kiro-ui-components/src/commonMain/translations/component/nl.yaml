@@ -14,6 +14,17 @@
 # limitations under the License.
 #
 
+actionBar:
+  label: Acties voor de selectie
+  selection: 'Geselecteerd: {$count :integer}'
+  close: Selectie wissen
+
+angleSlider:
+  value: '{$value :number}°'
+
+autocomplete:
+  clear: Wissen
+
 calendar:
   previousMonth: Naar de vorige maand
   nextMonth: Naar de volgende maand
@@ -29,6 +40,14 @@ codeBlock:
   copy: Kopiëren
   copied: Gekopieerd
 
+colorPicker:
+  area: Verzadiging en helderheid
+  areaValue: 'Verzadiging {$saturation}, helderheid {$brightness}'
+  hue: Tint
+  alpha: Dekking
+  hex: Hex-kleur
+  swatch: 'Kleur {$hex}'
+
 combobox:
   empty: Geen items gevonden.
   placeholder: Selecteer een item...
@@ -39,6 +58,20 @@ command:
   empty: Geen resultaten gevonden.
   placeholder: Typ een opdracht of zoek...
 
+copyField:
+  copy: Kopiëren
+  copied: Gekopieerd
+  failed: Kopiëren mislukt
+  done: Naar het klembord gekopieerd
+
+creditCard:
+  label: Betaalkaart
+  front: Voorkant
+  back: Achterkant
+  holder: Kaarthouder
+  expiry: Geldig tot
+  securityCode: Beveiligingscode
+
 dataTable:
   empty: Geen resultaten.
   selectRow: 'Rij {$row :integer} selecteren'
@@ -46,6 +79,19 @@ dataTable:
   row: 'Rij {$row :integer} van {$total :integer}'
   ascending: oplopend gesorteerd
   descending: aflopend gesorteerd
+
+dateInput:
+  day: Dag
+  month: Maand
+  year: Jaar
+  hour: Uur
+  minute: Minuut
+  dayPlaceholder: dd
+  monthPlaceholder: mm
+  yearPlaceholder: jjjj
+  hourPlaceholder: uu
+  minutePlaceholder: mm
+  empty: Leeg
 
 datePicker:
   placeholder: Kies een datum
@@ -61,16 +107,58 @@ dropZone:
   browse: of klik om te kiezen, of plak het
   paste: Plakken
 
+editable:
+  edit: Bewerken
+  submit: Opslaan
+  cancel: Annuleren
+
 field:
   required: verplicht
   invalid: ongeldig
 
+floatingPanel:
+  handle: '{$title} verplaatsen'
+  minimize: Minimaliseren
+  maximize: Maximaliseren
+  restore: Herstellen
+  close: Sluiten
+
+hint:
+  description: '{$text}, sneltoets {$shortcut}'
+
+listbox:
+  empty: Geen opties
+
 messageScroller:
   scrollToEnd: Naar het einde scrollen
+
+miniCalendar:
+  previous: Eerdere dagen tonen
+  next: Latere dagen tonen
+  today: Vandaag
+
+numberInput:
+  decrement: Verlagen
+  increment: Verhogen
 
 pagination:
   previous: Vorige
   next: Volgende
+
+passwordInput:
+  show: Wachtwoord tonen
+  hide: Wachtwoord verbergen
+
+pinList:
+  pinned: Vastgezet
+  others: Overige
+  pin: '{$name} vastzetten'
+  unpin: '{$name} losmaken'
+  nowPinned: '{$name} vastgezet'
+  nowUnpinned: '{$name} losgemaakt'
+
+prose:
+  number: '{$index :integer}.'
 
 questionnaire:
   previous: Vorige
@@ -79,6 +167,9 @@ questionnaire:
   submit: Verzenden
   required: Beantwoord deze vraag.
   progress: 'Vraag {$current :integer} van {$total :integer}'
+
+rating:
+  value: '{$value :number} van {$max :integer} sterren'
 
 resizable:
   junction: Grootte in beide richtingen wijzigen
@@ -89,8 +180,54 @@ search:
 sidebar:
   toggle: Zijbalk tonen of verbergen
 
+skipNav:
+  label: Naar de inhoud
+
+sortableList:
+  handle: '{$name} verplaatsen'
+  grabbed: '{$name} opgepakt, positie {$position :integer} van {$count :integer}. Gebruik de pijltoetsen om te verplaatsen, de spatiebalk om neer te zetten, Escape om terug te zetten.'
+  moved: '{$name} verplaatst naar positie {$position :integer} van {$count :integer}'
+  dropped: '{$name} neergezet op positie {$position :integer} van {$count :integer}'
+  cancelled: '{$name} teruggezet op positie {$position :integer} van {$count :integer}'
+
 spinner:
   loading: Laden
 
+steps:
+  position: 'Stap {$position :integer} van {$count :integer}'
+  completed: Voltooid
+  current: Huidige stap
+  upcoming: Nog niet begonnen
+
+tableOfContents:
+  title: Op deze pagina
+
+tagsInput:
+  remove: '{$tag} verwijderen'
+  clear: Alle tags verwijderen
+  added: 'Toegevoegd: {$tag}'
+  removed: 'Verwijderd: {$tag}'
+  cleared: Alle tags verwijderd
+  refused: 'Niet toegevoegd: {$tag}'
+
+timer:
+  days: Dagen
+  hours: Uren
+  minutes: Minuten
+  seconds: Seconden
+  milliseconds: Milliseconden
+  complete: De tijd is om
+  part: '{$value} {$unit}'
+
 toast:
   close: Sluiten
+
+toggleTooltip:
+  trigger: Meer informatie
+
+tour:
+  progress: 'Stap {$current :integer} van {$total :integer}'
+  back: Terug
+  next: Volgende
+  finish: Klaar
+  close: Rondleiding sluiten

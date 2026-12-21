@@ -18,10 +18,10 @@ package com.davils.kiro.ui.components.sheet
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.dialog.defaultDialogStyle
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -81,22 +81,22 @@ public fun sheetStyle(): SheetStyle = SheetStyleKey.current.resolve(theme)
 internal fun defaultSheetStyle(theme: Theme): SheetStyle {
     val dialog = defaultDialogStyle(theme)
     return SheetStyle(
-        container = theme.colors.popover,
-        content = theme.colors.popoverForeground,
-        border = Border(width = theme.borders.thin, color = theme.colors.border),
+        container = theme.colors.surface.overlay,
+        content = theme.colors.content.strong,
+        border = Border(width = theme.borders.thin, color = theme.colors.stroke.default),
         shadow = theme.shadows.lg,
-        gap = 16.dp,
+        gap = theme.spacing(steps = 4f),
         textStyle = dialog.textStyle,
         fraction = FRACTION,
-        minSize = 280.dp,
-        sectionPadding = 16.dp,
-        headerGap = 2.dp,
-        footerGap = 8.dp,
+        minSize = theme.spacing(steps = 70f),
+        sectionPadding = theme.spacing(steps = 4f),
+        headerGap = theme.spacing(steps = 0.5f),
+        footerGap = theme.spacing(steps = 2f),
         titleStyle = dialog.titleStyle.copy(lineHeight = theme.typography.scale.base.lineHeight),
         descriptionStyle = dialog.descriptionStyle,
         descriptionColor = dialog.descriptionColor,
         closeIcon = dialog.closeIcon,
-        closeOffset = 12.dp,
+        closeOffset = theme.spacing(steps = 3f),
         closeLabel = dialog.closeLabel,
         scrim = dialog.scrim,
     )

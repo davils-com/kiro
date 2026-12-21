@@ -27,17 +27,19 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.CircleExclamationPoint
 import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+
+private const val HORIZONTAL: Float = 2.5f
 
 @OptIn(ExperimentalTestApi::class)
 class AlertTest : FunSpec({
@@ -47,19 +49,21 @@ class AlertTest : FunSpec({
         test("are rounded-lg px-2.5 py-2 with a border on the card color") {
             val style = AlertStyles.Default.resolve(light, AlertVariant.Default)
 
-            style.shape shouldBe RoundedCornerShape(10.dp)
-            style.horizontalPadding shouldBe 10.dp
-            style.verticalPadding shouldBe 8.dp
-            style.container shouldBe light.colors.card
-            style.border.color shouldBe light.colors.border
-            style.descriptionColor shouldBe light.colors.mutedForeground
+            style.shape shouldBe RoundedCornerShape(light.radii.lg)
+            style.horizontalPadding shouldBe light.spacing(HORIZONTAL)
+            style.verticalPadding shouldBe light.spacing(2f)
+            style.iconSize shouldBe light.sizes.md.icon
+            style.border.width shouldBe light.borders.thin
+            style.container shouldBe light.colors.surface.raised
+            style.border.color shouldBe light.colors.stroke.default
+            style.descriptionColor shouldBe light.colors.content.subtle
         }
 
         test("color destructive alerts and their description in the destructive color") {
             val style = AlertStyles.Default.resolve(light, AlertVariant.Destructive)
 
-            style.content shouldBe light.colors.destructive
-            style.descriptionColor shouldBe light.colors.destructive
+            style.content shouldBe light.colors.status.critical.content
+            style.descriptionColor shouldBe light.colors.status.critical.content
         }
 
         test("need a style of their own for custom variants") {

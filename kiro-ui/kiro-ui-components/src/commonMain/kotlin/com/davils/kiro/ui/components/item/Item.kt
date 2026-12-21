@@ -21,15 +21,18 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
@@ -89,17 +92,35 @@ public fun Item(
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.content, LocalTextStyle provides style.textStyle) {
             header?.let { slot -> ItemEdge(style = style, content = slot) }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(style.gap),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ItemScopeImpl(rowScope = this, style = style).content()
-            }
+            ItemBody(style = style, content = content)
             footer?.let { slot -> ItemEdge(style = style, content = slot) }
         }
     }
 }
+
+@Composable
+private fun ItemBody(style: ItemStyle, content: @Composable ItemScope.() -> Unit) {
+    val gap = Arrangement.spacedBy(style.gap)
+    val centered = Alignment.CenterVertically
+    if (isTextEnlarged()) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = gap,
+            verticalArrangement = gap,
+            itemVerticalAlignment = centered,
+        ) {
+            ItemScopeImpl(rowScope = this, style = style).content()
+        }
+        return
+    }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = gap, verticalAlignment = centered) {
+        ItemScopeImpl(rowScope = this, style = style).content()
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+internal fun isTextEnlarged(): Boolean = LocalDensity.current.fontScale > 1f
 
 @Composable
 private fun ItemEdge(style: ItemStyle, content: @Composable RowScope.() -> Unit) {

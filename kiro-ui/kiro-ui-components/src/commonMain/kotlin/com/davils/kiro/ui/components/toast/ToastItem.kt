@@ -133,7 +133,7 @@ private fun ToastBody(toast: Toast, status: StatusColor?, onDismiss: () -> Unit,
         style.icons[toast.type]?.let { icon ->
             ToastIcon(
                 icon = icon,
-                color = status?.foreground,
+                color = status?.content,
                 isSpinning = toast.type == ToastType.Loading,
                 style = style,
             )
@@ -182,7 +182,7 @@ private fun faceOf(status: StatusColor?, style: ToastStyle): ToastFace {
             border = style.border.color,
         )
     }
-    return ToastFace(container = status.surface, content = status.foreground, border = status.border)
+    return ToastFace(container = status.soft, content = status.content, border = status.stroke)
 }
 
 @Composable

@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.command
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -28,10 +29,10 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.User
 import io.kotest.core.spec.style.FunSpec
@@ -45,13 +46,17 @@ private const val CORNER_FLOOR: Float = 0.99f
 @OptIn(ExperimentalTestApi::class)
 class CommandTest : FunSpec({
     context("styles") {
-        test("are rounded-xl p-1 panels with muted highlights") {
+        test("are extra large rounded panels padded by one step with soft highlights") {
             val light = Theme.light()
             val style = CommandStyles.Default.resolve(light)
 
-            style.panel.padding shouldBe 4.dp
-            style.item.highlight shouldBe light.colors.muted
-            style.listMaxHeight shouldBe 288.dp
+            style.panel.padding shouldBe light.spacing(steps = 1f)
+            style.panel.shape shouldBe RoundedCornerShape(light.radii.xl)
+            style.dialogPanel.padding shouldBe style.panel.padding
+            style.dialogPanel.shadow shouldBe light.shadows.lg
+            style.item.highlight shouldBe light.colors.fill.soft
+            style.listMaxHeight shouldBe light.spacing(steps = 72f)
+            style.scrim shouldBe light.colors.scrim.copy(alpha = 0.5f)
         }
     }
 

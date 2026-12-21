@@ -46,5 +46,6 @@ public fun Modifier.edgeInset(placement: IconPlacement, inset: Dp): Modifier = l
         IconPlacement.Leading -> -pixels
         IconPlacement.Trailing -> 0
     }
-    layout(width = placeable.width - shrink, height = placeable.height) { placeable.placeRelative(x = shift, y = 0) }
+    val width = (placeable.width - shrink).coerceAtLeast(minimumValue = 0)
+    layout(width = width, height = placeable.height) { placeable.placeRelative(x = shift, y = 0) }
 }

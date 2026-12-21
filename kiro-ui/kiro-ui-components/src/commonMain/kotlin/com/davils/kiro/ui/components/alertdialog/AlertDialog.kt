@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.InlineScope
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
@@ -51,10 +50,6 @@ import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
-
-private val MEDIA_SIZE = 40.dp
-private val MEDIA_ICON = 24.dp
-private val TEXT_GAP = 6.dp
 
 /**
  * A modal dialog that asks the user to confirm or cancel an action and, unlike a dialog, is not dismissed by a click on
@@ -82,7 +77,7 @@ public fun AlertDialog(
     style: DialogStyle = dialogStyle(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val width = maxWidthOf(size)
+    val width = maxWidthOf(theme = theme, size = size)
     ModalLayer(
         isOpen = open,
         onDismiss = { onOpenChange(false) },
@@ -119,10 +114,11 @@ public fun AlertDialogHeader(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isCompact = LocalAlertDialogSize.current == AlertDialogSize.Sm
+    val textGap = textGapOf(theme)
     if (isCompact) {
         Column(
             modifier = modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(TEXT_GAP),
+            verticalArrangement = Arrangement.spacedBy(textGap),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             media?.invoke()
@@ -130,9 +126,9 @@ public fun AlertDialogHeader(
         }
         return
     }
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(mediaGapOf(theme))) {
         media?.invoke()
-        Column(verticalArrangement = Arrangement.spacedBy(TEXT_GAP), content = content)
+        Column(verticalArrangement = Arrangement.spacedBy(textGap), content = content)
     }
 }
 
@@ -148,11 +144,11 @@ public fun AlertDialogMedia(modifier: Modifier = Modifier, content: @Composable 
     val colors = theme.colors
     Box(
         modifier = modifier
-            .size(MEDIA_SIZE.scaledWithText())
-            .surface(shape = RoundedCornerShape(theme.radii.md), color = colors.muted),
+            .size(mediaSizeOf(theme).scaledWithText())
+            .surface(shape = RoundedCornerShape(theme.radii.md), color = colors.fill.soft),
         contentAlignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalIconStyle provides IconStyle(size = MEDIA_ICON), content = content)
+        CompositionLocalProvider(LocalIconStyle provides IconStyle(size = mediaIconSizeOf(theme)), content = content)
     }
 }
 

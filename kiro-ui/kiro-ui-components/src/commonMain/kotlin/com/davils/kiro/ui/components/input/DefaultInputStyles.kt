@@ -21,13 +21,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.mix
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
 
@@ -38,10 +38,10 @@ private const val SELECTION_ALPHA: Float = 0.3f
 private const val DISABLED_ALPHA: Float = 1f
 
 internal fun defaultInputStyle(theme: Theme): InputStyle = InputStyle(
-    minHeight = 32.dp,
-    maxHeight = 32.dp,
+    minHeight = theme.sizes.md.height,
+    maxHeight = theme.sizes.md.height,
     shape = RoundedCornerShape(theme.radii.lg),
-    padding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+    padding = PaddingValues(horizontal = theme.sizes.md.padding, vertical = theme.spacing(steps = 1f)),
     text = inputTextStyleOf(theme),
     colors = fieldColorsOf(theme),
     borderWidth = theme.borders.thin,
@@ -51,31 +51,32 @@ internal fun defaultInputStyle(theme: Theme): InputStyle = InputStyle(
 )
 
 internal fun defaultTextareaStyle(theme: Theme): InputStyle = defaultInputStyle(theme).copy(
-    minHeight = 64.dp,
+    minHeight = theme.spacing(steps = 16f),
     maxHeight = Dp.Unspecified,
-    padding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+    padding = PaddingValues(horizontal = theme.sizes.md.padding, vertical = theme.spacing(steps = 2f)),
 )
 
 internal fun inputTextStyleOf(theme: Theme): InputTextStyle = InputTextStyle(
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-    placeholderColor = theme.colors.mutedForeground,
-    cursorColor = theme.colors.foreground,
+    placeholderColor = theme.colors.content.subtle,
+    cursorColor = theme.colors.content.strong,
     selectionColors = TextSelectionColors(
-        handleColor = theme.colors.primary,
-        backgroundColor = theme.colors.primary.copy(alpha = SELECTION_ALPHA),
+        handleColor = theme.colors.accent.solid,
+        backgroundColor = theme.colors.accent.solid
+            .copy(alpha = SELECTION_ALPHA),
     ),
 )
 
 internal fun fieldColorsOf(theme: Theme): StateColors {
     val colors = theme.colors
-    val input = colors.input
+    val input = colors.stroke.field
     val fill = theme.inputTint(DARK_FILL).takeIf { theme.isDark } ?: Color.Transparent
-    val lightFill = colors.muted.mix(colors.foreground, amount = DISABLED_FILL_LIGHT_MIX)
+    val lightFill = colors.fill.soft.mix(colors.content.strong, amount = DISABLED_FILL_LIGHT_MIX)
     val disabledFill = theme.inputTint(1f).takeIf { theme.isDark } ?: lightFill
-    val disabledBorder = input.copy(alpha = DISABLED_BORDER_DARK).takeIf { theme.isDark } ?: colors.border
+    val disabledBorder = input.copy(alpha = DISABLED_BORDER_DARK).takeIf { theme.isDark } ?: colors.stroke.default
     val base = theme.controlColors(
         container = StateValue(default = fill, disabled = disabledFill),
-        content = StateValue(default = colors.foreground, disabled = colors.mutedForeground),
+        content = StateValue(default = colors.content.strong, disabled = colors.content.subtle),
         border = input,
     )
     return base.copy(border = base.border.copy(disabled = disabledBorder))

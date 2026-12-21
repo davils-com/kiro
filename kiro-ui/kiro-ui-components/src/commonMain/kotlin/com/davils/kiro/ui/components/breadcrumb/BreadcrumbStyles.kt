@@ -19,10 +19,10 @@ package com.davils.kiro.ui.components.breadcrumb
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.ChevronRight
@@ -73,19 +73,19 @@ public fun interface BreadcrumbStyles {
 public fun breadcrumbStyle(): BreadcrumbStyle = BreadcrumbStyleKey.current.resolve(theme)
 
 internal fun defaultBreadcrumbStyle(theme: Theme): BreadcrumbStyle = BreadcrumbStyle(
-    gap = 6.dp,
-    itemGap = 4.dp,
+    gap = theme.spacing(steps = 1.5f),
+    itemGap = theme.spacing(steps = 1f),
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-    color = theme.colors.mutedForeground,
-    hoverColor = theme.colors.foreground,
-    pageColor = theme.colors.foreground,
+    color = theme.colors.content.subtle,
+    hoverColor = theme.colors.content.strong,
+    pageColor = theme.colors.content.strong,
     separatorIcon = Lucide.ChevronRight,
-    separatorSize = 14.dp,
+    separatorSize = theme.sizes.sm.icon,
     ellipsisIcon = Lucide.Ellipsis,
-    ellipsisSize = 16.dp,
-    ellipsisBox = 20.dp,
+    ellipsisSize = theme.sizes.md.icon,
+    ellipsisBox = theme.spacing(steps = 5f),
     ellipsisShape = RoundedCornerShape(theme.radii.md),
-    ellipsisHover = theme.colors.accent,
+    ellipsisHover = theme.colors.fill.hover,
 )
 
 /**

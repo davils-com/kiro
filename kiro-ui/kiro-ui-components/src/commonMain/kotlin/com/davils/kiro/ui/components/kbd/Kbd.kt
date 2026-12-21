@@ -28,13 +28,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
 
@@ -93,14 +93,14 @@ public fun KbdGroup(
 }
 
 internal fun defaultKbdStyle(theme: Theme): KbdStyle = KbdStyle(
-    height = 20.dp,
-    minWidth = 20.dp,
-    horizontalPadding = 4.dp,
-    gap = 4.dp,
-    groupGap = 4.dp,
+    height = theme.spacing(steps = 5f),
+    minWidth = theme.spacing(steps = 5f),
+    horizontalPadding = theme.spacing(steps = 1f),
+    gap = theme.spacing(steps = 1f),
+    groupGap = theme.spacing(steps = 1f),
     shape = RoundedCornerShape(theme.radii.sm),
-    container = theme.colors.muted,
-    content = theme.colors.mutedForeground,
+    container = theme.colors.fill.soft,
+    content = theme.colors.content.subtle,
     textStyle = theme.textStyleOf(size = theme.typography.scale.xs, weight = FontWeight.Medium),
-    iconSize = 12.dp,
+    iconSize = theme.sizes.xs.icon,
 )

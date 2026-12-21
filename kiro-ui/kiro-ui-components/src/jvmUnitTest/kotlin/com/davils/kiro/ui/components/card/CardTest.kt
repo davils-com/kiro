@@ -27,12 +27,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -49,21 +49,24 @@ class CardTest : FunSpec({
         test("are rounded-xl with a ring of the foreground at ten percent and spacing 4") {
             val style = CardStyles.Default.resolve(light, CardSize.Default)
 
-            style.shape shouldBe RoundedCornerShape(14.dp)
-            style.ring.width shouldBe 1.dp
-            style.ring.color shouldBe light.colors.foreground.copy(alpha = 0.1f)
-            style.spacing shouldBe 16.dp
-            style.container shouldBe light.colors.card
+            style.shape shouldBe RoundedCornerShape(light.radii.xl)
+            style.ring.width shouldBe light.borders.thin
+            style.ring.color shouldBe light.colors.content.strong
+                .copy(alpha = 0.1f)
+            style.spacing shouldBe light.spacing(steps = 4f)
+            style.headerGap shouldBe light.spacing(1f)
+            style.container shouldBe light.colors.surface.raised
             style.titleStyle.fontFamily shouldBe light.typography.families.heading
-            style.titleStyle.fontSize shouldBe 16.sp
-            style.footerContainer shouldBe light.colors.muted.copy(alpha = 0.5f)
+            style.titleStyle.fontSize shouldBe light.typography.scale.base.fontSize
+            style.footerContainer shouldBe light.colors.fill.soft
+                .copy(alpha = 0.5f)
         }
 
         test("tighten spacing and title for the small card") {
             val style = CardStyles.Default.resolve(light, CardSize.Sm)
 
-            style.spacing shouldBe 12.dp
-            style.titleStyle.fontSize shouldBe 14.sp
+            style.spacing shouldBe light.spacing(steps = 3f)
+            style.titleStyle.fontSize shouldBe light.typography.scale.sm.fontSize
         }
 
         test("need a style of their own for custom sizes") {

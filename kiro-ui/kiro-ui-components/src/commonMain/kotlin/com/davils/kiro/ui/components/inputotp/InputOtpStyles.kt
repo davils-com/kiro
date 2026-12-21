@@ -18,7 +18,7 @@ package com.davils.kiro.ui.components.inputotp
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import com.davils.kiro.ui.components.input.fieldColorsOf
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.darkAware
@@ -27,6 +27,7 @@ import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -89,22 +90,20 @@ public val InputOtpStyleKey: StyleKey<InputOtpStyles> = StyleKey(name = "input-o
 public fun inputOtpStyle(): InputOtpStyle = InputOtpStyleKey.current.resolve(theme)
 
 internal fun defaultInputOtpStyle(theme: Theme): InputOtpStyle = InputOtpStyle(
-    slotSize = 32.dp,
+    slotSize = theme.sizes.md.height,
     radius = theme.radii.lg,
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
     colors = slotColorsOf(theme),
     borderWidth = theme.borders.thin,
     ringWidth = theme.focusRing.width,
-    invalidRing = theme.colors.destructive.copy(
-        alpha = theme.darkAware(light = INVALID_RING_LIGHT, dark = INVALID_RING_DARK),
-    ),
-    gap = 8.dp,
+    invalidRing = invalidRingOf(theme),
+    gap = theme.spacing(steps = 2f),
     separatorIcon = Lucide.Minus,
-    separatorSize = 16.dp,
+    separatorSize = theme.sizes.md.icon,
     caret = InputOtpCaret(
-        width = 1.dp,
-        height = 16.dp,
-        color = theme.colors.foreground,
+        width = theme.borders.thin,
+        height = theme.spacing(steps = 4f),
+        color = theme.colors.content.strong,
         period = 1.seconds.takeUnless { theme.motion.isReduced },
     ),
     disabledAlpha = theme.disabledAlpha,
@@ -114,9 +113,14 @@ internal fun defaultInputOtpStyle(theme: Theme): InputOtpStyle = InputOtpStyle(
 private fun slotColorsOf(theme: Theme): StateColors {
     val colors = fieldColorsOf(theme)
     if (!theme.isDark) return colors
-    val input = theme.colors.input
+    val input = theme.colors.stroke.field
     return colors.copy(
         container = colors.container.copy(default = theme.inputTint(1f)),
         border = colors.border.copy(default = input),
     )
+}
+
+private fun invalidRingOf(theme: Theme): Color {
+    val critical = theme.colors.status.critical.content
+    return critical.copy(alpha = theme.darkAware(light = INVALID_RING_LIGHT, dark = INVALID_RING_DARK))
 }

@@ -19,7 +19,7 @@ package com.davils.kiro.ui.components.nativeselect
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.disabledAlpha
@@ -27,6 +27,7 @@ import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
@@ -44,21 +45,22 @@ private val known: Set<NativeSelectSize> = setOf(NativeSelectSize.Default, Nativ
 internal fun defaultNativeSelectStyle(theme: Theme, size: NativeSelectSize): NativeSelectStyle {
     require(size in known) { "No default style for the native select size $size." }
     val isSmall = size in small
-    val radius = theme.radii.lg.takeUnless { isSmall } ?: minOf(a = theme.radii.md, b = 10.dp)
-    val vertical = 4.dp.takeUnless { isSmall } ?: 2.dp
+    val control = theme.sizes.md.takeUnless { isSmall } ?: theme.sizes.sm
+    val radius = theme.radii.lg.takeUnless { isSmall } ?: theme.radii.md
+    val vertical = theme.spacing(steps = 1f).takeUnless { isSmall } ?: theme.spacing(steps = 0.5f)
     return NativeSelectStyle(
-        height = 32.dp.takeUnless { isSmall } ?: 28.dp,
+        height = control.height,
         shape = RoundedCornerShape(radius),
-        padding = PaddingValues(start = 10.dp, top = vertical, end = 32.dp, bottom = vertical),
+        padding = PaddingValues(start = control.padding, top = vertical, end = iconRoomOf(theme), bottom = vertical),
         textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
         colors = selectColorsOf(theme),
         borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
         icon = NativeSelectIcon(
             icon = Lucide.ChevronDown,
-            size = 16.dp,
-            color = theme.colors.mutedForeground,
-            endPadding = 10.dp,
+            size = theme.sizes.md.icon,
+            color = theme.colors.content.subtle,
+            endPadding = control.padding,
         ),
         menu = menuStyleOf(theme),
         disabledAlpha = theme.disabledAlpha,
@@ -66,33 +68,44 @@ internal fun defaultNativeSelectStyle(theme: Theme, size: NativeSelectSize): Nat
     )
 }
 
+private fun iconRoomOf(theme: Theme): Dp = theme.spacing(steps = 8f)
+
 private fun selectColorsOf(theme: Theme): StateColors {
-    val input = theme.colors.input
+    val input = theme.colors.stroke.field
     val fill = theme.inputTint(DARK_FILL).takeIf { theme.isDark } ?: Color.Transparent
     val hovered = theme.inputTint(DARK_HOVER).takeIf { theme.isDark }
     return theme.controlColors(
         container = StateValue(default = fill, hovered = hovered),
-        content = StateValue(default = theme.colors.foreground),
+        content = StateValue(default = theme.colors.content.strong),
         border = input,
     )
 }
 
-private fun menuStyleOf(theme: Theme): NativeSelectMenuStyle = NativeSelectMenuStyle(
-    container = theme.colors.popover,
-    content = theme.colors.popoverForeground,
-    shape = RoundedCornerShape(theme.radii.lg),
-    ring = Border(width = theme.borders.thin, color = theme.outlineColor(MENU_RING)),
-    shadow = theme.shadows.md,
-    padding = 4.dp,
-    offset = 4.dp,
-    itemPadding = PaddingValues(start = 6.dp, top = 6.dp, end = 32.dp, bottom = 6.dp),
-    itemShape = RoundedCornerShape(theme.radii.md),
-    itemTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-    highlight = theme.colors.accent,
-    highlightContent = theme.colors.accentForeground,
-    groupPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-    groupTextStyle = theme.textStyleOf(size = theme.typography.scale.xs),
-    groupColor = theme.colors.mutedForeground,
-    check = NativeSelectIcon(icon = Lucide.Check, size = 16.dp, color = Color.Unspecified, endPadding = 8.dp),
-    disabledAlpha = theme.disabledAlpha,
-)
+private fun menuStyleOf(theme: Theme): NativeSelectMenuStyle {
+    val inset = theme.spacing(steps = 1f)
+    val itemInset = theme.spacing(steps = 1.5f)
+    return NativeSelectMenuStyle(
+        container = theme.colors.surface.overlay,
+        content = theme.colors.content.strong,
+        shape = RoundedCornerShape(theme.radii.lg),
+        ring = Border(width = theme.borders.thin, color = theme.outlineColor(MENU_RING)),
+        shadow = theme.shadows.md,
+        padding = inset,
+        offset = inset,
+        itemPadding = PaddingValues(start = itemInset, top = itemInset, end = iconRoomOf(theme), bottom = itemInset),
+        itemShape = RoundedCornerShape(theme.radii.md),
+        itemTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
+        highlight = theme.colors.fill.hover,
+        highlightContent = theme.colors.content.strong,
+        groupPadding = PaddingValues(horizontal = itemInset, vertical = inset),
+        groupTextStyle = theme.textStyleOf(size = theme.typography.scale.xs),
+        groupColor = theme.colors.content.subtle,
+        check = NativeSelectIcon(
+            icon = Lucide.Check,
+            size = theme.sizes.md.icon,
+            color = Color.Unspecified,
+            endPadding = theme.spacing(steps = 2f),
+        ),
+        disabledAlpha = theme.disabledAlpha,
+    )
+}

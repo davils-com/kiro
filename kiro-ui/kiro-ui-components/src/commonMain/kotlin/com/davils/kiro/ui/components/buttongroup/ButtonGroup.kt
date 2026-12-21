@@ -25,10 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 
 /**
@@ -72,13 +72,13 @@ public fun ButtonGroup(
 internal fun defaultButtonGroupStyle(theme: Theme): ButtonGroupStyle = ButtonGroupStyle(
     radius = theme.radii.lg,
     overlap = theme.borders.thin,
-    separatorColor = theme.colors.input,
+    separatorColor = theme.colors.stroke.field,
     separatorThickness = theme.borders.thin,
-    separatorInset = 1.dp,
-    textContainer = theme.colors.muted,
-    textBorder = Border(width = theme.borders.thin, color = theme.colors.border),
+    separatorInset = theme.spacing(steps = 0.25f),
+    textContainer = theme.colors.fill.soft,
+    textBorder = Border(width = theme.borders.thin, color = theme.colors.stroke.default),
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
-    textPadding = 10.dp,
-    textGap = 8.dp,
-    iconSize = 16.dp,
+    textPadding = theme.sizes.md.padding,
+    textGap = theme.spacing(steps = 2f),
+    iconSize = theme.sizes.md.icon,
 )

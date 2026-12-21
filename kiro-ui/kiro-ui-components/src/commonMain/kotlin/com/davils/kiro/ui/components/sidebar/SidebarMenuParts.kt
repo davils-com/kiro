@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.InlineScope
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
 import com.davils.kiro.ui.components.primitive.overlay.Placement
@@ -57,28 +58,23 @@ import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.skeleton.Skeleton
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.components.tooltip.Tooltip
+import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.InteractionState
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.style.BorderWidths
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
 
 private const val SKELETON_FRACTION: Float = 0.7f
-private val ACTION_TOP = 6.dp
-private val ACTION_END = 4.dp
-private val RING_WIDTH = 2.dp
-
-private val heights: Map<SidebarMenuButtonSize, Dp> = mapOf(
-    SidebarMenuButtonSize.Sm to 28.dp,
-    SidebarMenuButtonSize.Default to 32.dp,
-    SidebarMenuButtonSize.Lg to 48.dp,
-)
 
 /**
  * A button of a [SidebarMenuItem] with icons and a label, which shows the accent color while it is hovered, pressed
@@ -110,7 +106,7 @@ public fun SidebarMenuButton(
     content: @Composable InlineScope.() -> Unit,
 ) {
     val isCollapsed = LocalIconCollapsed.current
-    val height = heights.getValue(size)
+    val height = menuButtonHeightOf(size = size, theme = theme)
     val text = style.smallTextStyle.takeIf { size == SidebarMenuButtonSize.Sm } ?: style.textStyle
     val button: @Composable () -> Unit = {
         SidebarButtonRow(
@@ -150,7 +146,8 @@ public fun BoxScope.SidebarMenuAction(
     style: SidebarStyle = sidebarStyle(),
 ) {
     if (LocalIconCollapsed.current) return
-    Box(modifier = Modifier.align(Alignment.TopEnd).padding(top = ACTION_TOP, end = ACTION_END)) {
+    val corner = Modifier.padding(top = cornerTopOf(theme), end = cornerEndOf(theme))
+    Box(modifier = Modifier.align(Alignment.TopEnd).then(corner)) {
         SidebarGroupAction(
             onClick = onClick,
             icon = icon,
@@ -187,6 +184,7 @@ public fun SidebarGroupAction(
             Modifier
                 .size(style.actionSize.scaledWithText())
                 .surface(shape = style.buttonShape, color = container)
+                .focusOutline(source = source, shape = style.buttonShape)
                 .hoverable(interactionSource = source)
                 .then(pressable(source = source, isEnabled = true, onClick = onClick))
                 .semantics { this.contentDescription = contentDescription },
@@ -215,14 +213,15 @@ public fun BoxScope.SidebarMenuBadge(
     style: SidebarStyle = sidebarStyle(),
 ) {
     if (LocalIconCollapsed.current) return
+    val end = cornerEndOf(theme)
     Box(
         modifier = modifier.then(
             Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = ACTION_TOP, end = ACTION_END)
+                .padding(top = cornerTopOf(theme), end = end)
                 .height(style.actionSize.scaledWithText())
                 .widthIn(min = style.actionSize.scaledWithText())
-                .padding(horizontal = ACTION_END),
+                .padding(horizontal = end),
         ),
         contentAlignment = Alignment.Center,
     ) {
@@ -244,11 +243,12 @@ public fun SidebarMenuSkeleton(
     isIconShown: Boolean = false,
     style: SidebarStyle = sidebarStyle(),
 ) {
+    val height = menuButtonHeightOf(size = SidebarMenuButtonSize.Default, theme = theme)
     Row(
         modifier = modifier.then(
             Modifier
                 .fillMaxWidth()
-                .height(skeletonHeight.scaledWithText())
+                .height(height.scaledWithText())
                 .padding(horizontal = style.buttonPadding),
         ),
         horizontalArrangement = Arrangement.spacedBy(style.buttonGap),
@@ -277,7 +277,7 @@ internal fun SidebarButtonRow(
     val isTouched = state.isHovered || state.isPressed
     val isReacting = isTouched && isEnabled
     val isLit = isReacting || isActive
-    val ring = ringOf(state = state, isOutlined = isOutlined, isLit = isLit, style = style)
+    val ring = ringOf(state = state, look = look, isLit = isLit, style = style, widths = theme.borders)
     val container = containerOf(isLit = isLit, isOutlined = isOutlined, style = style)
     Row(
         modifier = modifier.then(
@@ -307,10 +307,14 @@ internal fun SidebarButtonRow(
     }
 }
 
-private val skeletonHeight: Dp = 32.dp
+internal fun menuButtonHeightOf(size: SidebarMenuButtonSize, theme: Theme): Dp = when (size) {
+    SidebarMenuButtonSize.Sm -> theme.sizes.sm.height
+    SidebarMenuButtonSize.Default -> theme.sizes.md.height
+    SidebarMenuButtonSize.Lg -> theme.spacing(steps = 12f)
+}
 
-internal fun startLine(color: Color): Modifier = Modifier.drawBehind {
-    val stroke = 1.dp.toPx()
+internal fun startLine(color: Color, width: Dp): Modifier = Modifier.drawBehind {
+    val stroke = width.toPx()
     drawLine(
         color = color,
         start = Offset(x = stroke / 2, y = 0f),
@@ -329,9 +333,19 @@ private fun containerOf(isLit: Boolean, isOutlined: Boolean, style: SidebarStyle
     return style.background.takeIf { isOutlined } ?: Color.Transparent
 }
 
-private fun ringOf(state: InteractionState, isOutlined: Boolean, isLit: Boolean, style: SidebarStyle): Border? {
-    if (state.isFocusVisible) return Border(width = RING_WIDTH, color = style.ring)
-    return Border(width = 1.dp, color = style.accent.takeIf { isLit } ?: style.border).takeIf { isOutlined }
+private fun cornerTopOf(theme: Theme): Dp = theme.spacing(steps = 1.5f)
+
+private fun cornerEndOf(theme: Theme): Dp = theme.spacing(steps = 1f)
+
+private fun ringOf(
+    state: InteractionState,
+    look: ButtonRowLook,
+    isLit: Boolean,
+    style: SidebarStyle,
+    widths: BorderWidths,
+): Border? {
+    if (state.isFocusVisible) return Border(width = widths.thick, color = style.ring)
+    return Border(width = widths.thin, color = style.accent.takeIf { isLit } ?: style.border).takeIf { look.isOutlined }
 }
 
 @Composable

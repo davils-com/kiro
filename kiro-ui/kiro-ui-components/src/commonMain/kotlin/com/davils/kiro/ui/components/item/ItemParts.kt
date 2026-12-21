@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -112,7 +113,8 @@ public fun ItemContentScope.ItemDescription(text: String, modifier: Modifier = M
 }
 
 /**
- * Shows the actions of an [Item], such as buttons, in a row at the end of the item.
+ * Shows the actions of an [Item], such as buttons, in a row at the end of the item. While the texts are enlarged, the
+ * row takes a line of its own below the content, so that the actions leave the width of the item to its texts.
  *
  * @param modifier the modifier of the row.
  * @param content the actions.
@@ -120,8 +122,9 @@ public fun ItemContentScope.ItemDescription(text: String, modifier: Modifier = M
  */
 @Composable
 public fun ItemScope.ItemActions(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    val line = Modifier.fillMaxWidth().takeIf { isTextEnlarged() } ?: Modifier
     Row(
-        modifier = modifier,
+        modifier = modifier.then(line),
         horizontalArrangement = Arrangement.spacedBy(style.actionsGap),
         verticalAlignment = Alignment.CenterVertically,
         content = content,

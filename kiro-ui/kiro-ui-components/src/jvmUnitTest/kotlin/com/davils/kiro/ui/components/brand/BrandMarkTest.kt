@@ -36,6 +36,7 @@ import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -69,9 +70,9 @@ class BrandMarkTest : FunSpec({
             listOf(Theme.light(), Theme.dark()).forEach { theme ->
                 val style = BrandMarkStyles.Default.resolve(theme)
 
-                style.size shouldBe 28.dp
+                style.size shouldBe theme.spacing(steps = 7f)
                 style.startColor shouldBe theme.colors.brand
-                style.endColor shouldBe theme.colors.foreground
+                style.endColor shouldBe theme.colors.content.strong
             }
         }
     }

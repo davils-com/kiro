@@ -21,7 +21,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -37,7 +36,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,21 +54,25 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.motion.animatedWidth
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.InteractionState
 import com.davils.kiro.ui.core.style.Border
 
 /**
@@ -176,8 +178,9 @@ private fun SidebarPanel(
     val isFloating = variant == SidebarVariant.Floating
     val isPlain = variant == SidebarVariant.Sidebar
     val outer = Modifier.padding(style.floatingPadding).takeUnless { isPlain } ?: Modifier
-    val face = floatingFaceOf(isFloating = isFloating, style = style)
-    val edge = edgeOf(isShown = isPlain, side = side, color = style.border)
+    val line = Border(width = theme.borders.thin, color = style.border)
+    val face = floatingFaceOf(isFloating = isFloating, style = style, ring = line)
+    val edge = edgeOf(isShown = isPlain, side = side, line = line)
     val panel = Modifier
         .fillMaxSize()
         .then(outer)
@@ -186,39 +189,37 @@ private fun SidebarPanel(
     Column(modifier = panel, content = content)
 }
 
-private fun floatingFaceOf(isFloating: Boolean, style: SidebarStyle): Modifier {
+private fun floatingFaceOf(isFloating: Boolean, style: SidebarStyle, ring: Border): Modifier {
     if (!isFloating) return Modifier.background(style.container)
     return Modifier
         .boxShadow(shape = style.floatingShape, shadow = style.shadow)
-        .surface(
-            shape = style.floatingShape,
-            color = style.container,
-            ring = Border(width = 1.dp, color = style.border),
-        )
+        .surface(shape = style.floatingShape, color = style.container, ring = ring)
 }
 
-private fun Modifier.edgeLine(side: Side, color: Color): Modifier = drawBehind {
-    val stroke = 1.dp.toPx()
+private fun Modifier.edgeLine(side: Side, line: Border): Modifier = drawBehind {
+    val stroke = line.width.toPx()
     val isLeading = side == Side.Start
     val x = (size.width - stroke / 2).takeIf { isLeading } ?: stroke / 2
-    drawLine(color = color, start = Offset(x, 0f), end = Offset(x, size.height), strokeWidth = stroke)
+    drawLine(color = line.color, start = Offset(x, 0f), end = Offset(x, size.height), strokeWidth = stroke)
 }
 
 @Composable
 private fun BoxScope.SidebarRail(side: Side, style: SidebarStyle, onToggle: () -> Unit) {
     val source = remember { MutableInteractionSource() }
-    val isHovered by source.collectIsHoveredAsState()
+    val state = source.collectInteractionState()
     val isLeading = side == Side.Start
     val label = style.toggleLabel
     val alignment = Alignment.CenterEnd.takeIf { isLeading } ?: Alignment.CenterStart
-    val shift = (style.railWidth / 2).takeIf { isLeading } ?: -(style.railWidth / 2)
+    val inside = minOf(a = style.railWidth / 2, b = style.section)
+    val outside = style.railWidth - inside
+    val line = Border(width = theme.borders.thick, color = railColorOf(state = state, style = style))
     Box(
         modifier = Modifier
             .align(alignment)
-            .offset(x = shift)
+            .offset(x = outside.takeIf { isLeading } ?: -outside)
             .fillMaxHeight()
             .requiredWidth(style.railWidth)
-            .then(railLine(color = style.border.takeIf { isHovered } ?: Color.Transparent))
+            .then(railLine(line = line, inset = inside, isLeading = isLeading))
             .hoverable(interactionSource = source)
             .pressableCursor()
             .focusAnchor()
@@ -281,18 +282,25 @@ private fun insetFaceOf(isInset: Boolean, style: SidebarStyle): Modifier {
         .surface(shape = style.insetShape, color = style.background)
 }
 
-private fun railLine(color: Color): Modifier = Modifier.drawBehind {
+private fun railColorOf(state: InteractionState, style: SidebarStyle): Color {
+    if (state.isFocusVisible) return style.ring
+    return style.border.takeIf { state.isHovered } ?: Color.Transparent
+}
+
+private fun railLine(line: Border, inset: Dp, isLeading: Boolean): Modifier = Modifier.drawBehind {
+    val isInsideLeft = isLeading == (layoutDirection == LayoutDirection.Ltr)
+    val x = inset.toPx().takeIf { isInsideLeft } ?: size.width - inset.toPx()
     drawLine(
-        color = color,
-        start = Offset(x = size.width / 2, y = 0f),
-        end = Offset(x = size.width / 2, y = size.height),
-        strokeWidth = 2.dp.toPx(),
+        color = line.color,
+        start = Offset(x = x, y = 0f),
+        end = Offset(x = x, y = size.height),
+        strokeWidth = line.width.toPx(),
     )
 }
 
-private fun edgeOf(isShown: Boolean, side: Side, color: Color): Modifier {
+private fun edgeOf(isShown: Boolean, side: Side, line: Border): Modifier {
     if (!isShown) return Modifier
-    return Modifier.edgeLine(side = side, color = color)
+    return Modifier.edgeLine(side = side, line = line)
 }
 
 private fun targetWidthOf(isOpen: Boolean, collapsible: SidebarCollapsible, full: Dp, icon: Dp): Dp {

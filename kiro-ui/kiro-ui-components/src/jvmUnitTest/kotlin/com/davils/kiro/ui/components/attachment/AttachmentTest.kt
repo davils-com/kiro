@@ -39,6 +39,7 @@ import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.X
 import io.kotest.assertions.throwables.shouldThrow
@@ -54,21 +55,24 @@ class AttachmentTest : FunSpec({
     val light = Theme.light()
 
     context("styles") {
-        test("are rounded-xl cards with size-10 media and a minimum width of 160") {
+        test("are cards with the extra large radius, media of 10 steps and a minimum width of 40 steps") {
             val style = AttachmentStyles.Default.resolve(light, AttachmentSize.Default)
 
             style.shape shouldBe RoundedCornerShape(light.radii.xl)
-            style.container shouldBe light.colors.card
-            style.mediaSize shouldBe 40.dp
-            style.minWidth shouldBe 160.dp
+            style.container shouldBe light.colors.surface.raised
+            style.mediaSize shouldBe light.spacing(steps = 10f)
+            style.minWidth shouldBe light.spacing(steps = 40f)
+            style.iconSize shouldBe light.spacing(steps = 4f)
+            style.dash shouldBe light.spacing(steps = 1f).value
         }
 
         test("shrink the corners and the media for the smaller sizes") {
             val small = AttachmentStyles.Default.resolve(light, AttachmentSize.Sm)
             val tiny = AttachmentStyles.Default.resolve(light, AttachmentSize.Xs)
 
-            small.mediaSize shouldBe 32.dp
-            tiny.mediaSize shouldBe 28.dp
+            small.mediaSize shouldBe light.spacing(steps = 8f)
+            tiny.mediaSize shouldBe light.spacing(steps = 7f)
+            tiny.iconSize shouldBe light.spacing(steps = 3.5f)
             tiny.shape shouldBe RoundedCornerShape(light.radii.lg)
             tiny.errorDescription() shouldBe tiny.errorContent
         }

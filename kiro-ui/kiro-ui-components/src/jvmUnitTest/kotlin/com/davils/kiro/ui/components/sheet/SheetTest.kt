@@ -37,6 +37,7 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -49,12 +50,13 @@ private const val FIT: Float = 1f
 @OptIn(ExperimentalTestApi::class)
 class SheetTest : FunSpec({
     context("styles") {
-        test("take a quarter of the window, at least 280, with a large shadow") {
+        test("take a quarter of the window, at least 70 steps, with a large shadow") {
             val light = Theme.light()
             val style = SheetStyles.Default.resolve(light)
 
             style.fraction shouldBe QUARTER
-            style.minSize shouldBe 280.dp
+            style.minSize shouldBe light.spacing(steps = 70f)
+            style.sectionPadding shouldBe light.spacing(steps = 4f)
             style.shadow shouldBe light.shadows.lg
         }
     }

@@ -19,13 +19,13 @@ package com.davils.kiro.ui.components.badge
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.darkAware
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
 
@@ -49,13 +49,13 @@ private val colorsByVariant: Map<BadgeVariant, (Theme) -> StateColors> = mapOf(
 internal fun defaultBadgeStyle(theme: Theme, variant: BadgeVariant): BadgeStyle {
     val colors = requireNotNull(colorsByVariant[variant]) { "No default style for the badge variant $variant." }
     return BadgeStyle(
-        height = 20.dp,
-        horizontalPadding = 8.dp,
-        iconEdgePadding = 6.dp,
-        gap = 4.dp,
+        height = theme.spacing(steps = 5f),
+        horizontalPadding = theme.spacing(steps = 2f),
+        iconEdgePadding = theme.spacing(steps = 1.5f),
+        gap = theme.spacing(steps = 1f),
         shape = RoundedCornerShape(theme.radii.xl4),
         textStyle = theme.textStyleOf(size = theme.typography.scale.xs, weight = FontWeight.Medium),
-        iconSize = 12.dp,
+        iconSize = theme.sizes.xs.icon,
         colors = colors(theme),
         borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
@@ -65,23 +65,23 @@ internal fun defaultBadgeStyle(theme: Theme, variant: BadgeVariant): BadgeStyle 
 }
 
 private fun defaultColors(theme: Theme): StateColors {
-    val primary = theme.colors.primary
+    val primary = theme.colors.accent.solid
     return theme.controlColors(
         container = StateValue(default = primary, hovered = primary.copy(alpha = HOVER_ALPHA)),
-        content = StateValue(default = theme.colors.primaryForeground),
+        content = StateValue(default = theme.colors.accent.onSolid),
     )
 }
 
 private fun secondaryColors(theme: Theme): StateColors {
-    val secondary = theme.colors.secondary
+    val secondary = theme.colors.fill.soft
     return theme.controlColors(
         container = StateValue(default = secondary, hovered = secondary.copy(alpha = HOVER_ALPHA)),
-        content = StateValue(default = theme.colors.secondaryForeground),
+        content = StateValue(default = theme.colors.content.strong),
     )
 }
 
 private fun destructiveColors(theme: Theme): StateColors {
-    val destructive = theme.colors.destructive
+    val destructive = theme.colors.status.critical.content
     val container = destructive.copy(alpha = theme.darkAware(light = DESTRUCTIVE_LIGHT, dark = DESTRUCTIVE_DARK))
     return theme.controlColors(
         container = StateValue(default = container, hovered = destructive.copy(alpha = DESTRUCTIVE_HOVER)),
@@ -95,22 +95,22 @@ private fun destructiveColors(theme: Theme): StateColors {
 private fun outlineColors(theme: Theme): StateColors {
     val colors = theme.colors
     return theme.controlColors(
-        container = StateValue(default = Color.Transparent, hovered = colors.muted),
-        content = StateValue(default = colors.foreground, hovered = colors.mutedForeground),
-        border = colors.border,
+        container = StateValue(default = Color.Transparent, hovered = colors.fill.soft),
+        content = StateValue(default = colors.content.strong, hovered = colors.content.subtle),
+        border = colors.stroke.default,
     )
 }
 
 private fun ghostColors(theme: Theme): StateColors {
     val colors = theme.colors
-    val hovered = colors.muted.copy(alpha = theme.darkAware(light = 1f, dark = GHOST_DARK_HOVER_ALPHA))
+    val hovered = colors.fill.soft.copy(alpha = theme.darkAware(light = 1f, dark = GHOST_DARK_HOVER_ALPHA))
     return theme.controlColors(
         container = StateValue(default = Color.Transparent, hovered = hovered),
-        content = StateValue(default = colors.foreground, hovered = colors.mutedForeground),
+        content = StateValue(default = colors.content.strong, hovered = colors.content.subtle),
     )
 }
 
 private fun linkColors(theme: Theme): StateColors = theme.controlColors(
     container = StateValue(default = Color.Transparent),
-    content = StateValue(default = theme.colors.primary),
+    content = StateValue(default = theme.colors.accent.solid),
 )

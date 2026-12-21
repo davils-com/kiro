@@ -39,12 +39,15 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
+import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.number.Decimal
 import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import kotlin.math.roundToInt
 
 private const val PERCENT: Float = 100f
@@ -95,7 +98,7 @@ public fun Progress(
 
 @Composable
 private fun ProgressHeader(fraction: Float?, label: String?, isValueShown: Boolean, style: ProgressStyle) {
-    val valueText = percentOf(fraction = fraction, isValueShown = isValueShown)
+    val valueText = percentOf(fraction = fraction, isValueShown = isValueShown, formats = theme.formats)
     if (label == null && valueText == null) return
     Row(modifier = Modifier.fillMaxWidth()) {
         label?.let { text -> Text(text = text, style = style.labelStyle) }
@@ -104,9 +107,10 @@ private fun ProgressHeader(fraction: Float?, label: String?, isValueShown: Boole
     }
 }
 
-private fun percentOf(fraction: Float?, isValueShown: Boolean): String? {
-    if (!isValueShown) return null
-    return fraction?.let { known -> "${(known * PERCENT).roundToInt()}%" }
+private fun percentOf(fraction: Float?, isValueShown: Boolean, formats: Formats): String? {
+    val shown = fraction?.takeIf { isValueShown } ?: return null
+    val ratio = Decimal.of(value = (shown * PERCENT).roundToInt() / PERCENT.toDouble())
+    return formats.percent(ratio)
 }
 
 private fun Modifier.semanticsOf(fraction: Float?): Modifier {
@@ -117,14 +121,14 @@ private fun Modifier.semanticsOf(fraction: Float?): Modifier {
 internal fun defaultProgressStyle(theme: Theme): ProgressStyle {
     val text = theme.typography.scale.sm
     return ProgressStyle(
-        gap = 12.dp,
-        trackHeight = 4.dp,
+        gap = theme.spacing(steps = 3f),
+        trackHeight = theme.spacing(steps = 1f),
         trackShape = CircleShape,
-        trackColor = theme.colors.muted,
-        indicatorColor = theme.colors.primary,
+        trackColor = theme.colors.fill.soft,
+        indicatorColor = theme.colors.accent.solid,
         labelStyle = theme.textStyleOf(size = text, weight = FontWeight.Medium),
         valueStyle = theme.textStyleOf(size = text).copy(fontFeatureSettings = "tnum"),
-        valueColor = theme.colors.mutedForeground,
+        valueColor = theme.colors.content.subtle,
         animation = animationOf(theme),
     )
 }

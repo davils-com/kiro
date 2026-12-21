@@ -19,11 +19,11 @@ package com.davils.kiro.ui.components.table
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -81,22 +81,23 @@ public fun tableStyle(): TableStyle = TableStyleKey.current.resolve(theme)
 
 internal fun defaultTableStyle(theme: Theme): TableStyle {
     val sm = theme.typography.scale.sm
-    val muted = theme.colors.muted
+    val muted = theme.colors.fill.soft
+    val padding = theme.spacing(steps = 2f)
     return TableStyle(
         textStyle = theme.textStyleOf(size = sm),
         headTextStyle = theme.textStyleOf(size = sm, weight = FontWeight.Medium),
-        headColor = theme.colors.foreground,
-        headHeight = 40.dp,
-        headPadding = 8.dp,
-        cellPadding = 8.dp,
+        headColor = theme.colors.content.strong,
+        headHeight = theme.spacing(steps = 10f),
+        headPadding = padding,
+        cellPadding = padding,
         hoverColor = muted.copy(alpha = HALF),
         selectedColor = muted,
         footerColor = muted.copy(alpha = HALF),
         footerTextStyle = theme.textStyleOf(size = sm, weight = FontWeight.Medium),
-        border = Border(width = theme.borders.thin, color = theme.colors.border),
+        border = Border(width = theme.borders.thin, color = theme.colors.stroke.default),
         captionStyle = theme.textStyleOf(size = sm),
-        captionColor = theme.colors.mutedForeground,
-        captionSpacing = 16.dp,
+        captionColor = theme.colors.content.subtle,
+        captionSpacing = theme.spacing(steps = 4f),
         colorAnimation = theme.colorTransition(),
     )
 }

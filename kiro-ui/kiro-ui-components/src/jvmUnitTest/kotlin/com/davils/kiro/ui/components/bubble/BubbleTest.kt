@@ -70,8 +70,8 @@ class BubbleTest : FunSpec({
         test("fill the default bubble with the primary color and cap it at 80 percent") {
             val style = BubbleStyles.Default.resolve(light, BubbleVariant.Default)
 
-            style.container shouldBe light.colors.primary
-            style.content shouldBe light.colors.primaryForeground
+            style.container shouldBe light.colors.accent.solid
+            style.content shouldBe light.colors.accent.onSolid
             style.padding shouldBe PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             style.maxWidthFraction shouldBe MAX_WIDTH
         }
@@ -80,7 +80,8 @@ class BubbleTest : FunSpec({
             val bright = BubbleStyles.Default.resolve(light, BubbleVariant.Tinted)
             val dim = BubbleStyles.Default.resolve(dark, BubbleVariant.Tinted)
 
-            val primary = light.colors.primary.toOklch()
+            val primary = light.colors.accent.solid
+                .toOklch()
             bright.container shouldBe primary.copy(lightness = 0.93, chroma = primary.chroma * 0.4).toColor()
             dim.container.toOklch().lightness shouldBe (DARK_LIGHTNESS plusOrMinus TOLERANCE)
         }
@@ -97,8 +98,9 @@ class BubbleTest : FunSpec({
             val destructive = BubbleStyles.Default.resolve(dark, BubbleVariant.Destructive)
 
             outline.hover shouldBe dark.inputTint(FILL)
-            outline.border shouldBe dark.colors.border
-            destructive.container shouldBe dark.colors.destructive.copy(alpha = 0.2f)
+            outline.border shouldBe dark.colors.stroke.default
+            destructive.container shouldBe dark.colors.status.critical.content
+                .copy(alpha = 0.2f)
         }
 
         test("reject an unknown variant") {

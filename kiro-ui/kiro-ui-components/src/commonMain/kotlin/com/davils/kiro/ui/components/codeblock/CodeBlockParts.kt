@@ -35,16 +35,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
@@ -136,7 +136,7 @@ public fun CodeBlockTitle(text: String, modifier: Modifier = Modifier, icon: Ico
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(TitleGap),
+        horizontalArrangement = Arrangement.spacedBy(theme.spacing(steps = 1.5f)),
     ) {
         icon?.let { glyph -> Icon(icon = glyph, contentDescription = null) }
         Text(text = text, color = color, maxLines = 1.linesScaledWithText())
@@ -154,7 +154,7 @@ public fun CodeBlockTitle(text: String, modifier: Modifier = Modifier, icon: Ico
 public fun RowScope.CodeBlockActions(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = modifier.weight(1f),
-        horizontalArrangement = Arrangement.spacedBy(Gap, Alignment.End),
+        horizontalArrangement = Arrangement.spacedBy(theme.spacing(steps = 1f), Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
@@ -204,6 +204,3 @@ public fun CodeBlockCopyButton(
 @Composable
 private fun defaultCopyStyle(): CodeBlockStyle =
     LocalCodeBlock.current?.style ?: codeBlockStyle(CodeBlockVariant.Default, CodeBlockSize.Default)
-
-private val Gap: Dp = 4.dp
-private val TitleGap: Dp = 6.dp

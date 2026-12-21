@@ -19,6 +19,7 @@ package com.davils.kiro.ui.components.select
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -47,6 +48,7 @@ import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
@@ -65,15 +67,17 @@ class SelectTest : FunSpec({
     val light = Theme.light()
 
     context("styles") {
-        test("are h-8 triggers with a muted chevron and shrink for sm") {
-            SelectStyles.Default.resolve(light, SelectSize.Default).height shouldBe 32.dp
+        test("are triggers of the medium control size with a muted chevron and shrink for sm") {
+            SelectStyles.Default.resolve(light, SelectSize.Default).height shouldBe light.sizes.md.height
             val dark = Theme.dark()
             val small = SelectStyles.Default.resolve(light, SelectSize.Sm)
             val regular = SelectStyles.Default.resolve(light, SelectSize.Default)
             val night = SelectStyles.Default.resolve(dark, SelectSize.Default)
 
-            small.height shouldBe 28.dp
-            regular.iconColor shouldBe light.colors.mutedForeground
+            small.height shouldBe light.sizes.sm.height
+            small.shape shouldBe RoundedCornerShape(light.radii.md)
+            regular.minWidth shouldBe light.spacing(steps = 36f)
+            regular.iconColor shouldBe light.colors.content.subtle
             night.colors.container.hovered shouldBe dark.inputTint(HOVER)
             shouldThrow<IllegalArgumentException> { SelectStyles.Default.resolve(light, Unknown) }
         }

@@ -33,9 +33,9 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.Image
 import com.davils.kiro.ui.icons.lucide.Lucide
 import kotlin.math.abs
@@ -126,20 +126,21 @@ private fun shimmering(animation: SkeletonAnimation, phase: State<Float>, style:
 
 internal fun defaultSkeletonStyle(theme: Theme): SkeletonStyle = SkeletonStyle(
     radius = theme.radii.md,
-    color = theme.colors.muted,
+    color = theme.colors.fill.soft,
     animation = SkeletonAnimation.Pulse,
     dimmedAlpha = DIMMED_ALPHA,
     pulseDuration = 2.seconds,
     pulseEasing = CubicBezierEasing(a = 0.4f, b = 0f, c = 0.6f, d = 1f),
-    shimmerColor = theme.colors.background.copy(alpha = SHIMMER_ALPHA),
+    shimmerColor = theme.colors.surface.canvas
+        .copy(alpha = SHIMMER_ALPHA),
     shimmerDuration = 1.5.seconds,
     shimmerWidth = SHIMMER_WIDTH,
-    lineHeight = 14.dp,
-    lineGap = 8.dp,
-    avatarSize = 40.dp,
-    buttonSize = DpSize(width = 96.dp, height = 36.dp),
+    lineHeight = theme.spacing(steps = 3.5f),
+    lineGap = theme.spacing(steps = 2f),
+    avatarSize = theme.spacing(steps = 10f),
+    buttonSize = DpSize(width = theme.spacing(steps = 24f), height = theme.sizes.lg.height),
     imageIcon = Lucide.Image,
-    imageIconSize = 32.dp,
-    gap = 12.dp,
+    imageIconSize = theme.spacing(steps = 8f),
+    gap = theme.spacing(steps = 3f),
     isAnimated = !theme.motion.isReduced,
 )

@@ -22,7 +22,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.ringColor
@@ -31,6 +30,7 @@ import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -101,41 +101,42 @@ private fun defaultDropZoneStyle(theme: Theme): DropZoneStyle {
     val formats = theme.formats
     val idle = DropZoneColors(
         container = Color.Transparent,
-        border = colors.input,
-        content = colors.foreground,
-        icon = colors.mutedForeground,
+        border = colors.stroke.field,
+        content = colors.content.strong,
+        icon = colors.content.subtle,
     )
     val title = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium)
     val description = theme.textStyleOf(size = scale.sm)
     return DropZoneStyle(
         shape = RoundedCornerShape(theme.radii.xl),
         idle = idle,
-        hovered = idle.copy(container = colors.muted.copy(alpha = HALF)),
-        active = idle.copy(border = colors.primary.copy(alpha = HALF)),
+        hovered = idle.copy(container = colors.fill.soft),
+        active = idle.copy(border = colors.accent.solid.copy(alpha = HALF)),
         over = idle.copy(
-            container = colors.primary.copy(alpha = TINT),
-            border = colors.primary,
-            icon = colors.primary,
+            container = colors.accent.solid.copy(alpha = TINT),
+            border = colors.accent.solid,
+            icon = colors.accent.solid,
         ),
         refused = DropZoneColors(
-            container = colors.destructive.copy(alpha = TINT),
-            border = colors.destructive,
+            container = colors.status.critical.content
+                .copy(alpha = TINT),
+            border = colors.status.critical.content,
             content = theme.tintedDestructive(),
             icon = theme.tintedDestructive(),
         ),
         colorAnimation = theme.colorTransition(),
         outlineWidth = theme.borders.thin,
-        dash = 4.dp,
+        dash = theme.spacing(steps = 1f),
         ring = Border(width = theme.focusRing.width, color = theme.ringColor()),
-        minHeight = 160.dp,
-        padding = 24.dp,
-        gap = 8.dp,
+        minHeight = theme.spacing(steps = 40f),
+        padding = theme.spacing(steps = 6f),
+        gap = theme.spacing(steps = 2f),
         idleIcon = Lucide.Upload,
         refusedIcon = Lucide.CircleX,
-        iconSize = 24.dp,
+        iconSize = theme.spacing(steps = 6f),
         titleStyle = title.copy(textAlign = TextAlign.Center),
         descriptionStyle = description.copy(textAlign = TextAlign.Center),
-        descriptionColor = colors.mutedForeground,
+        descriptionColor = colors.content.subtle,
         disabledAlpha = theme.disabledAlpha,
         refusedDuration = 3.seconds,
         title = texts.title.text(formats),

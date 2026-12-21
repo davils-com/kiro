@@ -28,6 +28,7 @@ import com.davils.kiro.ui.components.calendar.defaultCalendarStyle
 import com.davils.kiro.ui.components.popover.defaultPopoverStyle
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.Calendar
@@ -81,9 +82,9 @@ internal fun defaultDatePickerStyle(theme: Theme): DatePickerStyle {
     val popover = defaultPopoverStyle(theme)
     return DatePickerStyle(
         trigger = button.copy(textStyle = button.textStyle.copy(fontWeight = FontWeight.Normal)),
-        triggerWidth = 240.dp,
+        triggerWidth = theme.spacing(steps = 60f),
         icon = Lucide.Calendar,
-        placeholderColor = theme.colors.mutedForeground,
+        placeholderColor = theme.colors.content.subtle,
         popover = popover.copy(width = Dp.Unspecified, panel = popover.panel.copy(padding = 0.dp)),
         calendar = defaultCalendarStyle(theme),
     )

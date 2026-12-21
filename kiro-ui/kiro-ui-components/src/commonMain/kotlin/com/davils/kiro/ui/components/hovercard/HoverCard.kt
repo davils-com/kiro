@@ -26,12 +26,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.delayedVisibility
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.primitive.overlay.panel
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
@@ -53,7 +53,7 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
 public fun HoverCard(
     trigger: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    placement: Placement = Placement(alignOffset = 4.dp),
+    placement: Placement = defaultHoverCardPlacement(theme),
     style: HoverCardStyle = hoverCardStyle(),
     content: @Composable BoxScope.() -> Unit,
 ) {

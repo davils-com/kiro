@@ -18,6 +18,7 @@ package com.davils.kiro.ui.components.chart
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -40,6 +41,7 @@ import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Monitor
 import io.kotest.assertions.throwables.shouldThrow
@@ -103,9 +105,16 @@ class ChartTest : FunSpec({
             val style = ChartStyles.Default.resolve(light)
 
             style.palette.first() shouldBe light.colors.chart.first
-            style.gridColor shouldBe light.colors.border.copy(alpha = 0.5f)
+            style.gridColor shouldBe light.colors.stroke.default
+                .copy(alpha = 0.5f)
             style.aspectRatio shouldBe ASPECT
-            style.tooltip.minWidth shouldBe 128.dp
+            style.tooltip.minWidth shouldBe light.spacing(steps = 32f)
+            style.tooltip.offset shouldBe light.spacing(steps = 2.5f)
+            style.tickMargin shouldBe light.spacing(2f)
+            style.margin shouldBe light.spacing(steps = 1.25f)
+            style.legend.iconSize shouldBe light.sizes.xs.icon
+            style.legend.swatchShape shouldBe RoundedCornerShape(light.spacing(steps = 0.5f))
+            style.animationEasing shouldBe light.motion.easings.ease
         }
     }
 

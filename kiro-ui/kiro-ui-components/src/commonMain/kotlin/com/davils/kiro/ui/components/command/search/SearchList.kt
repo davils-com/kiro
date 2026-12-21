@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.menu.HighlightAnnouncement
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
@@ -36,6 +35,7 @@ import com.davils.kiro.ui.components.menu.MenuRow
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.translation.text
@@ -97,7 +97,7 @@ private fun SectionView(
 ) {
     when (section) {
         SearchSection.Separator -> {
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(look.separatorColor))
+            Box(modifier = Modifier.fillMaxWidth().height(theme.borders.thin).background(look.separatorColor))
         }
 
         is SearchSection.Group -> {

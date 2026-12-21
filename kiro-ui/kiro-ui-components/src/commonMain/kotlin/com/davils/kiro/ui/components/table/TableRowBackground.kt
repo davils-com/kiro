@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.Role
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.core.focus.focusAnchor
 
@@ -45,8 +47,9 @@ internal fun TableRowBackground(index: Int, row: TableRowSpec, style: TableStyle
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
     val color = animateColor(colorOf(row = row, isHovered = isHovered, style = style), style.colorAnimation)
+    val outline = Modifier.focusOutline(source = source, shape = RectangleShape)
     val click = row.onClick?.let { onClick ->
-        Modifier.pressableCursor().focusAnchor().clickable(
+        outline.then(Modifier.pressableCursor().focusAnchor()).clickable(
             interactionSource = source,
             indication = null,
             role = Role.Button,

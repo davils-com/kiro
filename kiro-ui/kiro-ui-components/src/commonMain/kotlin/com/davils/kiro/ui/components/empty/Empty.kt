@@ -28,11 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.spacing.invoke
 
 /**
  * Shows an empty state, such as an empty list or a search without results: a centered column of a media, a title, a
@@ -74,23 +74,24 @@ internal fun defaultEmptyStyle(theme: Theme): EmptyStyle {
         weight = FontWeight.Medium,
         family = theme.typography.families.heading,
     )
+    val tightGap = theme.spacing(steps = 2f)
     return EmptyStyle(
         shape = RoundedCornerShape(theme.radii.xl),
         border = null,
-        padding = 24.dp,
-        gap = 16.dp,
+        padding = theme.spacing(steps = 6f),
+        gap = theme.spacing(steps = 4f),
         textStyle = text.copy(textAlign = TextAlign.Center),
-        headerGap = 8.dp,
-        maxContentWidth = 384.dp,
-        mediaBottomGap = 8.dp,
-        iconMediaSize = 32.dp,
+        headerGap = tightGap,
+        maxContentWidth = theme.spacing(steps = 96f),
+        mediaBottomGap = tightGap,
+        iconMediaSize = theme.spacing(steps = 8f),
         iconMediaShape = RoundedCornerShape(theme.radii.lg),
-        iconMediaContainer = theme.colors.muted,
-        iconMediaContent = theme.colors.foreground,
-        iconSize = 16.dp,
+        iconMediaContainer = theme.colors.fill.soft,
+        iconMediaContent = theme.colors.content.strong,
+        iconSize = theme.sizes.md.icon,
         titleStyle = title.copy(letterSpacing = theme.typography.tracking.tight, textAlign = TextAlign.Center),
         descriptionStyle = text.copy(lineHeight = theme.typography.leading.relaxed, textAlign = TextAlign.Center),
-        descriptionColor = theme.colors.mutedForeground,
-        contentGap = 10.dp,
+        descriptionColor = theme.colors.content.subtle,
+        contentGap = theme.spacing(steps = 2.5f),
     )
 }

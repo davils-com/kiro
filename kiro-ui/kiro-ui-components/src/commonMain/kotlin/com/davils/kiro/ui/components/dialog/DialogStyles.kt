@@ -19,9 +19,7 @@ package com.davils.kiro.ui.components.dialog
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
 import com.davils.kiro.ui.components.primitive.textStyleOf
@@ -29,6 +27,7 @@ import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.elevation.BoxShadow
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -37,6 +36,7 @@ import com.davils.kiro.ui.icons.lucide.X
 
 private const val RING_ALPHA: Float = 0.1f
 private const val FOOTER_ALPHA: Float = 0.5f
+private const val SCRIM_ALPHA: Float = 0.1f
 
 /**
  * Resolves the [DialogStyle] of a [Dialog] for a theme.
@@ -87,19 +87,19 @@ internal fun defaultDialogStyle(theme: Theme): DialogStyle {
     val scale = theme.typography.scale
     return DialogStyle(
         panel = PanelStyle(
-            container = colors.popover,
-            content = colors.popoverForeground,
+            container = colors.surface.overlay,
+            content = colors.content.strong,
             shape = RoundedCornerShape(theme.radii.xl),
             ring = Border(width = theme.borders.thin, color = theme.outlineColor(RING_ALPHA)),
             shadow = BoxShadow.None,
-            padding = 16.dp,
+            padding = theme.spacing(steps = 4f),
         ),
         radius = theme.radii.xl,
-        maxWidth = 384.dp,
-        margin = 16.dp,
-        gap = 16.dp,
+        maxWidth = theme.spacing(steps = 96f),
+        margin = theme.spacing(steps = 4f),
+        gap = theme.spacing(steps = 4f),
         textStyle = theme.textStyleOf(size = scale.sm),
-        headerGap = 8.dp,
+        headerGap = theme.spacing(steps = 2f),
         titleStyle = theme.textStyleOf(
             size = scale.base,
             weight = FontWeight.Medium,
@@ -107,14 +107,14 @@ internal fun defaultDialogStyle(theme: Theme): DialogStyle {
             family = theme.typography.families.heading,
         ),
         descriptionStyle = theme.textStyleOf(size = scale.sm),
-        descriptionColor = colors.mutedForeground,
-        footerContainer = colors.muted.copy(alpha = FOOTER_ALPHA),
-        footerBorder = Border(width = theme.borders.thin, color = colors.border),
-        footerGap = 8.dp,
+        descriptionColor = colors.content.subtle,
+        footerContainer = colors.fill.soft.copy(alpha = FOOTER_ALPHA),
+        footerBorder = Border(width = theme.borders.thin, color = colors.stroke.default),
+        footerGap = theme.spacing(steps = 2f),
         closeIcon = Lucide.X,
-        closeOffset = 8.dp,
+        closeOffset = theme.spacing(steps = 2f),
         closeLabel = ComponentTexts.dialog.close.text(theme.formats),
-        scrim = Color.Black.copy(alpha = RING_ALPHA),
+        scrim = colors.scrim.copy(alpha = SCRIM_ALPHA),
     )
 }
 

@@ -37,9 +37,9 @@ class MarkerTest : FunSpec({
             val light = Theme.light()
             val style = MarkerStyles.Default.resolve(light)
 
-            style.color shouldBe light.colors.mutedForeground
+            style.color shouldBe light.colors.content.subtle
             style.gap shouldBe 8.dp
-            style.lineColor shouldBe light.colors.border
+            style.lineColor shouldBe light.colors.stroke.default
         }
     }
 

@@ -20,13 +20,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.ChevronRight
@@ -88,50 +88,51 @@ public val SidebarStyleKey: StyleKey<SidebarStyles> = StyleKey(name = "sidebar")
 public fun sidebarStyle(): SidebarStyle = SidebarStyleKey.current.resolve(theme)
 
 internal fun defaultSidebarStyle(theme: Theme): SidebarStyle {
-    val sidebar = theme.colors.sidebar
+    val colors = theme.colors
     val scale = theme.typography.scale
+    val inset = theme.spacing(steps = 2f)
     return SidebarStyle(
-        width = 256.dp,
-        iconWidth = 48.dp,
-        container = sidebar.background,
-        content = sidebar.foreground,
-        border = sidebar.border,
-        accent = sidebar.accent,
-        accentContent = sidebar.accentForeground,
-        ring = sidebar.ring,
-        background = theme.colors.background,
-        floatingPadding = 8.dp,
+        width = theme.spacing(steps = 64f),
+        iconWidth = theme.spacing(steps = 12f),
+        container = colors.surface.raised,
+        content = colors.content.strong,
+        border = colors.stroke.default,
+        accent = colors.fill.hover,
+        accentContent = colors.content.strong,
+        ring = colors.stroke.focus,
+        background = colors.surface.canvas,
+        floatingPadding = inset,
         floatingShape = RoundedCornerShape(theme.radii.lg),
         insetShape = RoundedCornerShape(theme.radii.xl),
         shadow = theme.shadows.sm,
-        section = 8.dp,
-        labelHeight = 32.dp,
+        section = inset,
+        labelHeight = theme.sizes.md.height,
         labelStyle = theme.textStyleOf(size = scale.xs, weight = FontWeight.Medium),
-        labelColor = sidebar.foreground.copy(alpha = LABEL_ALPHA),
+        labelColor = colors.content.strong.copy(alpha = LABEL_ALPHA),
         buttonShape = RoundedCornerShape(theme.radii.md),
-        buttonPadding = 8.dp,
-        buttonGap = 8.dp,
+        buttonPadding = inset,
+        buttonGap = inset,
         textStyle = theme.textStyleOf(size = scale.sm),
         smallTextStyle = theme.textStyleOf(size = scale.xs),
-        iconSize = 16.dp,
-        actionSize = 20.dp,
+        iconSize = theme.sizes.md.icon,
+        actionSize = theme.spacing(steps = 5f),
         badgeStyle = theme.textStyleOf(size = scale.xs, weight = FontWeight.Medium),
-        subIndent = 14.dp,
-        subPadding = 10.dp,
-        subGap = 4.dp,
-        subHeight = 28.dp,
+        subIndent = theme.spacing(steps = 3.5f),
+        subPadding = theme.spacing(steps = 2.5f),
+        subGap = theme.spacing(steps = 1f),
+        subHeight = theme.sizes.sm.height,
         triggerIcon = Lucide.PanelLeft,
         toggleLabel = ComponentTexts.sidebar.toggle.text(theme.formats),
-        railWidth = 16.dp,
+        railWidth = theme.spacing(steps = 6f),
         widthAnimation = theme.sizeTransition(),
         chevron = Lucide.ChevronRight,
-        brandSize = 32.dp,
+        brandSize = theme.spacing(steps = 8f),
         brandShape = RoundedCornerShape(theme.radii.lg),
-        brandContainer = sidebar.primary,
-        brandContent = sidebar.primaryForeground,
+        brandContainer = colors.accent.solid,
+        brandContent = colors.accent.onSolid,
         brandTitleStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.SemiBold),
         brandSubtitleStyle = theme.textStyleOf(size = scale.xs),
-        brandSubtitleColor = sidebar.foreground.copy(alpha = LABEL_ALPHA),
+        brandSubtitleColor = colors.content.strong.copy(alpha = LABEL_ALPHA),
         disabledAlpha = theme.disabledAlpha,
     )
 }

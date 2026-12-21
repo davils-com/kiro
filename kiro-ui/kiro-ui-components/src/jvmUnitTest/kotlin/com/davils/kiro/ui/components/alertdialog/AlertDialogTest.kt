@@ -24,12 +24,14 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.Spacing
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.User
@@ -43,10 +45,23 @@ private const val CONTINUE: String = "Continue"
 @OptIn(ExperimentalTestApi::class)
 class AlertDialogTest : FunSpec({
     context("sizes") {
-        test("are max-w-sm by default and max-w-xs when small") {
-            maxWidthOf(AlertDialogSize.Default) shouldBe 384.dp
-            maxWidthOf(AlertDialogSize.Sm) shouldBe 320.dp
-            shouldThrow<IllegalArgumentException> { maxWidthOf(Unknown) }
+        test("are 96 steps wide by default and 80 steps when small") {
+            val light = Theme.light()
+
+            maxWidthOf(theme = light, size = AlertDialogSize.Default) shouldBe light.spacing(steps = 96f)
+            maxWidthOf(theme = light, size = AlertDialogSize.Sm) shouldBe light.spacing(steps = 80f)
+            shouldThrow<IllegalArgumentException> { maxWidthOf(theme = light, size = Unknown) }
+        }
+
+        test("derive the media and the gaps of the header from the spacing of the theme") {
+            val light = Theme.light()
+            val wide = light.copy(spacing = Spacing(unit = light.spacing.unit * 2))
+
+            mediaSizeOf(light) shouldBe light.spacing(steps = 10f)
+            mediaIconSizeOf(light) shouldBe light.spacing(steps = 6f)
+            mediaGapOf(light) shouldBe light.spacing(steps = 4f)
+            textGapOf(light) shouldBe light.spacing(steps = 1.5f)
+            mediaSizeOf(wide) shouldBe mediaSizeOf(light) * 2
         }
     }
 

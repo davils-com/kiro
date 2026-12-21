@@ -53,9 +53,9 @@ class SwitchTest : FunSpec({
             style.width shouldBe 32.dp
             style.height shouldBe 18.4.dp
             style.thumb.size shouldBe 16.dp
-            style.thumb.color shouldBe light.colors.background
-            style.colors.container.default shouldBe light.colors.input
-            style.checkedColors.container.default shouldBe light.colors.primary
+            style.thumb.color shouldBe light.colors.surface.canvas
+            style.colors.container.default shouldBe light.colors.stroke.field
+            style.checkedColors.container.default shouldBe light.colors.accent.solid
         }
 
         test("shrink for the small size and color the thumb in dark mode") {
@@ -63,9 +63,9 @@ class SwitchTest : FunSpec({
 
             small.width shouldBe 24.dp
             small.thumb.size shouldBe 12.dp
-            small.thumb.color shouldBe dark.colors.foreground
-            small.thumb.checkedColor shouldBe dark.colors.primaryForeground
-            small.colors.container.default shouldBe dark.colors.input
+            small.thumb.color shouldBe dark.colors.content.strong
+            small.thumb.checkedColor shouldBe dark.colors.accent.onSolid
+            small.colors.container.default shouldBe dark.colors.stroke.field
         }
 
         test("outline the thumb in a dark tone in light mode and in the background in dark mode") {
@@ -73,8 +73,9 @@ class SwitchTest : FunSpec({
             val night = SwitchStyles.Default.resolve(dark, SwitchSize.Default)
 
             bright.thumb.border.width shouldBe 1.dp
-            bright.thumb.border.color shouldBe light.colors.foreground.copy(alpha = 0.25f)
-            night.thumb.border.color shouldBe dark.colors.background
+            bright.thumb.border.color shouldBe light.colors.content.strong
+                .copy(alpha = 0.25f)
+            night.thumb.border.color shouldBe dark.colors.surface.canvas
         }
 
         test("need a style of their own for custom sizes") {

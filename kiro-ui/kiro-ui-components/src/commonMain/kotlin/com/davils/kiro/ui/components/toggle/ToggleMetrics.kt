@@ -21,8 +21,9 @@ import com.davils.kiro.ui.core.typography.TextSize
 
 internal data class ToggleMetrics(
     val height: Dp,
+    val padding: Dp,
     val iconEdgePadding: Dp,
-    val radiusCap: Dp?,
+    val radius: Dp,
     val iconSize: Dp,
     val textSize: TextSize,
 )

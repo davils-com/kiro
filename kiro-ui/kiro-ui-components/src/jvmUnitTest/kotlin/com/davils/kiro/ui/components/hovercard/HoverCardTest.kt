@@ -21,10 +21,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.milliseconds
@@ -37,10 +38,13 @@ private const val FAR: Float = 500f
 @OptIn(ExperimentalTestApi::class)
 class HoverCardTest : FunSpec({
     context("styles") {
-        test("are w-64 popover panels that open after 600 ms") {
-            val style = HoverCardStyles.Default.resolve(Theme.light())
+        test("are popover panels of 64 steps that open after 600 ms") {
+            val light = Theme.light()
+            val style = HoverCardStyles.Default.resolve(light)
 
-            style.width shouldBe 256.dp
+            style.width shouldBe light.spacing(steps = 64f)
+            style.panel shouldBe light.popoverPanel()
+            defaultHoverCardPlacement(light).alignOffset shouldBe light.spacing(steps = 1f)
             style.openDelay shouldBe 600.milliseconds
             style.closeDelay shouldBe 300.milliseconds
         }

@@ -29,16 +29,17 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
 private const val FIRST: String = "Is it accessible?"
 private const val SECOND: String = "Is it styled?"
 private const val THIRD: String = "Is it animated?"
+private const val PADDING: Float = 2.5f
 
 @OptIn(ExperimentalTestApi::class)
 class AccordionTest : FunSpec({
@@ -47,10 +48,11 @@ class AccordionTest : FunSpec({
             val light = Theme.light()
             val style = AccordionStyles.Default.resolve(light)
 
-            style.triggerPadding shouldBe 10.dp
-            style.divider.color shouldBe light.colors.border
-            style.iconColor shouldBe light.colors.mutedForeground
-            style.contentPadding shouldBe 10.dp
+            style.triggerPadding shouldBe light.spacing(PADDING)
+            style.iconSize shouldBe light.sizes.md.icon
+            style.divider.color shouldBe light.colors.stroke.default
+            style.iconColor shouldBe light.colors.content.subtle
+            style.contentPadding shouldBe light.spacing(PADDING)
         }
     }
 

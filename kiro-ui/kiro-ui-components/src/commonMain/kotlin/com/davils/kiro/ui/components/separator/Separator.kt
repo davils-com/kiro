@@ -50,4 +50,4 @@ public fun Separator(
 }
 
 internal fun defaultSeparatorStyle(theme: Theme): SeparatorStyle =
-    SeparatorStyle(thickness = theme.borders.thin, color = theme.colors.border)
+    SeparatorStyle(thickness = theme.borders.thin, color = theme.colors.stroke.default)

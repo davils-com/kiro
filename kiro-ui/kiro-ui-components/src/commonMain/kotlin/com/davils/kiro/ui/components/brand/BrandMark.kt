@@ -33,8 +33,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 
 private const val NAME: String = "kide"
 private const val VIEWPORT: Float = 320f
@@ -84,7 +84,7 @@ private fun CacheDrawScope.drawMark(style: BrandMarkStyle): DrawResult {
 }
 
 internal fun defaultBrandMarkStyle(theme: Theme): BrandMarkStyle = BrandMarkStyle(
-    size = 28.dp,
+    size = theme.spacing(steps = 7f),
     startColor = theme.colors.brand,
-    endColor = theme.colors.foreground,
+    endColor = theme.colors.content.strong,
 )

@@ -17,42 +17,55 @@
 package com.davils.kiro.ui.components.switch
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.transition
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
 
 private const val LIGHT_OUTLINE: Float = 0.25f
 
-private val metricsBySize: Map<SwitchSize, SwitchMetrics> = mapOf(
-    SwitchSize.Default to SwitchMetrics(width = 32.dp, height = 18.4.dp, thumb = 16.dp),
-    SwitchSize.Sm to SwitchMetrics(width = 24.dp, height = 14.dp, thumb = 12.dp),
+private val metricsBySize: Map<SwitchSize, (Theme) -> SwitchMetrics> = mapOf(
+    SwitchSize.Default to { theme ->
+        SwitchMetrics(
+            width = theme.spacing(steps = 8f),
+            height = theme.spacing(steps = 4.6f),
+            thumb = theme.spacing(steps = 4f),
+        )
+    },
+    SwitchSize.Sm to { theme ->
+        SwitchMetrics(
+            width = theme.spacing(steps = 6f),
+            height = theme.spacing(steps = 3.5f),
+            thumb = theme.spacing(steps = 3f),
+        )
+    },
 )
 
 internal fun defaultSwitchStyle(theme: Theme, size: SwitchSize): SwitchStyle {
-    val metrics = requireNotNull(metricsBySize[size]) { "No default style for the switch size $size." }
+    val measured = requireNotNull(metricsBySize[size]) { "No default style for the switch size $size." }
+    (val width, val height, val thumb) = measured(theme)
     val colors = theme.colors
-    val track = colors.input
+    val track = colors.stroke.field
     val unchecked = theme.controlColors(
         container = StateValue(default = track),
         content = StateValue(default = Color.Transparent),
     )
     return SwitchStyle(
-        width = metrics.width,
-        height = metrics.height,
+        width = width,
+        height = height,
         thumb = SwitchThumb(
-            size = metrics.thumb,
-            color = thumbColorOf(theme = theme, dark = colors.foreground),
-            checkedColor = thumbColorOf(theme = theme, dark = colors.primaryForeground),
+            size = thumb,
+            color = thumbColorOf(theme = theme, dark = colors.content.strong),
+            checkedColor = thumbColorOf(theme = theme, dark = colors.accent.onSolid),
             border = Border(width = theme.borders.thin, color = outlineOf(theme)),
         ),
         colors = unchecked,
-        checkedColors = unchecked.copy(container = StateValue(default = colors.primary)),
+        checkedColors = unchecked.copy(container = StateValue(default = colors.accent.solid)),
         borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
         disabledAlpha = theme.disabledAlpha,
@@ -62,11 +75,11 @@ internal fun defaultSwitchStyle(theme: Theme, size: SwitchSize): SwitchStyle {
 }
 
 private fun outlineOf(theme: Theme): Color {
-    if (theme.isDark) return theme.colors.background
+    if (theme.isDark) return theme.colors.surface.canvas
     return theme.outlineColor(LIGHT_OUTLINE)
 }
 
 private fun thumbColorOf(theme: Theme, dark: Color): Color {
     if (theme.isDark) return dark
-    return theme.colors.background
+    return theme.colors.surface.canvas
 }

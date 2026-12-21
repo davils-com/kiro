@@ -44,6 +44,9 @@ import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.User
 import io.kotest.assertions.throwables.shouldThrow
@@ -61,14 +64,19 @@ class TabsTest : FunSpec({
     val dark = Theme.dark()
 
     context("styles") {
-        test("draw a muted h-8 list with a raised active trigger") {
+        test("draw a soft list of the medium control size with a raised active trigger") {
             val style = TabsStyles.Default.resolve(light, TabsVariant.Default)
+            val control = light.sizes.md
 
-            style.listContainer shouldBe light.colors.muted
-            style.listHeight shouldBe 32.dp
-            style.listPadding shouldBe 3.dp
-            style.colors.container.selected shouldBe light.colors.background
-            style.colors.content.default shouldBe light.colors.foreground.copy(alpha = 0.6f)
+            style.listContainer shouldBe light.colors.fill.soft
+            style.listHeight shouldBe control.height
+            style.listPadding shouldBe light.spacing(steps = 0.75f)
+            style.triggerHeight shouldBe control.height - style.listPadding * 2 - light.borders.thin
+            style.triggerGap shouldBe control.gap
+            style.iconSize shouldBe control.icon
+            style.colors.container.selected shouldBe light.colors.surface.canvas
+            style.colors.content.default shouldBe light.colors.content.strong
+                .copy(alpha = 0.6f)
             style.activeShadow shouldBe light.shadows.sm
             style.indicator shouldBe null
         }
@@ -77,11 +85,20 @@ class TabsTest : FunSpec({
             val line = TabsStyles.Default.resolve(dark, TabsVariant.Line)
             val raised = TabsStyles.Default.resolve(dark, TabsVariant.Default)
 
-            line.indicator?.color shouldBe dark.colors.foreground
-            line.listGap shouldBe 4.dp
+            line.indicator?.color shouldBe dark.colors.content.strong
+            line.indicator?.thickness shouldBe dark.borders.thick
+            line.listGap shouldBe dark.spacing(steps = 1f)
             raised.colors.container.selected shouldBe dark.inputTint(FILL)
-            raised.colors.border.selected shouldBe dark.colors.input
-            raised.colors.content.default shouldBe dark.colors.mutedForeground
+            raised.colors.border.selected shouldBe dark.colors.stroke.field
+            raised.colors.content.default shouldBe dark.colors.content.subtle
+        }
+
+        test("follow the density of the theme") {
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+            val style = TabsStyles.Default.resolve(compact, TabsVariant.Default)
+
+            style.listHeight shouldBe compact.sizes.md.height
+            style.triggerHeight shouldBe compact.sizes.md.height - style.listPadding * 2 - compact.borders.thin
         }
 
         test("need a style of their own for custom variants") {

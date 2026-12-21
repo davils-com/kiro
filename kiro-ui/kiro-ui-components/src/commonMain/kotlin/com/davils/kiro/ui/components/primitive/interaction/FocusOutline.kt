@@ -51,7 +51,7 @@ public fun Modifier.focusOutline(
     if (!isVisible) return this
     val border = Border(
         width = width.takeOrElse { theme.borders.thick },
-        color = color.takeOrElse { theme.colors.ring },
+        color = color.takeOrElse { theme.colors.stroke.focus },
     )
     return this.surface(shape = shape, color = Color.Transparent, border = border)
 }

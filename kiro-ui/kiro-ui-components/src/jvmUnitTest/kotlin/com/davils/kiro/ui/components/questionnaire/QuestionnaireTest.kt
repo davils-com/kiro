@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.questionnaire
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
@@ -29,13 +30,13 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -54,15 +55,19 @@ private val note = Question(key = QuestionKey("note"), kind = QuestionKind.Text)
 @OptIn(ExperimentalTestApi::class)
 class QuestionnaireTest : FunSpec({
     context("styles") {
-        test("are min-h-11 rounded-lg choices with a size-4 indicator") {
+        test("are choices of 11 steps with the large radius and an indicator of 4 steps") {
             val light = Theme.light()
             val style = QuestionnaireStyles.Default.resolve(light)
 
-            style.gap shouldBe 16.dp
-            style.choice.minHeight shouldBe 44.dp
-            style.choice.border shouldBe light.colors.input
-            style.choice.checkedBorder shouldBe light.colors.primary.copy(alpha = 0.4f)
-            style.choice.indicatorSize shouldBe 16.dp
+            style.gap shouldBe light.spacing(steps = 4f)
+            style.choice.minHeight shouldBe light.spacing(steps = 11f)
+            style.choice.shape shouldBe RoundedCornerShape(light.radii.lg)
+            style.choice.border shouldBe light.colors.stroke.field
+            style.choice.checkedBorder shouldBe light.colors.accent.solid
+                .copy(alpha = 0.4f)
+            style.choice.indicatorSize shouldBe light.spacing(steps = 4f)
+            style.choice.shortcutStyle.fontSize shouldBe light.typography.scale.xs.fontSize
+            style.actionsMinHeight shouldBe light.sizes.md.height
             style.labels.progress(1, TOTAL) shouldBe "Question 1 of 3"
         }
 

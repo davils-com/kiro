@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.menubar
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
@@ -24,11 +25,13 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -40,14 +43,23 @@ private const val UNDO: String = "Undo"
 @OptIn(ExperimentalTestApi::class)
 class MenubarTest : FunSpec({
     context("styles") {
-        test("are h-8 bordered bars with rounded-sm triggers") {
+        test("are bordered bars of the medium control size with small rounded triggers") {
             val light = Theme.light()
             val style = MenubarStyles.Default.resolve(light)
 
-            style.height shouldBe 32.dp
-            style.border.color shouldBe light.colors.border
-            style.triggerActive shouldBe light.colors.muted
-            style.sideOffset shouldBe 8.dp
+            style.height shouldBe light.sizes.md.height
+            style.border.color shouldBe light.colors.stroke.default
+            style.triggerShape shouldBe RoundedCornerShape(light.radii.sm)
+            style.triggerActive shouldBe light.colors.fill.soft
+            style.sideOffset shouldBe light.spacing(steps = 2f)
+            style.alignOffset shouldBe -light.spacing(steps = 1f)
+        }
+
+        test("follow the density of the theme") {
+            val light = Theme.light()
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+
+            MenubarStyles.Default.resolve(compact).height shouldBe compact.sizes.md.height
         }
     }
 

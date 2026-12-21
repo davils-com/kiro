@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.davils.kiro.ui.components.primitive.darkAware
 import com.davils.kiro.ui.components.primitive.disabledAlpha
@@ -29,6 +28,7 @@ import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.Check
@@ -97,33 +97,34 @@ public fun menuStyle(): MenuStyle = MenuStyleKey.current.resolve(theme)
 internal fun defaultMenuStyle(theme: Theme): MenuStyle {
     val colors = theme.colors
     val scale = theme.typography.scale
-    val panel = theme.popoverPanel(padding = 4.dp)
+    val control = theme.sizes.md
+    val panel = theme.popoverPanel(padding = theme.spacing(steps = 1f))
     return MenuStyle(
         panel = panel,
         subPanel = panel.copy(shadow = theme.shadows.lg),
-        minWidth = 128.dp,
-        subMinWidth = 96.dp,
+        minWidth = theme.spacing(steps = 32f),
+        subMinWidth = theme.spacing(steps = 24f),
         itemShape = RoundedCornerShape(theme.radii.md),
-        itemHorizontalPadding = 6.dp,
-        itemVerticalPadding = 4.dp,
-        insetPadding = 28.dp,
-        indicatorPadding = 32.dp,
-        indicatorEnd = 8.dp,
-        gap = 6.dp,
+        itemHorizontalPadding = theme.spacing(steps = 1.5f),
+        itemVerticalPadding = theme.spacing(steps = 1f),
+        insetPadding = theme.spacing(steps = 7f),
+        indicatorPadding = theme.spacing(steps = 8f),
+        indicatorEnd = theme.spacing(steps = 2f),
+        gap = control.gap,
         textStyle = theme.textStyleOf(size = scale.sm),
-        iconSize = 16.dp,
-        highlight = colors.accent,
-        highlightContent = colors.accentForeground,
+        iconSize = control.icon,
+        highlight = colors.fill.hover,
+        highlightContent = colors.content.strong,
         destructive = theme.tintedDestructive(),
-        destructiveHighlight = colors.destructive.copy(
+        destructiveHighlight = colors.status.critical.content.copy(
             alpha = theme.darkAware(light = DESTRUCTIVE_LIGHT, dark = DESTRUCTIVE_DARK),
         ),
         labelStyle = theme.textStyleOf(size = scale.xs, weight = FontWeight.Medium),
-        labelColor = colors.mutedForeground,
-        separatorColor = colors.border,
-        separatorSpacing = 4.dp,
+        labelColor = colors.content.subtle,
+        separatorColor = colors.stroke.default,
+        separatorSpacing = theme.spacing(steps = 1f),
         shortcutStyle = theme.textStyleOf(size = scale.xs).copy(letterSpacing = WIDEST_TRACKING.em),
-        shortcutColor = colors.mutedForeground,
+        shortcutColor = colors.content.subtle,
         checkIcon = Lucide.Check,
         subIcon = Lucide.ChevronRight,
         subOpenDelay = SUB_OPEN_MILLIS.milliseconds,

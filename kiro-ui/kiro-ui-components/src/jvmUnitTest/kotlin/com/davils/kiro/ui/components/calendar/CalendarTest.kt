@@ -20,6 +20,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -34,12 +35,14 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.calendar.fixture.FixedClock
 import com.davils.kiro.ui.components.calendar.fixture.fixedDay
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
@@ -55,16 +58,34 @@ private const val OUTSIDE_FLOOR: Float = 0.3f
 @OptIn(ExperimentalTestApi::class)
 class CalendarTest : FunSpec({
     context("styles") {
-        test("use 28 dp cells with rounded-md corners and a primary selection") {
+        test("use cells of the small control size with medium corners and an accent selection") {
             val light = Theme.light()
             val style = CalendarStyles.Default.resolve(light)
 
-            style.cellSize shouldBe 28.dp
-            style.cellRadius shouldBe 8.dp
-            style.padding shouldBe 8.dp
-            style.day.selectedContainer shouldBe light.colors.primary
-            style.day.todayContainer shouldBe light.colors.muted
-            style.navButton.height shouldBe 28.dp
+            style.cellSize shouldBe light.sizes.sm.height
+            style.cellRadius shouldBe light.radii.md
+            style.padding shouldBe light.spacing(steps = 2f)
+            style.weekdayStyle.fontSize shouldBe light.typography.scale.xs.fontSize
+            style.day.selectedContainer shouldBe light.colors.accent.solid
+            style.day.todayContainer shouldBe light.colors.fill.soft
+            style.navButton.height shouldBe light.sizes.sm.height
+            style.navButton.minWidth shouldBe light.sizes.sm.height
+        }
+
+        test("take the soft fill behind a day under the pointer in both themes") {
+            val dark = Theme.dark()
+            val day = CalendarStyles.Default.resolve(dark).day
+
+            day.container.default shouldBe Color.Transparent
+            day.container.hovered shouldBe dark.colors.fill.soft
+        }
+
+        test("follow the density of the theme") {
+            val compact = Theme.light().copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+            val style = CalendarStyles.Default.resolve(compact)
+
+            style.cellSize shouldBe compact.sizes.sm.height
+            style.navButton.height shouldBe compact.sizes.sm.height
         }
     }
 
@@ -76,8 +97,8 @@ class CalendarTest : FunSpec({
             val lightDay = CalendarStyles.Default.resolve(light).day
             val darkDay = CalendarStyles.Default.resolve(dark).day
 
-            lightDay.outsideContent shouldBe light.colors.mutedForeground
-            darkDay.outsideContent shouldBe dark.colors.mutedForeground
+            lightDay.outsideContent shouldBe light.colors.content.subtle
+            darkDay.outsideContent shouldBe dark.colors.content.subtle
         }
     }
 

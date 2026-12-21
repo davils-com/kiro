@@ -42,15 +42,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.spacing.invoke
 
 private const val ADDED: String = "+"
 private const val REMOVED_POINT: Int = 0x2212
-private val MARKER_INSET: Dp = 4.dp
 
 /**
  * Shows the code of a [CodeBlock] in a monospaced font, one line of [code] per row.
@@ -147,7 +147,7 @@ private fun CodeLine(
             DisableSelection {
                 BasicText(
                     text = marker,
-                    modifier = Modifier.padding(start = MARKER_INSET),
+                    modifier = Modifier.padding(start = theme.spacing(steps = 1f)),
                     style = code.copy(color = markerColorOf(variant = variant, style = style)),
                 )
             }
