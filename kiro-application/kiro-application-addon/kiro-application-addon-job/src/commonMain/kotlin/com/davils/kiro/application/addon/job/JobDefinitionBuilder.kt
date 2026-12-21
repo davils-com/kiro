@@ -51,6 +51,22 @@ public class JobDefinitionBuilder internal constructor(private val id: JobId, pr
         }
 
     /**
+     * Whether each run of the job keeps the system awake with an inhibitor of the kind `Sleep` of the addon `System`;
+     * `false` by default. The inhibitor lasts at most as long as the timeout of the run and only if the policy of the
+     * addon `System` allows the kind; a refusal, or an application without the addon `System`, is logged with the id
+     * of the job and the job still runs.
+     *
+     * @throws IllegalStateException if the builder was already built.
+     * @since 1.0.0
+     */
+    @Suppress("BooleanPropertyNaming")
+    public var keepsAwake: Boolean = false
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * Sets the options of kron for every run of the job, such as `overlap`, `misfire`, `timeout`, `jitter` and
      * `stages`. The timeout starts at the `defaultTimeout` of the addon, and an infinite one is refused when the job is
      * scheduled; `isPersistent` is set by the property of this builder, and a block that changes it is refused.
@@ -81,6 +97,7 @@ public class JobDefinitionBuilder internal constructor(private val id: JobId, pr
         id = id,
         trigger = trigger,
         isPersistent = isPersistent,
+        keepsAwake = keepsAwake,
         options = options,
         described = action,
     )

@@ -32,6 +32,7 @@ dependencies {
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-config"))
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-filesystem"))
     commonMainApi(libs.kron.core)
+    commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-system"))
     commonMainImplementation(libs.kron.kaml)
     commonMainImplementation(libs.kore.serialization)
 }

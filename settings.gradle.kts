@@ -223,5 +223,6 @@ include(":kiro-application:kiro-application-addon:kiro-application-addon-navigat
 include(":kiro-application:kiro-application-addon:kiro-application-addon-process")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-secret")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-shortcut")
+include(":kiro-application:kiro-application-addon:kiro-application-addon-system")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-translation")
 include(":kiro-gallery")

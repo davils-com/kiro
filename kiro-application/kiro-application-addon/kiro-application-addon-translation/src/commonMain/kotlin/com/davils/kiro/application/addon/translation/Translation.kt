@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.translation
 
 import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.createAddon
+import com.davils.kiro.application.addon.system.System
 import com.davils.kiro.application.addon.translation.internal.TranslationLog
 import com.davils.kiro.application.addon.translation.internal.TranslatorImpl
 import com.davils.kiro.application.addon.translation.internal.systemLocale
@@ -34,6 +35,9 @@ private const val ID: String = "com.davils.kiro.translation"
  * follows a change at once, without a restart. The choice is forgotten when the application ends, unless `language()`
  * in the block of the addon `Config` keeps it.
  *
+ * With the addon `System`, a change of the languages or the region of the system renegotiates the language while the
+ * application follows the system, without a restart.
+ *
  * The log tells the tag of a language and the region when they change, never a text.
  *
  * @since 1.0.0
@@ -45,9 +49,11 @@ public val Translation: Addon<TranslationBuilder, TranslationConfiguration, Tran
             system = systemLocale(),
             stores = declare(LanguageStores),
         )
+        val system = optional(System)
         extend(ApplicationTranslations, translator)
         start {
             translator.follow(scope = scope, log = TranslationLog(logger))
             translator
         }
+        started { translator.followSystem(scope = scope, session = system.get(), log = TranslationLog(logger)) }
     }

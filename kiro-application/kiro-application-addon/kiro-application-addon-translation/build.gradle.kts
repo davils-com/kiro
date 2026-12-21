@@ -34,6 +34,7 @@ dependencies {
     commonMainApi(project(":kiro-translation:kiro-translation-core"))
     commonMainApi(project(":kiro-application:kiro-application-core"))
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-config"))
+    commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-system"))
 }
 
 val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")

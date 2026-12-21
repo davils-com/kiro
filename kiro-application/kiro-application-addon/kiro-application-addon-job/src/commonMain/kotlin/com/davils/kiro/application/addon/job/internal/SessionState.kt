@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.job.internal
 
 import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kiro.application.addon.job.JobsConfiguration
+import com.davils.kiro.application.addon.system.SystemSession
 import com.davils.kron.core.JobId
 import com.davils.kron.core.JobStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +29,10 @@ internal class SessionState(
     val context: AddonContext,
     val configuration: JobsConfiguration,
     val telemetry: JobTelemetry,
+    val system: () -> SystemSession?,
 ) {
+    val awake: KeptAwake = KeptAwake(context.id, system, telemetry)
+
     val guard: Mutex = Mutex()
 
     val entries: MutableStateFlow<List<JobEntry>> = MutableStateFlow(emptyList())
@@ -46,6 +50,8 @@ internal class SessionState(
     var zone: TimeZone = TimeZone.UTC
 
     var isClosed: Boolean = false
+
+    val isZoneFollowed: Boolean get() = overrides.zone == null && configuration.zone == null
 
     fun entryOf(id: JobId): JobEntry? = entries.value.firstOrNull { entry -> entry.id == id }
 

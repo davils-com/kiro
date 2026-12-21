@@ -1,0 +1,448 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-application-addon-system>
+final enum class com.davils.kiro.application.addon.system/Connectivity : kotlin/Enum<com.davils.kiro.application.addon.system/Connectivity> { // com.davils.kiro.application.addon.system/Connectivity|null[0]
+    enum entry Limited // com.davils.kiro.application.addon.system/Connectivity.Limited|null[0]
+    enum entry Offline // com.davils.kiro.application.addon.system/Connectivity.Offline|null[0]
+    enum entry Online // com.davils.kiro.application.addon.system/Connectivity.Online|null[0]
+    enum entry Unknown // com.davils.kiro.application.addon.system/Connectivity.Unknown|null[0]
+
+    final val entries // com.davils.kiro.application.addon.system/Connectivity.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.system/Connectivity> // com.davils.kiro.application.addon.system/Connectivity.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.system/Connectivity // com.davils.kiro.application.addon.system/Connectivity.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.system/Connectivity> // com.davils.kiro.application.addon.system/Connectivity.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.system/EventSource : kotlin/Enum<com.davils.kiro.application.addon.system/EventSource> { // com.davils.kiro.application.addon.system/EventSource|null[0]
+    enum entry Detector // com.davils.kiro.application.addon.system/EventSource.Detector|null[0]
+    enum entry Os // com.davils.kiro.application.addon.system/EventSource.Os|null[0]
+
+    final val entries // com.davils.kiro.application.addon.system/EventSource.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.system/EventSource> // com.davils.kiro.application.addon.system/EventSource.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.system/EventSource // com.davils.kiro.application.addon.system/EventSource.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.system/EventSource> // com.davils.kiro.application.addon.system/EventSource.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.system/InhibitRefusal : kotlin/Enum<com.davils.kiro.application.addon.system/InhibitRefusal> { // com.davils.kiro.application.addon.system/InhibitRefusal|null[0]
+    enum entry Limit // com.davils.kiro.application.addon.system/InhibitRefusal.Limit|null[0]
+    enum entry Policy // com.davils.kiro.application.addon.system/InhibitRefusal.Policy|null[0]
+    enum entry System // com.davils.kiro.application.addon.system/InhibitRefusal.System|null[0]
+    enum entry Unsupported // com.davils.kiro.application.addon.system/InhibitRefusal.Unsupported|null[0]
+
+    final val entries // com.davils.kiro.application.addon.system/InhibitRefusal.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.system/InhibitRefusal> // com.davils.kiro.application.addon.system/InhibitRefusal.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.system/InhibitRefusal // com.davils.kiro.application.addon.system/InhibitRefusal.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.system/InhibitRefusal> // com.davils.kiro.application.addon.system/InhibitRefusal.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.system/Inhibition : kotlin/Enum<com.davils.kiro.application.addon.system/Inhibition> { // com.davils.kiro.application.addon.system/Inhibition|null[0]
+    enum entry Display // com.davils.kiro.application.addon.system/Inhibition.Display|null[0]
+    enum entry Idle // com.davils.kiro.application.addon.system/Inhibition.Idle|null[0]
+    enum entry Shutdown // com.davils.kiro.application.addon.system/Inhibition.Shutdown|null[0]
+    enum entry Sleep // com.davils.kiro.application.addon.system/Inhibition.Sleep|null[0]
+
+    final val capability // com.davils.kiro.application.addon.system/Inhibition.capability|{}capability[0]
+        final fun <get-capability>(): com.davils.kiro.application.addon.system/SystemCapability // com.davils.kiro.application.addon.system/Inhibition.capability.<get-capability>|<get-capability>(){}[0]
+    final val entries // com.davils.kiro.application.addon.system/Inhibition.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.system/Inhibition> // com.davils.kiro.application.addon.system/Inhibition.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.system/Inhibition // com.davils.kiro.application.addon.system/Inhibition.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.system/Inhibition> // com.davils.kiro.application.addon.system/Inhibition.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.system/InhibitionEnding : kotlin/Enum<com.davils.kiro.application.addon.system/InhibitionEnding> { // com.davils.kiro.application.addon.system/InhibitionEnding|null[0]
+    enum entry Expired // com.davils.kiro.application.addon.system/InhibitionEnding.Expired|null[0]
+    enum entry Released // com.davils.kiro.application.addon.system/InhibitionEnding.Released|null[0]
+    enum entry Revoked // com.davils.kiro.application.addon.system/InhibitionEnding.Revoked|null[0]
+    enum entry Stopped // com.davils.kiro.application.addon.system/InhibitionEnding.Stopped|null[0]
+
+    final val entries // com.davils.kiro.application.addon.system/InhibitionEnding.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.system/InhibitionEnding> // com.davils.kiro.application.addon.system/InhibitionEnding.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.system/InhibitionEnding // com.davils.kiro.application.addon.system/InhibitionEnding.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.system/InhibitionEnding> // com.davils.kiro.application.addon.system/InhibitionEnding.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.system/SystemCapability : kotlin/Enum<com.davils.kiro.application.addon.system/SystemCapability> { // com.davils.kiro.application.addon.system/SystemCapability|null[0]
+    enum entry ClockEvents // com.davils.kiro.application.addon.system/SystemCapability.ClockEvents|null[0]
+    enum entry Detector // com.davils.kiro.application.addon.system/SystemCapability.Detector|null[0]
+    enum entry InhibitDisplay // com.davils.kiro.application.addon.system/SystemCapability.InhibitDisplay|null[0]
+    enum entry InhibitIdle // com.davils.kiro.application.addon.system/SystemCapability.InhibitIdle|null[0]
+    enum entry InhibitShutdown // com.davils.kiro.application.addon.system/SystemCapability.InhibitShutdown|null[0]
+    enum entry InhibitSleep // com.davils.kiro.application.addon.system/SystemCapability.InhibitSleep|null[0]
+    enum entry LocaleEvents // com.davils.kiro.application.addon.system/SystemCapability.LocaleEvents|null[0]
+    enum entry LockEvents // com.davils.kiro.application.addon.system/SystemCapability.LockEvents|null[0]
+    enum entry NetworkEvents // com.davils.kiro.application.addon.system/SystemCapability.NetworkEvents|null[0]
+    enum entry SessionEvents // com.davils.kiro.application.addon.system/SystemCapability.SessionEvents|null[0]
+    enum entry ShutdownDelay // com.davils.kiro.application.addon.system/SystemCapability.ShutdownDelay|null[0]
+    enum entry ShutdownEvents // com.davils.kiro.application.addon.system/SystemCapability.ShutdownEvents|null[0]
+    enum entry SuspendDelay // com.davils.kiro.application.addon.system/SystemCapability.SuspendDelay|null[0]
+    enum entry SuspendEvents // com.davils.kiro.application.addon.system/SystemCapability.SuspendEvents|null[0]
+    enum entry TimeZoneEvents // com.davils.kiro.application.addon.system/SystemCapability.TimeZoneEvents|null[0]
+
+    final val entries // com.davils.kiro.application.addon.system/SystemCapability.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.system/SystemCapability> // com.davils.kiro.application.addon.system/SystemCapability.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.system/SystemCapability // com.davils.kiro.application.addon.system/SystemCapability.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.system/SystemCapability> // com.davils.kiro.application.addon.system/SystemCapability.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.system/SystemEventKind : kotlin/Enum<com.davils.kiro.application.addon.system/SystemEventKind> { // com.davils.kiro.application.addon.system/SystemEventKind|null[0]
+    enum entry Clock // com.davils.kiro.application.addon.system/SystemEventKind.Clock|null[0]
+    enum entry Locale // com.davils.kiro.application.addon.system/SystemEventKind.Locale|null[0]
+    enum entry Network // com.davils.kiro.application.addon.system/SystemEventKind.Network|null[0]
+    enum entry Power // com.davils.kiro.application.addon.system/SystemEventKind.Power|null[0]
+    enum entry Session // com.davils.kiro.application.addon.system/SystemEventKind.Session|null[0]
+    enum entry Shutdown // com.davils.kiro.application.addon.system/SystemEventKind.Shutdown|null[0]
+    enum entry TimeZone // com.davils.kiro.application.addon.system/SystemEventKind.TimeZone|null[0]
+
+    final val entries // com.davils.kiro.application.addon.system/SystemEventKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.system/SystemEventKind> // com.davils.kiro.application.addon.system/SystemEventKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEventKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.system/SystemEventKind> // com.davils.kiro.application.addon.system/SystemEventKind.values|values#static(){}[0]
+}
+
+abstract interface com.davils.kiro.application.addon.system/InhibitionHandle : kotlin/AutoCloseable { // com.davils.kiro.application.addon.system/InhibitionHandle|null[0]
+    abstract val isHeld // com.davils.kiro.application.addon.system/InhibitionHandle.isHeld|{}isHeld[0]
+        abstract fun <get-isHeld>(): kotlin/Boolean // com.davils.kiro.application.addon.system/InhibitionHandle.isHeld.<get-isHeld>|<get-isHeld>(){}[0]
+    abstract val kind // com.davils.kiro.application.addon.system/InhibitionHandle.kind|{}kind[0]
+        abstract fun <get-kind>(): com.davils.kiro.application.addon.system/Inhibition // com.davils.kiro.application.addon.system/InhibitionHandle.kind.<get-kind>|<get-kind>(){}[0]
+    abstract val reason // com.davils.kiro.application.addon.system/InhibitionHandle.reason|{}reason[0]
+        abstract fun <get-reason>(): com.davils.kiro.application.addon.system/InhibitReason // com.davils.kiro.application.addon.system/InhibitionHandle.reason.<get-reason>|<get-reason>(){}[0]
+
+    abstract fun close() // com.davils.kiro.application.addon.system/InhibitionHandle.close|close(){}[0]
+}
+
+abstract interface com.davils.kiro.application.addon.system/SystemSession { // com.davils.kiro.application.addon.system/SystemSession|null[0]
+    abstract val capabilities // com.davils.kiro.application.addon.system/SystemSession.capabilities|{}capabilities[0]
+        abstract fun <get-capabilities>(): kotlin.collections/Set<com.davils.kiro.application.addon.system/SystemCapability> // com.davils.kiro.application.addon.system/SystemSession.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    abstract val connectivity // com.davils.kiro.application.addon.system/SystemSession.connectivity|{}connectivity[0]
+        abstract fun <get-connectivity>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.system/Connectivity> // com.davils.kiro.application.addon.system/SystemSession.connectivity.<get-connectivity>|<get-connectivity>(){}[0]
+    abstract val events // com.davils.kiro.application.addon.system/SystemSession.events|{}events[0]
+        abstract fun <get-events>(): kotlinx.coroutines.flow/Flow<com.davils.kiro.application.addon.system/SystemEvent> // com.davils.kiro.application.addon.system/SystemSession.events.<get-events>|<get-events>(){}[0]
+
+    abstract suspend fun inhibit(com.davils.kaddon.core.addon/AddonId, com.davils.kiro.application.addon.system/Inhibition, com.davils.kiro.application.addon.system/InhibitReason, kotlin.time/Duration): com.davils.kiro.application.addon.system/InhibitResult // com.davils.kiro.application.addon.system/SystemSession.inhibit|inhibit(com.davils.kaddon.core.addon.AddonId;com.davils.kiro.application.addon.system.Inhibition;com.davils.kiro.application.addon.system.InhibitReason;kotlin.time.Duration){}[0]
+}
+
+sealed interface com.davils.kiro.application.addon.system/InhibitResult { // com.davils.kiro.application.addon.system/InhibitResult|null[0]
+    final class Granted : com.davils.kiro.application.addon.system/InhibitResult { // com.davils.kiro.application.addon.system/InhibitResult.Granted|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/InhibitionHandle) // com.davils.kiro.application.addon.system/InhibitResult.Granted.<init>|<init>(com.davils.kiro.application.addon.system.InhibitionHandle){}[0]
+
+        final val handle // com.davils.kiro.application.addon.system/InhibitResult.Granted.handle|{}handle[0]
+            final fun <get-handle>(): com.davils.kiro.application.addon.system/InhibitionHandle // com.davils.kiro.application.addon.system/InhibitResult.Granted.handle.<get-handle>|<get-handle>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.system/InhibitResult.Granted.toString|toString(){}[0]
+    }
+
+    final class Refused : com.davils.kiro.application.addon.system/InhibitResult { // com.davils.kiro.application.addon.system/InhibitResult.Refused|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/InhibitRefusal) // com.davils.kiro.application.addon.system/InhibitResult.Refused.<init>|<init>(com.davils.kiro.application.addon.system.InhibitRefusal){}[0]
+
+        final val refusal // com.davils.kiro.application.addon.system/InhibitResult.Refused.refusal|{}refusal[0]
+            final fun <get-refusal>(): com.davils.kiro.application.addon.system/InhibitRefusal // com.davils.kiro.application.addon.system/InhibitResult.Refused.refusal.<get-refusal>|<get-refusal>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.system/InhibitResult.Refused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.system/InhibitResult.Refused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.system/InhibitResult.Refused.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.system/InhibitReason { // com.davils.kiro.application.addon.system/InhibitReason|null[0]
+    constructor <init>(kotlin/String) // com.davils.kiro.application.addon.system/InhibitReason.<init>|<init>(kotlin.String){}[0]
+
+    final val code // com.davils.kiro.application.addon.system/InhibitReason.code|{}code[0]
+        final fun <get-code>(): kotlin/String // com.davils.kiro.application.addon.system/InhibitReason.code.<get-code>|<get-code>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.system/InhibitReason.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.system/InhibitReason.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.system/InhibitReason.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.application.addon.system/InhibitReason.Companion|null[0]
+        final fun isValid(kotlin/String): kotlin/Boolean // com.davils.kiro.application.addon.system/InhibitReason.Companion.isValid|isValid(kotlin.String){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.system/SuspendTask { // com.davils.kiro.application.addon.system/SuspendTask|null[0]
+    constructor <init>(kotlin/String, kotlin.time/Duration, kotlin.coroutines/SuspendFunction0<kotlin/Unit>) // com.davils.kiro.application.addon.system/SuspendTask.<init>|<init>(kotlin.String;kotlin.time.Duration;kotlin.coroutines.SuspendFunction0<kotlin.Unit>){}[0]
+
+    final val action // com.davils.kiro.application.addon.system/SuspendTask.action|{}action[0]
+        final fun <get-action>(): kotlin.coroutines/SuspendFunction0<kotlin/Unit> // com.davils.kiro.application.addon.system/SuspendTask.action.<get-action>|<get-action>(){}[0]
+    final val budget // com.davils.kiro.application.addon.system/SuspendTask.budget|{}budget[0]
+        final fun <get-budget>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SuspendTask.budget.<get-budget>|<get-budget>(){}[0]
+    final val name // com.davils.kiro.application.addon.system/SuspendTask.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kiro.application.addon.system/SuspendTask.name.<get-name>|<get-name>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.system/SuspendTask.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.system/SystemBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.system/SystemConfiguration> { // com.davils.kiro.application.addon.system/SystemBuilder|null[0]
+    final var detectorInterval // com.davils.kiro.application.addon.system/SystemBuilder.detectorInterval|{}detectorInterval[0]
+        final fun <get-detectorInterval>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SystemBuilder.detectorInterval.<get-detectorInterval>|<get-detectorInterval>(){}[0]
+        final fun <set-detectorInterval>(kotlin.time/Duration) // com.davils.kiro.application.addon.system/SystemBuilder.detectorInterval.<set-detectorInterval>|<set-detectorInterval>(kotlin.time.Duration){}[0]
+    final var detectorTolerance // com.davils.kiro.application.addon.system/SystemBuilder.detectorTolerance|{}detectorTolerance[0]
+        final fun <get-detectorTolerance>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SystemBuilder.detectorTolerance.<get-detectorTolerance>|<get-detectorTolerance>(){}[0]
+        final fun <set-detectorTolerance>(kotlin.time/Duration) // com.davils.kiro.application.addon.system/SystemBuilder.detectorTolerance.<set-detectorTolerance>|<set-detectorTolerance>(kotlin.time.Duration){}[0]
+    final var maxInhibition // com.davils.kiro.application.addon.system/SystemBuilder.maxInhibition|{}maxInhibition[0]
+        final fun <get-maxInhibition>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SystemBuilder.maxInhibition.<get-maxInhibition>|<get-maxInhibition>(){}[0]
+        final fun <set-maxInhibition>(kotlin.time/Duration) // com.davils.kiro.application.addon.system/SystemBuilder.maxInhibition.<set-maxInhibition>|<set-maxInhibition>(kotlin.time.Duration){}[0]
+
+    final fun allow(kotlin/Array<out com.davils.kiro.application.addon.system/Inhibition>...) // com.davils.kiro.application.addon.system/SystemBuilder.allow|allow(kotlin.Array<out|com.davils.kiro.application.addon.system.Inhibition>...){}[0]
+    final fun ignore(kotlin/Array<out com.davils.kiro.application.addon.system/SystemEventKind>...) // com.davils.kiro.application.addon.system/SystemBuilder.ignore|ignore(kotlin.Array<out|com.davils.kiro.application.addon.system.SystemEventKind>...){}[0]
+}
+
+final class com.davils.kiro.application.addon.system/SystemConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.system/SystemConfiguration|null[0]
+    final val detectorInterval // com.davils.kiro.application.addon.system/SystemConfiguration.detectorInterval|{}detectorInterval[0]
+        final fun <get-detectorInterval>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SystemConfiguration.detectorInterval.<get-detectorInterval>|<get-detectorInterval>(){}[0]
+    final val detectorTolerance // com.davils.kiro.application.addon.system/SystemConfiguration.detectorTolerance|{}detectorTolerance[0]
+        final fun <get-detectorTolerance>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SystemConfiguration.detectorTolerance.<get-detectorTolerance>|<get-detectorTolerance>(){}[0]
+    final val ignored // com.davils.kiro.application.addon.system/SystemConfiguration.ignored|{}ignored[0]
+        final fun <get-ignored>(): kotlin.collections/Set<com.davils.kiro.application.addon.system/SystemEventKind> // com.davils.kiro.application.addon.system/SystemConfiguration.ignored.<get-ignored>|<get-ignored>(){}[0]
+    final val inhibitions // com.davils.kiro.application.addon.system/SystemConfiguration.inhibitions|{}inhibitions[0]
+        final fun <get-inhibitions>(): kotlin.collections/Set<com.davils.kiro.application.addon.system/Inhibition> // com.davils.kiro.application.addon.system/SystemConfiguration.inhibitions.<get-inhibitions>|<get-inhibitions>(){}[0]
+    final val maxInhibition // com.davils.kiro.application.addon.system/SystemConfiguration.maxInhibition|{}maxInhibition[0]
+        final fun <get-maxInhibition>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SystemConfiguration.maxInhibition.<get-maxInhibition>|<get-maxInhibition>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.system/SystemConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.system/SystemConfiguration.toString|toString(){}[0]
+}
+
+sealed class com.davils.kiro.application.addon.system/SystemAudit : com.davils.konfetti.core/Event { // com.davils.kiro.application.addon.system/SystemAudit|null[0]
+    open fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.system/SystemAudit.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.system/SystemAudit.hashCode|hashCode(){}[0]
+    open fun toString(): kotlin/String // com.davils.kiro.application.addon.system/SystemAudit.toString|toString(){}[0]
+
+    final class InhibitionEnded : com.davils.kiro.application.addon.system/SystemAudit { // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded|null[0]
+        final val ending // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.ending|{}ending[0]
+            final fun <get-ending>(): com.davils.kiro.application.addon.system/InhibitionEnding // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.ending.<get-ending>|<get-ending>(){}[0]
+        final val heldFor // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.heldFor|{}heldFor[0]
+            final fun <get-heldFor>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.heldFor.<get-heldFor>|<get-heldFor>(){}[0]
+        final val holder // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.holder|{}holder[0]
+            final fun <get-holder>(): com.davils.kaddon.core.addon/AddonId // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.holder.<get-holder>|<get-holder>(){}[0]
+        final val inhibition // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.inhibition|{}inhibition[0]
+            final fun <get-inhibition>(): com.davils.kiro.application.addon.system/Inhibition // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.inhibition.<get-inhibition>|<get-inhibition>(){}[0]
+        final val reason // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.reason|{}reason[0]
+            final fun <get-reason>(): com.davils.kiro.application.addon.system/InhibitReason // com.davils.kiro.application.addon.system/SystemAudit.InhibitionEnded.reason.<get-reason>|<get-reason>(){}[0]
+    }
+
+    final class InhibitionGranted : com.davils.kiro.application.addon.system/SystemAudit { // com.davils.kiro.application.addon.system/SystemAudit.InhibitionGranted|null[0]
+        final val holder // com.davils.kiro.application.addon.system/SystemAudit.InhibitionGranted.holder|{}holder[0]
+            final fun <get-holder>(): com.davils.kaddon.core.addon/AddonId // com.davils.kiro.application.addon.system/SystemAudit.InhibitionGranted.holder.<get-holder>|<get-holder>(){}[0]
+        final val inhibition // com.davils.kiro.application.addon.system/SystemAudit.InhibitionGranted.inhibition|{}inhibition[0]
+            final fun <get-inhibition>(): com.davils.kiro.application.addon.system/Inhibition // com.davils.kiro.application.addon.system/SystemAudit.InhibitionGranted.inhibition.<get-inhibition>|<get-inhibition>(){}[0]
+        final val reason // com.davils.kiro.application.addon.system/SystemAudit.InhibitionGranted.reason|{}reason[0]
+            final fun <get-reason>(): com.davils.kiro.application.addon.system/InhibitReason // com.davils.kiro.application.addon.system/SystemAudit.InhibitionGranted.reason.<get-reason>|<get-reason>(){}[0]
+        final val timeout // com.davils.kiro.application.addon.system/SystemAudit.InhibitionGranted.timeout|{}timeout[0]
+            final fun <get-timeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SystemAudit.InhibitionGranted.timeout.<get-timeout>|<get-timeout>(){}[0]
+    }
+
+    final class InhibitionRefused : com.davils.kiro.application.addon.system/SystemAudit { // com.davils.kiro.application.addon.system/SystemAudit.InhibitionRefused|null[0]
+        final val holder // com.davils.kiro.application.addon.system/SystemAudit.InhibitionRefused.holder|{}holder[0]
+            final fun <get-holder>(): com.davils.kaddon.core.addon/AddonId // com.davils.kiro.application.addon.system/SystemAudit.InhibitionRefused.holder.<get-holder>|<get-holder>(){}[0]
+        final val inhibition // com.davils.kiro.application.addon.system/SystemAudit.InhibitionRefused.inhibition|{}inhibition[0]
+            final fun <get-inhibition>(): com.davils.kiro.application.addon.system/Inhibition // com.davils.kiro.application.addon.system/SystemAudit.InhibitionRefused.inhibition.<get-inhibition>|<get-inhibition>(){}[0]
+        final val reason // com.davils.kiro.application.addon.system/SystemAudit.InhibitionRefused.reason|{}reason[0]
+            final fun <get-reason>(): com.davils.kiro.application.addon.system/InhibitReason // com.davils.kiro.application.addon.system/SystemAudit.InhibitionRefused.reason.<get-reason>|<get-reason>(){}[0]
+        final val refusal // com.davils.kiro.application.addon.system/SystemAudit.InhibitionRefused.refusal|{}refusal[0]
+            final fun <get-refusal>(): com.davils.kiro.application.addon.system/InhibitRefusal // com.davils.kiro.application.addon.system/SystemAudit.InhibitionRefused.refusal.<get-refusal>|<get-refusal>(){}[0]
+    }
+
+    final class SuspendTasksOverran : com.davils.kiro.application.addon.system/SystemAudit { // com.davils.kiro.application.addon.system/SystemAudit.SuspendTasksOverran|null[0]
+        final val overran // com.davils.kiro.application.addon.system/SystemAudit.SuspendTasksOverran.overran|{}overran[0]
+            final fun <get-overran>(): kotlin/Int // com.davils.kiro.application.addon.system/SystemAudit.SuspendTasksOverran.overran.<get-overran>|<get-overran>(){}[0]
+        final val total // com.davils.kiro.application.addon.system/SystemAudit.SuspendTasksOverran.total|{}total[0]
+            final fun <get-total>(): kotlin/Int // com.davils.kiro.application.addon.system/SystemAudit.SuspendTasksOverran.total.<get-total>|<get-total>(){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.application.addon.system/SystemAudit.Companion|null[0]
+        final val TOPIC // com.davils.kiro.application.addon.system/SystemAudit.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kiro.application.addon.system/SystemAudit> // com.davils.kiro.application.addon.system/SystemAudit.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+sealed class com.davils.kiro.application.addon.system/SystemEvent : com.davils.konfetti.core/Event { // com.davils.kiro.application.addon.system/SystemEvent|null[0]
+    abstract val kind // com.davils.kiro.application.addon.system/SystemEvent.kind|{}kind[0]
+        abstract fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.kind.<get-kind>|<get-kind>(){}[0]
+    final val observedAt // com.davils.kiro.application.addon.system/SystemEvent.observedAt|{}observedAt[0]
+        final fun <get-observedAt>(): kotlin.time/Instant // com.davils.kiro.application.addon.system/SystemEvent.observedAt.<get-observedAt>|<get-observedAt>(){}[0]
+    final val source // com.davils.kiro.application.addon.system/SystemEvent.source|{}source[0]
+        final fun <get-source>(): com.davils.kiro.application.addon.system/EventSource // com.davils.kiro.application.addon.system/SystemEvent.source.<get-source>|<get-source>(){}[0]
+
+    open fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.system/SystemEvent.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.system/SystemEvent.hashCode|hashCode(){}[0]
+    open fun toString(): kotlin/String // com.davils.kiro.application.addon.system/SystemEvent.toString|toString(){}[0]
+
+    final class ClockJumped : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.ClockJumped|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant, kotlin.time/Duration) // com.davils.kiro.application.addon.system/SystemEvent.ClockJumped.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant;kotlin.time.Duration){}[0]
+
+        final val delta // com.davils.kiro.application.addon.system/SystemEvent.ClockJumped.delta|{}delta[0]
+            final fun <get-delta>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/SystemEvent.ClockJumped.delta.<get-delta>|<get-delta>(){}[0]
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.ClockJumped.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.ClockJumped.kind.<get-kind>|<get-kind>(){}[0]
+    }
+
+    final class ConnectivityChanged : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.ConnectivityChanged|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant, com.davils.kiro.application.addon.system/Connectivity, kotlin/Boolean?) // com.davils.kiro.application.addon.system/SystemEvent.ConnectivityChanged.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant;com.davils.kiro.application.addon.system.Connectivity;kotlin.Boolean?){}[0]
+
+        final val connectivity // com.davils.kiro.application.addon.system/SystemEvent.ConnectivityChanged.connectivity|{}connectivity[0]
+            final fun <get-connectivity>(): com.davils.kiro.application.addon.system/Connectivity // com.davils.kiro.application.addon.system/SystemEvent.ConnectivityChanged.connectivity.<get-connectivity>|<get-connectivity>(){}[0]
+        final val isMetered // com.davils.kiro.application.addon.system/SystemEvent.ConnectivityChanged.isMetered|{}isMetered[0]
+            final fun <get-isMetered>(): kotlin/Boolean? // com.davils.kiro.application.addon.system/SystemEvent.ConnectivityChanged.isMetered.<get-isMetered>|<get-isMetered>(){}[0]
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.ConnectivityChanged.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.ConnectivityChanged.kind.<get-kind>|<get-kind>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.system/SystemEvent.ConnectivityChanged.toString|toString(){}[0]
+    }
+
+    final class LocaleChanged : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.LocaleChanged|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant, kotlin.collections/List<com.davils.kiro.translation.core.tag/LanguageTag>, kotlin/String?) // com.davils.kiro.application.addon.system/SystemEvent.LocaleChanged.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant;kotlin.collections.List<com.davils.kiro.translation.core.tag.LanguageTag>;kotlin.String?){}[0]
+
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.LocaleChanged.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.LocaleChanged.kind.<get-kind>|<get-kind>(){}[0]
+        final val locales // com.davils.kiro.application.addon.system/SystemEvent.LocaleChanged.locales|{}locales[0]
+            final fun <get-locales>(): kotlin.collections/List<com.davils.kiro.translation.core.tag/LanguageTag> // com.davils.kiro.application.addon.system/SystemEvent.LocaleChanged.locales.<get-locales>|<get-locales>(){}[0]
+        final val region // com.davils.kiro.application.addon.system/SystemEvent.LocaleChanged.region|{}region[0]
+            final fun <get-region>(): kotlin/String? // com.davils.kiro.application.addon.system/SystemEvent.LocaleChanged.region.<get-region>|<get-region>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.system/SystemEvent.LocaleChanged.toString|toString(){}[0]
+    }
+
+    final class Resumed : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.Resumed|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant, kotlin.time/Duration?) // com.davils.kiro.application.addon.system/SystemEvent.Resumed.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant;kotlin.time.Duration?){}[0]
+
+        final val asleepFor // com.davils.kiro.application.addon.system/SystemEvent.Resumed.asleepFor|{}asleepFor[0]
+            final fun <get-asleepFor>(): kotlin.time/Duration? // com.davils.kiro.application.addon.system/SystemEvent.Resumed.asleepFor.<get-asleepFor>|<get-asleepFor>(){}[0]
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.Resumed.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.Resumed.kind.<get-kind>|<get-kind>(){}[0]
+    }
+
+    final class ScreenLocked : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.ScreenLocked|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant) // com.davils.kiro.application.addon.system/SystemEvent.ScreenLocked.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant){}[0]
+
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.ScreenLocked.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.ScreenLocked.kind.<get-kind>|<get-kind>(){}[0]
+    }
+
+    final class ScreenUnlocked : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.ScreenUnlocked|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant) // com.davils.kiro.application.addon.system/SystemEvent.ScreenUnlocked.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant){}[0]
+
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.ScreenUnlocked.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.ScreenUnlocked.kind.<get-kind>|<get-kind>(){}[0]
+    }
+
+    final class SessionActive : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.SessionActive|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant) // com.davils.kiro.application.addon.system/SystemEvent.SessionActive.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant){}[0]
+
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.SessionActive.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.SessionActive.kind.<get-kind>|<get-kind>(){}[0]
+    }
+
+    final class SessionInactive : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.SessionInactive|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant) // com.davils.kiro.application.addon.system/SystemEvent.SessionInactive.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant){}[0]
+
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.SessionInactive.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.SessionInactive.kind.<get-kind>|<get-kind>(){}[0]
+    }
+
+    final class ShutdownPending : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.ShutdownPending|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant) // com.davils.kiro.application.addon.system/SystemEvent.ShutdownPending.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant){}[0]
+
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.ShutdownPending.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.ShutdownPending.kind.<get-kind>|<get-kind>(){}[0]
+    }
+
+    final class Suspending : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.Suspending|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant, kotlin.time/Instant?) // com.davils.kiro.application.addon.system/SystemEvent.Suspending.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant;kotlin.time.Instant?){}[0]
+
+        final val deadline // com.davils.kiro.application.addon.system/SystemEvent.Suspending.deadline|{}deadline[0]
+            final fun <get-deadline>(): kotlin.time/Instant? // com.davils.kiro.application.addon.system/SystemEvent.Suspending.deadline.<get-deadline>|<get-deadline>(){}[0]
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.Suspending.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.Suspending.kind.<get-kind>|<get-kind>(){}[0]
+    }
+
+    final class TimeZoneChanged : com.davils.kiro.application.addon.system/SystemEvent { // com.davils.kiro.application.addon.system/SystemEvent.TimeZoneChanged|null[0]
+        constructor <init>(com.davils.kiro.application.addon.system/EventSource, kotlin.time/Instant, kotlinx.datetime/TimeZone) // com.davils.kiro.application.addon.system/SystemEvent.TimeZoneChanged.<init>|<init>(com.davils.kiro.application.addon.system.EventSource;kotlin.time.Instant;kotlinx.datetime.TimeZone){}[0]
+
+        final val kind // com.davils.kiro.application.addon.system/SystemEvent.TimeZoneChanged.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.application.addon.system/SystemEventKind // com.davils.kiro.application.addon.system/SystemEvent.TimeZoneChanged.kind.<get-kind>|<get-kind>(){}[0]
+        final val zone // com.davils.kiro.application.addon.system/SystemEvent.TimeZoneChanged.zone|{}zone[0]
+            final fun <get-zone>(): kotlinx.datetime/TimeZone // com.davils.kiro.application.addon.system/SystemEvent.TimeZoneChanged.zone.<get-zone>|<get-zone>(){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.application.addon.system/SystemEvent.Companion|null[0]
+        final val TOPIC // com.davils.kiro.application.addon.system/SystemEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kiro.application.addon.system/SystemEvent> // com.davils.kiro.application.addon.system/SystemEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+final object com.davils.kiro.application.addon.system/Limits { // com.davils.kiro.application.addon.system/Limits|null[0]
+    final const val EVENT_BUFFER // com.davils.kiro.application.addon.system/Limits.EVENT_BUFFER|{}EVENT_BUFFER[0]
+        final fun <get-EVENT_BUFFER>(): kotlin/Int // com.davils.kiro.application.addon.system/Limits.EVENT_BUFFER.<get-EVENT_BUFFER>|<get-EVENT_BUFFER>(){}[0]
+    final const val MAX_INHIBITIONS // com.davils.kiro.application.addon.system/Limits.MAX_INHIBITIONS|{}MAX_INHIBITIONS[0]
+        final fun <get-MAX_INHIBITIONS>(): kotlin/Int // com.davils.kiro.application.addon.system/Limits.MAX_INHIBITIONS.<get-MAX_INHIBITIONS>|<get-MAX_INHIBITIONS>(){}[0]
+    final const val MAX_LOCALES // com.davils.kiro.application.addon.system/Limits.MAX_LOCALES|{}MAX_LOCALES[0]
+        final fun <get-MAX_LOCALES>(): kotlin/Int // com.davils.kiro.application.addon.system/Limits.MAX_LOCALES.<get-MAX_LOCALES>|<get-MAX_LOCALES>(){}[0]
+    final const val MAX_NAME_LENGTH // com.davils.kiro.application.addon.system/Limits.MAX_NAME_LENGTH|{}MAX_NAME_LENGTH[0]
+        final fun <get-MAX_NAME_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.system/Limits.MAX_NAME_LENGTH.<get-MAX_NAME_LENGTH>|<get-MAX_NAME_LENGTH>(){}[0]
+    final const val MAX_REASON_LENGTH // com.davils.kiro.application.addon.system/Limits.MAX_REASON_LENGTH|{}MAX_REASON_LENGTH[0]
+        final fun <get-MAX_REASON_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.system/Limits.MAX_REASON_LENGTH.<get-MAX_REASON_LENGTH>|<get-MAX_REASON_LENGTH>(){}[0]
+    final const val MAX_SUSPEND_TASKS // com.davils.kiro.application.addon.system/Limits.MAX_SUSPEND_TASKS|{}MAX_SUSPEND_TASKS[0]
+        final fun <get-MAX_SUSPEND_TASKS>(): kotlin/Int // com.davils.kiro.application.addon.system/Limits.MAX_SUSPEND_TASKS.<get-MAX_SUSPEND_TASKS>|<get-MAX_SUSPEND_TASKS>(){}[0]
+
+    final val DEDUPE_WINDOW // com.davils.kiro.application.addon.system/Limits.DEDUPE_WINDOW|{}DEDUPE_WINDOW[0]
+        final fun <get-DEDUPE_WINDOW>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.DEDUPE_WINDOW.<get-DEDUPE_WINDOW>|<get-DEDUPE_WINDOW>(){}[0]
+    final val DEFAULT_DETECTOR_INTERVAL // com.davils.kiro.application.addon.system/Limits.DEFAULT_DETECTOR_INTERVAL|{}DEFAULT_DETECTOR_INTERVAL[0]
+        final fun <get-DEFAULT_DETECTOR_INTERVAL>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.DEFAULT_DETECTOR_INTERVAL.<get-DEFAULT_DETECTOR_INTERVAL>|<get-DEFAULT_DETECTOR_INTERVAL>(){}[0]
+    final val DEFAULT_DETECTOR_TOLERANCE // com.davils.kiro.application.addon.system/Limits.DEFAULT_DETECTOR_TOLERANCE|{}DEFAULT_DETECTOR_TOLERANCE[0]
+        final fun <get-DEFAULT_DETECTOR_TOLERANCE>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.DEFAULT_DETECTOR_TOLERANCE.<get-DEFAULT_DETECTOR_TOLERANCE>|<get-DEFAULT_DETECTOR_TOLERANCE>(){}[0]
+    final val DEFAULT_MAX_INHIBITION // com.davils.kiro.application.addon.system/Limits.DEFAULT_MAX_INHIBITION|{}DEFAULT_MAX_INHIBITION[0]
+        final fun <get-DEFAULT_MAX_INHIBITION>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.DEFAULT_MAX_INHIBITION.<get-DEFAULT_MAX_INHIBITION>|<get-DEFAULT_MAX_INHIBITION>(){}[0]
+    final val DETECTOR_RESUME_GAP // com.davils.kiro.application.addon.system/Limits.DETECTOR_RESUME_GAP|{}DETECTOR_RESUME_GAP[0]
+        final fun <get-DETECTOR_RESUME_GAP>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.DETECTOR_RESUME_GAP.<get-DETECTOR_RESUME_GAP>|<get-DETECTOR_RESUME_GAP>(){}[0]
+    final val MAX_DETECTOR_INTERVAL // com.davils.kiro.application.addon.system/Limits.MAX_DETECTOR_INTERVAL|{}MAX_DETECTOR_INTERVAL[0]
+        final fun <get-MAX_DETECTOR_INTERVAL>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.MAX_DETECTOR_INTERVAL.<get-MAX_DETECTOR_INTERVAL>|<get-MAX_DETECTOR_INTERVAL>(){}[0]
+    final val MAX_DETECTOR_TOLERANCE // com.davils.kiro.application.addon.system/Limits.MAX_DETECTOR_TOLERANCE|{}MAX_DETECTOR_TOLERANCE[0]
+        final fun <get-MAX_DETECTOR_TOLERANCE>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.MAX_DETECTOR_TOLERANCE.<get-MAX_DETECTOR_TOLERANCE>|<get-MAX_DETECTOR_TOLERANCE>(){}[0]
+    final val MAX_INHIBITION // com.davils.kiro.application.addon.system/Limits.MAX_INHIBITION|{}MAX_INHIBITION[0]
+        final fun <get-MAX_INHIBITION>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.MAX_INHIBITION.<get-MAX_INHIBITION>|<get-MAX_INHIBITION>(){}[0]
+    final val MAX_SUSPEND_BUDGET // com.davils.kiro.application.addon.system/Limits.MAX_SUSPEND_BUDGET|{}MAX_SUSPEND_BUDGET[0]
+        final fun <get-MAX_SUSPEND_BUDGET>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.MAX_SUSPEND_BUDGET.<get-MAX_SUSPEND_BUDGET>|<get-MAX_SUSPEND_BUDGET>(){}[0]
+    final val MIN_DETECTOR_INTERVAL // com.davils.kiro.application.addon.system/Limits.MIN_DETECTOR_INTERVAL|{}MIN_DETECTOR_INTERVAL[0]
+        final fun <get-MIN_DETECTOR_INTERVAL>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.MIN_DETECTOR_INTERVAL.<get-MIN_DETECTOR_INTERVAL>|<get-MIN_DETECTOR_INTERVAL>(){}[0]
+    final val MIN_DETECTOR_TOLERANCE // com.davils.kiro.application.addon.system/Limits.MIN_DETECTOR_TOLERANCE|{}MIN_DETECTOR_TOLERANCE[0]
+        final fun <get-MIN_DETECTOR_TOLERANCE>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.MIN_DETECTOR_TOLERANCE.<get-MIN_DETECTOR_TOLERANCE>|<get-MIN_DETECTOR_TOLERANCE>(){}[0]
+    final val OPEN_TIMEOUT // com.davils.kiro.application.addon.system/Limits.OPEN_TIMEOUT|{}OPEN_TIMEOUT[0]
+        final fun <get-OPEN_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.OPEN_TIMEOUT.<get-OPEN_TIMEOUT>|<get-OPEN_TIMEOUT>(){}[0]
+    final val SETTLE_TIMEOUT // com.davils.kiro.application.addon.system/Limits.SETTLE_TIMEOUT|{}SETTLE_TIMEOUT[0]
+        final fun <get-SETTLE_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.SETTLE_TIMEOUT.<get-SETTLE_TIMEOUT>|<get-SETTLE_TIMEOUT>(){}[0]
+    final val SHUTDOWN_HOLD // com.davils.kiro.application.addon.system/Limits.SHUTDOWN_HOLD|{}SHUTDOWN_HOLD[0]
+        final fun <get-SHUTDOWN_HOLD>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.SHUTDOWN_HOLD.<get-SHUTDOWN_HOLD>|<get-SHUTDOWN_HOLD>(){}[0]
+}
+
+final object com.davils.kiro.application.addon.system/ViolationCodes { // com.davils.kiro.application.addon.system/ViolationCodes|null[0]
+    final val INVALID_DETECTOR_INTERVAL // com.davils.kiro.application.addon.system/ViolationCodes.INVALID_DETECTOR_INTERVAL|{}INVALID_DETECTOR_INTERVAL[0]
+        final fun <get-INVALID_DETECTOR_INTERVAL>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.system/ViolationCodes.INVALID_DETECTOR_INTERVAL.<get-INVALID_DETECTOR_INTERVAL>|<get-INVALID_DETECTOR_INTERVAL>(){}[0]
+    final val INVALID_DETECTOR_TOLERANCE // com.davils.kiro.application.addon.system/ViolationCodes.INVALID_DETECTOR_TOLERANCE|{}INVALID_DETECTOR_TOLERANCE[0]
+        final fun <get-INVALID_DETECTOR_TOLERANCE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.system/ViolationCodes.INVALID_DETECTOR_TOLERANCE.<get-INVALID_DETECTOR_TOLERANCE>|<get-INVALID_DETECTOR_TOLERANCE>(){}[0]
+    final val INVALID_MAX_INHIBITION // com.davils.kiro.application.addon.system/ViolationCodes.INVALID_MAX_INHIBITION|{}INVALID_MAX_INHIBITION[0]
+        final fun <get-INVALID_MAX_INHIBITION>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.system/ViolationCodes.INVALID_MAX_INHIBITION.<get-INVALID_MAX_INHIBITION>|<get-INVALID_MAX_INHIBITION>(){}[0]
+    final val UNKNOWN_NAME // com.davils.kiro.application.addon.system/ViolationCodes.UNKNOWN_NAME|{}UNKNOWN_NAME[0]
+        final fun <get-UNKNOWN_NAME>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.system/ViolationCodes.UNKNOWN_NAME.<get-UNKNOWN_NAME>|<get-UNKNOWN_NAME>(){}[0]
+}
+
+final const val com.davils.kiro.application.addon.system.config/DEFAULT_ENVIRONMENT_PREFIX // com.davils.kiro.application.addon.system.config/DEFAULT_ENVIRONMENT_PREFIX|{}DEFAULT_ENVIRONMENT_PREFIX[0]
+    final fun <get-DEFAULT_ENVIRONMENT_PREFIX>(): kotlin/String // com.davils.kiro.application.addon.system.config/DEFAULT_ENVIRONMENT_PREFIX.<get-DEFAULT_ENVIRONMENT_PREFIX>|<get-DEFAULT_ENVIRONMENT_PREFIX>(){}[0]
+
+final val com.davils.kiro.application.addon.system/SuspendTasks // com.davils.kiro.application.addon.system/SuspendTasks|{}SuspendTasks[0]
+    final fun <get-SuspendTasks>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.system/SuspendTask> // com.davils.kiro.application.addon.system/SuspendTasks.<get-SuspendTasks>|<get-SuspendTasks>(){}[0]
+final val com.davils.kiro.application.addon.system/System // com.davils.kiro.application.addon.system/System|{}System[0]
+    final fun <get-System>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.system/SystemBuilder, com.davils.kiro.application.addon.system/SystemConfiguration, com.davils.kiro.application.addon.system/SystemSession> // com.davils.kiro.application.addon.system/System.<get-System>|<get-System>(){}[0]
+
+final fun (com.davils.kiro.application.addon.config/ConfigBuilder).com.davils.kiro.application.addon.system.config/system(kotlin/String? = ...) // com.davils.kiro.application.addon.system.config/system|system@com.davils.kiro.application.addon.config.ConfigBuilder(kotlin.String?){}[0]

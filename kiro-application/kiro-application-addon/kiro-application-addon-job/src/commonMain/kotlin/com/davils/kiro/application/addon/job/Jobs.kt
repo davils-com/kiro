@@ -22,6 +22,7 @@ import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.job.internal.JobSession
 import com.davils.kiro.application.addon.job.internal.JobsOverlays
+import com.davils.kiro.application.addon.system.System
 import kotlinx.coroutines.flow.MutableStateFlow
 
 private const val ID: String = "com.davils.kiro.jobs"
@@ -45,6 +46,9 @@ private const val ID: String = "com.davils.kiro.jobs"
  *   that runs while it is disabled ends as it would.
  * - **Its stop closes what its start opened.** The stop waits up to `drainTimeout` for the runs, cancels the rest and
  *   releases the lock; no task of the shutdown is added.
+ * - **Jobs follow the clock of the system.** With the addon `System`, a sleep and a jump of the clock reconcile every
+ *   scheduler of kron, and so does a new time zone while neither the application nor the settings name a zone. A job
+ *   with `keepsAwake` keeps the system awake while it runs, as far as the policy of `System` allows.
  * - **Nothing leaks.** Records, events and `toString` show ids, states and counts, never an action, a setting or the
  *   message of an exception.
  *
@@ -56,6 +60,7 @@ public val Jobs: Addon<JobsBuilder, JobsConfiguration, JobBoard> =
         val files = requires(FileSystem)
         val definitions = declare(JobDefinitions)
         val overlays = declare(JobsOverlays)
+        val system = optional(System)
         val running = MutableStateFlow<JobSession?>(null)
         health { _ -> running.value?.health() ?: HealthStatus.Down }
         start {
@@ -65,6 +70,7 @@ public val Jobs: Addon<JobsBuilder, JobsConfiguration, JobBoard> =
                 files = files.get(),
                 definitions = definitions,
                 overlays = overlays,
+                system = system::get,
             )
             running.value = session
             session

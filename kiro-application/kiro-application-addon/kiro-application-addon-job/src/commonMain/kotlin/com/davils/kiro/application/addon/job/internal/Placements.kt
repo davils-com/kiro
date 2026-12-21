@@ -103,8 +103,10 @@ internal class Placements(private val state: SessionState, private val operation
         val action = entry.definition.action
         val addons = state.context.addons
         val trigger = triggerOf(entry.definition, override)
+        val definition = entry.definition
         val result = lane.scheduler.schedule(entry.id, trigger, configure = { gate.configure(this) }) {
-            action.invoke(JobScope(this, addons))
+            val context = this
+            state.awake.around(definition, gate.timeout) { action.invoke(JobScope(context, addons)) }
         }
         return when (result) {
             is ScheduleResult.Scheduled -> attached(entry = entry, lane = lane, job = result.job, override = override)

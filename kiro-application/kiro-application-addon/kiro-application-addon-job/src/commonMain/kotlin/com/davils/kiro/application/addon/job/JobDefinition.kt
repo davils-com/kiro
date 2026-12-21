@@ -37,6 +37,7 @@ public class JobDefinition internal constructor(
     id: JobId,
     trigger: Trigger,
     isPersistent: Boolean,
+    keepsAwake: Boolean,
     internal val options: JobBuilder.() -> Unit,
     private val described: (suspend JobScope.() -> Unit)?,
 ) : Validatable {
@@ -61,6 +62,15 @@ public class JobDefinition internal constructor(
      */
     public val isPersistent: Boolean = isPersistent
 
+    /**
+     * Whether a run of the job holds an inhibitor of the kind `Sleep` of the addon `System`, so that the system does
+     * not sleep while it runs.
+     *
+     * @since 1.0.0
+     */
+    @Suppress("BooleanPropertyNaming")
+    public val keepsAwake: Boolean = keepsAwake
+
     internal val action: suspend JobScope.() -> Unit get() = described ?: {}
 
     override fun ValidationScope.validate() {
@@ -69,10 +79,11 @@ public class JobDefinition internal constructor(
     }
 
     /**
-     * Shows the id, the trigger and whether the job is persistent, never its options or its action.
+     * Shows the id, the trigger, whether the job is persistent and whether it keeps the system awake, never its options
+     * or its action.
      *
      * @return the definition as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "JobDefinition($id, $trigger, isPersistent=$isPersistent)"
+    override fun toString(): String = "JobDefinition($id, $trigger, isPersistent=$isPersistent, keepsAwake=$keepsAwake)"
 }

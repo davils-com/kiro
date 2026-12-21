@@ -16,6 +16,9 @@
 
 package com.davils.kiro.application.addon.translation
 
+import com.davils.kiro.application.addon.system.EventSource
+import com.davils.kiro.application.addon.system.SystemEvent
+import com.davils.kiro.application.addon.translation.fixture.FakeSystem
 import com.davils.kiro.application.addon.translation.fixture.Greeting
 import com.davils.kiro.application.addon.translation.fixture.ShopLanguages
 import com.davils.kiro.application.core.Application
@@ -31,10 +34,22 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 private val PATIENCE: Duration = 5.seconds
+
+private const val HALLO: String = "Hallo"
+
+private const val AUSTRIA: String = "AT"
+
+private val AT: Instant = Instant.fromEpochSeconds(1_000)
+
+private fun localeOf(locales: List<LanguageTag>, region: String): SystemEvent =
+    SystemEvent.LocaleChanged(source = EventSource.Os, observedAt = AT, locales = locales, region = region)
 
 private val GERMAN: LanguageTag = LanguageTag.of("de")
 
@@ -42,6 +57,7 @@ private val FRENCH: LanguageTag = LanguageTag.of("fr")
 
 private suspend fun translated(
     configure: TranslationBuilder.() -> Unit = {},
+    system: FakeSystem? = null,
     block: suspend (application: Application, translator: Translator) -> Unit,
 ) {
     val scope = CoroutineScope(SupervisorJob())
@@ -55,6 +71,7 @@ private suspend fun translated(
                 languages(ShopLanguages)
                 configure()
             }
+            system?.let { found -> install(found.addon()) }
         }
     }
     application.start().failureOrNull() shouldBe null
@@ -66,10 +83,10 @@ private suspend fun translated(
 class TranslationTest : FunSpec({
     test("an application speaks the language the user chooses, at once") {
         translated { application, translator ->
-            translator.choose(LanguageChoice(language = GERMAN, region = "AT")) shouldBe true
-            eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe "Hallo" }
-            application.formats.value.region shouldBe "AT"
-            translator.choice.value shouldBe LanguageChoice(language = GERMAN, region = "AT")
+            translator.choose(LanguageChoice(language = GERMAN, region = AUSTRIA)) shouldBe true
+            eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe HALLO }
+            application.formats.value.region shouldBe AUSTRIA
+            translator.choice.value shouldBe LanguageChoice(language = GERMAN, region = AUSTRIA)
             translator.choose(LanguageChoice(language = LanguageTag.of("en"))) shouldBe true
             eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe "Hello" }
             translator.enforcement.value shouldBe false
@@ -95,6 +112,24 @@ class TranslationTest : FunSpec({
             translator.choices.size shouldBe translator.languages.all.size
             translator.choose(LanguageChoice(language = FRENCH)) shouldBe true
             eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe "Bonjour" }
+        }
+    }
+
+    test("a change of the languages of the system renegotiates the language while it follows the system") {
+        val system = FakeSystem()
+        translated(system = system) { application, translator ->
+            system.emit(localeOf(listOf(GERMAN), "CH"))
+            eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe HALLO }
+            application.formats.value.region shouldBe "CH"
+            system.emit(SystemEvent.ScreenLocked(EventSource.Os, AT))
+            system.emit(localeOf(listOf(LanguageTag.of("en")), "US"))
+            eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe "Hello" }
+            translator.choose(LanguageChoice(language = GERMAN, region = AUSTRIA)) shouldBe true
+            eventually(PATIENCE) { application.formats.value.region shouldBe AUSTRIA }
+            system.emit(localeOf(listOf(LanguageTag.of("en")), "GB"))
+            delay(200.milliseconds)
+            Greeting.text(application.formats.value) shouldBe HALLO
+            application.formats.value.region shouldBe AUSTRIA
         }
     }
 

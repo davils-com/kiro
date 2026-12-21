@@ -1,0 +1,136 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.system.internal
+
+import com.davils.kaddon.core.addon.AddonContext
+import com.davils.kaddon.core.addon.AddonId
+import com.davils.kaddon.core.extension.Extensions
+import com.davils.kaddon.core.health.HealthStatus
+import com.davils.kiro.application.addon.system.Connectivity
+import com.davils.kiro.application.addon.system.InhibitReason
+import com.davils.kiro.application.addon.system.InhibitResult
+import com.davils.kiro.application.addon.system.Inhibition
+import com.davils.kiro.application.addon.system.Limits
+import com.davils.kiro.application.addon.system.SuspendTask
+import com.davils.kiro.application.addon.system.SystemCapability
+import com.davils.kiro.application.addon.system.SystemConfiguration
+import com.davils.kiro.application.addon.system.SystemEvent
+import com.davils.kiro.application.addon.system.SystemSession
+import com.davils.kore.core.failure.attempted
+import com.davils.kore.core.failure.isolated
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.Volatile
+import kotlin.time.Duration
+
+internal class SystemSessionImpl(
+    private val context: AddonContext,
+    configuration: SystemConfiguration,
+    private val platform: SystemPlatform,
+    tasks: Extensions<SuspendTask>,
+    overlays: Extensions<SystemOverlay>,
+) : SystemSession {
+    private val scope: CoroutineScope = childOf(context.scope)
+    private val telemetry: SystemTelemetry = SystemTelemetry(context)
+    private val rules: Rules = Rules(configuration, overlays)
+    private val sink: SignalSink = SignalSink()
+    private val timekeeper: Timekeeper = Timekeeper(context.clock, context.timeSource)
+    private val publisher: Publisher = Publisher(rules, telemetry)
+    private val inhibitors: Inhibitors =
+        Inhibitors(scope = scope, timeSource = context.timeSource, telemetry = telemetry, rules = rules)
+    private val observer: Observer = Observer(
+        scope = scope,
+        shutdown = context.shutdown,
+        sink = sink,
+        timekeeper = timekeeper,
+        rules = rules,
+        parts = ObserverParts(telemetry, publisher, SuspendRunner(scope, tasks, telemetry)),
+        window = configuration.dedupeWindow,
+    )
+
+    @Volatile
+    private var source: PlatformSource = EmptySource
+
+    @Volatile
+    private var supported: Set<SystemCapability> = setOf(SystemCapability.Detector)
+
+    override val events: Flow<SystemEvent> get() = publisher.events
+
+    override val connectivity: StateFlow<Connectivity> = observer.network.asStateFlow()
+
+    override val capabilities: Set<SystemCapability> get() = supported
+
+    override suspend fun inhibit(
+        holder: AddonId,
+        kind: Inhibition,
+        reason: InhibitReason,
+        timeout: Duration,
+    ): InhibitResult = inhibitors.inhibit(holder = holder, kind = kind, reason = reason, timeout = timeout)
+
+    suspend fun open() {
+        var isOpen = false
+        try {
+            val opened = withTimeoutOrNull(Limits.OPEN_TIMEOUT) {
+                attempted { platform.open(sink, scope, context.host.name) }.getOrNull()
+            }
+            if (opened == null) telemetry.openFailed()
+            source = opened ?: EmptySource
+            supported = source.capabilities + SystemCapability.Detector
+            inhibitors.attach(source, supported)
+            val _ = observer.start(source, supported)
+            val _ = followRules()
+            telemetry.opened(supported)
+            isOpen = true
+        } finally {
+            if (!isOpen) withContext(NonCancellable) { close() }
+        }
+    }
+
+    fun health(): HealthStatus = telemetry.health()
+
+    suspend fun close() {
+        withContext(NonCancellable) {
+            inhibitors.close()
+            sink.close()
+            val _ = isolated { source.close() }
+            scope.cancel()
+        }
+    }
+
+    override fun toString(): String = "SystemSession(capabilities=${supported.size}, $inhibitors)"
+
+    private fun followRules(): Job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        rules.changes().collect(inhibitors::follow)
+    }
+
+    private companion object {
+        fun childOf(scope: CoroutineScope): CoroutineScope {
+            val parent = scope.coroutineContext
+            return CoroutineScope(parent + SupervisorJob(parent[Job]))
+        }
+    }
+}

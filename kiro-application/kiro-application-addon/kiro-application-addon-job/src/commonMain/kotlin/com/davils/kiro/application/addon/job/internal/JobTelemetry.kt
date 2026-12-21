@@ -26,6 +26,7 @@ import com.davils.kore.core.failure.isolated
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.log
 import com.davils.kore.kheck.record.LogEventBuilder
+import com.davils.kron.core.ClockDisruption
 import com.davils.kron.core.JobId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -144,6 +145,22 @@ internal class JobTelemetry(private val context: AddonContext) {
         write(LogLevel.Warn) {
             field(name = JOB, value = id.value)
             "The settings name a job that does not exist yet"
+        }
+    }
+
+    fun reconciled(disruption: ClockDisruption, lanes: Int) {
+        write(LogLevel.Info) {
+            field(name = "disruption", value = disruption::class.simpleName.orEmpty())
+            field(name = "lanes", value = lanes)
+            "The clock of the system changed, so the jobs were reconciled"
+        }
+    }
+
+    fun notKeptAwake(id: JobId, refusal: String) {
+        write(LogLevel.Warn) {
+            field(name = JOB, value = id.value)
+            field(name = "refusal", value = refusal)
+            "A job runs without keeping the system awake"
         }
     }
 

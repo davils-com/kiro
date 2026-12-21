@@ -7,6 +7,7 @@ public abstract interface class com/davils/kiro/application/addon/job/JobBoard {
 
 public final class com/davils/kiro/application/addon/job/JobDefinition : com/davils/kore/core/validation/Validatable {
 	public final fun getId-YTacQAU ()Ljava/lang/String;
+	public final fun getKeepsAwake ()Z
 	public final fun getTrigger ()Lcom/davils/kron/core/trigger/Trigger;
 	public final fun isPersistent ()Z
 	public fun toString ()Ljava/lang/String;
@@ -16,8 +17,10 @@ public final class com/davils/kiro/application/addon/job/JobDefinition : com/dav
 public final class com/davils/kiro/application/addon/job/JobDefinitionBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public final fun action (Lkotlin/jvm/functions/Function2;)V
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getKeepsAwake ()Z
 	public final fun isPersistent ()Z
 	public final fun options (Lkotlin/jvm/functions/Function1;)V
+	public final fun setKeepsAwake (Z)V
 	public final fun setPersistent (Z)V
 }
 

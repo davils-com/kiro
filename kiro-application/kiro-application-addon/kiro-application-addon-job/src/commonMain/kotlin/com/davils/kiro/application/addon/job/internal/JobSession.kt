@@ -27,6 +27,8 @@ import com.davils.kiro.application.addon.job.JobRefusal
 import com.davils.kiro.application.addon.job.JobResult
 import com.davils.kiro.application.addon.job.JobStatus
 import com.davils.kiro.application.addon.job.JobsConfiguration
+import com.davils.kiro.application.addon.system.SystemSession
+import com.davils.kron.core.ClockDisruption
 import com.davils.kron.core.JobId
 import com.davils.kron.core.JobStore
 import com.davils.kron.kaml.YamlJobStore
@@ -51,9 +53,15 @@ internal class JobSession(
     files: FileSystem,
     definitions: Extensions<JobDefinition>,
     private val overlays: Extensions<JobsOverlay>,
+    system: () -> SystemSession?,
 ) : JobBoard, JobOperations {
     private val telemetry: JobTelemetry = JobTelemetry(context)
-    private val state: SessionState = SessionState(context, configuration, telemetry)
+    private val state: SessionState = SessionState(
+        context = context,
+        configuration = configuration,
+        telemetry = telemetry,
+        system = system,
+    )
     private val placements: Placements = Placements(state = state, operations = this)
     private val overriding: Overriding = Overriding(state = state, placements = placements)
     private val contributions: Contributions = Contributions(state, placements, definitions)
@@ -87,6 +95,7 @@ internal class JobSession(
             val _ = helpers.launch { contributions.follow() }
             val _ = helpers.launch { overriding.follow(overlays) }
             val _ = helpers.launch { leadership.poll() }
+            val _ = helpers.launch { followSystem() }
             telemetry.began(jobs = state.entries.value.size, isExclusive = state.exclusive.value)
             isBegun = true
         } finally {
@@ -142,6 +151,22 @@ internal class JobSession(
     }
 
     override fun toString(): String = "JobSession($state)"
+
+    private suspend fun followSystem() {
+        val events = state.system()?.events ?: return
+        events.collect { event ->
+            disruptionOf(event, isZoneFollowed = state.isZoneFollowed)?.let { disruption -> reconciled(disruption) }
+        }
+    }
+
+    private suspend fun reconciled(disruption: ClockDisruption) {
+        val lanes = state.guard.withLock {
+            (disruption as? ClockDisruption.ZoneChanged)?.let { changed -> state.zone = changed.zone }
+            listOfNotNull(state.volatileLane.value, state.exclusiveLane.value)
+        }
+        lanes.forEach { lane -> lane.scheduler.reconcile(disruption) }
+        telemetry.reconciled(disruption, lanes = lanes.size)
+    }
 
     private suspend fun settled(): Overrides {
         val found = overlays.values.value

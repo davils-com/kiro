@@ -138,6 +138,8 @@ final class com.davils.kiro.application.addon.job/JobDefinition : com.davils.kor
         final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobDefinition.id.<get-id>|<get-id>(){}[0]
     final val isPersistent // com.davils.kiro.application.addon.job/JobDefinition.isPersistent|{}isPersistent[0]
         final fun <get-isPersistent>(): kotlin/Boolean // com.davils.kiro.application.addon.job/JobDefinition.isPersistent.<get-isPersistent>|<get-isPersistent>(){}[0]
+    final val keepsAwake // com.davils.kiro.application.addon.job/JobDefinition.keepsAwake|{}keepsAwake[0]
+        final fun <get-keepsAwake>(): kotlin/Boolean // com.davils.kiro.application.addon.job/JobDefinition.keepsAwake.<get-keepsAwake>|<get-keepsAwake>(){}[0]
     final val trigger // com.davils.kiro.application.addon.job/JobDefinition.trigger|{}trigger[0]
         final fun <get-trigger>(): com.davils.kron.core.trigger/Trigger // com.davils.kiro.application.addon.job/JobDefinition.trigger.<get-trigger>|<get-trigger>(){}[0]
 
@@ -149,6 +151,9 @@ final class com.davils.kiro.application.addon.job/JobDefinitionBuilder : com.dav
     final var isPersistent // com.davils.kiro.application.addon.job/JobDefinitionBuilder.isPersistent|{}isPersistent[0]
         final fun <get-isPersistent>(): kotlin/Boolean // com.davils.kiro.application.addon.job/JobDefinitionBuilder.isPersistent.<get-isPersistent>|<get-isPersistent>(){}[0]
         final fun <set-isPersistent>(kotlin/Boolean) // com.davils.kiro.application.addon.job/JobDefinitionBuilder.isPersistent.<set-isPersistent>|<set-isPersistent>(kotlin.Boolean){}[0]
+    final var keepsAwake // com.davils.kiro.application.addon.job/JobDefinitionBuilder.keepsAwake|{}keepsAwake[0]
+        final fun <get-keepsAwake>(): kotlin/Boolean // com.davils.kiro.application.addon.job/JobDefinitionBuilder.keepsAwake.<get-keepsAwake>|<get-keepsAwake>(){}[0]
+        final fun <set-keepsAwake>(kotlin/Boolean) // com.davils.kiro.application.addon.job/JobDefinitionBuilder.keepsAwake.<set-keepsAwake>|<set-keepsAwake>(kotlin.Boolean){}[0]
 
     final fun action(kotlin.coroutines/SuspendFunction1<com.davils.kiro.application.addon.job/JobScope, kotlin/Unit>) // com.davils.kiro.application.addon.job/JobDefinitionBuilder.action|action(kotlin.coroutines.SuspendFunction1<com.davils.kiro.application.addon.job.JobScope,kotlin.Unit>){}[0]
     final fun options(kotlin/Function1<com.davils.kron.core.job/JobBuilder, kotlin/Unit>) // com.davils.kiro.application.addon.job/JobDefinitionBuilder.options|options(kotlin.Function1<com.davils.kron.core.job.JobBuilder,kotlin.Unit>){}[0]

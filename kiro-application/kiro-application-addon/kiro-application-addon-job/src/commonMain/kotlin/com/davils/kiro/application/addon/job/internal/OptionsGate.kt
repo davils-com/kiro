@@ -30,6 +30,9 @@ internal class OptionsGate(
     var refusal: JobRefusal? = null
         private set
 
+    var timeout: Duration = defaultTimeout
+        private set
+
     fun configure(builder: JobBuilder) {
         builder.timeout = defaultTimeout
         builder.isPersistent = definition.isPersistent
@@ -37,6 +40,7 @@ internal class OptionsGate(
         override.timeout?.let { timeout -> builder.timeout = timeout }
         val found = refusalOf(builder, isFailed = applied.isFailure)
         refusal = found
+        timeout = builder.timeout
         if (found != null) builder.timeout = Duration.ZERO
     }
 

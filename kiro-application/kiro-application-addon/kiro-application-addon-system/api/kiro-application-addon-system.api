@@ -1,0 +1,322 @@
+public final class com/davils/kiro/application/addon/system/Connectivity : java/lang/Enum {
+	public static final field Limited Lcom/davils/kiro/application/addon/system/Connectivity;
+	public static final field Offline Lcom/davils/kiro/application/addon/system/Connectivity;
+	public static final field Online Lcom/davils/kiro/application/addon/system/Connectivity;
+	public static final field Unknown Lcom/davils/kiro/application/addon/system/Connectivity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/system/Connectivity;
+	public static fun values ()[Lcom/davils/kiro/application/addon/system/Connectivity;
+}
+
+public final class com/davils/kiro/application/addon/system/EventSource : java/lang/Enum {
+	public static final field Detector Lcom/davils/kiro/application/addon/system/EventSource;
+	public static final field Os Lcom/davils/kiro/application/addon/system/EventSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/system/EventSource;
+	public static fun values ()[Lcom/davils/kiro/application/addon/system/EventSource;
+}
+
+public final class com/davils/kiro/application/addon/system/InhibitReason {
+	public static final field Companion Lcom/davils/kiro/application/addon/system/InhibitReason$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/system/InhibitReason$Companion {
+	public final fun isValid (Ljava/lang/String;)Z
+}
+
+public final class com/davils/kiro/application/addon/system/InhibitRefusal : java/lang/Enum {
+	public static final field Limit Lcom/davils/kiro/application/addon/system/InhibitRefusal;
+	public static final field Policy Lcom/davils/kiro/application/addon/system/InhibitRefusal;
+	public static final field System Lcom/davils/kiro/application/addon/system/InhibitRefusal;
+	public static final field Unsupported Lcom/davils/kiro/application/addon/system/InhibitRefusal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/system/InhibitRefusal;
+	public static fun values ()[Lcom/davils/kiro/application/addon/system/InhibitRefusal;
+}
+
+public abstract interface class com/davils/kiro/application/addon/system/InhibitResult {
+}
+
+public final class com/davils/kiro/application/addon/system/InhibitResult$Granted : com/davils/kiro/application/addon/system/InhibitResult {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/InhibitionHandle;)V
+	public final fun getHandle ()Lcom/davils/kiro/application/addon/system/InhibitionHandle;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/system/InhibitResult$Refused : com/davils/kiro/application/addon/system/InhibitResult {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/InhibitRefusal;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRefusal ()Lcom/davils/kiro/application/addon/system/InhibitRefusal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/system/Inhibition : java/lang/Enum {
+	public static final field Display Lcom/davils/kiro/application/addon/system/Inhibition;
+	public static final field Idle Lcom/davils/kiro/application/addon/system/Inhibition;
+	public static final field Shutdown Lcom/davils/kiro/application/addon/system/Inhibition;
+	public static final field Sleep Lcom/davils/kiro/application/addon/system/Inhibition;
+	public final fun getCapability ()Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/system/Inhibition;
+	public static fun values ()[Lcom/davils/kiro/application/addon/system/Inhibition;
+}
+
+public final class com/davils/kiro/application/addon/system/InhibitionEnding : java/lang/Enum {
+	public static final field Expired Lcom/davils/kiro/application/addon/system/InhibitionEnding;
+	public static final field Released Lcom/davils/kiro/application/addon/system/InhibitionEnding;
+	public static final field Revoked Lcom/davils/kiro/application/addon/system/InhibitionEnding;
+	public static final field Stopped Lcom/davils/kiro/application/addon/system/InhibitionEnding;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/system/InhibitionEnding;
+	public static fun values ()[Lcom/davils/kiro/application/addon/system/InhibitionEnding;
+}
+
+public abstract interface class com/davils/kiro/application/addon/system/InhibitionHandle : java/lang/AutoCloseable {
+	public abstract fun close ()V
+	public abstract fun getKind ()Lcom/davils/kiro/application/addon/system/Inhibition;
+	public abstract fun getReason ()Lcom/davils/kiro/application/addon/system/InhibitReason;
+	public abstract fun isHeld ()Z
+}
+
+public final class com/davils/kiro/application/addon/system/Limits {
+	public static final field EVENT_BUFFER I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/system/Limits;
+	public static final field MAX_INHIBITIONS I
+	public static final field MAX_LOCALES I
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_REASON_LENGTH I
+	public static final field MAX_SUSPEND_TASKS I
+	public final fun getDEDUPE_WINDOW-UwyO8pc ()J
+	public final fun getDEFAULT_DETECTOR_INTERVAL-UwyO8pc ()J
+	public final fun getDEFAULT_DETECTOR_TOLERANCE-UwyO8pc ()J
+	public final fun getDEFAULT_MAX_INHIBITION-UwyO8pc ()J
+	public final fun getDETECTOR_RESUME_GAP-UwyO8pc ()J
+	public final fun getMAX_DETECTOR_INTERVAL-UwyO8pc ()J
+	public final fun getMAX_DETECTOR_TOLERANCE-UwyO8pc ()J
+	public final fun getMAX_INHIBITION-UwyO8pc ()J
+	public final fun getMAX_SUSPEND_BUDGET-UwyO8pc ()J
+	public final fun getMIN_DETECTOR_INTERVAL-UwyO8pc ()J
+	public final fun getMIN_DETECTOR_TOLERANCE-UwyO8pc ()J
+	public final fun getOPEN_TIMEOUT-UwyO8pc ()J
+	public final fun getSETTLE_TIMEOUT-UwyO8pc ()J
+	public final fun getSHUTDOWN_HOLD-UwyO8pc ()J
+}
+
+public final class com/davils/kiro/application/addon/system/SuspendTask {
+	public synthetic fun <init> (Ljava/lang/String;JLkotlin/jvm/functions/Function1;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAction ()Lkotlin/jvm/functions/Function1;
+	public final fun getBudget-UwyO8pc ()J
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/system/SuspendTasksKt {
+	public static final fun getSuspendTasks ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public abstract class com/davils/kiro/application/addon/system/SystemAudit : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kiro/application/addon/system/SystemAudit$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemAudit$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemAudit$InhibitionEnded : com/davils/kiro/application/addon/system/SystemAudit {
+	public final fun getEnding ()Lcom/davils/kiro/application/addon/system/InhibitionEnding;
+	public final fun getHeldFor-UwyO8pc ()J
+	public final fun getHolder-nnLEHfM ()Ljava/lang/String;
+	public final fun getInhibition ()Lcom/davils/kiro/application/addon/system/Inhibition;
+	public final fun getReason ()Lcom/davils/kiro/application/addon/system/InhibitReason;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemAudit$InhibitionGranted : com/davils/kiro/application/addon/system/SystemAudit {
+	public final fun getHolder-nnLEHfM ()Ljava/lang/String;
+	public final fun getInhibition ()Lcom/davils/kiro/application/addon/system/Inhibition;
+	public final fun getReason ()Lcom/davils/kiro/application/addon/system/InhibitReason;
+	public final fun getTimeout-UwyO8pc ()J
+}
+
+public final class com/davils/kiro/application/addon/system/SystemAudit$InhibitionRefused : com/davils/kiro/application/addon/system/SystemAudit {
+	public final fun getHolder-nnLEHfM ()Ljava/lang/String;
+	public final fun getInhibition ()Lcom/davils/kiro/application/addon/system/Inhibition;
+	public final fun getReason ()Lcom/davils/kiro/application/addon/system/InhibitReason;
+	public final fun getRefusal ()Lcom/davils/kiro/application/addon/system/InhibitRefusal;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemAudit$SuspendTasksOverran : com/davils/kiro/application/addon/system/SystemAudit {
+	public final fun getOverran ()I
+	public final fun getTotal ()I
+}
+
+public final class com/davils/kiro/application/addon/system/SystemBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public final fun allow ([Lcom/davils/kiro/application/addon/system/Inhibition;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getDetectorInterval-UwyO8pc ()J
+	public final fun getDetectorTolerance-UwyO8pc ()J
+	public final fun getMaxInhibition-UwyO8pc ()J
+	public final fun ignore ([Lcom/davils/kiro/application/addon/system/SystemEventKind;)V
+	public final fun setDetectorInterval-LRDsOJo (J)V
+	public final fun setDetectorTolerance-LRDsOJo (J)V
+	public final fun setMaxInhibition-LRDsOJo (J)V
+}
+
+public final class com/davils/kiro/application/addon/system/SystemCapability : java/lang/Enum {
+	public static final field ClockEvents Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field Detector Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field InhibitDisplay Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field InhibitIdle Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field InhibitShutdown Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field InhibitSleep Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field LocaleEvents Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field LockEvents Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field NetworkEvents Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field SessionEvents Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field ShutdownDelay Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field ShutdownEvents Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field SuspendDelay Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field SuspendEvents Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static final field TimeZoneEvents Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/system/SystemCapability;
+	public static fun values ()[Lcom/davils/kiro/application/addon/system/SystemCapability;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemConfiguration : com/davils/kore/core/validation/Validatable {
+	public synthetic fun <init> (Ljava/util/Set;JJJLjava/util/Set;Lcom/davils/kiro/application/addon/system/internal/SystemPlatform;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDetectorInterval-UwyO8pc ()J
+	public final fun getDetectorTolerance-UwyO8pc ()J
+	public final fun getIgnored ()Ljava/util/Set;
+	public final fun getInhibitions ()Ljava/util/Set;
+	public final fun getMaxInhibition-UwyO8pc ()J
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract class com/davils/kiro/application/addon/system/SystemEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kiro/application/addon/system/SystemEvent$Companion;
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public abstract fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public final fun getObservedAt ()Lkotlin/time/Instant;
+	public final fun getSource ()Lcom/davils/kiro/application/addon/system/EventSource;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$ClockJumped : com/davils/kiro/application/addon/system/SystemEvent {
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDelta-UwyO8pc ()J
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$ConnectivityChanged : com/davils/kiro/application/addon/system/SystemEvent {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;Lcom/davils/kiro/application/addon/system/Connectivity;Ljava/lang/Boolean;)V
+	public final fun getConnectivity ()Lcom/davils/kiro/application/addon/system/Connectivity;
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public final fun isMetered ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$LocaleChanged : com/davils/kiro/application/addon/system/SystemEvent {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;Ljava/util/List;Ljava/lang/String;)V
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public final fun getLocales ()Ljava/util/List;
+	public final fun getRegion ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$Resumed : com/davils/kiro/application/addon/system/SystemEvent {
+	public synthetic fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;Lkotlin/time/Duration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAsleepFor-FghU774 ()Lkotlin/time/Duration;
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$ScreenLocked : com/davils/kiro/application/addon/system/SystemEvent {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;)V
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$ScreenUnlocked : com/davils/kiro/application/addon/system/SystemEvent {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;)V
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$SessionActive : com/davils/kiro/application/addon/system/SystemEvent {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;)V
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$SessionInactive : com/davils/kiro/application/addon/system/SystemEvent {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;)V
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$ShutdownPending : com/davils/kiro/application/addon/system/SystemEvent {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;)V
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$Suspending : com/davils/kiro/application/addon/system/SystemEvent {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;Lkotlin/time/Instant;)V
+	public final fun getDeadline ()Lkotlin/time/Instant;
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEvent$TimeZoneChanged : com/davils/kiro/application/addon/system/SystemEvent {
+	public fun <init> (Lcom/davils/kiro/application/addon/system/EventSource;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)V
+	public fun getKind ()Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public final fun getZone ()Lkotlinx/datetime/TimeZone;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemEventKind : java/lang/Enum {
+	public static final field Clock Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public static final field Locale Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public static final field Network Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public static final field Power Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public static final field Session Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public static final field Shutdown Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public static final field TimeZone Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/system/SystemEventKind;
+	public static fun values ()[Lcom/davils/kiro/application/addon/system/SystemEventKind;
+}
+
+public final class com/davils/kiro/application/addon/system/SystemKt {
+	public static final fun getSystem ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public abstract interface class com/davils/kiro/application/addon/system/SystemSession {
+	public abstract fun getCapabilities ()Ljava/util/Set;
+	public abstract fun getConnectivity ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getEvents ()Lkotlinx/coroutines/flow/Flow;
+	public abstract fun inhibit-3e8MkvY (Ljava/lang/String;Lcom/davils/kiro/application/addon/system/Inhibition;Lcom/davils/kiro/application/addon/system/InhibitReason;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/addon/system/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/system/ViolationCodes;
+	public final fun getINVALID_DETECTOR_INTERVAL-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_DETECTOR_TOLERANCE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_MAX_INHIBITION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getUNKNOWN_NAME-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/system/config/SystemConfigurationsKt {
+	public static final field DEFAULT_ENVIRONMENT_PREFIX Ljava/lang/String;
+	public static final fun system (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;)V
+	public static synthetic fun system$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
