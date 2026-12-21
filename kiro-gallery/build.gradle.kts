@@ -55,6 +55,7 @@ dependencies {
     commonMainImplementation(project(":kiro-application:kiro-application-core"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-logging"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-filesystem"))
+    commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-job"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-config"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-process"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-secret"))

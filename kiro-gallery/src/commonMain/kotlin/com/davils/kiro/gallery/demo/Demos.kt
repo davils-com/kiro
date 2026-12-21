@@ -133,6 +133,7 @@ internal val demos: List<GalleryDemo> = listOf(
     GalleryDemo(name = "Input Group", category = GalleryCategory.Forms) { InputGroupDemo() },
     GalleryDemo(name = "Input OTP", category = GalleryCategory.Forms) { InputOTPDemo() },
     GalleryDemo(name = "Item", category = GalleryCategory.Data) { ItemDemo() },
+    GalleryDemo(name = "Jobs", category = GalleryCategory.Utilities) { JobsDemo() },
     GalleryDemo(name = "Kbd", category = GalleryCategory.Data) { KbdDemo() },
     GalleryDemo(name = "Label", category = GalleryCategory.Forms) { LabelDemo() },
     GalleryDemo(name = "Layers", category = GalleryCategory.Motion) { LayersDemo() },
