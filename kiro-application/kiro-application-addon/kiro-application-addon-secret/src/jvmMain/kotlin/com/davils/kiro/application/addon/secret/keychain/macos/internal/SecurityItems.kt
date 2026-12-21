@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.secret.keychain.macos.internal
 
 import com.davils.kiro.application.addon.secret.keychain.KeychainEntry
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.macos.CoreFoundation
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.Arena

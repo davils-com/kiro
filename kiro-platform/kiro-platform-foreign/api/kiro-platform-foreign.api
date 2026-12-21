@@ -22,15 +22,45 @@ public final class com/davils/kiro/platform/foreign/ForeignResult {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/platform/foreign/SystemLocale {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLanguages ()Ljava/util/List;
+	public final fun getRegion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/ChannelTransport : com/davils/kiro/platform/foreign/dbus/DbusTransport {
+	public fun <init> (Ljava/nio/channels/SocketChannel;)V
+	public fun close ()V
+	public fun isPassingFds ()Z
+	public fun read (I)[B
+	public fun takeFds (I)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+	public fun write ([BLjava/util/List;)V
+}
+
 public final class com/davils/kiro/platform/foreign/dbus/DbusAddress {
 	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/dbus/DbusAddress;
 	public final fun of (Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/files/FilePath;
+	public final fun system (Lkotlin/jvm/functions/Function1;)Lcom/davils/katalog/files/FilePath;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusBus : java/lang/Enum {
+	public static final field Session Lcom/davils/kiro/platform/foreign/dbus/DbusBus;
+	public static final field System Lcom/davils/kiro/platform/foreign/dbus/DbusBus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getVariable ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/dbus/DbusBus;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/dbus/DbusBus;
 }
 
 public final class com/davils/kiro/platform/foreign/dbus/DbusCall {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getDestination ()Ljava/lang/String;
+	public final fun getFds ()Ljava/util/List;
 	public final fun getInterfaceName ()Ljava/lang/String;
 	public final fun getMember ()Ljava/lang/String;
 	public final fun getPath ()Ljava/lang/String;
@@ -41,14 +71,29 @@ public final class com/davils/kiro/platform/foreign/dbus/DbusCall {
 
 public final class com/davils/kiro/platform/foreign/dbus/DbusConnection {
 	public static final field Companion Lcom/davils/kiro/platform/foreign/dbus/DbusConnection$Companion;
-	public synthetic fun <init> (Ljava/nio/channels/SocketChannel;Lkotlinx/coroutines/CoroutineDispatcher;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/foreign/dbus/DbusTransport;Lkotlinx/coroutines/CoroutineDispatcher;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun answer (Lcom/davils/kiro/platform/foreign/dbus/DbusCall;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun call (Lcom/davils/kiro/platform/foreign/dbus/DbusCall;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun close ()V
+	public final fun isPassingFds ()Z
 	public final fun listen (Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;)V
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/platform/foreign/dbus/DbusConnection$Companion {
-	public final fun open-exY8QGI (Lcom/davils/katalog/files/FilePath;Lkotlinx/coroutines/CoroutineDispatcher;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun open-1Y68eR8 (Lcom/davils/katalog/files/FilePath;Lkotlinx/coroutines/CoroutineDispatcher;JLcom/davils/kiro/platform/foreign/dbus/DbusConnector;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun open-1Y68eR8$default (Lcom/davils/kiro/platform/foreign/dbus/DbusConnection$Companion;Lcom/davils/katalog/files/FilePath;Lkotlinx/coroutines/CoroutineDispatcher;JLcom/davils/kiro/platform/foreign/dbus/DbusConnector;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/dbus/DbusConnector {
+	public abstract fun connect (Lcom/davils/katalog/files/FilePath;)Lcom/davils/kiro/platform/foreign/dbus/DbusTransport;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusConnectors {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/dbus/DbusConnectors;
+	public final fun descriptors (Z)Lcom/davils/kiro/platform/foreign/dbus/DbusConnector;
+	public static synthetic fun descriptors$default (Lcom/davils/kiro/platform/foreign/dbus/DbusConnectors;ZILjava/lang/Object;)Lcom/davils/kiro/platform/foreign/dbus/DbusConnector;
+	public final fun getChannel ()Lcom/davils/kiro/platform/foreign/dbus/DbusConnector;
 }
 
 public final class com/davils/kiro/platform/foreign/dbus/DbusException : java/io/IOException {
@@ -61,6 +106,7 @@ public final class com/davils/kiro/platform/foreign/dbus/DbusMessage {
 	public static final field Companion Lcom/davils/kiro/platform/foreign/dbus/DbusMessage$Companion;
 	public static final field DESTINATION I
 	public static final field ERROR I
+	public static final field ERROR_NAME I
 	public static final field INTERFACE I
 	public static final field MEMBER I
 	public static final field PATH I
@@ -70,9 +116,14 @@ public final class com/davils/kiro/platform/foreign/dbus/DbusMessage {
 	public static final field SENDER I
 	public static final field SIGNAL I
 	public static final field SIGNATURE I
-	public fun <init> (IILjava/util/Map;[BLjava/nio/ByteOrder;)V
-	public synthetic fun <init> (IILjava/util/Map;[BLjava/nio/ByteOrder;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public static final field UNIX_FDS I
+	public fun <init> (IILjava/util/Map;[BLjava/nio/ByteOrder;Ljava/util/List;)V
+	public synthetic fun <init> (IILjava/util/Map;[BLjava/nio/ByteOrder;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun closeFds ()V
 	public final fun encoded ()[B
+	public final fun fd (I)Lcom/davils/kiro/platform/foreign/dbus/UnixFd;
+	public final fun getErrorName ()Ljava/lang/String;
+	public final fun getFds ()Ljava/util/List;
 	public final fun getInterfaceName ()Ljava/lang/String;
 	public final fun getMember ()Ljava/lang/String;
 	public final fun getPath ()Ljava/lang/String;
@@ -81,28 +132,33 @@ public final class com/davils/kiro/platform/foreign/dbus/DbusMessage {
 	public final fun getSerial ()I
 	public final fun getSignature ()Ljava/lang/String;
 	public final fun getType ()I
+	public final fun getUnixFds ()I
 	public final fun reader ()Lcom/davils/kiro/platform/foreign/dbus/DbusReader;
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/platform/foreign/dbus/DbusMessage$Companion {
-	public final fun decoded ([B)Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;
+	public final fun decoded ([BLjava/util/List;)Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;
+	public static synthetic fun decoded$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMessage$Companion;[BLjava/util/List;ILjava/lang/Object;)Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;
+	public final fun fdsOf ([B)I
 	public final fun remainderOf ([B)I
 }
 
 public final class com/davils/kiro/platform/foreign/dbus/DbusMock : java/lang/AutoCloseable {
-	public fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;)V
-	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kiro/platform/foreign/dbus/DbusBus;ZLkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kiro/platform/foreign/dbus/DbusBus;ZLkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun callsOf (Ljava/lang/String;)Ljava/util/List;
 	public fun close ()V
 	public final fun getCalls ()Ljava/util/List;
 	public final fun getEnvironment ()Lkotlin/jvm/functions/Function1;
-	public final fun refuse (Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;)V
-	public final fun reply (Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun reply$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-	public final fun send ([B)V
-	public final fun signal (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun signal$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun refuse (Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;Ljava/lang/String;)V
+	public static synthetic fun refuse$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun reply (Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun reply$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Lcom/davils/kiro/platform/foreign/dbus/DbusMessage;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun send ([BLjava/util/List;)V
+	public static synthetic fun send$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;[BLjava/util/List;ILjava/lang/Object;)V
+	public final fun signal (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun signal$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun start (Lkotlinx/coroutines/CoroutineScope;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun toString ()Ljava/lang/String;
 }
@@ -112,14 +168,36 @@ public final class com/davils/kiro/platform/foreign/dbus/DbusReader {
 	public final fun align (I)V
 	public final fun byte ()I
 	public final fun bytes ()[B
+	public final fun fd ()I
 	public final fun fields ()Ljava/util/Map;
 	public final fun int ()I
+	public final fun long ()J
 	public final fun pairs ()Ljava/util/Map;
+	public final fun read (Ljava/lang/String;)Ljava/lang/Object;
 	public final fun signature ()Ljava/lang/String;
 	public final fun string ()Ljava/lang/String;
 	public final fun strings ()Ljava/util/List;
+	public final fun struct (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public final fun value (I)Ljava/lang/Object;
 	public static synthetic fun value$default (Lcom/davils/kiro/platform/foreign/dbus/DbusReader;IILjava/lang/Object;)Ljava/lang/Object;
+	public final fun variants ()Ljava/util/Map;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/DbusSignature {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/dbus/DbusSignature;
+	public static final field MAX_DEPTH I
+	public final fun alignmentOf (C)I
+	public final fun isSingle (Ljava/lang/String;)Z
+	public final fun split (Ljava/lang/String;)Ljava/util/List;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/dbus/DbusTransport : java/lang/AutoCloseable {
+	public abstract fun close ()V
+	public abstract fun isPassingFds ()Z
+	public abstract fun read (I)[B
+	public abstract fun takeFds (I)Ljava/util/List;
+	public abstract fun write ([BLjava/util/List;)V
+	public static synthetic fun write$default (Lcom/davils/kiro/platform/foreign/dbus/DbusTransport;[BLjava/util/List;ILjava/lang/Object;)V
 }
 
 public final class com/davils/kiro/platform/foreign/dbus/DbusWriter {
@@ -130,13 +208,603 @@ public final class com/davils/kiro/platform/foreign/dbus/DbusWriter {
 	public final fun byte (I)V
 	public final fun bytes ([B)V
 	public final fun dictionary (Ljava/util/Map;)V
+	public final fun double (D)V
+	public final fun fd (I)V
 	public final fun int (I)V
+	public final fun long (J)V
 	public final fun pairs (Ljava/util/Map;)V
 	public final fun raw ([B)V
 	public final fun signature (Ljava/lang/String;)V
 	public final fun string (Ljava/lang/String;)V
 	public final fun strings (Ljava/util/List;)V
+	public final fun struct (Lkotlin/jvm/functions/Function1;)V
 	public final fun toByteArray ()[B
 	public final fun variant (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/UnixFd : java/lang/AutoCloseable {
+	public fun <init> (ILkotlin/jvm/functions/Function1;)V
+	public fun close ()V
+	public final fun getNumber ()I
+	public final fun isOpen ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/linux/FakeLinuxSystem : com/davils/kiro/platform/foreign/linux/LinuxSystem {
+	public fun <init> ()V
+	public fun followClock (Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public final fun getClockFollowers ()I
+	public final fun isRefusing ()Z
+	public final fun jump ()V
+	public final fun setRefusing (Z)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/linux/Flatpak {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/linux/Flatpak;
+	public final fun detect (Lkotlin/jvm/functions/Function1;Lcom/davils/katalog/files/Disk;Lcom/davils/katalog/files/FilePath;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun detect$default (Lcom/davils/kiro/platform/foreign/linux/Flatpak;Lkotlin/jvm/functions/Function1;Lcom/davils/katalog/files/Disk;Lcom/davils/katalog/files/FilePath;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun isValid (Ljava/lang/String;)Z
+}
+
+public final class com/davils/kiro/platform/foreign/linux/FlatpakSandbox {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/linux/LinuxSystem {
+	public abstract fun followClock (Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+}
+
+public final class com/davils/kiro/platform/foreign/linux/TimerFdSystem : com/davils/kiro/platform/foreign/linux/LinuxSystem {
+	public fun <init> ()V
+	public synthetic fun <init> (JZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun followClock (Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/CocoaSystem : com/davils/kiro/platform/foreign/macos/MacosSystem, java/lang/AutoCloseable {
+	public fun <init> ()V
+	public synthetic fun <init> (JZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public fun followNetwork (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public fun followPower (Lcom/davils/kiro/platform/foreign/macos/PowerListener;)Lcom/davils/kiro/platform/foreign/macos/PowerRegistration;
+	public fun locale ()Lcom/davils/kiro/platform/foreign/SystemLocale;
+	public fun observe (Lcom/davils/kiro/platform/foreign/macos/NotificationCenter;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public fun preventSleep (Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;Ljava/lang/String;)Ljava/lang/AutoCloseable;
+	public fun timeZone ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/CoreFoundation {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/macos/CoreFoundation;
+	public final fun constant (Ljava/lang/foreign/SymbolLookup;Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
+	public final fun data ([B)Ljava/lang/foreign/MemorySegment;
+	public final fun dictionary (Ljava/util/Map;)Ljava/lang/foreign/MemorySegment;
+	public final fun getDefaultMode ()Ljava/lang/foreign/MemorySegment;
+	public final fun getNo ()Ljava/lang/foreign/MemorySegment;
+	public final fun getYes ()Ljava/lang/foreign/MemorySegment;
+	public final fun named (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
+	public final fun release (Ljava/lang/foreign/MemorySegment;)V
+	public final fun string (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
+	public final fun symbol (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
+	public final fun taken (Ljava/lang/foreign/MemorySegment;)[B
+	public final fun text (Ljava/lang/foreign/MemorySegment;I)Ljava/lang/String;
+	public final fun texts (Ljava/lang/foreign/MemorySegment;II)Ljava/util/List;
+	public final fun wipe (Ljava/lang/foreign/MemorySegment;)V
+}
+
+public final class com/davils/kiro/platform/foreign/macos/DispatchQueue : java/lang/AutoCloseable {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/macos/DispatchQueue$Companion;
+	public synthetic fun <init> (Ljava/lang/foreign/MemorySegment;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun async (Lkotlin/jvm/functions/Function0;)Z
+	public fun close ()V
+	public final fun getQueue ()Ljava/lang/foreign/MemorySegment;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/DispatchQueue$Companion {
+	public final fun create (Ljava/lang/String;Z)Lcom/davils/kiro/platform/foreign/macos/DispatchQueue;
+	public static synthetic fun create$default (Lcom/davils/kiro/platform/foreign/macos/DispatchQueue$Companion;Ljava/lang/String;ZILjava/lang/Object;)Lcom/davils/kiro/platform/foreign/macos/DispatchQueue;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/FakeLoginItems : com/davils/kiro/platform/foreign/macos/LoginItems {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun bundle ()Ljava/lang/String;
+	public final fun getBundlePath ()Ljava/lang/String;
+	public final fun getCurrent ()Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+	public final fun getRegistered ()I
+	public final fun getUnregistered ()I
+	public final fun isApprovalRequired ()Z
+	public final fun isRefusing ()Z
+	public fun register ()Z
+	public final fun setApprovalRequired (Z)V
+	public final fun setBundlePath (Ljava/lang/String;)V
+	public final fun setCurrent (Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;)V
+	public final fun setRefusing (Z)V
+	public fun status ()Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+	public fun toString ()Ljava/lang/String;
+	public fun unregister ()Z
+}
+
+public final class com/davils/kiro/platform/foreign/macos/FakeMacosSystem : com/davils/kiro/platform/foreign/macos/MacosSystem {
+	public fun <init> ()V
+	public final fun emit (Lcom/davils/kiro/platform/foreign/macos/NetworkPath;)V
+	public final fun emit (Lcom/davils/kiro/platform/foreign/macos/PowerMessage;J)V
+	public fun followNetwork (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public fun followPower (Lcom/davils/kiro/platform/foreign/macos/PowerListener;)Lcom/davils/kiro/platform/foreign/macos/PowerRegistration;
+	public final fun getAnswers ()Ljava/util/List;
+	public final fun getAssertions ()Ljava/util/List;
+	public final fun getNetworkFollowers ()I
+	public final fun getObserved ()Ljava/util/List;
+	public final fun getPowerFollowers ()I
+	public final fun getSystemLocale ()Lcom/davils/kiro/platform/foreign/SystemLocale;
+	public final fun getZone ()Ljava/lang/String;
+	public final fun isRefusing ()Z
+	public fun locale ()Lcom/davils/kiro/platform/foreign/SystemLocale;
+	public fun observe (Lcom/davils/kiro/platform/foreign/macos/NotificationCenter;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public final fun post (Lcom/davils/kiro/platform/foreign/macos/NotificationCenter;Ljava/lang/String;)V
+	public fun preventSleep (Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;Ljava/lang/String;)Ljava/lang/AutoCloseable;
+	public final fun setRefusing (Z)V
+	public final fun setSystemLocale (Lcom/davils/kiro/platform/foreign/SystemLocale;)V
+	public final fun setZone (Ljava/lang/String;)V
+	public fun timeZone ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/LoginItemStatus : java/lang/Enum {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus$Companion;
+	public static final field Enabled Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+	public static final field NotFound Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+	public static final field NotRegistered Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+	public static final field RequiresApproval Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+	public final fun getCode ()J
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/LoginItemStatus$Companion {
+	public final fun of (J)Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/macos/LoginItems {
+	public abstract fun bundle ()Ljava/lang/String;
+	public abstract fun register ()Z
+	public abstract fun status ()Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+	public abstract fun unregister ()Z
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/macos/MacosSystem {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/macos/MacosSystem$Companion;
+	public static final field MAX_REASON I
+	public abstract fun followNetwork (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public abstract fun followPower (Lcom/davils/kiro/platform/foreign/macos/PowerListener;)Lcom/davils/kiro/platform/foreign/macos/PowerRegistration;
+	public abstract fun locale ()Lcom/davils/kiro/platform/foreign/SystemLocale;
+	public abstract fun observe (Lcom/davils/kiro/platform/foreign/macos/NotificationCenter;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public abstract fun preventSleep (Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;Ljava/lang/String;)Ljava/lang/AutoCloseable;
+	public abstract fun timeZone ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/MacosSystem$Companion {
+	public static final field MAX_REASON I
+	public final fun checkReason (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/platform/foreign/macos/NetworkPath {
+	public fun <init> (Lcom/davils/kiro/platform/foreign/macos/PathStatus;ZZ)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStatus ()Lcom/davils/kiro/platform/foreign/macos/PathStatus;
+	public fun hashCode ()I
+	public final fun isConstrained ()Z
+	public final fun isExpensive ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/NotificationCenter : java/lang/Enum {
+	public static final field Default Lcom/davils/kiro/platform/foreign/macos/NotificationCenter;
+	public static final field Distributed Lcom/davils/kiro/platform/foreign/macos/NotificationCenter;
+	public static final field Workspace Lcom/davils/kiro/platform/foreign/macos/NotificationCenter;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/macos/NotificationCenter;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/macos/NotificationCenter;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/ObjectiveC {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/macos/ObjectiveC;
+	public final fun array (Ljava/util/List;)Ljava/lang/foreign/MemorySegment;
+	public final fun ask (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/foreign/MemorySegment;
+	public final fun block (Ljava/lang/foreign/MemorySegment;)Ljava/lang/foreign/MemorySegment;
+	public final fun flag (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;[Ljava/lang/Object;)Z
+	public final fun isNil (Ljava/lang/foreign/MemorySegment;)Z
+	public final fun number (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;)J
+	public final fun pooled (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public final fun run (Ljava/lang/foreign/MemorySegment;[Ljava/lang/Object;)V
+	public final fun selector (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
+	public final fun string (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
+	public final fun subclass (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/lang/foreign/MemorySegment;
+	public final fun tell (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;[Ljava/lang/Object;)V
+	public final fun text (Ljava/lang/foreign/MemorySegment;)Ljava/lang/String;
+	public final fun type (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/PathStatus : java/lang/Enum {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/macos/PathStatus$Companion;
+	public static final field Invalid Lcom/davils/kiro/platform/foreign/macos/PathStatus;
+	public static final field Satisfiable Lcom/davils/kiro/platform/foreign/macos/PathStatus;
+	public static final field Satisfied Lcom/davils/kiro/platform/foreign/macos/PathStatus;
+	public static final field Unsatisfied Lcom/davils/kiro/platform/foreign/macos/PathStatus;
+	public final fun getCode ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/macos/PathStatus;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/macos/PathStatus;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/PathStatus$Companion {
+	public final fun of (I)Lcom/davils/kiro/platform/foreign/macos/PathStatus;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/macos/PowerListener {
+	public abstract fun told (Lcom/davils/kiro/platform/foreign/macos/PowerMessage;J)V
+}
+
+public final class com/davils/kiro/platform/foreign/macos/PowerMessage : java/lang/Enum {
+	public static final field CanSleep Lcom/davils/kiro/platform/foreign/macos/PowerMessage;
+	public static final field Companion Lcom/davils/kiro/platform/foreign/macos/PowerMessage$Companion;
+	public static final field HasPoweredOn Lcom/davils/kiro/platform/foreign/macos/PowerMessage;
+	public static final field WillNotSleep Lcom/davils/kiro/platform/foreign/macos/PowerMessage;
+	public static final field WillPowerOn Lcom/davils/kiro/platform/foreign/macos/PowerMessage;
+	public static final field WillRestart Lcom/davils/kiro/platform/foreign/macos/PowerMessage;
+	public static final field WillSleep Lcom/davils/kiro/platform/foreign/macos/PowerMessage;
+	public final fun getCode ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isAnswered ()Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/macos/PowerMessage;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/macos/PowerMessage;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/PowerMessage$Companion {
+	public final fun of (I)Lcom/davils/kiro/platform/foreign/macos/PowerMessage;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/macos/PowerRegistration : java/lang/AutoCloseable {
+	public abstract fun allow (J)Z
+	public abstract fun cancel (J)Z
+}
+
+public final class com/davils/kiro/platform/foreign/macos/RunLoopThread : java/lang/AutoCloseable {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/macos/RunLoopThread$Companion;
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun add (Ljava/lang/foreign/MemorySegment;)V
+	public fun close ()V
+	public final fun getLoop ()Ljava/lang/foreign/MemorySegment;
+	public final fun isOpen ()Z
+	public final fun onThread (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public final fun remove (Ljava/lang/foreign/MemorySegment;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/RunLoopThread$Companion {
+	public final fun start-VtjQ1oo (JZ)Lcom/davils/kiro/platform/foreign/macos/RunLoopThread;
+	public static synthetic fun start-VtjQ1oo$default (Lcom/davils/kiro/platform/foreign/macos/RunLoopThread$Companion;JZILjava/lang/Object;)Lcom/davils/kiro/platform/foreign/macos/RunLoopThread;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/ServiceManagement : com/davils/kiro/platform/foreign/macos/LoginItems {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun bundle ()Ljava/lang/String;
+	public fun register ()Z
+	public fun status ()Lcom/davils/kiro/platform/foreign/macos/LoginItemStatus;
+	public fun toString ()Ljava/lang/String;
+	public fun unregister ()Z
+}
+
+public final class com/davils/kiro/platform/foreign/macos/SleepAssertion : java/lang/Enum {
+	public static final field IdleDisplaySleep Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;
+	public static final field IdleSystemSleep Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;
+	public static final field SystemSleep Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getType ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/ConnectivityCost : java/lang/Enum {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost$Companion;
+	public static final field Fixed Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost;
+	public static final field Unknown Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost;
+	public static final field Unrestricted Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost;
+	public static final field Variable Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost;
+	public final fun getCode ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/ConnectivityCost$Companion {
+	public final fun of (I)Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/ConnectivityLevel : java/lang/Enum {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel$Companion;
+	public static final field ConstrainedInternetAccess Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+	public static final field Hidden Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+	public static final field InternetAccess Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+	public static final field LocalAccess Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+	public static final field None Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+	public static final field Unknown Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+	public final fun getCode ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/ConnectivityLevel$Companion {
+	public final fun of (I)Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/FakeMessageWindow : com/davils/kiro/platform/foreign/windows/MessageWindow {
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/WindowScope;Lcom/davils/kiro/platform/foreign/windows/MessageHandler;)V
+	public fun close ()V
+	public fun getHandle ()Ljava/lang/foreign/MemorySegment;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getScope ()Lcom/davils/kiro/platform/foreign/windows/WindowScope;
+	public fun isOpen ()Z
+	public fun onThread (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public final fun send (IJJ)Ljava/lang/Long;
+	public static synthetic fun send$default (Lcom/davils/kiro/platform/foreign/windows/FakeMessageWindow;IJJILjava/lang/Object;)Ljava/lang/Long;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/FakePackageIdentity : com/davils/kiro/platform/foreign/windows/PackageIdentity {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Boolean;)V
+	public synthetic fun <init> (Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getHasIdentity ()Ljava/lang/Boolean;
+	public fun isPackaged ()Ljava/lang/Boolean;
+	public final fun setHasIdentity (Ljava/lang/Boolean;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/FakePowerRequest : com/davils/kiro/platform/foreign/windows/PowerRequest {
+	public fun <init> (Ljava/lang/String;)V
+	public fun clear (Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;)Z
+	public fun close ()V
+	public final fun getKinds ()Ljava/util/Set;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun isClosed ()Z
+	public fun set (Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/FakeRegistry : com/davils/kiro/platform/foreign/windows/Registry {
+	public fun <init> ()V
+	public fun delete (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun isRefusing ()Z
+	public final fun put (Lcom/davils/kiro/platform/foreign/windows/RegistryRoot;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/RegistryValue;)V
+	public fun read (Lcom/davils/kiro/platform/foreign/windows/RegistryRoot;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/RegistryValue;
+	public final fun setRefusing (Z)V
+	public fun toString ()Ljava/lang/String;
+	public fun write (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/RegistryValue;)V
+}
+
+public final class com/davils/kiro/platform/foreign/windows/FakeWindowsSystem : com/davils/kiro/platform/foreign/windows/WindowsSystem {
+	public fun <init> ()V
+	public fun allowForeground (I)Z
+	public fun blockShutdown (Lcom/davils/kiro/platform/foreign/windows/MessageWindow;Ljava/lang/String;)Ljava/lang/AutoCloseable;
+	public final fun emit (Lcom/davils/kiro/platform/foreign/windows/NetworkHint;)V
+	public fun followNetwork (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public fun followSessions (Lcom/davils/kiro/platform/foreign/windows/MessageWindow;)Ljava/lang/AutoCloseable;
+	public fun followSuspend (Lcom/davils/kiro/platform/foreign/windows/MessageWindow;)Ljava/lang/AutoCloseable;
+	public final fun getForegrounds ()Ljava/util/List;
+	public final fun getNetworkListeners ()I
+	public final fun getPowerRequests ()Ljava/util/List;
+	public final fun getSessionFollowers ()Ljava/util/Set;
+	public final fun getShutdownBlocks ()Ljava/util/Map;
+	public final fun getSuspendFollowers ()Ljava/util/Set;
+	public final fun getSystemLocale ()Lcom/davils/kiro/platform/foreign/SystemLocale;
+	public final fun getWindows ()Ljava/util/List;
+	public final fun getZone ()Ljava/lang/String;
+	public final fun isRefusing ()Z
+	public fun locale ()Lcom/davils/kiro/platform/foreign/SystemLocale;
+	public fun powerRequest (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/PowerRequest;
+	public final fun setRefusing (Z)V
+	public final fun setSystemLocale (Lcom/davils/kiro/platform/foreign/SystemLocale;)V
+	public final fun setZone (Ljava/lang/String;)V
+	public fun timeZone ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun window (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/WindowScope;Lcom/davils/kiro/platform/foreign/windows/MessageHandler;)Lcom/davils/kiro/platform/foreign/windows/MessageWindow;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/windows/MessageHandler {
+	public abstract fun handle (IJJ)Ljava/lang/Long;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/windows/MessageWindow : java/lang/AutoCloseable {
+	public abstract fun close ()V
+	public abstract fun getHandle ()Ljava/lang/foreign/MemorySegment;
+	public abstract fun isOpen ()Z
+	public abstract fun onThread (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/NetworkHint {
+	public fun <init> (Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost;ZZZ)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCost ()Lcom/davils/kiro/platform/foreign/windows/ConnectivityCost;
+	public final fun getLevel ()Lcom/davils/kiro/platform/foreign/windows/ConnectivityLevel;
+	public fun hashCode ()I
+	public final fun isApproachingDataLimit ()Z
+	public final fun isOverDataLimit ()Z
+	public final fun isRoaming ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/windows/PackageIdentity {
+	public abstract fun isPackaged ()Ljava/lang/Boolean;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/windows/PowerRequest : java/lang/AutoCloseable {
+	public abstract fun clear (Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;)Z
+	public abstract fun close ()V
+	public abstract fun set (Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;)Z
+}
+
+public final class com/davils/kiro/platform/foreign/windows/PowerRequestKind : java/lang/Enum {
+	public static final field AwayModeRequired Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;
+	public static final field DisplayRequired Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;
+	public static final field ExecutionRequired Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;
+	public static final field SystemRequired Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;
+	public final fun getCode ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/windows/PowerRequestKind;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/windows/Registry {
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;)Z
+	public abstract fun read (Lcom/davils/kiro/platform/foreign/windows/RegistryRoot;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/RegistryValue;
+	public abstract fun write (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/RegistryValue;)V
+}
+
+public final class com/davils/kiro/platform/foreign/windows/RegistryFormat {
+	public static final field BINARY I
+	public static final field EXPANDABLE_TEXT I
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/windows/RegistryFormat;
+	public static final field MAX_DATA I
+	public static final field MAX_KEY I
+	public static final field MAX_KEY_PART I
+	public static final field MAX_NAME I
+	public static final field NUMBER I
+	public static final field TEXT I
+	public final fun check (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun decoded (I[B)Lcom/davils/kiro/platform/foreign/windows/RegistryValue;
+	public final fun encoded (Lcom/davils/kiro/platform/foreign/windows/RegistryValue;)Lkotlin/Pair;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/RegistryRoot : java/lang/Enum {
+	public static final field CurrentUser Lcom/davils/kiro/platform/foreign/windows/RegistryRoot;
+	public static final field LocalMachine Lcom/davils/kiro/platform/foreign/windows/RegistryRoot;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getHandle ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/RegistryRoot;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/windows/RegistryRoot;
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/windows/RegistryValue {
+}
+
+public final class com/davils/kiro/platform/foreign/windows/RegistryValue$Binary : com/davils/kiro/platform/foreign/windows/RegistryValue {
+	public fun <init> ([B)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()[B
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/RegistryValue$Number : com/davils/kiro/platform/foreign/windows/RegistryValue {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/RegistryValue$Text : com/davils/kiro/platform/foreign/windows/RegistryValue {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/Win32System : com/davils/kiro/platform/foreign/windows/WindowsSystem {
+	public fun <init> ()V
+	public synthetic fun <init> (JZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun allowForeground (I)Z
+	public fun blockShutdown (Lcom/davils/kiro/platform/foreign/windows/MessageWindow;Ljava/lang/String;)Ljava/lang/AutoCloseable;
+	public fun followNetwork (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public fun followSessions (Lcom/davils/kiro/platform/foreign/windows/MessageWindow;)Ljava/lang/AutoCloseable;
+	public fun followSuspend (Lcom/davils/kiro/platform/foreign/windows/MessageWindow;)Ljava/lang/AutoCloseable;
+	public fun locale ()Lcom/davils/kiro/platform/foreign/SystemLocale;
+	public fun powerRequest (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/PowerRequest;
+	public fun timeZone ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun window (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/WindowScope;Lcom/davils/kiro/platform/foreign/windows/MessageHandler;)Lcom/davils/kiro/platform/foreign/windows/MessageWindow;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/WindowScope : java/lang/Enum {
+	public static final field MessageOnly Lcom/davils/kiro/platform/foreign/windows/WindowScope;
+	public static final field TopLevel Lcom/davils/kiro/platform/foreign/windows/WindowScope;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/WindowScope;
+	public static fun values ()[Lcom/davils/kiro/platform/foreign/windows/WindowScope;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/WindowsMessages {
+	public static final field ANY_PROCESS I
+	public static final field END_SESSION I
+	public static final field END_SESSION_CLOSE_APP I
+	public static final field END_SESSION_CRITICAL I
+	public static final field END_SESSION_LOGOFF I
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/windows/WindowsMessages;
+	public static final field POWER_BROADCAST I
+	public static final field POWER_RESUME_AUTOMATIC I
+	public static final field POWER_RESUME_SUSPEND I
+	public static final field POWER_SUSPEND I
+	public static final field QUERY_END_SESSION I
+	public static final field SESSION_CONSOLE_CONNECT I
+	public static final field SESSION_CONSOLE_DISCONNECT I
+	public static final field SESSION_LOCK I
+	public static final field SESSION_LOGOFF I
+	public static final field SESSION_LOGON I
+	public static final field SESSION_REMOTE_CONNECT I
+	public static final field SESSION_REMOTE_DISCONNECT I
+	public static final field SESSION_UNLOCK I
+	public static final field SETTING_CHANGE I
+	public static final field TIME_CHANGE I
+	public static final field WTS_SESSION_CHANGE I
+}
+
+public final class com/davils/kiro/platform/foreign/windows/WindowsPackageIdentity : com/davils/kiro/platform/foreign/windows/PackageIdentity {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun isPackaged ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/WindowsRegistry : com/davils/kiro/platform/foreign/windows/Registry {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/windows/WindowsRegistry;
+	public fun delete (Ljava/lang/String;Ljava/lang/String;)Z
+	public fun read (Lcom/davils/kiro/platform/foreign/windows/RegistryRoot;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/RegistryValue;
+	public fun write (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/RegistryValue;)V
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/windows/WindowsSystem {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/windows/WindowsSystem$Companion;
+	public static final field MAX_REASON I
+	public abstract fun allowForeground (I)Z
+	public abstract fun blockShutdown (Lcom/davils/kiro/platform/foreign/windows/MessageWindow;Ljava/lang/String;)Ljava/lang/AutoCloseable;
+	public abstract fun followNetwork (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public abstract fun followSessions (Lcom/davils/kiro/platform/foreign/windows/MessageWindow;)Ljava/lang/AutoCloseable;
+	public abstract fun followSuspend (Lcom/davils/kiro/platform/foreign/windows/MessageWindow;)Ljava/lang/AutoCloseable;
+	public abstract fun locale ()Lcom/davils/kiro/platform/foreign/SystemLocale;
+	public abstract fun powerRequest (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/PowerRequest;
+	public abstract fun timeZone ()Ljava/lang/String;
+	public abstract fun window (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/WindowScope;Lcom/davils/kiro/platform/foreign/windows/MessageHandler;)Lcom/davils/kiro/platform/foreign/windows/MessageWindow;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/WindowsSystem$Companion {
+	public static final field MAX_REASON I
+	public final fun checkReason (Ljava/lang/String;)V
 }
 

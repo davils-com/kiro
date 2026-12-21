@@ -19,6 +19,8 @@
 package com.davils.kiro.ui.window.notification.windows.internal
 
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.windows.RegistryValue
+import com.davils.kiro.platform.foreign.windows.WindowsRegistry
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.Arena
@@ -33,14 +35,9 @@ private const val QUERY_INTERFACE: Int = 0
 
 private const val RELEASE: Int = 2
 
-private const val CURRENT_USER: Int = 0x80000001.toInt()
-
-private const val REGISTRY_TEXT: Int = 1
-
 @DavilsPlatformBinding
 internal object WindowsRuntime {
     private val combase: SymbolLookup by lazy { Foreign.library("combase.dll") }
-    private val advapi: SymbolLookup by lazy { Foreign.library("advapi32.dll") }
 
     fun enter(): MemorySegment = taken { cookie -> combase("CoIncrementMTAUsage", cookie) }
 
@@ -99,19 +96,7 @@ internal object WindowsRuntime {
     }
 
     fun register(key: String, name: String, value: String) {
-        val status = Arena.ofConfined().use { arena ->
-            val data = arena.allocateFrom(value, Charsets.UTF_16LE)
-            val arguments = listOf(
-                MemorySegment.ofAddress(CURRENT_USER.toLong()),
-                arena.allocateFrom(key, Charsets.UTF_16LE),
-                arena.allocateFrom(name, Charsets.UTF_16LE),
-                REGISTRY_TEXT,
-                data,
-                data.byteSize().toInt(),
-            )
-            Foreign.integer(advapi.find("RegSetKeyValueW").orElseThrow(), arguments)
-        }
-        check(status == 0) { "The registry refused a value" }
+        WindowsRegistry.write(key = key, name = name, value = RegistryValue.Text(value))
     }
 
     private fun charactersOf(string: MemorySegment): String = Arena.ofConfined().use { arena ->

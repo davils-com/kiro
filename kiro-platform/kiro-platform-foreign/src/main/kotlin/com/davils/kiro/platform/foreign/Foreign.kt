@@ -45,7 +45,13 @@ public object Foreign {
     private val handles: MutableMap<Pair<MemorySegment, FunctionDescriptor>, ForeignHandle> = ConcurrentHashMap()
 
     private val layouts: Map<KClass<*>, MemoryLayout> =
-        mapOf(Int::class to ValueLayout.JAVA_INT, Long::class to ValueLayout.JAVA_LONG)
+        mapOf(
+            Byte::class to ValueLayout.JAVA_BYTE,
+            Short::class to ValueLayout.JAVA_SHORT,
+            Int::class to ValueLayout.JAVA_INT,
+            Long::class to ValueLayout.JAVA_LONG,
+            Double::class to ValueLayout.JAVA_DOUBLE,
+        )
 
     private val failure: String = "GetLastError".takeIf { "Windows" in System.getProperty("os.name") } ?: "errno"
 

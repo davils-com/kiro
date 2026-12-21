@@ -78,6 +78,6 @@ internal class FakeBus(
     private fun DbusMock.setting(call: DbusMessage) {
         val reader = call.reader()
         val value = settings["${reader.string()} ${reader.string()}"]
-        value?.let { write -> reply(call, write) } ?: refuse(call)
+        value?.let { write -> reply(call, write = write) } ?: refuse(call)
     }
 }

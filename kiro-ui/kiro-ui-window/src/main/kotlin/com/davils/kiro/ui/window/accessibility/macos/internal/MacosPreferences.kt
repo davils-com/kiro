@@ -19,10 +19,10 @@
 package com.davils.kiro.ui.window.accessibility.macos.internal
 
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.accessibility.PreferenceSource
-import com.davils.kiro.ui.window.notification.macos.internal.ObjectiveC
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.isolated

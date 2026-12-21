@@ -24,6 +24,10 @@ import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val SYSTEM: String = "DBUS_SYSTEM_BUS_ADDRESS"
+
+private const val SYSTEM_SOCKET: String = "/run/dbus/system_bus_socket"
+
 private fun posix(text: String): FilePath = FilePath.parse(text, PathStyle.Posix)
 
 private fun pathOf(address: String?, runtime: String? = null): FilePath? {
@@ -48,6 +52,20 @@ class DbusAddressTest : FunSpec({
             pathOf(address = "unix:abstract=/tmp/x", runtime = "/run/user/1000") shouldBe null
             pathOf("unix:path=/tmp/%zz") shouldBe null
             pathOf("unix:path=/tmp/%00") shouldBe null
+        }
+    }
+
+    context("the address of the system bus") {
+        test("is the path it names, or the socket of the system when none is set") {
+            val named = mapOf(SYSTEM to "unix:path=/var/run/dbus/socket")
+            val blank = mapOf(SYSTEM to " ")
+            val abstract = mapOf(SYSTEM to "unix:abstract=/tmp/x")
+
+            DbusAddress.system(named::get) shouldBe posix("/var/run/dbus/socket")
+            DbusAddress.system { null } shouldBe posix(SYSTEM_SOCKET)
+            DbusAddress.system(blank::get) shouldBe posix(SYSTEM_SOCKET)
+            DbusAddress.system(abstract::get) shouldBe null
+            DbusConnectors.descriptors() shouldBe null
         }
     }
 })

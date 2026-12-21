@@ -97,10 +97,10 @@ class DbusMessageTest : FunSpec({
             writer.variant("b") { boolean(true) }
             writer.variant("v") { variant("s") { string("deep") } }
             writer.variant("i") { int(SERIAL) }
-            writer.variant("x") {}
+            writer.variant("x") { long(SERIAL.toLong()) }
             val reader = DbusReader(bytes = writer.toByteArray(), order = ByteOrder.LITTLE_ENDIAN)
 
-            List(size = 4) { reader.value() } shouldBe listOf(true, "deep", SERIAL, null)
+            List(size = 4) { reader.value() } shouldBe listOf(true, "deep", SERIAL, SERIAL.toLong())
         }
 
         test("is refused when it is nested without an end") {

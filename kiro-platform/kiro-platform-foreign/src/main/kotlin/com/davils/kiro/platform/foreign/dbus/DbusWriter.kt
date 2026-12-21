@@ -68,6 +68,48 @@ public class DbusWriter {
     }
 
     /**
+     * Writes an integer of 64 bits, `x` or `t`.
+     *
+     * @param value the integer; an unsigned one is handed over with the same bits.
+     * @since 1.0.0
+     */
+    public fun long(value: Long) {
+        align(STRUCT)
+        repeat(Long.SIZE_BYTES) { index -> byte((value ushr index * BYTE_BITS).toInt()) }
+    }
+
+    /**
+     * Writes a number with a fraction, `d`.
+     *
+     * @param value the number.
+     * @since 1.0.0
+     */
+    public fun double(value: Double) {
+        long(value.toRawBits())
+    }
+
+    /**
+     * Writes the index of a file descriptor, `h`, into the descriptors of the message.
+     *
+     * @param index the index.
+     * @since 1.0.0
+     */
+    public fun fd(index: Int) {
+        int(index)
+    }
+
+    /**
+     * Writes a structure, aligned to eight bytes.
+     *
+     * @param write writes the members.
+     * @since 1.0.0
+     */
+    public fun struct(write: DbusWriter.() -> Unit) {
+        align(STRUCT)
+        write()
+    }
+
+    /**
      * Writes a truth value.
      *
      * @param value the value.
@@ -125,7 +167,7 @@ public class DbusWriter {
     }
 
     /**
-     * Writes a dictionary of values of any type.
+     * Writes a dictionary of values of any type, `a{sv}`.
      *
      * @param entries the type and the writer of every value by its key.
      * @since 1.0.0

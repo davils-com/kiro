@@ -30,6 +30,8 @@ import java.nio.ByteOrder
  * @param fields the fields of the header by their code.
  * @param body the arguments.
  * @param order the byte order of the arguments.
+ * @property fds the descriptors that came with the message, which [UNIX_FDS] counts; whoever handles the message
+ * closes those it does not keep.
  * @constructor Holds the message.
  * @since 1.0.0
  */
@@ -40,6 +42,7 @@ public class DbusMessage(
     private val fields: Map<Int, Any>,
     private val body: ByteArray = ByteArray(0),
     private val order: ByteOrder = ByteOrder.LITTLE_ENDIAN,
+    public val fds: List<UnixFd> = emptyList(),
 ) {
     /**
      * The path of the object.
@@ -70,6 +73,20 @@ public class DbusMessage(
     public val sender: String? get() = fields[SENDER] as? String
 
     /**
+     * The name of the error of a refusal, such as `org.freedesktop.DBus.Error.AccessDenied`.
+     *
+     * @since 1.0.0
+     */
+    public val errorName: String? get() = fields[ERROR_NAME] as? String
+
+    /**
+     * How many descriptors the message carries, as its header says.
+     *
+     * @since 1.0.0
+     */
+    public val unixFds: Int get() = fields[UNIX_FDS] as? Int ?: 0
+
+    /**
      * The serial of the call this message answers.
      *
      * @since 1.0.0
@@ -90,6 +107,24 @@ public class DbusMessage(
      * @since 1.0.0
      */
     public fun reader(): DbusReader = DbusReader(bytes = body, order = order)
+
+    /**
+     * Finds a descriptor by the index that an argument of the type `h` names.
+     *
+     * @param index the index.
+     * @return the descriptor, or `null` if the message has none at that index.
+     * @since 1.0.0
+     */
+    public fun fd(index: Int): UnixFd? = fds.getOrNull(index)
+
+    /**
+     * Closes every descriptor of the message.
+     *
+     * @since 1.0.0
+     */
+    public fun closeFds() {
+        fds.forEach(UnixFd::close)
+    }
 
     /**
      * Writes the message as the bus takes it.
@@ -180,6 +215,13 @@ public class DbusMessage(
         public const val MEMBER: Int = 3
 
         /**
+         * The code of the name of the error of a refusal.
+         *
+         * @since 1.0.0
+         */
+        public const val ERROR_NAME: Int = 4
+
+        /**
          * The code of the serial an answer names.
          *
          * @since 1.0.0
@@ -206,6 +248,13 @@ public class DbusMessage(
          * @since 1.0.0
          */
         public const val SIGNATURE: Int = 8
+
+        /**
+         * The code of the number of descriptors the message carries.
+         *
+         * @since 1.0.0
+         */
+        public const val UNIX_FDS: Int = 9
 
         /**
          * How many bytes tell the size of a message.
@@ -244,25 +293,51 @@ public class DbusMessage(
          * Reads a whole message.
          *
          * @param bytes the bytes.
+         * @param fds the descriptors that came with it, which the message takes.
          * @return the message.
-         * @throws DbusException if it breaks the protocol.
+         * @throws DbusException if it breaks the protocol or names other descriptors than came with it.
          * @since 1.0.0
          */
-        public fun decoded(bytes: ByteArray): DbusMessage {
+        public fun decoded(bytes: ByteArray, fds: List<UnixFd> = emptyList()): DbusMessage {
             val order = orderOf(bytes)
             val buffer = ByteBuffer.wrap(bytes).order(order)
-            val length = buffer.getInt(BODY_OFFSET)
-            val header = ByteArray(bytes.size - length)
-            bytes.copyInto(header, endIndex = header.size)
-            val reader = DbusReader(bytes = header, order = order)
-            repeat(FIELDS_OFFSET) { val _ = reader.byte() }
+            val [fields, size] = headerOf(bytes)
+            val named = fields[UNIX_FDS] as? Int ?: 0
+            if (named != fds.size) throw DbusException("A message names other descriptors")
             return DbusMessage(
                 type = bytes[1].toInt(),
                 serial = buffer.getInt(SERIAL_OFFSET),
-                fields = reader.fields(),
-                body = bytes.copyOfRange(fromIndex = header.size, toIndex = bytes.size),
+                fields = fields,
+                body = bytes.copyOfRange(fromIndex = size, toIndex = bytes.size),
                 order = order,
+                fds = fds,
             )
+        }
+
+        /**
+         * Reads how many descriptors a whole message names, before they are taken from the socket.
+         *
+         * @param bytes the bytes of the message.
+         * @return the number of descriptors.
+         * @throws DbusException if the header breaks the protocol or names more than 253 descriptors.
+         * @since 1.0.0
+         */
+        public fun fdsOf(bytes: ByteArray): Int {
+            val [fields, _] = headerOf(bytes)
+            val count = fields[UNIX_FDS] as? Int ?: 0
+            if (count !in 0..ControlMessages.MAX_FDS) throw DbusException("A message names too many descriptors")
+            return count
+        }
+
+        private fun headerOf(bytes: ByteArray): Pair<Map<Int, Any>, Int> {
+            val order = orderOf(bytes)
+            val buffer = ByteBuffer.wrap(bytes).order(order)
+            val length = buffer.getInt(BODY_OFFSET)
+            if (length !in 0..bytes.size) throw DbusException("A message is shorter than its body")
+            val header = bytes.copyOf(bytes.size - length)
+            val reader = DbusReader(bytes = header, order = order)
+            repeat(FIELDS_OFFSET) { val _ = reader.byte() }
+            return reader.fields() to header.size
         }
 
         private fun aligned(size: Int): Int = (size + HEADER_ALIGNMENT - 1) / HEADER_ALIGNMENT * HEADER_ALIGNMENT

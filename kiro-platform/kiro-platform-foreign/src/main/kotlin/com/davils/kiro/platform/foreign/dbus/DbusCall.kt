@@ -28,6 +28,7 @@ import com.davils.kore.core.annotation.DavilsInternal
  * @property interfaceName the interface of the method.
  * @property member the name of the method.
  * @property signature the types of the arguments, empty for none.
+ * @property fds the descriptors the arguments of the type `h` name by their index; the caller still owns them.
  * @property write writes the arguments.
  * @constructor Describes the call.
  * @since 1.0.0
@@ -39,6 +40,7 @@ public class DbusCall(
     public val interfaceName: String,
     public val member: String,
     public val signature: String = "",
+    public val fds: List<UnixFd> = emptyList(),
     public val write: DbusWriter.() -> Unit = {},
 ) {
     /**
@@ -50,13 +52,15 @@ public class DbusCall(
      */
     public fun message(serial: Int): DbusMessage {
         val fields = buildMap {
-            put(DbusMessage.PATH, path)
-            put(DbusMessage.INTERFACE, interfaceName)
-            put(DbusMessage.MEMBER, member)
-            put(DbusMessage.DESTINATION, destination)
-            if (signature.isNotEmpty()) put(DbusMessage.SIGNATURE, signature)
+            this[DbusMessage.PATH] = path
+            this[DbusMessage.INTERFACE] = interfaceName
+            this[DbusMessage.MEMBER] = member
+            this[DbusMessage.DESTINATION] = destination
+            if (signature.isNotEmpty()) this[DbusMessage.SIGNATURE] = signature
+            if (fds.isNotEmpty()) this[DbusMessage.UNIX_FDS] = fds.size
         }
-        val body = DbusWriter().apply(write)
-        return DbusMessage(type = DbusMessage.CALL, serial = serial, fields = fields, body = body.toByteArray())
+        val writer = DbusWriter().apply(write)
+        val body = writer.toByteArray()
+        return DbusMessage(type = DbusMessage.CALL, serial = serial, fields = fields, body = body, fds = fds)
     }
 }

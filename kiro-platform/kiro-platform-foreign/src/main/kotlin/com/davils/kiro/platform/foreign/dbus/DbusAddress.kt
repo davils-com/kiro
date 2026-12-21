@@ -26,6 +26,10 @@ private const val ADDRESS: String = "DBUS_SESSION_BUS_ADDRESS"
 
 private const val RUNTIME: String = "XDG_RUNTIME_DIR"
 
+private const val SYSTEM: String = "DBUS_SYSTEM_BUS_ADDRESS"
+
+private const val SYSTEM_SOCKET: String = "/run/dbus/system_bus_socket"
+
 private const val TRANSPORT: String = "unix:"
 
 private const val PATH: String = "path="
@@ -35,7 +39,7 @@ private const val HEX: Int = 16
 private const val ESCAPE_LENGTH: Int = 2
 
 /**
- * Finds the socket of the session bus.
+ * Finds the socket of the session bus or of the system bus.
  *
  * @since 1.0.0
  */
@@ -53,6 +57,20 @@ public object DbusAddress {
         val addresses = address.orEmpty().split(';')
         val named = addresses.firstNotNullOfOrNull(::pathOf)
         return named ?: defaultOf(environment).takeIf { address.isNullOrBlank() }
+    }
+
+    /**
+     * Reads the address of the system bus from `DBUS_SYSTEM_BUS_ADDRESS`, or takes `/run/dbus/system_bus_socket` when
+     * none is set.
+     *
+     * @param environment the variables of the environment.
+     * @return the path of the socket, or `null` if the address that is set names no socket Kiro can reach.
+     * @since 1.0.0
+     */
+    public fun system(environment: (String) -> String?): FilePath? {
+        val address = environment(SYSTEM)
+        if (address.isNullOrBlank()) return parsed(SYSTEM_SOCKET)
+        return address.split(';').firstNotNullOfOrNull(::pathOf)
     }
 
     private fun defaultOf(environment: (String) -> String?): FilePath? {

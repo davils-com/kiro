@@ -18,6 +18,7 @@
 
 package com.davils.kiro.ui.window.notification.macos.internal
 
+import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kiro.ui.window.notification.NotificationButton
 import com.davils.kiro.ui.window.notification.NotificationCapabilities
 import com.davils.kiro.ui.window.notification.NotificationHost

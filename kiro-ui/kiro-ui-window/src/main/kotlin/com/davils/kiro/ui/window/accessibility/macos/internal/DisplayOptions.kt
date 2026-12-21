@@ -19,50 +19,32 @@
 package com.davils.kiro.ui.window.accessibility.macos.internal
 
 import com.davils.kiro.platform.foreign.Foreign
-import com.davils.kiro.ui.window.notification.macos.internal.ObjectiveC
+import com.davils.kiro.platform.foreign.macos.CocoaSystem
+import com.davils.kiro.platform.foreign.macos.NotificationCenter
+import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
-import com.davils.kore.core.failure.isolated
 import java.lang.foreign.MemorySegment
-import java.lang.foreign.ValueLayout
 import java.util.concurrent.CopyOnWriteArraySet
 
 private const val APP_KIT: String = "/System/Library/Frameworks/AppKit.framework/AppKit"
 
-private const val OBSERVER: String = "KiroDisplayOptionsObserver"
-
 private const val CHANGED: String = "NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification"
-
-private const val RECEIVE: String = "displayOptionsChanged:"
-
-private const val PARAMETERS: Int = 3
 
 @DavilsPlatformBinding
 internal object DisplayOptions {
     private val listeners: MutableSet<() -> Unit> = CopyOnWriteArraySet()
 
-    private val observer: MemorySegment by lazy {
-        val receive = Foreign.callback(List(PARAMETERS) { ValueLayout.ADDRESS }) {
-            val told = isolated { listeners.forEach { listener -> listener() } }
-            told.getOrNull()
-        }
-        val type = ObjectiveC.subclass(name = OBSERVER, types = "v@:@", methods = mapOf(RECEIVE to receive))
-        val created = ObjectiveC.ask(type, "new")
-        ObjectiveC.tell(
-            ObjectiveC.ask(workspace(), "notificationCenter"),
-            "addObserver:selector:name:object:",
-            created,
-            ObjectiveC.selector(RECEIVE),
-            ObjectiveC.string(CHANGED),
-            MemorySegment.NULL,
-        )
-        created
+    @Suppress("MissingUseCall")
+    private val system: CocoaSystem by lazy { CocoaSystem() }
+
+    private val observation: AutoCloseable? by lazy {
+        system.observe(NotificationCenter.Workspace, CHANGED) { listeners.forEach { listener -> listener() } }
     }
 
     fun follow(listener: () -> Unit) {
         if (!Foreign.isAllowed) return
-        val isObserved = ObjectiveC.pooled { observer.address() } != 0L
-        if (isObserved) listeners += listener
+        if (observation != null) listeners += listener
     }
 
     fun leave(listener: () -> Unit) {
