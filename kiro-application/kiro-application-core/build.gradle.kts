@@ -35,6 +35,7 @@ dependencies {
     commonMainApi(libs.knot.failure)
     commonMainApi(libs.kontext.core)
     commonMainApi(libs.kaddon.core)
+    commonMainApi(libs.katalog.files)
     commonMainApi(project(":kiro-translation:kiro-translation-core"))
     commonMainApi(libs.kotlinx.coroutines.core)
 }

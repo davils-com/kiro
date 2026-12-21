@@ -37,4 +37,12 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val MISPLACED_IDENTITY: ViolationCode = ViolationCode("kiro.application.misplaced-identity")
+
+    /**
+     * The arguments given to `kiro { }` are more or longer than
+     * [Limits][com.davils.kiro.application.core.activation.Limits] allows.
+     *
+     * @since 1.0.0
+     */
+    public val UNBOUNDED_ARGUMENTS: ViolationCode = ViolationCode("kiro.application.unbounded-arguments")
 }

@@ -21,6 +21,9 @@ import com.davils.kaddon.core.HostBuilder
 import com.davils.kaddon.core.TelemetryBuilder
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.core.Application
+import com.davils.kiro.application.core.activation.Activation
+import com.davils.kiro.application.core.activation.ActivationSource
+import com.davils.kiro.application.core.activation.Limits
 import com.davils.kiro.application.core.logging.LoggingContext
 import com.davils.kiro.application.core.process.ProcessContext
 import com.davils.knot.failure.FailureHandler
@@ -48,13 +51,15 @@ internal class Composition(
     private val plan: Plan,
     private val parent: CoroutineScope,
     private val dispatcher: CoroutineDispatcher,
+    arguments: List<String>,
 ) {
     private val scope: CoroutineScope =
         CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext[Job]))
     private var name: String = ShutdownBuilder.DEFAULT_NAME
     private val relay: LogRelay = LogRelay()
     private val log: ApplicationLog = ApplicationLog(relay.logger)
-    private val points: ApplicationPoints = ApplicationPoints()
+    private val isBounded: Boolean = Limits.isBounded(arguments)
+    private val points: ApplicationPoints = ApplicationPoints(launchOf(arguments.takeIf { isBounded }.orEmpty()))
     private val sinks: SinkRelay = SinkRelay()
     private var logging: LoggingSlot? = null
     private var process: ProcessSlot? = null
@@ -65,6 +70,7 @@ internal class Composition(
     val refusals: Refusals = Refusals()
 
     fun compose(instances: UuidGenerator<UuidV7>) {
+        if (!isBounded) refusals.add(path = ViolationPath.named(ARGUMENTS), problem = Problem.UNBOUNDED_ARGUMENTS)
         var wiring: Wiring? = null
         host = refusals.contained(ViolationPath.ROOT) {
             hostOf(scope = scope, dispatcher = dispatcher, instances = instances) {
@@ -90,6 +96,7 @@ internal class Composition(
         return Application(
             host = composed,
             logger = relay.logger,
+            arguments = points.launch.arguments,
             slot = bound,
             interfaces = points.interfaces,
             translations = points.translations,
@@ -261,6 +268,9 @@ internal class Composition(
 
     private companion object {
         const val ADDONS: String = "addons"
+        const val ARGUMENTS: String = "arguments"
         const val UNFINISHED: String = "Only a valid description is finished"
+
+        fun launchOf(arguments: List<String>): Activation = Activation(ActivationSource.Launch, arguments)
     }
 }

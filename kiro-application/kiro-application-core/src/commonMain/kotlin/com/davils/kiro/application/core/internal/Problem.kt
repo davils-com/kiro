@@ -40,6 +40,11 @@ internal class Problem private constructor(private val message: String, private 
             code = ViolationCodes.RESERVED,
         )
 
+        val UNBOUNDED_ARGUMENTS: Problem = Problem(
+            message = "are more or longer than an application takes",
+            code = ViolationCodes.UNBOUNDED_ARGUMENTS,
+        )
+
         val MISPLACED_IDENTITY: Problem = Problem(
             message = "must be declared in kiro { }, not in kaddon { }",
             code = ViolationCodes.MISPLACED_IDENTITY,

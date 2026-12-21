@@ -1,4 +1,5 @@
 public final class com/davils/kiro/application/core/Application {
+	public final fun getArguments ()Ljava/util/List;
 	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
 	public final fun getFormats ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getHost ()Lcom/davils/kaddon/core/Host;
@@ -30,14 +31,71 @@ public final class com/davils/kiro/application/core/ApplicationConfiguration : c
 }
 
 public final class com/davils/kiro/application/core/ApplicationsKt {
-	public static final fun kiro (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kore/core/identity/generator/UuidGenerator;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/Application;
-	public static synthetic fun kiro$default (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kore/core/identity/generator/UuidGenerator;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/core/Application;
+	public static final fun kiro (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kore/core/identity/generator/UuidGenerator;Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/core/Application;
+	public static synthetic fun kiro$default (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kore/core/identity/generator/UuidGenerator;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/application/core/Application;
 }
 
 public final class com/davils/kiro/application/core/ViolationCodes {
 	public static final field INSTANCE Lcom/davils/kiro/application/core/ViolationCodes;
 	public final fun getMISPLACED_IDENTITY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getRESERVED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getUNBOUNDED_ARGUMENTS-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/activation/Activation {
+	public fun <init> (Lcom/davils/kiro/application/core/activation/ActivationSource;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/davils/kiro/application/core/activation/ActivationSource;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Ljava/util/List;
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getLinks ()Ljava/util/List;
+	public final fun getSource ()Lcom/davils/kiro/application/core/activation/ActivationSource;
+	public final fun getToken ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/core/activation/ActivationHandler {
+	public abstract fun handle (Lcom/davils/kiro/application/core/activation/Activation;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/core/activation/ActivationResult : java/lang/Enum {
+	public static final field Delivered Lcom/davils/kiro/application/core/activation/ActivationResult;
+	public static final field Held Lcom/davils/kiro/application/core/activation/ActivationResult;
+	public static final field Refused Lcom/davils/kiro/application/core/activation/ActivationResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/activation/ActivationResult;
+	public static fun values ()[Lcom/davils/kiro/application/core/activation/ActivationResult;
+}
+
+public final class com/davils/kiro/application/core/activation/ActivationSource : java/lang/Enum {
+	public static final field Autostart Lcom/davils/kiro/application/core/activation/ActivationSource;
+	public static final field Forwarded Lcom/davils/kiro/application/core/activation/ActivationSource;
+	public static final field Launch Lcom/davils/kiro/application/core/activation/ActivationSource;
+	public static final field System Lcom/davils/kiro/application/core/activation/ActivationSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/core/activation/ActivationSource;
+	public static fun values ()[Lcom/davils/kiro/application/core/activation/ActivationSource;
+}
+
+public abstract interface class com/davils/kiro/application/core/activation/Activations {
+	public abstract fun activate (Lcom/davils/kiro/application/core/activation/Activation;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getLaunch ()Lcom/davils/kiro/application/core/activation/Activation;
+}
+
+public final class com/davils/kiro/application/core/activation/ApplicationActivationsKt {
+	public static final fun getApplicationActivations ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kiro/application/core/activation/Limits {
+	public static final field INSTANCE Lcom/davils/kiro/application/core/activation/Limits;
+	public static final field MAX_ARGUMENTS I
+	public static final field MAX_ARGUMENT_LENGTH I
+	public static final field MAX_FILES I
+	public static final field MAX_LINKS I
+	public static final field MAX_LINK_LENGTH I
+	public static final field MAX_PENDING I
+	public static final field MAX_TOKEN_LENGTH I
 }
 
 public final class com/davils/kiro/application/core/failure/ApplicationFailureSinksKt {

@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.core
 
+import com.davils.kaddon.core.HostOutcome
 import com.davils.kaddon.core.HostState
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.addon.AddonContext
@@ -41,6 +42,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
+
+private const val HANDOFF: String = "instance.handoff"
 
 class ApplicationTest : FunSpec({
     context("an application") {
@@ -88,6 +91,29 @@ class ApplicationTest : FunSpec({
                 val application = studio(scope) { kaddon { install(broken) } }
                 val failure = application.run().failureOrNull()
                 failure.shouldBeInstanceOf<StartFailure.AddonFailed>()
+                application.shutdown.isStarted shouldBe true
+            }
+        }
+
+        test("tells a concluded start apart and shuts down without a failure") {
+            withScope { scope ->
+                val concluding = createAddon<Unit>(id = "com.acme.handoff") { start { conclude(HANDOFF) } }
+                val application = studio(scope) { kaddon { install(concluding) } }
+
+                val started = application.start()
+                val concluded = started.getOrNull().shouldBeInstanceOf<HostOutcome.Concluded>()
+                concluded.reason shouldBe HANDOFF
+                application.host.state.value shouldBe HostState.Stopped
+                application.stop().isClean shouldBe true
+            }
+        }
+
+        test("runs a concluded start to its end without showing anything") {
+            withScope { scope ->
+                val concluding = createAddon<Unit>(id = "com.acme.handoff") { start { conclude(HANDOFF) } }
+                val application = studio(scope) { kaddon { install(concluding) } }
+
+                application.run().getOrNull()?.isClean shouldBe true
                 application.shutdown.isStarted shouldBe true
             }
         }

@@ -17,6 +17,7 @@
 package com.davils.kiro.application.core
 
 import com.davils.kaddon.core.Host
+import com.davils.kaddon.core.HostOutcome
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kaddon.core.run
@@ -50,6 +51,7 @@ private val INTERFACE: FailureOrigin = FailureOrigin.Component(kind = "applicati
  *
  * @property host the host of the addons of the application.
  * @property logger the root of every logger of the application, which writes nothing unless an addon brings a logging.
+ * @property arguments the arguments the process was started with, as given to `kiro { }`; never logged.
  * @param slot holds the tie of the application to its process.
  * @param interfaces the interface an addon shows the application with, if any.
  * @param translations the language an addon gives the application, if any.
@@ -58,6 +60,7 @@ private val INTERFACE: FailureOrigin = FailureOrigin.Component(kind = "applicati
 public class Application internal constructor(
     public val host: Host,
     public val logger: Logger,
+    public val arguments: List<String>,
     private val slot: ProcessSlot,
     private val interfaces: Extensions<ApplicationInterface>,
     private val translations: Extensions<ApplicationTranslation>,
@@ -105,14 +108,21 @@ public class Application internal constructor(
      * When it fails, every addon that had started is stopped again; the application still holds its logging and
      * its tie to the process until [stop] releases them.
      *
-     * @return success once the application runs, or why it does not.
+     * An addon may conclude the start instead, such as Instance in a second start of the application that handed its
+     * arguments, files and links to the one that runs: then no later addon starts, every addon that started stops
+     * again and the result is [HostOutcome.Concluded]. Nothing failed; the application only has to [stop] and end,
+     * without showing anything.
+     *
+     * @return [HostOutcome.Running] once the application runs, [HostOutcome.Concluded] when an addon concluded the
+     *   start, or why it does not run.
      * @since 1.0.0
      */
-    public suspend fun start(): Outcome<Unit, StartFailure> = host.start()
+    public suspend fun start(): Outcome<HostOutcome, StartFailure> = host.start()
 
     /**
      * Starts the application and waits until its shutdown ended. When the start fails, the shutdown runs at once and
-     * the failure is returned.
+     * the failure is returned; when an addon concludes the start, the shutdown runs at once as well and nothing is
+     * shown.
      *
      * An addon that brings an [ApplicationInterface], such as `Navigation` with its `ui { }`, shows the application
      * meanwhile: what it shows during the start, its windows and what is left of them until the shutdown ended. When

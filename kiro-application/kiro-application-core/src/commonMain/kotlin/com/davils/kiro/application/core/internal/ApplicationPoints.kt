@@ -21,6 +21,10 @@ import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.extension.Extensions
+import com.davils.kiro.application.core.activation.Activation
+import com.davils.kiro.application.core.activation.ActivationResult
+import com.davils.kiro.application.core.activation.Activations
+import com.davils.kiro.application.core.activation.ApplicationActivations
 import com.davils.kiro.application.core.failure.ApplicationFailureSinks
 import com.davils.kiro.application.core.logging.ApplicationLoggings
 import com.davils.kiro.application.core.logging.LoggingProvider
@@ -38,7 +42,8 @@ import com.davils.knot.failure.sink.FailureSink
 
 private const val ID: String = "com.davils.kiro.application"
 
-internal class ApplicationPoints : PassphrasePrompt {
+internal class ApplicationPoints(launch: Activation) : PassphrasePrompt, Activations {
+    private val hub: ActivationHub = ActivationHub(launch)
     private var declaredLoggings: Extensions<LoggingProvider>? = null
     private var declaredProcesses: Extensions<ProcessProvider>? = null
     private var declaredSinks: Extensions<FailureSink>? = null
@@ -63,8 +68,17 @@ internal class ApplicationPoints : PassphrasePrompt {
         declaredTranslations = declare(ApplicationTranslations)
         declaredInterfaces = declare(ApplicationInterfaces)
         declaredPassphrases = declare(ApplicationPassphrases)
-        start { this@ApplicationPoints }
+        val activations = declare(ApplicationActivations)
+        start {
+            hub.open(handlers = activations, failures = failures, scope = scope)
+            this@ApplicationPoints
+        }
+        stop { hub.close() }
     }
+
+    override val launch: Activation get() = hub.launch
+
+    override suspend fun activate(activation: Activation): ActivationResult = hub.activate(activation)
 
     override suspend fun ask(request: PassphraseRequest): PassphraseAnswer {
         val prompts = declaredPassphrases?.run { values.value }.orEmpty()

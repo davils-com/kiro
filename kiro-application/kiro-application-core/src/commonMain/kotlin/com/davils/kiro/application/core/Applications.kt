@@ -66,9 +66,16 @@ import kotlin.coroutines.EmptyCoroutineContext
  * The shutdown runs in [scope], everything else in a child of it that ends once the shutdown ended, so [scope] must
  * outlive the application and is never cancelled by it.
  *
+ * [arguments] are the arguments of `main`, kept as [Application.arguments] and as the
+ * [launch][com.davils.kiro.application.core.activation.Activations.launch] that addons such as Instance read files and
+ * links from. More of them, or longer ones, than
+ * [Limits][com.davils.kiro.application.core.activation.Limits] allows refuse the description with
+ * [ViolationCodes.UNBOUNDED_ARGUMENTS]; the arguments themselves never appear in a report or a log.
+ *
  * @param scope the scope the application runs in; one of its own by default.
  * @param dispatcher the dispatcher the addons start and work on; [Dispatchers.Default] by default.
  * @param instances the source of the identifier of this instance of the application.
+ * @param arguments the arguments the process was started with, without the executable; none by default.
  * @param configure describes the application.
  * @return the application, not started yet.
  * @throws com.davils.kore.core.validation.report.ValidationException if the description is invalid.
@@ -78,11 +85,13 @@ public fun kiro(
     scope: CoroutineScope = CoroutineScope(EmptyCoroutineContext),
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     instances: UuidGenerator<UuidV7> = UuidV7Generator,
+    arguments: List<String> = emptyList(),
     configure: ApplicationBuilder.() -> Unit,
 ): Application {
     val builder = ApplicationBuilder()
     builder.configure()
-    val composition = Composition(plan = builder.plan, parent = scope, dispatcher = dispatcher)
+    val composition =
+        Composition(plan = builder.plan, parent = scope, dispatcher = dispatcher, arguments = arguments.toList())
     try {
         composition.compose(instances)
         builder.refuse(composition.refusals)

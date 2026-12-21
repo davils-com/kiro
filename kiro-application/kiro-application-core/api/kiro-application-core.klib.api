@@ -6,6 +6,31 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kiro-application-core>
+final enum class com.davils.kiro.application.core.activation/ActivationResult : kotlin/Enum<com.davils.kiro.application.core.activation/ActivationResult> { // com.davils.kiro.application.core.activation/ActivationResult|null[0]
+    enum entry Delivered // com.davils.kiro.application.core.activation/ActivationResult.Delivered|null[0]
+    enum entry Held // com.davils.kiro.application.core.activation/ActivationResult.Held|null[0]
+    enum entry Refused // com.davils.kiro.application.core.activation/ActivationResult.Refused|null[0]
+
+    final val entries // com.davils.kiro.application.core.activation/ActivationResult.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.activation/ActivationResult> // com.davils.kiro.application.core.activation/ActivationResult.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.activation/ActivationResult // com.davils.kiro.application.core.activation/ActivationResult.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.activation/ActivationResult> // com.davils.kiro.application.core.activation/ActivationResult.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.core.activation/ActivationSource : kotlin/Enum<com.davils.kiro.application.core.activation/ActivationSource> { // com.davils.kiro.application.core.activation/ActivationSource|null[0]
+    enum entry Autostart // com.davils.kiro.application.core.activation/ActivationSource.Autostart|null[0]
+    enum entry Forwarded // com.davils.kiro.application.core.activation/ActivationSource.Forwarded|null[0]
+    enum entry Launch // com.davils.kiro.application.core.activation/ActivationSource.Launch|null[0]
+    enum entry System // com.davils.kiro.application.core.activation/ActivationSource.System|null[0]
+
+    final val entries // com.davils.kiro.application.core.activation/ActivationSource.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.activation/ActivationSource> // com.davils.kiro.application.core.activation/ActivationSource.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.activation/ActivationSource // com.davils.kiro.application.core.activation/ActivationSource.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.activation/ActivationSource> // com.davils.kiro.application.core.activation/ActivationSource.values|values#static(){}[0]
+}
+
 final enum class com.davils.kiro.application.core.passphrase/PassphrasePurpose : kotlin/Enum<com.davils.kiro.application.core.passphrase/PassphrasePurpose> { // com.davils.kiro.application.core.passphrase/PassphrasePurpose|null[0]
     enum entry Create // com.davils.kiro.application.core.passphrase/PassphrasePurpose.Create|null[0]
     enum entry Unlock // com.davils.kiro.application.core.passphrase/PassphrasePurpose.Unlock|null[0]
@@ -17,8 +42,19 @@ final enum class com.davils.kiro.application.core.passphrase/PassphrasePurpose :
     final fun values(): kotlin/Array<com.davils.kiro.application.core.passphrase/PassphrasePurpose> // com.davils.kiro.application.core.passphrase/PassphrasePurpose.values|values#static(){}[0]
 }
 
+abstract fun interface com.davils.kiro.application.core.activation/ActivationHandler { // com.davils.kiro.application.core.activation/ActivationHandler|null[0]
+    abstract suspend fun handle(com.davils.kiro.application.core.activation/Activation) // com.davils.kiro.application.core.activation/ActivationHandler.handle|handle(com.davils.kiro.application.core.activation.Activation){}[0]
+}
+
 abstract fun interface com.davils.kiro.application.core.passphrase/PassphrasePrompt { // com.davils.kiro.application.core.passphrase/PassphrasePrompt|null[0]
     abstract suspend fun ask(com.davils.kiro.application.core.passphrase/PassphraseRequest): com.davils.kiro.application.core.passphrase/PassphraseAnswer // com.davils.kiro.application.core.passphrase/PassphrasePrompt.ask|ask(com.davils.kiro.application.core.passphrase.PassphraseRequest){}[0]
+}
+
+abstract interface com.davils.kiro.application.core.activation/Activations { // com.davils.kiro.application.core.activation/Activations|null[0]
+    abstract val launch // com.davils.kiro.application.core.activation/Activations.launch|{}launch[0]
+        abstract fun <get-launch>(): com.davils.kiro.application.core.activation/Activation // com.davils.kiro.application.core.activation/Activations.launch.<get-launch>|<get-launch>(){}[0]
+
+    abstract suspend fun activate(com.davils.kiro.application.core.activation/Activation): com.davils.kiro.application.core.activation/ActivationResult // com.davils.kiro.application.core.activation/Activations.activate|activate(com.davils.kiro.application.core.activation.Activation){}[0]
 }
 
 abstract interface com.davils.kiro.application.core.logging/ApplicationLogging { // com.davils.kiro.application.core.logging/ApplicationLogging|null[0]
@@ -89,6 +125,25 @@ final class <#A: kotlin/Any> com.davils.kiro.application.core.kontext/Binding { 
     }
 }
 
+final class com.davils.kiro.application.core.activation/Activation { // com.davils.kiro.application.core.activation/Activation|null[0]
+    constructor <init>(com.davils.kiro.application.core.activation/ActivationSource, kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<com.davils.katalog.files/FilePath> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ...) // com.davils.kiro.application.core.activation/Activation.<init>|<init>(com.davils.kiro.application.core.activation.ActivationSource;kotlin.collections.List<kotlin.String>;kotlin.collections.List<com.davils.katalog.files.FilePath>;kotlin.collections.List<kotlin.String>;kotlin.String?){}[0]
+
+    final val arguments // com.davils.kiro.application.core.activation/Activation.arguments|{}arguments[0]
+        final fun <get-arguments>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.application.core.activation/Activation.arguments.<get-arguments>|<get-arguments>(){}[0]
+    final val files // com.davils.kiro.application.core.activation/Activation.files|{}files[0]
+        final fun <get-files>(): kotlin.collections/List<com.davils.katalog.files/FilePath> // com.davils.kiro.application.core.activation/Activation.files.<get-files>|<get-files>(){}[0]
+    final val links // com.davils.kiro.application.core.activation/Activation.links|{}links[0]
+        final fun <get-links>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.application.core.activation/Activation.links.<get-links>|<get-links>(){}[0]
+    final val source // com.davils.kiro.application.core.activation/Activation.source|{}source[0]
+        final fun <get-source>(): com.davils.kiro.application.core.activation/ActivationSource // com.davils.kiro.application.core.activation/Activation.source.<get-source>|<get-source>(){}[0]
+    final val token // com.davils.kiro.application.core.activation/Activation.token|{}token[0]
+        final fun <get-token>(): kotlin/String? // com.davils.kiro.application.core.activation/Activation.token.<get-token>|<get-token>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.core.activation/Activation.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.core.activation/Activation.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.activation/Activation.toString|toString(){}[0]
+}
+
 final class com.davils.kiro.application.core.kontext/KontextBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.core.kontext/KontextConfiguration> { // com.davils.kiro.application.core.kontext/KontextBuilder|null[0]
     final var profile // com.davils.kiro.application.core.kontext/KontextBuilder.profile|{}profile[0]
         final fun <get-profile>(): com.davils.kontext.core/Profile // com.davils.kiro.application.core.kontext/KontextBuilder.profile.<get-profile>|<get-profile>(){}[0]
@@ -148,6 +203,8 @@ final class com.davils.kiro.application.core.process/ProcessContext { // com.dav
 }
 
 final class com.davils.kiro.application.core/Application { // com.davils.kiro.application.core/Application|null[0]
+    final val arguments // com.davils.kiro.application.core/Application.arguments|{}arguments[0]
+        final fun <get-arguments>(): kotlin.collections/List<kotlin/String> // com.davils.kiro.application.core/Application.arguments.<get-arguments>|<get-arguments>(){}[0]
     final val failures // com.davils.kiro.application.core/Application.failures|{}failures[0]
         final fun <get-failures>(): com.davils.knot.failure/FailureHandler // com.davils.kiro.application.core/Application.failures.<get-failures>|<get-failures>(){}[0]
     final val formats // com.davils.kiro.application.core/Application.formats|{}formats[0]
@@ -163,7 +220,7 @@ final class com.davils.kiro.application.core/Application { // com.davils.kiro.ap
 
     final fun toString(): kotlin/String // com.davils.kiro.application.core/Application.toString|toString(){}[0]
     final suspend fun run(): com.davils.kore.core.outcome/Outcome<com.davils.knot.shutdown.report/ShutdownReport, com.davils.kaddon.core/StartFailure> // com.davils.kiro.application.core/Application.run|run(){}[0]
-    final suspend fun start(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.core/StartFailure> // com.davils.kiro.application.core/Application.start|start(){}[0]
+    final suspend fun start(): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.core/HostOutcome, com.davils.kaddon.core/StartFailure> // com.davils.kiro.application.core/Application.start|start(){}[0]
     final suspend fun stop(com.davils.knot.shutdown/ShutdownReason = ...): com.davils.knot.shutdown.report/ShutdownReport // com.davils.kiro.application.core/Application.stop|stop(com.davils.knot.shutdown.ShutdownReason){}[0]
 }
 
@@ -187,6 +244,23 @@ final class com.davils.kiro.application.core/ApplicationConfiguration : com.davi
     final fun toString(): kotlin/String // com.davils.kiro.application.core/ApplicationConfiguration.toString|toString(){}[0]
 }
 
+final object com.davils.kiro.application.core.activation/Limits { // com.davils.kiro.application.core.activation/Limits|null[0]
+    final const val MAX_ARGUMENTS // com.davils.kiro.application.core.activation/Limits.MAX_ARGUMENTS|{}MAX_ARGUMENTS[0]
+        final fun <get-MAX_ARGUMENTS>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_ARGUMENTS.<get-MAX_ARGUMENTS>|<get-MAX_ARGUMENTS>(){}[0]
+    final const val MAX_ARGUMENT_LENGTH // com.davils.kiro.application.core.activation/Limits.MAX_ARGUMENT_LENGTH|{}MAX_ARGUMENT_LENGTH[0]
+        final fun <get-MAX_ARGUMENT_LENGTH>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_ARGUMENT_LENGTH.<get-MAX_ARGUMENT_LENGTH>|<get-MAX_ARGUMENT_LENGTH>(){}[0]
+    final const val MAX_FILES // com.davils.kiro.application.core.activation/Limits.MAX_FILES|{}MAX_FILES[0]
+        final fun <get-MAX_FILES>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_FILES.<get-MAX_FILES>|<get-MAX_FILES>(){}[0]
+    final const val MAX_LINKS // com.davils.kiro.application.core.activation/Limits.MAX_LINKS|{}MAX_LINKS[0]
+        final fun <get-MAX_LINKS>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_LINKS.<get-MAX_LINKS>|<get-MAX_LINKS>(){}[0]
+    final const val MAX_LINK_LENGTH // com.davils.kiro.application.core.activation/Limits.MAX_LINK_LENGTH|{}MAX_LINK_LENGTH[0]
+        final fun <get-MAX_LINK_LENGTH>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_LINK_LENGTH.<get-MAX_LINK_LENGTH>|<get-MAX_LINK_LENGTH>(){}[0]
+    final const val MAX_PENDING // com.davils.kiro.application.core.activation/Limits.MAX_PENDING|{}MAX_PENDING[0]
+        final fun <get-MAX_PENDING>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_PENDING.<get-MAX_PENDING>|<get-MAX_PENDING>(){}[0]
+    final const val MAX_TOKEN_LENGTH // com.davils.kiro.application.core.activation/Limits.MAX_TOKEN_LENGTH|{}MAX_TOKEN_LENGTH[0]
+        final fun <get-MAX_TOKEN_LENGTH>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_TOKEN_LENGTH.<get-MAX_TOKEN_LENGTH>|<get-MAX_TOKEN_LENGTH>(){}[0]
+}
+
 final object com.davils.kiro.application.core.kontext/Profiles { // com.davils.kiro.application.core.kontext/Profiles|null[0]
     final val LIVE // com.davils.kiro.application.core.kontext/Profiles.LIVE|{}LIVE[0]
         final fun <get-LIVE>(): com.davils.kontext.core/Profile // com.davils.kiro.application.core.kontext/Profiles.LIVE.<get-LIVE>|<get-LIVE>(){}[0]
@@ -204,8 +278,12 @@ final object com.davils.kiro.application.core/ViolationCodes { // com.davils.kir
         final fun <get-MISPLACED_IDENTITY>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core/ViolationCodes.MISPLACED_IDENTITY.<get-MISPLACED_IDENTITY>|<get-MISPLACED_IDENTITY>(){}[0]
     final val RESERVED // com.davils.kiro.application.core/ViolationCodes.RESERVED|{}RESERVED[0]
         final fun <get-RESERVED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core/ViolationCodes.RESERVED.<get-RESERVED>|<get-RESERVED>(){}[0]
+    final val UNBOUNDED_ARGUMENTS // com.davils.kiro.application.core/ViolationCodes.UNBOUNDED_ARGUMENTS|{}UNBOUNDED_ARGUMENTS[0]
+        final fun <get-UNBOUNDED_ARGUMENTS>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.core/ViolationCodes.UNBOUNDED_ARGUMENTS.<get-UNBOUNDED_ARGUMENTS>|<get-UNBOUNDED_ARGUMENTS>(){}[0]
 }
 
+final val com.davils.kiro.application.core.activation/ApplicationActivations // com.davils.kiro.application.core.activation/ApplicationActivations|{}ApplicationActivations[0]
+    final fun <get-ApplicationActivations>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.activation/ActivationHandler> // com.davils.kiro.application.core.activation/ApplicationActivations.<get-ApplicationActivations>|<get-ApplicationActivations>(){}[0]
 final val com.davils.kiro.application.core.failure/ApplicationFailureSinks // com.davils.kiro.application.core.failure/ApplicationFailureSinks|{}ApplicationFailureSinks[0]
     final fun <get-ApplicationFailureSinks>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.knot.failure.sink/FailureSink> // com.davils.kiro.application.core.failure/ApplicationFailureSinks.<get-ApplicationFailureSinks>|<get-ApplicationFailureSinks>(){}[0]
 final val com.davils.kiro.application.core.kontext/Kontext // com.davils.kiro.application.core.kontext/Kontext|{}Kontext[0]
@@ -221,4 +299,4 @@ final val com.davils.kiro.application.core.translation/ApplicationTranslations /
 final val com.davils.kiro.application.core.ui/ApplicationInterfaces // com.davils.kiro.application.core.ui/ApplicationInterfaces|{}ApplicationInterfaces[0]
     final fun <get-ApplicationInterfaces>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.ui/ApplicationInterface> // com.davils.kiro.application.core.ui/ApplicationInterfaces.<get-ApplicationInterfaces>|<get-ApplicationInterfaces>(){}[0]
 
-final fun com.davils.kiro.application.core/kiro(kotlinx.coroutines/CoroutineScope = ..., kotlinx.coroutines/CoroutineDispatcher = ..., com.davils.kore.core.identity.generator/UuidGenerator<com.davils.kore.core.identity/UuidV7> = ..., kotlin/Function1<com.davils.kiro.application.core/ApplicationBuilder, kotlin/Unit>): com.davils.kiro.application.core/Application // com.davils.kiro.application.core/kiro|kiro(kotlinx.coroutines.CoroutineScope;kotlinx.coroutines.CoroutineDispatcher;com.davils.kore.core.identity.generator.UuidGenerator<com.davils.kore.core.identity.UuidV7>;kotlin.Function1<com.davils.kiro.application.core.ApplicationBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kiro.application.core/kiro(kotlinx.coroutines/CoroutineScope = ..., kotlinx.coroutines/CoroutineDispatcher = ..., com.davils.kore.core.identity.generator/UuidGenerator<com.davils.kore.core.identity/UuidV7> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Function1<com.davils.kiro.application.core/ApplicationBuilder, kotlin/Unit>): com.davils.kiro.application.core/Application // com.davils.kiro.application.core/kiro|kiro(kotlinx.coroutines.CoroutineScope;kotlinx.coroutines.CoroutineDispatcher;com.davils.kore.core.identity.generator.UuidGenerator<com.davils.kore.core.identity.UuidV7>;kotlin.collections.List<kotlin.String>;kotlin.Function1<com.davils.kiro.application.core.ApplicationBuilder,kotlin.Unit>){}[0]
