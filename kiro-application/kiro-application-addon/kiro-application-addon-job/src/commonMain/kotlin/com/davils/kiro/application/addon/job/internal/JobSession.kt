@@ -1,0 +1,195 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.job.internal
+
+import com.davils.kaddon.core.addon.AddonContext
+import com.davils.kaddon.core.extension.Extensions
+import com.davils.kaddon.core.health.HealthStatus
+import com.davils.katalog.core.FileSystem
+import com.davils.kiro.application.addon.job.JobBoard
+import com.davils.kiro.application.addon.job.JobDefinition
+import com.davils.kiro.application.addon.job.JobHandle
+import com.davils.kiro.application.addon.job.JobRefusal
+import com.davils.kiro.application.addon.job.JobResult
+import com.davils.kiro.application.addon.job.JobStatus
+import com.davils.kiro.application.addon.job.JobsConfiguration
+import com.davils.kron.core.JobId
+import com.davils.kron.core.JobStore
+import com.davils.kron.kaml.YamlJobStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.datetime.TimeZoneContext
+
+internal class JobSession(
+    context: AddonContext,
+    configuration: JobsConfiguration,
+    files: FileSystem,
+    definitions: Extensions<JobDefinition>,
+    private val overlays: Extensions<JobsOverlay>,
+) : JobBoard, JobOperations {
+    private val telemetry: JobTelemetry = JobTelemetry(context)
+    private val state: SessionState = SessionState(context, configuration, telemetry)
+    private val placements: Placements = Placements(state = state, operations = this)
+    private val overriding: Overriding = Overriding(state = state, placements = placements)
+    private val contributions: Contributions = Contributions(state, placements, definitions)
+    private val leadership: Leadership = Leadership(
+        state = state,
+        placements = placements,
+        exclusivity = Exclusivity(files),
+        store = YamlJobStore(KatalogRecordStorage(files, telemetry)),
+    )
+    private val helpers: CoroutineScope = childOf(context.scope)
+
+    override val jobs: StateFlow<List<JobHandle>> = state.entries.asStateFlow()
+
+    override val exclusivity: StateFlow<Boolean> = state.exclusive.asStateFlow()
+
+    override fun get(id: JobId): JobHandle? = state.entryOf(id)
+
+    override suspend fun schedule(definition: JobDefinition): JobResult = state.guard.withLock {
+        placements.added(definition = definition, origin = state.context.id, isContributed = false)
+    }
+
+    suspend fun begin() {
+        var isBegun = false
+        try {
+            state.overrides = settled()
+            state.zone = state.overrides.zone ?: state.configuration.zone ?: TimeZoneContext.System.currentTimeZone()
+            state.guard.withLock {
+                opened()
+                overriding.noticed(state.overrides)
+            }
+            val _ = helpers.launch { contributions.follow() }
+            val _ = helpers.launch { overriding.follow(overlays) }
+            val _ = helpers.launch { leadership.poll() }
+            telemetry.began(jobs = state.entries.value.size, isExclusive = state.exclusive.value)
+            isBegun = true
+        } finally {
+            if (!isBegun) withContext(NonCancellable) { close() }
+        }
+    }
+
+    suspend fun health(): HealthStatus {
+        val lanes = listOfNotNull(state.volatileLane.value, state.exclusiveLane.value)
+        if (lanes.isEmpty()) return HealthStatus.Down
+        val statuses = lanes.map { lane -> lane.health() } + telemetry.health()
+        return statuses.maxBy { status -> status.ordinal }
+    }
+
+    suspend fun close() {
+        val closing = state.guard.withLock { closed() }
+        helpers.cancel()
+        closing.forEach(Lane::stop)
+        val _ = withTimeoutOrNull(state.configuration.drainTimeout) { closing.forEach { lane -> lane.drain() } }
+        closing.forEach { lane -> lane.close() }
+        leadership.release()
+    }
+
+    override suspend fun pause(entry: JobEntry): JobResult = state.guard.withLock {
+        val refusal = refusalOf(entry)
+        if (refusal != null) return@withLock JobResult.Refused(refusal)
+        entry.isPausedByUser = true
+        entry.placement?.run { job.pause() }
+        JobResult.Done
+    }
+
+    override suspend fun resume(entry: JobEntry): JobResult = state.guard.withLock {
+        val refusal = refusalOf(entry) ?: JobRefusal.Disabled.takeUnless { entry.override.isEnabled }
+        if (refusal != null) return@withLock JobResult.Refused(refusal)
+        entry.isPausedByUser = false
+        entry.placement?.run { job.resume() }
+        JobResult.Done
+    }
+
+    override suspend fun runNow(entry: JobEntry): JobResult = state.guard.withLock {
+        val placement = entry.placement
+        val refusal = refusalOf(entry) ?: runRefusalOf(entry, isPlaced = placement != null)
+        if (refusal != null || placement == null) return@withLock JobResult.Refused(refusal ?: JobRefusal.Unknown)
+        placement.job.runNow()
+        JobResult.Done
+    }
+
+    override suspend fun cancel(entry: JobEntry): JobResult = state.guard.withLock {
+        val refusal = refusalOf(entry)
+        if (refusal != null) return@withLock JobResult.Refused(refusal)
+        placements.removed(entry)
+        JobResult.Done
+    }
+
+    override fun toString(): String = "JobSession($state)"
+
+    private suspend fun settled(): Overrides {
+        val found = overlays.values.value
+        val overlay = found.firstOrNull()?.value ?: return Overrides.None
+        return overlay.overrides.filterNotNull().first()
+    }
+
+    private suspend fun opened() {
+        state.probe.value = Lane.probe(context = state.context, configuration = state.configuration, zone = state.zone)
+        state.volatileLane.value = state.opened(name = Lane.VOLATILE, store = JobStore.None)
+        leadership.attempt(isFirst = true)
+        state.configuration.definitions.forEach { definition -> declared(definition) }
+    }
+
+    private suspend fun declared(definition: JobDefinition) {
+        val result = placements.added(definition = definition, origin = state.context.id, isContributed = false)
+        if (result is JobResult.Refused) telemetry.refused(definition.id, result.refusal)
+        check(result == JobResult.Done) { "The job ${definition.id} of the application was refused: $result" }
+    }
+
+    private fun closed(): List<Lane> {
+        if (state.isClosed) return emptyList()
+        state.isClosed = true
+        val lanes = listOfNotNull(state.volatileLane.value, state.exclusiveLane.value, state.probe.value)
+        state.volatileLane.value = null
+        state.exclusiveLane.value = null
+        state.probe.value = null
+        return lanes
+    }
+
+    private fun refusalOf(entry: JobEntry): JobRefusal? {
+        val closed = JobRefusal.Closed.takeIf { state.isClosed }
+        val unknown = JobRefusal.Unknown.takeIf { entry !in state.entries.value }
+        return closed ?: unknown
+    }
+
+    private fun runRefusalOf(entry: JobEntry, isPlaced: Boolean): JobRefusal? {
+        val disabled = JobRefusal.Disabled.takeUnless { entry.override.isEnabled }
+        val isWaiting = !isPlaced && entry.definition.isPersistent && !state.exclusive.value
+        val standby = JobRefusal.Standby.takeIf { isWaiting }
+        val completed = JobRefusal.Completed.takeIf { entry.status.value == JobStatus.Completed }
+        return disabled ?: standby ?: completed
+    }
+
+    private companion object {
+        fun childOf(scope: CoroutineScope): CoroutineScope {
+            val parent = scope.coroutineContext
+            return CoroutineScope(parent + SupervisorJob(parent[Job]))
+        }
+    }
+}

@@ -1,0 +1,273 @@
+public abstract interface class com/davils/kiro/application/addon/job/JobBoard {
+	public abstract fun get-i9XN-qI (Ljava/lang/String;)Lcom/davils/kiro/application/addon/job/JobHandle;
+	public abstract fun getExclusivity ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getJobs ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun schedule (Lcom/davils/kiro/application/addon/job/JobDefinition;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/application/addon/job/JobDefinition : com/davils/kore/core/validation/Validatable {
+	public final fun getId-YTacQAU ()Ljava/lang/String;
+	public final fun getTrigger ()Lcom/davils/kron/core/trigger/Trigger;
+	public final fun isPersistent ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/job/JobDefinitionBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public final fun action (Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun isPersistent ()Z
+	public final fun options (Lkotlin/jvm/functions/Function1;)V
+	public final fun setPersistent (Z)V
+}
+
+public final class com/davils/kiro/application/addon/job/JobDefinitionsKt {
+	public static final fun getJobDefinitions ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+	public static final fun jobDefinition-bhcYqak (Ljava/lang/String;Lcom/davils/kron/core/trigger/Trigger;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/job/JobDefinition;
+}
+
+public abstract interface class com/davils/kiro/application/addon/job/JobHandle {
+	public abstract fun cancel (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getDefinition ()Lcom/davils/kiro/application/addon/job/JobDefinition;
+	public fun getId-YTacQAU ()Ljava/lang/String;
+	public abstract fun getLastRun ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getOrigin-nnLEHfM ()Ljava/lang/String;
+	public abstract fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun pause (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun resume (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun runNow (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/application/addon/job/JobRefusal {
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$Closed : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$Closed;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$Completed : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$Completed;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$Disabled : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$Disabled;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$Duplicate : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$Duplicate;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$FailedOptions : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$FailedOptions;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$Full : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$Full;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$Invalid : com/davils/kiro/application/addon/job/JobRefusal {
+	public final fun getReport ()Lcom/davils/kore/core/validation/report/ValidationReport;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$PersistenceInOptions : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$PersistenceInOptions;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$Standby : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$Standby;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$UnboundedTimeout : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$UnboundedTimeout;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobRefusal$Unknown : com/davils/kiro/application/addon/job/JobRefusal {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobRefusal$Unknown;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/job/JobResult {
+}
+
+public final class com/davils/kiro/application/addon/job/JobResult$Done : com/davils/kiro/application/addon/job/JobResult {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobResult$Done;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobResult$Refused : com/davils/kiro/application/addon/job/JobResult {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRefusal ()Lcom/davils/kiro/application/addon/job/JobRefusal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobScope {
+	public final fun getAddons ()Lcom/davils/kaddon/core/addon/AddonLookup;
+	public final fun getFiredAt ()Lkotlin/time/Instant;
+	public final fun getId-YTacQAU ()Ljava/lang/String;
+	public final fun getLastRun ()Lcom/davils/kron/core/JobRun;
+	public final fun getScheduledAt ()Lkotlin/time/Instant;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/job/JobStatus {
+}
+
+public final class com/davils/kiro/application/addon/job/JobStatus$Completed : com/davils/kiro/application/addon/job/JobStatus {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobStatus$Completed;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobStatus$Disabled : com/davils/kiro/application/addon/job/JobStatus {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobStatus$Disabled;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobStatus$Paused : com/davils/kiro/application/addon/job/JobStatus {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobStatus$Paused;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobStatus$Pending : com/davils/kiro/application/addon/job/JobStatus {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobStatus$Pending;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobStatus$Running : com/davils/kiro/application/addon/job/JobStatus {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobStatus$Running;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobStatus$Standby : com/davils/kiro/application/addon/job/JobStatus {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/JobStatus$Standby;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobStatus$Waiting : com/davils/kiro/application/addon/job/JobStatus {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNext ()Lkotlin/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getDefaultTimeout-UwyO8pc ()J
+	public final fun getDrainTimeout-UwyO8pc ()J
+	public final fun getFailureThreshold ()I
+	public final fun getMaxJobs ()I
+	public final fun getParallelism ()I
+	public final fun getStandbyPoll-UwyO8pc ()J
+	public final fun getZone ()Lkotlinx/datetime/TimeZone;
+	public final fun job (Lcom/davils/kiro/application/addon/job/JobDefinition;)V
+	public final fun job-bhcYqak (Ljava/lang/String;Lcom/davils/kron/core/trigger/Trigger;Lkotlin/jvm/functions/Function1;)V
+	public final fun setDefaultTimeout-LRDsOJo (J)V
+	public final fun setDrainTimeout-LRDsOJo (J)V
+	public final fun setFailureThreshold (I)V
+	public final fun setMaxJobs (I)V
+	public final fun setParallelism (I)V
+	public final fun setStandbyPoll-LRDsOJo (J)V
+	public final fun setZone (Lkotlinx/datetime/TimeZone;)V
+}
+
+public final class com/davils/kiro/application/addon/job/JobsConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getDefaultTimeout-UwyO8pc ()J
+	public final fun getDefinitions ()Ljava/util/List;
+	public final fun getDrainTimeout-UwyO8pc ()J
+	public final fun getFailureThreshold ()I
+	public final fun getMaxJobs ()I
+	public final fun getParallelism ()I
+	public final fun getStandbyPoll-UwyO8pc ()J
+	public final fun getZone ()Lkotlinx/datetime/TimeZone;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract class com/davils/kiro/application/addon/job/JobsEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kiro/application/addon/job/JobsEvent$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobsEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kiro/application/addon/job/JobsEvent$Disabled : com/davils/kiro/application/addon/job/JobsEvent {
+	public final fun getId-YTacQAU ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobsEvent$Enabled : com/davils/kiro/application/addon/job/JobsEvent {
+	public final fun getId-YTacQAU ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobsEvent$ExclusivityChanged : com/davils/kiro/application/addon/job/JobsEvent {
+	public final fun isHeld ()Z
+}
+
+public final class com/davils/kiro/application/addon/job/JobsEvent$Refused : com/davils/kiro/application/addon/job/JobsEvent {
+	public final fun getId-YTacQAU ()Ljava/lang/String;
+	public final fun getRefusal ()Lcom/davils/kiro/application/addon/job/JobRefusal;
+}
+
+public final class com/davils/kiro/application/addon/job/JobsEvent$Rescheduled : com/davils/kiro/application/addon/job/JobsEvent {
+	public final fun getId-YTacQAU ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/JobsKt {
+	public static final fun getJobs ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kiro/application/addon/job/Limits {
+	public static final field DEFAULT_FAILURE_THRESHOLD I
+	public static final field DEFAULT_MAX_JOBS I
+	public static final field DEFAULT_PARALLELISM I
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/Limits;
+	public static final field MAX_FAILURE_THRESHOLD I
+	public static final field MAX_JOBS I
+	public static final field MAX_OVERRIDES I
+	public static final field MAX_PARALLELISM I
+	public final fun getDEFAULT_DRAIN-UwyO8pc ()J
+	public final fun getDEFAULT_STANDBY_POLL-UwyO8pc ()J
+	public final fun getDEFAULT_TIMEOUT-UwyO8pc ()J
+	public final fun getMAX_DRAIN-UwyO8pc ()J
+	public final fun getMAX_STANDBY_POLL-UwyO8pc ()J
+	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+	public final fun getMIN_DRAIN-UwyO8pc ()J
+	public final fun getMIN_STANDBY_POLL-UwyO8pc ()J
+	public final fun getMIN_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kiro/application/addon/job/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/job/ViolationCodes;
+	public final fun getDUPLICATE_JOB-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_CRON-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_DRAIN-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_FAILURE_THRESHOLD-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_MAX_JOBS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_PARALLELISM-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_STANDBY_POLL-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_ACTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_JOBS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getUNKNOWN_ZONE-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/job/config/JobsConfigurationsKt {
+	public static final field DEFAULT_ENVIRONMENT_PREFIX Ljava/lang/String;
+	public static final fun jobs (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;)V
+	public static synthetic fun jobs$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
