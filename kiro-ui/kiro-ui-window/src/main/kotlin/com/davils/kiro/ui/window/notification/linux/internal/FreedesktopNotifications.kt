@@ -18,6 +18,8 @@
 
 package com.davils.kiro.ui.window.notification.linux.internal
 
+import com.davils.kiro.platform.foreign.dbus.DbusAddress
+import com.davils.kiro.platform.foreign.dbus.DbusConnection
 import com.davils.kiro.ui.window.notification.NotificationHost
 import com.davils.kiro.ui.window.notification.NotificationHosts
 import com.davils.kiro.ui.window.notification.NotificationIdentity

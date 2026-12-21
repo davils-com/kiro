@@ -10,6 +10,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 
 | Module | Artifact | Purpose |
 |---|---|---|
+| `kiro-platform/kiro-platform-foreign` | `com.davils:kiro-platform-foreign` | Native functions through `java.lang.foreign` and the session bus of a Linux desktop, on the JVM only; everything in it is `@DavilsInternal` |
 | `kiro-ui/kiro-ui-core` | `com.davils:kiro-ui-core` | The theme: color roles, typography and the bundled fonts, radii and continuous corners, spacing, the sizes of controls, border widths, elevation, motion, the focus ring, icon tokens, interaction states and the `ComponentStyles` registry |
 | `kiro-ui/kiro-ui-icons` | `com.davils:kiro-ui-icons` | The `Icon` composable and the complete Lucide set, generated from the SVGs of the pinned Lucide release |
 | `kiro-ui/kiro-ui-components` | `com.davils:kiro-ui-components` | The components, from buttons and inputs to menus, dialogs, tables, calendars and charts |
@@ -30,8 +31,10 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-application/kiro-application-addon/kiro-application-addon-config` | `com.davils:kiro-application-addon-config` | The `Config` addon: the configurations of an application with konfig, and the block `crashReports` |
 | `kiro-application/kiro-application-addon/kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon, on the JVM only: the splash screen of the start, the tray and the notifications |
 | `kiro-application/kiro-application-addon/kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon, the only part of Kiro that touches a file, with Katalog |
+| `kiro-application/kiro-application-addon/kiro-application-addon-job` | `com.davils:kiro-application-addon-job` | The `Jobs` addon: recurring, delayed and one-time jobs with kron, persistent jobs in one instance at a time behind a lock, and the block `jobs()` of `Config` for administrators |
 | `kiro-application/kiro-application-addon/kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon, which runs kheck |
 | `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon, which ties an application to the process of the JVM or to the window of the browser through Knot |
+| `kiro-application/kiro-application-addon/kiro-application-addon-secret` | `com.davils:kiro-application-addon-secret` | The `Secrets` addon: the encrypted vault, its key guards, the keychains of the systems, the lock and the audit trail |
 | `kiro-application/kiro-application-addon/kiro-application-addon-shortcut` | `com.davils:kiro-application-addon-shortcut` | The `Shortcuts` addon: actions, contexts and key sequences, the keymap with its conflicts, the host that carries them out, the overview and the capture of keys; it knows nothing of the navigation, which builds on it |
 | `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
 | `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | `testApplication`, and the test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory |
@@ -47,8 +50,8 @@ The root package of a module is `com.davils.kiro.<module without kiro- and with 
 
 ## Targets
 
-Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`
-and `kiro-application-addon-desktop`.
+Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`,
+`kiro-application-addon-desktop` and `kiro-platform-foreign`.
 
 - `kiro-application-core` has no user interface, no Compose and no code of a platform. It applies `kiro.kotlin-library`
   and holds `kiro { }` in its root package, the extension points of an application in `failure`, `logging`,
@@ -160,13 +163,13 @@ The test rules of Kore apply. In addition:
   for `kiro-ui-icons`, `kiro.gallery` for `kiro-gallery`, `kiro.desktop-library` for `kiro-ui-window` and
   `kiro-application-addon-desktop`, `kiro.kotlin-library` for `kiro-application-core`,
   `kiro-application-addon-filesystem`, `kiro-application-addon-logging` and `kiro-application-addon-process`,
-  `kiro.serialization-library` for `kiro-application-addon-config`, `kiro.ui-serialization-library` for
-  `kiro-application-addon-navigation` and `kiro-application-addon-shortcut`, `kiro.ui-library` for the other
-  modules, among them `kiro-application-testing`, `kiro.kotlin-library` for `kiro-translation-core`,
-  `kiro.jvm-library` for `kiro-translation-compiler`, `kiro.language-data` for `kiro-translation-data`,
-  `kiro.gradle-plugin` for `kiro-application-gradle` and `kiro.serialization-library` for
-  `kiro-application-addon-translation`. A module with texts of its own applies `kiro.translations` as well and names
-  its package and its bundle.
+  `kiro.serialization-library` for `kiro-application-addon-config` and `kiro-application-addon-job`,
+  `kiro.ui-serialization-library` for `kiro-application-addon-navigation` and `kiro-application-addon-shortcut`,
+  `kiro.ui-library` for the other modules, among them `kiro-application-testing`, `kiro.kotlin-library` for
+  `kiro-translation-core`, `kiro.jvm-library` for `kiro-translation-compiler`, `kiro.language-data` for
+  `kiro-translation-data`, `kiro.gradle-plugin` for `kiro-application-gradle` and `kiro.serialization-library` for
+  `kiro-application-addon-translation`. A module with texts of its own applies `kiro.translations` as well and names its
+  package and its bundle.
 - The convention plugins follow Kore, with `kiro.` instead of `kore.`. Kiro adds:
 
   | Plugin | Configures |
@@ -209,10 +212,10 @@ The test rules of Kore apply. In addition:
 ## Application framework
 
 The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation`, `Shortcuts`, `Desktop`, `Logging`,
-`Process`, `FileSystem`, `Config` and `Translation` in the modules of `kiro-application-addon`; the addon system is
-[Kaddon](https://github.com/davils-com/kaddon). An application describes itself with `kiro { }` and installs the addons
-of Kiro next to its own in its `kaddon { }`, such as `install(Navigation) { … }` and `install(Process)`. There is no
-other kind of addon and no block of `kiro { }` for one. These rules keep them fit for critical infrastructure:
+`Process`, `FileSystem`, `Config`, `Secrets`, `Jobs` and `Translation` in the modules of `kiro-application-addon`; the
+addon system is [Kaddon](https://github.com/davils-com/kaddon). An application describes itself with `kiro { }` and
+installs the addons of Kiro next to its own in its `kaddon { }`, such as `install(Navigation) { … }` and
+`install(Process)`. There is no other kind of addon and no block of `kiro { }` for one. These rules keep them fit for critical infrastructure:
 
 - **`kiro { }` only wires.** It creates the event bus, the meters, the shutdown and the failure handler, hands them to
   one host of Kaddon and takes the builders of Kaddon and Knot as they are, never a copy of one. The host, its
@@ -261,8 +264,8 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
 
 - **Only `FileSystem` touches a file.** Every other module of Kiro reads and writes through the file system of Katalog
   that the addon hands out, by the schemes `config`, `data`, `cache`, `state`, `logs`, `system` and `policy`. The one
-  exception is `TransferFile` of `kiro-ui-transfer`, which reads, never writes, a file a person dropped or pasted, up to
-  a limit the caller names; `kiro-ui` cannot depend on an addon.
+  exception is `TransferFile` of `kiro-ui-transfer`, which reads, never writes, a file a person dropped or pasted through
+  `katalog-files`, up to a limit the caller names; `kiro-ui` cannot depend on an addon.
 - **`FileSystem` is the second exception to "its stop closes".** It closes in the phase `Flush` after the task
   `kiro.<name>.logging`, whose name a test guards, because the logging may write to a file until then, and in its stop
   only when it is unloaded.
@@ -280,6 +283,52 @@ other kind of addon and no block of `kiro { }` for one. These rules keep them fi
   is never written over.
 - **No record, event or `toString` shows a value**, and a definition with secrets refuses them in plain text. The one
   exception is a binding of `Shortcuts` that was read and checked, because a conflict cannot be found without its keys.
+
+## Secrets
+
+- **Files go through Katalog only.** The addons use the file system `FileSystem` hands out, a module below them
+  `katalog-files`, and neither ever `java.nio.file` or `java.io`. That holds for tests and their fixtures as well.
+- **The file comes first, the keychain second.** A change is written to the file, and then the root key and the revision
+  to the keychain, so a stop in between never locks anyone out. `VaultStore` is the only place that does either.
+- **A vault never gets weaker by itself.** Only `KeychainFailure.Absent` leads to a passphrase, and only for a new
+  vault. Every other failure is told and leaves the vault closed.
+- **Everything that is read from the file is hostile.** `ByteReader` checks a length before it takes it, `AttackTest`
+  changes every byte, and a new field of the file is part of what is authenticated.
+- **A new kind of failure is a value of `SecretFailure`**, never an exception that leaves the addon.
+- **No value leaves the vault but through a block.** No record, event, line of the audit trail, exception or `toString`
+  shows one; `AttackTest` looks for it.
+- **A keychain keeps `keepsItsContract`.** The test runs against fakes everywhere, against the Credential Manager on the
+  pipeline, and against the one of this computer with `KIRO_KEYCHAIN_TESTS=true`. It uses names of its own below
+  `com.davils.kiro.test` and deletes them.
+- **What the numbers of Windows and macOS mean** comes from their headers and is never guessed.
+
+## Jobs
+
+`Jobs` runs the jobs of an application with [kron](https://github.com/davils-com/kron) and builds no scheduler of its
+own. These rules keep it fit for critical infrastructure:
+
+- **The settings come before the first run.** The jobs are scheduled in `started { }`, once every addon started, so the
+  settings of `jobs()` in `Config` apply before any job fires. A job the application describes and that is refused
+  refuses the start, logged with its id and its `JobRefusal`; a job an addon contributes is refused, logged, published
+  and degrades the health.
+- **Every run is bounded.** The options of a job start at `defaultTimeout`, and an infinite timeout is refused. kron
+  takes its `JobBuilder` as it is; `isPersistent` belongs to the definition, and options that change it are refused.
+  A definition is checked on a stopped scheduler of kron before it is scheduled, so even a job in standby is checked.
+- **Persistent jobs run in one instance at a time.** They run on a scheduler of their own that exists only while the
+  instance holds the lock `state://jobs/jobs.lock`; their records lie next to it. An instance without the lock shows them
+  in `Standby` and tries again every `standbyPoll`; one that loses the lock closes that scheduler at once, without
+  draining, and never deletes a record it does not own. A closed scheduler waits up to two seconds for its cancelled
+  runs before the lock is released.
+- **The administrator wins and fails closed.** A disabled job is never scheduled or is paused, refuses `resume` and
+  `runNow`, and stays disabled while the settings are withdrawn. A changed trigger or timeout cancels the job and
+  schedules it anew.
+- **Storage never stops a job.** `KatalogRecordStorage` writes a record to a temporary file and moves it, never throws,
+  reads at most what `RecordLimits` allows and reports a failure through the health and one record per job until it
+  heals.
+- **What its start opens, its stop closes**: the schedulers drain for at most `drainTimeout` together, then close, and
+  the lock is released; no task of the shutdown is added.
+- **Nothing leaks.** Records, events and `toString` show ids, states, counts and the names of refusals and failures,
+  never an action, a cron text of the settings or the message of an exception.
 
 ## Transfer and notifications
 

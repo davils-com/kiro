@@ -36,6 +36,7 @@ check:
       - ":kiro-ui:kiro-ui-map:clean"
       - ":kiro-ui:kiro-ui-transfer:clean"
       - ":kiro-ui:kiro-ui-motion:clean"
+      - ":kiro-platform:kiro-platform-foreign:clean"
       - ":kiro-ui:kiro-ui-window:clean"
       - ":kiro-application:kiro-application-core:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:clean"
@@ -43,6 +44,7 @@ check:
       - ":kiro-application:kiro-application-addon:kiro-application-addon-filesystem:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-logging:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-process:clean"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-secret:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-shortcut:clean"
       - ":kiro-application:kiro-application-testing:clean"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:clean"
@@ -64,6 +66,7 @@ check:
       - ":kiro-ui:kiro-ui-map:jvmJar"
       - ":kiro-ui:kiro-ui-transfer:jvmJar"
       - ":kiro-ui:kiro-ui-motion:jvmJar"
+      - ":kiro-platform:kiro-platform-foreign:jar"
       - ":kiro-ui:kiro-ui-window:jar"
       - ":kiro-application:kiro-application-core:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:jar"
@@ -71,6 +74,7 @@ check:
       - ":kiro-application:kiro-application-addon:kiro-application-addon-filesystem:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-logging:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-process:jvmJar"
+      - ":kiro-application:kiro-application-addon:kiro-application-addon-secret:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-shortcut:jvmJar"
       - ":kiro-application:kiro-application-testing:jvmJar"
       - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:jvmJar"
@@ -92,6 +96,7 @@ check:
       - "kiro-ui/kiro-ui-map/build/libs/*.jar"
       - "kiro-ui/kiro-ui-transfer/build/libs/*.jar"
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
+      - "kiro-platform/kiro-platform-foreign/build/libs/*.jar"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-desktop/build/libs/*.jar"
@@ -99,6 +104,7 @@ check:
       - "kiro-application/kiro-application-addon/kiro-application-addon-filesystem/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-logging/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-process/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-secret/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-shortcut/build/libs/*.jar"
       - "kiro-application/kiro-application-testing/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-navigation/build/libs/*.jar"
@@ -146,6 +152,7 @@ publish:
     - ":kiro-ui:kiro-ui-map:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-transfer:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-motion:publishAllPublicationsToDavilsRepository"
+    - ":kiro-platform:kiro-platform-foreign:publishAllPublicationsToDavilsRepository"
     - ":kiro-ui:kiro-ui-window:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-core:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-desktop:publishAllPublicationsToDavilsRepository"
@@ -153,6 +160,7 @@ publish:
     - ":kiro-application:kiro-application-addon:kiro-application-addon-filesystem:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-logging:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-process:publishAllPublicationsToDavilsRepository"
+    - ":kiro-application:kiro-application-addon:kiro-application-addon-secret:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-shortcut:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-testing:publishAllPublicationsToDavilsRepository"
     - ":kiro-application:kiro-application-addon:kiro-application-addon-navigation:publishAllPublicationsToDavilsRepository"
@@ -279,6 +287,9 @@ release:
       - path: com/davils/kiro-ui-motion
         artifact: kiro-ui-motion
         task: ":kiro-ui:kiro-ui-motion:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-foreign
+        artifact: kiro-platform-foreign
+        task: ":kiro-platform:kiro-platform-foreign:publishMavenPublicationToDavilsRepository"
       - path: com/davils/kiro-ui-window
         artifact: kiro-ui-window
         task: ":kiro-ui:kiro-ui-window:publishMavenPublicationToDavilsRepository"
@@ -330,6 +341,15 @@ release:
       - path: com/davils/kiro-application-addon-process
         artifact: kiro-application-addon-process
         task: ":kiro-application:kiro-application-addon:kiro-application-addon-process:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-secret-jvm
+        artifact: kiro-application-addon-secret-jvm
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-secret:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-secret-wasm-js
+        artifact: kiro-application-addon-secret-wasm-js
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-secret:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kiro-application-addon-secret
+        artifact: kiro-application-addon-secret
+        task: ":kiro-application:kiro-application-addon:kiro-application-addon-secret:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kiro-application-addon-shortcut-jvm
         artifact: kiro-application-addon-shortcut-jvm
         task: ":kiro-application:kiro-application-addon:kiro-application-addon-shortcut:publishJvmPublicationToDavilsRepository"
@@ -413,6 +433,7 @@ release:
       - "kiro-ui/kiro-ui-transfer/build/libs/*.klib"
       - "kiro-ui/kiro-ui-motion/build/libs/*.jar"
       - "kiro-ui/kiro-ui-motion/build/libs/*.klib"
+      - "kiro-platform/kiro-platform-foreign/build/libs/*.jar"
       - "kiro-ui/kiro-ui-window/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.jar"
       - "kiro-application/kiro-application-core/build/libs/*.klib"
@@ -425,6 +446,8 @@ release:
       - "kiro-application/kiro-application-addon/kiro-application-addon-logging/build/libs/*.klib"
       - "kiro-application/kiro-application-addon/kiro-application-addon-process/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-process/build/libs/*.klib"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-secret/build/libs/*.jar"
+      - "kiro-application/kiro-application-addon/kiro-application-addon-secret/build/libs/*.klib"
       - "kiro-application/kiro-application-addon/kiro-application-addon-shortcut/build/libs/*.jar"
       - "kiro-application/kiro-application-addon/kiro-application-addon-shortcut/build/libs/*.klib"
       - "kiro-application/kiro-application-testing/build/libs/*.jar"

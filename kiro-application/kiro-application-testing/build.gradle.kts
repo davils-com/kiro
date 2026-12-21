@@ -22,12 +22,13 @@ kreate {
     project {
         description = "Test support for applications of Kiro: an application that leaves the process alone, a test host with the navigation, recording page and " +
             "window routers, scripted guards, a fake window platform, a snapshot store in memory and a fake window " +
-            "handle that renders a shell without a router."
+            "handle that renders a shell without a router, a keychain in memory and a scripted question for a passphrase."
     }
 }
 
 dependencies {
     commonMainApi(project(":kiro-application:kiro-application-core"))
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-navigation"))
+    commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-secret"))
     commonMainApi(libs.kaddon.testing)
 }

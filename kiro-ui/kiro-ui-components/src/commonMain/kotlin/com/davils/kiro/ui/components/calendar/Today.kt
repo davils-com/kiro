@@ -22,6 +22,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
@@ -38,7 +39,7 @@ public val LocalClock: ProvidableCompositionLocal<Clock> = staticCompositionLoca
  * @since 1.0.0
  */
 public val LocalTimeZone: ProvidableCompositionLocal<TimeZone> =
-    staticCompositionLocalOf { TimeZone.currentSystemDefault() }
+    staticCompositionLocalOf { TimeZoneContext.System.currentTimeZone() }
 
 /**
  * Returns the current date of [LocalClock] in [LocalTimeZone].

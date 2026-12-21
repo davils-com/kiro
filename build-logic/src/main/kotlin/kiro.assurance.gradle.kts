@@ -113,6 +113,7 @@ kreate {
             enabled = isRoot
             members = setOf(
                 ":",
+                ":kiro-platform:kiro-platform-foreign",
                 ":kiro-ui:kiro-ui-core",
                 ":kiro-ui:kiro-ui-icons",
                 ":kiro-ui:kiro-ui-components",
@@ -138,6 +139,7 @@ kreate {
                 ":kiro-application:kiro-application-addon:kiro-application-addon-logging",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-navigation",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-process",
+                ":kiro-application:kiro-application-addon:kiro-application-addon-secret",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-shortcut",
                 ":kiro-application:kiro-application-addon:kiro-application-addon-translation",
                 ":kiro-gallery",

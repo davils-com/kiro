@@ -32,6 +32,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.editableText
+import androidx.compose.ui.semantics.inputText
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import com.davils.kiro.ui.components.input.InputOptions
@@ -40,6 +44,8 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.focus.textInput
+
+private const val BULLET: String = "\u2022"
 
 private val secureKeyboard: KeyboardOptions = KeyboardOptions(
     keyboardType = KeyboardType.Password,
@@ -81,7 +87,7 @@ internal fun TextFieldCore(
             true -> {
                 BasicSecureTextField(
                     state = field.state,
-                    modifier = typed,
+                    modifier = typed.concealing(text.value),
                     enabled = enabled,
                     readOnly = options.isReadOnly,
                     inputTransformation = field,
@@ -111,6 +117,12 @@ internal fun TextFieldCore(
             }
         }
     }
+}
+
+private fun Modifier.concealing(value: String): Modifier = semantics {
+    val concealed = AnnotatedString(BULLET.repeat(value.length))
+    editableText = concealed
+    inputText = concealed
 }
 
 private fun alignmentOf(isSingleLine: Boolean): Alignment {

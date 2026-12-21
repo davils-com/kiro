@@ -16,19 +16,31 @@
 
 package com.davils.kiro.application.gradle.fixture
 
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.Entry
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.copy
+import com.davils.katalog.files.create
+import com.davils.katalog.files.ensureDirectory
+import com.davils.katalog.files.exists
+import com.davils.katalog.files.infoOrNull
+import com.davils.katalog.files.readText
+import com.davils.katalog.files.toNioPath
+import com.davils.katalog.files.walk
+import com.davils.katalog.files.write
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
+import java.io.StringReader
 import java.util.Properties
-import kotlin.io.path.Path
-import kotlin.io.path.bufferedReader
-import kotlin.io.path.createDirectories
-import kotlin.io.path.createTempDirectory
-import kotlin.io.path.readText
-import kotlin.io.path.writeText
+import kotlin.uuid.Uuid
 
 private const val FIXTURE: String = "/com/davils/kiro/application/gradle/fixture/"
 
@@ -38,19 +50,26 @@ private const val BACKSLASH: String = "\\"
 
 private const val CLASSPATHS: String = "kiro.test.classpaths"
 
-private val skipped: Set<String> = setOf("build", ".gradle", ".kotlin")
+private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
 
-private val classpaths: Properties by lazy(::loadClasspaths)
+private val disk: Disk = diskOn()
 
-private fun loadClasspaths(): Properties {
+private suspend fun folderOf(name: String): DiskDirectory {
+    val folder = disk.temp.directory("$name-${Uuid.random()}")
+    folder.create { ownerOnly() }
+    return folder
+}
+
+private suspend fun loadClasspaths(): Properties {
     val location = System.getProperty(CLASSPATHS) ?: error("The system property $CLASSPATHS is missing")
     val properties = Properties()
-    val file = Path(location)
-    file.bufferedReader().use { reader -> properties.load(reader) }
+    val text = disk.file(location).readText()
+    StringReader(text).use { reader -> properties.load(reader) }
     return properties
 }
 
-private fun classpathOf(property: String): List<File> {
+private suspend fun classpathOf(property: String): List<File> {
+    val classpaths = loadClasspaths()
     val value = classpaths.getProperty(property).orEmpty()
     val entries = value.split(File.pathSeparator)
     return entries.filter(String::isNotEmpty).map(::File)
@@ -64,74 +83,59 @@ internal fun fixture(name: String): String {
     return String(bytes, Charsets.UTF_8)
 }
 
-internal class Consumer(val directory: Path, private val cache: Path, private val isInProcess: Boolean) {
-    init {
-        write(path = "settings.gradle", content = fixture("settings.gradle"))
-        write(path = "gradle.properties", content = properties())
+internal class Consumer private constructor(
+    private val directory: DiskDirectory,
+    private val cache: DiskDirectory,
+    private val isInProcess: Boolean,
+) {
+    suspend fun write(path: String, content: String) {
+        directory.file(path).write(content) { createParents() }
     }
 
-    fun write(path: String, content: String) {
-        val target = directory.resolve(path)
-        target.parent.createDirectories()
-        target.writeText(content)
-    }
+    suspend fun read(path: String): String = directory.file(path).readText()
 
-    fun read(path: String): String = directory.resolve(path).readText()
+    suspend fun exists(path: String): Boolean = directory.file(path).exists()
 
-    fun exists(path: String): Boolean = Files.exists(directory.resolve(path))
-
-    fun files(path: String): List<String> {
-        val folder = directory.resolve(path)
-        if (!Files.isDirectory(folder)) return emptyList()
-        val names = Files.walk(folder).use { paths ->
-            val found = paths.filter(Files::isRegularFile)
-            found.map { file -> folder.relativize(file).joinToString(SEPARATOR) }.toList()
-        }
+    suspend fun files(path: String): List<String> {
+        val folder = directory.directory(path)
+        if (folder.infoOrNull()?.isDirectory != true) return emptyList()
+        val found = folder.walk().filter { entry -> entry.info.isFile }
+        val names = found.map { entry -> entry.relativePath.names.joinToString(SEPARATOR) }.toList()
         return names.sorted()
     }
 
-    fun build(vararg arguments: String): BuildResult = runner(arguments.toList()).build()
+    suspend fun build(vararg arguments: String): BuildResult = runner(arguments.toList()).build()
 
-    fun fail(vararg arguments: String): BuildResult = runner(arguments.toList()).buildAndFail()
+    suspend fun fail(vararg arguments: String): BuildResult = runner(arguments.toList()).buildAndFail()
 
-    fun copy(): Consumer {
-        val target = createTempDirectory("kiro-consumer")
-        Files.walk(directory).use { paths ->
-            val kept = paths.filter { path -> isKept(directory.relativize(path)) }
-            kept.forEach { path ->
-                val relative = directory.relativize(path)
-                copyTo(source = path, target = target.resolve(relative.toString()))
-            }
-        }
-        return Consumer(directory = target, cache = cache, isInProcess = isInProcess)
+    suspend fun copy(): Consumer {
+        val target = folderOf("kiro-consumer")
+        val kept = directory.walk { exclude("build", ".gradle", ".kotlin") }
+        kept.collect { found -> copyTo(source = found.entry, target = target.path.resolve(found.relativePath)) }
+        return prepared(directory = target, cache = cache, isInProcess = isInProcess)
     }
 
-    private fun isKept(relative: Path): Boolean {
-        val first = relative.firstOrNull() ?: return true
-        return first.toString() !in skipped
-    }
-
-    private fun copyTo(source: Path, target: Path) {
-        if (Files.isDirectory(source)) {
-            target.createDirectories()
+    private suspend fun copyTo(source: Entry, target: FilePath) {
+        if (source is DiskDirectory) {
+            val _ = disk.ensureDirectory(target)
             return
         }
-        Files.copy(source, target)
+        disk.copy(from = source.path, to = target)
     }
 
-    private fun runner(arguments: List<String>): GradleRunner {
+    private suspend fun runner(arguments: List<String>): GradleRunner {
         val runner = GradleRunner.create()
-        runner.withProjectDir(directory.toFile())
+        runner.withProjectDir(directory.path.toNioPath().toFile())
         runner.withPluginClasspath(classpathOf("kiro.test.plugin"))
         runner.withDebug(isInProcess)
         return runner.withArguments(arguments + "--stacktrace")
     }
 
-    private fun properties(): String {
+    private suspend fun properties(): String {
         val lines = listOf(
             "kotlin.stdlib.default.dependency=false",
             "kotlin.daemon.jvmargs=-Xmx1g",
-            "kiroCache=${portable(cache.toString())}",
+            "kiroCache=${portable("${cache.path}")}",
             "kiroCompiler=${property("kiro.test.compiler")}",
             "kiroJvm=${property("kiro.test.jvm")}",
             "kiroWasm=${property("kiro.test.wasm")}",
@@ -139,17 +143,24 @@ internal class Consumer(val directory: Path, private val cache: Path, private va
         return lines.joinToString(separator = "\n", postfix = "\n")
     }
 
-    private fun property(name: String): String {
+    private suspend fun property(name: String): String {
         val paths = classpathOf(name).map { file -> portable(file.path) }
         return paths.joinToString(File.pathSeparator)
     }
 
     companion object {
-        fun create(isInProcess: Boolean = true): Consumer = Consumer(
-            directory = createTempDirectory("kiro-consumer"),
-            cache = createTempDirectory("kiro-cache"),
+        suspend fun create(isInProcess: Boolean = true): Consumer = prepared(
+            directory = folderOf("kiro-consumer"),
+            cache = folderOf("kiro-cache"),
             isInProcess = isInProcess,
         )
+
+        private suspend fun prepared(directory: DiskDirectory, cache: DiskDirectory, isInProcess: Boolean): Consumer {
+            val consumer = Consumer(directory = directory, cache = cache, isInProcess = isInProcess)
+            consumer.write(path = "settings.gradle", content = fixture("settings.gradle"))
+            consumer.write(path = "gradle.properties", content = consumer.properties())
+            return consumer
+        }
     }
 }
 

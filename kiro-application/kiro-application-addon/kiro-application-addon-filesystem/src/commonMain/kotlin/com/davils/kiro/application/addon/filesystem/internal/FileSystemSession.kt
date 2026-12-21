@@ -78,8 +78,8 @@ internal class FileSystemSession(private val configuration: FileSystemConfigurat
         }
     }
 
-    private fun verifyPolicy(log: FileSystemLog) {
-        if (!storage.isPolicyChangeable) return
+    private suspend fun verifyPolicy(log: FileSystemLog) {
+        if (!storage.isPolicyChangeable()) return
         check(configuration.changeablePolicy == ChangeablePolicy.Warn) {
             "The user of the application can change the directory of the policy"
         }
@@ -104,6 +104,7 @@ internal class FileSystemSession(private val configuration: FileSystemConfigurat
     private suspend fun opened(context: AddonContext, storage: Storage): Opened {
         val inherited = context.scope.coroutineContext.minusKey(Job)
         val scope = CoroutineScope(inherited + SupervisorJob())
+        val surveyed = storage.surveyed()
         val files = fileSystem(scope) {
             timeSource = context.timeSource
             entropy = context.entropy
@@ -111,10 +112,10 @@ internal class FileSystemSession(private val configuration: FileSystemConfigurat
             events = context.events
             meters = context.meters
             logging { logger = context.logger }
-            storage.mount(this)
+            surveyed.mount(this)
             configuration.configure(this)
         }
-        return Opened(files = files, scope = scope, context = context, storage = storage)
+        return Opened(files = files, scope = scope, context = context, storage = surveyed)
     }
 
     private suspend fun failureOf(files: FileSystem, area: Scheme): FileFailure? {

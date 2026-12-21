@@ -16,35 +16,34 @@
 
 package com.davils.kiro.translation.compiler.fixture
 
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.ensureExists
+import com.davils.katalog.files.write
 import com.davils.kiro.translation.compiler.Compilation
 import com.davils.kiro.translation.compiler.CompileRequest
 import com.davils.kiro.translation.compiler.LanguageRequest
 import com.davils.kiro.translation.compiler.OutdatedPolicy
 import com.davils.kiro.translation.compiler.TranslationCompiler
-import java.nio.file.Path
-import kotlin.io.path.createDirectories
-import kotlin.io.path.createTempDirectory
-import kotlin.io.path.writeText
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlin.uuid.Uuid
 
-internal class Workspace(private val bundle: String = "shop") {
-    val directory: Path = createTempDirectory("kiro").resolve("translations")
+internal class Workspace private constructor(val root: DiskDirectory, private val bundle: String) {
+    val directory: DiskDirectory = root.directory("translations")
 
-    private val folder: Path = directory.resolve(bundle)
+    private val folder: DiskDirectory = directory.directory(bundle)
 
-    init {
-        val _ = folder.createDirectories()
-    }
-
-    fun write(file: String, text: String): Workspace {
-        folder.resolve(file).writeText(text)
+    suspend fun write(file: String, text: String): Workspace {
+        folder.file(file).write(text)
         return this
     }
 
-    fun lock(text: String) {
-        directory.resolve(TranslationCompiler.LOCK).writeText(text)
+    suspend fun lock(text: String) {
+        directory.file(TranslationCompiler.LOCK).write(text)
     }
 
-    fun compile(
+    suspend fun compile(
         languages: List<LanguageRequest> = emptyList(),
         source: String = "en",
         outdated: OutdatedPolicy = OutdatedPolicy.Ignore,
@@ -61,14 +60,23 @@ internal class Workspace(private val bundle: String = "shop") {
             outdated = outdated,
         ),
     ).compile()
+
+    companion object {
+        suspend fun create(bundle: String = "shop", dispatcher: CoroutineDispatcher = Dispatchers.IO): Workspace {
+            val temporary = Disk(dispatcher).temp
+            val workspace = Workspace(root = temporary.directory("kiro-${Uuid.random()}"), bundle = bundle)
+            workspace.folder.ensureExists()
+            return workspace
+        }
+    }
 }
 
-internal fun compiled(
+internal suspend fun compiled(
     english: String,
     vararg others: Pair<String, String>,
     languages: List<LanguageRequest> = others.map { (tag, _) -> LanguageRequest(tag) },
 ): Compilation {
-    val workspace = Workspace().write(file = "en.yaml", text = english)
+    val workspace = Workspace.create().write(file = "en.yaml", text = english)
     others.forEach { (tag, text) -> workspace.write(file = "$tag.yaml", text = text) }
     return workspace.compile(languages)
 }

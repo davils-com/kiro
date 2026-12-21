@@ -37,7 +37,7 @@ private const val COUNTED: String = ".input {\$n :integer} .match \$n one {{a}} 
 
 private infix fun String.choosing(variants: String): String = ".input {\$n $this} .match \$n $variants"
 
-private fun String.codesIn(tag: String): List<String> =
+private suspend fun String.codesIn(tag: String): List<String> =
     compiled(english = "text: '$COUNTED'", tag to "text: '$this'").codes()
 
 class VariantCheckTest : FunSpec({

@@ -51,6 +51,8 @@ private const val SETTLE: Long = 700L
 
 private const val STEPS: Int = 12
 
+private const val MISSES: Int = 2
+
 private const val AROUND: Float = 6f
 
 private const val VISIBLE: Int = 12
@@ -79,6 +81,9 @@ private fun changesIn(bounds: Rect, before: PixelMap, after: PixelMap): Int {
     return rows.sumOf { y -> columns.count { x -> before[x, y] != after[x, y] } }
 }
 
+private fun nameOf(node: SemanticsNode): String =
+    "${node.config.getOrNull(SemanticsProperties.ContentDescription) ?: node.config}"
+
 private fun hiddenFocusOf(section: DemoSection): List<String> {
     val hidden = mutableListOf<String>()
     runSkikoComposeUiTest(size = Size(width = 1_200f, height = 1_400f)) {
@@ -91,14 +96,17 @@ private fun hiddenFocusOf(section: DemoSection): List<String> {
         }
         mainClock.advanceTimeBy(SETTLE)
         val seen = mutableSetOf<Int>()
-        repeat(STEPS) {
-            val before = pixels()
+        var before = pixels()
+        var missed = 0
+        while (seen.size < STEPS && missed < MISSES) {
             onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.Tab) }
             mainClock.advanceTimeBy(SETTLE)
             val node = focused()?.takeIf { found -> seen.add(found.id) }
-            val changed = node?.let { found -> changesIn(found.boundsInRoot, before, pixels()) }
-            if (changed != null && changed < VISIBLE) {
-                hidden += "${node.config.getOrNull(SemanticsProperties.ContentDescription) ?: node.config}"
+            if (node == null) missed++
+            node?.let { found ->
+                val after = pixels()
+                if (changesIn(found.boundsInRoot, before, after) < VISIBLE) hidden += nameOf(found)
+                before = after
             }
         }
     }

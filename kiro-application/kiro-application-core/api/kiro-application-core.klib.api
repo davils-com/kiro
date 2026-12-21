@@ -6,6 +6,21 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kiro-application-core>
+final enum class com.davils.kiro.application.core.passphrase/PassphrasePurpose : kotlin/Enum<com.davils.kiro.application.core.passphrase/PassphrasePurpose> { // com.davils.kiro.application.core.passphrase/PassphrasePurpose|null[0]
+    enum entry Create // com.davils.kiro.application.core.passphrase/PassphrasePurpose.Create|null[0]
+    enum entry Unlock // com.davils.kiro.application.core.passphrase/PassphrasePurpose.Unlock|null[0]
+
+    final val entries // com.davils.kiro.application.core.passphrase/PassphrasePurpose.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.core.passphrase/PassphrasePurpose> // com.davils.kiro.application.core.passphrase/PassphrasePurpose.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.core.passphrase/PassphrasePurpose // com.davils.kiro.application.core.passphrase/PassphrasePurpose.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.core.passphrase/PassphrasePurpose> // com.davils.kiro.application.core.passphrase/PassphrasePurpose.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kiro.application.core.passphrase/PassphrasePrompt { // com.davils.kiro.application.core.passphrase/PassphrasePrompt|null[0]
+    abstract suspend fun ask(com.davils.kiro.application.core.passphrase/PassphraseRequest): com.davils.kiro.application.core.passphrase/PassphraseAnswer // com.davils.kiro.application.core.passphrase/PassphrasePrompt.ask|ask(com.davils.kiro.application.core.passphrase.PassphraseRequest){}[0]
+}
+
 abstract interface com.davils.kiro.application.core.logging/ApplicationLogging { // com.davils.kiro.application.core.logging/ApplicationLogging|null[0]
     abstract val closeTimeout // com.davils.kiro.application.core.logging/ApplicationLogging.closeTimeout|{}closeTimeout[0]
         abstract fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kiro.application.core.logging/ApplicationLogging.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
@@ -37,6 +52,25 @@ abstract interface com.davils.kiro.application.core.translation/ApplicationTrans
 abstract interface com.davils.kiro.application.core.ui/ApplicationInterface { // com.davils.kiro.application.core.ui/ApplicationInterface|null[0]
     abstract fun check(com.davils.kaddon.core/Host) // com.davils.kiro.application.core.ui/ApplicationInterface.check|check(com.davils.kaddon.core.Host){}[0]
     abstract suspend fun run(com.davils.kiro.application.core/Application): com.davils.kore.core.outcome/Outcome<com.davils.knot.shutdown.report/ShutdownReport, com.davils.kaddon.core/StartFailure> // com.davils.kiro.application.core.ui/ApplicationInterface.run|run(com.davils.kiro.application.core.Application){}[0]
+}
+
+sealed interface com.davils.kiro.application.core.passphrase/PassphraseAnswer { // com.davils.kiro.application.core.passphrase/PassphraseAnswer|null[0]
+    final class Given : com.davils.kiro.application.core.passphrase/PassphraseAnswer { // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Given|null[0]
+        constructor <init>(kotlin/CharArray) // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Given.<init>|<init>(kotlin.CharArray){}[0]
+
+        final val characters // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Given.characters|{}characters[0]
+            final fun <get-characters>(): kotlin/CharArray // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Given.characters.<get-characters>|<get-characters>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Given.toString|toString(){}[0]
+    }
+
+    final object Cancelled : com.davils.kiro.application.core.passphrase/PassphraseAnswer { // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Cancelled|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Cancelled.toString|toString(){}[0]
+    }
+
+    final object Unavailable : com.davils.kiro.application.core.passphrase/PassphraseAnswer { // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Unavailable|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Unavailable.toString|toString(){}[0]
+    }
 }
 
 final class <#A: kotlin/Any> com.davils.kiro.application.core.kontext/Binding { // com.davils.kiro.application.core.kontext/Binding|null[0]
@@ -89,6 +123,21 @@ final class com.davils.kiro.application.core.logging/LoggingContext { // com.dav
         final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kiro.application.core.logging/LoggingContext.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
 
     final fun toString(): kotlin/String // com.davils.kiro.application.core.logging/LoggingContext.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.core.passphrase/PassphraseRequest { // com.davils.kiro.application.core.passphrase/PassphraseRequest|null[0]
+    constructor <init>(com.davils.kiro.application.core.passphrase/PassphrasePurpose, kotlin/Int = ..., kotlin/Int = ...) // com.davils.kiro.application.core.passphrase/PassphraseRequest.<init>|<init>(com.davils.kiro.application.core.passphrase.PassphrasePurpose;kotlin.Int;kotlin.Int){}[0]
+
+    final val attempt // com.davils.kiro.application.core.passphrase/PassphraseRequest.attempt|{}attempt[0]
+        final fun <get-attempt>(): kotlin/Int // com.davils.kiro.application.core.passphrase/PassphraseRequest.attempt.<get-attempt>|<get-attempt>(){}[0]
+    final val minimumLength // com.davils.kiro.application.core.passphrase/PassphraseRequest.minimumLength|{}minimumLength[0]
+        final fun <get-minimumLength>(): kotlin/Int // com.davils.kiro.application.core.passphrase/PassphraseRequest.minimumLength.<get-minimumLength>|<get-minimumLength>(){}[0]
+    final val purpose // com.davils.kiro.application.core.passphrase/PassphraseRequest.purpose|{}purpose[0]
+        final fun <get-purpose>(): com.davils.kiro.application.core.passphrase/PassphrasePurpose // com.davils.kiro.application.core.passphrase/PassphraseRequest.purpose.<get-purpose>|<get-purpose>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.core.passphrase/PassphraseRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.core.passphrase/PassphraseRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.passphrase/PassphraseRequest.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.application.core.process/ProcessContext { // com.davils.kiro.application.core.process/ProcessContext|null[0]
@@ -163,6 +212,8 @@ final val com.davils.kiro.application.core.kontext/Kontext // com.davils.kiro.ap
     final fun <get-Kontext>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.core.kontext/KontextBuilder, com.davils.kiro.application.core.kontext/KontextConfiguration, com.davils.kontext.core/Container> // com.davils.kiro.application.core.kontext/Kontext.<get-Kontext>|<get-Kontext>(){}[0]
 final val com.davils.kiro.application.core.logging/ApplicationLoggings // com.davils.kiro.application.core.logging/ApplicationLoggings|{}ApplicationLoggings[0]
     final fun <get-ApplicationLoggings>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.logging/LoggingProvider> // com.davils.kiro.application.core.logging/ApplicationLoggings.<get-ApplicationLoggings>|<get-ApplicationLoggings>(){}[0]
+final val com.davils.kiro.application.core.passphrase/ApplicationPassphrases // com.davils.kiro.application.core.passphrase/ApplicationPassphrases|{}ApplicationPassphrases[0]
+    final fun <get-ApplicationPassphrases>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.passphrase/PassphrasePrompt> // com.davils.kiro.application.core.passphrase/ApplicationPassphrases.<get-ApplicationPassphrases>|<get-ApplicationPassphrases>(){}[0]
 final val com.davils.kiro.application.core.process/ApplicationProcesses // com.davils.kiro.application.core.process/ApplicationProcesses|{}ApplicationProcesses[0]
     final fun <get-ApplicationProcesses>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.core.process/ProcessProvider> // com.davils.kiro.application.core.process/ApplicationProcesses.<get-ApplicationProcesses>|<get-ApplicationProcesses>(){}[0]
 final val com.davils.kiro.application.core.translation/ApplicationTranslations // com.davils.kiro.application.core.translation/ApplicationTranslations|{}ApplicationTranslations[0]

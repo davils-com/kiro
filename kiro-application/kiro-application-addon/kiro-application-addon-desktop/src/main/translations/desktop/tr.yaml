@@ -16,3 +16,17 @@
 
 splash:
   failed: Uygulama başlatılamadı.
+
+passphrase:
+  create: Bir parola seçin
+  unlock: Parolayı girin
+  createHint: 'Bu bilgisayarda anahtar zinciri yok, bu nedenle kayıtlı parolaları bir ana parola korur. Onu kimse geri getiremez: onsuz kayıtlı parolalar kaybolur.'
+  unlockHint: Bu uygulamanın kayıtlı parolalarını korur.
+  label: Parola
+  repeat: Parolayı yineleyin
+  length: 'En az uzunluk: {$length :integer}'
+  different: İki giriş farklı.
+  wrong: Bu parola yanlış.
+  save: Kaydet
+  open: Kilidi aç
+  cancel: Vazgeç

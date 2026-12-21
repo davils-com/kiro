@@ -28,3 +28,7 @@ kreate {
 dependencies {
     commonMainApi(project(":kiro-ui:kiro-ui-core"))
 }
+
+configurations.matching { configuration -> configuration.name == "jvmUnitTestImplementation" }.configureEach {
+    dependencies.add(project.dependencies.create(libs.katalog.files.get()))
+}

@@ -32,11 +32,13 @@ import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -53,6 +55,8 @@ import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+
+private const val SECRET: String = "secret"
 
 private const val FILL: Float = 0.3f
 
@@ -152,7 +156,7 @@ class InputTest : FunSpec({
                 setContent {
                     Themed(theme = reducedMotion) {
                         Input(
-                            value = "secret",
+                            value = SECRET,
                             onValueChange = {},
                             modifier = Modifier.testTag(TAG),
                             enabled = false,
@@ -165,6 +169,31 @@ class InputTest : FunSpec({
                 val node = onNodeWithTag(TAG)
                 node.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
                 node.assertIsNotEnabled()
+            }
+        }
+    }
+
+    context("a secure input") {
+        test("never hands secure text to assistive programs, and is still typed into") {
+            runComposeUiTest {
+                var typed by mutableStateOf("ab")
+                setContent {
+                    Themed {
+                        Input(
+                            value = typed,
+                            onValueChange = { text -> typed = text },
+                            modifier = Modifier.testTag(TAG),
+                            options = InputOptions(isSecure = true),
+                        )
+                    }
+                }
+                val field = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password)).onFirst()
+                field.performTextReplacement(SECRET)
+                waitForIdle()
+                typed shouldBe SECRET
+                val shown = field.fetchSemanticsNode().config
+                shown[SemanticsProperties.EditableText].text shouldBe "\u2022".repeat(typed.length)
+                shown[SemanticsProperties.InputText].text shouldBe "\u2022".repeat(typed.length)
             }
         }
     }

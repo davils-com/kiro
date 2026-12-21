@@ -22,6 +22,10 @@ plugins {
 kreate {
     project {
         description = "The gallery of Kiro: every component in the light and the dark theme, on the desktop and in the browser."
+
+        tests {
+            timeoutMinutes = 20
+        }
     }
 }
 
@@ -57,8 +61,10 @@ dependencies {
     commonMainImplementation(project(":kiro-application:kiro-application-core"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-logging"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-filesystem"))
+    commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-job"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-config"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-process"))
+    commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-secret"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-shortcut"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-translation"))
     commonMainImplementation(libs.compose.resources)

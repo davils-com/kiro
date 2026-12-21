@@ -169,6 +169,20 @@ final class com.davils.kiro.application.testing/FakeWindowPlatform : com.davils.
     final suspend fun openExternal(com.davils.kiro.application.addon.navigation.route/RouteLink): kotlin/Boolean // com.davils.kiro.application.testing/FakeWindowPlatform.openExternal|openExternal(com.davils.kiro.application.addon.navigation.route.RouteLink){}[0]
 }
 
+final class com.davils.kiro.application.testing/KeychainMock : com.davils.kiro.application.addon.secret.keychain/Keychain { // com.davils.kiro.application.testing/KeychainMock|null[0]
+    constructor <init>(com.davils.kiro.application.addon.secret.keychain/KeychainFailure? = ...) // com.davils.kiro.application.testing/KeychainMock.<init>|<init>(com.davils.kiro.application.addon.secret.keychain.KeychainFailure?){}[0]
+
+    final val entries // com.davils.kiro.application.testing/KeychainMock.entries|{}entries[0]
+        final fun <get-entries>(): kotlin.collections/Set<com.davils.kiro.application.addon.secret.keychain/KeychainEntry> // com.davils.kiro.application.testing/KeychainMock.entries.<get-entries>|<get-entries>(){}[0]
+
+    final fun clear() // com.davils.kiro.application.testing/KeychainMock.clear|clear(){}[0]
+    final fun fail(com.davils.kiro.application.addon.secret.keychain/KeychainFailure?) // com.davils.kiro.application.testing/KeychainMock.fail|fail(com.davils.kiro.application.addon.secret.keychain.KeychainFailure?){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.testing/KeychainMock.toString|toString(){}[0]
+    final suspend fun delete(com.davils.kiro.application.addon.secret.keychain/KeychainEntry): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kiro.application.addon.secret.keychain/KeychainFailure> // com.davils.kiro.application.testing/KeychainMock.delete|delete(com.davils.kiro.application.addon.secret.keychain.KeychainEntry){}[0]
+    final suspend fun load(com.davils.kiro.application.addon.secret.keychain/KeychainEntry): com.davils.kore.core.outcome/Outcome<com.davils.krypt.core/SecretBytes?, com.davils.kiro.application.addon.secret.keychain/KeychainFailure> // com.davils.kiro.application.testing/KeychainMock.load|load(com.davils.kiro.application.addon.secret.keychain.KeychainEntry){}[0]
+    final suspend fun store(com.davils.kiro.application.addon.secret.keychain/KeychainEntry, com.davils.krypt.core/SecretBytes): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kiro.application.addon.secret.keychain/KeychainFailure> // com.davils.kiro.application.testing/KeychainMock.store|store(com.davils.kiro.application.addon.secret.keychain.KeychainEntry;com.davils.krypt.core.SecretBytes){}[0]
+}
+
 final class com.davils.kiro.application.testing/MemorySnapshotStore : com.davils.kiro.application.addon.navigation.state/SnapshotStore { // com.davils.kiro.application.testing/MemorySnapshotStore|null[0]
     constructor <init>(kotlin/String? = ...) // com.davils.kiro.application.testing/MemorySnapshotStore.<init>|<init>(kotlin.String?){}[0]
 
@@ -183,6 +197,16 @@ final class com.davils.kiro.application.testing/MemorySnapshotStore : com.davils
     final fun toString(): kotlin/String // com.davils.kiro.application.testing/MemorySnapshotStore.toString|toString(){}[0]
     final suspend fun load(): kotlin/String? // com.davils.kiro.application.testing/MemorySnapshotStore.load|load(){}[0]
     final suspend fun save(kotlin/String) // com.davils.kiro.application.testing/MemorySnapshotStore.save|save(kotlin.String){}[0]
+}
+
+final class com.davils.kiro.application.testing/PassphrasePromptMock : com.davils.kiro.application.core.passphrase/PassphrasePrompt { // com.davils.kiro.application.testing/PassphrasePromptMock|null[0]
+    constructor <init>(kotlin/Array<out kotlin/String>...) // com.davils.kiro.application.testing/PassphrasePromptMock.<init>|<init>(kotlin.Array<out|kotlin.String>...){}[0]
+
+    final val requests // com.davils.kiro.application.testing/PassphrasePromptMock.requests|{}requests[0]
+        final fun <get-requests>(): kotlin.collections/List<com.davils.kiro.application.core.passphrase/PassphraseRequest> // com.davils.kiro.application.testing/PassphrasePromptMock.requests.<get-requests>|<get-requests>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.application.testing/PassphrasePromptMock.toString|toString(){}[0]
+    final suspend fun ask(com.davils.kiro.application.core.passphrase/PassphraseRequest): com.davils.kiro.application.core.passphrase/PassphraseAnswer // com.davils.kiro.application.testing/PassphrasePromptMock.ask|ask(com.davils.kiro.application.core.passphrase.PassphraseRequest){}[0]
 }
 
 final class com.davils.kiro.application.testing/RecordingPageRouter : com.davils.kiro.application.addon.navigation.stack/PageRouter { // com.davils.kiro.application.testing/RecordingPageRouter|null[0]
@@ -276,6 +300,7 @@ final val com.davils.kiro.application.testing.internal/com_davils_kiro_applicati
 final val com.davils.kiro.application.testing.internal/com_davils_kiro_application_testing_internal_Step_Hang$stableprop // com.davils.kiro.application.testing.internal/com_davils_kiro_application_testing_internal_Step_Hang$stableprop|#static{}com_davils_kiro_application_testing_internal_Step_Hang$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_FakeWindowHandle$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_FakeWindowHandle$stableprop|#static{}com_davils_kiro_application_testing_FakeWindowHandle$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_FakeWindowPlatform$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_FakeWindowPlatform$stableprop|#static{}com_davils_kiro_application_testing_FakeWindowPlatform$stableprop[0]
+final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_KeychainMock$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_KeychainMock$stableprop|#static{}com_davils_kiro_application_testing_KeychainMock$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_MemorySnapshotStore$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_MemorySnapshotStore$stableprop|#static{}com_davils_kiro_application_testing_MemorySnapshotStore$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_Back$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_Back$stableprop|#static{}com_davils_kiro_application_testing_PageCall_Back$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_BackTo$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_BackTo$stableprop|#static{}com_davils_kiro_application_testing_PageCall_BackTo$stableprop[0]
@@ -283,6 +308,7 @@ final val com.davils.kiro.application.testing/com_davils_kiro_application_testin
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_Navigate$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_Navigate$stableprop|#static{}com_davils_kiro_application_testing_PageCall_Navigate$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_NavigateForResult$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_NavigateForResult$stableprop|#static{}com_davils_kiro_application_testing_PageCall_NavigateForResult$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_SetStack$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_SetStack$stableprop|#static{}com_davils_kiro_application_testing_PageCall_SetStack$stableprop[0]
+final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_PassphrasePromptMock$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PassphrasePromptMock$stableprop|#static{}com_davils_kiro_application_testing_PassphrasePromptMock$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_RecordingPageRouter$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_RecordingPageRouter$stableprop|#static{}com_davils_kiro_application_testing_RecordingPageRouter$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_RecordingWindowRouter$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_RecordingWindowRouter$stableprop|#static{}com_davils_kiro_application_testing_RecordingWindowRouter$stableprop[0]
 final val com.davils.kiro.application.testing/com_davils_kiro_application_testing_ScriptedLeaveGuard$stableprop // com.davils.kiro.application.testing/com_davils_kiro_application_testing_ScriptedLeaveGuard$stableprop|#static{}com_davils_kiro_application_testing_ScriptedLeaveGuard$stableprop[0]
@@ -299,6 +325,7 @@ final fun com.davils.kiro.application.testing.internal/com_davils_kiro_applicati
 final fun com.davils.kiro.application.testing.internal/com_davils_kiro_application_testing_internal_Step_Hang$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing.internal/com_davils_kiro_application_testing_internal_Step_Hang$stableprop_getter|com_davils_kiro_application_testing_internal_Step_Hang$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_FakeWindowHandle$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_FakeWindowHandle$stableprop_getter|com_davils_kiro_application_testing_FakeWindowHandle$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_FakeWindowPlatform$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_FakeWindowPlatform$stableprop_getter|com_davils_kiro_application_testing_FakeWindowPlatform$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_KeychainMock$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_KeychainMock$stableprop_getter|com_davils_kiro_application_testing_KeychainMock$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_MemorySnapshotStore$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_MemorySnapshotStore$stableprop_getter|com_davils_kiro_application_testing_MemorySnapshotStore$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_Back$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_Back$stableprop_getter|com_davils_kiro_application_testing_PageCall_Back$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_BackTo$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_BackTo$stableprop_getter|com_davils_kiro_application_testing_PageCall_BackTo$stableprop_getter(){}[0]
@@ -306,6 +333,7 @@ final fun com.davils.kiro.application.testing/com_davils_kiro_application_testin
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_Navigate$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_Navigate$stableprop_getter|com_davils_kiro_application_testing_PageCall_Navigate$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_NavigateForResult$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_NavigateForResult$stableprop_getter|com_davils_kiro_application_testing_PageCall_NavigateForResult$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_SetStack$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PageCall_SetStack$stableprop_getter|com_davils_kiro_application_testing_PageCall_SetStack$stableprop_getter(){}[0]
+final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_PassphrasePromptMock$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_PassphrasePromptMock$stableprop_getter|com_davils_kiro_application_testing_PassphrasePromptMock$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_RecordingPageRouter$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_RecordingPageRouter$stableprop_getter|com_davils_kiro_application_testing_RecordingPageRouter$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_RecordingWindowRouter$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_RecordingWindowRouter$stableprop_getter|com_davils_kiro_application_testing_RecordingWindowRouter$stableprop_getter(){}[0]
 final fun com.davils.kiro.application.testing/com_davils_kiro_application_testing_ScriptedLeaveGuard$stableprop_getter(): kotlin/Int // com.davils.kiro.application.testing/com_davils_kiro_application_testing_ScriptedLeaveGuard$stableprop_getter|com_davils_kiro_application_testing_ScriptedLeaveGuard$stableprop_getter(){}[0]

@@ -16,10 +16,10 @@
 
 package com.davils.kiro.translation.compiler
 
-import java.nio.file.Path
+import com.davils.katalog.files.DiskDirectory
 
 internal data class CompileRequest(
-    val directory: Path,
+    val directory: DiskDirectory,
     val packageName: String,
     val source: String,
     val languages: List<LanguageRequest>,

@@ -16,3 +16,17 @@
 
 splash:
   failed: Impossibile avviare l’applicazione.
+
+passphrase:
+  create: Scegli una passphrase
+  unlock: Inserisci la passphrase
+  createHint: 'Questo computer non ha un portachiavi, quindi una passphrase protegge le password salvate. Nessuno può recuperarla: senza di essa le password salvate sono perse.'
+  unlockHint: Protegge le password salvate di questa applicazione.
+  label: Passphrase
+  repeat: Ripeti la passphrase
+  length: 'Lunghezza minima: {$length :integer}'
+  different: I due valori sono diversi.
+  wrong: Questa passphrase è errata.
+  save: Salva
+  open: Sblocca
+  cancel: Annulla

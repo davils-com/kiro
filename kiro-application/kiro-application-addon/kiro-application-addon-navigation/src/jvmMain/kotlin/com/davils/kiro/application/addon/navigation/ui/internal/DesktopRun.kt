@@ -33,6 +33,7 @@ import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
+import com.davils.kiro.application.addon.navigation.ui.ApplicationDialog
 import com.davils.kiro.application.addon.navigation.ui.ApplicationPart
 import com.davils.kiro.application.addon.navigation.ui.ApplicationStart
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfiguration
@@ -73,6 +74,7 @@ internal class DesktopRun(
     private val main: WindowKind,
     private val screen: StartScreen?,
     private val parts: Extensions<ApplicationPart>,
+    private val dialogs: Extensions<ApplicationDialog>,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val drawn: CompletableDeferred<Unit> = CompletableDeferred()
@@ -105,6 +107,7 @@ internal class DesktopRun(
                     CompositionLocalProvider(LocalApplication provides application) {
                         if (isOpen) router?.let { found -> inner.Running(found) }
                         if (isStartShown) screen?.let { found -> inner.Starting(found, scope) }
+                        inner.Asking()
                     }
                 }
             }
@@ -113,6 +116,12 @@ internal class DesktopRun(
             ended = perform()
             exitApplication()
         }
+    }
+
+    @Composable
+    private fun ApplicationScope.Asking() {
+        val shown by dialogs.values.collectAsState()
+        shown.forEach { dialog -> key(dialog.value) { with(dialog.value) { Content() } } }
     }
 
     @Composable

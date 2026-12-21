@@ -23,25 +23,40 @@ import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.readText
 import com.davils.katalog.core.writeText
 import com.davils.katalog.directories.HostPath
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.Entry
+import com.davils.katalog.files.create
+import com.davils.katalog.files.deleteRecursively
+import com.davils.katalog.files.find
+import com.davils.katalog.files.info
+import com.davils.katalog.files.permissions
+import com.davils.katalog.files.realPath
+import com.davils.katalog.files.setPermissions
+import com.davils.katalog.files.walk
+import com.davils.katalog.files.write
 import com.davils.kiro.application.addon.filesystem.fixture.APPLICATION
 import com.davils.kiro.application.addon.filesystem.fixture.RecordingLogging
 import com.davils.kiro.application.addon.filesystem.fixture.allowWriting
 import com.davils.kiro.application.addon.filesystem.fixture.forbidWriting
-import com.davils.kiro.application.addon.filesystem.fixture.posixPermissions
 import com.davils.kiro.application.addon.filesystem.fixture.scoped
 import com.davils.kiro.application.addon.filesystem.fixture.studio
 import com.davils.kiro.application.addon.filesystem.internal.SharedDirectory
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.core.TestConfiguration
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
-import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.single
+import kotlinx.coroutines.flow.toList
+import kotlin.uuid.Uuid
 
 private const val TEXT: String = "port: 1"
 
@@ -51,48 +66,71 @@ private const val SHARED: String = "system"
 
 private val Server: Path = Path.parse("config://server.yaml")
 
-private fun File.host(): HostPath = HostPath.parse(canonicalPath)
+private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
 
-private fun FileSystemBuilder.below(root: File, shared: File? = null) {
-    directories(shared = shared?.host()) { portableRoot = root.host() }
+private val disk: Disk = diskOn()
+
+private suspend fun TestConfiguration.folder(): DiskDirectory {
+    val folder = disk.temp.directory("kiro-${Uuid.random()}")
+    folder.create { ownerOnly() }
+    afterSpec { val _ = folder.deleteRecursively() }
+    return folder
 }
 
-private fun enforcing(parent: File): File {
-    val shared = parent.resolve(APPLICATION)
-    val policy = shared.resolve(SharedDirectory.POLICY)
-    policy.mkdirs() shouldBe true
-    policy.resolve("server.yaml").writeText(TEXT)
+private suspend fun Entry.host(): HostPath = HostPath.parse("${realPath()}")
+
+private fun FileSystemBuilder.below(root: HostPath, shared: HostPath? = null) {
+    directories(shared = shared) { portableRoot = root }
+}
+
+private suspend fun changeable(
+    directory: HostPath,
+    user: String,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+): Boolean = SharedDirectory(directory = directory, dispatcher = dispatcher, user = user).isChangeable()
+
+private suspend fun enforcing(parent: DiskDirectory): DiskDirectory {
+    val shared = parent.directory(APPLICATION)
+    val policy = shared.directory(SharedDirectory.POLICY)
+    policy.file("server.yaml").write(TEXT) { createParents() }
     return shared
 }
 
-private fun File.protect() {
-    walkBottomUp().forEach { file -> file.forbidWriting() }
+private suspend fun DiskDirectory.entriesBelow(): List<Entry> {
+    val found = walk().toList()
+    return found.map { visited -> visited.entry }
 }
 
-private fun File.unprotect() {
-    walkTopDown().forEach { file -> file.allowWriting() }
+private suspend fun DiskDirectory.protect() {
+    entriesBelow().forEach { entry -> entry.forbidWriting() }
+}
+
+private suspend fun DiskDirectory.unprotect() {
+    entriesBelow().forEach { entry -> entry.allowWriting() }
 }
 
 class DiskStorageTest : FunSpec({
     context("the storage on the disk") {
         test("lies below the directories of the application and belongs to its user only") {
-            val root = tempdir()
+            val root = folder()
+            val place = root.host()
             scoped { scope ->
-                val application = studio(scope) { install(FileSystem) { below(root) } }
+                val application = studio(scope) { install(FileSystem) { below(place) } }
                 application.start().failureOrNull() shouldBe null
                 val files = checkNotNull(application.host.addons.find(FileSystem))
                 files.writeText(Server, TEXT).getOrNull() shouldNotBe null
                 val schemes = files.mounts.map { mount -> mount.scheme.value }
                 schemes shouldContainAll listOf("config", "data", "cache", "state", "logs")
-                val written = root.walk().single { file -> file.name == "server.yaml" }
-                written.posixPermissions()?.let { permissions -> permissions shouldBe "rw-------" }
+                val written = root.find("**/server.yaml").single()
+                written.info().permissions?.let { granted -> granted shouldBe permissions("rw-------") }
                 application.stop().isClean shouldBe true
             }
         }
 
         test("refuses the start when it cannot be reached, unless a storage in memory is allowed") {
-            val blocked = tempdir().resolve("occupied")
-            blocked.writeText(TEXT)
+            val occupied = folder().file("occupied")
+            occupied.write(TEXT)
+            val blocked = occupied.host()
             scoped { scope ->
                 val refused = studio(scope) { install(FileSystem) { below(blocked) } }
                 val failure = refused.start().failureOrNull()
@@ -126,11 +164,12 @@ class DiskStorageTest : FunSpec({
 
     context("the directory an administrator shares") {
         test("is mounted read-only with its policy") {
-            val root = tempdir()
-            val shared = enforcing(tempdir())
+            val place = folder().host()
+            val shared = enforcing(folder())
+            val enforced = shared.host()
             shared.protect()
             scoped { scope ->
-                val application = studio(scope) { install(FileSystem) { below(root, shared) } }
+                val application = studio(scope) { install(FileSystem) { below(root = place, shared = enforced) } }
                 application.start().failureOrNull() shouldBe null
                 val files = checkNotNull(application.host.addons.find(FileSystem))
                 files.readText(Path.parse("policy://server.yaml")).getOrNull() shouldBe TEXT
@@ -142,17 +181,18 @@ class DiskStorageTest : FunSpec({
         }
 
         test("refuses the start when the user can change the policy, unless it only warns") {
-            val root = tempdir()
-            val shared = enforcing(tempdir())
+            val place = folder().host()
+            val shared = enforcing(folder())
+            val enforced = shared.host()
             scoped { scope ->
-                val refused = studio(scope) { install(FileSystem) { below(root, shared) } }
+                val refused = studio(scope) { install(FileSystem) { below(root = place, shared = enforced) } }
                 val failure = refused.start().failureOrNull()
                 failure.shouldBeInstanceOf<StartFailure.AddonFailed>()
                 val _ = refused.stop()
                 val logging = RecordingLogging()
                 val warned = studio(scope, logging) {
                     install(FileSystem) {
-                        below(root, shared)
+                        below(root = place, shared = enforced)
                         changeablePolicy = ChangeablePolicy.Warn
                     }
                 }
@@ -163,16 +203,33 @@ class DiskStorageTest : FunSpec({
         }
 
         test("is changeable through a file or its parent, and never for the superuser or without a policy") {
-            val shared = enforcing(tempdir())
-            SharedDirectory(shared.host(), user = "root").isChangeable() shouldBe false
-            SharedDirectory(tempdir().host(), user = USER).isChangeable() shouldBe false
-            SharedDirectory(shared.host(), user = USER).isChangeable() shouldBe true
+            val shared = enforcing(folder())
+            changeable(shared.host(), user = "root") shouldBe false
+            changeable(folder().host(), user = USER) shouldBe false
+            changeable(shared.host(), user = USER) shouldBe true
             shared.forbidWriting()
-            SharedDirectory(shared.host(), user = USER).isChangeable() shouldBe true
+            changeable(shared.host(), user = USER) shouldBe true
             shared.allowWriting()
             shared.protect()
-            SharedDirectory(shared.host(), user = USER).isChangeable() shouldBe false
+            changeable(shared.host(), user = USER) shouldBe false
             shared.unprotect()
+        }
+    }
+
+    context("a directory the user may enter but not list") {
+        test("still has its policy checked") {
+            val shared = enforcing(folder())
+            val place = shared.host()
+            val isPosix = shared.info().permissions != null
+            if (isPosix) shared.setPermissions(permissions("--x--x--x"))
+            changeable(place, user = USER) shouldBe true
+            if (isPosix) shared.setPermissions(permissions("rwx------"))
+        }
+
+        test("has no policy below a file") {
+            val occupied = folder().file("occupied")
+            occupied.write(TEXT)
+            changeable(occupied.host(), user = USER) shouldBe false
         }
     }
 

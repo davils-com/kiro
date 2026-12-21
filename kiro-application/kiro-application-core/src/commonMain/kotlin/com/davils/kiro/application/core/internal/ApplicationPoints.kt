@@ -24,6 +24,10 @@ import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.core.failure.ApplicationFailureSinks
 import com.davils.kiro.application.core.logging.ApplicationLoggings
 import com.davils.kiro.application.core.logging.LoggingProvider
+import com.davils.kiro.application.core.passphrase.ApplicationPassphrases
+import com.davils.kiro.application.core.passphrase.PassphraseAnswer
+import com.davils.kiro.application.core.passphrase.PassphrasePrompt
+import com.davils.kiro.application.core.passphrase.PassphraseRequest
 import com.davils.kiro.application.core.process.ApplicationProcesses
 import com.davils.kiro.application.core.process.ProcessProvider
 import com.davils.kiro.application.core.translation.ApplicationTranslation
@@ -34,12 +38,13 @@ import com.davils.knot.failure.sink.FailureSink
 
 private const val ID: String = "com.davils.kiro.application"
 
-internal class ApplicationPoints {
+internal class ApplicationPoints : PassphrasePrompt {
     private var declaredLoggings: Extensions<LoggingProvider>? = null
     private var declaredProcesses: Extensions<ProcessProvider>? = null
     private var declaredSinks: Extensions<FailureSink>? = null
     private var declaredTranslations: Extensions<ApplicationTranslation>? = null
     private var declaredInterfaces: Extensions<ApplicationInterface>? = null
+    private var declaredPassphrases: Extensions<PassphrasePrompt>? = null
 
     val loggings: Extensions<LoggingProvider> get() = checkNotNull(declaredLoggings) { UNDECLARED }
 
@@ -57,7 +62,14 @@ internal class ApplicationPoints {
         declaredSinks = declare(ApplicationFailureSinks)
         declaredTranslations = declare(ApplicationTranslations)
         declaredInterfaces = declare(ApplicationInterfaces)
+        declaredPassphrases = declare(ApplicationPassphrases)
         start { this@ApplicationPoints }
+    }
+
+    override suspend fun ask(request: PassphraseRequest): PassphraseAnswer {
+        val prompts = declaredPassphrases?.run { values.value }.orEmpty()
+        val prompt = prompts.firstOrNull()?.value ?: return PassphraseAnswer.Unavailable
+        return prompt.ask(request)
     }
 
     private companion object {

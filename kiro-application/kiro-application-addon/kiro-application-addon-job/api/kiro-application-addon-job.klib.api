@@ -1,0 +1,331 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-application-addon-job>
+abstract interface com.davils.kiro.application.addon.job/JobBoard { // com.davils.kiro.application.addon.job/JobBoard|null[0]
+    abstract val exclusivity // com.davils.kiro.application.addon.job/JobBoard.exclusivity|{}exclusivity[0]
+        abstract fun <get-exclusivity>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // com.davils.kiro.application.addon.job/JobBoard.exclusivity.<get-exclusivity>|<get-exclusivity>(){}[0]
+    abstract val jobs // com.davils.kiro.application.addon.job/JobBoard.jobs|{}jobs[0]
+        abstract fun <get-jobs>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.addon.job/JobHandle>> // com.davils.kiro.application.addon.job/JobBoard.jobs.<get-jobs>|<get-jobs>(){}[0]
+
+    abstract fun get(com.davils.kron.core/JobId): com.davils.kiro.application.addon.job/JobHandle? // com.davils.kiro.application.addon.job/JobBoard.get|get(com.davils.kron.core.JobId){}[0]
+    abstract suspend fun schedule(com.davils.kiro.application.addon.job/JobDefinition): com.davils.kiro.application.addon.job/JobResult // com.davils.kiro.application.addon.job/JobBoard.schedule|schedule(com.davils.kiro.application.addon.job.JobDefinition){}[0]
+}
+
+abstract interface com.davils.kiro.application.addon.job/JobHandle { // com.davils.kiro.application.addon.job/JobHandle|null[0]
+    abstract val definition // com.davils.kiro.application.addon.job/JobHandle.definition|{}definition[0]
+        abstract fun <get-definition>(): com.davils.kiro.application.addon.job/JobDefinition // com.davils.kiro.application.addon.job/JobHandle.definition.<get-definition>|<get-definition>(){}[0]
+    abstract val lastRun // com.davils.kiro.application.addon.job/JobHandle.lastRun|{}lastRun[0]
+        abstract fun <get-lastRun>(): kotlinx.coroutines.flow/StateFlow<com.davils.kron.core/JobRun?> // com.davils.kiro.application.addon.job/JobHandle.lastRun.<get-lastRun>|<get-lastRun>(){}[0]
+    abstract val origin // com.davils.kiro.application.addon.job/JobHandle.origin|{}origin[0]
+        abstract fun <get-origin>(): com.davils.kaddon.core.addon/AddonId // com.davils.kiro.application.addon.job/JobHandle.origin.<get-origin>|<get-origin>(){}[0]
+    abstract val status // com.davils.kiro.application.addon.job/JobHandle.status|{}status[0]
+        abstract fun <get-status>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.job/JobStatus> // com.davils.kiro.application.addon.job/JobHandle.status.<get-status>|<get-status>(){}[0]
+    open val id // com.davils.kiro.application.addon.job/JobHandle.id|{}id[0]
+        open fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobHandle.id.<get-id>|<get-id>(){}[0]
+
+    abstract suspend fun cancel(): com.davils.kiro.application.addon.job/JobResult // com.davils.kiro.application.addon.job/JobHandle.cancel|cancel(){}[0]
+    abstract suspend fun pause(): com.davils.kiro.application.addon.job/JobResult // com.davils.kiro.application.addon.job/JobHandle.pause|pause(){}[0]
+    abstract suspend fun resume(): com.davils.kiro.application.addon.job/JobResult // com.davils.kiro.application.addon.job/JobHandle.resume|resume(){}[0]
+    abstract suspend fun runNow(): com.davils.kiro.application.addon.job/JobResult // com.davils.kiro.application.addon.job/JobHandle.runNow|runNow(){}[0]
+}
+
+sealed interface com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal|null[0]
+    final class Invalid : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.Invalid|null[0]
+        final val report // com.davils.kiro.application.addon.job/JobRefusal.Invalid.report|{}report[0]
+            final fun <get-report>(): com.davils.kore.core.validation.report/ValidationReport // com.davils.kiro.application.addon.job/JobRefusal.Invalid.report.<get-report>|<get-report>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.Invalid.toString|toString(){}[0]
+    }
+
+    final object Closed : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.Closed|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.Closed.toString|toString(){}[0]
+    }
+
+    final object Completed : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.Completed|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.Completed.toString|toString(){}[0]
+    }
+
+    final object Disabled : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.Disabled|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.Disabled.toString|toString(){}[0]
+    }
+
+    final object Duplicate : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.Duplicate|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.Duplicate.toString|toString(){}[0]
+    }
+
+    final object FailedOptions : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.FailedOptions|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.FailedOptions.toString|toString(){}[0]
+    }
+
+    final object Full : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.Full|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.Full.toString|toString(){}[0]
+    }
+
+    final object PersistenceInOptions : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.PersistenceInOptions|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.PersistenceInOptions.toString|toString(){}[0]
+    }
+
+    final object Standby : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.Standby|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.Standby.toString|toString(){}[0]
+    }
+
+    final object UnboundedTimeout : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.UnboundedTimeout|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.UnboundedTimeout.toString|toString(){}[0]
+    }
+
+    final object Unknown : com.davils.kiro.application.addon.job/JobRefusal { // com.davils.kiro.application.addon.job/JobRefusal.Unknown|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobRefusal.Unknown.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kiro.application.addon.job/JobResult { // com.davils.kiro.application.addon.job/JobResult|null[0]
+    final class Refused : com.davils.kiro.application.addon.job/JobResult { // com.davils.kiro.application.addon.job/JobResult.Refused|null[0]
+        final val refusal // com.davils.kiro.application.addon.job/JobResult.Refused.refusal|{}refusal[0]
+            final fun <get-refusal>(): com.davils.kiro.application.addon.job/JobRefusal // com.davils.kiro.application.addon.job/JobResult.Refused.refusal.<get-refusal>|<get-refusal>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.job/JobResult.Refused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.job/JobResult.Refused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobResult.Refused.toString|toString(){}[0]
+    }
+
+    final object Done : com.davils.kiro.application.addon.job/JobResult { // com.davils.kiro.application.addon.job/JobResult.Done|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobResult.Done.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kiro.application.addon.job/JobStatus { // com.davils.kiro.application.addon.job/JobStatus|null[0]
+    final class Waiting : com.davils.kiro.application.addon.job/JobStatus { // com.davils.kiro.application.addon.job/JobStatus.Waiting|null[0]
+        final val next // com.davils.kiro.application.addon.job/JobStatus.Waiting.next|{}next[0]
+            final fun <get-next>(): kotlin.time/Instant // com.davils.kiro.application.addon.job/JobStatus.Waiting.next.<get-next>|<get-next>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.job/JobStatus.Waiting.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.job/JobStatus.Waiting.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobStatus.Waiting.toString|toString(){}[0]
+    }
+
+    final object Completed : com.davils.kiro.application.addon.job/JobStatus { // com.davils.kiro.application.addon.job/JobStatus.Completed|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobStatus.Completed.toString|toString(){}[0]
+    }
+
+    final object Disabled : com.davils.kiro.application.addon.job/JobStatus { // com.davils.kiro.application.addon.job/JobStatus.Disabled|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobStatus.Disabled.toString|toString(){}[0]
+    }
+
+    final object Paused : com.davils.kiro.application.addon.job/JobStatus { // com.davils.kiro.application.addon.job/JobStatus.Paused|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobStatus.Paused.toString|toString(){}[0]
+    }
+
+    final object Pending : com.davils.kiro.application.addon.job/JobStatus { // com.davils.kiro.application.addon.job/JobStatus.Pending|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobStatus.Pending.toString|toString(){}[0]
+    }
+
+    final object Running : com.davils.kiro.application.addon.job/JobStatus { // com.davils.kiro.application.addon.job/JobStatus.Running|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobStatus.Running.toString|toString(){}[0]
+    }
+
+    final object Standby : com.davils.kiro.application.addon.job/JobStatus { // com.davils.kiro.application.addon.job/JobStatus.Standby|null[0]
+        final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobStatus.Standby.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kiro.application.addon.job/JobDefinition : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.job/JobDefinition|null[0]
+    final val id // com.davils.kiro.application.addon.job/JobDefinition.id|{}id[0]
+        final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobDefinition.id.<get-id>|<get-id>(){}[0]
+    final val isPersistent // com.davils.kiro.application.addon.job/JobDefinition.isPersistent|{}isPersistent[0]
+        final fun <get-isPersistent>(): kotlin/Boolean // com.davils.kiro.application.addon.job/JobDefinition.isPersistent.<get-isPersistent>|<get-isPersistent>(){}[0]
+    final val trigger // com.davils.kiro.application.addon.job/JobDefinition.trigger|{}trigger[0]
+        final fun <get-trigger>(): com.davils.kron.core.trigger/Trigger // com.davils.kiro.application.addon.job/JobDefinition.trigger.<get-trigger>|<get-trigger>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.job/JobDefinition.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobDefinition.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.job/JobDefinitionBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.job/JobDefinition> { // com.davils.kiro.application.addon.job/JobDefinitionBuilder|null[0]
+    final var isPersistent // com.davils.kiro.application.addon.job/JobDefinitionBuilder.isPersistent|{}isPersistent[0]
+        final fun <get-isPersistent>(): kotlin/Boolean // com.davils.kiro.application.addon.job/JobDefinitionBuilder.isPersistent.<get-isPersistent>|<get-isPersistent>(){}[0]
+        final fun <set-isPersistent>(kotlin/Boolean) // com.davils.kiro.application.addon.job/JobDefinitionBuilder.isPersistent.<set-isPersistent>|<set-isPersistent>(kotlin.Boolean){}[0]
+
+    final fun action(kotlin.coroutines/SuspendFunction1<com.davils.kiro.application.addon.job/JobScope, kotlin/Unit>) // com.davils.kiro.application.addon.job/JobDefinitionBuilder.action|action(kotlin.coroutines.SuspendFunction1<com.davils.kiro.application.addon.job.JobScope,kotlin.Unit>){}[0]
+    final fun options(kotlin/Function1<com.davils.kron.core.job/JobBuilder, kotlin/Unit>) // com.davils.kiro.application.addon.job/JobDefinitionBuilder.options|options(kotlin.Function1<com.davils.kron.core.job.JobBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kiro.application.addon.job/JobScope { // com.davils.kiro.application.addon.job/JobScope|null[0]
+    final val addons // com.davils.kiro.application.addon.job/JobScope.addons|{}addons[0]
+        final fun <get-addons>(): com.davils.kaddon.core.addon/AddonLookup // com.davils.kiro.application.addon.job/JobScope.addons.<get-addons>|<get-addons>(){}[0]
+    final val firedAt // com.davils.kiro.application.addon.job/JobScope.firedAt|{}firedAt[0]
+        final fun <get-firedAt>(): kotlin.time/Instant // com.davils.kiro.application.addon.job/JobScope.firedAt.<get-firedAt>|<get-firedAt>(){}[0]
+    final val id // com.davils.kiro.application.addon.job/JobScope.id|{}id[0]
+        final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobScope.id.<get-id>|<get-id>(){}[0]
+    final val lastRun // com.davils.kiro.application.addon.job/JobScope.lastRun|{}lastRun[0]
+        final fun <get-lastRun>(): com.davils.kron.core/JobRun? // com.davils.kiro.application.addon.job/JobScope.lastRun.<get-lastRun>|<get-lastRun>(){}[0]
+    final val scheduledAt // com.davils.kiro.application.addon.job/JobScope.scheduledAt|{}scheduledAt[0]
+        final fun <get-scheduledAt>(): kotlin.time/Instant // com.davils.kiro.application.addon.job/JobScope.scheduledAt.<get-scheduledAt>|<get-scheduledAt>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobScope.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.job/JobsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.job/JobsConfiguration> { // com.davils.kiro.application.addon.job/JobsBuilder|null[0]
+    final var defaultTimeout // com.davils.kiro.application.addon.job/JobsBuilder.defaultTimeout|{}defaultTimeout[0]
+        final fun <get-defaultTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/JobsBuilder.defaultTimeout.<get-defaultTimeout>|<get-defaultTimeout>(){}[0]
+        final fun <set-defaultTimeout>(kotlin.time/Duration) // com.davils.kiro.application.addon.job/JobsBuilder.defaultTimeout.<set-defaultTimeout>|<set-defaultTimeout>(kotlin.time.Duration){}[0]
+    final var drainTimeout // com.davils.kiro.application.addon.job/JobsBuilder.drainTimeout|{}drainTimeout[0]
+        final fun <get-drainTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/JobsBuilder.drainTimeout.<get-drainTimeout>|<get-drainTimeout>(){}[0]
+        final fun <set-drainTimeout>(kotlin.time/Duration) // com.davils.kiro.application.addon.job/JobsBuilder.drainTimeout.<set-drainTimeout>|<set-drainTimeout>(kotlin.time.Duration){}[0]
+    final var failureThreshold // com.davils.kiro.application.addon.job/JobsBuilder.failureThreshold|{}failureThreshold[0]
+        final fun <get-failureThreshold>(): kotlin/Int // com.davils.kiro.application.addon.job/JobsBuilder.failureThreshold.<get-failureThreshold>|<get-failureThreshold>(){}[0]
+        final fun <set-failureThreshold>(kotlin/Int) // com.davils.kiro.application.addon.job/JobsBuilder.failureThreshold.<set-failureThreshold>|<set-failureThreshold>(kotlin.Int){}[0]
+    final var maxJobs // com.davils.kiro.application.addon.job/JobsBuilder.maxJobs|{}maxJobs[0]
+        final fun <get-maxJobs>(): kotlin/Int // com.davils.kiro.application.addon.job/JobsBuilder.maxJobs.<get-maxJobs>|<get-maxJobs>(){}[0]
+        final fun <set-maxJobs>(kotlin/Int) // com.davils.kiro.application.addon.job/JobsBuilder.maxJobs.<set-maxJobs>|<set-maxJobs>(kotlin.Int){}[0]
+    final var parallelism // com.davils.kiro.application.addon.job/JobsBuilder.parallelism|{}parallelism[0]
+        final fun <get-parallelism>(): kotlin/Int // com.davils.kiro.application.addon.job/JobsBuilder.parallelism.<get-parallelism>|<get-parallelism>(){}[0]
+        final fun <set-parallelism>(kotlin/Int) // com.davils.kiro.application.addon.job/JobsBuilder.parallelism.<set-parallelism>|<set-parallelism>(kotlin.Int){}[0]
+    final var standbyPoll // com.davils.kiro.application.addon.job/JobsBuilder.standbyPoll|{}standbyPoll[0]
+        final fun <get-standbyPoll>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/JobsBuilder.standbyPoll.<get-standbyPoll>|<get-standbyPoll>(){}[0]
+        final fun <set-standbyPoll>(kotlin.time/Duration) // com.davils.kiro.application.addon.job/JobsBuilder.standbyPoll.<set-standbyPoll>|<set-standbyPoll>(kotlin.time.Duration){}[0]
+    final var zone // com.davils.kiro.application.addon.job/JobsBuilder.zone|{}zone[0]
+        final fun <get-zone>(): kotlinx.datetime/TimeZone? // com.davils.kiro.application.addon.job/JobsBuilder.zone.<get-zone>|<get-zone>(){}[0]
+        final fun <set-zone>(kotlinx.datetime/TimeZone?) // com.davils.kiro.application.addon.job/JobsBuilder.zone.<set-zone>|<set-zone>(kotlinx.datetime.TimeZone?){}[0]
+
+    final fun job(com.davils.kiro.application.addon.job/JobDefinition) // com.davils.kiro.application.addon.job/JobsBuilder.job|job(com.davils.kiro.application.addon.job.JobDefinition){}[0]
+    final fun job(com.davils.kron.core/JobId, com.davils.kron.core.trigger/Trigger, kotlin/Function1<com.davils.kiro.application.addon.job/JobDefinitionBuilder, kotlin/Unit>) // com.davils.kiro.application.addon.job/JobsBuilder.job|job(com.davils.kron.core.JobId;com.davils.kron.core.trigger.Trigger;kotlin.Function1<com.davils.kiro.application.addon.job.JobDefinitionBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kiro.application.addon.job/JobsConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.job/JobsConfiguration|null[0]
+    final val defaultTimeout // com.davils.kiro.application.addon.job/JobsConfiguration.defaultTimeout|{}defaultTimeout[0]
+        final fun <get-defaultTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/JobsConfiguration.defaultTimeout.<get-defaultTimeout>|<get-defaultTimeout>(){}[0]
+    final val definitions // com.davils.kiro.application.addon.job/JobsConfiguration.definitions|{}definitions[0]
+        final fun <get-definitions>(): kotlin.collections/List<com.davils.kiro.application.addon.job/JobDefinition> // com.davils.kiro.application.addon.job/JobsConfiguration.definitions.<get-definitions>|<get-definitions>(){}[0]
+    final val drainTimeout // com.davils.kiro.application.addon.job/JobsConfiguration.drainTimeout|{}drainTimeout[0]
+        final fun <get-drainTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/JobsConfiguration.drainTimeout.<get-drainTimeout>|<get-drainTimeout>(){}[0]
+    final val failureThreshold // com.davils.kiro.application.addon.job/JobsConfiguration.failureThreshold|{}failureThreshold[0]
+        final fun <get-failureThreshold>(): kotlin/Int // com.davils.kiro.application.addon.job/JobsConfiguration.failureThreshold.<get-failureThreshold>|<get-failureThreshold>(){}[0]
+    final val maxJobs // com.davils.kiro.application.addon.job/JobsConfiguration.maxJobs|{}maxJobs[0]
+        final fun <get-maxJobs>(): kotlin/Int // com.davils.kiro.application.addon.job/JobsConfiguration.maxJobs.<get-maxJobs>|<get-maxJobs>(){}[0]
+    final val parallelism // com.davils.kiro.application.addon.job/JobsConfiguration.parallelism|{}parallelism[0]
+        final fun <get-parallelism>(): kotlin/Int // com.davils.kiro.application.addon.job/JobsConfiguration.parallelism.<get-parallelism>|<get-parallelism>(){}[0]
+    final val standbyPoll // com.davils.kiro.application.addon.job/JobsConfiguration.standbyPoll|{}standbyPoll[0]
+        final fun <get-standbyPoll>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/JobsConfiguration.standbyPoll.<get-standbyPoll>|<get-standbyPoll>(){}[0]
+    final val zone // com.davils.kiro.application.addon.job/JobsConfiguration.zone|{}zone[0]
+        final fun <get-zone>(): kotlinx.datetime/TimeZone? // com.davils.kiro.application.addon.job/JobsConfiguration.zone.<get-zone>|<get-zone>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.job/JobsConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobsConfiguration.toString|toString(){}[0]
+}
+
+sealed class com.davils.kiro.application.addon.job/JobsEvent : com.davils.konfetti.core/Event { // com.davils.kiro.application.addon.job/JobsEvent|null[0]
+    open fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.job/JobsEvent.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.job/JobsEvent.hashCode|hashCode(){}[0]
+    open fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobsEvent.toString|toString(){}[0]
+
+    final class Disabled : com.davils.kiro.application.addon.job/JobsEvent { // com.davils.kiro.application.addon.job/JobsEvent.Disabled|null[0]
+        final val id // com.davils.kiro.application.addon.job/JobsEvent.Disabled.id|{}id[0]
+            final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobsEvent.Disabled.id.<get-id>|<get-id>(){}[0]
+    }
+
+    final class Enabled : com.davils.kiro.application.addon.job/JobsEvent { // com.davils.kiro.application.addon.job/JobsEvent.Enabled|null[0]
+        final val id // com.davils.kiro.application.addon.job/JobsEvent.Enabled.id|{}id[0]
+            final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobsEvent.Enabled.id.<get-id>|<get-id>(){}[0]
+    }
+
+    final class ExclusivityChanged : com.davils.kiro.application.addon.job/JobsEvent { // com.davils.kiro.application.addon.job/JobsEvent.ExclusivityChanged|null[0]
+        final val isHeld // com.davils.kiro.application.addon.job/JobsEvent.ExclusivityChanged.isHeld|{}isHeld[0]
+            final fun <get-isHeld>(): kotlin/Boolean // com.davils.kiro.application.addon.job/JobsEvent.ExclusivityChanged.isHeld.<get-isHeld>|<get-isHeld>(){}[0]
+    }
+
+    final class Refused : com.davils.kiro.application.addon.job/JobsEvent { // com.davils.kiro.application.addon.job/JobsEvent.Refused|null[0]
+        final val id // com.davils.kiro.application.addon.job/JobsEvent.Refused.id|{}id[0]
+            final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobsEvent.Refused.id.<get-id>|<get-id>(){}[0]
+        final val refusal // com.davils.kiro.application.addon.job/JobsEvent.Refused.refusal|{}refusal[0]
+            final fun <get-refusal>(): com.davils.kiro.application.addon.job/JobRefusal // com.davils.kiro.application.addon.job/JobsEvent.Refused.refusal.<get-refusal>|<get-refusal>(){}[0]
+    }
+
+    final class Rescheduled : com.davils.kiro.application.addon.job/JobsEvent { // com.davils.kiro.application.addon.job/JobsEvent.Rescheduled|null[0]
+        final val id // com.davils.kiro.application.addon.job/JobsEvent.Rescheduled.id|{}id[0]
+            final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobsEvent.Rescheduled.id.<get-id>|<get-id>(){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.application.addon.job/JobsEvent.Companion|null[0]
+        final val TOPIC // com.davils.kiro.application.addon.job/JobsEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kiro.application.addon.job/JobsEvent> // com.davils.kiro.application.addon.job/JobsEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+final object com.davils.kiro.application.addon.job/Limits { // com.davils.kiro.application.addon.job/Limits|null[0]
+    final const val DEFAULT_FAILURE_THRESHOLD // com.davils.kiro.application.addon.job/Limits.DEFAULT_FAILURE_THRESHOLD|{}DEFAULT_FAILURE_THRESHOLD[0]
+        final fun <get-DEFAULT_FAILURE_THRESHOLD>(): kotlin/Int // com.davils.kiro.application.addon.job/Limits.DEFAULT_FAILURE_THRESHOLD.<get-DEFAULT_FAILURE_THRESHOLD>|<get-DEFAULT_FAILURE_THRESHOLD>(){}[0]
+    final const val DEFAULT_MAX_JOBS // com.davils.kiro.application.addon.job/Limits.DEFAULT_MAX_JOBS|{}DEFAULT_MAX_JOBS[0]
+        final fun <get-DEFAULT_MAX_JOBS>(): kotlin/Int // com.davils.kiro.application.addon.job/Limits.DEFAULT_MAX_JOBS.<get-DEFAULT_MAX_JOBS>|<get-DEFAULT_MAX_JOBS>(){}[0]
+    final const val DEFAULT_PARALLELISM // com.davils.kiro.application.addon.job/Limits.DEFAULT_PARALLELISM|{}DEFAULT_PARALLELISM[0]
+        final fun <get-DEFAULT_PARALLELISM>(): kotlin/Int // com.davils.kiro.application.addon.job/Limits.DEFAULT_PARALLELISM.<get-DEFAULT_PARALLELISM>|<get-DEFAULT_PARALLELISM>(){}[0]
+    final const val MAX_FAILURE_THRESHOLD // com.davils.kiro.application.addon.job/Limits.MAX_FAILURE_THRESHOLD|{}MAX_FAILURE_THRESHOLD[0]
+        final fun <get-MAX_FAILURE_THRESHOLD>(): kotlin/Int // com.davils.kiro.application.addon.job/Limits.MAX_FAILURE_THRESHOLD.<get-MAX_FAILURE_THRESHOLD>|<get-MAX_FAILURE_THRESHOLD>(){}[0]
+    final const val MAX_JOBS // com.davils.kiro.application.addon.job/Limits.MAX_JOBS|{}MAX_JOBS[0]
+        final fun <get-MAX_JOBS>(): kotlin/Int // com.davils.kiro.application.addon.job/Limits.MAX_JOBS.<get-MAX_JOBS>|<get-MAX_JOBS>(){}[0]
+    final const val MAX_OVERRIDES // com.davils.kiro.application.addon.job/Limits.MAX_OVERRIDES|{}MAX_OVERRIDES[0]
+        final fun <get-MAX_OVERRIDES>(): kotlin/Int // com.davils.kiro.application.addon.job/Limits.MAX_OVERRIDES.<get-MAX_OVERRIDES>|<get-MAX_OVERRIDES>(){}[0]
+    final const val MAX_PARALLELISM // com.davils.kiro.application.addon.job/Limits.MAX_PARALLELISM|{}MAX_PARALLELISM[0]
+        final fun <get-MAX_PARALLELISM>(): kotlin/Int // com.davils.kiro.application.addon.job/Limits.MAX_PARALLELISM.<get-MAX_PARALLELISM>|<get-MAX_PARALLELISM>(){}[0]
+
+    final val DEFAULT_DRAIN // com.davils.kiro.application.addon.job/Limits.DEFAULT_DRAIN|{}DEFAULT_DRAIN[0]
+        final fun <get-DEFAULT_DRAIN>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/Limits.DEFAULT_DRAIN.<get-DEFAULT_DRAIN>|<get-DEFAULT_DRAIN>(){}[0]
+    final val DEFAULT_STANDBY_POLL // com.davils.kiro.application.addon.job/Limits.DEFAULT_STANDBY_POLL|{}DEFAULT_STANDBY_POLL[0]
+        final fun <get-DEFAULT_STANDBY_POLL>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/Limits.DEFAULT_STANDBY_POLL.<get-DEFAULT_STANDBY_POLL>|<get-DEFAULT_STANDBY_POLL>(){}[0]
+    final val DEFAULT_TIMEOUT // com.davils.kiro.application.addon.job/Limits.DEFAULT_TIMEOUT|{}DEFAULT_TIMEOUT[0]
+        final fun <get-DEFAULT_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/Limits.DEFAULT_TIMEOUT.<get-DEFAULT_TIMEOUT>|<get-DEFAULT_TIMEOUT>(){}[0]
+    final val MAX_DRAIN // com.davils.kiro.application.addon.job/Limits.MAX_DRAIN|{}MAX_DRAIN[0]
+        final fun <get-MAX_DRAIN>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/Limits.MAX_DRAIN.<get-MAX_DRAIN>|<get-MAX_DRAIN>(){}[0]
+    final val MAX_STANDBY_POLL // com.davils.kiro.application.addon.job/Limits.MAX_STANDBY_POLL|{}MAX_STANDBY_POLL[0]
+        final fun <get-MAX_STANDBY_POLL>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/Limits.MAX_STANDBY_POLL.<get-MAX_STANDBY_POLL>|<get-MAX_STANDBY_POLL>(){}[0]
+    final val MAX_TIMEOUT // com.davils.kiro.application.addon.job/Limits.MAX_TIMEOUT|{}MAX_TIMEOUT[0]
+        final fun <get-MAX_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/Limits.MAX_TIMEOUT.<get-MAX_TIMEOUT>|<get-MAX_TIMEOUT>(){}[0]
+    final val MIN_DRAIN // com.davils.kiro.application.addon.job/Limits.MIN_DRAIN|{}MIN_DRAIN[0]
+        final fun <get-MIN_DRAIN>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/Limits.MIN_DRAIN.<get-MIN_DRAIN>|<get-MIN_DRAIN>(){}[0]
+    final val MIN_STANDBY_POLL // com.davils.kiro.application.addon.job/Limits.MIN_STANDBY_POLL|{}MIN_STANDBY_POLL[0]
+        final fun <get-MIN_STANDBY_POLL>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/Limits.MIN_STANDBY_POLL.<get-MIN_STANDBY_POLL>|<get-MIN_STANDBY_POLL>(){}[0]
+    final val MIN_TIMEOUT // com.davils.kiro.application.addon.job/Limits.MIN_TIMEOUT|{}MIN_TIMEOUT[0]
+        final fun <get-MIN_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.job/Limits.MIN_TIMEOUT.<get-MIN_TIMEOUT>|<get-MIN_TIMEOUT>(){}[0]
+}
+
+final object com.davils.kiro.application.addon.job/ViolationCodes { // com.davils.kiro.application.addon.job/ViolationCodes|null[0]
+    final val DUPLICATE_JOB // com.davils.kiro.application.addon.job/ViolationCodes.DUPLICATE_JOB|{}DUPLICATE_JOB[0]
+        final fun <get-DUPLICATE_JOB>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.DUPLICATE_JOB.<get-DUPLICATE_JOB>|<get-DUPLICATE_JOB>(){}[0]
+    final val INVALID_CRON // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_CRON|{}INVALID_CRON[0]
+        final fun <get-INVALID_CRON>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_CRON.<get-INVALID_CRON>|<get-INVALID_CRON>(){}[0]
+    final val INVALID_DRAIN // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_DRAIN|{}INVALID_DRAIN[0]
+        final fun <get-INVALID_DRAIN>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_DRAIN.<get-INVALID_DRAIN>|<get-INVALID_DRAIN>(){}[0]
+    final val INVALID_FAILURE_THRESHOLD // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_FAILURE_THRESHOLD|{}INVALID_FAILURE_THRESHOLD[0]
+        final fun <get-INVALID_FAILURE_THRESHOLD>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_FAILURE_THRESHOLD.<get-INVALID_FAILURE_THRESHOLD>|<get-INVALID_FAILURE_THRESHOLD>(){}[0]
+    final val INVALID_ID // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_ID|{}INVALID_ID[0]
+        final fun <get-INVALID_ID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_ID.<get-INVALID_ID>|<get-INVALID_ID>(){}[0]
+    final val INVALID_MAX_JOBS // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_MAX_JOBS|{}INVALID_MAX_JOBS[0]
+        final fun <get-INVALID_MAX_JOBS>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_MAX_JOBS.<get-INVALID_MAX_JOBS>|<get-INVALID_MAX_JOBS>(){}[0]
+    final val INVALID_PARALLELISM // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_PARALLELISM|{}INVALID_PARALLELISM[0]
+        final fun <get-INVALID_PARALLELISM>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_PARALLELISM.<get-INVALID_PARALLELISM>|<get-INVALID_PARALLELISM>(){}[0]
+    final val INVALID_STANDBY_POLL // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_STANDBY_POLL|{}INVALID_STANDBY_POLL[0]
+        final fun <get-INVALID_STANDBY_POLL>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_STANDBY_POLL.<get-INVALID_STANDBY_POLL>|<get-INVALID_STANDBY_POLL>(){}[0]
+    final val INVALID_TIMEOUT // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_TIMEOUT|{}INVALID_TIMEOUT[0]
+        final fun <get-INVALID_TIMEOUT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.INVALID_TIMEOUT.<get-INVALID_TIMEOUT>|<get-INVALID_TIMEOUT>(){}[0]
+    final val MISSING_ACTION // com.davils.kiro.application.addon.job/ViolationCodes.MISSING_ACTION|{}MISSING_ACTION[0]
+        final fun <get-MISSING_ACTION>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.MISSING_ACTION.<get-MISSING_ACTION>|<get-MISSING_ACTION>(){}[0]
+    final val TOO_MANY_JOBS // com.davils.kiro.application.addon.job/ViolationCodes.TOO_MANY_JOBS|{}TOO_MANY_JOBS[0]
+        final fun <get-TOO_MANY_JOBS>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.TOO_MANY_JOBS.<get-TOO_MANY_JOBS>|<get-TOO_MANY_JOBS>(){}[0]
+    final val UNKNOWN_ZONE // com.davils.kiro.application.addon.job/ViolationCodes.UNKNOWN_ZONE|{}UNKNOWN_ZONE[0]
+        final fun <get-UNKNOWN_ZONE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.job/ViolationCodes.UNKNOWN_ZONE.<get-UNKNOWN_ZONE>|<get-UNKNOWN_ZONE>(){}[0]
+}
+
+final const val com.davils.kiro.application.addon.job.config/DEFAULT_ENVIRONMENT_PREFIX // com.davils.kiro.application.addon.job.config/DEFAULT_ENVIRONMENT_PREFIX|{}DEFAULT_ENVIRONMENT_PREFIX[0]
+    final fun <get-DEFAULT_ENVIRONMENT_PREFIX>(): kotlin/String // com.davils.kiro.application.addon.job.config/DEFAULT_ENVIRONMENT_PREFIX.<get-DEFAULT_ENVIRONMENT_PREFIX>|<get-DEFAULT_ENVIRONMENT_PREFIX>(){}[0]
+
+final val com.davils.kiro.application.addon.job/JobDefinitions // com.davils.kiro.application.addon.job/JobDefinitions|{}JobDefinitions[0]
+    final fun <get-JobDefinitions>(): com.davils.kaddon.core.extension/ExtensionPoint<com.davils.kiro.application.addon.job/JobDefinition> // com.davils.kiro.application.addon.job/JobDefinitions.<get-JobDefinitions>|<get-JobDefinitions>(){}[0]
+final val com.davils.kiro.application.addon.job/Jobs // com.davils.kiro.application.addon.job/Jobs|{}Jobs[0]
+    final fun <get-Jobs>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.job/JobsBuilder, com.davils.kiro.application.addon.job/JobsConfiguration, com.davils.kiro.application.addon.job/JobBoard> // com.davils.kiro.application.addon.job/Jobs.<get-Jobs>|<get-Jobs>(){}[0]
+
+final fun (com.davils.kiro.application.addon.config/ConfigBuilder).com.davils.kiro.application.addon.job.config/jobs(kotlin/String? = ...) // com.davils.kiro.application.addon.job.config/jobs|jobs@com.davils.kiro.application.addon.config.ConfigBuilder(kotlin.String?){}[0]
+final fun com.davils.kiro.application.addon.job/jobDefinition(com.davils.kron.core/JobId, com.davils.kron.core.trigger/Trigger, kotlin/Function1<com.davils.kiro.application.addon.job/JobDefinitionBuilder, kotlin/Unit>): com.davils.kiro.application.addon.job/JobDefinition // com.davils.kiro.application.addon.job/jobDefinition|jobDefinition(com.davils.kron.core.JobId;com.davils.kron.core.trigger.Trigger;kotlin.Function1<com.davils.kiro.application.addon.job.JobDefinitionBuilder,kotlin.Unit>){}[0]

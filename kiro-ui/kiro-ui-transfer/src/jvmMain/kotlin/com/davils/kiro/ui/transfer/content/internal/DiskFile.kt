@@ -16,28 +16,38 @@
 
 package com.davils.kiro.ui.transfer.content.internal
 
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.info
+import com.davils.katalog.files.read
+import com.davils.katalog.files.toFilePath
 import com.davils.kiro.ui.transfer.TransferRefusal
 import com.davils.kiro.ui.transfer.content.TransferFile
+import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.size.DataSize
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
-import java.nio.file.Files
+import kotlinx.coroutines.runBlocking
+import kotlinx.io.Source
+import kotlinx.io.readByteArray
 import java.nio.file.Path
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
+import com.davils.katalog.files.DiskFile as StoredFile
 
 internal class DiskFile(val path: Path, private val dispatcher: CoroutineDispatcher) : TransferFile {
     override val name: String get() = "${path.fileName ?: path}"
 
     override val size: DataSize?
         get() {
-            val measured = isolated { DataSize(Files.size(path)).takeIf { Files.isRegularFile(path) } }
-            return measured.getOrNull()
+            val measured = isolated { runBlocking { storedIn(EmptyCoroutineContext).info() } }
+            val found = measured.getOrNull()?.takeIf { info -> info.isFile }
+            return found?.size
         }
 
-    override suspend fun readBytes(limit: DataSize): Outcome<ByteArray, TransferRefusal> = withContext(dispatcher) {
-        val read = isolated { bytesOf(limit) }
-        read.getOrDefault(Outcome.Failure(TransferRefusal.Unreadable))
+    override suspend fun readBytes(limit: DataSize): Outcome<ByteArray, TransferRefusal> {
+        val read = attempted { storedIn(dispatcher).read { source -> bytesOf(source, limit) } }
+        return read.getOrDefault(Outcome.Failure(TransferRefusal.Unreadable))
     }
 
     override fun equals(other: Any?): Boolean = other is DiskFile && path == other.path
@@ -46,11 +56,12 @@ internal class DiskFile(val path: Path, private val dispatcher: CoroutineDispatc
 
     override fun toString(): String = "TransferFile"
 
-    private fun bytesOf(limit: DataSize): Outcome<ByteArray, TransferRefusal> {
+    private fun storedIn(context: CoroutineContext): StoredFile = Disk(context).file(path.toFilePath())
+
+    private fun bytesOf(source: Source, limit: DataSize): Outcome<ByteArray, TransferRefusal> {
         val most = limit.bytes.coerceAtMost(Int.MAX_VALUE - RESERVE)
-        val bytes = Files.newInputStream(path).use { input -> input.readNBytes((most + 1).toInt()) }
-        if (bytes.size > most) return Outcome.Failure(TransferRefusal.TooLarge)
-        return Outcome.Success(bytes)
+        if (source.request(most + 1)) return Outcome.Failure(TransferRefusal.TooLarge)
+        return Outcome.Success(source.readByteArray())
     }
 
     private companion object {

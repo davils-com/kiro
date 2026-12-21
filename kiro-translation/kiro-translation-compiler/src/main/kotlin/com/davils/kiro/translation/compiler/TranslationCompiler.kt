@@ -16,6 +16,9 @@
 
 package com.davils.kiro.translation.compiler
 
+import com.davils.katalog.files.DiskFile
+import com.davils.katalog.files.FileType
+import com.davils.katalog.files.readText
 import com.davils.kiro.translation.compiler.diagnostic.DiagnosticCode
 import com.davils.kiro.translation.compiler.diagnostic.Diagnostics
 import com.davils.kiro.translation.compiler.emit.CatalogEmitter
@@ -27,8 +30,6 @@ import com.davils.kiro.translation.compiler.language.TargetLanguage
 import com.davils.kiro.translation.compiler.review.ReviewKey
 import com.davils.kiro.translation.compiler.review.ReviewLock
 import com.davils.kiro.translation.data.LocaleDatabase
-import java.nio.file.Files
-import java.nio.file.Path
 
 internal class TranslationCompiler(private val request: CompileRequest) {
     private val diagnostics: Diagnostics = Diagnostics()
@@ -37,20 +38,16 @@ internal class TranslationCompiler(private val request: CompileRequest) {
 
     private val locales: LocaleText = LocaleText(database)
 
-    private val lockFile: Path = request.directory.resolve(LOCK)
+    private val lockFile: DiskFile = request.directory.file(LOCK)
 
-    private val lock: ReviewLock by lazy {
-        val text = lockFile.takeIf(Files::isRegularFile)?.let(Files::readString)
-        ReviewLock.parse(text.orEmpty())
-    }
-
-    fun compile(): Compilation {
+    suspend fun compile(): Compilation {
         val isSmall = request.languages.size <= Limits.MAX_LANGUAGES
         if (!isSmall) diagnostics.report(DiagnosticCode.FileLimit, null, "at most ${Limits.MAX_LANGUAGES} languages")
         val languages = resolver().resolve()
         val source = languages.firstOrNull(TargetLanguage::isSource)
-        val readers = request.bundles.map { bundle -> readerOf(bundle = bundle, languages = languages) }
-        val bundles = readers.mapNotNull { reader -> source?.let(reader::read) }
+        val lock = reviewed()
+        val readers = request.bundles.map { bundle -> readerOf(bundle = bundle, languages = languages, lock = lock) }
+        val bundles = readers.mapNotNull { reader -> source?.let { found -> reader.read(found) } }
         val isComplete = source != null && bundles.size == request.bundles.size && !diagnostics.hasErrors
         val written = source?.let { found -> filesOf(found, languages, bundles).takeIf { isComplete } }
         val files = written.orEmpty()
@@ -67,13 +64,20 @@ internal class TranslationCompiler(private val request: CompileRequest) {
     private fun resolver(): LanguageResolver =
         LanguageResolver(request = request, database = database, locales = locales, diagnostics = diagnostics)
 
-    private fun readerOf(bundle: String, languages: List<TargetLanguage>): BundleReader = BundleReader(
-        request = request,
-        bundle = bundle,
-        languages = languages,
-        lock = lock,
-        diagnostics = diagnostics,
-    )
+    private suspend fun reviewed(): ReviewLock {
+        val isThere = lockFile.knownInfo()?.type == FileType.RegularFile
+        val text = lockFile.takeIf { isThere }?.readText()
+        return ReviewLock.parse(text.orEmpty())
+    }
+
+    private fun readerOf(bundle: String, languages: List<TargetLanguage>, lock: ReviewLock): BundleReader =
+        BundleReader(
+            request = request,
+            bundle = bundle,
+            languages = languages,
+            lock = lock,
+            diagnostics = diagnostics,
+        )
 
     private fun filesOf(
         source: TargetLanguage,

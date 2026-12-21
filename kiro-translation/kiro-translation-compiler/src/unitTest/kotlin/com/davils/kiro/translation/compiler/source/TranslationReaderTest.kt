@@ -16,6 +16,8 @@
 
 package com.davils.kiro.translation.compiler.source
 
+import com.davils.katalog.files.delete
+import com.davils.katalog.files.exists
 import com.davils.kiro.translation.compiler.LanguageRequest
 import com.davils.kiro.translation.compiler.Limits
 import com.davils.kiro.translation.compiler.fixture.Workspace
@@ -28,6 +30,10 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 
 private const val TITLE: String = "title: Cart"
+
+private const val ENGLISH_FILE: String = "en.yaml"
+
+private const val LINKED: String = "linked"
 
 private const val STRUCTURE: String = "file.structure"
 
@@ -87,8 +93,26 @@ class TranslationReaderTest : FunSpec({
         compiled(english = TITLE, "fr" to TITLE, languages = emptyList()).codes() shouldBe listOf(unknown)
         val german = listOf(LanguageRequest("de"))
         compiled(english = TITLE, "fr" to TITLE, languages = german).codes() shouldBe listOf(MISSING, unknown)
-        val lost = listOf(Workspace(), Workspace(bundle = "9shop")).map { workspace -> workspace.compile() }
+        val workspaces = listOf(Workspace.create(), Workspace.create(bundle = "9shop"))
+        val lost = workspaces.map { workspace -> workspace.compile() }
         lost.map { compilation -> compilation.codes() } shouldBe List(size = 2) { listOf(MISSING) }
+    }
+
+    test("a file that is too large is not read") {
+        val large = "$TITLE\n# ".padEnd(Limits.MAX_FILE_BYTES.toInt() + 1, 'A')
+        compiled(large).codes() shouldBe listOf(LIMIT)
+    }
+
+    test("a link to a file or to a bundle is not followed") {
+        val workspace = Workspace.create().write(file = ENGLISH_FILE, text = TITLE)
+        val bundle = workspace.directory.directory("shop")
+        val file = bundle.link("de.yaml").create(bundle.file(ENGLISH_FILE).path)
+        workspace.compile(listOf(LanguageRequest("de"))).codes() shouldBe listOf(MISSING, "text.missing")
+        val linked = Workspace.create(bundle = LINKED)
+        linked.directory.directory(LINKED).delete()
+        val folder = linked.directory.link(LINKED).create(bundle.path)
+        linked.compile().codes() shouldBe listOf(MISSING)
+        listOf(file, folder).forEach { link -> link.exists() shouldBe true }
     }
 
     test("the comment above a text becomes its documentation, which it cannot leave") {

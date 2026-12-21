@@ -18,7 +18,7 @@
 
 package com.davils.kiro.ui.window.accessibility.macos.internal
 
-import com.davils.kiro.ui.window.notification.foreign.internal.Foreign
+import com.davils.kiro.platform.foreign.Foreign
 import com.davils.kiro.ui.window.notification.macos.internal.ObjectiveC
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding

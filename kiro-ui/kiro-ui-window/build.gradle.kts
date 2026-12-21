@@ -36,5 +36,6 @@ kiroApplication {
 dependencies {
     api(project(":kiro-ui:kiro-ui-components"))
     api(project(":kiro-ui:kiro-ui-motion"))
+    implementation(project(":kiro-platform:kiro-platform-foreign"))
     implementation(libs.jbr.api)
 }

@@ -33,6 +33,8 @@ import com.davils.kiro.ui.core.testing.AccessibilityRule
 
 private const val ROUNDING: Float = 1f
 
+private const val UNEVEN: Float = 0.2f
+
 private val scrolling: List<SemanticsPropertyKey<*>> =
     listOf(SemanticsProperties.VerticalScrollAxisRange, SemanticsProperties.HorizontalScrollAxisRange)
 
@@ -133,11 +135,16 @@ private fun SemanticsNode.isUntitledDialog(): Boolean {
 private fun SemanticsNode.isCut(): Boolean {
     val isPlaceholder = generateSequence(parent, SemanticsNode::parent).any { node -> node.isField() }
     val layout = layout()?.takeUnless { isPlaceholder } ?: return false
-    val isOverflowing = layout.didOverflowHeight && !isField()
+    val isOverflowing = layout.didOverflowHeight && layout.isLosingText() && !isField()
     val isLow = layout.size.height > size.height + ROUNDING || isOverflowing
     val isScrolled = generateSequence(this, SemanticsNode::parent).any { node -> scrolling.any { it in node.config } }
     val isCovered = !isScrolled && boundsInRoot.height + ROUNDING < size.height
     return isLow || isCovered
+}
+
+private fun TextLayoutResult.isLosingText(): Boolean {
+    val line = multiParagraph.height / lineCount.coerceAtLeast(1)
+    return multiParagraph.didExceedMaxLines || multiParagraph.height - size.height > line * UNEVEN
 }
 
 private fun SemanticsNode.layout(): TextLayoutResult? {

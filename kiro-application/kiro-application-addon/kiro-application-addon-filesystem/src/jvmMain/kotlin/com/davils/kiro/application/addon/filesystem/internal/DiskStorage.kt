@@ -27,13 +27,12 @@ import com.davils.katalog.local.local
 import com.davils.katalog.local.storage
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import java.nio.file.Files
-import kotlin.io.path.Path
 
 internal class DiskStorage(
     private val directories: StorageDirectories,
     private val shared: HostPath?,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    override val polled: List<Scheme> = emptyList(),
 ) : Storage {
     override val backend: String
         get() {
@@ -49,10 +48,19 @@ internal class DiskStorage(
 
     private val places: Map<Scheme, HostPath> = shared?.let(::placesBelow).orEmpty()
 
-    override val polled: List<Scheme> = places.keys.filterNot { scheme -> isThere(places.getValue(scheme)) }
+    override suspend fun isPolicyChangeable(): Boolean =
+        shared?.let { directory -> SharedDirectory(directory, dispatcher).isChangeable() } == true
 
-    override val isPolicyChangeable: Boolean
-        get() = shared?.let { directory -> SharedDirectory(directory).isChangeable() } == true
+    override suspend fun surveyed(): Storage {
+        val disk = Disk(dispatcher)
+        val missing = places.filterNot { [_, root] -> disk.directory("$root").isThere() }
+        return DiskStorage(
+            directories = directories,
+            shared = shared,
+            dispatcher = dispatcher,
+            polled = missing.keys.toList(),
+        )
+    }
 
     override fun mount(builder: FileSystemBuilder) {
         val log = builder.logging
@@ -67,12 +75,10 @@ internal class DiskStorage(
     private fun placesBelow(directory: HostPath): Map<Scheme, HostPath> =
         mapOf(SYSTEM to directory, POLICY to directory.resolve(SharedDirectory.POLICY))
 
-    private fun isThere(root: HostPath): Boolean = Files.isDirectory(Path(root.toString()))
-
     private fun FileSystemBuilder.mountShared(scheme: Scheme, root: HostPath, log: FileSystemLogging) {
         mount(scheme) {
             isReadOnly = true
-            isWatched = isThere(root)
+            isWatched = scheme !in polled
             local {
                 this.root = root
                 context = dispatcher

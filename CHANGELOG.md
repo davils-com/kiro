@@ -256,6 +256,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Modifier.dragSource` and `Modifier.dropTarget` within a window, between windows and with other programs, with the
     action the person chose and a `DropTargetState` to show it.
   - What comes from outside is held to `Limits` and never deserialized.
+- **The addon `Secrets` in `kiro-application-addon-secret`.** Passwords, tokens and keys in one file that Krypt
+  encrypts, with the root key in the keychain of macOS, the Credential Manager of Windows, the Secret Service of a Linux
+  desktop, behind a passphrase, in WebCrypto or in a key service of the application.
+  - `SecretVault` writes, lends and deletes secrets and destroys what it lent; `VaultMaintenance` replaces the keys and
+    the passphrase, accepts a restored file, resets the vault and checks the audit trail.
+  - A file that was changed or is older than the keychain remembers is refused. The keys leave the memory after a time
+    without an access, and every access is recorded in a chained and sealed audit trail.
+  - `secretVault()` in the block of `Config` resolves `${secret:database/password}`.
+  - `ApplicationPassphrases` in `kiro-application-core` lets an addon ask for a passphrase; `Desktop` shows a window for
+    it, also while the application starts, through the new `ApplicationDialogs` of `Navigation`.
+  - `KeychainMock` and `PassphrasePromptMock` in `kiro-application-testing`.
+- **The addon `Jobs` in `kiro-application-addon-job`.** Recurring, delayed and one-time jobs of an application with
+  kron 2.0.1, on the JVM and on WebAssembly.
+  - `jobDefinition` and `job(…)` of `JobsBuilder` describe a job with the options of kron and an action that sees its
+    `JobScope`; `JobDefinitions` lets other addons contribute jobs while they run.
+  - Every run has a timeout, `defaultTimeout` unless the job names one; an infinite one is refused.
+  - Persistent jobs keep their records in `state://jobs` and run in one instance of the application at a time behind a
+    lock of the file system; another instance waits in standby and takes over.
+  - `jobs()` in the block of `Config` lets an administrator enable, disable and reschedule a job and change its timeout,
+    with the policy above everything.
+  - `JobBoard` and `JobHandle` show and steer the jobs and answer a refusal as a `JobResult`; `JobsEvent` on
+    `kiro.jobs`, the meters and spans of kron and the health tell what happens.
+- **`kiro-platform-foreign`** holds the native calls and the session bus that the windows and the secrets share. It is
+  internal to Kiro.
 - **Accessibility**, as [ACCESSIBILITY.md](ACCESSIBILITY.md) describes it:
   - The contrast, the motion, the size of texts and the colors a person chose in macOS, Windows, Linux or a browser,
     followed while the application runs, as `LocalAccessibilityPreferences` and `PreferenceSource` in `kiro-ui-core` and
@@ -333,7 +357,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   application: `Application.run` hands itself to its `ApplicationInterface`. One that fails is reported and shuts the
   application down.
 - **The `FileSystem` addon in `kiro-application-addon-filesystem`**, `com.davils.kiro.filesystem`: the file system of
-  Katalog 2.0.0 over the directories of the operating system or the private file system of the browser, with the shared
+  Katalog 2.0.1 over the directories of the operating system or the private file system of the browser, with the shared
   defaults and the policy of an administrator mounted read-only. It refuses the start when the storage cannot be reached
   or the user can change the policy, and closes after the logging.
 - **The `Config` addon in `kiro-application-addon-config`**, `com.davils.kiro.config`: the configurations of an
@@ -473,9 +497,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`DesktopPlatform.current()` asks Knot** for the operating system; the platforms it reports are unchanged.
 - **Built with Kreate 5.12.0 and Gradle 9.9.4 on Kotlin 2.5.0, Kore 3.4.1, Knot 4.0.0 and Compose Multiplatform
   1.13.0**, in the pipeline of kotlin-workflow 2.2.0 on Linux, Windows and macOS.
+- **kotlinx-datetime 0.9.0**, which kron needs; `LocalTimeZone` reads the zone of the system through `TimeZoneContext`.
 
 ### Fixed
 
+- **A secure field no longer hands its text to assistive programs.** Compose gives them the plain text of a password;
+  `Input` with `isSecure` gives them bullets.
+- **A session bus that never answers no longer holds up the start** of an application on Linux.
 - **The focus shows from the first Tab on**, on the buttons of the audio players, links of a breadcrumb, window buttons,
   the waveform, the carousel and the grips between panels as well.
 - **A tooltip stays open while the pointer is on it** and closes with Escape.

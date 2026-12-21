@@ -16,21 +16,20 @@
 
 package com.davils.kiro.translation.compiler.launch
 
+import com.davils.katalog.files.DiskFile
+import com.davils.katalog.files.write
 import com.davils.kiro.translation.compiler.Compilation
-import com.davils.kiro.translation.compiler.GeneratedFile
 import com.davils.kiro.translation.compiler.TranslationCompiler
 import com.davils.kiro.translation.data.LocaleDatabase
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import java.nio.file.Files
-import java.nio.file.Path
 
 private const val NOTICE: String = "META-INF/licenses/unicode-cldr.txt"
 
 private val readable: Json = Json { prettyPrint = true }
 
 internal object Launcher {
-    fun run(request: LaunchRequest): Compilation {
+    suspend fun run(request: LaunchRequest): Compilation {
         val compilation = TranslationCompiler(request.request).compile()
         writeJson(request.report, ReportFiles.json(compilation))
         writeJson(request.sarif, ReportFiles.sarif(compilation = compilation, version = request.version))
@@ -42,25 +41,24 @@ internal object Launcher {
         return compilation
     }
 
-    private fun generate(request: LaunchRequest, compilation: Compilation) {
-        compilation.files.forEach { file -> write(root = request.sources, file = file) }
+    private suspend fun generate(request: LaunchRequest, compilation: Compilation) {
+        compilation.files.forEach { file -> write(request.sources.file(file.path), file.content) }
         val hasLanguages = compilation.isAccepted && request.request.languagesName.isNotEmpty()
-        val license = GeneratedFile(path = NOTICE, content = LocaleDatabase().license)
-        if (hasLanguages) write(root = request.resources, file = license)
+        if (hasLanguages) write(request.resources.file(NOTICE), LocaleDatabase().license)
     }
 
-    private fun review(request: LaunchRequest, compilation: Compilation) {
-        if (compilation.isAccepted) Files.writeString(request.lockFile, compilation.reviewed.render())
+    private suspend fun review(request: LaunchRequest, compilation: Compilation) {
+        if (compilation.isAccepted) request.lockFile.write(compilation.reviewed.render())
     }
 
-    private fun write(root: Path, file: GeneratedFile) {
-        val target = root.resolve(file.path)
-        Files.createDirectories(target.parent)
-        Files.writeString(target, file.content)
+    private suspend fun writeJson(file: DiskFile, content: JsonObject) {
+        write(file, readable.encodeToString(JsonObject.serializer(), content))
     }
 
-    private fun writeJson(file: Path, content: JsonObject) {
-        Files.createDirectories(file.toAbsolutePath().parent)
-        Files.writeString(file, readable.encodeToString(JsonObject.serializer(), content))
+    private suspend fun write(file: DiskFile, text: String) {
+        file.write(text) {
+            createParents()
+            fast()
+        }
     }
 }

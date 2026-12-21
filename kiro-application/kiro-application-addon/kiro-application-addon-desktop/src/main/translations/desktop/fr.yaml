@@ -16,3 +16,17 @@
 
 splash:
   failed: L’application n’a pas pu démarrer.
+
+passphrase:
+  create: Choisir une phrase secrète
+  unlock: Saisir la phrase secrète
+  createHint: 'Cet ordinateur n’a pas de trousseau, une phrase secrète protège donc les mots de passe enregistrés. Personne ne peut la restaurer : sans elle, les mots de passe enregistrés sont perdus.'
+  unlockHint: Elle protège les mots de passe enregistrés de cette application.
+  label: Phrase secrète
+  repeat: Répéter la phrase secrète
+  length: 'Longueur minimale : {$length :integer}'
+  different: Les deux saisies sont différentes.
+  wrong: Cette phrase secrète est incorrecte.
+  save: Enregistrer
+  open: Déverrouiller
+  cancel: Annuler

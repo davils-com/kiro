@@ -39,7 +39,7 @@ internal class Polling(
     }
 
     private suspend fun poll() {
-        if (storage.isPolicyChangeable) return warn()
+        if (storage.isPolicyChangeable()) return warn()
         storage.polled.forEach { scheme -> refresh(scheme) }
     }
 

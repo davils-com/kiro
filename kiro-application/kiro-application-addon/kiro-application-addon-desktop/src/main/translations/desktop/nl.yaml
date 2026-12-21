@@ -16,3 +16,17 @@
 
 splash:
   failed: De toepassing kon niet worden gestart.
+
+passphrase:
+  create: Kies een wachtwoordzin
+  unlock: Voer de wachtwoordzin in
+  createHint: 'Deze computer heeft geen sleutelhanger, daarom beschermt een wachtwoordzin de opgeslagen wachtwoorden. Niemand kan deze herstellen: zonder wachtwoordzin zijn de opgeslagen wachtwoorden verloren.'
+  unlockHint: Deze beschermt de opgeslagen wachtwoorden van deze toepassing.
+  label: Wachtwoordzin
+  repeat: Wachtwoordzin herhalen
+  length: 'Minimale lengte: {$length :integer}'
+  different: De twee invoeren verschillen.
+  wrong: Deze wachtwoordzin is onjuist.
+  save: Opslaan
+  open: Ontgrendelen
+  cancel: Annuleren

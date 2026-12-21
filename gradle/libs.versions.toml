@@ -11,9 +11,11 @@ kaddon = "1.0.0"
 konfetti = "2.1.1"
 kollect = "3.0.0"
 kheck = "3.0.0"
-katalog = "2.0.0"
+katalog = "2.0.1"
 konfig = "2.1.0"
 kaml = "1.2.1"
+krypt = "2.0.0"
+kron = "2.0.1"
 
 # compose
 compose = "1.13.0"
@@ -24,7 +26,7 @@ navigationevent = "1.1.0"
 coroutines = "1.11.0"
 atomicfu = "0.33.0"
 jetbrains-annotations = "23.0.0"
-datetime = "0.8.0"
+datetime = "0.9.0"
 serialization = "1.13.0"
 
 # jetbrains runtime
@@ -81,7 +83,10 @@ kontext-testing = { module = "com.davils:kontext-testing", version.ref = "kontex
 # kaml: the YAML of the translations
 kaml-core = { module = "com.davils:kaml-core", version.ref = "kaml" }
 
-# katalog: the file system of the addon FileSystem, its local disk on the JVM and its private file system in the browser
+# katalog: the file system of the addon FileSystem, its local disk on the JVM and its private file system in the browser,
+# and the files of the JVM modules below the addons; the disk and the browser are lifted by a constraint of
+# kiro-application-addon-config, so konfig shares one version with every module
+katalog-files = { module = "com.davils:katalog-files", version.ref = "katalog" }
 katalog-core = { module = "com.davils:katalog-core", version.ref = "katalog" }
 katalog-local = { module = "com.davils:katalog-local", version.ref = "katalog" }
 katalog-web = { module = "com.davils:katalog-web", version.ref = "katalog" }
@@ -89,9 +94,19 @@ katalog-web = { module = "com.davils:katalog-web", version.ref = "katalog" }
 konfig-store = { module = "com.davils:konfig-store", version.ref = "konfig" }
 konfig-testing = { module = "com.davils:konfig-testing", version.ref = "konfig" }
 kheck-konfig = { module = "com.davils:kheck-konfig", version.ref = "kheck" }
+# krypt: the encryption, the key sets and the audit entries of the vault of the addon Secrets
+krypt-keyset = { module = "com.davils:krypt-keyset", version.ref = "krypt" }
 # kaddon: the addon system the addons of kiro-application-core are built on, and the test hosts of their tests
 kaddon-core = { module = "com.davils:kaddon-core", version.ref = "kaddon" }
 kaddon-testing = { module = "com.davils:kaddon-testing", version.ref = "kaddon" }
+# kron: the scheduler of the addon Jobs, its job records as YAML and the virtual clock and store of its tests
+kron-core = { module = "com.davils:kron-core", version.ref = "kron" }
+kron-kaml = { module = "com.davils:kron-kaml", version.ref = "kron" }
+kron-testing = { module = "com.davils:kron-testing", version.ref = "kron" }
+# kore-serialization: the durations of the settings of the addon Jobs, written as 45s rather than PT45S
+kore-serialization = { module = "com.davils:kore-serialization", version.ref = "kore" }
+# kore-testing: the hostile fragments of the attack tests of the addon Jobs
+kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
 
 # compose: Compose Foundation, the base of every component; never Material
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }

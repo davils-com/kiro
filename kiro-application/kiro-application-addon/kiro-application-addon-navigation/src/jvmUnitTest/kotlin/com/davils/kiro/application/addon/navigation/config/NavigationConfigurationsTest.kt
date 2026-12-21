@@ -18,8 +18,19 @@ package com.davils.kiro.application.addon.navigation.config
 
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.katalog.directories.HostPath
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.DiskFile
+import com.davils.katalog.files.create
+import com.davils.katalog.files.deleteRecursively
+import com.davils.katalog.files.find
+import com.davils.katalog.files.readText
+import com.davils.katalog.files.realPath
+import com.davils.katalog.files.walk
+import com.davils.katalog.files.write
 import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.config.ConfigBuilder
+import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.directories
 import com.davils.kiro.application.addon.navigation.Navigation
@@ -37,25 +48,43 @@ import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.testing.testApplication
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.assertions.nondeterministic.eventually
+import io.kotest.core.TestConfiguration
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.single
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 
 private const val TEXT: String = "appearance.yaml"
 
 private const val BROKEN: String = "mode: [\n"
 
+private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
+
+private val disk: Disk = diskOn()
+
+private suspend fun TestConfiguration.folder(): DiskDirectory {
+    val folder = disk.temp.directory("kiro-${Uuid.random()}")
+    folder.create { ownerOnly() }
+    afterSpec { val _ = folder.deleteRecursively() }
+    return folder
+}
+
+private suspend fun DiskDirectory.host(): HostPath = HostPath.parse("${realPath()}")
+
 private suspend fun started(
     scope: CoroutineScope,
-    root: File,
-    shared: File? = null,
+    root: DiskDirectory,
+    shared: DiskDirectory? = null,
     describe: ConfigBuilder.() -> Unit,
 ): Application {
+    val place = root.host()
+    val enforced = shared?.host()
     val application = testApplication(scope) {
         kaddon {
             install(Navigation) {
@@ -63,9 +92,8 @@ private suspend fun started(
                 destinations(Home)
             }
             install(FileSystem) {
-                directories(shared = shared?.let { file -> HostPath.parse(file.canonicalPath) }) {
-                    portableRoot = HostPath.parse(root.canonicalPath)
-                }
+                changeablePolicy = ChangeablePolicy.Warn
+                directories(shared = enforced) { portableRoot = place }
             }
             install(Config, configure = describe)
         }
@@ -78,14 +106,17 @@ private val Application.router: Router get() = checkNotNull(host.addons.find(Nav
 
 private val Application.appearance: AppearanceState get() = router.appearance
 
-private fun File.text(name: String): File = walk().single { file -> file.name == name }
+private suspend fun DiskDirectory.text(name: String): DiskFile = find("**/$name").single()
 
-private fun File.config(): File = walk().single { file -> file.isDirectory && file.name == "config" }
+private suspend fun DiskDirectory.config(): DiskDirectory {
+    val found = walk { include("**/config") }.single()
+    return disk.directory(found.path)
+}
 
 class NavigationConfigurationsTest : FunSpec({
     context("the appearance") {
         test("is written to its text, kept for the next start and follows the text") {
-            val root = tempdir()
+            val root = folder()
             scoped { scope ->
                 val first = started(scope, root) { appearance(defaults = Appearance(textScale = 1.5f)) }
                 first.appearance.value.value shouldBe Appearance(textScale = 1.5f)
@@ -95,7 +126,7 @@ class NavigationConfigurationsTest : FunSpec({
                 root.text(TEXT).readText() shouldContain "mode: dark"
                 val second = started(scope, root) { appearance() }
                 eventually(5.seconds) { second.appearance.value.value.mode shouldBe ColorMode.Dark }
-                root.text(TEXT).writeText("mode: light\ncontrast: high\nmotion: reduced")
+                root.text(TEXT).write("mode: light\ncontrast: high\nmotion: reduced")
                 eventually(20.seconds) {
                     second.appearance.value.value shouldBe Appearance(
                         mode = ColorMode.Light,
@@ -108,13 +139,13 @@ class NavigationConfigurationsTest : FunSpec({
         }
 
         test("falls back to its defaults while its text is broken, and keeps the text") {
-            val root = tempdir()
+            val root = folder()
             scoped { scope ->
                 val preparing = started(scope, root) {}
                 val _ = preparing.stop()
-                val text = root.config().resolve(TEXT)
+                val text = root.config().file(TEXT)
                 listOf(BROKEN, "textScale: 9").forEach { content ->
-                    text.writeText(content)
+                    text.write(content)
                     val application = started(scope, root) { appearance() }
                     application.appearance.value.value shouldBe Appearance()
                     application.host.health().status shouldBe HealthStatus.Degraded
@@ -126,13 +157,11 @@ class NavigationConfigurationsTest : FunSpec({
         }
 
         test("cannot be changed where an administrator enforces it") {
-            val shared = tempdir().resolve("studio")
-            val policy = shared.resolve("policy")
-            policy.mkdirs() shouldBe true
-            policy.resolve(TEXT).writeText("mode: dark\ncontrast: high")
-            listOf(policy.resolve(TEXT), policy, shared).forEach { file -> file.setWritable(false) }
+            val shared = folder().directory("studio")
+            val policy = shared.directory("policy")
+            policy.file(TEXT).write("mode: dark\ncontrast: high") { createParents() }
             scoped { scope ->
-                val application = started(scope, tempdir(), shared) { appearance() }
+                val application = started(scope, folder(), shared) { appearance() }
                 val enforced = AppearanceEnforcement(isModeEnforced = true, isContrastEnforced = true)
                 eventually(5.seconds) { application.appearance.enforcement.value shouldBe enforced }
                 application.appearance.value.value.mode shouldBe ColorMode.Dark
@@ -140,12 +169,11 @@ class NavigationConfigurationsTest : FunSpec({
                 application.appearance.change { shown -> shown.copy(motion = MotionMode.Reduced) } shouldBe true
                 val _ = application.stop()
             }
-            listOf(shared, policy, policy.resolve(TEXT)).forEach { file -> file.setWritable(true) }
         }
 
         test("is forgotten without the block, and the router keeps it until then") {
             scoped { scope ->
-                val application = started(scope, tempdir()) {}
+                val application = started(scope, folder()) {}
                 application.appearance.change { shown -> shown.copy(mode = ColorMode.Dark) } shouldBe true
                 eventually(5.seconds) { application.appearance.value.value.mode shouldBe ColorMode.Dark }
                 application.appearance.enforcement.value shouldBe AppearanceEnforcement()
@@ -156,7 +184,7 @@ class NavigationConfigurationsTest : FunSpec({
 
     context("the windows") {
         test("are open again after the next start") {
-            val root = tempdir()
+            val root = folder()
             scoped { scope ->
                 val first = started(scope, root) { windows() }
                 eventually(5.seconds) { first.router.windows.windows.value shouldHaveSize 1 }

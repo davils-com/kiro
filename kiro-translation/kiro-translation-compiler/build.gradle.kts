@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":kiro-translation:kiro-translation-core"))
     implementation(project(":kiro-translation:kiro-translation-data"))
     implementation(libs.kaml.core)
+    implementation(libs.katalog.files)
     implementation(libs.kotlinx.serialization.json)
 }
 

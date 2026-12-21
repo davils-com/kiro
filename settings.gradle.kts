@@ -199,6 +199,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "kiro"
 
+include(":kiro-platform:kiro-platform-foreign")
 include(":kiro-ui:kiro-ui-core")
 include(":kiro-ui:kiro-ui-icons")
 include(":kiro-ui:kiro-ui-components")
@@ -221,9 +222,11 @@ include(":kiro-application:kiro-application-testing")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-config")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-desktop")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-filesystem")
+include(":kiro-application:kiro-application-addon:kiro-application-addon-job")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-logging")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-navigation")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-process")
+include(":kiro-application:kiro-application-addon:kiro-application-addon-secret")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-shortcut")
 include(":kiro-application:kiro-application-addon:kiro-application-addon-translation")
 include(":kiro-gallery")

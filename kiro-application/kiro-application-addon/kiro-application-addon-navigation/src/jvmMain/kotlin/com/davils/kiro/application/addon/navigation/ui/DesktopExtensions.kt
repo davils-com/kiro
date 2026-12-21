@@ -41,3 +41,14 @@ public val StartScreens: ExtensionPoint<StartScreen> =
  */
 public val ApplicationParts: ExtensionPoint<ApplicationPart> =
     extensionPoint(name = "kiro.navigation.application-parts")
+
+/**
+ * The extension point through which addons open a window whenever they need one, also while the application starts,
+ * such as the question for a passphrase of `Desktop` of `kiro-application-addon-desktop`.
+ *
+ * The addon Navigation declares it when it is installed with a `ui`, so an addon that extends it is refused otherwise.
+ *
+ * @since 1.0.0
+ */
+public val ApplicationDialogs: ExtensionPoint<ApplicationDialog> =
+    extensionPoint(name = "kiro.navigation.application-dialogs")

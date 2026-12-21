@@ -636,6 +636,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Item Clickable", title = "Clickable") { ItemClickableDemo() },
         ),
     ),
+    GalleryDemo(name = "Jobs", category = GalleryCategory.Utilities) { JobsDemo() },
     GalleryDemo(
         name = "Kbd",
         category = GalleryCategory.Data,
@@ -1245,6 +1246,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Plain Shell") { PlainShellDemo() },
         ),
     ),
+    GalleryDemo(name = "Secrets", category = GalleryCategory.Utilities) { SecretsDemo() },
     GalleryDemo(name = "Shortcuts", category = GalleryCategory.Utilities) { ShortcutsDemo() },
     GalleryDemo(
         name = "Sidebar",

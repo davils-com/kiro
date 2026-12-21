@@ -37,8 +37,8 @@ private const val OUTDATED: String = "text.outdated"
 
 private val DE: LanguageRequest = LanguageRequest("de")
 
-private fun shop(): Workspace {
-    val workspace = Workspace().write(file = ENGLISH_FILE, text = SOURCE)
+private suspend fun shop(): Workspace {
+    val workspace = Workspace.create().write(file = ENGLISH_FILE, text = SOURCE)
     return workspace.write(file = GERMAN_FILE, text = GERMAN)
 }
 

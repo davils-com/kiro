@@ -17,23 +17,32 @@
 package com.davils.kiro.application.addon.filesystem.internal
 
 import com.davils.katalog.directories.HostPath
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.io.path.Path
-import kotlin.streams.asSequence
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.NativeUse
+import com.davils.katalog.files.access
+import com.davils.katalog.files.walk
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.any
+import kotlinx.coroutines.flow.take
 
-internal class SharedDirectory(directory: HostPath, private val user: String = System.getProperty("user.name")) {
-    private val parent: Path = Path(directory.toString())
-    private val policy: Path = parent.resolve(POLICY)
+internal class SharedDirectory(
+    directory: HostPath,
+    dispatcher: CoroutineDispatcher,
+    private val user: String = System.getProperty("user.name"),
+) {
+    private val disk: Disk = Disk(dispatcher) { native = NativeUse.Never }
+    private val parent: DiskDirectory = disk.directory("$directory")
+    private val policy: DiskDirectory = parent.directory(POLICY)
 
-    fun isChangeable(): Boolean {
-        val isEnforcing = Files.isDirectory(policy) && user != SUPERUSER
-        return isEnforcing && (Files.isWritable(parent) || isAnyWritable())
+    suspend fun isChangeable(): Boolean {
+        val isEnforcing = user != SUPERUSER && policy.isThere()
+        return isEnforcing && (parent.access().isWritable || isAnyWritable())
     }
 
-    private fun isAnyWritable(): Boolean = Files.walk(policy, MAX_DEPTH).use { found ->
-        val entries = found.asSequence().take(MAX_ENTRIES)
-        entries.any(Files::isWritable)
+    private suspend fun isAnyWritable(): Boolean {
+        val entries = policy.walk { maxDepth = MAX_DEPTH }.take(MAX_ENTRIES)
+        return entries.any { found -> found.entry.access().isWritable }
     }
 
     companion object {

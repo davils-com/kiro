@@ -16,3 +16,17 @@
 
 splash:
   failed: Die Anwendung konnte nicht gestartet werden.
+
+passphrase:
+  create: Passphrase wählen
+  unlock: Passphrase eingeben
+  createHint: 'Dieser Computer hat keinen Schlüsselbund, deshalb schützt eine Passphrase die gespeicherten Passwörter. Niemand kann sie wiederherstellen: Ohne sie sind die gespeicherten Passwörter verloren.'
+  unlockHint: Sie schützt die gespeicherten Passwörter dieser Anwendung.
+  label: Passphrase
+  repeat: Passphrase wiederholen
+  length: 'Mindestlänge: {$length :integer}'
+  different: Die beiden Eingaben sind verschieden.
+  wrong: Diese Passphrase ist falsch.
+  save: Speichern
+  open: Entsperren
+  cancel: Abbrechen

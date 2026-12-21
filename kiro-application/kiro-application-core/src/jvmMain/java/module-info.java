@@ -23,6 +23,7 @@ module com.davils.kiro.application.core {
     exports com.davils.kiro.application.core.failure;
     exports com.davils.kiro.application.core.kontext;
     exports com.davils.kiro.application.core.logging;
+    exports com.davils.kiro.application.core.passphrase;
     exports com.davils.kiro.application.core.process;
     exports com.davils.kiro.application.core.translation;
     exports com.davils.kiro.application.core.ui;

@@ -21,11 +21,14 @@ import com.davils.kaddon.core.addon.createAddon
 import com.davils.kiro.application.addon.desktop.internal.DesktopShellImpl
 import com.davils.kiro.application.addon.desktop.internal.NotificationCenter
 import com.davils.kiro.application.addon.desktop.internal.NotificationPart
+import com.davils.kiro.application.addon.desktop.internal.PassphraseDialog
 import com.davils.kiro.application.addon.desktop.internal.SplashScreen
 import com.davils.kiro.application.addon.desktop.internal.TrayPart
 import com.davils.kiro.application.addon.desktop.internal.TrayPresence
+import com.davils.kiro.application.addon.navigation.ui.ApplicationDialogs
 import com.davils.kiro.application.addon.navigation.ui.ApplicationParts
 import com.davils.kiro.application.addon.navigation.ui.StartScreens
+import com.davils.kiro.application.core.passphrase.ApplicationPassphrases
 import java.util.concurrent.atomic.AtomicReference
 
 private const val ID: String = "com.davils.kiro.desktop"
@@ -41,6 +44,8 @@ private const val ID: String = "com.davils.kiro.desktop"
  * - **The notifications** are those of the operating system, with actions and an answer, and bubbles at the tray where
  *   the system cannot be used. They work from the start on, also while no window is open, and those with actions are
  *   taken back when the application ends, because nothing could carry them out any more.
+ * - **The question for a passphrase** shows in a window of its own whenever another addon asks for one, such as
+ *   `Secrets` on a computer without a keychain, also while the application starts.
  *
  * The first two are shown by `run()` of the application, with the theme that `Navigation` sets in its `ui { }`; a
  * navigation without one, and a host that `kiro { }` did not describe, refuse the addon. The windows themselves are
@@ -67,6 +72,9 @@ public val Desktop: Addon<DesktopBuilder, DesktopConfiguration, DesktopShell> =
             )
         }
         extend(ApplicationParts, NotificationPart(center = running::get))
+        val passphrases = PassphraseDialog()
+        extend(ApplicationDialogs, passphrases)
+        extend(ApplicationPassphrases, passphrases)
         start {
             val center = NotificationCenter(
                 context = this,
