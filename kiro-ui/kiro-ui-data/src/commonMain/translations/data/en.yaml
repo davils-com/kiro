@@ -1,0 +1,111 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+fileTree:
+  # The spoken status of a new file in a file tree.
+  added: Added
+  # The letter behind the name of a new file in a file tree, as version control shows it.
+  addedLetter: A
+  # The spoken status of a changed file in a file tree.
+  modified: Modified
+  # The letter behind the name of a changed file in a file tree, as version control shows it.
+  modifiedLetter: M
+  # The spoken status of a deleted file in a file tree.
+  deleted: Deleted
+  # The letter behind the name of a deleted file in a file tree, as version control shows it.
+  deletedLetter: D
+  # The spoken status of a renamed or moved file in a file tree.
+  renamed: Renamed
+  # The letter behind the name of a renamed file in a file tree, as version control shows it.
+  renamedLetter: R
+  # The spoken status of a file that version control does not track yet, in a file tree.
+  untracked: Untracked
+  # The letter behind the name of an untracked file in a file tree, as version control shows it.
+  untrackedLetter: U
+
+gantt:
+  # The spoken days of a feature of a gantt chart: its first and its last day, both written out.
+  dates: '{$start} to {$end}'
+  # The label of a column of a gantt chart that stands for a quarter of a year: its number and its year.
+  quarter: 'Q{$quarter :integer} {$year}'
+  # The label of the line of a gantt chart that marks today.
+  today: Today
+  # The title above the names of the features of a gantt chart.
+  features: Features
+  # The spoken name of the action that moves a feature of a gantt chart one day earlier.
+  earlier: Move a day earlier
+  # The spoken name of the action that moves a feature of a gantt chart one day later.
+  later: Move a day later
+  # The spoken name of the action that ends a feature of a gantt chart one day earlier.
+  endEarlier: End a day earlier
+  # The spoken name of the action that ends a feature of a gantt chart one day later.
+  endLater: End a day later
+
+kanban:
+  # The spoken place of a card on a kanban board: its column, its position and the number of cards there.
+  position: '{$column}, position {$position :integer} of {$count :integer}'
+  # Said when a card of a kanban board is picked up with the keys, with its place and how to go on.
+  picked: 'Picked up {$card}. {$column}, position {$position :integer} of {$count :integer}. The arrow keys move it, the space bar drops it, Escape cancels.'
+  # Said when a card of a kanban board is dropped, with its new place.
+  dropped: 'Dropped {$card}. {$column}, position {$position :integer} of {$count :integer}.'
+  # Said when moving a card of a kanban board is cancelled and the card stays where it was.
+  cancelled: 'Move cancelled. {$card} stays in {$column}.'
+  # The spoken number of cards in a column of a kanban board.
+  count: 'Cards: {$count :integer}'
+  # The spoken name of the action that moves a card of a kanban board one place up.
+  moveUp: Move up
+  # The spoken name of the action that moves a card of a kanban board one place down.
+  moveDown: Move down
+  # The spoken name of the action that moves a card of a kanban board to the column before.
+  movePrevious: Move to the previous column
+  # The spoken name of the action that moves a card of a kanban board to the column after.
+  moveNext: Move to the next column
+  # The text in a column of a kanban board without cards.
+  empty: No cards
+
+keyboardTable:
+  # The heading of the column with the keys of a shortcut in a keyboard table.
+  keys: Shortcut
+  # The heading of the column that says what a shortcut does in a keyboard table.
+  description: Action
+
+tree:
+  # The spoken state of an open branch of a file tree or a tree view.
+  expanded: Expanded
+  # The spoken state of a closed branch of a file tree or a tree view.
+  collapsed: Collapsed
+  # The text below an open branch of a tree whose children are still being loaded.
+  loading: Loading…
+
+treeView:
+  # The spoken name of the field in which the label of a node of a tree view is renamed.
+  rename: New name
+
+typeTable:
+  # The heading of the column with the names in a type table.
+  name: Name
+  # The heading of the column with the types in a type table, and the label of the whole type in an open row.
+  type: Type
+  # The label of the default value in an open row of a type table.
+  defaultValue: Default
+  # The label of the parameters of a function in an open row of a type table.
+  parameters: Parameters
+  # The label of what a function returns in an open row of a type table.
+  returns: Returns
+  # The mark behind the name of an entry of a type table that must be given.
+  requiredMark: '*'
+  # The spoken text of the mark of an entry of a type table that must be given.
+  required: Required

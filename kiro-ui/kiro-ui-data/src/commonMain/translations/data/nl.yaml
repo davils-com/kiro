@@ -1,0 +1,70 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+fileTree:
+  added: Toegevoegd
+  addedLetter: A
+  modified: Gewijzigd
+  modifiedLetter: M
+  deleted: Verwijderd
+  deletedLetter: D
+  renamed: Hernoemd
+  renamedLetter: R
+  untracked: Niet gevolgd
+  untrackedLetter: U
+
+gantt:
+  dates: '{$start} tot {$end}'
+  quarter: 'K{$quarter :integer} {$year}'
+  today: Vandaag
+  features: Onderdelen
+  earlier: Een dag eerder
+  later: Een dag later
+  endEarlier: Een dag eerder eindigen
+  endLater: Een dag later eindigen
+
+kanban:
+  position: '{$column}, positie {$position :integer} van {$count :integer}'
+  picked: '{$card} opgepakt. {$column}, positie {$position :integer} van {$count :integer}. De pijltoetsen verplaatsen de kaart, de spatiebalk zet haar neer, Escape annuleert.'
+  dropped: '{$card} neergezet. {$column}, positie {$position :integer} van {$count :integer}.'
+  cancelled: 'Verplaatsen geannuleerd. {$card} blijft in {$column}.'
+  count: 'Kaarten: {$count :integer}'
+  moveUp: Omhoog verplaatsen
+  moveDown: Omlaag verplaatsen
+  movePrevious: Naar de vorige kolom verplaatsen
+  moveNext: Naar de volgende kolom verplaatsen
+  empty: Geen kaarten
+
+keyboardTable:
+  keys: Sneltoets
+  description: Actie
+
+tree:
+  expanded: Uitgevouwen
+  collapsed: Samengevouwen
+  loading: Laden…
+
+treeView:
+  rename: Nieuwe naam
+
+typeTable:
+  name: Naam
+  type: Type
+  defaultValue: Standaard
+  parameters: Parameters
+  returns: Retourneert
+  requiredMark: '*'
+  required: Verplicht
