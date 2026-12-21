@@ -81,11 +81,11 @@ public fun clipTimelineStyle(): ClipTimelineStyle = ClipTimelineStyleKey.current
 internal fun defaultClipTimelineStyle(theme: Theme): ClipTimelineStyle {
     val colors = theme.colors
     return ClipTimelineStyle(
-        background = colors.background,
-        border = colors.border,
+        background = colors.surface.canvas,
+        border = colors.stroke.default,
         borderWidth = theme.borders.thin,
         radius = theme.radii.md,
-        playheadColor = colors.destructive,
+        playheadColor = colors.status.critical.content,
         playheadWidth = theme.borders.thick,
         scrollStep = theme.spacing(steps = 10f),
         zoomStep = ZOOM_STEP,

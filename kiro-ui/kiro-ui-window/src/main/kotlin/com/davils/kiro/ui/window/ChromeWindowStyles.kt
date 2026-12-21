@@ -90,8 +90,8 @@ internal fun defaultChromeWindowStyle(theme: Theme, platform: DesktopPlatform): 
     val spacing = theme.spacing
     val colors = theme.colors
     return ChromeWindowStyle(
-        background = colors.background,
-        border = Border(width = theme.borders.thin, color = colors.border),
+        background = colors.surface.canvas,
+        border = Border(width = theme.borders.thin, color = colors.stroke.default),
         cornerRadius = spacing(steps = cornerSteps(platform)),
         resizeThickness = spacing(steps = 1.5f),
         minimumSize = DpSize(

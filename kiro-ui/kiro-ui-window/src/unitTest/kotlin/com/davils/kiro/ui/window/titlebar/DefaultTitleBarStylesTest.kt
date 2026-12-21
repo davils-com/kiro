@@ -54,7 +54,7 @@ class DefaultTitleBarStylesTest : FunSpec({
             controls.buttons shouldBe WindowButton.entries
             controls.buttonWidth shouldBe 46.dp
             controls.placement shouldBe ControlPlacement.End
-            style.closeColors.container.resolve(hovered) shouldBe theme.colors.destructive
+            style.closeColors.container.resolve(hovered) shouldBe theme.colors.status.critical.content
             style.closeColors.content.resolve(hovered) shouldBe theme.colors.knob
         }
 

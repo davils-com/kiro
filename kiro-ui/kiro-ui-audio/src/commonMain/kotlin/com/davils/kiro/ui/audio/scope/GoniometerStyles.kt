@@ -86,15 +86,15 @@ internal fun defaultGoniometerStyle(theme: Theme): GoniometerStyle {
     return GoniometerStyle(
         size = spacing(steps = 48f),
         grid = ScopeGrid.Round,
-        gridColor = colors.border,
-        axisColor = colors.line,
+        gridColor = colors.stroke.default,
+        axisColor = colors.stroke.hairline,
         gridWidth = theme.borders.thin,
         labelGap = spacing(steps = 1f),
         labelStyle = TextStyle(
             fontFamily = theme.typography.families.mono,
             fontSize = theme.typography.scale.xs.fontSize * SMALL,
         ),
-        labelColor = colors.mutedForeground,
+        labelColor = colors.content.subtle,
         left = AudioTexts.scope.left.text(theme.formats),
         right = AudioTexts.scope.right.text(theme.formats),
         mid = AudioTexts.scope.mid.text(theme.formats),

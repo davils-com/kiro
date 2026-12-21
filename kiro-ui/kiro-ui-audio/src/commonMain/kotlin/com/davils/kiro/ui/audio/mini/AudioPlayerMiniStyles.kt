@@ -90,9 +90,9 @@ internal fun defaultAudioPlayerMiniStyle(theme: Theme): AudioPlayerMiniStyle {
         padding = spacing(steps = 1.5f),
         gap = spacing(steps = 1.5f),
         shape = CircleShape,
-        container = colors.card,
-        content = colors.cardForeground,
-        border = Border(width = theme.borders.thin, color = colors.border),
+        container = colors.surface.raised,
+        content = colors.content.strong,
+        border = Border(width = theme.borders.thin, color = colors.stroke.default),
         tint = TINT,
         coverShape = CircleShape,
         coverElevation = spacing(steps = 0f),
@@ -100,7 +100,7 @@ internal fun defaultAudioPlayerMiniStyle(theme: Theme): AudioPlayerMiniStyle {
         ringGap = spacing(steps = 2f),
         ringAlpha = RING_ALPHA,
         ringStart = RING_START,
-        playContainer = colors.foreground,
-        playContent = colors.background,
+        playContainer = colors.content.strong,
+        playContent = colors.surface.canvas,
     )
 }

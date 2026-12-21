@@ -107,8 +107,8 @@ internal fun defaultTimeRulerStyle(theme: Theme): TimeRulerStyle {
     val colors = theme.colors
     return TimeRulerStyle(
         height = spacing(steps = 7f),
-        background = colors.card,
-        tickColor = colors.mutedForeground,
+        background = colors.surface.raised,
+        tickColor = colors.content.subtle,
         tickWidth = theme.borders.thin,
         majorTick = spacing(steps = 3f),
         minorTick = spacing(steps = 1.5f),
@@ -118,12 +118,12 @@ internal fun defaultTimeRulerStyle(theme: Theme): TimeRulerStyle {
             fontSize = theme.typography.scale.xs.fontSize * SMALL,
             fontFeatureSettings = TABULAR,
         ),
-        labelColor = colors.mutedForeground,
+        labelColor = colors.content.subtle,
         labelPadding = spacing(steps = 1f),
         minimumSpacing = spacing(steps = 24f),
         intervals = intervals,
         time = { time -> timecodeOf(time = time, framesPerSecond = FRAMES_PER_SECOND) },
-        playheadColor = colors.destructive,
+        playheadColor = colors.status.critical.content,
         playheadSize = spacing(steps = 3f),
         description = AudioTexts.timeline.ruler.text(theme.formats),
     )

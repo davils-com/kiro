@@ -100,17 +100,17 @@ internal fun defaultAudioClipStyle(theme: Theme): AudioClipStyle {
     val colors = theme.colors
     val chart = colors.chart
     val status = colors.status
-    val isForegroundLight = colors.foreground.luminance() > colors.background.luminance()
-    val light = colors.foreground.takeIf { isForegroundLight } ?: colors.background
-    val dark = colors.background.takeIf { isForegroundLight } ?: colors.foreground
+    val isForegroundLight = colors.content.strong.luminance() > colors.surface.canvas.luminance()
+    val light = colors.content.strong.takeIf { isForegroundLight } ?: colors.surface.canvas
+    val dark = colors.surface.canvas.takeIf { isForegroundLight } ?: colors.content.strong
     return AudioClipStyle(
         radius = theme.radii.sm,
         headerHeight = spacing(steps = 5f),
         tints = listOf(
             chart.second,
-            status.info.foreground,
-            status.success.foreground,
-            status.warning.foreground,
+            status.info.content,
+            status.success.content,
+            status.warning.content,
             chart.fourth,
         ),
         headerAlpha = HEADER_ALPHA,
@@ -127,17 +127,17 @@ internal fun defaultAudioClipStyle(theme: Theme): AudioClipStyle {
         iconSize = spacing(steps = 3f),
         border = theme.borders.thin,
         borderAlpha = BORDER_ALPHA,
-        selectedColor = colors.foreground,
+        selectedColor = colors.content.strong,
         selectedWidth = theme.borders.thick,
         hoverAlpha = HOVER_ALPHA,
         mutedAlpha = MUTED_ALPHA,
         fadeColor = colors.scrim,
         fadeAlpha = FADE_ALPHA,
-        fadeLineColor = colors.foreground,
+        fadeLineColor = colors.content.strong,
         lineWidth = theme.borders.thin,
         handleSize = spacing(steps = 2.5f),
-        handleColor = colors.foreground,
-        gainColor = colors.foreground,
+        handleColor = colors.content.strong,
+        gainColor = colors.content.strong,
         gainRange = DecibelRange(floor = Decibels(QUIETEST), ceiling = Decibels(LOUDEST)),
         edgeWidth = spacing(steps = 1.5f),
         muted = Lucide.VolumeX,

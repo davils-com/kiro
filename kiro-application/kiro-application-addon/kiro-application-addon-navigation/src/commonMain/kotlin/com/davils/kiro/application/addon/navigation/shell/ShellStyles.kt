@@ -67,10 +67,10 @@ public fun interface ShellStyles {
 public fun shellStyle(): ShellStyle = ShellStyleKey.current.resolve(Theme.current)
 
 internal fun defaultShellStyle(theme: Theme): ShellStyle = ShellStyle(
-    background = theme.colors.background,
+    background = theme.colors.surface.canvas,
     toolbarPadding = theme.spacing(2f),
     toolbarGap = theme.spacing(1f),
-    divider = Border(width = theme.borders.thin, color = theme.colors.border),
+    divider = Border(width = theme.borders.thin, color = theme.colors.stroke.default),
 )
 
 /**

@@ -108,9 +108,9 @@ internal fun defaultCenteredSplashStyle(theme: Theme): CenteredSplashStyle {
     return CenteredSplashStyle(
         size = DpSize(width = spacing(steps = 130f), height = spacing(steps = 110f)),
         scene = theme.orbitsAroundTheCenter(),
-        content = colors.foreground,
-        muted = colors.mutedForeground,
-        veil = colors.background.copy(alpha = VEIL_ALPHA),
+        content = colors.content.strong,
+        muted = colors.content.subtle,
+        veil = colors.surface.canvas.copy(alpha = VEIL_ALPHA),
         veilSpread = spacing(steps = 10f),
         veilHold = VEIL_HOLD,
         padding = spacing(steps = 6f),
@@ -120,8 +120,8 @@ internal fun defaultCenteredSplashStyle(theme: Theme): CenteredSplashStyle {
         logoSize = spacing(steps = 12f),
         ringGap = spacing(steps = 2f),
         ringWidth = theme.borders.thick,
-        ringTrack = colors.border,
-        ringColor = colors.primary,
+        ringTrack = colors.stroke.default,
+        ringColor = colors.accent.solid,
         ringCap = StrokeCap.Round,
         ringStart = RING_START,
         ringSweep = RING_SWEEP,
@@ -138,7 +138,7 @@ internal fun defaultCenteredSplashStyle(theme: Theme): CenteredSplashStyle {
 }
 
 private fun Theme.orbitsAroundTheCenter(): Scene {
-    val ground = colors.background
+    val ground = colors.surface.canvas
     val orbits = components.resolve(key = OrbitArtStyleKey, theme = this)
     val style = orbits.resolve(this).copy(centerX = CENTER, centerY = CENTER, background = ground)
     return scene {

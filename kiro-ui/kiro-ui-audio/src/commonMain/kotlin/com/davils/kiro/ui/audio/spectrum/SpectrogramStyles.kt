@@ -99,14 +99,14 @@ internal fun defaultSpectrogramStyle(theme: Theme): SpectrogramStyle {
         range = DecibelRange(floor = Decibels(FLOOR), ceiling = Decibels(CEILING)),
         ramp = rampOf(colors),
         frequencyMarks = frequencies,
-        gridColor = colors.background.copy(alpha = GRID_ALPHA),
+        gridColor = colors.surface.canvas.copy(alpha = GRID_ALPHA),
         gridWidth = theme.borders.thin,
         labelGap = spacing(steps = 1f),
         labelStyle = TextStyle(
             fontFamily = theme.typography.families.mono,
             fontSize = theme.typography.scale.xs.fontSize * SMALL,
         ),
-        labelColor = colors.mutedForeground,
+        labelColor = colors.content.subtle,
         frequency = ::hertzOf,
         radius = theme.radii.sm,
         description = AudioTexts.spectrum.spectrogram.text(theme.formats),
@@ -116,7 +116,7 @@ internal fun defaultSpectrogramStyle(theme: Theme): SpectrogramStyle {
 private fun rampOf(colors: Colors): List<Color> {
     val chart = colors.chart
     val shades = listOf(chart.first, chart.second, chart.third, chart.fourth, chart.fifth)
-    val background = colors.background.luminance()
+    val background = colors.surface.canvas.luminance()
     val ordered = shades.sortedBy { shade -> abs(shade.luminance() - background) }
-    return listOf(colors.background) + ordered + colors.foreground
+    return listOf(colors.surface.canvas) + ordered + colors.content.strong
 }

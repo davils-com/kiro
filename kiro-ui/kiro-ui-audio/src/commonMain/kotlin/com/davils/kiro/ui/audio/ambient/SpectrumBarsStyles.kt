@@ -98,7 +98,7 @@ internal fun defaultSpectrumBarsStyle(theme: Theme): SpectrumBarsStyle {
         segment = spacing(steps = 1f),
         segmentGap = spacing(steps = 0.5f),
         baseline = Baseline.Bottom,
-        capColor = theme.colors.foreground,
+        capColor = theme.colors.content.strong,
         capHeight = theme.borders.thick,
         capGap = theme.borders.thick,
         reflection = REFLECTION,

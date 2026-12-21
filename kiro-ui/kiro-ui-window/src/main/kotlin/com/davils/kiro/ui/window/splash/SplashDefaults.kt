@@ -35,7 +35,7 @@ internal fun defaultSplashFailureStyle(theme: Theme): SplashFailureStyle {
     val spacing = theme.spacing
     return SplashFailureStyle(
         icon = Lucide.CircleX,
-        color = theme.colors.destructive,
+        color = theme.colors.status.critical.content,
         textStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Normal),
         maxLines = FAILURE_LINES,
         gap = spacing(steps = 3f),

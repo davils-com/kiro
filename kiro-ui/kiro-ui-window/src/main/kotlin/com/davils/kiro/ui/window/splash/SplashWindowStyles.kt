@@ -81,8 +81,8 @@ internal fun defaultSplashWindowStyle(theme: Theme): SplashWindowStyle {
     val spacing = theme.spacing
     val colors = theme.colors
     return SplashWindowStyle(
-        background = colors.background,
-        border = Border(width = theme.borders.thin, color = colors.border),
+        background = colors.surface.canvas,
+        border = Border(width = theme.borders.thin, color = colors.stroke.default),
         cornerRadius = theme.radii.xl,
         size = DpSize(width = spacing(steps = 220f), height = spacing(steps = 130f)),
     )

@@ -53,15 +53,15 @@ internal fun expressivePalette(theme: Theme): ArtPalette {
     val status = colors.status
     return ArtPalette(
         background = theme.tinted(chart.first),
-        ink = colors.foreground,
+        ink = colors.content.strong,
         accents = listOf(
             chart.first,
             chart.second,
             chart.third,
             chart.fourth,
             chart.fifth,
-            status.warning.foreground,
-            status.info.foreground,
+            status.warning.content,
+            status.info.content,
         ),
         highlight = colors.knob,
         shade = colors.shadow,
@@ -70,17 +70,17 @@ internal fun expressivePalette(theme: Theme): ArtPalette {
 
 internal fun refinedPalette(theme: Theme): ArtPalette {
     val colors = theme.colors
-    val ground = colors.background.mix(
+    val ground = colors.surface.canvas.mix(
         other = colors.chart.first,
         amount = theme.darkAware(light = REFINED_GROUND_LIGHT, dark = REFINED_GROUND_DARK),
     )
     val strong = theme.darkAware(
-        light = colors.primary,
-        dark = colors.primary.mix(other = colors.chart.first, amount = REFINED_LIFT_DARK),
+        light = colors.accent.solid,
+        dark = colors.accent.solid.mix(other = colors.chart.first, amount = REFINED_LIFT_DARK),
     )
     return ArtPalette(
         background = ground,
-        ink = colors.mutedForeground.mix(
+        ink = colors.content.subtle.mix(
             other = ground,
             amount = theme.darkAware(light = REFINED_INK_LIGHT, dark = REFINED_INK_DARK),
         ),
@@ -93,7 +93,7 @@ internal fun refinedPalette(theme: Theme): ArtPalette {
             steps = REFINED_STEPS,
         ),
         highlight = strong,
-        shade = theme.darkAware(light = colors.foreground, dark = colors.shadow),
+        shade = theme.darkAware(light = colors.content.strong, dark = colors.shadow),
     )
 }
 
@@ -142,15 +142,15 @@ internal fun nightPalette(theme: Theme): ArtPalette {
 
 private fun Theme.paletteOf(accents: List<Color>): ArtPalette = ArtPalette(
     background = tinted(accents.first()),
-    ink = colors.foreground,
+    ink = colors.content.strong,
     accents = accents,
     highlight = colors.knob,
     shade = colors.shadow,
 )
 
 private fun Theme.tinted(tint: Color): Color {
-    if (isDark) return colors.background.mix(other = tint, amount = TINT_DARK)
-    return colors.background.mix(other = tint, amount = TINT_LIGHT)
+    if (isDark) return colors.surface.canvas.mix(other = tint, amount = TINT_DARK)
+    return colors.surface.canvas.mix(other = tint, amount = TINT_LIGHT)
 }
 
 private fun Theme.brandHue(): Double = colors.brand.toOklch().hue

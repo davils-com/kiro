@@ -73,8 +73,8 @@ internal fun coverPaletteOf(cover: ImageBitmap, style: AudioControlsStyle): Cove
 }
 
 internal fun fallbackPaletteOf(colors: Colors): CoverPalette = CoverPalette(
-    dominant = colors.muted,
-    vibrant = colors.primary,
-    muted = colors.card,
-    onDominant = colors.foreground,
+    dominant = colors.fill.soft,
+    vibrant = colors.accent.solid,
+    muted = colors.surface.raised,
+    onDominant = colors.content.strong,
 )

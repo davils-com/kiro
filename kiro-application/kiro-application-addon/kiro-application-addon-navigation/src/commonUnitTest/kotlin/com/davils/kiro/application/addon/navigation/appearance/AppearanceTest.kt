@@ -76,7 +76,7 @@ class AppearanceTest : FunSpec({
 
     context("the theme of Kiro") {
         test("takes the colors of the person, a strong contrast or its own colors") {
-            themeOf(isDark = false, preferences = asked).colors.primary shouldBe Color.Yellow
+            themeOf(isDark = false, preferences = asked).colors.accent.solid shouldBe Color.Yellow
             val strong = AccessibilityPreferences(contrast = Contrast.High)
             themeOf(isDark = true, preferences = strong) shouldBe Theme.highContrast(isDark = true)
             themeOf(isDark = true, preferences = AccessibilityPreferences()) shouldBe Theme.dark()
