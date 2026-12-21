@@ -1,0 +1,179 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.application.addon.autostart.internal
+
+import com.davils.kaddon.core.addon.AddonContext
+import com.davils.kaddon.core.extension.Extension
+import com.davils.kaddon.core.extension.Extensions
+import com.davils.kaddon.core.health.HealthStatus
+import com.davils.katalog.core.FileSystem
+import com.davils.kiro.application.addon.autostart.AutostartConfiguration
+import com.davils.kiro.application.addon.autostart.AutostartControl
+import com.davils.kiro.application.addon.autostart.AutostartRefusal
+import com.davils.kiro.application.addon.autostart.AutostartResult
+import com.davils.kiro.application.addon.autostart.AutostartState
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+private val Accepted: Map<Boolean, Set<AutostartState>> = mapOf(
+    true to setOf(AutostartState.Enabled, AutostartState.AwaitingApproval, AutostartState.DisabledByUser),
+    false to setOf(AutostartState.Disabled),
+)
+
+internal class AutostartSession(
+    private val context: AddonContext,
+    private val configuration: AutostartConfiguration,
+    private val platform: AutostartPlatform,
+    private val overlays: Extensions<AutostartOverlay>,
+) : AutostartControl {
+    private val telemetry: AutostartTelemetry = AutostartTelemetry(context)
+    private val guard: Mutex = Mutex()
+    private val current: MutableStateFlow<AutostartState> = MutableStateFlow(AutostartState.Disabled)
+    private var reconciler: Reconciler? = null
+    private var entry: Entry? = null
+    private var settled: Desire? = null
+    private var hasHadOverlay: Boolean = false
+
+    override val state: StateFlow<AutostartState> = current.asStateFlow()
+
+    suspend fun open(files: FileSystem) {
+        check(overlays.values.value.isNotEmpty()) { "The addon Autostart needs install(Config) { autostart() }" }
+        val placement = Placement(
+            files = files,
+            appId = configuration.appId ?: context.host.name,
+            name = configuration.name ?: context.host.name,
+            launcher = configuration.launcher,
+            reason = configuration.reason,
+        )
+        val opened = platform.entryOf(placement)
+        guard.withLock {
+            entry = opened
+            reconciler = Reconciler(entry = opened, inspection = platform.inspection)
+            current.value = Readings.stateOf(opened.read())
+        }
+        telemetry.opened(current.value)
+    }
+
+    suspend fun begin() {
+        reconcile(desires().first())
+        val _ = context.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            desires().collect { desire -> reconcile(desire) }
+        }
+    }
+
+    fun health(): HealthStatus = HealthStatus.Degraded.takeIf { current.value is AutostartState.Broken }
+        ?: HealthStatus.Up
+
+    override suspend fun enable(): AutostartResult = changed(isWished = true)
+
+    override suspend fun disable(): AutostartResult = changed(isWished = false)
+
+    override fun toString(): String = "Autostart(${current.value})"
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun desires(): Flow<Desire> = overlays.values.flatMapLatest(::desiresOf)
+
+    private fun desiresOf(found: List<Extension<AutostartOverlay>>): Flow<Desire> {
+        val overlay = found.firstOrNull()?.value
+        if (overlay == null && hasHadOverlay) telemetry.withdrawn()
+        hasHadOverlay = overlay != null
+        return overlay?.run { desire.filterNotNull() } ?: emptyFlow()
+    }
+
+    private suspend fun reconcile(desire: Desire) {
+        guard.withLock {
+            val found = reconciler
+            val known = entry
+            if (found == null || known == null || desire == settled) return
+            settled = desire
+            val isWanted = desire.resolved(configuration.isEnabledByDefault)
+            val result = found.settle(reading = known.read(), isWanted = isWanted, isForced = desire.isPolicyOn == true)
+            if (result.isTampered) telemetry.tampered()
+            if (result.isChanged && !result.isTampered) telemetry.repaired()
+            show(result.state)
+        }
+    }
+
+    private suspend fun changed(isWished: Boolean): AutostartResult {
+        val refusal = guard.withLock { applied(isWished) }
+        if (refusal != null) {
+            telemetry.refused(refusal)
+            return AutostartResult.Refused(refusal)
+        }
+        if (isWished) telemetry.enabled()
+        if (!isWished) telemetry.disabled()
+        return AutostartResult.Done
+    }
+
+    private suspend fun applied(isWished: Boolean): AutostartRefusal? {
+        val change = changeOf(isWished)
+        val desire = change?.run { overlay.desire.value }
+        if (change == null || desire == null) return AutostartRefusal.System
+        val refusal = AutostartRefusal.Locked.takeIf { desire.isLocked }
+            ?: AutostartRefusal.Policy.takeIf { desire.isPolicyOn == !isWished }
+        return refusal ?: carried(change)
+    }
+
+    private fun changeOf(isWished: Boolean): Change? {
+        val found = reconciler
+        val known = entry
+        val extensions = overlays.values.value
+        val overlay = extensions.firstOrNull()?.value
+        if (found == null || known == null || overlay == null) return null
+        return Change(reconciler = found, entry = known, overlay = overlay, isWished = isWished)
+    }
+
+    private suspend fun carried(change: Change): AutostartRefusal? {
+        val desire = change.overlay.desire.value
+        val isPolicyOn = desire?.isPolicyOn
+        val reading = change.entry.read()
+        val refusal = AutostartRefusal.Unsupported.takeIf { reading is Reading.Unsupported }
+            ?: AutostartRefusal.Policy.takeIf { reading == Reading.Managed }
+            ?: kept(overlay = change.overlay, isPolicyOn = isPolicyOn, isWished = change.isWished)
+        if (refusal != null) return refusal
+        val isWished = change.isWished.takeIf { _ -> isPolicyOn == null }
+        settled = Desire(isPolicyOn = isPolicyOn, isLocked = false, isWished = isWished)
+        val isForced = isPolicyOn == true
+        val result = change.reconciler.settle(reading = reading, isWanted = change.isWished, isForced = isForced)
+        if (result.isTampered) telemetry.tampered()
+        show(result.state)
+        val isAccepted = result.state in Accepted.getValue(change.isWished)
+        return AutostartRefusal.System.takeUnless { isAccepted }
+    }
+
+    private suspend fun kept(overlay: AutostartOverlay, isPolicyOn: Boolean?, isWished: Boolean): AutostartRefusal? {
+        val isKept = isPolicyOn != null || overlay.keeper.get()?.keep(isWished) == true
+        return AutostartRefusal.System.takeUnless { isKept }
+    }
+
+    private fun show(state: AutostartState) {
+        if (current.value == state) return
+        current.value = state
+        telemetry.changed(state)
+    }
+}

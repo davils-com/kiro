@@ -1,0 +1,183 @@
+public final class com/davils/kiro/application/addon/autostart/AutostartBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	protected fun assemble ()Lcom/davils/kiro/application/addon/autostart/AutostartConfiguration;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getAppId ()Ljava/lang/String;
+	public final fun getLauncher ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun isEnabledByDefault ()Z
+	public final fun setAppId (Ljava/lang/String;)V
+	public final fun setEnabledByDefault (Z)V
+	public final fun setLauncher (Ljava/lang/String;)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setReason (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getAppId ()Ljava/lang/String;
+	public final fun getLauncher ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun isEnabledByDefault ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/kiro/application/addon/autostart/AutostartControl {
+	public abstract fun disable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun enable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public abstract class com/davils/kiro/application/addon/autostart/AutostartEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kiro/application/addon/autostart/AutostartEvent$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartEvent$Disabled : com/davils/kiro/application/addon/autostart/AutostartEvent {
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartEvent$Enabled : com/davils/kiro/application/addon/autostart/AutostartEvent {
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartEvent$Refused : com/davils/kiro/application/addon/autostart/AutostartEvent {
+	public final fun getRefusal ()Lcom/davils/kiro/application/addon/autostart/AutostartRefusal;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartEvent$Repaired : com/davils/kiro/application/addon/autostart/AutostartEvent {
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartEvent$StateChanged : com/davils/kiro/application/addon/autostart/AutostartEvent {
+	public final fun getState ()Lcom/davils/kiro/application/addon/autostart/AutostartState;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartEvent$Tampered : com/davils/kiro/application/addon/autostart/AutostartEvent {
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartFailure : java/lang/Enum {
+	public static final field InvalidLauncher Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public static final field MissingLauncher Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public static final field Oversized Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public static final field Portal Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public static final field Registry Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public static final field ServiceManagement Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public static final field Storage Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public static final field UntrustedLauncher Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public static fun values ()[Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartKt {
+	public static final fun getAutostart ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartRefusal : java/lang/Enum {
+	public static final field Locked Lcom/davils/kiro/application/addon/autostart/AutostartRefusal;
+	public static final field Policy Lcom/davils/kiro/application/addon/autostart/AutostartRefusal;
+	public static final field System Lcom/davils/kiro/application/addon/autostart/AutostartRefusal;
+	public static final field Unsupported Lcom/davils/kiro/application/addon/autostart/AutostartRefusal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/autostart/AutostartRefusal;
+	public static fun values ()[Lcom/davils/kiro/application/addon/autostart/AutostartRefusal;
+}
+
+public abstract interface class com/davils/kiro/application/addon/autostart/AutostartResult {
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartResult$Done : com/davils/kiro/application/addon/autostart/AutostartResult {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/autostart/AutostartResult$Done;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartResult$Refused : com/davils/kiro/application/addon/autostart/AutostartResult {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRefusal ()Lcom/davils/kiro/application/addon/autostart/AutostartRefusal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/application/addon/autostart/AutostartState {
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartState$AwaitingApproval : com/davils/kiro/application/addon/autostart/AutostartState {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/autostart/AutostartState$AwaitingApproval;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartState$Broken : com/davils/kiro/application/addon/autostart/AutostartState {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kiro/application/addon/autostart/AutostartFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartState$Disabled : com/davils/kiro/application/addon/autostart/AutostartState {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/autostart/AutostartState$Disabled;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartState$DisabledByUser : com/davils/kiro/application/addon/autostart/AutostartState {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/autostart/AutostartState$DisabledByUser;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartState$Enabled : com/davils/kiro/application/addon/autostart/AutostartState {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/autostart/AutostartState$Enabled;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartState$Managed : com/davils/kiro/application/addon/autostart/AutostartState {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/autostart/AutostartState$Managed;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/AutostartState$Unsupported : com/davils/kiro/application/addon/autostart/AutostartState {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/Limits {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/autostart/Limits;
+	public static final field MAX_APP_ID I
+	public static final field MAX_ENTRY_BYTES I
+	public static final field MAX_LAUNCHER I
+	public static final field MAX_NAME I
+	public static final field MAX_REASON I
+	public final fun getBUS_TIMEOUT-UwyO8pc ()J
+	public final fun getPORTAL_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kiro/application/addon/autostart/UnsupportedReason : java/lang/Enum {
+	public static final field NativeAccess Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+	public static final field NoLauncher Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+	public static final field NoMount Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+	public static final field NoSessionBus Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+	public static final field Package Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+	public static final field Platform Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+	public static fun values ()[Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+}
+
+public final class com/davils/kiro/application/addon/autostart/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/autostart/ViolationCodes;
+	public final fun getINVALID_APP_ID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_LAUNCHER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_REASON-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/autostart/config/AutostartConfigurationsKt {
+	public static final fun autostart (Lcom/davils/kiro/application/addon/config/ConfigBuilder;)V
+}
+
