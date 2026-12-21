@@ -1,0 +1,112 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+codeEditor:
+  label: Code
+
+commit:
+  copyHash: Commit-hash kopiëren
+  filesChanged: 'Gewijzigde bestanden: {$count :integer}'
+  additions: '+{$count :integer}'
+  deletions: '−{$count :integer}'
+  added: Toegevoegd
+  modified: Gewijzigd
+  deleted: Verwijderd
+  renamed: Hernoemd
+
+console:
+  warning: Waarschuwing
+  error: Fout
+  empty: Geen berichten
+  label: Console
+
+duration:
+  milliseconds: '{$count :integer} ms'
+  seconds: '{$seconds :number} s'
+
+environment:
+  title: Omgevingsvariabelen
+  showAll: Waarden tonen
+  hidden: Verborgen waarde
+  unset: Niet ingesteld
+  required: Verplicht
+  show: 'Waarde van {$name} tonen'
+  hide: 'Waarde van {$name} verbergen'
+  copy: 'Waarde van {$name} kopiëren'
+
+packageInfo:
+  major: Major
+  minor: Minor
+  patch: Patch
+  added: Toegevoegd
+  removed: Verwijderd
+  dependencies: Afhankelijkheden
+  versionChange: 'Versie {$current} naar {$next}'
+
+sandbox:
+  code: Code
+  output: Uitvoer
+  copy: Code kopiëren
+  empty: Nog geen uitvoer
+  pending: In afwachting
+  running: Bezig
+  completed: Voltooid
+  failed: Mislukt
+
+sandboxRun:
+  run: Uitvoeren
+  stop: Stoppen
+  exitCode: 'Afsluitcode {$code :integer}'
+
+schema:
+  parameters: Parameters
+  request: Body van het verzoek
+  response: Body van het antwoord
+  required: Verplicht
+  path: Pad
+  query: Query
+  header: Header
+  cookie: Cookie
+
+stackTrace:
+  copy: Stacktrace kopiëren
+  frames: 'Frames: {$count :integer}'
+  libraryFrames: 'Frames van bibliotheken: {$count :integer}'
+
+terminal:
+  title: Terminal
+  copy: Uitvoer kopiëren
+  clear: Uitvoer wissen
+  end: Naar het einde scrollen
+  output: Uitvoer
+  input: Opdracht
+  prompt: $
+
+testResults:
+  passed: 'Geslaagd: {$count :integer}'
+  failed: 'Mislukt: {$count :integer}'
+  skipped: 'Overgeslagen: {$count :integer}'
+  suite: 'Geslaagd: {$passed :integer} van {$total :integer}'
+  passedStatus: Geslaagd
+  failedStatus: Mislukt
+  skippedStatus: Overgeslagen
+
+webPreview:
+  back: Terug
+  forward: Vooruit
+  reload: Opnieuw laden
+  address: Adres
+  blank: Geen pagina geladen

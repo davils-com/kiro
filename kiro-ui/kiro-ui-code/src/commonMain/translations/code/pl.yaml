@@ -1,0 +1,112 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+codeEditor:
+  label: Kod
+
+commit:
+  copyHash: Kopiuj hash commita
+  filesChanged: 'Zmienione pliki: {$count :integer}'
+  additions: '+{$count :integer}'
+  deletions: '−{$count :integer}'
+  added: Dodano
+  modified: Zmieniono
+  deleted: Usunięto
+  renamed: Zmieniono nazwę
+
+console:
+  warning: Ostrzeżenie
+  error: Błąd
+  empty: Brak komunikatów
+  label: Konsola
+
+duration:
+  milliseconds: '{$count :integer} ms'
+  seconds: '{$seconds :number} s'
+
+environment:
+  title: Zmienne środowiskowe
+  showAll: Pokaż wartości
+  hidden: Wartość ukryta
+  unset: Nie ustawiono
+  required: Wymagana
+  show: 'Pokaż wartość {$name}'
+  hide: 'Ukryj wartość {$name}'
+  copy: 'Kopiuj wartość {$name}'
+
+packageInfo:
+  major: Główna
+  minor: Pomniejsza
+  patch: Poprawka
+  added: Dodano
+  removed: Usunięto
+  dependencies: Zależności
+  versionChange: 'Wersja {$current} na {$next}'
+
+sandbox:
+  code: Kod
+  output: Wynik
+  copy: Kopiuj kod
+  empty: Brak wyniku
+  pending: Oczekuje
+  running: Trwa
+  completed: Zakończono
+  failed: Niepowodzenie
+
+sandboxRun:
+  run: Uruchom
+  stop: Zatrzymaj
+  exitCode: 'Kod wyjścia {$code :integer}'
+
+schema:
+  parameters: Parametry
+  request: Treść żądania
+  response: Treść odpowiedzi
+  required: Wymagany
+  path: Ścieżka
+  query: Zapytanie
+  header: Nagłówek
+  cookie: Ciasteczko
+
+stackTrace:
+  copy: Kopiuj ślad stosu
+  frames: 'Ramki: {$count :integer}'
+  libraryFrames: 'Ramki bibliotek: {$count :integer}'
+
+terminal:
+  title: Terminal
+  copy: Kopiuj wynik
+  clear: Wyczyść wynik
+  end: Przewiń na koniec
+  output: Wynik
+  input: Polecenie
+  prompt: $
+
+testResults:
+  passed: 'Zaliczone: {$count :integer}'
+  failed: 'Niezaliczone: {$count :integer}'
+  skipped: 'Pominięte: {$count :integer}'
+  suite: 'Zaliczone: {$passed :integer} z {$total :integer}'
+  passedStatus: Zaliczony
+  failedStatus: Niezaliczony
+  skippedStatus: Pominięty
+
+webPreview:
+  back: Wstecz
+  forward: Dalej
+  reload: Odśwież
+  address: Adres
+  blank: Nie wczytano strony

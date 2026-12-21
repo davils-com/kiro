@@ -1,0 +1,112 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+codeEditor:
+  label: Código
+
+commit:
+  copyHash: Copiar el hash del commit
+  filesChanged: 'Archivos modificados: {$count :integer}'
+  additions: '+{$count :integer}'
+  deletions: '−{$count :integer}'
+  added: Añadido
+  modified: Modificado
+  deleted: Eliminado
+  renamed: Renombrado
+
+console:
+  warning: Advertencia
+  error: Error
+  empty: Sin mensajes
+  label: Consola
+
+duration:
+  milliseconds: '{$count :integer} ms'
+  seconds: '{$seconds :number} s'
+
+environment:
+  title: Variables de entorno
+  showAll: Mostrar los valores
+  hidden: Valor oculto
+  unset: Sin definir
+  required: Obligatoria
+  show: 'Mostrar el valor de {$name}'
+  hide: 'Ocultar el valor de {$name}'
+  copy: 'Copiar el valor de {$name}'
+
+packageInfo:
+  major: Mayor
+  minor: Menor
+  patch: Parche
+  added: Añadido
+  removed: Eliminado
+  dependencies: Dependencias
+  versionChange: 'Versión {$current} a {$next}'
+
+sandbox:
+  code: Código
+  output: Salida
+  copy: Copiar el código
+  empty: Todavía no hay salida
+  pending: Pendiente
+  running: En ejecución
+  completed: Completado
+  failed: Fallido
+
+sandboxRun:
+  run: Ejecutar
+  stop: Detener
+  exitCode: 'Código de salida {$code :integer}'
+
+schema:
+  parameters: Parámetros
+  request: Cuerpo de la solicitud
+  response: Cuerpo de la respuesta
+  required: Obligatorio
+  path: Ruta
+  query: Consulta
+  header: Encabezado
+  cookie: Cookie
+
+stackTrace:
+  copy: Copiar la traza de la pila
+  frames: 'Marcos: {$count :integer}'
+  libraryFrames: 'Marcos de bibliotecas: {$count :integer}'
+
+terminal:
+  title: Terminal
+  copy: Copiar la salida
+  clear: Borrar la salida
+  end: Desplazarse al final
+  output: Salida
+  input: Comando
+  prompt: $
+
+testResults:
+  passed: 'Superadas: {$count :integer}'
+  failed: 'Fallidas: {$count :integer}'
+  skipped: 'Omitidas: {$count :integer}'
+  suite: 'Superadas: {$passed :integer} de {$total :integer}'
+  passedStatus: Superada
+  failedStatus: Fallida
+  skippedStatus: Omitida
+
+webPreview:
+  back: Atrás
+  forward: Adelante
+  reload: Recargar
+  address: Dirección
+  blank: Ninguna página cargada
