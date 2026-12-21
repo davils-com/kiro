@@ -52,6 +52,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `ApplicationPassphrases` in `kiro-application-core` lets an addon ask for a passphrase; `Desktop` shows a window for
     it, also while the application starts, through the new `ApplicationDialogs` of `Navigation`.
   - `KeychainMock` and `PassphrasePromptMock` in `kiro-application-testing`.
+- **The addon `Jobs` in `kiro-application-addon-job`.** Recurring, delayed and one-time jobs of an application with
+  kron 2.0.1, on the JVM and on WebAssembly.
+  - `jobDefinition` and `job(…)` of `JobsBuilder` describe a job with the options of kron and an action that sees its
+    `JobScope`; `JobDefinitions` lets other addons contribute jobs while they run.
+  - Every run has a timeout, `defaultTimeout` unless the job names one; an infinite one is refused.
+  - Persistent jobs keep their records in `state://jobs` and run in one instance of the application at a time behind a
+    lock of the file system; another instance waits in standby and takes over.
+  - `jobs()` in the block of `Config` lets an administrator enable, disable and reschedule a job and change its timeout,
+    with the policy above everything.
+  - `JobBoard` and `JobHandle` show and steer the jobs and answer a refusal as a `JobResult`; `JobsEvent` on
+    `kiro.jobs`, the meters and spans of kron and the health tell what happens.
 - **`kiro-platform-foreign`** holds the native calls and the session bus that the windows and the secrets share. It is
   internal to Kiro.
 - **Accessibility**, as [ACCESSIBILITY.md](ACCESSIBILITY.md) describes it:
@@ -257,6 +268,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`DesktopPlatform.current()` asks Knot** for the operating system; the platforms it reports are unchanged.
 - **Built with Kreate 5.12.0 and Gradle 9.9.4 on Kotlin 2.5.0, Kore 3.4.1, Knot 4.0.0 and Compose Multiplatform
   1.13.0**, in the pipeline of kotlin-workflow 2.2.0 on Linux, Windows and macOS.
+- **kotlinx-datetime 0.9.0**, which kron needs; `LocalTimeZone` reads the zone of the system through `TimeZoneContext`.
 
 ### Fixed
 

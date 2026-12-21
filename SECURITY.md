@@ -88,6 +88,22 @@ and the key of WebCrypto in a browser. The Credential Manager is covered by a te
 KeePassXC and the protected keychain of a signed application were not tried. The addon was not reviewed by an
 independent party and is not certified; do that before you rely on it for critical infrastructure.
 
+## Persistent jobs
+
+The addon `Jobs` keeps a persistent job from running twice when the same application runs twice on one computer, or in
+two tabs of one browser: only the instance that holds the lock `state://jobs/jobs.lock` runs it.
+
+**What does not protect, and what to do about it:**
+
+- **Other computers.** The lock is a lock of the file system of one computer, or of the Web Locks of one browser. Two
+  servers that share a network drive may each believe they hold it. Run persistent jobs of a cluster through a scheduler
+  with a lock of its own, such as one on etcd.
+- **A run that is cut off.** An instance that loses the lock, or is ended by the system, cancels the run it ran; the
+  instance that takes over sees a missed time as a misfire, runs it once or skips it as the job says, and never twice.
+  Jobs whose action must not run halfway write their result so that it can be repeated.
+- **The records.** Someone with the rights of the user can change a record in `state://jobs` and so move the next time
+  of a job. A record that cannot be read is treated as absent and degrades the health; it is not signed.
+
 ## Verifying a Release
 
 Releases are published to `https://repo.davils.com/releases` and signed with the release key of Davils; its

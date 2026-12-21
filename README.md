@@ -517,6 +517,55 @@ vault.read(SecretName("database/password")) { password -> connect(password) }
 
 [SECURITY.md](SECURITY.md#the-vault) tells what the vault protects against and what it does not.
 
+### Jobs
+
+`Jobs` runs the recurring, delayed and one-time jobs of an application with [kron](https://github.com/davils-com/kron):
+cron expressions, intervals, overlap and misfire policies, timeouts and jitter, with meters, spans and health.
+
+```kotlin
+val nightly = (CronExpression.parse("0 3 * * *") as CronParsing.Parsed).expression
+
+val NightlyExport = jobDefinition(id = JobId("billing.export"), trigger = cron(nightly)) {
+    options {
+        overlap = Overlap.Skip
+        misfire = Misfire.RunOnce
+        timeout = 20.minutes
+    }
+    action { addons.find(Billing)?.export(scheduledAt) }
+}
+
+install(FileSystem)
+install(Jobs) {
+    zone = TimeZoneContext.System.get("Europe/Berlin")
+    job(NightlyExport)
+    job(JobId("cache.refresh"), every(5.minutes)) {
+        isPersistent = false
+        action { cache.refresh() }
+    }
+}
+install(Config) { jobs() }
+```
+
+```yaml
+# jobs.yaml, or the policy of an administrator
+jobs:
+  billing.export:
+    enabled: false
+    cron: "30 4 * * *"
+    timeout: 30m
+```
+
+- **Every run is bounded.** A job without a timeout gets `defaultTimeout`, 15 minutes, and an infinite one is refused.
+  A failure or a timeout ends the run, reaches the failure handler of the application and never stops another job.
+- **Persistent jobs**, the default, keep their record in `state://jobs` and continue their schedule after a restart.
+  They run only in the instance that holds the lock of that directory; a second instance shows them in standby and takes
+  over when the first ends or loses the lock.
+- **Administrators steer the jobs** through `jobs()` with every layer of `Config`. A disabled job never fires, not even
+  through `runNow`; a new cron expression or timeout schedules the job anew.
+- **Addons contribute jobs** through the extension point `JobDefinitions`; they are cancelled with their addon.
+- The instance of the addon is the `JobBoard`: `jobs`, `exclusivity`, `schedule` and a `JobHandle` per job that
+  pauses, resumes, runs now and cancels it, and answers a refusal as a value.
+
 ### Translations
 
 Translations are YAML files, one folder per bundle and one file per language, with texts in
