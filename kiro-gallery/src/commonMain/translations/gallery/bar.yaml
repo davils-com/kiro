@@ -17,7 +17,8 @@
 page:
   overview: Überblick
   missing: Ned gfundn
-  summary: '{$components :integer} Komponentn in {$categories :integer} Kategorien, a jede in am helln und am dunkln Design mitsamt am Quelltext.'
+  contents: Auf dera Seitn
+  summary: '{$pages :integer} Seitn mit {$examples :integer} Beispui in {$categories :integer} Kategorien, a jeds in am helln und am dunkln Design mitsamt am Quelltext.'
 
 category:
   feedback: Rückmeidung
@@ -33,8 +34,7 @@ missing:
   action: Überblick ozoagn
 
 code:
-  show: Code ozoagn
-  hide: Code vastecka
+  reset: Vorschau zrucksetzn
 
 shell:
   newWindow: In am neien Fensta aufmacha
@@ -43,11 +43,11 @@ shell:
   dark: Dunkl
   language: Sprach
   systemLanguage: Sprach vom System
-  components: |
+  examples: |
     .input {$count :integer}
     .match $count
-    one {{{$count} Komponentn}}
-    *   {{{$count} Komponentn}}
+    one {{{$count} Beispui}}
+    *   {{{$count} Beispui}}
 
 splash:
   subtitle: Olle Komponentn vo Kiro

@@ -54,7 +54,7 @@ internal class DemoAudit(theme: Theme, private val textScale: Float = 1f) {
             mainClock.autoAdvance = false
             setContent {
                 ThemeProvider(theme = still) {
-                    val page = Modifier.fillMaxSize().background(still.colors.background)
+                    val page = Modifier.fillMaxSize().background(still.colors.surface.canvas)
                     val scrolled = page.verticalScroll(rememberScrollState()).padding(40.dp)
                     CompositionLocalProvider(LocalDensity provides Density(density = DENSITY, fontScale = textScale)) {
                         Column(modifier = scrolled) { section.content() }

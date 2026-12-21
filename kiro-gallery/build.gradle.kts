@@ -46,6 +46,12 @@ kiroApplication {
 dependencies {
     commonMainImplementation(project(":kiro-ui:kiro-ui-components"))
     commonMainImplementation(project(":kiro-ui:kiro-ui-audio"))
+    commonMainImplementation(project(":kiro-ui:kiro-ui-ai"))
+    commonMainImplementation(project(":kiro-ui:kiro-ui-code"))
+    commonMainImplementation(project(":kiro-ui:kiro-ui-data"))
+    commonMainImplementation(project(":kiro-ui:kiro-ui-media"))
+    commonMainImplementation(project(":kiro-ui:kiro-ui-effects"))
+    commonMainImplementation(project(":kiro-ui:kiro-ui-map"))
     commonMainImplementation(project(":kiro-ui:kiro-ui-motion"))
     commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-navigation"))
     commonMainImplementation(project(":kiro-application:kiro-application-core"))

@@ -44,7 +44,7 @@ internal class GalleryShell(private val router: Router) : Shell {
             val _ = scope.launch { val _ = router.windows.open(kind = MainWindow, route = route) }
         }
         GalleryShortcuts(appearance = router.appearance, onNewWindow = onNewWindow)
-        SidebarProvider(state = rememberSidebarState(), modifier = Modifier.background(theme.colors.background)) {
+        SidebarProvider(state = rememberSidebarState(), modifier = Modifier.background(theme.colors.surface.canvas)) {
             menu?.let { found ->
                 GallerySidebar(menu = found, appearance = router.appearance, modifier = Modifier.focusRegion())
             }

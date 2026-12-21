@@ -49,14 +49,10 @@ class GallerySearchTest : FunSpec({
             val byName = checkNotNull(searchOf(query = " MENU ", formats = Formats(Language.Root)))
             val menus = groups.flatMap { group -> group.children.filter(byName) }
             menus.map { item -> (item as MenuNode.Item).label.literal } shouldBe
-                listOf(
-                    "Context Menu",
-                    "Dropdown Menu",
-                    "Menu Sidebar",
-                    "Menubar",
-                    "Navigation Menu",
-                    "Navigation Menu Bar",
-                )
+                listOf("Menu", "Navigation Bars", "Navigation Menu", "Sidebar")
+            val bySection = checkNotNull(searchOf(query = "drawer", formats = Formats(Language.Root)))
+            val sheets = groups.flatMap { group -> group.children.filter(bySection) }
+            sheets.map { item -> (item as MenuNode.Item).label.literal } shouldBe listOf("Sheet")
             val byCategory = checkNotNull(searchOf(query = "conversation", formats = Formats(Language.Root)))
             val categories = groups.filter(byCategory)
             categories.map { group -> group.label } shouldBe listOf(GalleryCategory.Conversation.title)

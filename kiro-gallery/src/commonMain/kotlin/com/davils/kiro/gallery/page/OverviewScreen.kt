@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,13 +36,17 @@ import com.davils.kiro.gallery.demo.demos
 import com.davils.kiro.gallery.navigation.openDemo
 import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.gallery.theme
-import com.davils.kiro.ui.components.button.Button
-import com.davils.kiro.ui.components.button.ButtonSize
-import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.item.Item
+import com.davils.kiro.ui.components.item.ItemContent
+import com.davils.kiro.ui.components.item.ItemDescription
+import com.davils.kiro.ui.components.item.ItemTitle
+import com.davils.kiro.ui.components.item.ItemVariant
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import kotlinx.coroutines.launch
+
+private const val SEPARATOR: String = " · "
 
 @Composable
 internal fun OverviewScreen(pages: PageRouter) {
@@ -55,20 +60,21 @@ internal fun OverviewScreen(pages: PageRouter) {
     )
     val heading = TextStyle(
         fontFamily = typography.families.heading,
-        fontSize = typography.scale.xl.fontSize,
+        fontSize = typography.scale.lg.fontSize,
         fontWeight = FontWeight.SemiBold,
     )
     val summary = GalleryTexts.page.summary(
-        components = demos.size.toLong(),
+        pages = demos.size.toLong(),
+        examples = demos.sumOf { demo -> demo.sections.size }.toLong(),
         categories = byCategory.size.toLong(),
     )
     ScreenFrame {
-        Column(modifier = Modifier.widthIn(max = 960.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
+        Column(modifier = Modifier.widthIn(max = 960.dp), verticalArrangement = Arrangement.spacedBy(40.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = "Kiro UI", modifier = Modifier.semantics { heading() }, style = title)
                 Text(
                     text = summary.text(),
-                    color = theme.colors.mutedForeground,
+                    color = theme.colors.content.subtle,
                 )
             }
             GalleryCategory.entries.forEach { category ->
@@ -89,17 +95,35 @@ private fun CategoryLinks(
     style: TextStyle,
     onOpen: (GalleryDemo) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon = category.icon, contentDescription = null)
             Text(text = category.title.text(), modifier = Modifier.semantics { heading() }, style = style)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            demos.forEach { demo ->
-                Button(onClick = { onOpen(demo) }, variant = ButtonVariant.Outline, size = ButtonSize.Sm) {
-                    Text(demo.name)
-                }
-            }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            demos.forEach { demo -> DemoLink(demo = demo, onOpen = onOpen) }
         }
     }
 }
+
+@Composable
+private fun DemoLink(demo: GalleryDemo, onOpen: (GalleryDemo) -> Unit) {
+    Item(modifier = Modifier.width(231.dp), variant = ItemVariant.Outline, onClick = { onOpen(demo) }) {
+        ItemContent {
+            ItemTitle(text = demo.name)
+            demo.contents?.let { parts -> ItemDescription(text = parts) }
+        }
+    }
+}
+
+private val GalleryDemo.contents: String?
+    get() {
+        val titles = sections.map { section -> section.title }
+        val components = titles.map { title -> title.substringBefore(SEPARATOR) }
+        val isShared = titles.any { title -> SEPARATOR in title }
+        val parts = components.distinct().takeIf { isShared } ?: titles.filter { title -> title != name }
+        return parts.takeIf { sections.size > 1 }?.joinToString(separator = SEPARATOR)
+    }

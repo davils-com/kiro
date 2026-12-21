@@ -17,7 +17,8 @@
 page:
   overview: Übersicht
   missing: Nicht gefunden
-  summary: '{$components :integer} Komponenten in {$categories :integer} Kategorien, jede in einem hellen und einem dunklen Design samt Quelltext.'
+  contents: Auf dieser Seite
+  summary: '{$pages :integer} Seiten mit {$examples :integer} Beispielen in {$categories :integer} Kategorien, jedes in einem hellen und einem dunklen Design samt Quelltext.'
 
 category:
   layout: Layout
@@ -27,8 +28,12 @@ category:
   feedback: Rückmeldung
   data: Datenanzeige
   conversation: Unterhaltung
+  ai: KI
+  code: Code
+  media: Medien
   audio: Audio
   motion: Bewegung
+  effects: Effekte
   window: Fenster
   utilities: Werkzeuge
 
@@ -38,8 +43,10 @@ missing:
   action: Übersicht anzeigen
 
 code:
-  show: Code anzeigen
-  hide: Code ausblenden
+  preview: Vorschau
+  source: Code
+  reset: Vorschau zurücksetzen
+  imports: 'Importe ({$count :integer})'
 
 shell:
   newWindow: In neuem Fenster öffnen
@@ -48,11 +55,11 @@ shell:
   dark: Dunkel
   language: Sprache
   systemLanguage: Systemsprache
-  components: |
+  examples: |
     .input {$count :integer}
     .match $count
-    one {{{$count} Komponente}}
-    *   {{{$count} Komponenten}}
+    one {{{$count} Beispiel}}
+    *   {{{$count} Beispiele}}
 
 splash:
   subtitle: Alle Komponenten von Kiro

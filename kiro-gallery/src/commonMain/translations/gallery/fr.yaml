@@ -17,7 +17,8 @@
 page:
   overview: Vue d’ensemble
   missing: Introuvable
-  summary: '{$components :integer} composants dans {$categories :integer} catégories, chacun dans un thème clair et un thème sombre avec son code source.'
+  contents: Sur cette page
+  summary: '{$pages :integer} pages avec {$examples :integer} exemples dans {$categories :integer} catégories, chacun dans un thème clair et un thème sombre avec son code source.'
 
 category:
   layout: Mise en page
@@ -27,8 +28,12 @@ category:
   feedback: Retours
   data: Affichage des données
   conversation: Conversation
+  ai: IA
+  code: Code
+  media: Médias
   audio: Audio
   motion: Mouvement
+  effects: Effets
   window: Fenêtre
   utilities: Utilitaires
 
@@ -38,8 +43,10 @@ missing:
   action: Afficher la vue d’ensemble
 
 code:
-  show: Afficher le code
-  hide: Masquer le code
+  preview: Aperçu
+  source: Code
+  reset: Réinitialiser l’aperçu
+  imports: 'Imports ({$count :integer})'
 
 shell:
   newWindow: Ouvrir dans une nouvelle fenêtre
@@ -48,12 +55,12 @@ shell:
   dark: Sombre
   language: Langue
   systemLanguage: Langue du système
-  components: |
+  examples: |
     .input {$count :integer}
     .match $count
-    one {{{$count} composant}}
-    many {{{$count} de composants}}
-    *   {{{$count} composants}}
+    one {{{$count} exemple}}
+    many {{{$count} d’exemples}}
+    *   {{{$count} exemples}}
 
 splash:
   subtitle: Tous les composants de Kiro

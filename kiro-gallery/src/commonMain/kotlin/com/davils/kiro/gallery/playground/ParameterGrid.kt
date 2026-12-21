@@ -51,7 +51,7 @@ internal fun ParameterGrid(state: PlaygroundState, palette: ArtPalette) {
         if (spec.fixed.isNotEmpty()) {
             Text(
                 text = "Kept at their defaults here: ${spec.fixed.joinToString()}",
-                color = current.colors.mutedForeground,
+                color = current.colors.content.subtle,
             )
         }
     }
