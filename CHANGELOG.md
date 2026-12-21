@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The `Autostart` addon in `kiro-application-addon-autostart`**, on the JVM only, which starts a desktop application
+  at the login of the user. `AutostartControl` tells the `state` and keeps the wish of the user with `enable` and
+  `disable` in `config://autostart.yaml`; the policy `policy://autostart.yaml` of `autostart()` in `Config` wins with
+  `enabled` and `locked`. The entry, a login item through `SMAppService` or a launch agent on macOS, the Run key of the
+  user on Windows, an XDG autostart entry or the background portal of Flatpak on Linux, is reconciled at every start and
+  every change of the settings, repaired, replaced when it points elsewhere and audited, written only for a trusted
+  launcher with `--kiro-autostart`, and published as `AutostartEvent` on `kiro.autostart` with codes only.
+- **Login items, package identity and the convention `kiro.jvm-serialization-library`.** `kiro-platform-foreign` adds
+  `LoginItems` with `ServiceManagement` and `FakeLoginItems`, `PackageIdentity` with `WindowsPackageIdentity` and
+  `FakePackageIdentity`, and `ObjectiveC.flag` for messages that answer with a `BOOL`; `build-logic` adds
+  `kiro.jvm-serialization-library` for a plain JVM module with settings.
 - **The theme of Kiro in `kiro-ui-core`.** Color roles with light and dark schemes, typography with the bundled
   variable fonts Inter, Archivo and Geist Mono, radii, spacing, border widths, elevation, motion, the focus ring, icon
   tokens and the `ComponentStyles` registry, through which a theme replaces or changes the style of every component.
@@ -63,8 +74,81 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     with the policy above everything.
   - `JobBoard` and `JobHandle` show and steer the jobs and answer a refusal as a `JobResult`; `JobsEvent` on
     `kiro.jobs`, the meters and spans of kron and the health tell what happens.
+- **The addon `Instance` in `kiro-application-addon-instance`.** One instance of an application per user, host and
+  installation, elected by the lock `state://instance/instance.lock`:
+  - The running instance hands the declared arguments, absolute files and links of allowed schemes of its own start to
+    the activations, as `Launch` or with `--kiro-autostart` as `Autostart`, and opens a local server with konnect that
+    only the same user reaches.
+  - A later start hands its arguments, files, links and the activation token of the desktop over a length-prefixed
+    binary protocol and ends with the conclusion `instance.handoff`; when the running instance does not answer within
+    `handoffTimeout`, refuses or speaks another protocol, its start fails closed with a `HandoffException`.
+  - Everything that comes over the connection is bounded by `Limits` and checked; a refusal is a `ForwardRejection`.
+  - `install(Config) { instance() }` lets an administrator switch the mode, disable the forwarding, allow fewer schemes
+    and make every limit stricter.
+  - In the browser a Web Lock elects the leading tab and a `BroadcastChannel` carries the address of a later one.
+  - `InstanceEvent` on `kiro.instance`, two meters and the health tell what happens.
+- **The addon `System` in `kiro-application-addon-system`.** What the operating system or the browser does, as
+  `SystemEvent` through `SystemSession.events` and on `kiro.system`: `Suspending` with its deadline, `Resumed`,
+  `ScreenLocked`, `ScreenUnlocked`, `SessionActive`, `SessionInactive`, `ConnectivityChanged`, `ClockJumped`,
+  `TimeZoneChanged`, `LocaleChanged` and `ShutdownPending`, each with its `EventSource` and the instant it was observed.
+  - macOS through IOKit, the notification centers and `nw_path_monitor`; Windows through a top-level message window,
+    the changes of the session, suspend and resume and the hints about the network; Linux through logind,
+    NetworkManager, timedated and localed on the system bus and `timerfd`; the browser through the Page Lifecycle,
+    `online`, `navigator.connection`, `languagechange`, `visibilitychange` and `pagehide`.
+  - `SystemSession.capabilities` names exactly what the platform tells and does; what is missing is logged once.
+  - A detector compares the clock of the application with its monotonic time source on every platform, reports a jump
+    or a sleep the system did not tell, suppresses what the system told within ten seconds and degrades the health when
+    the system claims an event and stays silent.
+  - A zone and a locale are read from the system itself; the defaults of the JVM are never changed.
+  - Inhibitors of the kinds `Sleep`, `Idle`, `Shutdown` and `Display` with a reason code and a mandatory timeout, denied
+    unless the application or the settings allow them, ended on close, on timeout, when the settings withdraw them and
+    when the addon stops; `SystemAudit` on `kiro.system.audit` and the log record every grant, end and refusal.
+  - `SuspendTasks` lets addons run bounded work before the system sleeps, within the deadline of macOS and the delay
+    inhibitor of logind; an overrun is cancelled and audited.
+  - `ShutdownPending` starts the shutdown of the application; Windows and logind are asked to wait for it at most
+    `Limits.SHUTDOWN_HOLD`.
+  - `install(Config) { system() }` lets an administrator allow kinds of inhibitors, shorten their longest duration, tune
+    the detector and switch kinds of events off.
+- **`Jobs` follows the clock of the system.** With the addon `System` installed, a sleep and a jump of the clock
+  reconcile every scheduler through `Scheduler.reconcile` of kron 2.1.0, and a new time zone does as well while neither
+  the application nor the settings name a zone. `keepsAwake` of `JobDefinitionBuilder` holds an inhibitor of the kind
+  `Sleep` while a run runs, as far as the policy allows; a refusal is logged and the job still runs.
+- **`Translation` follows the languages of the system.** With the addon `System` installed, a change of the languages or
+  the region of the system renegotiates the language while the application follows the system.
+- **The readings of the system in `kiro-platform-foreign`.** `MacosSystem` and `WindowsSystem` read the time zone and
+  the languages of the system anew, `SystemLocale`, and macOS follows the path of the network with `NetworkPath` and
+  `PathStatus`; Windows names its zone as IANA does through the ICU it ships.
+- **Activations in `Navigation`.** On the desktop the navigation opens the links and files of every activation through
+  its links and `openFiles`, and brings a window to the front on a handoff with `Handoff.Show`; a link that macOS opens
+  with a scheme that `Instance` does not allow is refused with the new `LinkRefusal.DisallowedScheme`.
 - **`kiro-platform-foreign`** holds the native calls and the session bus that the windows and the secrets share. It is
-  internal to Kiro.
+  internal to Kiro. It is also the native foundation of the coming addons for a single instance, the events of the
+  system and the start with the session:
+  - On macOS `ObjectiveC` and `CoreFoundation`, moved here from the windows and the secrets, a `DispatchQueue`, a
+    `RunLoopThread` that runs `CFRunLoopRun` apart from AWT, and `CocoaSystem` for the power management of IOKit,
+    assertions that keep the system awake and observers of the workspace, local and distributed notifications.
+  - On Windows `WindowsRegistry`, which reads, writes and deletes texts, numbers and bytes below `HKEY_CURRENT_USER` and
+    only reads `HKEY_LOCAL_MACHINE`; a `MessageWindow` with a thread and a message loop of its own; and `Win32System`
+    for the changes of the session, suspend and resume, power requests with a reason, the reason that holds up the
+    shutdown, the hints about the network and the foreground of another process.
+  - On Linux the system bus, `DbusAddress.system`, the name of an error, the types `o`, `x`, `t`, `h`, structures and
+    `a{sv}` in any nesting, file descriptors that travel through a socket of the C library and are closed by whoever
+    holds them, the jumps of the wall clock through `timerfd`, and `Flatpak`, which tells whether the process runs in
+    a sandbox.
+  - Each system sits behind an interface with a fake for tests, `MacosSystem`, `WindowsSystem`, `LinuxSystem` and
+    `Registry`, and `DbusMock` also acts as the system bus and passes descriptors.
+- **Activations in `kiro-application-core`.** `kiro(arguments = args) { }` keeps the arguments of `main` as
+  `Application.arguments`; more or longer ones than `Limits` allows refuse the description with
+  `ViolationCodes.UNBOUNDED_ARGUMENTS`, and they never appear in a report or a log.
+  - `Activation` is a reason for the application to act, from its own start, a later start that handed over, the
+    operating system or the autostart, with arguments, files and links bounded by `Limits` when it is made; its
+    `toString` shows only counts.
+  - Handlers extend `ApplicationActivations` and see every activation in the order it came. `Activations`, the
+    application addon, holds the `launch` and hands a new activation to them with `activate`, holds up to 16 while no
+    handler is there and refuses more or after the stop; a handler that throws reaches the failure handler and not the
+    others.
+- **The scheme `autostart` in `FileSystem`** on macOS and Linux: the launch agents of the user, or the autostart
+  directory of XDG, created and written owner-only, for the coming addon Autostart and for no other module.
 - **Accessibility**, as [ACCESSIBILITY.md](ACCESSIBILITY.md) describes it:
   - The contrast, the motion, the size of texts and the colors a person chose in macOS, Windows, Linux or a browser,
     followed while the application runs, as `LocalAccessibilityPreferences` and `PreferenceSource` in `kiro-ui-core` and

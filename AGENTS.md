@@ -22,13 +22,16 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-gallery` | - | The gallery: every component in a light and a dark theme with its source, as a desktop application and in the browser; never published |
 | `kiro-application/kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` with the shutdown, the failure handler and the extension points of an application, and the `Kontext` addon on Kaddon, without a user interface |
 | `kiro-application/kiro-application-addon` | - | The parent folder of the addons of Kiro outside of the core; a folder only, not a module |
+| `kiro-application/kiro-application-addon/kiro-application-addon-autostart` | `com.davils:kiro-application-addon-autostart` | The `Autostart` addon, on the JVM only: the start of a desktop application at the login of the user through a login item or a launch agent on macOS, the Run key on Windows and an XDG autostart entry or the background portal of Flatpak on Linux, and the block `autostart()` of `Config` |
 | `kiro-application/kiro-application-addon/kiro-application-addon-config` | `com.davils:kiro-application-addon-config` | The `Config` addon: the configurations of an application with konfig, and the block `crashReports` |
 | `kiro-application/kiro-application-addon/kiro-application-addon-desktop` | `com.davils:kiro-application-addon-desktop` | The `Desktop` addon, on the JVM only: the splash screen of the start, the tray and the notifications |
 | `kiro-application/kiro-application-addon/kiro-application-addon-filesystem` | `com.davils:kiro-application-addon-filesystem` | The `FileSystem` addon, the only part of Kiro that touches a file, with Katalog |
+| `kiro-application/kiro-application-addon/kiro-application-addon-instance` | `com.davils:kiro-application-addon-instance` | The `Instance` addon: one instance per user, host and installation, the handoff of a later start over a local connection with konnect on the JVM and a `BroadcastChannel` in the browser, and the block `instance()` of `Config` for administrators |
 | `kiro-application/kiro-application-addon/kiro-application-addon-job` | `com.davils:kiro-application-addon-job` | The `Jobs` addon: recurring, delayed and one-time jobs with kron, persistent jobs in one instance at a time behind a lock, and the block `jobs()` of `Config` for administrators |
 | `kiro-application/kiro-application-addon/kiro-application-addon-logging` | `com.davils:kiro-application-addon-logging` | The `Logging` addon, which runs kheck |
 | `kiro-application/kiro-application-addon/kiro-application-addon-process` | `com.davils:kiro-application-addon-process` | The `Process` addon, which ties an application to the process of the JVM or to the window of the browser through Knot |
 | `kiro-application/kiro-application-addon/kiro-application-addon-secret` | `com.davils:kiro-application-addon-secret` | The `Secrets` addon: the encrypted vault, its key guards, the keychains of the systems, the lock and the audit trail |
+| `kiro-application/kiro-application-addon/kiro-application-addon-system` | `com.davils:kiro-application-addon-system` | The `System` addon: the events of the operating system and the browser, sleep and wake, lock and session, network, clock, time zone, locale and shutdown, the detector, the inhibitors behind a policy, the tasks before a sleep and the block `system()` of `Config` |
 | `kiro-application/kiro-application-addon/kiro-application-addon-shortcut` | `com.davils:kiro-application-addon-shortcut` | The `Shortcuts` addon: actions, contexts and key sequences, the keymap with its conflicts, the host that carries them out, the overview and the capture of keys; it knows nothing of the navigation, which builds on it |
 | `kiro-application/kiro-application-addon/kiro-application-addon-navigation` | `com.davils:kiro-application-addon-navigation` | The `Navigation` addon: routes, destinations with their content, the stack and the guards of every window, windows, menus, links and snapshots, and on screen the outlets, shells, widgets, inputs and the hosts of the desktop and the browser |
 | `kiro-application/kiro-application-testing` | `com.davils:kiro-application-testing` | `testApplication`, and the test doubles of the navigation: a test host, recording page and window routers, scripted guards, a fake window platform and window handle and a snapshot store in memory |
@@ -45,7 +48,7 @@ The root package of a module is `com.davils.kiro.<module without kiro- and with 
 ## Targets
 
 Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`, except `kiro-ui-window`,
-`kiro-application-addon-desktop` and `kiro-platform-foreign`.
+`kiro-application-addon-desktop`, `kiro-application-addon-autostart` and `kiro-platform-foreign`.
 
 - `kiro-application-core` has no user interface, no Compose and no code of a platform. It applies `kiro.kotlin-library`
   and holds `kiro { }` in its root package, the extension points of an application in `failure`, `logging`,
@@ -62,6 +65,9 @@ Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasm
   of the process use `RecordingShutdownRuntime` of `knot-testing`.
 - `kiro-application-addon-desktop` is a plain JVM library like `kiro-ui-window`, because the splash screen and the tray
   exist only on the desktop. It composes what `kiro-ui-window` offers and draws nothing of its own.
+- `kiro-application-addon-autostart` is a plain JVM library with its code in `src/main/kotlin` and its tests in
+  `src/unitTest/kotlin`, because an autostart exists only on the desktop. It applies `kiro.jvm-serialization-library`
+  for the settings of `autostart()` and draws nothing.
 - `kiro-application-addon-translation` applies `kiro.serialization-library`, knows nothing of Compose and hands the
   formats to the application through `ApplicationTranslations`.
 - `kiro-translation-core` applies `kiro.kotlin-library` and depends on Kore only, so that `kiro-ui` can use it.
@@ -154,8 +160,10 @@ The test rules of Kore apply. In addition:
   for `kiro-ui-icons`, `kiro.gallery` for `kiro-gallery`, `kiro.desktop-library` for `kiro-ui-window` and
   `kiro-application-addon-desktop`, `kiro.kotlin-library` for `kiro-application-core`,
   `kiro-application-addon-filesystem`, `kiro-application-addon-logging` and `kiro-application-addon-process`,
-  `kiro.serialization-library` for `kiro-application-addon-config` and `kiro-application-addon-job`,
+  `kiro.serialization-library` for `kiro-application-addon-config`, `kiro-application-addon-instance`,
+  `kiro-application-addon-job` and `kiro-application-addon-system`,
   `kiro.ui-serialization-library` for `kiro-application-addon-navigation` and `kiro-application-addon-shortcut`,
+  `kiro.jvm-serialization-library` for `kiro-application-addon-autostart`,
   `kiro.ui-library` for the other modules, among them `kiro-application-testing`, `kiro.kotlin-library` for
   `kiro-translation-core`, `kiro.jvm-library` for `kiro-translation-compiler`, `kiro.language-data` for
   `kiro-translation-data`, `kiro.gradle-plugin` for `kiro-application-gradle` and `kiro.serialization-library` for
@@ -170,6 +178,7 @@ The test rules of Kore apply. In addition:
   | `kiro.serialization` | The serialization plugin, composed with the library plugins by `kiro.serialization-library` and `kiro.ui-serialization-library` |
   | `kiro.desktop-library` | The same conventions as `kiro.ui-library` for a plain JVM module, without the targets of Kotlin Multiplatform and the tools of the web; `kiro.platform`, `kiro.api-validation` and `kiro.compose` apply their multiplatform parts only where the multiplatform plugin is applied |
   | `kiro.jvm-library` | The conventions of a plain JVM library; `kiro.desktop-library` adds Compose to it and `kiro.gradle-plugin` the development of Gradle plugins |
+  | `kiro.jvm-serialization-library` | `kiro.jvm-library` and `kiro.serialization` for a plain JVM module with settings of its own |
   | `kiro.language-data` | The archive of CLDR, `generateLanguageData` and `updateLanguageData` |
   | `kiro.language-standards` | The standards of the translations with the gate of `kiro-translation-data` |
   | `kiro.translation-compiler` | The plugin of `kiro-application-gradle` with the compiler of this build instead of a published one |
@@ -203,10 +212,10 @@ The test rules of Kore apply. In addition:
 ## Application framework
 
 The addons of Kiro are `Kontext` in `kiro-application-core` and `Navigation`, `Shortcuts`, `Desktop`, `Logging`,
-`Process`, `FileSystem`, `Config`, `Secrets`, `Jobs` and `Translation` in the modules of `kiro-application-addon`; the
-addon system is [Kaddon](https://github.com/davils-com/kaddon). An application describes itself with `kiro { }` and
-installs the addons of Kiro next to its own in its `kaddon { }`, such as `install(Navigation) { … }` and
-`install(Process)`. There is no other kind of addon and no block of `kiro { }` for one. These rules keep them fit for critical infrastructure:
+`Process`, `FileSystem`, `Config`, `Secrets`, `Instance`, `Jobs`, `System`, `Autostart` and `Translation` in the
+modules of `kiro-application-addon`; the addon system is [Kaddon](https://github.com/davils-com/kaddon). An
+application describes itself with `kiro { }` and installs the addons of Kiro next to its own in its `kaddon { }`,
+such as `install(Navigation) { … }` and `install(Process)`. There is no other kind of addon and no block of `kiro { }` for one. These rules keep them fit for critical infrastructure:
 
 - **`kiro { }` only wires.** It creates the event bus, the meters, the shutdown and the failure handler, hands them to
   one host of Kaddon and takes the builders of Kaddon and Knot as they are, never a copy of one. The host, its
@@ -254,7 +263,8 @@ installs the addons of Kiro next to its own in its `kaddon { }`, such as `instal
 ## Files and configuration
 
 - **Only `FileSystem` touches a file.** Every other module of Kiro reads and writes through the file system of Katalog
-  that the addon hands out, by the schemes `config`, `data`, `cache`, `state`, `logs`, `system` and `policy`. The one
+  that the addon hands out, by the schemes `config`, `data`, `cache`, `state`, `logs`, `system` and `policy`; the scheme
+  `autostart`, the launch agents or the XDG autostart directory of the user, belongs to the addon Autostart alone. The one
   exception is `TransferFile` of `kiro-ui-transfer`, which reads, never writes, a file a person dropped or pasted through
   `katalog-files`, up to a limit the caller names; `kiro-ui` cannot depend on an addon.
 - **`FileSystem` is the second exception to "its stop closes".** It closes in the phase `Flush` after the task
@@ -320,6 +330,83 @@ own. These rules keep it fit for critical infrastructure:
   the lock is released; no task of the shutdown is added.
 - **Nothing leaks.** Records, events and `toString` show ids, states, counts and the names of refusals and failures,
   never an action, a cron text of the settings or the message of an exception.
+
+## Single instance
+
+`Instance` keeps an application to one instance per user, host and installation and builds no transport of its own: the
+lock is one of Katalog, the connection one of [konnect](https://github.com/davils-com/konnect). These rules keep it fit
+for critical infrastructure:
+
+- **The lock decides.** The instance that holds `state://instance/instance.lock` is the primary; a later start that finds
+  it taken hands over and ends with the conclusion `instance.handoff` of Kaddon before any job or window. Its order comes
+  from `requires` only: `FileSystem`, `Config` and the application addon. Within its wave Kaddon starts addons in the
+  order they are installed, so a later start still starts every addon placed before it: an addon that asks the person
+  something or reaches outside in its start, such as `Secrets`, is installed after `Instance`, as the README shows.
+- **It fails closed.** A later start that cannot reach the primary within `handoffTimeout`, is refused or meets another
+  protocol fails its start with a `HandoffException`; one that cannot take or check the lock does as well. It never
+  becomes a second primary. Only in the browser, where a tab cannot end itself, does it stay as a secondary.
+- **Everything from the connection is hostile.** Messages are length-prefixed frames of a fixed binary format, read by
+  type and never polymorphically, bounded by `Limits` before they are read and within a read deadline, from at most four
+  connections and ten handoffs a second. Only declared arguments, absolute normalized files and links of allowed schemes
+  without a user pass; the policy may only make the bounds stricter.
+- **Same user only.** The server admits and the client trusts only the current user; a process of another user, a
+  squatted socket or a squatted pipe sees nothing.
+- **A server that cannot bind degrades the health** and logs an error; the primary runs on without forwarding.
+- **Nothing leaks.** Records, events and `toString` show roles, counts and the codes of `ForwardRejection`, never an
+  argument, a file, a link or the activation token of the desktop.
+
+## System events
+
+`System` tells what the operating system or the browser does and lets addons hold it off, through
+`kiro-platform-foreign` only. These rules keep it fit for critical infrastructure:
+
+- **Deny inhibitors by default.** A kind of inhibitor is refused with `InhibitRefusal.Policy` unless the application
+  allows it or the settings of `system()` name it; the policy replaces the kinds of the application and may only
+  shorten `maxDuration`. Every inhibitor has a reason code and a timeout of at most `Limits.MAX_INHIBITION`, and ends
+  on close, on timeout, when the policy withdraws it and in `stop`. Every grant, end and refusal is a `SystemAudit` and a
+  log record with codes and counts only.
+- **No silent gaps.** What a platform cannot tell or do is missing from `capabilities` and logged once at the start,
+  never left out. The detector runs on every platform; a change it sees that the system claims to tell and did not
+  degrades the health, and what both report within `Limits.DEDUPE_WINDOW` is handed out once.
+- **Never JVM globals.** A zone and a locale are read natively and handed out as values; `TimeZone.setDefault`,
+  `Locale.setDefault` and every other global of the process stay untouched, which only `Process` may change.
+- **Everything the system hands over is untrusted.** Names are bounded by `Limits`, a signal of D-Bus counts only from
+  the current owner of its service, the zone, the locale and the network are re-read from their service rather than
+  taken from a signal, and every native callback runs contained.
+- **Bounded waits.** The tasks before a sleep end within their budget and the deadline of the system, the hold of a
+  shutdown within `Limits.SHUTDOWN_HOLD`; the release of a delay always runs, also when the addon stops.
+- **The platforms are interfaces with fakes.** Its logic is tested against `FakeMacosSystem`, `FakeWindowsSystem`,
+  `FakeLinuxSystem`, `DbusMock` as the system bus and a fake page, the natives against the real systems on the pipeline
+  and with `KIRO_SYSTEM_TESTS=true`.
+
+## Autostart
+
+`Autostart` starts a desktop application at the login of the user and builds no scheduler or launcher of its own. These
+rules keep it fit for critical infrastructure:
+
+- **The policy wins and fails closed.** The autostart is `enabled` of `policy://autostart.yaml`, else the wish of the
+  user that `enable` and `disable` keep as `wish` in `config://autostart.yaml` through `LiveConfig.update` with
+  `ConfigScope.User`, else `isEnabledByDefault`. `locked` counts only in the policy. A change against the policy is
+  refused with `AutostartRefusal.Policy` or `Locked` and changes nothing. Without `install(Config) { autostart() }` the
+  start is refused, because no wish could be kept.
+- **The entry follows the wish.** It is read at the start, once every addon started, and at every change of the
+  settings, and written or removed when it differs (`AutostartEvent.Repaired`). An entry of the application that points
+  elsewhere is replaced or removed and audited (`AutostartEvent.Tampered`). An entry the user turned off in the system
+  stays off unless the policy enables the autostart; one an administrator manages is `Managed` and never touched.
+- **Only a trusted launcher is written.** The entry starts the `launcher` of the application with
+  `Limits.AUTOSTART_ARGUMENT` of `Instance`; the addon never guesses the launcher. A launcher that is missing, no file or
+  `.app` bundle, or that lies, also through a link, below the temporary directory or the downloads of the user is never
+  written and breaks the autostart. It is checked with `Disk` of `katalog-files` only.
+- **Files through the FileSystem addon only.** Launch agents and desktop entries are read, compared, written to a
+  temporary file and moved, and deleted through `autostart://` of `FileSystem`, which belongs to this addon alone; at most
+  `Limits.MAX_ENTRY_BYTES` are read. Natives go through `kiro-platform-foreign` only: `LoginItems`, `Registry`,
+  `PackageIdentity` and the session bus.
+- **No silent gaps.** What a platform cannot do is `AutostartState.Unsupported` with its reason, a failure is
+  `AutostartState.Broken` and degrades the health. Logs and events show states and codes only, never a path, a name or a
+  command line.
+- **The platforms are interfaces with fakes.** Its logic is tested against `FakeLoginItems`, `FakeRegistry`,
+  `FakePackageIdentity`, `DbusMock` as the session bus and a file system in memory; a real login item or Run value is
+  never touched by a test. On macOS `KIRO_SYSTEM_TESTS=true` writes a launch agent into a temporary mount only.
 
 ## Transfer and notifications
 

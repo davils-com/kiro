@@ -104,6 +104,66 @@ two tabs of one browser: only the instance that holds the lock `state://jobs/job
 - **The records.** Someone with the rights of the user can change a record in `state://jobs` and so move the next time
   of a job. A record that cannot be read is treated as absent and degrades the health; it is not signed.
 
+## Single instance
+
+The addon `Instance` lets a later start of an application hand its arguments, files and links to the running instance
+over a local connection: a Unix domain socket in a directory of the user on Linux and macOS, a named pipe with a
+protected DACL that rejects remote clients on Windows, and a `BroadcastChannel` of one origin in a browser.
+
+- **Another user is kept out by construction.** The server checks the user of every peer and admits only the current
+  user; a later start checks the user of the server before it sends a byte. A process of another user, also an elevated
+  one, cannot hand anything over and is a separate instance.
+- **Squatting is refused.** A socket or a pipe that another user opened under the same name is not trusted, so the later
+  start never talks to it and fails closed.
+- **The same user is the same trust boundary.** A process of the same user can do what the user can, so it can hand
+  over what a start of the application could. That is why everything that comes over the connection is only an
+  activation: bounded by `Limits` before it is read, only declared arguments, absolute normalized files and links of the
+  allowed schemes without a user, at most four connections and ten handoffs a second. Whatever a handler of the
+  application does with a link or a file, it must check like any input of the user.
+- **Failing closed.** A later start that cannot reach the running instance fails rather than running twice. A running
+  instance that cannot open its server keeps running without forwarding and degrades its health.
+- **Not covered:** the named pipes of Windows run only on the pipeline of Windows, and the browser has no check of the
+  user; any tab of the same origin can hand over.
+
+## System events and inhibitors
+
+The addon `System` can keep a computer from sleeping, from blanking its display and, on Windows and Linux, from shutting
+down while an application drains. Misused, that drains batteries, keeps a locked machine awake or delays a shutdown an
+administrator ordered.
+
+- **Denied by default.** No kind of inhibitor is granted unless the application allows it with `allow` or the settings
+  `inhibit.allowed` name it; the policy of an administrator replaces the kinds of the application and may only shorten
+  `maxDuration`. A kind the settings withdraw ends at once.
+- **Always bounded.** Every inhibitor has a timeout of at most `Limits.MAX_INHIBITION`, eight hours, and of at most the
+  policy; at most 32 are held at once. The work before a sleep is cut at its budget and the deadline of the system, and
+  the hold of a shutdown at 20 seconds. The system releases every inhibitor when the process ends.
+- **Audited.** Every grant, end and refusal is published on `kiro.system.audit` and logged with the addon that held it,
+  its kind, its duration and its reason code. A reason is a code by construction, never a text of a user.
+- **Untrusted input.** A signal of D-Bus counts only from the current owner of its service, names and languages are
+  bounded, and the detector reports what the system did not tell. The holder an addon names when it asks for an
+  inhibitor is recorded as given; addons run in one process and are trusted as such.
+- **Not covered:** the natives of Windows and Linux run only on the pipeline, the portal of Flatpak is tested against a
+  fake bus, and in a browser a wake lock ends whenever the page is hidden.
+
+## Autostart
+
+The addon `Autostart` writes an entry that the system starts at the login of the user. Misused, that starts a program
+the user never chose, every time they log in.
+
+- **Entry tampering.** The entry of the application is read at every start and every change of the settings. One that
+  points to another program or holds other values is replaced, or removed when the autostart is off, and audited as
+  `AutostartEvent.Tampered` and in the log. Somebody with the rights of the user can still change the entry between two
+  starts; the addon notices it at the next one and does not watch the file meanwhile.
+- **Untrusted launcher.** The addon writes only the launcher the application names, never one it guesses, and only when
+  it exists as a file or an `.app` bundle outside the temporary directory and the downloads of the user, also when a link
+  leads there. Such a launcher breaks the autostart and degrades the health; a foreign entry is removed in that case.
+- **Policy lock.** `enabled` in `policy://autostart.yaml` decides the autostart, and `locked: true` refuses every change
+  of the user; the policy comes only from the directory `FileSystem` refuses when the user can change it. An entry the
+  user turned off in the system stays off unless the policy enables the autostart, and one an administrator manages is
+  never touched.
+- **Not covered:** login items of MDM on macOS cannot be told apart, `/etc/xdg/autostart` on Linux is not read, MSIX on
+  Windows is unsupported, and the natives of Windows and Linux run only on the pipeline.
+
 ## Verifying a Release
 
 Releases are published to `https://repo.davils.com/releases` and signed with the release key of Davils; its

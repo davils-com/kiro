@@ -566,6 +566,178 @@ jobs:
 - The instance of the addon is the `JobBoard`: `jobs`, `exclusivity`, `schedule` and a `JobHandle` per job that
   pauses, resumes, runs now and cancels it, and answers a refusal as a value.
 
+### Single instance
+
+`Instance` keeps an application to one instance per user, host and installation: a later start hands its arguments,
+files and links to the running instance over a local connection that only the same user reaches, and ends before any
+job or window starts.
+
+```kotlin
+install(FileSystem)
+install(Config) { instance() }
+install(Instance) {
+    mode = InstanceMode.Single
+    schemes("myapp")
+    arguments {
+        flag("--minimized")
+        option("--profile")
+    }
+    handoff = Handoff.Show
+    handoffTimeout = 10.seconds
+}
+```
+
+```yaml
+# instance.yaml, or the policy of an administrator
+mode: single
+forwarding: enabled
+schemes: [myapp]
+limits:
+  forwardsPerSecond: 2
+  links: 4
+```
+
+- **The running instance** holds the lock `state://instance/instance.lock`. It hands the declared arguments, the
+  absolute files and the links of allowed schemes of its own start to the activations of the application, as `Autostart`
+  when it was started with `--kiro-autostart`, and opens a Unix domain socket or a named pipe of Windows with konnect.
+- **Install it right after `FileSystem` and `Config`.** Kaddon starts addons in waves of their `requires` and, within a
+  wave, in the order they are installed; a later start still starts what comes before `Instance`. An addon that asks the
+  person something or reaches outside in its start, such as `Secrets` with its passphrase, belongs after `Instance`.
+- **A later start** hands over and ends with `HostOutcome.Concluded`; `Navigation` opens its links and files and, with
+  `Handoff.Show`, brings a window to the front. When the running instance does not answer within `handoffTimeout`,
+  refuses what came or speaks another protocol, the start fails closed with a `HandoffException`.
+- **Everything that comes over the connection is checked** against `Limits`: 64 KiB a message, 256 arguments, 64 files,
+  16 links, a read deadline of five seconds, four connections and ten handoffs a second. An undeclared argument, a link of
+  another scheme or with a user and a relative file refuse the handoff with a `ForwardRejection`.
+- **Administrators steer it** through `instance()`: `mode`, `forwarding`, `schemes`, which keeps only those of the
+  application it names, and `limits`, which may only be stricter.
+- **In the browser** the first tab leads through a Web Lock; a later tab hands its address over a `BroadcastChannel`
+  with the same checks, when the application allows its scheme, and stays open as `InstanceRole.Secondary`.
+- `InstanceEvent` on `kiro.instance`, the meters `kiro.instance.forwards` and `kiro.instance.rejections` and the health,
+  degraded when the server cannot be opened, tell what happens; the instance of the addon is the `InstanceState`.
+
+### System events
+
+`System` tells an application what its operating system or the browser does: sleep and wake, the lock of the screen and
+the session, the network, jumps of the clock, the time zone, the locale and a pending shutdown, and lets it keep the
+system awake only as far as a policy allows.
+
+```kotlin
+val Flush = SuspendTask(name = "outbox.flush", budget = 5.seconds) { outbox.flush() }
+
+install(System) {
+    allow(Inhibition.Sleep, Inhibition.Display)
+    maxInhibition = 1.hours
+    ignore(SystemEventKind.Session)
+}
+install(Config) { system() }
+
+val session = checkNotNull(host.addons.find(System))
+session.events.collect { event -> if (event is SystemEvent.Resumed) cache.refresh() }
+when (val result = session.inhibit(context.id, Inhibition.Sleep, InhibitReason("backup.upload"), 30.minutes)) {
+    is InhibitResult.Granted -> result.handle.use { backup.upload() }
+    is InhibitResult.Refused -> log(result.refusal)
+}
+```
+
+```yaml
+# system.yaml, or the policy of an administrator
+inhibit:
+  allowed: [sleep]
+  maxDuration: 30m
+detector:
+  interval: 2s
+  tolerance: 2s
+events:
+  network: false
+```
+
+- **Inhibitors are denied by default.** A kind that neither the application nor the settings allow is refused with
+  `InhibitRefusal.Policy`. Every inhibitor has a reason code and a timeout of at most `maxInhibition`, eight hours at
+  most, and ends when it is closed, when its timeout passes, when the settings withdraw its kind, when the addon stops
+  and, by the system, when the process ends. `SystemAudit` on `kiro.system.audit` and the log record every grant, end
+  and refusal with the addon that holds it, its kind, its duration and its reason code.
+- **No silent gaps.** `capabilities` names exactly what the platform tells and does, and the start logs what is
+  missing. A detector compares the clock of the application with its monotonic time source on every platform, reports
+  a jump as `ClockJumped` and a step of more than 30 seconds as `Resumed` with `EventSource.Detector`, and degrades the
+  health when the system claims such an event and stays silent. What the system and the detector both report within ten
+  seconds is handed out once.
+- **Values come from the system itself.** `TimeZoneChanged` and `LocaleChanged` carry the zone and the languages the
+  system names now; the default zone and locale of the JVM are never changed. In the browser a zone other than UTC needs
+  the time zone database of kotlinx-datetime.
+- **Work before a sleep is bounded.** Addons contribute a `SuspendTask` through `SuspendTasks`; the tasks run at once,
+  each within its budget of at most 20 seconds and the deadline of the system, and the sleep is let go once they ended.
+- **A pending shutdown drains the application.** `ShutdownPending` starts its shutdown; Windows and logind are asked
+  to wait for it at most 20 seconds.
+- **With `Jobs`**, a sleep and a jump of the clock reconcile the schedulers of kron, a new zone does while no zone is
+  configured, and `keepsAwake = true` keeps the system awake while a job runs. **With `Translation`**, a change of the
+  languages of the system renegotiates the language while the application follows the system.
+
+| Event or inhibitor | macOS | Windows | Linux | Browser |
+|---|---|---|---|---|
+| Sleep and wake | IOKit, waits up to 25 s for the tasks | `WM_POWERBROADCAST`, does not wait | logind `PrepareForSleep` with a delay inhibitor | `freeze` and `resume`, does not wait |
+| Lock and session | distributed and workspace notifications | `WM_WTSSESSION_CHANGE` | logind `Lock`, `Unlock`, `LockedHint`, `Active` | missing |
+| Network | `nw_path_monitor` | `NotifyNetworkConnectivityHintChange` | NetworkManager | `online`, `offline`, `navigator.connection` |
+| Clock jumps | `NSSystemClockDidChangeNotification` | `WM_TIMECHANGE` | `timerfd` | detector only |
+| Time zone | `NSSystemTimeZoneDidChangeNotification` | `WM_TIMECHANGE`, `WM_SETTINGCHANGE` and ICU | timedated | `Intl` on `visibilitychange` |
+| Locale | `NSCurrentLocaleDidChangeNotification` | `WM_SETTINGCHANGE` | localed | `languagechange` |
+| Shutdown | `NSWorkspaceWillPowerOffNotification` | `WM_QUERYENDSESSION`, `WM_ENDSESSION`, waits | logind `PrepareForShutdown`, waits | `pagehide` |
+| `Sleep`, `Idle` | IOPMAssertion | `PowerSetRequest` | logind `Inhibit`, or the portal in Flatpak | missing |
+| `Shutdown` | missing | `ShutdownBlockReasonCreate` | logind `Inhibit`, or the portal in Flatpak | missing |
+| `Display` | IOPMAssertion | `PowerSetRequest` | missing | Screen Wake Lock |
+
+### Autostart
+
+`Autostart` starts a desktop application at the login of the user when the user wishes it and an administrator allows
+it, and keeps the entry of the system in line with that wish at every start and every change of the settings.
+
+```kotlin
+install(FileSystem)
+install(Config) { autostart() }
+install(Autostart) {
+    launcher = System.getProperty("jpackage.app-path")
+    appId = "com.acme.shop"
+    name = "Acme Shop"
+    reason = "Keeps the shop in sync"
+}
+
+val autostart = checkNotNull(host.addons.find(Autostart))
+when (val result = autostart.enable()) {
+    AutostartResult.Done -> showState(autostart.state.value)
+    is AutostartResult.Refused -> explain(result.refusal)
+}
+```
+
+```yaml
+# policy://autostart.yaml, the policy of an administrator
+enabled: true
+locked: true
+```
+
+- **The policy wins.** The autostart is `enabled` of the policy, else the wish of the user that `enable` and `disable`
+  keep in `config://autostart.yaml`, else `isEnabledByDefault`, `false`. A change against the policy is refused with
+  `AutostartRefusal.Policy`, every change under `locked: true` with `AutostartRefusal.Locked`, and nothing changes.
+- **The entry follows the wish.** It starts the `launcher` with `--kiro-autostart`, which `Instance` turns into an
+  activation of the kind `Autostart`. An entry that differs is written or removed as `AutostartEvent.Repaired`; one that
+  points to another program is replaced or removed and audited as `AutostartEvent.Tampered`.
+- **Only a trusted launcher is written.** A launcher that is missing, no file or `.app` bundle, or that lies, also
+  through a link, below the temporary directory or the downloads of the user breaks the autostart with
+  `AutostartFailure.UntrustedLauncher` or its neighbours. The addon never guesses the launcher: the process of a
+  development run is the JVM.
+- **The user of the system is respected.** An entry the user turned off in the system is `DisabledByUser` and stays off
+  unless the policy enables the autostart; an entry an administrator manages is `Managed` and never touched.
+- **No silent gaps.** `state` is `Enabled`, `Disabled`, `DisabledByUser`, `AwaitingApproval`, `Managed`,
+  `Unsupported(reason)` or `Broken(failure)`, which degrades the health. `AutostartEvent` on `kiro.autostart` and the
+  log show states and codes, never a path or a command line.
+
+| Platform | Entry | Turned off by the user | Managed | Not covered |
+|---|---|---|---|---|
+| macOS 13 and later, signed bundle | `SMAppService.mainAppService` | `AwaitingApproval` until the user approves it | not detectable | login items of MDM |
+| macOS without a bundle or before 13 | launch agent `autostart://<appId>.plist` with `RunAtLoad` | not detectable | - | - |
+| Windows | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, value `<appId>` | first byte of `StartupApproved\Run` odd | a value of the same name below `HKLM` | MSIX is `Unsupported(Package)` |
+| Linux | `autostart://<appId>.desktop` | `Hidden=true` or `X-GNOME-Autostart-enabled=false` | - | `/etc/xdg/autostart` is not read |
+| Flatpak | `org.freedesktop.portal.Background.RequestBackground` | denied or cancelled in the portal | - | the portal tells no state, so it is asked at every start |
+
 ### Translations
 
 Translations are YAML files, one folder per bundle and one file per language, with texts in
