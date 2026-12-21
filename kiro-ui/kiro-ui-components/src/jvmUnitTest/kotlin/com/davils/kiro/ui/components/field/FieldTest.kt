@@ -30,13 +30,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.checkbox.Checkbox
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
@@ -51,13 +51,15 @@ class FieldTest : FunSpec({
             val light = Theme.light()
             val style = FieldStyles.Default.resolve(light)
 
-            style.gap shouldBe 8.dp
-            style.setGap shouldBe 16.dp
-            style.groupGap shouldBe 20.dp
-            style.legendStyle.fontSize shouldBe 16.sp
-            style.legendLabelStyle.fontSize shouldBe 14.sp
-            style.descriptionColor shouldBe light.colors.mutedForeground
-            style.invalidColor shouldBe light.colors.destructive
+            style.gap shouldBe light.spacing(steps = 2f)
+            style.setGap shouldBe light.spacing(steps = 4f)
+            style.groupGap shouldBe light.spacing(steps = 5f)
+            style.controlNudge shouldBe light.spacing(steps = 0.25f)
+            style.responsiveBreakpoint shouldBe light.spacing(steps = 112f)
+            style.legendStyle.fontSize shouldBe light.typography.scale.base.fontSize
+            style.legendLabelStyle.fontSize shouldBe light.typography.scale.sm.fontSize
+            style.descriptionColor shouldBe light.colors.content.subtle
+            style.invalidColor shouldBe light.colors.status.critical.content
         }
     }
 

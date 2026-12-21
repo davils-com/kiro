@@ -48,15 +48,15 @@ internal fun Theme.checkColors(): StateColors {
     val fill = inputTint(CHECK_DARK_FILL).takeIf { isDark } ?: Color.Transparent
     return controlColors(
         container = StateValue(default = fill),
-        content = StateValue(default = colors.foreground),
-        border = colors.input,
+        content = StateValue(default = colors.content.strong),
+        border = colors.stroke.field,
     )
 }
 
 internal fun Theme.checkedColors(): StateColors = checkColors().copy(
-    container = StateValue(default = colors.primary),
-    content = StateValue(default = colors.primaryForeground),
-    border = StateValue(default = colors.primary),
+    container = StateValue(default = colors.accent.solid),
+    content = StateValue(default = colors.accent.onSolid),
+    border = StateValue(default = colors.accent.solid),
 )
 
 internal fun Theme.textStyleOf(
@@ -75,25 +75,26 @@ internal fun Theme.textStyleOf(
 internal val Theme.disabledAlpha: Float
     get() = STRONG_DISABLED_ALPHA.takeIf { contrast == Contrast.High } ?: DISABLED_ALPHA
 
-internal fun Theme.ringColor(): Color = colors.ring.copy(alpha = focusRing.alpha)
+internal fun Theme.ringColor(): Color = colors.stroke.focus.copy(alpha = focusRing.alpha)
 
 internal fun Theme.outlineColor(alpha: Float): Color =
-    colors.border.takeIf { contrast == Contrast.High } ?: colors.foreground.copy(alpha = alpha)
+    colors.stroke.default.takeIf { contrast == Contrast.High } ?: colors.content.strong.copy(alpha = alpha)
 
 internal fun Theme.inputTint(strength: Float): Color {
-    if (contrast == Contrast.High) return colors.muted
-    val dark = colors.foreground.copy(alpha = INPUT_TINT * strength)
-    return dark.takeIf { isDark } ?: colors.border.copy(alpha = strength)
+    if (contrast == Contrast.High) return colors.fill.soft
+    val dark = colors.content.strong.copy(alpha = INPUT_TINT * strength)
+    return dark.takeIf { isDark } ?: colors.stroke.default.copy(alpha = strength)
 }
 
 internal fun Theme.linkColor(): Color {
-    if (!isDark) return colors.primary
-    return colors.primary.mix(colors.foreground, amount = LINK_SHADE)
+    if (!isDark) return colors.accent.solid
+    return colors.accent.solid.mix(colors.content.strong, amount = LINK_SHADE)
 }
 
 internal fun Theme.tintedDestructive(): Color {
-    if (isDark) return colors.destructive
-    return colors.destructive.mix(colors.foreground, amount = DESTRUCTIVE_SHADE)
+    if (isDark) return colors.status.critical.content
+    return colors.status.critical.content
+        .mix(colors.content.strong, amount = DESTRUCTIVE_SHADE)
 }
 
 internal fun Theme.darkAware(light: Float, dark: Float): Float {
@@ -105,10 +106,10 @@ internal fun Theme.controlColors(
     container: StateValue<Color>,
     content: StateValue<Color>,
     border: Color = Color.Transparent,
-    focusBorder: Color = colors.ring,
+    focusBorder: Color = colors.stroke.focus,
     focusRing: Color = ringColor(),
 ): StateColors {
-    val destructive = colors.destructive
+    val destructive = colors.status.critical.content
     return StateColors(
         container = container,
         content = content,

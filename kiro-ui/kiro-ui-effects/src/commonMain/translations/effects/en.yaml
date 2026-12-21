@@ -1,0 +1,43 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+animatedTooltip:
+  # The spoken label of a picture in an animated tooltip: a name and what is said about it.
+  person: '{$name}, {$description}'
+
+hello:
+  # The spoken description of the default drawing of the hello effect, a handwritten greeting.
+  label: Hello
+
+testimonials:
+  # The spoken name of the region that shows testimonials.
+  label: Testimonials
+  # The spoken label of the button that shows the previous testimonial.
+  previous: Previous testimonial
+  # The spoken label of the button that shows the next testimonial.
+  next: Next testimonial
+  # Said when a person changes the testimonial: its place among all of them.
+  position: 'Testimonial {$current :integer} of {$total :integer}'
+
+ticker:
+  # The spoken text of a ticker whose price rose: its symbol, its price and its change.
+  rising: '{$symbol}: {$price}, up {$change}'
+  # The spoken text of a ticker whose price fell: its symbol, its price and its change.
+  falling: '{$symbol}: {$price}, down {$change}'
+  # The spoken text of a ticker whose price did not change: its symbol and its price.
+  steady: '{$symbol}: {$price}, unchanged'
+  # The spoken text of a ticker without a change: its symbol and its price.
+  price: '{$symbol}: {$price}'

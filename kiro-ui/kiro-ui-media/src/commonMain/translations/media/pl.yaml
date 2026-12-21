@@ -1,0 +1,61 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+comparison:
+  label: Suwak między przed i po
+  value: 'Przed: {$percent :integer} %'
+
+imageCropper:
+  label: Obszar kadrowania
+  value: 'Lewo {$left :integer} %, góra {$top :integer} %, szerokość {$width :integer} %, wysokość {$height :integer} %'
+  moveLeft: Przesuń w lewo
+  moveRight: Przesuń w prawo
+  moveUp: Przesuń w górę
+  moveDown: Przesuń w dół
+  enlarge: Powiększ
+  reduce: Zmniejsz
+
+imageZoom:
+  enlarge: Powiększ
+  close: Zamknij
+  title: Powiększony obraz
+
+qrCode:
+  label: 'Kod QR: {$content}'
+
+signaturePad:
+  label: Podpis
+  empty: Pusty
+  signed: Podpisano
+  hint: Podpisz tutaj
+  undo: Cofnij kreskę
+  clear: Wyczyść podpis
+  typed: Wpisz zamiast tego swoje imię i nazwisko
+
+videoPlayer:
+  video: Wideo
+  play: Odtwórz
+  pause: Wstrzymaj
+  seek: Pozycja odtwarzania
+  time: '{$position} z {$duration}'
+  mute: Wycisz
+  unmute: Włącz dźwięk
+  volume: Głośność
+  speed: Szybkość odtwarzania
+  rate: '{$rate :number}×'
+  captions: Napisy
+  fullscreen: Pełny ekran
+  exitFullscreen: Zamknij pełny ekran

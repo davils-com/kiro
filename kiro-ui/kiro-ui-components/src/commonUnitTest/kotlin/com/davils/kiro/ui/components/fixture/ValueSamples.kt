@@ -18,5 +18,12 @@ package com.davils.kiro.ui.components.fixture
 
 internal fun valueSamples(): List<ValueSample> = accordionToCheckboxSamples() +
     checkboxToItemSamples() +
+    circularToStatusSamples() +
+    dialSamples() +
+    displaySamples() +
+    floatingSamples() +
     kbdToQuestionnaireSamples() +
-    radioToTraceSamples()
+    listingSamples() +
+    navigationBarSamples() +
+    radioToTraceSamples() +
+    textEntrySamples()

@@ -63,7 +63,7 @@ class DropdownMenuTest : FunSpec({
             val style = MenuStyles.Default.resolve(light)
 
             style.panel.padding shouldBe 4.dp
-            style.highlight shouldBe light.colors.accent
+            style.highlight shouldBe light.colors.fill.hover
             style.destructive shouldBe light.tintedDestructive()
             style.subPanel.shadow shouldBe light.shadows.lg
         }

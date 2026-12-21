@@ -1,0 +1,112 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+codeEditor:
+  label: Code
+
+commit:
+  copyHash: Commit-Hash kopieren
+  filesChanged: 'Geänderte Dateien: {$count :integer}'
+  additions: '+{$count :integer}'
+  deletions: '−{$count :integer}'
+  added: Hinzugefügt
+  modified: Geändert
+  deleted: Gelöscht
+  renamed: Umbenannt
+
+console:
+  warning: Warnung
+  error: Fehler
+  empty: Keine Meldungen
+  label: Konsole
+
+duration:
+  milliseconds: '{$count :integer} ms'
+  seconds: '{$seconds :number} s'
+
+environment:
+  title: Umgebungsvariablen
+  showAll: Werte anzeigen
+  hidden: Verborgener Wert
+  unset: Nicht gesetzt
+  required: Erforderlich
+  show: 'Wert von {$name} anzeigen'
+  hide: 'Wert von {$name} verbergen'
+  copy: 'Wert von {$name} kopieren'
+
+packageInfo:
+  major: Major
+  minor: Minor
+  patch: Patch
+  added: Hinzugefügt
+  removed: Entfernt
+  dependencies: Abhängigkeiten
+  versionChange: 'Version {$current} auf {$next}'
+
+sandbox:
+  code: Code
+  output: Ausgabe
+  copy: Code kopieren
+  empty: Noch keine Ausgabe
+  pending: Ausstehend
+  running: Läuft
+  completed: Abgeschlossen
+  failed: Fehlgeschlagen
+
+sandboxRun:
+  run: Ausführen
+  stop: Stoppen
+  exitCode: 'Exit-Code {$code :integer}'
+
+schema:
+  parameters: Parameter
+  request: Anfragekörper
+  response: Antwortkörper
+  required: Erforderlich
+  path: Pfad
+  query: Abfrage
+  header: Header
+  cookie: Cookie
+
+stackTrace:
+  copy: Stacktrace kopieren
+  frames: 'Aufrufe: {$count :integer}'
+  libraryFrames: 'Aufrufe in Bibliotheken: {$count :integer}'
+
+terminal:
+  title: Terminal
+  copy: Ausgabe kopieren
+  clear: Ausgabe leeren
+  end: Zum Ende scrollen
+  output: Ausgabe
+  input: Befehl
+  prompt: $
+
+testResults:
+  passed: 'Bestanden: {$count :integer}'
+  failed: 'Fehlgeschlagen: {$count :integer}'
+  skipped: 'Übersprungen: {$count :integer}'
+  suite: 'Bestanden: {$passed :integer} von {$total :integer}'
+  passedStatus: Bestanden
+  failedStatus: Fehlgeschlagen
+  skippedStatus: Übersprungen
+
+webPreview:
+  back: Zurück
+  forward: Vorwärts
+  reload: Neu laden
+  address: Adresse
+  blank: Keine Seite geladen

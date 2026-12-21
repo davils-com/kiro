@@ -22,152 +22,78 @@ import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.accessibility.SystemPalette
 
 /**
- * The color roles of a theme. Every color that a component of Kiro draws comes from one of these roles, directly or
- * through the style of the component, so replacing a role recolors every component that uses it.
+ * The color roles of a theme. Every color that a component of Kiro draws comes from one of these roles, directly,
+ * through a material of the theme or through the style of the component, so replacing a role recolors every component
+ * that uses it.
  *
- * @property background the color of the page behind every surface.
- * @property foreground the color of text and icons on [background].
- * @property card the color of raised surfaces such as cards.
- * @property cardForeground the color of text and icons on [card].
- * @property popover the color of floating surfaces such as popovers, menus and tooltips.
- * @property popoverForeground the color of text and icons on [popover].
- * @property primary the color of the most important action and of selected controls.
- * @property primaryForeground the color of text and icons on [primary].
- * @property secondary the color of secondary actions.
- * @property secondaryForeground the color of text and icons on [secondary].
- * @property muted the color of subdued surfaces such as tracks and placeholders.
- * @property mutedForeground the color of subdued text such as descriptions and hints.
- * @property accent the color of hovered and highlighted items.
- * @property accentForeground the color of text and icons on [accent].
- * @property destructive the color of destructive actions and of invalid input.
- * @property border the color of borders and separators.
- * @property input the color of the borders and fills of input controls.
- * @property ring the color of the focus ring.
- * @property brand the color of the brand, for marks and logos.
- * @property line the color of fine lines such as grid lines and dividers inside content.
+ * @property surface the colors of the surfaces, from the floor of a window up to what floats above it.
+ * @property content the colors of text and icons.
+ * @property accent the colors of the most important action and of everything that is selected.
+ * @property fill the neutral fills of controls and of highlighted items.
+ * @property stroke the colors of borders, separators, fine lines and the focus ring.
+ * @property status the colors of the status of a message, an action or a value.
  * @property scrim the color laid over the page behind a modal surface, such as a dialog or a sheet.
  * @property shadow the color of every shadow, which the elevation of the theme fades to its strength.
  * @property knob the color of the knob of a control, such as the thumb of a slider.
+ * @property brand the color of the brand, for marks and logos.
  * @property chart the colors of the series of a chart.
- * @property sidebar the colors of a sidebar.
- * @property status the colors of the status of a message, such as an alert or a toast.
  * @since 1.0.0
  */
 @Immutable
 public class Colors(
-    public val background: Color,
-    public val foreground: Color,
-    public val card: Color,
-    public val cardForeground: Color,
-    public val popover: Color,
-    public val popoverForeground: Color,
-    public val primary: Color,
-    public val primaryForeground: Color,
-    public val secondary: Color,
-    public val secondaryForeground: Color,
-    public val muted: Color,
-    public val mutedForeground: Color,
-    public val accent: Color,
-    public val accentForeground: Color,
-    public val destructive: Color,
-    public val border: Color,
-    public val input: Color,
-    public val ring: Color,
-    public val brand: Color,
-    public val line: Color,
+    public val surface: SurfaceColors,
+    public val content: ContentColors,
+    public val accent: AccentColors,
+    public val fill: FillColors,
+    public val stroke: StrokeColors,
+    public val status: StatusColors,
     public val scrim: Color,
     public val shadow: Color,
     public val knob: Color,
+    public val brand: Color,
     public val chart: ChartColors,
-    public val sidebar: SidebarColors,
-    public val status: StatusColors,
 ) {
     /**
      * Returns a copy of this [Colors] with the given values replaced and every other value kept.
      *
-     * @param background the new value of [background].
-     * @param foreground the new value of [foreground].
-     * @param card the new value of [card].
-     * @param cardForeground the new value of [cardForeground].
-     * @param popover the new value of [popover].
-     * @param popoverForeground the new value of [popoverForeground].
-     * @param primary the new value of [primary].
-     * @param primaryForeground the new value of [primaryForeground].
-     * @param secondary the new value of [secondary].
-     * @param secondaryForeground the new value of [secondaryForeground].
-     * @param muted the new value of [muted].
-     * @param mutedForeground the new value of [mutedForeground].
+     * @param surface the new value of [surface].
+     * @param content the new value of [content].
      * @param accent the new value of [accent].
-     * @param accentForeground the new value of [accentForeground].
-     * @param destructive the new value of [destructive].
-     * @param border the new value of [border].
-     * @param input the new value of [input].
-     * @param ring the new value of [ring].
-     * @param brand the new value of [brand].
-     * @param line the new value of [line].
+     * @param fill the new value of [fill].
+     * @param stroke the new value of [stroke].
+     * @param status the new value of [status].
      * @param scrim the new value of [scrim].
      * @param shadow the new value of [shadow].
      * @param knob the new value of [knob].
+     * @param brand the new value of [brand].
      * @param chart the new value of [chart].
-     * @param sidebar the new value of [sidebar].
-     * @param status the new value of [status].
      * @return the copy.
      * @since 1.0.0
      */
     public fun copy(
-        background: Color = this.background,
-        foreground: Color = this.foreground,
-        card: Color = this.card,
-        cardForeground: Color = this.cardForeground,
-        popover: Color = this.popover,
-        popoverForeground: Color = this.popoverForeground,
-        primary: Color = this.primary,
-        primaryForeground: Color = this.primaryForeground,
-        secondary: Color = this.secondary,
-        secondaryForeground: Color = this.secondaryForeground,
-        muted: Color = this.muted,
-        mutedForeground: Color = this.mutedForeground,
-        accent: Color = this.accent,
-        accentForeground: Color = this.accentForeground,
-        destructive: Color = this.destructive,
-        border: Color = this.border,
-        input: Color = this.input,
-        ring: Color = this.ring,
-        brand: Color = this.brand,
-        line: Color = this.line,
+        surface: SurfaceColors = this.surface,
+        content: ContentColors = this.content,
+        accent: AccentColors = this.accent,
+        fill: FillColors = this.fill,
+        stroke: StrokeColors = this.stroke,
+        status: StatusColors = this.status,
         scrim: Color = this.scrim,
         shadow: Color = this.shadow,
         knob: Color = this.knob,
+        brand: Color = this.brand,
         chart: ChartColors = this.chart,
-        sidebar: SidebarColors = this.sidebar,
-        status: StatusColors = this.status,
     ): Colors = Colors(
-        background = background,
-        foreground = foreground,
-        card = card,
-        cardForeground = cardForeground,
-        popover = popover,
-        popoverForeground = popoverForeground,
-        primary = primary,
-        primaryForeground = primaryForeground,
-        secondary = secondary,
-        secondaryForeground = secondaryForeground,
-        muted = muted,
-        mutedForeground = mutedForeground,
+        surface = surface,
+        content = content,
         accent = accent,
-        accentForeground = accentForeground,
-        destructive = destructive,
-        border = border,
-        input = input,
-        ring = ring,
-        brand = brand,
-        line = line,
+        fill = fill,
+        stroke = stroke,
+        status = status,
         scrim = scrim,
         shadow = shadow,
         knob = knob,
+        brand = brand,
         chart = chart,
-        sidebar = sidebar,
-        status = status,
     )
 
     override fun equals(other: Any?): Boolean = other is Colors && values() == other.values()
@@ -175,60 +101,30 @@ public class Colors(
     override fun hashCode(): Int = values().hashCode()
 
     override fun toString(): String = "Colors(" +
-        "background=$background, " +
-        "foreground=$foreground, " +
-        "card=$card, " +
-        "cardForeground=$cardForeground, " +
-        "popover=$popover, " +
-        "popoverForeground=$popoverForeground, " +
-        "primary=$primary, " +
-        "primaryForeground=$primaryForeground, " +
-        "secondary=$secondary, " +
-        "secondaryForeground=$secondaryForeground, " +
-        "muted=$muted, " +
-        "mutedForeground=$mutedForeground, " +
+        "surface=$surface, " +
+        "content=$content, " +
         "accent=$accent, " +
-        "accentForeground=$accentForeground, " +
-        "destructive=$destructive, " +
-        "border=$border, " +
-        "input=$input, " +
-        "ring=$ring, " +
-        "brand=$brand, " +
-        "line=$line, " +
+        "fill=$fill, " +
+        "stroke=$stroke, " +
+        "status=$status, " +
         "scrim=$scrim, " +
         "shadow=$shadow, " +
         "knob=$knob, " +
-        "chart=$chart, " +
-        "sidebar=$sidebar, " +
-        "status=$status)"
+        "brand=$brand, " +
+        "chart=$chart)"
 
     private fun values(): List<Any?> = listOf(
-        background,
-        foreground,
-        card,
-        cardForeground,
-        popover,
-        popoverForeground,
-        primary,
-        primaryForeground,
-        secondary,
-        secondaryForeground,
-        muted,
-        mutedForeground,
+        surface,
+        content,
         accent,
-        accentForeground,
-        destructive,
-        border,
-        input,
-        ring,
-        brand,
-        line,
+        fill,
+        stroke,
+        status,
         scrim,
         shadow,
         knob,
+        brand,
         chart,
-        sidebar,
-        status,
     )
 
     /**
@@ -238,7 +134,8 @@ public class Colors(
      */
     public companion object {
         /**
-         * Returns the light color scheme of Kiro: dark text on white surfaces with a violet primary color.
+         * Returns the light color scheme of Kiro: dark text on bright surfaces of a cool, faintly violet grey with a
+         * violet accent.
          *
          * @param contrast how strongly the colors are set apart.
          * @return the light color scheme.
@@ -250,7 +147,8 @@ public class Colors(
         }
 
         /**
-         * Returns the dark color scheme of Kiro: light text on near black surfaces with a violet primary color.
+         * Returns the dark color scheme of Kiro: light text on near black surfaces of a cool, faintly violet grey with
+         * a violet accent.
          *
          * @param contrast how strongly the colors are set apart.
          * @return the dark color scheme.

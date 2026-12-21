@@ -58,11 +58,11 @@ class GalleryLanguagesTest : FunSpec({
     test("every language of the gallery has its texts, and a dialect takes the others from its fallback") {
         GalleryLanguages.all.map(Language::toString) shouldBe TAGS
         val shown = GalleryLanguages.all.associate { language ->
-            language.toString() to GalleryTexts.shell.components(3).text(language)
+            language.toString() to GalleryTexts.shell.examples(3).text(language)
         }
-        shown.getValue(ENGLISH) shouldBe "3 components"
-        shown.getValue("de") shouldBe "3 Komponenten"
-        shown.getValue(BAVARIAN) shouldBe "3 Komponentn"
+        shown.getValue(ENGLISH) shouldBe "3 examples"
+        shown.getValue("de") shouldBe "3 Beispiele"
+        shown.getValue(BAVARIAN) shouldBe "3 Beispui"
         val bavarian = GalleryLanguages.all.single { language -> language.tag == LanguageTag.of(BAVARIAN) }
         bavarian.nativeName shouldBe BOARISCH
         GalleryTexts.category.forms.text(bavarian) shouldBe "Formulare"

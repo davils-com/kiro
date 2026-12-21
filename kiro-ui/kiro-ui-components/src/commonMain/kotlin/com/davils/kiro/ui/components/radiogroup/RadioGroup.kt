@@ -41,7 +41,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.field.FieldState
 import com.davils.kiro.ui.components.field.LocalField
@@ -60,6 +59,7 @@ import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
 
@@ -205,9 +205,9 @@ public fun <T> RadioGroupScope<T>.RadioGroupItem(
 }
 
 internal fun defaultRadioStyle(theme: Theme): RadioStyle = RadioStyle(
-    size = 16.dp,
-    dotSize = 8.dp,
-    groupGap = 8.dp,
+    size = theme.spacing(steps = 4f),
+    dotSize = theme.spacing(steps = 2f),
+    groupGap = theme.spacing(steps = 2f),
     colors = theme.checkColors(),
     checkedColors = theme.checkedColors(),
     borderWidth = theme.borders.thin,

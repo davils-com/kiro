@@ -27,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.collapsible.CollapsibleStyle
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.disabledAlpha
@@ -37,6 +36,7 @@ import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -85,24 +85,27 @@ public fun interface AccordionStyles {
 @ReadOnlyComposable
 public fun accordionStyle(): AccordionStyle = AccordionStyleKey.current.resolve(theme)
 
-internal fun defaultAccordionStyle(theme: Theme): AccordionStyle = AccordionStyle(
-    triggerPadding = 10.dp,
-    triggerShape = RoundedCornerShape(theme.radii.lg),
-    triggerTextStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
-    isUnderlinedOnHover = true,
-    iconSize = 16.dp,
-    iconColor = theme.colors.mutedForeground,
-    expandIcon = Lucide.ChevronDown,
-    collapseIcon = Lucide.ChevronUp,
-    contentTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-    contentPadding = 10.dp,
-    divider = Border(width = theme.borders.thin, color = theme.colors.border),
-    focusBorder = Border(width = theme.borders.thin, color = theme.colors.ring),
-    focusRing = Border(width = theme.focusRing.width, color = theme.ringColor()),
-    disabledAlpha = theme.disabledAlpha,
-    colorAnimation = theme.colorTransition(),
-    motion = accordionMotion(theme),
-)
+internal fun defaultAccordionStyle(theme: Theme): AccordionStyle {
+    val padding = theme.spacing(steps = 2.5f)
+    return AccordionStyle(
+        triggerPadding = padding,
+        triggerShape = RoundedCornerShape(theme.radii.lg),
+        triggerTextStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
+        isUnderlinedOnHover = true,
+        iconSize = theme.sizes.md.icon,
+        iconColor = theme.colors.content.subtle,
+        expandIcon = Lucide.ChevronDown,
+        collapseIcon = Lucide.ChevronUp,
+        contentTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
+        contentPadding = padding,
+        divider = Border(width = theme.borders.thin, color = theme.colors.stroke.default),
+        focusBorder = Border(width = theme.borders.thin, color = theme.colors.stroke.focus),
+        focusRing = Border(width = theme.focusRing.width, color = theme.ringColor()),
+        disabledAlpha = theme.disabledAlpha,
+        colorAnimation = theme.colorTransition(),
+        motion = accordionMotion(theme),
+    )
+}
 
 private fun accordionMotion(theme: Theme): CollapsibleStyle {
     if (theme.motion.isReduced) return CollapsibleStyle(enter = EnterTransition.None, exit = ExitTransition.None)

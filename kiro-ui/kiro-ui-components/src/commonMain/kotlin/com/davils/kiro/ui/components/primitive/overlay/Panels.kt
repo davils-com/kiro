@@ -20,11 +20,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 
 private const val RING_ALPHA: Float = 0.1f
@@ -45,9 +45,9 @@ public fun Modifier.panel(style: PanelStyle): Modifier {
     return filled.padding(style.padding)
 }
 
-internal fun Theme.popoverPanel(padding: Dp = 10.dp, radius: Dp = radii.lg): PanelStyle = PanelStyle(
-    container = colors.popover,
-    content = colors.popoverForeground,
+internal fun Theme.popoverPanel(padding: Dp = spacing(steps = 2.5f), radius: Dp = radii.lg): PanelStyle = PanelStyle(
+    container = colors.surface.overlay,
+    content = colors.content.strong,
     shape = RoundedCornerShape(radius),
     ring = Border(width = borders.thin, color = outlineColor(RING_ALPHA)),
     shadow = shadows.md,

@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
@@ -29,6 +28,7 @@ import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -95,32 +95,33 @@ public fun selectStyle(size: SelectSize): SelectStyle = SelectStyleKey.current.r
 internal fun defaultSelectStyle(theme: Theme, size: SelectSize): SelectStyle {
     require(size in known) { "No default style for the select size $size." }
     val isSmall = size == SelectSize.Sm
+    val control = theme.sizes.sm.takeIf { isSmall } ?: theme.sizes.md
     val colors = theme.colors
     val menu = defaultMenuStyle(theme)
     val fill = theme.inputTint(DARK_FILL).takeIf { theme.isDark } ?: Color.Transparent
     return SelectStyle(
-        height = 28.dp.takeIf { isSmall } ?: 32.dp,
-        shape = RoundedCornerShape(minOf(a = theme.radii.md, b = 10.dp).takeIf { isSmall } ?: theme.radii.lg),
-        startPadding = 10.dp,
-        endPadding = 8.dp,
-        gap = 6.dp,
+        height = control.height,
+        shape = RoundedCornerShape(theme.radii.md.takeIf { isSmall } ?: theme.radii.lg),
+        startPadding = control.padding,
+        endPadding = theme.spacing(steps = 2f),
+        gap = theme.spacing(steps = 1.5f),
         textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-        placeholderColor = colors.mutedForeground,
+        placeholderColor = colors.content.subtle,
         colors = theme.controlColors(
             container = StateValue(
                 default = fill,
                 hovered = theme.inputTint(DARK_HOVER).takeIf { theme.isDark },
             ),
-            content = StateValue(default = colors.foreground),
-            border = colors.input,
+            content = StateValue(default = colors.content.strong),
+            border = colors.stroke.field,
         ),
         borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
         icon = Lucide.ChevronDown,
-        iconSize = 16.dp,
-        iconColor = colors.mutedForeground,
+        iconSize = theme.sizes.md.icon,
+        iconColor = colors.content.subtle,
         menu = menu.copy(labelStyle = theme.textStyleOf(size = theme.typography.scale.xs)),
-        minWidth = 144.dp,
+        minWidth = theme.spacing(steps = 36f),
         disabledAlpha = theme.disabledAlpha,
         colorAnimation = theme.colorTransition(),
     )

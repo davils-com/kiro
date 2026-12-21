@@ -1,0 +1,61 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+comparison:
+  label: Scheidslijn tussen voor en na
+  value: 'Voor: {$percent :integer} %'
+
+imageCropper:
+  label: Bijsnijgebied
+  value: 'Links {$left :integer} %, boven {$top :integer} %, breedte {$width :integer} %, hoogte {$height :integer} %'
+  moveLeft: Naar links verplaatsen
+  moveRight: Naar rechts verplaatsen
+  moveUp: Omhoog verplaatsen
+  moveDown: Omlaag verplaatsen
+  enlarge: Vergroten
+  reduce: Verkleinen
+
+imageZoom:
+  enlarge: Vergroten
+  close: Sluiten
+  title: Vergrote afbeelding
+
+qrCode:
+  label: 'QR-code: {$content}'
+
+signaturePad:
+  label: Handtekening
+  empty: Leeg
+  signed: Ondertekend
+  hint: Hier ondertekenen
+  undo: Streep ongedaan maken
+  clear: Handtekening wissen
+  typed: Typ in plaats daarvan uw naam
+
+videoPlayer:
+  video: Video
+  play: Afspelen
+  pause: Pauzeren
+  seek: Afspeelpositie
+  time: '{$position} van {$duration}'
+  mute: Dempen
+  unmute: Dempen opheffen
+  volume: Volume
+  speed: Afspeelsnelheid
+  rate: '{$rate :number}×'
+  captions: Ondertiteling
+  fullscreen: Volledig scherm
+  exitFullscreen: Volledig scherm sluiten

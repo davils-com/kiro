@@ -68,9 +68,10 @@ private fun Tasks(title: String, tasks: List<String>) {
         isNew
     }
     val colors = Theme.current.colors
+    val fill = colors.fill.hover.takeIf { state.isOver } ?: colors.surface.raised
     Card(modifier = Modifier.width(220.dp).heightIn(min = 180.dp).then(target)) {
         Column(
-            modifier = Modifier.fillMaxWidth().background(colors.accent.takeIf { state.isOver } ?: colors.card),
+            modifier = Modifier.fillMaxWidth().background(fill),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(text = title, modifier = Modifier.padding(horizontal = 8.dp))
@@ -91,6 +92,6 @@ private fun Entry(task: String, onMoved: () -> Unit) {
         actions = setOf(TransferAction.Move, TransferAction.Copy),
         onFinish = { action -> if (action == TransferAction.Move) onMoved() },
     )
-    val look = Modifier.fillMaxWidth().background(Theme.current.colors.muted).padding(8.dp)
+    val look = Modifier.fillMaxWidth().background(Theme.current.colors.fill.soft).padding(8.dp)
     Text(text = task, modifier = source.then(look))
 }

@@ -52,46 +52,60 @@ private fun contrastOf(front: Color, back: Color): Float {
     return lights.max() / lights.min()
 }
 
+private fun surfacesOf(colors: Colors): Map<String, Color> = with(colors.surface) {
+    mapOf("the canvas" to canvas, "a sunken surface" to sunken, "a raised surface" to raised, "an overlay" to overlay)
+}
+
 private fun textsOf(colors: Colors): Map<String, Pair<Color, Color>> = with(colors) {
-    val surfaces = mapOf(
-        "background" to background,
-        "card" to card,
-        "popover" to popover,
-        "sidebar" to sidebar.background,
-    )
-    val plain = surfaces.flatMap { [name, surface] ->
-        listOf("foreground on $name" to (foreground to surface), "muted text on $name" to (mutedForeground to surface))
+    val plain = surfacesOf(colors).flatMap { [name, surface] ->
+        listOf(
+            "strong text on $name" to (content.strong to surface),
+            "running text on $name" to (content.default to surface),
+            "subtle text on $name" to (content.subtle to surface),
+            "accent text on $name" to (accent.content to surface),
+        )
+    }
+    val statuses = mapOf(
+        "info" to status.info,
+        "success" to status.success,
+        "warning" to status.warning,
+        "critical" to status.critical,
+    ).flatMap { [name, status] ->
+        listOf(
+            "$name text on its soft surface" to (status.content to status.soft),
+            "$name text on the canvas" to (status.content to surface.canvas),
+            "$name text on a raised surface" to (status.content to surface.raised),
+            "text on solid $name" to (status.onSolid to status.solid),
+        )
     }
     plain.toMap() +
+        statuses.toMap() +
         mapOf(
-            "muted text on muted" to (mutedForeground to muted),
-            "primary" to (primaryForeground to primary),
-            "secondary" to (secondaryForeground to secondary),
-            "accent" to (accentForeground to accent),
-            "destructive" to (destructive to background),
-            "sidebar" to (sidebar.foreground to sidebar.background),
-            "sidebar primary" to (sidebar.primaryForeground to sidebar.primary),
-            "sidebar accent" to (sidebar.accentForeground to sidebar.accent),
-            "info" to (status.info.foreground to status.info.surface),
-            "success" to (status.success.foreground to status.success.surface),
-            "warning" to (status.warning.foreground to status.warning.surface),
-            "error" to (status.error.foreground to status.error.surface),
+            "subtle text on a soft fill" to (content.subtle to fill.soft),
+            "subtle text on a hovered fill" to (content.subtle to fill.hover),
+            "strong text on a soft fill" to (content.strong to fill.soft),
+            "strong text on a hovered fill" to (content.strong to fill.hover),
+            "strong text on a pressed fill" to (content.strong to fill.pressed),
+            "text on the accent" to (accent.onSolid to accent.solid),
+            "text on the hovered accent" to (accent.onSolid to accent.hover),
+            "text on the pressed accent" to (accent.onSolid to accent.pressed),
+            "accent text on the soft accent" to (accent.content to accent.soft),
         )
 }
 
 private fun marksOf(colors: Colors): Map<String, Pair<Color, Color>> = with(colors) {
-    mapOf(
-        "input on background" to (input to background),
-        "input on card" to (input to card),
-        "input on popover" to (input to popover),
-        "input on muted" to (input to muted),
-        "ring on background" to (ring to background),
-        "ring on card" to (ring to card),
-        "ring on muted" to (ring to muted),
-        "ring in the sidebar" to (sidebar.ring to sidebar.background),
-        "primary on background" to (primary to background),
-        "primary on card" to (primary to card),
-    )
+    val lines = (surfacesOf(colors) + ("a soft fill" to fill.soft)).flatMap { [name, surface] ->
+        listOf(
+            "the border of a field on $name" to (stroke.field to surface),
+            "the focus ring on $name" to (stroke.focus to surface),
+            "a faint mark on $name" to (content.faint to surface),
+        )
+    }
+    lines.toMap() +
+        mapOf(
+            "the accent on the canvas" to (accent.solid to surface.canvas),
+            "the accent on a raised surface" to (accent.solid to surface.raised),
+        )
 }
 
 private fun check(pairs: Map<String, Pair<Color, Color>>, least: Float) {
@@ -113,7 +127,7 @@ class ColorContrastTest : FunSpec({
             test("is strong in the $name colors of high contrast") {
                 check(textsOf(colors), STRONG_TEXT)
                 check(marksOf(colors), STRONG_MARK)
-                check(mapOf("border" to (colors.border to colors.background)), STRONG_MARK)
+                check(mapOf("border" to (colors.stroke.default to colors.surface.canvas)), STRONG_MARK)
             }
         }
     }
@@ -136,10 +150,18 @@ class ColorContrastTest : FunSpec({
 
             theme.isDark shouldBe true
             theme.contrast shouldBe Contrast.High
-            listOf(colors.background, colors.card, colors.popover, colors.muted).distinct() shouldBe listOf(Color.Black)
-            colors.primary shouldBe Color.Cyan
-            colors.secondaryForeground shouldBe Color.Yellow
-            colors.status.error.foreground shouldBe Color.White
+            val surfaces = listOf(
+                colors.surface.canvas,
+                colors.surface.raised,
+                colors.surface.overlay,
+                colors.fill.soft,
+            )
+            surfaces.distinct() shouldBe listOf(Color.Black)
+            colors.accent.solid shouldBe Color.Cyan
+            colors.accent.onSolid shouldBe Color.Black
+            colors.content.strong shouldBe Color.White
+            colors.content.faint shouldBe Color.Green
+            colors.status.critical.content shouldBe Color.White
         }
     }
 })

@@ -1,0 +1,70 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+fileTree:
+  added: Añadido
+  addedLetter: A
+  modified: Modificado
+  modifiedLetter: M
+  deleted: Eliminado
+  deletedLetter: D
+  renamed: Renombrado
+  renamedLetter: R
+  untracked: Sin seguimiento
+  untrackedLetter: U
+
+gantt:
+  dates: 'del {$start} al {$end}'
+  quarter: 'T{$quarter :integer} {$year}'
+  today: Hoy
+  features: Funciones
+  earlier: Adelantar un día
+  later: Retrasar un día
+  endEarlier: Terminar un día antes
+  endLater: Terminar un día después
+
+kanban:
+  position: '{$column}, posición {$position :integer} de {$count :integer}'
+  picked: '{$card} tomada. {$column}, posición {$position :integer} de {$count :integer}. Las flechas la mueven, la barra espaciadora la suelta, Escape cancela.'
+  dropped: '{$card} soltada. {$column}, posición {$position :integer} de {$count :integer}.'
+  cancelled: 'Movimiento cancelado. {$card} sigue en {$column}.'
+  count: 'Tarjetas: {$count :integer}'
+  moveUp: Subir
+  moveDown: Bajar
+  movePrevious: Mover a la columna anterior
+  moveNext: Mover a la columna siguiente
+  empty: Sin tarjetas
+
+keyboardTable:
+  keys: Atajo
+  description: Acción
+
+tree:
+  expanded: Expandido
+  collapsed: Contraído
+  loading: Cargando…
+
+treeView:
+  rename: Nuevo nombre
+
+typeTable:
+  name: Nombre
+  type: Tipo
+  defaultValue: Predeterminado
+  parameters: Parámetros
+  returns: Devuelve
+  requiredMark: '*'
+  required: Obligatorio

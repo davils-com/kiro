@@ -68,7 +68,7 @@ private fun Modifier.overlapping(item: GroupItem, overlap: Dp): Modifier {
         when (item.orientation) {
             Orientation.Horizontal -> {
                 layout(
-                    width = placeable.width - pixels,
+                    width = (placeable.width - pixels).coerceAtLeast(minimumValue = 0),
                     height = placeable.height,
                 ) { placeable.placeRelative(x = -pixels, y = 0) }
             }
@@ -76,7 +76,7 @@ private fun Modifier.overlapping(item: GroupItem, overlap: Dp): Modifier {
             Orientation.Vertical -> {
                 layout(
                     width = placeable.width,
-                    height = placeable.height - pixels,
+                    height = (placeable.height - pixels).coerceAtLeast(minimumValue = 0),
                 ) { placeable.place(x = 0, y = -pixels) }
             }
         }

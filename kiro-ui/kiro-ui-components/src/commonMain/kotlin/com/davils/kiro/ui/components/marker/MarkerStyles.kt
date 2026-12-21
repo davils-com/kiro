@@ -18,10 +18,10 @@ package com.davils.kiro.ui.components.marker
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -75,11 +75,11 @@ public fun markerStyle(): MarkerStyle = MarkerStyleKey.current.resolve(theme)
 
 internal fun defaultMarkerStyle(theme: Theme): MarkerStyle = MarkerStyle(
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-    color = theme.colors.mutedForeground,
-    gap = 8.dp,
-    iconSize = 16.dp,
-    lineColor = theme.colors.border,
-    lineGap = 4.dp,
-    borderPadding = 8.dp,
-    minHeight = 16.dp,
+    color = theme.colors.content.subtle,
+    gap = theme.spacing(steps = 2f),
+    iconSize = theme.sizes.md.icon,
+    lineColor = theme.colors.stroke.default,
+    lineGap = theme.spacing(steps = 1f),
+    borderPadding = theme.spacing(steps = 2f),
+    minHeight = theme.spacing(steps = 4f),
 )

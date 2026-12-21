@@ -18,7 +18,6 @@ package com.davils.kiro.ui.components.combobox
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.inputgroup.defaultInputGroupStyle
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
 import com.davils.kiro.ui.components.primitive.inputTint
@@ -28,6 +27,7 @@ import com.davils.kiro.ui.components.select.defaultSelectStyle
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -88,8 +88,8 @@ internal fun defaultComboboxStyle(theme: Theme): ComboboxStyle {
     return ComboboxStyle(
         trigger = defaultSelectStyle(theme = theme, size = SelectSize.Default),
         triggerIcon = Lucide.ChevronsUpDown,
-        minWidth = 200.dp,
-        menu = defaultMenuStyle(theme).copy(gap = 8.dp),
+        minWidth = theme.spacing(steps = 50f),
+        menu = defaultMenuStyle(theme).copy(gap = theme.spacing(steps = 2f)),
         search = search.copy(
             colors = search.colors.copy(
                 container = StateValue(default = soft),
@@ -99,12 +99,12 @@ internal fun defaultComboboxStyle(theme: Theme): ComboboxStyle {
         searchIcon = Lucide.Search,
         searchIconAlpha = HALF,
         searchPlaceholder = ComponentTexts.combobox.search.text(theme.formats),
-        sideOffset = 6.dp,
-        listMaxHeight = 240.dp,
-        gap = 4.dp,
+        sideOffset = theme.spacing(steps = 1.5f),
+        listMaxHeight = theme.spacing(steps = 60f),
+        gap = theme.spacing(steps = 1f),
         emptyTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-        emptyColor = theme.colors.mutedForeground,
-        emptyPadding = 16.dp,
+        emptyColor = theme.colors.content.subtle,
+        emptyPadding = theme.spacing(steps = 4f),
     )
 }
 

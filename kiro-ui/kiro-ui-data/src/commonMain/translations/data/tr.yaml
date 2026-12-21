@@ -1,0 +1,70 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+fileTree:
+  added: Eklendi
+  addedLetter: A
+  modified: Değiştirildi
+  modifiedLetter: M
+  deleted: Silindi
+  deletedLetter: D
+  renamed: Yeniden adlandırıldı
+  renamedLetter: R
+  untracked: İzlenmiyor
+  untrackedLetter: U
+
+gantt:
+  dates: '{$start} – {$end}'
+  quarter: '{$year} Ç{$quarter :integer}'
+  today: Bugün
+  features: Özellikler
+  earlier: Bir gün öne al
+  later: Bir gün ertele
+  endEarlier: Bir gün erken bitir
+  endLater: Bir gün geç bitir
+
+kanban:
+  position: '{$column}, konum {$position :integer} / {$count :integer}'
+  picked: '{$card} alındı. {$column}, konum {$position :integer} / {$count :integer}. Ok tuşları kartı taşır, boşluk tuşu bırakır, Escape iptal eder.'
+  dropped: '{$card} bırakıldı. {$column}, konum {$position :integer} / {$count :integer}.'
+  cancelled: 'Taşıma iptal edildi. {$card}, {$column} içinde kalıyor.'
+  count: 'Kartlar: {$count :integer}'
+  moveUp: Yukarı taşı
+  moveDown: Aşağı taşı
+  movePrevious: Önceki sütuna taşı
+  moveNext: Sonraki sütuna taşı
+  empty: Kart yok
+
+keyboardTable:
+  keys: Kısayol
+  description: Eylem
+
+tree:
+  expanded: Genişletildi
+  collapsed: Daraltıldı
+  loading: Yükleniyor…
+
+treeView:
+  rename: Yeni ad
+
+typeTable:
+  name: Ad
+  type: Tür
+  defaultValue: Varsayılan
+  parameters: Parametreler
+  returns: Döndürür
+  requiredMark: '*'
+  required: Zorunlu

@@ -20,11 +20,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.ChevronDown
@@ -89,21 +89,23 @@ public fun navigationMenuStyle(): NavigationMenuStyle = NavigationMenuStyleKey.c
 
 internal fun defaultNavigationMenuStyle(theme: Theme): NavigationMenuStyle {
     val sm = theme.typography.scale.sm
+    val control = theme.sizes.lg
     return NavigationMenuStyle(
-        triggerHeight = 36.dp,
+        triggerHeight = control.height,
         triggerShape = RoundedCornerShape(theme.radii.lg),
-        triggerHorizontalPadding = 10.dp,
+        triggerHorizontalPadding = control.padding,
         triggerTextStyle = theme.textStyleOf(size = sm, weight = FontWeight.Medium),
-        hover = theme.colors.muted,
-        open = theme.colors.muted.copy(alpha = HALF),
+        hover = theme.colors.fill.soft,
+        open = theme.colors.fill.soft
+            .copy(alpha = HALF),
         chevron = Lucide.ChevronDown,
-        chevronSize = 12.dp,
-        chevronGap = 4.dp,
-        panel = theme.popoverPanel(padding = 4.dp).copy(shadow = theme.shadows.sm),
-        sideOffset = 4.dp,
+        chevronSize = theme.sizes.xs.icon,
+        chevronGap = theme.spacing(steps = 1f),
+        panel = theme.popoverPanel(padding = theme.spacing(steps = 1f)).copy(shadow = theme.shadows.sm),
+        sideOffset = theme.spacing(steps = 1f),
         linkShape = RoundedCornerShape(theme.radii.md),
-        linkPadding = 8.dp,
-        linkGap = 8.dp,
+        linkPadding = theme.spacing(steps = 2f),
+        linkGap = theme.spacing(steps = 2f),
         linkTextStyle = theme.textStyleOf(size = sm),
         openDelay = DELAY_MILLIS.milliseconds,
         closeDelay = DELAY_MILLIS.milliseconds,

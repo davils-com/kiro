@@ -63,7 +63,8 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property subHeight the height of a nested row of a tree.
  * @property triggerIcon the icon of a [SidebarTrigger].
  * @property toggleLabel the text that announces a [SidebarTrigger] and the rail.
- * @property railWidth the width of the rail at the edge of a sidebar, which toggles the sidebar when it is clicked.
+ * @property railWidth the width of the rail at the edge of a sidebar, which toggles the sidebar when it is clicked. The
+ * rail reaches into the sidebar by half its width, but no further than [section]; the rest lies beside the sidebar.
  * @property widthAnimation the animation of the width of the sidebar and of the height of its group labels.
  * @property chevron the icon that shows whether a branch of a tree is expanded.
  * @property brandSize the size of the tile that holds the logo of a [SidebarBrand].

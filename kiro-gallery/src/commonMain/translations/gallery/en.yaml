@@ -19,8 +19,10 @@ page:
   overview: Overview
   # The title of a page that does not exist.
   missing: Not found
+  # The headline of the list of the examples of a page.
+  contents: On this page
   # What the overview shows.
-  summary: '{$components :integer} components in {$categories :integer} categories, each in a light and a dark theme with its source.'
+  summary: '{$pages :integer} pages with {$examples :integer} examples in {$categories :integer} categories, each in a light and a dark theme with its source.'
 
 category:
   # Components that arrange others.
@@ -37,10 +39,18 @@ category:
   data: Data display
   # Components for messages.
   conversation: Conversation
+  # Components around an assistant.
+  ai: AI
+  # Components that show code and tools.
+  code: Code
+  # Components for pictures, video and devices.
+  media: Media
   # Components for sound.
   audio: Audio
   # Moving art.
   motion: Motion
+  # Animated effects.
+  effects: Effects
   # Components around a window.
   window: Window
   # Small helpers.
@@ -55,10 +65,14 @@ missing:
   action: Show the overview
 
 code:
-  # The button that shows the source of a demo.
-  show: Show code
-  # The button that hides the source of a demo.
-  hide: Hide code
+  # The tab that shows a demo as it looks.
+  preview: Preview
+  # The tab that shows the source of a demo.
+  source: Code
+  # The spoken label of the button that starts a demo anew.
+  reset: Reset the preview
+  # The button that shows or hides the imports of a demo.
+  imports: 'Imports ({$count :integer})'
 
 shell:
   # The button that opens the page in a new window.
@@ -73,12 +87,12 @@ shell:
   language: Language
   # The entry that follows the system.
   systemLanguage: System language
-  # How many components the gallery has.
-  components: |
+  # How many examples the gallery has.
+  examples: |
     .input {$count :integer}
     .match $count
-    one {{{$count} component}}
-    *   {{{$count} components}}
+    one {{{$count} example}}
+    *   {{{$count} examples}}
 
 splash:
   # The line below the name.

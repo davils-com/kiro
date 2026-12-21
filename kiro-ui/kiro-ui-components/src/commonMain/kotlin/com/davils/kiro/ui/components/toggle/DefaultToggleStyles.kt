@@ -21,71 +21,40 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.color.mix
+import com.davils.kiro.ui.core.spacing.ControlSize
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
-import com.davils.kiro.ui.core.typography.TextSize
 
-private const val PRESS_MIX_LIGHT: Float = 0.08f
-private const val PRESS_MIX_DARK: Float = 0.15f
-
-private val text = TextSize(fontSize = 14.sp, lineHeight = 20.sp)
-
-private val metricsBySize: Map<ToggleSize, ToggleMetrics> = mapOf(
-    ToggleSize.Default to ToggleMetrics(
-        height = 32.dp,
-        iconEdgePadding = 8.dp,
-        radiusCap = null,
-        iconSize = 16.dp,
-        textSize = text,
-    ),
-    ToggleSize.Sm to ToggleMetrics(
-        height = 28.dp,
-        iconEdgePadding = 6.dp,
-        radiusCap = 12.dp,
-        iconSize = 14.dp,
-        textSize = TextSize(fontSize = 12.8.sp, lineHeight = 16.sp),
-    ),
-    ToggleSize.Lg to ToggleMetrics(
-        height = 36.dp,
-        iconEdgePadding = 8.dp,
-        radiusCap = null,
-        iconSize = 16.dp,
-        textSize = text,
-    ),
+private val metricsBySize: Map<ToggleSize, (Theme) -> ToggleMetrics> = mapOf(
+    ToggleSize.Default to { theme -> regular(theme = theme, control = theme.sizes.md) },
+    ToggleSize.Sm to { theme -> small(theme = theme, control = theme.sizes.sm) },
+    ToggleSize.Lg to { theme -> regular(theme = theme, control = theme.sizes.lg) },
 )
 
 private val bordered: Set<ToggleVariant> = setOf(ToggleVariant.Outline)
 
 internal fun defaultToggleStyle(theme: Theme, variant: ToggleVariant, size: ToggleSize): ToggleStyle {
-    val metrics = requireNotNull(metricsBySize[size]) { "No default style for the toggle size $size." }
+    val measured = requireNotNull(metricsBySize[size]) { "No default style for the toggle size $size." }
     require(variant in knownVariants) { "No default style for the toggle variant $variant." }
     val isBordered = variant in bordered
-    val radius = metrics.radiusCap?.let { cap -> minOf(a = theme.radii.md, b = cap) } ?: theme.radii.lg
+    val metrics = measured(theme)
     return ToggleStyle(
         height = metrics.height,
         minWidth = metrics.height,
-        horizontalPadding = 10.dp,
+        horizontalPadding = metrics.padding,
         iconEdgePadding = metrics.iconEdgePadding,
-        gap = 4.dp,
-        shape = RoundedCornerShape(radius),
+        gap = theme.spacing(steps = 1f),
+        shape = RoundedCornerShape(metrics.radius),
         textStyle = theme.textStyleOf(size = metrics.textSize, weight = FontWeight.Medium),
         iconSize = metrics.iconSize,
-        colors = theme.controlColors(
-            container = StateValue(
-                default = Color.Transparent,
-                pressed = pressedOf(theme = theme, base = theme.colors.muted),
-            ),
-            content = StateValue(default = theme.colors.foreground),
-            border = borderOf(isBordered = isBordered, theme = theme),
-        ),
-        checkedColors = checkedColorsOf(theme = theme, isBordered = isBordered),
+        colors = colorsOf(theme = theme, container = Color.Transparent, isBordered = isBordered),
+        checkedColors = colorsOf(theme = theme, container = theme.colors.fill.soft, isBordered = isBordered),
         borderWidth = borderWidthOf(theme = theme, isBordered = isBordered),
         ringWidth = theme.focusRing.width,
         disabledAlpha = theme.disabledAlpha,
@@ -93,27 +62,31 @@ internal fun defaultToggleStyle(theme: Theme, variant: ToggleVariant, size: Togg
     )
 }
 
+private fun regular(theme: Theme, control: ControlSize): ToggleMetrics = ToggleMetrics(
+    height = control.height,
+    padding = control.padding,
+    iconEdgePadding = theme.spacing(steps = 2f),
+    radius = theme.radii.lg,
+    iconSize = control.icon,
+    textSize = theme.typography.scale.sm,
+)
+
+private fun small(theme: Theme, control: ControlSize): ToggleMetrics = regular(theme = theme, control = control).copy(
+    iconEdgePadding = theme.spacing(steps = 1.5f),
+    radius = theme.radii.md,
+    textSize = theme.typography.scale.xs,
+)
+
 private val knownVariants: Set<ToggleVariant> = setOf(ToggleVariant.Default, ToggleVariant.Outline)
 
-private fun checkedColorsOf(theme: Theme, isBordered: Boolean): StateColors {
-    val colors = theme.colors
-    return theme.controlColors(
-        container = StateValue(
-            default = colors.secondary,
-            pressed = pressedOf(theme = theme, base = colors.secondary),
-        ),
-        content = StateValue(default = colors.secondaryForeground),
-        border = borderOf(isBordered = isBordered, theme = theme),
-    )
-}
-
-private fun pressedOf(theme: Theme, base: Color): Color {
-    val amount = PRESS_MIX_DARK.takeIf { theme.isDark } ?: PRESS_MIX_LIGHT
-    return base.mix(theme.colors.foreground, amount = amount)
-}
+private fun colorsOf(theme: Theme, container: Color, isBordered: Boolean): StateColors = theme.controlColors(
+    container = StateValue(default = container, pressed = theme.colors.fill.pressed),
+    content = StateValue(default = theme.colors.content.strong),
+    border = borderOf(isBordered = isBordered, theme = theme),
+)
 
 private fun borderOf(isBordered: Boolean, theme: Theme): Color {
-    if (isBordered) return theme.colors.input
+    if (isBordered) return theme.colors.stroke.field
     return Color.Transparent
 }
 

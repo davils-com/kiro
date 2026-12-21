@@ -34,6 +34,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.mix
 import com.davils.kiro.ui.core.color.toColor
 import com.davils.kiro.ui.core.color.toOklch
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -48,46 +49,47 @@ private val paints: Map<BubbleVariant, (Theme) -> BubblePaint> = mapOf(
     BubbleVariant.Default to { theme ->
         val colors = theme.colors
         BubblePaint(
-            container = colors.primary,
-            content = colors.primaryForeground,
-            hover = colors.primary.copy(alpha = HOVER),
+            container = colors.accent.solid,
+            content = colors.accent.onSolid,
+            hover = colors.accent.solid.copy(alpha = HOVER),
         )
     },
     BubbleVariant.Secondary to { theme ->
         val colors = theme.colors
         BubblePaint(
-            container = colors.secondary,
-            content = colors.secondaryForeground,
-            hover = colors.secondary.mix(colors.foreground, SHADE),
+            container = colors.fill.soft,
+            content = colors.content.strong,
+            hover = colors.fill.soft.mix(colors.content.strong, SHADE),
         )
     },
     BubbleVariant.Muted to { theme ->
         val colors = theme.colors
         BubblePaint(
-            container = colors.muted,
-            content = colors.foreground,
-            hover = colors.muted.mix(colors.foreground, SHADE),
+            container = colors.fill.soft,
+            content = colors.content.strong,
+            hover = colors.fill.soft.mix(colors.content.strong, SHADE),
         )
     },
     BubbleVariant.Tinted to { theme ->
         BubblePaint(
             container = theme.tint(light = 0.93, dark = 0.3, chroma = 0.4),
-            content = theme.colors.foreground,
+            content = theme.colors.content.strong,
             hover = theme.tint(light = 0.88, dark = 0.35, chroma = 0.5),
         )
     },
     BubbleVariant.Outline to { theme ->
         val colors = theme.colors
-        val hover = theme.inputTint(INPUT).takeIf { theme.isDark } ?: colors.muted
-        BubblePaint(container = colors.background, content = colors.foreground, hover = hover)
+        val hover = theme.inputTint(INPUT).takeIf { theme.isDark } ?: colors.fill.soft
+        BubblePaint(container = colors.surface.canvas, content = colors.content.strong, hover = hover)
     },
     BubbleVariant.Ghost to { theme ->
         val colors = theme.colors
-        val hover = colors.muted.copy(alpha = HALF).takeIf { theme.isDark } ?: colors.muted
-        BubblePaint(container = Color.Transparent, content = colors.foreground, hover = hover)
+        val soft = colors.fill.soft
+        val hover = soft.copy(alpha = HALF).takeIf { theme.isDark } ?: soft
+        BubblePaint(container = Color.Transparent, content = colors.content.strong, hover = hover)
     },
     BubbleVariant.Destructive to { theme ->
-        val destructive = theme.colors.destructive
+        val destructive = theme.colors.status.critical.content
         BubblePaint(
             container = destructive.copy(alpha = theme.darkAware(light = 0.1f, dark = 0.2f)),
             content = theme.tintedDestructive(),
@@ -151,24 +153,24 @@ internal fun defaultBubbleStyle(theme: Theme, variant: BubbleVariant): BubbleSty
         container = paint.container,
         content = paint.content,
         hover = paint.hover,
-        border = colors.border.takeIf { variant == BubbleVariant.Outline } ?: Color.Transparent,
-        focusBorder = colors.ring,
+        border = colors.stroke.default.takeIf { variant == BubbleVariant.Outline } ?: Color.Transparent,
+        focusBorder = colors.stroke.focus,
         ring = theme.ringColor(),
-        ringWidth = 3.dp,
-        padding = PaddingValues(0.dp).takeIf { isGhost } ?: PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        ringWidth = theme.focusRing.width,
+        padding = PaddingValues(0.dp).takeIf { isGhost } ?: filledPaddingOf(theme),
         textStyle = theme.textStyleOf(size = size, lineHeight = theme.typography.leading.relaxed),
         maxWidthFraction = 1f.takeIf { isGhost } ?: MAX_WIDTH,
-        gap = 4.dp,
-        groupGap = 8.dp,
+        gap = theme.spacing(steps = 1f),
+        groupGap = theme.spacing(steps = 2f),
         reactions = BubbleReactionsStyle(
             shape = CircleShape,
-            container = colors.muted,
-            content = colors.foreground,
-            ring = colors.card,
-            ringWidth = 3.dp,
-            padding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-            gap = 4.dp,
-            inset = 12.dp,
+            container = colors.fill.soft,
+            content = colors.content.strong,
+            ring = colors.surface.raised,
+            ringWidth = theme.focusRing.width,
+            padding = PaddingValues(horizontal = theme.spacing(steps = 1.5f), vertical = theme.spacing(steps = 0.5f)),
+            gap = theme.spacing(steps = 1f),
+            inset = theme.spacing(steps = 3f),
             overlap = OVERLAP,
             textStyle = theme.textStyleOf(size = size),
         ),
@@ -176,7 +178,7 @@ internal fun defaultBubbleStyle(theme: Theme, variant: BubbleVariant): BubbleSty
 }
 
 private fun Theme.tint(light: Double, dark: Double, chroma: Double): Color {
-    val primary = colors.primary.toOklch()
+    val primary = colors.accent.solid.toOklch()
     val lightness = dark.takeIf { isDark } ?: light
     return primary.copy(lightness = lightness, chroma = primary.chroma * chroma).toColor()
 }
@@ -187,3 +189,6 @@ private fun Theme.tint(light: Double, dark: Double, chroma: Double): Color {
  * @since 1.0.0
  */
 public val BubbleStyleKey: StyleKey<BubbleStyles> = StyleKey(name = "bubble") { _ -> BubbleStyles.Default }
+
+private fun filledPaddingOf(theme: Theme): PaddingValues =
+    PaddingValues(horizontal = theme.spacing(steps = 3f), vertical = theme.spacing(steps = 2f))

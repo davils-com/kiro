@@ -56,10 +56,10 @@ class CheckboxTest : FunSpec({
             style.size shouldBe 16.dp
             style.shape shouldBe RoundedCornerShape(4.dp)
             style.indicator.size shouldBe 14.dp
-            style.colors.border.default shouldBe light.colors.input
-            style.checkedColors.container.default shouldBe light.colors.primary
-            style.checkedColors.border.default shouldBe light.colors.primary
-            style.checkedColors.content.default shouldBe light.colors.primaryForeground
+            style.colors.border.default shouldBe light.colors.stroke.field
+            style.checkedColors.container.default shouldBe light.colors.accent.solid
+            style.checkedColors.border.default shouldBe light.colors.accent.solid
+            style.checkedColors.content.default shouldBe light.colors.accent.onSolid
         }
 
         test("fill the unchecked box with the input color in dark mode") {

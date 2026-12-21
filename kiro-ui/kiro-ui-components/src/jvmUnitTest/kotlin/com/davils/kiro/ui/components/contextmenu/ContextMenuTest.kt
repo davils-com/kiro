@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.components.contextmenu
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -35,7 +36,10 @@ import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
+import com.davils.kiro.ui.components.menu.MenuStyles
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
@@ -64,6 +68,21 @@ private fun ComposeUiTest.advanceUntilGone(text: String) {
 
 @OptIn(ExperimentalTestApi::class)
 class ContextMenuTest : FunSpec({
+    context("styles") {
+        test("take the metrics of an item from the medium control size and the spacing of the theme") {
+            val light = Theme.light()
+            val style = MenuStyles.Default.resolve(light)
+
+            style.panel.padding shouldBe light.spacing(steps = 1f)
+            style.minWidth shouldBe light.spacing(steps = 32f)
+            style.itemHorizontalPadding shouldBe light.spacing(steps = 1.5f)
+            style.gap shouldBe light.sizes.md.gap
+            style.iconSize shouldBe light.sizes.md.icon
+            style.itemShape shouldBe RoundedCornerShape(light.radii.md)
+            style.textStyle.fontSize shouldBe light.typography.scale.sm.fontSize
+        }
+    }
+
     context("context menu") {
         test("opens where the area was right-clicked") {
             val clicked = runRecordingComposeUiTest(initial = "") { record ->

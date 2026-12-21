@@ -19,11 +19,11 @@ package com.davils.kiro.ui.components.field
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -76,31 +76,32 @@ public fun fieldStyle(): FieldStyle = FieldStyleKey.current.resolve(theme)
 internal fun defaultFieldStyle(theme: Theme): FieldStyle {
     val scale = theme.typography.scale
     val leading = theme.typography.leading
+    val label = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium, lineHeight = leading.snug)
     return FieldStyle(
-        gap = 8.dp,
-        setGap = 16.dp,
-        groupGap = 20.dp,
-        contentGap = 2.dp,
-        legendSpacing = 6.dp,
+        gap = theme.spacing(steps = 2f),
+        setGap = theme.spacing(steps = 4f),
+        groupGap = theme.spacing(steps = 5f),
+        contentGap = theme.spacing(steps = 0.5f),
+        legendSpacing = theme.spacing(steps = 1.5f),
         legendStyle = theme.textStyleOf(size = scale.base, weight = FontWeight.Medium),
         legendLabelStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium),
-        labelStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium, lineHeight = leading.snug),
+        labelStyle = label,
         requiredMark = REQUIRED_MARK,
-        titleStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium, lineHeight = leading.snug),
+        titleStyle = label,
         descriptionStyle = theme.textStyleOf(size = scale.sm, lineHeight = leading.normal),
-        descriptionColor = theme.colors.mutedForeground,
+        descriptionColor = theme.colors.content.subtle,
         errorStyle = theme.textStyleOf(size = scale.sm),
-        errorIndent = 16.dp,
-        errorGap = 4.dp,
-        invalidColor = theme.colors.destructive,
+        errorIndent = theme.spacing(steps = 4f),
+        errorGap = theme.spacing(steps = 1f),
+        invalidColor = theme.colors.status.critical.content,
         disabledAlpha = theme.disabledAlpha,
-        controlNudge = 1.dp,
-        responsiveBreakpoint = 448.dp,
-        separatorHeight = 20.dp,
-        separatorOverlap = 8.dp,
-        separatorColor = theme.colors.border,
-        separatorPadding = 8.dp,
-        separatorBackground = theme.colors.background,
+        controlNudge = theme.spacing(steps = 0.25f),
+        responsiveBreakpoint = theme.spacing(steps = 112f),
+        separatorHeight = theme.spacing(steps = 5f),
+        separatorOverlap = theme.spacing(steps = 2f),
+        separatorColor = theme.colors.stroke.default,
+        separatorPadding = theme.spacing(steps = 2f),
+        separatorBackground = theme.colors.surface.canvas,
     )
 }
 

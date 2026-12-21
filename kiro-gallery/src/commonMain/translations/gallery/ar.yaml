@@ -17,7 +17,8 @@
 page:
   overview: نظرة عامة
   missing: غير موجود
-  summary: 'عدد المكونات: {$components :integer}، في {$categories :integer} من الفئات، كل منها بمظهر فاتح وآخر داكن مع شيفرته المصدرية.'
+  contents: في هذه الصفحة
+  summary: 'عدد الصفحات: {$pages :integer}، وعدد الأمثلة: {$examples :integer}، في {$categories :integer} من الفئات، كل منها بمظهر فاتح وآخر داكن مع شيفرته المصدرية.'
 
 category:
   layout: التخطيط
@@ -27,8 +28,12 @@ category:
   feedback: الملاحظات
   data: عرض البيانات
   conversation: المحادثة
+  ai: الذكاء الاصطناعي
+  code: الشيفرة
+  media: الوسائط
   audio: الصوت
   motion: الحركة
+  effects: المؤثرات
   window: النافذة
   utilities: الأدوات
 
@@ -38,8 +43,10 @@ missing:
   action: عرض النظرة العامة
 
 code:
-  show: عرض الشيفرة
-  hide: إخفاء الشيفرة
+  preview: معاينة
+  source: الشيفرة
+  reset: إعادة ضبط المعاينة
+  imports: 'الاستيرادات ({$count :integer})'
 
 shell:
   newWindow: فتح في نافذة جديدة
@@ -48,15 +55,15 @@ shell:
   dark: داكن
   language: اللغة
   systemLanguage: لغة النظام
-  components: |
+  examples: |
     .input {$count :integer}
     .match $count
-    zero {{لا مكونات}}
-    one {{مكون واحد}}
-    two {{مكونان}}
-    few {{{$count} مكونات}}
-    many {{{$count} مكونًا}}
-    *   {{{$count} مكون}}
+    zero {{لا أمثلة}}
+    one {{مثال واحد}}
+    two {{مثالان}}
+    few {{{$count} أمثلة}}
+    many {{{$count} مثالًا}}
+    *   {{{$count} مثال}}
 
 splash:
   subtitle: جميع مكونات Kiro

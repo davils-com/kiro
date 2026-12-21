@@ -18,11 +18,12 @@ package com.davils.kiro.ui.components.hovercard
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import kotlin.time.Duration.Companion.milliseconds
@@ -75,11 +76,13 @@ public fun hoverCardStyle(): HoverCardStyle = HoverCardStyleKey.current.resolve(
 
 internal fun defaultHoverCardStyle(theme: Theme): HoverCardStyle = HoverCardStyle(
     panel = theme.popoverPanel(),
-    width = 256.dp,
+    width = theme.spacing(steps = 64f),
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
     openDelay = OPEN_DELAY_MILLIS.milliseconds,
     closeDelay = CLOSE_DELAY_MILLIS.milliseconds,
 )
+
+internal fun defaultHoverCardPlacement(theme: Theme): Placement = Placement(alignOffset = theme.spacing(steps = 1f))
 
 /**
  * The key of the [HoverCardStyles] of a [HoverCard] in the components of a theme; its default is

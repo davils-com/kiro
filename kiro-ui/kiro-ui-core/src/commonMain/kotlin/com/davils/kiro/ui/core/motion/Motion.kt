@@ -19,15 +19,20 @@ package com.davils.kiro.ui.core.motion
 import androidx.compose.runtime.Immutable
 
 /**
- * The motion of a theme: durations, curves, springs, the motion of overlays and of ambient animations.
+ * The motion of a theme: durations, curves, springs, the motion of overlays, of ambient animations and of the gestures
+ * that make its surfaces feel fluid.
  *
  * @property durations the durations of transitions.
  * @property easings the curves of transitions.
  * @property springs the springs.
  * @property overlay how overlays appear and disappear.
  * @property ambient the motion that runs on its own.
+ * @property press how a control gives way while it is held down.
+ * @property indicator how the mark of a selection glides to the chosen item.
+ * @property morph how a surface grows out of what opened it.
+ * @property stagger how the items of a list appear one after the other.
  * @property isReduced whether motion is reduced, as the user may ask the system; components then change without
- *   transitions.
+ * transitions.
  * @since 1.0.0
  */
 @Immutable
@@ -37,6 +42,10 @@ public class Motion(
     public val springs: MotionSprings = MotionSprings(),
     public val overlay: OverlayMotion = OverlayMotion(),
     public val ambient: AmbientMotion = AmbientMotion(),
+    public val press: PressMotion = PressMotion(),
+    public val indicator: IndicatorMotion = IndicatorMotion(),
+    public val morph: MorphMotion = MorphMotion(),
+    public val stagger: StaggerMotion = StaggerMotion(),
     public val isReduced: Boolean = false,
 ) {
     /**
@@ -47,6 +56,10 @@ public class Motion(
      * @param springs the new value of [springs].
      * @param overlay the new value of [overlay].
      * @param ambient the new value of [ambient].
+     * @param press the new value of [press].
+     * @param indicator the new value of [indicator].
+     * @param morph the new value of [morph].
+     * @param stagger the new value of [stagger].
      * @param isReduced the new value of [isReduced].
      * @return the copy.
      * @since 1.0.0
@@ -57,6 +70,10 @@ public class Motion(
         springs: MotionSprings = this.springs,
         overlay: OverlayMotion = this.overlay,
         ambient: AmbientMotion = this.ambient,
+        press: PressMotion = this.press,
+        indicator: IndicatorMotion = this.indicator,
+        morph: MorphMotion = this.morph,
+        stagger: StaggerMotion = this.stagger,
         isReduced: Boolean = this.isReduced,
     ): Motion = Motion(
         durations = durations,
@@ -64,6 +81,10 @@ public class Motion(
         springs = springs,
         overlay = overlay,
         ambient = ambient,
+        press = press,
+        indicator = indicator,
+        morph = morph,
+        stagger = stagger,
         isReduced = isReduced,
     )
 
@@ -77,6 +98,10 @@ public class Motion(
         "springs=$springs, " +
         "overlay=$overlay, " +
         "ambient=$ambient, " +
+        "press=$press, " +
+        "indicator=$indicator, " +
+        "morph=$morph, " +
+        "stagger=$stagger, " +
         "isReduced=$isReduced)"
 
     private fun values(): List<Any?> = listOf(
@@ -85,6 +110,10 @@ public class Motion(
         springs,
         overlay,
         ambient,
+        press,
+        indicator,
+        morph,
+        stagger,
         isReduced,
     )
 }

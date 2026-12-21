@@ -60,7 +60,7 @@ class CodeBlockTest : FunSpec({
                 CodeBlockSize.Default,
             )
 
-            style.border.color shouldBe light.colors.input
+            style.border.color shouldBe light.colors.stroke.field
             style.padding shouldBe 12.dp
             style.codeStyle.fontFamily shouldBe light.typography.families.mono
             style.copiedDuration shouldBe 2.seconds
@@ -73,7 +73,7 @@ class CodeBlockTest : FunSpec({
                 CodeBlockSize.Sm,
             )
 
-            destructive.content shouldBe light.colors.destructive
+            destructive.content shouldBe light.colors.status.critical.content
             destructive.padding shouldBe 10.dp
             shouldThrow<IllegalArgumentException> {
                 CodeBlockStyles.Default.resolve(

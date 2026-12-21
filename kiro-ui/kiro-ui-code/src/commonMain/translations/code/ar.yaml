@@ -1,0 +1,112 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+codeEditor:
+  label: الشيفرة
+
+commit:
+  copyHash: نسخ معرّف الإيداع
+  filesChanged: 'الملفات المتغيّرة: {$count :integer}'
+  additions: '+{$count :integer}'
+  deletions: '−{$count :integer}'
+  added: مضاف
+  modified: معدّل
+  deleted: محذوف
+  renamed: معاد تسميته
+
+console:
+  warning: تحذير
+  error: خطأ
+  empty: لا توجد رسائل
+  label: وحدة التحكم
+
+duration:
+  milliseconds: '{$count :integer} ملي ث'
+  seconds: '{$seconds :number} ث'
+
+environment:
+  title: متغيرات البيئة
+  showAll: إظهار القيم
+  hidden: قيمة مخفية
+  unset: غير معيّن
+  required: مطلوب
+  show: 'إظهار قيمة {$name}'
+  hide: 'إخفاء قيمة {$name}'
+  copy: 'نسخ قيمة {$name}'
+
+packageInfo:
+  major: رئيسي
+  minor: ثانوي
+  patch: إصلاح
+  added: مضاف
+  removed: محذوف
+  dependencies: الاعتماديات
+  versionChange: 'الإصدار {$current} إلى {$next}'
+
+sandbox:
+  code: الشيفرة
+  output: المخرجات
+  copy: نسخ الشيفرة
+  empty: لا توجد مخرجات بعد
+  pending: قيد الانتظار
+  running: قيد التشغيل
+  completed: مكتمل
+  failed: فشل
+
+sandboxRun:
+  run: تشغيل
+  stop: إيقاف
+  exitCode: 'رمز الخروج {$code :integer}'
+
+schema:
+  parameters: المعاملات
+  request: نص الطلب
+  response: نص الاستجابة
+  required: مطلوب
+  path: المسار
+  query: الاستعلام
+  header: الترويسة
+  cookie: ملف تعريف الارتباط
+
+stackTrace:
+  copy: نسخ تتبع المكدس
+  frames: 'الإطارات: {$count :integer}'
+  libraryFrames: 'إطارات المكتبات: {$count :integer}'
+
+terminal:
+  title: الطرفية
+  copy: نسخ المخرجات
+  clear: مسح المخرجات
+  end: التمرير إلى النهاية
+  output: المخرجات
+  input: الأمر
+  prompt: $
+
+testResults:
+  passed: 'ناجحة: {$count :integer}'
+  failed: 'فاشلة: {$count :integer}'
+  skipped: 'متخطاة: {$count :integer}'
+  suite: 'ناجحة: {$passed :integer} من {$total :integer}'
+  passedStatus: ناجح
+  failedStatus: فاشل
+  skippedStatus: متخطى
+
+webPreview:
+  back: رجوع
+  forward: تقدم
+  reload: إعادة التحميل
+  address: العنوان
+  blank: لم يتم تحميل أي صفحة

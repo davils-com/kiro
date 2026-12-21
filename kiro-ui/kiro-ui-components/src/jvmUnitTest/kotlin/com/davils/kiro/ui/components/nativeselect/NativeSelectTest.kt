@@ -48,6 +48,9 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
@@ -67,23 +70,50 @@ class NativeSelectTest : FunSpec({
     val dark = Theme.dark()
 
     context("styles") {
-        test("are h-8 rounded-lg with pl-2.5 pr-8 and a muted chevron") {
+        test("take the medium control size, the large radius and room for a muted chevron") {
             val style = NativeSelectStyles.Default.resolve(light, NativeSelectSize.Default)
+            val control = light.sizes.md
+            val vertical = light.spacing(steps = 1f)
 
-            style.height shouldBe 32.dp
-            style.shape shouldBe RoundedCornerShape(10.dp)
-            style.padding shouldBe PaddingValues(start = 10.dp, top = 4.dp, end = 32.dp, bottom = 4.dp)
-            style.icon.color shouldBe light.colors.mutedForeground
+            style.height shouldBe control.height
+            style.shape shouldBe RoundedCornerShape(light.radii.lg)
+            style.padding shouldBe PaddingValues(
+                start = control.padding,
+                top = vertical,
+                end = light.spacing(steps = 8f),
+                bottom = vertical,
+            )
+            style.icon.size shouldBe control.icon
+            style.icon.endPadding shouldBe control.padding
+            style.icon.color shouldBe light.colors.content.subtle
             style.colors.container.hovered shouldBe null
-            style.menu.container shouldBe light.colors.popover
+            style.menu.container shouldBe light.colors.surface.overlay
+            style.menu.padding shouldBe light.spacing(steps = 1f)
         }
 
         test("shrink for sm and brighten on hover in dark mode") {
             val small = NativeSelectStyles.Default.resolve(dark, NativeSelectSize.Sm)
 
-            small.height shouldBe 28.dp
-            small.shape shouldBe RoundedCornerShape(8.dp)
+            small.height shouldBe dark.sizes.sm.height
+            small.shape shouldBe RoundedCornerShape(dark.radii.md)
             small.colors.container.hovered shouldBe dark.inputTint(HOVER)
+        }
+
+        test("take the medium radius of the theme for sm, however large it is") {
+            val round = light.copy(radii = light.radii.copy(md = 12.dp))
+
+            NativeSelectStyles.Default.resolve(round, NativeSelectSize.Sm).shape shouldBe RoundedCornerShape(12.dp)
+        }
+
+        test("follow the density of the theme") {
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+
+            val default = NativeSelectStyles.Default.resolve(compact, NativeSelectSize.Default)
+            val small = NativeSelectStyles.Default.resolve(compact, NativeSelectSize.Sm)
+
+            default.height shouldBe compact.sizes.md.height
+            default.icon.endPadding shouldBe compact.sizes.md.padding
+            small.height shouldBe compact.sizes.sm.height
         }
 
         test("need a style of their own for custom sizes") {

@@ -30,7 +30,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.checkColors
 import com.davils.kiro.ui.components.primitive.checkedColors
@@ -46,6 +45,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.icons.Icon
@@ -127,14 +127,14 @@ public fun Checkbox(
 }
 
 internal fun defaultCheckboxStyle(theme: Theme): CheckboxStyle = CheckboxStyle(
-    size = 16.dp,
-    shape = RoundedCornerShape(4.dp),
+    size = theme.spacing(steps = 4f),
+    shape = RoundedCornerShape(theme.spacing(steps = 1f)),
     colors = theme.checkColors(),
     checkedColors = theme.checkedColors(),
     borderWidth = theme.borders.thin,
     ringWidth = theme.focusRing.width,
     indicator = CheckboxIndicator(
-        size = 14.dp,
+        size = theme.spacing(steps = 3.5f),
         checkedIcon = Lucide.Check,
         indeterminateIcon = Lucide.Minus,
     ),

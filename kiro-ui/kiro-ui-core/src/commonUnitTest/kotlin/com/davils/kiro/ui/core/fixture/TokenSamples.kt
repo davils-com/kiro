@@ -30,12 +30,18 @@ import com.davils.kiro.ui.core.focus.FocusRing
 import com.davils.kiro.ui.core.motion.AmbientMotion
 import com.davils.kiro.ui.core.motion.Durations
 import com.davils.kiro.ui.core.motion.Easings
+import com.davils.kiro.ui.core.motion.IndicatorMotion
+import com.davils.kiro.ui.core.motion.MorphMotion
 import com.davils.kiro.ui.core.motion.Motion
 import com.davils.kiro.ui.core.motion.MotionSpring
 import com.davils.kiro.ui.core.motion.MotionSprings
 import com.davils.kiro.ui.core.motion.OverlayMotion
+import com.davils.kiro.ui.core.motion.PressMotion
+import com.davils.kiro.ui.core.motion.StaggerMotion
 import com.davils.kiro.ui.core.shape.Radii
 import com.davils.kiro.ui.core.shape.RadiusFactors
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
 import com.davils.kiro.ui.core.spacing.Spacing
 import com.davils.kiro.ui.core.state.InteractionState
 import com.davils.kiro.ui.core.state.StateValue
@@ -53,9 +59,11 @@ private val defaults: Theme = Theme.light()
 private val red: StateValue<Color> = StateValue(default = Color.Red)
 
 internal fun tokenSamples(): List<TokenSample> = colorSamples() +
+    roleSamples() +
     accessibilitySamples() +
     elevationSamples() +
     motionSamples() +
+    sizeSamples() +
     shapeSamples() +
     stateSamples() +
     typographySamples()
@@ -97,7 +105,7 @@ private fun colorSamples(): List<TokenSample> {
             name = "Colors",
             value = colors,
             copy = colors.copy(),
-            changed = colors.copy(primary = Color.Red),
+            changed = colors.copy(scrim = Color.Red),
         ),
         TokenSample(
             name = "ChartColors",
@@ -106,28 +114,58 @@ private fun colorSamples(): List<TokenSample> {
             changed = chart.copy(first = Color.Red),
         ),
         TokenSample(
-            name = "SidebarColors",
-            value = colors.sidebar,
-            copy = colors.sidebar.copy(),
-            changed = colors.sidebar.copy(primary = Color.Red),
-        ),
-        TokenSample(
             name = "StatusColors",
             value = status,
             copy = status.copy(),
-            changed = status.copy(info = status.error),
+            changed = status.copy(info = status.critical),
         ),
         TokenSample(
             name = "StatusColor",
             value = status.info,
             copy = status.info.copy(),
-            changed = status.info.copy(border = Color.Red),
+            changed = status.info.copy(stroke = Color.Red),
         ),
         TokenSample(
             name = "Oklch",
             value = oklch,
             copy = oklch.copy(),
             changed = oklch.copy(alpha = 0.0),
+        ),
+    )
+}
+
+private fun roleSamples(): List<TokenSample> {
+    val colors = Colors.light()
+    return listOf(
+        TokenSample(
+            name = "SurfaceColors",
+            value = colors.surface,
+            copy = colors.surface.copy(),
+            changed = colors.surface.copy(canvas = Color.Red),
+        ),
+        TokenSample(
+            name = "ContentColors",
+            value = colors.content,
+            copy = colors.content.copy(),
+            changed = colors.content.copy(strong = Color.Red),
+        ),
+        TokenSample(
+            name = "AccentColors",
+            value = colors.accent,
+            copy = colors.accent.copy(),
+            changed = colors.accent.copy(solid = Color.Red),
+        ),
+        TokenSample(
+            name = "FillColors",
+            value = colors.fill,
+            copy = colors.fill.copy(),
+            changed = colors.fill.copy(soft = Color.Red),
+        ),
+        TokenSample(
+            name = "StrokeColors",
+            value = colors.stroke,
+            copy = colors.stroke.copy(),
+            changed = colors.stroke.copy(focus = Color.Red),
         ),
     )
 }
@@ -209,6 +247,54 @@ private fun motionSamples(): List<TokenSample> {
             value = Motion(),
             copy = Motion().copy(),
             changed = Motion().copy(isReduced = true),
+        ),
+    )
+}
+
+private fun sizeSamples(): List<TokenSample> {
+    val sizes = ControlSizes.from()
+    return listOf(
+        TokenSample(
+            name = "ControlSizes",
+            value = sizes,
+            copy = sizes.copy(),
+            changed = sizes.copy(md = sizes.lg),
+        ),
+        TokenSample(
+            name = "ControlSize",
+            value = sizes.md,
+            copy = sizes.md.copy(),
+            changed = sizes.md.copy(icon = sizes.xs.icon),
+        ),
+        TokenSample(
+            name = "ControlDensity",
+            value = ControlDensity.Regular,
+            copy = ControlDensity.Regular.copy(),
+            changed = ControlDensity.Regular.copy(scale = 2f),
+        ),
+        TokenSample(
+            name = "PressMotion",
+            value = PressMotion(),
+            copy = PressMotion().copy(),
+            changed = PressMotion().copy(scale = 1f),
+        ),
+        TokenSample(
+            name = "IndicatorMotion",
+            value = IndicatorMotion(),
+            copy = IndicatorMotion().copy(),
+            changed = IndicatorMotion().copy(leading = IndicatorMotion().trailing),
+        ),
+        TokenSample(
+            name = "MorphMotion",
+            value = MorphMotion(),
+            copy = MorphMotion().copy(),
+            changed = MorphMotion().copy(initialScale = 1f),
+        ),
+        TokenSample(
+            name = "StaggerMotion",
+            value = StaggerMotion(),
+            copy = StaggerMotion().copy(),
+            changed = StaggerMotion().copy(limit = 0),
         ),
     )
 }

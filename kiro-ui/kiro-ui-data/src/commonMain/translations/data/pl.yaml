@@ -1,0 +1,70 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+fileTree:
+  added: Dodany
+  addedLetter: A
+  modified: Zmieniony
+  modifiedLetter: M
+  deleted: Usunięty
+  deletedLetter: D
+  renamed: Zmieniono nazwę
+  renamedLetter: R
+  untracked: Nieśledzony
+  untrackedLetter: U
+
+gantt:
+  dates: 'od {$start} do {$end}'
+  quarter: 'Q{$quarter :integer} {$year}'
+  today: Dzisiaj
+  features: Funkcje
+  earlier: Przesuń o dzień wcześniej
+  later: Przesuń o dzień później
+  endEarlier: Zakończ dzień wcześniej
+  endLater: Zakończ dzień później
+
+kanban:
+  position: '{$column}, pozycja {$position :integer} z {$count :integer}'
+  picked: 'Podniesiono {$card}. {$column}, pozycja {$position :integer} z {$count :integer}. Strzałki przesuwają kartę, spacja ją upuszcza, Escape anuluje.'
+  dropped: 'Upuszczono {$card}. {$column}, pozycja {$position :integer} z {$count :integer}.'
+  cancelled: 'Anulowano przenoszenie. {$card} zostaje w {$column}.'
+  count: 'Karty: {$count :integer}'
+  moveUp: Przenieś w górę
+  moveDown: Przenieś w dół
+  movePrevious: Przenieś do poprzedniej kolumny
+  moveNext: Przenieś do następnej kolumny
+  empty: Brak kart
+
+keyboardTable:
+  keys: Skrót
+  description: Działanie
+
+tree:
+  expanded: Rozwinięty
+  collapsed: Zwinięty
+  loading: Wczytywanie…
+
+treeView:
+  rename: Nowa nazwa
+
+typeTable:
+  name: Nazwa
+  type: Typ
+  defaultValue: Domyślnie
+  parameters: Parametry
+  returns: Zwraca
+  requiredMark: '*'
+  required: Wymagane

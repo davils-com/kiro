@@ -19,12 +19,12 @@ package com.davils.kiro.ui.components.trace
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.collapsible.defaultCollapsibleStyle
 import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -89,23 +89,23 @@ internal fun defaultTraceStyle(theme: Theme): TraceStyle {
     val colors = theme.colors
     val sm = theme.typography.scale.sm
     return TraceStyle(
-        gap = 8.dp,
-        lineGap = 8.dp,
+        gap = theme.spacing(steps = 2f),
+        lineGap = theme.spacing(steps = 2f),
         textStyle = theme.textStyleOf(size = sm),
-        color = colors.mutedForeground,
-        hoverColor = colors.foreground,
-        errorColor = colors.destructive,
+        color = colors.content.subtle,
+        hoverColor = colors.content.strong,
+        errorColor = colors.status.critical.content,
         pendingAlpha = PENDING_ALPHA,
-        descriptionColor = colors.mutedForeground,
-        iconSize = 16.dp,
+        descriptionColor = colors.content.subtle,
+        iconSize = theme.sizes.md.icon,
         shape = RoundedCornerShape(theme.radii.md),
         ring = Border(width = theme.focusRing.width, color = theme.ringColor()),
         chevron = Lucide.ChevronRight,
         contentStyle = theme.textStyleOf(size = sm, lineHeight = theme.typography.leading.relaxed),
-        contentBorder = colors.border,
-        contentIndent = 7.dp,
-        contentPadding = 16.dp,
-        shimmerColor = colors.foreground,
+        contentBorder = colors.stroke.default,
+        contentIndent = theme.spacing(steps = 1.75f),
+        contentPadding = theme.spacing(steps = 4f),
+        shimmerColor = colors.content.strong,
         shimmerMillis = SHIMMER_MILLIS,
         motion = defaultCollapsibleStyle(theme),
     )

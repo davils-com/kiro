@@ -103,8 +103,8 @@ class BasicComponentsTest : FunSpec({
 
             style.height shouldBe 20.dp
             style.minWidth shouldBe 20.dp
-            style.container shouldBe light.colors.muted
-            style.content shouldBe light.colors.mutedForeground
+            style.container shouldBe light.colors.fill.soft
+            style.content shouldBe light.colors.content.subtle
         }
 
         test("renders keys in a group") {
@@ -129,7 +129,7 @@ class BasicComponentsTest : FunSpec({
             val style = SeparatorStyles.Default.resolve(light)
 
             style.thickness shouldBe 1.dp
-            style.color shouldBe light.colors.border
+            style.color shouldBe light.colors.stroke.default
         }
 
         test("spans the width or the height of its parent") {
@@ -176,7 +176,7 @@ class BasicComponentsTest : FunSpec({
         test("pulses in the muted color with the medium radius") {
             val style = SkeletonStyles.Default.resolve(light)
 
-            style.color shouldBe light.colors.muted
+            style.color shouldBe light.colors.fill.soft
             style.dimmedAlpha shouldBe HALF
             SkeletonStyles.Default.resolve(reducedMotion).isAnimated shouldBe false
         }

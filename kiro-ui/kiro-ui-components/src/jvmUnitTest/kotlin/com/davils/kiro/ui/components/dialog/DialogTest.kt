@@ -33,12 +33,12 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -50,14 +50,16 @@ private const val NEAR: Float = 200f
 @OptIn(ExperimentalTestApi::class)
 class DialogTest : FunSpec({
     context("styles") {
-        test("are rounded-xl p-4 popover panels up to max-w-sm over a black/10 scrim") {
+        test("are extra large rounded panels padded by four steps, up to 96 steps wide, over a faint scrim") {
             val light = Theme.light()
             val style = DialogStyles.Default.resolve(light)
 
-            style.panel.padding shouldBe 16.dp
-            style.maxWidth shouldBe 384.dp
+            style.panel.padding shouldBe light.spacing(steps = 4f)
+            style.maxWidth shouldBe light.spacing(steps = 96f)
             style.radius shouldBe light.radii.xl
-            style.footerContainer shouldBe light.colors.muted.copy(alpha = 0.5f)
+            style.scrim shouldBe light.colors.scrim.copy(alpha = 0.1f)
+            style.footerContainer shouldBe light.colors.fill.soft
+                .copy(alpha = 0.5f)
         }
     }
 

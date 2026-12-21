@@ -46,7 +46,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.motion.fadeTransition
@@ -55,8 +54,10 @@ import com.davils.kiro.ui.components.primitive.motion.turnBy
 import com.davils.kiro.ui.components.sidebar.ButtonRowLook
 import com.davils.kiro.ui.components.sidebar.LocalIconCollapsed
 import com.davils.kiro.ui.components.sidebar.SidebarButtonRow
+import com.davils.kiro.ui.components.sidebar.SidebarMenuButtonSize
 import com.davils.kiro.ui.components.sidebar.SidebarSeparator
 import com.davils.kiro.ui.components.sidebar.SidebarStyle
+import com.davils.kiro.ui.components.sidebar.menuButtonHeightOf
 import com.davils.kiro.ui.components.sidebar.sidebarStyle
 import com.davils.kiro.ui.components.sidebar.startLine
 import com.davils.kiro.ui.components.text.Text
@@ -65,7 +66,6 @@ import com.davils.kiro.ui.icons.Icon
 import kotlinx.coroutines.delay
 
 private const val QUARTER_TURN: Float = 90f
-private val ROW_HEIGHT = 32.dp
 
 /**
  * A tree of navigation items in a [com.davils.kiro.ui.components.sidebar.Sidebar], with branches that expand and
@@ -203,7 +203,7 @@ private fun <T> TreeBranch(branch: TreeNode.Branch<T>, depth: Int, focus: FocusR
             Column(
                 modifier = Modifier
                     .padding(start = style.subIndent, top = style.subGap)
-                    .then(startLine(style.border))
+                    .then(startLine(color = style.border, width = theme.borders.thin))
                     .padding(start = style.subPadding),
                 verticalArrangement = Arrangement.spacedBy(style.subGap),
             ) {
@@ -224,6 +224,7 @@ private fun <T> TreeRow(
     onClick: () -> Unit,
 ) {
     val style = context.style
+    val rowHeight = menuButtonHeightOf(size = SidebarMenuButtonSize.Default, theme = theme)
     SidebarButtonRow(
         onClick = onClick,
         modifier = Modifier
@@ -234,7 +235,7 @@ private fun <T> TreeRow(
             isOutlined = false,
             isEnabled = isEnabled,
         ),
-        height = style.subHeight.takeIf { depth > 0 } ?: ROW_HEIGHT,
+        height = style.subHeight.takeIf { depth > 0 } ?: rowHeight,
         textStyle = style.textStyle,
         style = style,
     ) {

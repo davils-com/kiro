@@ -185,10 +185,10 @@ class StylesTest : FunSpec({
     context("the shell style") {
         test("uses the background, the spacing and a thin border of the theme") {
             val style = ShellStyles.Default.resolve(light)
-            style.background shouldBe light.colors.background
+            style.background shouldBe light.colors.surface.canvas
             style.toolbarPadding shouldBe light.spacing(2f)
             style.toolbarGap shouldBe light.spacing(1f)
-            style.divider shouldBe Border(width = light.borders.thin, color = light.colors.border)
+            style.divider shouldBe Border(width = light.borders.thin, color = light.colors.stroke.default)
             val changed = style.copy(background = Color.Transparent, toolbarGap = light.spacing(3f))
             valueChecks(style = style, changed = changed, name = "ShellStyle")
             style.copy() shouldBe style

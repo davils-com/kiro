@@ -1,0 +1,183 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+codeEditor:
+  # The spoken name of the field of a code editor.
+  label: Code
+
+commit:
+  # The spoken label of the button that copies the hash of a commit.
+  copyHash: Copy commit hash
+  # The row above the files a commit changed, with their count.
+  filesChanged: 'Files changed: {$count :integer}'
+  # The count of the lines a commit added.
+  additions: '+{$count :integer}'
+  # The count of the lines a commit deleted.
+  deletions: '−{$count :integer}'
+  # The spoken label of the icon of a file that a commit created.
+  added: Added
+  # The spoken label of the icon of a file that a commit changed.
+  modified: Modified
+  # The spoken label of the icon of a file that a commit deleted.
+  deleted: Deleted
+  # The spoken label of the icon of a file that a commit moved to another path.
+  renamed: Renamed
+
+console:
+  # The spoken name of a warning in a console.
+  warning: Warning
+  # The spoken name of an error in a console.
+  error: Error
+  # The text of a console that has no messages.
+  empty: No messages
+  # The spoken name of the messages of a console.
+  label: Console
+
+duration:
+  # A duration shorter than a second, in milliseconds.
+  milliseconds: '{$count :integer} ms'
+  # A duration of a second or longer, in seconds.
+  seconds: '{$seconds :number} s'
+
+environment:
+  # The title of a list of environment variables.
+  title: Environment variables
+  # The label of the switch that shows the value of every environment variable.
+  showAll: Show values
+  # The spoken text in place of the hidden value of an environment variable.
+  hidden: Hidden value
+  # The text in place of the value of an environment variable that has none.
+  unset: Not set
+  # The badge of an environment variable that has to be set.
+  required: Required
+  # The spoken label of the button that shows the value of one environment variable.
+  show: 'Show value of {$name}'
+  # The spoken label of the button that hides the value of one environment variable.
+  hide: 'Hide value of {$name}'
+  # The spoken label of the button that copies the value of one environment variable.
+  copy: 'Copy value of {$name}'
+
+packageInfo:
+  # The badge of a package whose new version breaks what the current one offered.
+  major: Major
+  # The badge of a package whose new version adds to what the current one offered.
+  minor: Minor
+  # The badge of a package whose new version repairs the current one.
+  patch: Patch
+  # The badge of a package that is new.
+  added: Added
+  # The badge of a package that is gone.
+  removed: Removed
+  # The heading above the packages a package depends on.
+  dependencies: Dependencies
+  # The spoken text of a change from the current version to a new one.
+  versionChange: 'Version {$current} to {$next}'
+
+sandbox:
+  # The label of the tab that shows the code of a sandbox.
+  code: Code
+  # The label of the tab that shows the output of a sandbox.
+  output: Output
+  # The spoken label of the button that copies the code of a sandbox or a code editor.
+  copy: Copy code
+  # The text of the output of a sandbox that has no output yet.
+  empty: No output yet
+  # The state of a run that has not started.
+  pending: Pending
+  # The state of a run that is going on.
+  running: Running
+  # The state of a run that ended well.
+  completed: Completed
+  # The state of a run that ended with an error.
+  failed: Failed
+
+sandboxRun:
+  # The label of the button that starts a run.
+  run: Run
+  # The label of the button that stops a run.
+  stop: Stop
+  # The exit code with which a run ended.
+  exitCode: 'Exit code {$code :integer}'
+
+schema:
+  # The heading above the parameters of an endpoint.
+  parameters: Parameters
+  # The heading above the properties of the body of a request.
+  request: Request body
+  # The heading above the properties of the body of a response.
+  response: Response body
+  # The mark of a parameter or a property that has to be present.
+  required: Required
+  # Where a parameter is sent: in the path of the address.
+  path: Path
+  # Where a parameter is sent: in the query of the address.
+  query: Query
+  # Where a parameter is sent: in a header of the request.
+  header: Header
+  # Where a parameter is sent: in a cookie of the request.
+  cookie: Cookie
+
+stackTrace:
+  # The spoken label of the button that copies a stack trace.
+  copy: Copy stack trace
+  # The row above the frames of a stack trace, with their count.
+  frames: 'Frames: {$count :integer}'
+  # The row of folded frames of libraries in a stack trace, with their count.
+  libraryFrames: 'Library frames: {$count :integer}'
+
+terminal:
+  # The title of a terminal.
+  title: Terminal
+  # The spoken label of the button that copies the output of a terminal.
+  copy: Copy output
+  # The spoken label of the button that clears the output of a terminal.
+  clear: Clear output
+  # The spoken label of the button that scrolls to the newest output of a terminal.
+  end: Scroll to the end
+  # The spoken name of the output of a terminal.
+  output: Output
+  # The spoken name of the field in which a command is typed into a terminal.
+  input: Command
+  # The sign in front of the field in which a command is typed into a terminal.
+  prompt: $
+
+testResults:
+  # The count of the tests that passed, in the summary of test results.
+  passed: 'Passed: {$count :integer}'
+  # The count of the tests that failed, in the summary of test results.
+  failed: 'Failed: {$count :integer}'
+  # The count of the tests that were skipped, in the summary of test results.
+  skipped: 'Skipped: {$count :integer}'
+  # The count of the tests of a suite that passed, out of all its tests.
+  suite: 'Passed: {$passed :integer} of {$total :integer}'
+  # The spoken label of the icon of a test that passed.
+  passedStatus: Passed
+  # The spoken label of the icon of a test that failed.
+  failedStatus: Failed
+  # The spoken label of the icon of a test that was skipped.
+  skippedStatus: Skipped
+
+webPreview:
+  # The spoken label of the button that goes back to the previous page of a web preview.
+  back: Back
+  # The spoken label of the button that goes forward to the next page of a web preview.
+  forward: Forward
+  # The spoken label of the button that loads the page of a web preview again.
+  reload: Reload
+  # The spoken name of the address field of a web preview.
+  address: Address
+  # The text of a web preview whose content shows nothing.
+  blank: No page loaded

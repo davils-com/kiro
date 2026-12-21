@@ -29,7 +29,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.announced
@@ -85,7 +84,7 @@ private fun rotationOf(style: SpinnerStyle): State<Float> {
 
 internal fun defaultSpinnerStyle(theme: Theme): SpinnerStyle = SpinnerStyle(
     icon = Lucide.LoaderCircle,
-    size = 16.dp,
+    size = theme.sizes.md.icon,
     turnDuration = 1.seconds,
     isAnimated = !theme.motion.isReduced,
 )

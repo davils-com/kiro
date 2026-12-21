@@ -45,7 +45,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.davils.kiro.ui.components.menu.HighlightAnnouncement
@@ -57,12 +56,12 @@ import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
-
-private val MENU_PADDING = 5.dp
 
 @Composable
 internal fun <T> NativeSelectMenu(
@@ -183,7 +182,8 @@ private fun MenuOption(
 
 @Composable
 private fun rememberMenuPosition(offset: Int): AnchorPositionProvider {
-    val padding = with(LocalDensity.current) { MENU_PADDING.roundToPx() }
+    val edge = theme.spacing(steps = 1.25f)
+    val padding = with(LocalDensity.current) { edge.roundToPx() }
     return remember(key1 = offset, key2 = padding) {
         AnchorPositionProvider(
             side = Side.Bottom,

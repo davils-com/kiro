@@ -121,8 +121,8 @@ class LayoutComponentsTest : FunSpec({
             val style = ProgressStyles.Default.resolve(light)
 
             style.trackHeight shouldBe 4.dp
-            style.trackColor shouldBe light.colors.muted
-            style.indicatorColor shouldBe light.colors.primary
+            style.trackColor shouldBe light.colors.fill.soft
+            style.indicatorColor shouldBe light.colors.accent.solid
             style.gap shouldBe 12.dp
         }
 

@@ -51,8 +51,8 @@ class MessageTest : FunSpec({
 
             style.gap shouldBe 8.dp
             style.contentGap shouldBe 10.dp
-            style.avatarContainer shouldBe light.colors.muted
-            style.labelColor shouldBe light.colors.mutedForeground
+            style.avatarContainer shouldBe light.colors.fill.soft
+            style.labelColor shouldBe light.colors.content.subtle
             style.avatarLift shouldBe 32.dp
         }
     }

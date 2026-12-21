@@ -28,12 +28,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
@@ -51,12 +51,14 @@ private const val SUBMIT: String = "Submit"
 @OptIn(ExperimentalTestApi::class)
 class DrawerTest : FunSpec({
     context("styles") {
-        test("are rounded-xl panels with a w-24 handle that dismiss after a quarter") {
+        test("are extra large rounded panels with a handle of 24 steps that dismiss after a quarter") {
             val light = Theme.light()
             val style = DrawerStyles.Default.resolve(light)
 
-            style.handleLength shouldBe 96.dp
-            style.handleColor shouldBe light.colors.muted
+            style.radius shouldBe light.radii.xl
+            style.handleLength shouldBe light.spacing(steps = 24f)
+            style.handleThickness shouldBe light.spacing(steps = 1f)
+            style.handleColor shouldBe light.colors.fill.soft
             style.dismissFraction shouldBe QUARTER
             style.snapPoints shouldBe listOf(HALF, 1f)
         }

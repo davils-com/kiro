@@ -28,6 +28,7 @@ import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.elevation.BoxShadow
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
 
@@ -40,45 +41,53 @@ internal fun defaultTabsStyle(theme: Theme, variant: TabsVariant): TabsStyle {
     require(variant in known) { "No default style for the tabs variant $variant." }
     val isLine = variant == TabsVariant.Line
     val colors = theme.colors
+    val control = theme.sizes.md
+    val listPadding = theme.spacing(steps = 0.75f)
     return TabsStyle(
-        gap = 8.dp,
-        listContainer = colors.muted.takeUnless { isLine } ?: Color.Transparent,
+        gap = theme.spacing(steps = 2f),
+        listContainer = colors.fill.soft.takeUnless { isLine } ?: Color.Transparent,
         listShape = RoundedCornerShape(theme.radii.lg).takeUnless { isLine } ?: RectangleShape,
-        listPadding = 3.dp,
-        listHeight = 32.dp,
-        listGap = 4.dp.takeIf { isLine } ?: 0.dp,
-        triggerHeight = 25.dp,
+        listPadding = listPadding,
+        listHeight = control.height,
+        listGap = theme.spacing(steps = 1f).takeIf { isLine } ?: 0.dp,
+        triggerHeight = control.height - listPadding * 2 - theme.borders.thin,
         triggerShape = RoundedCornerShape(theme.radii.md),
-        triggerHorizontalPadding = 6.dp,
-        triggerIconEdgePadding = 4.dp,
-        triggerGap = 6.dp,
+        triggerHorizontalPadding = theme.spacing(steps = 1.5f),
+        triggerIconEdgePadding = theme.spacing(steps = 1f),
+        triggerGap = control.gap,
         textStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
-        iconSize = 16.dp,
+        iconSize = control.icon,
         colors = triggerColorsOf(theme = theme, isLine = isLine),
         borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,
         activeShadow = theme.shadows.sm.takeUnless { isLine } ?: BoxShadow.None,
-        indicator = TabsIndicator(color = colors.foreground, thickness = 2.dp, offset = 5.dp, verticalOffset = 4.dp)
-            .takeIf { isLine },
+        indicator = indicatorOf(theme = theme).takeIf { isLine },
         contentTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
         disabledAlpha = theme.disabledAlpha,
         colorAnimation = theme.colorTransition(),
     )
 }
 
+private fun indicatorOf(theme: Theme): TabsIndicator = TabsIndicator(
+    color = theme.colors.content.strong,
+    thickness = theme.borders.thick,
+    offset = theme.spacing(steps = 1.25f),
+    verticalOffset = theme.spacing(steps = 1f),
+)
+
 private fun triggerColorsOf(theme: Theme, isLine: Boolean): StateColors {
     val colors = theme.colors
-    val idle = colors.mutedForeground.takeIf { theme.isDark } ?: colors.foreground.copy(alpha = IDLE_ALPHA)
+    val idle = colors.content.subtle.takeIf { theme.isDark } ?: colors.content.strong.copy(alpha = IDLE_ALPHA)
     val active = activeContainerOf(theme = theme).takeUnless { isLine } ?: Color.Transparent
-    val activeBorder = colors.input.takeIf { theme.isDark && !isLine } ?: Color.Transparent
+    val activeBorder = colors.stroke.field.takeIf { theme.isDark && !isLine } ?: Color.Transparent
     val base = theme.controlColors(
         container = StateValue(default = Color.Transparent, selected = active),
-        content = StateValue(default = idle, hovered = colors.foreground, selected = colors.foreground),
+        content = StateValue(default = idle, hovered = colors.content.strong, selected = colors.content.strong),
     )
     return base.copy(border = base.border.copy(selected = activeBorder))
 }
 
 private fun activeContainerOf(theme: Theme): Color {
     if (theme.isDark) return theme.inputTint(DARK_ACTIVE)
-    return theme.colors.background
+    return theme.colors.surface.canvas
 }

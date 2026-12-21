@@ -19,12 +19,12 @@ package com.davils.kiro.ui.components.slider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -81,14 +81,14 @@ public val SliderStyleKey: StyleKey<SliderStyles> = StyleKey(name = "slider") { 
 public fun sliderStyle(): SliderStyle = SliderStyleKey.current.resolve(theme)
 
 internal fun defaultSliderStyle(theme: Theme): SliderStyle = SliderStyle(
-    trackThickness = 4.dp,
-    trackColor = theme.colors.muted,
-    rangeColor = theme.colors.primary,
-    thumbSize = 12.dp,
+    trackThickness = theme.spacing(steps = 1f),
+    trackColor = theme.colors.fill.soft,
+    rangeColor = theme.colors.accent.solid,
+    thumbSize = theme.spacing(steps = 3f),
     thumbColor = Color.White,
-    thumbBorder = Border(width = theme.borders.thin, color = theme.colors.ring),
+    thumbBorder = Border(width = theme.borders.thin, color = theme.colors.stroke.focus),
     ring = Border(width = theme.focusRing.width, color = theme.ringColor()),
-    minLength = 160.dp,
+    minLength = theme.spacing(steps = 40f),
     disabledAlpha = theme.disabledAlpha,
     colorAnimation = theme.colorTransition(),
 )

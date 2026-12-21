@@ -96,9 +96,9 @@ private fun Artwork(index: Int) {
     Box(
         modifier = Modifier
             .size(width = 120.dp, height = 90.dp)
-            .surface(shape = RoundedCornerShape(theme.radii.md), color = colors.muted),
+            .surface(shape = RoundedCornerShape(theme.radii.md), color = colors.fill.soft),
         contentAlignment = Alignment.Center,
     ) {
-        Text("Rack ${index + 1}", color = colors.mutedForeground)
+        Text("Rack ${index + 1}", color = colors.content.subtle)
     }
 }

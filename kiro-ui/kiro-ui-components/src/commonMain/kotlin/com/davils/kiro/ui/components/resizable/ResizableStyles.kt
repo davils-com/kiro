@@ -19,10 +19,10 @@ package com.davils.kiro.ui.components.resizable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -79,14 +79,14 @@ public fun resizableStyle(): ResizableStyle = ResizableStyleKey.current.resolve(
 
 internal fun defaultResizableStyle(theme: Theme): ResizableStyle = ResizableStyle(
     thickness = theme.borders.thin,
-    hitArea = 4.dp,
-    color = theme.colors.border,
-    focusColor = theme.colors.ring,
+    hitArea = theme.spacing(steps = 1f),
+    color = theme.colors.stroke.default,
+    focusColor = theme.colors.stroke.focus,
     focusWidth = theme.borders.thin,
-    gripLength = 24.dp,
-    gripThickness = 4.dp,
+    gripLength = theme.spacing(steps = 6f),
+    gripThickness = theme.spacing(steps = 1f),
     gripShape = RoundedCornerShape(theme.radii.lg),
-    gripColor = theme.colors.border,
+    gripColor = theme.colors.stroke.default,
     keyboardStep = KEYBOARD_STEP,
     junctionLabel = ComponentTexts.resizable.junction.text(theme.formats),
 )

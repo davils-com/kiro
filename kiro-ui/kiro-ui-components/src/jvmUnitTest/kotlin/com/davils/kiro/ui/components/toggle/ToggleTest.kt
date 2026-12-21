@@ -36,7 +36,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
@@ -44,7 +43,9 @@ import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.color.mix
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.assertions.throwables.shouldThrow
@@ -65,37 +66,47 @@ class ToggleTest : FunSpec({
         ToggleStyles.Default.resolve(theme = light, variant = variant, size = size)
 
     context("styles") {
-        test("are h-8 min-w-8 px-2.5 gap-1 rounded-lg and muted when pressed") {
+        test("take the medium control size, a gap of one step and the large radius, and are muted when pressed") {
             val default = style()
+            val control = light.sizes.md
 
-            default.height shouldBe 32.dp
-            default.minWidth shouldBe 32.dp
-            default.horizontalPadding shouldBe 10.dp
-            default.gap shouldBe 4.dp
-            default.shape shouldBe RoundedCornerShape(10.dp)
+            default.height shouldBe control.height
+            default.minWidth shouldBe control.height
+            default.horizontalPadding shouldBe control.padding
+            default.gap shouldBe light.spacing(steps = 1f)
+            default.shape shouldBe RoundedCornerShape(light.radii.lg)
+            default.iconSize shouldBe control.icon
             default.borderWidth shouldBe 0.dp
             default.colors.container.default shouldBe Color.Transparent
-            default.checkedColors.container.default shouldBe light.colors.secondary
-            default.checkedColors.content.default shouldBe light.colors.secondaryForeground
+            default.checkedColors.container.default shouldBe light.colors.fill.soft
+            default.checkedColors.content.default shouldBe light.colors.content.strong
             default.colors.container.hovered shouldBe null
         }
 
-        test("tint the background briefly when pressed in light mode and in dark mode") {
+        test("take the pressed fill of the theme while pressed, checked or not") {
             val night = Theme.dark()
-            val bright = style().colors.container.pressed
             val dim = ToggleStyles.Default.resolve(night, ToggleVariant.Default, ToggleSize.Default)
 
-            bright shouldBe light.colors.muted.mix(light.colors.foreground, amount = 0.08f)
-            dim.colors.container.pressed shouldBe night.colors.muted.mix(night.colors.foreground, amount = 0.15f)
+            style().colors.container.pressed shouldBe light.colors.fill.pressed
+            style().checkedColors.container.pressed shouldBe light.colors.fill.pressed
+            dim.colors.container.pressed shouldBe night.colors.fill.pressed
+        }
+
+        test("follow the density of the theme") {
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+            val dense = ToggleStyles.Default.resolve(compact, ToggleVariant.Default, ToggleSize.Default)
+
+            dense.height shouldBe compact.sizes.md.height
         }
 
         test("draw a border for the outline variant and resize for sm and lg") {
-            style(variant = ToggleVariant.Outline).borderWidth shouldBe 1.dp
-            style(variant = ToggleVariant.Outline).colors.border.default shouldBe light.colors.input
-            style(size = ToggleSize.Sm).height shouldBe 28.dp
-            style(size = ToggleSize.Sm).shape shouldBe RoundedCornerShape(8.dp)
-            style(size = ToggleSize.Sm).textStyle.fontSize shouldBe 12.8.sp
-            style(size = ToggleSize.Lg).minWidth shouldBe 36.dp
+            style(variant = ToggleVariant.Outline).borderWidth shouldBe light.borders.thin
+            style(variant = ToggleVariant.Outline).colors.border.default shouldBe light.colors.stroke.field
+            style(size = ToggleSize.Sm).height shouldBe light.sizes.sm.height
+            style(size = ToggleSize.Sm).shape shouldBe RoundedCornerShape(light.radii.md)
+            style(size = ToggleSize.Sm).textStyle.fontSize shouldBe light.typography.scale.xs.fontSize
+            style(size = ToggleSize.Sm).iconSize shouldBe light.sizes.sm.icon
+            style(size = ToggleSize.Lg).minWidth shouldBe light.sizes.lg.height
         }
 
         test("need a style of their own for custom variants and sizes") {

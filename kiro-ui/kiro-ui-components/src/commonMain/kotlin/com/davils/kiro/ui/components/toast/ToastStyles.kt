@@ -19,21 +19,17 @@ package com.davils.kiro.ui.components.toast
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.elevation.BoxShadow
 import com.davils.kiro.ui.core.elevation.ShadowLayer
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-import com.davils.kiro.ui.core.typography.TextSize
 import com.davils.kiro.ui.icons.lucide.CircleCheck
 import com.davils.kiro.ui.icons.lucide.Info
 import com.davils.kiro.ui.icons.lucide.LoaderCircle
@@ -44,8 +40,6 @@ import com.davils.kiro.ui.icons.lucide.X
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val SHADOW_ALPHA: Float = 0.1f
-private const val TITLE_LEADING: Float = 1.5f
-private const val DESCRIPTION_LEADING: Float = 1.4f
 private const val SCALE_STEP: Float = 0.05f
 private const val VISIBLE: Int = 3
 private const val TICK_MILLIS: Int = 100
@@ -104,21 +98,20 @@ public fun toastStyle(): ToastStyle = ToastStyleKey.current.resolve(theme)
 
 internal fun defaultToastStyle(theme: Theme): ToastStyle {
     val colors = theme.colors
-    val body = TextSize(fontSize = 13.sp, lineHeight = TITLE_LEADING.em)
+    val scale = theme.typography.scale
+    val stackGap = theme.spacing(steps = 3.5f)
     return ToastStyle(
-        width = 356.dp,
-        padding = 16.dp,
-        gap = 6.dp,
-        container = colors.popover,
-        content = colors.popoverForeground,
-        border = Border(width = theme.borders.thin, color = colors.border),
+        width = theme.spacing(steps = 89f),
+        padding = theme.spacing(steps = 4f),
+        gap = theme.spacing(steps = 1.5f),
+        container = colors.surface.overlay,
+        content = colors.content.strong,
+        border = Border(width = theme.borders.thin, color = colors.stroke.default),
         shape = RoundedCornerShape(theme.radii.lg),
-        shadow = BoxShadow(
-            listOf(ShadowLayer(offsetY = 4.dp, blur = 12.dp, color = Color.Black.copy(alpha = SHADOW_ALPHA))),
-        ),
-        titleStyle = theme.textStyleOf(size = body, weight = FontWeight.Medium),
-        descriptionStyle = theme.textStyleOf(size = body, lineHeight = DESCRIPTION_LEADING.em),
-        iconSize = 16.dp,
+        shadow = shadowOf(theme = theme),
+        titleStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium),
+        descriptionStyle = theme.textStyleOf(size = scale.sm),
+        iconSize = theme.sizes.md.icon,
         icons = mapOf(
             ToastType.Success to Lucide.CircleCheck,
             ToastType.Info to Lucide.Info,
@@ -126,20 +119,10 @@ internal fun defaultToastStyle(theme: Theme): ToastStyle {
             ToastType.Error to Lucide.OctagonX,
             ToastType.Loading to Lucide.LoaderCircle,
         ),
-        action = ToastActionStyle(
-            height = 24.dp,
-            horizontalPadding = 8.dp,
-            shape = RoundedCornerShape(4.dp),
-            textStyle = theme.textStyleOf(
-                size = TextSize(fontSize = 12.sp, lineHeight = 16.sp),
-                weight = FontWeight.Medium,
-            ),
-            container = colors.popoverForeground,
-            content = colors.popover,
-        ),
-        edgeOffset = 24.dp,
-        expandedGap = 14.dp,
-        stackGap = 14.dp,
+        action = actionStyleOf(theme = theme),
+        edgeOffset = theme.spacing(steps = 6f),
+        expandedGap = stackGap,
+        stackGap = stackGap,
         scaleStep = SCALE_STEP,
         visibleCount = VISIBLE,
         tick = TICK_MILLIS.milliseconds,
@@ -147,16 +130,37 @@ internal fun defaultToastStyle(theme: Theme): ToastStyle {
             ToastType.Success to colors.status.success,
             ToastType.Info to colors.status.info,
             ToastType.Warning to colors.status.warning,
-            ToastType.Error to colors.status.error,
+            ToastType.Error to colors.status.critical,
         ),
         closeIcon = Lucide.X,
         closeLabel = ComponentTexts.toast.close.text(theme.formats),
-        closeSize = 20.dp,
-        progressHeight = 4.dp,
-        progressTrack = colors.muted,
-        progressColor = colors.primary,
-        timerHeight = 2.dp,
-        timerColor = colors.foreground.copy(alpha = TIMER_ALPHA),
+        closeSize = theme.spacing(steps = 5f),
+        progressHeight = theme.spacing(steps = 1f),
+        progressTrack = colors.fill.soft,
+        progressColor = colors.accent.solid,
+        timerHeight = theme.spacing(steps = 0.5f),
+        timerColor = colors.content.strong.copy(alpha = TIMER_ALPHA),
         swipeThreshold = SWIPE_THRESHOLD,
+    )
+}
+
+private fun shadowOf(theme: Theme): BoxShadow {
+    val layer = ShadowLayer(
+        offsetY = theme.spacing(steps = 1f),
+        blur = theme.spacing(steps = 3f),
+        color = theme.colors.shadow.copy(alpha = SHADOW_ALPHA),
+    )
+    return BoxShadow(listOf(layer))
+}
+
+private fun actionStyleOf(theme: Theme): ToastActionStyle {
+    val control = theme.sizes.xs
+    return ToastActionStyle(
+        height = control.height,
+        horizontalPadding = control.padding,
+        shape = RoundedCornerShape(theme.spacing(steps = 1f)),
+        textStyle = theme.textStyleOf(size = theme.typography.scale.xs, weight = FontWeight.Medium),
+        container = theme.colors.content.strong,
+        content = theme.colors.surface.overlay,
     )
 }

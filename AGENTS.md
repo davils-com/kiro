@@ -11,10 +11,16 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | Module | Artifact | Purpose |
 |---|---|---|
 | `kiro-platform/kiro-platform-foreign` | `com.davils:kiro-platform-foreign` | Native functions through `java.lang.foreign` and the session bus of a Linux desktop, on the JVM only; everything in it is `@DavilsInternal` |
-| `kiro-ui/kiro-ui-core` | `com.davils:kiro-ui-core` | The theme: color roles, typography and the bundled fonts, radii, spacing, border widths, elevation, motion, the focus ring, icon tokens, interaction states and the `ComponentStyles` registry |
+| `kiro-ui/kiro-ui-core` | `com.davils:kiro-ui-core` | The theme: color roles, typography and the bundled fonts, radii and continuous corners, spacing, the sizes of controls, border widths, elevation, motion, the focus ring, icon tokens, interaction states and the `ComponentStyles` registry |
 | `kiro-ui/kiro-ui-icons` | `com.davils:kiro-ui-icons` | The `Icon` composable and the complete Lucide set, generated from the SVGs of the pinned Lucide release |
 | `kiro-ui/kiro-ui-components` | `com.davils:kiro-ui-components` | The components, from buttons and inputs to menus, dialogs, tables, calendars and charts |
 | `kiro-ui/kiro-ui-audio` | `com.davils:kiro-ui-audio` | The audio players: bar, card, full view and mini player, their shared state and controls, tinted by the cover of the track; and the audio visualizers: meters, scopes, analyzers, desktop visualizers, the waveform and the clips of a timeline, which show the values a caller measured and analyze nothing themselves |
+| `kiro-ui/kiro-ui-ai` | `com.davils:kiro-ui-ai` | The assistant views: the chat and its composer, reasoning, plans, tasks and tool calls, sources and citations, artifacts, the canvas, the context meter, the persona and the pickers of models, voices and microphones, around values the caller supplies, without a model or a network |
+| `kiro-ui/kiro-ui-code` | `com.davils:kiro-ui-code` | The developer views: the code editor with a highlighter seam, the terminal with ANSI colors, stack traces, test results, commits, package changes, environment variables whose values never leave the screen, schemas of endpoints, sandboxes with their runs and the web preview around a content slot; they show what a caller reports and run nothing themselves |
+| `kiro-ui/kiro-ui-data` | `com.davils:kiro-ui-data` | The data views: the data list of one record, the trees of files and of nodes with their shared model, the kanban board, the gantt chart and the reference tables of shortcuts and of types |
+| `kiro-ui/kiro-ui-media` | `com.davils:kiro-ui-media` | The media views: device and browser frames drawn from flat shapes, the frame around media and panels, the before and after comparison, the image cropper and the image zoom, the QR code with its encoder, the signature pad and the chrome of a video player, which decode and load nothing themselves |
+| `kiro-ui/kiro-ui-effects` | `com.davils:kiro-ui-effects` | The animated effects: marquees, the ticker, the moving highlight, the animated tooltip, cursors, the beam, the drawn path, the pixel image, the testimonials and the tilting card, pin and marquee, made of motion and geometry alone: flat colours, no filter, and every clock rests when the motion is reduced or nothing is visible |
+| `kiro-ui/kiro-ui-map` | `com.davils:kiro-ui-map` | The map: a surface that pans and zooms by pointer, touch and keyboard, with markers, popups, routes and controls, in Web Mercator; its tiles come from a seam the caller fills, so the module loads nothing itself and shows a flat grid by default |
 | `kiro-ui/kiro-ui-motion` | `com.davils:kiro-ui-motion` | The motion engine: generative art in layered scenes (`Scene`, `Layer`, `MotionCanvas`), twenty-four arts in tiling, geometry, field, particle, gradient, grid and line families, shader arts with a canvas fallback, palettes, playback, power and quality policies, inputs, masks, export, diagnostics and the typewriter |
 | `kiro-ui/kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The transfer of content: one model for texts, links, images, files and objects of the application, the clipboard, and drag and drop; it knows nothing of the theme |
 | `kiro-ui/kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell, on the JVM only: the `ChromeWindow` with its title bar, the tray, the notifications of the operating system, the native application menu and dock, and the splash screens |
@@ -119,8 +125,11 @@ These rules are what makes Kiro Kiro. A change that breaks one of them is not me
   token defaults of `kiro-ui-core`. A default style derives them from the theme, lengths as steps of
   `theme.spacing`, borders from `theme.borders`, colors from `theme.colors`. Unitless values that belong to one
   component only, such as a fraction or an alpha, may appear in its default style factory and nowhere else.
-- **Every color comes from a role.** A color that no role covers gets a new role in `Colors`, such as `scrim`,
-  `shadow` and `knob`, never a literal in a component.
+- **Every color comes from a role.** The roles are grouped by what they are for: `surface`, `content`, `accent`,
+  `fill`, `stroke` and `status`. A color that no role covers gets a new role in `Colors`, such as `scrim`, `shadow` and
+  `knob`, never a literal in a component.
+- **The sizes of controls come from `theme.sizes`.** A height, a padding, a gap and an icon size of a control are a step
+  of `ControlSizes`, which the density scales, never a literal of a default style.
 - **Values that components hand down come from their style.** `LocalContentColor`, `LocalTextStyle` and
   `LocalIconStyle` are set from the style of the component that provides them.
 - **Texts are parameters with a translated default.** Every text a component shows or announces is a parameter, or a
@@ -465,7 +474,7 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
   wrapped in `ZoomedWithText`.
 - **A color that carries a text or a mark has enough contrast**, 4.5 to 1 and 3 to 1. Styles take `ringColor`,
   `outlineColor`, `inputTint`, `disabledAlpha` and `tintedDestructive` from `ThemeStyles.kt`, which also follow a strong
-  contrast, instead of fading a role themselves. No text is faded to look secondary; it takes `mutedForeground`.
+  contrast, instead of fading a role themselves. No text is faded to look secondary; it takes `content.subtle`.
 - **The focus is visible.** A control without a ring of its own uses `focusOutline`.
 - **The wishes of the system come through a `PreferenceSource`.** It never fails and never blocks the start; `null` says
   that the system does not tell them.
@@ -549,6 +558,13 @@ A text that is wrong or missing is an error of the build, never a surprise for a
   and listed in `Demos.kt`. A demo of `kiro-ui-window` lives in the same package under `src/jvmMain` and is listed in
   `PlatformDemos.jvm.kt`. The gallery shows the source of that file, so a demo is written to be read: short, with
   the values a user would write.
+- **A page is what a thing does, not one component.** Components that do the same job share a page, such as the sheet
+  and the drawer or the menus, and a page shows several examples: the variants, the sizes, the states and one
+  composition. Each example is a `DemoSection` with a file of its own; its name starts with the component, is unique
+  in the gallery and gives the file, such as `Button Sizes` and `ButtonSizesDemo.kt`, and its title is what the page
+  shows, such as `Sizes`.
+- Every example is shown as it looks and as code on two tabs, with its file, a button that copies the code and one that
+  starts the example anew.
 - The gallery runs with `./gradlew :kiro-gallery:run` on the desktop and is built for the browser with
   `./gradlew :kiro-gallery:wasmJsBrowserDistribution`.
 

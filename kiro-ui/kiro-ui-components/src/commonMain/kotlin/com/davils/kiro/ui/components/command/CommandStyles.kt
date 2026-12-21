@@ -32,6 +32,7 @@ import com.davils.kiro.ui.components.tabs.defaultTabsStyle
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.elevation.BoxShadow
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
@@ -91,15 +92,16 @@ internal fun defaultCommandStyle(theme: Theme): CommandStyle {
     val soft = theme.inputTint(SOFT)
     val input = defaultInputGroupStyle(theme)
     val menu = defaultMenuStyle(theme)
+    val panel = PanelStyle(
+        container = colors.surface.overlay,
+        content = colors.content.strong,
+        shape = RoundedCornerShape(theme.radii.xl),
+        ring = Border(width = 0.dp, color = Color.Transparent),
+        shadow = BoxShadow.None,
+        padding = theme.spacing(steps = 1f),
+    )
     return CommandStyle(
-        panel = PanelStyle(
-            container = colors.popover,
-            content = colors.popoverForeground,
-            shape = RoundedCornerShape(theme.radii.xl),
-            ring = Border(width = 0.dp, color = Color.Transparent),
-            shadow = BoxShadow.None,
-            padding = 4.dp,
-        ),
+        panel = panel,
         input = input.copy(
             colors = input.colors.copy(
                 container = StateValue(default = soft),
@@ -108,38 +110,34 @@ internal fun defaultCommandStyle(theme: Theme): CommandStyle {
         ),
         searchIcon = Lucide.Search,
         searchIconAlpha = HALF,
-        listMaxHeight = 288.dp,
-        groupPadding = 4.dp,
+        listMaxHeight = theme.spacing(steps = 72f),
+        groupPadding = theme.spacing(steps = 1f),
         headingStyle = theme.textStyleOf(size = theme.typography.scale.xs, weight = FontWeight.Medium),
-        headingColor = colors.mutedForeground,
-        headingHorizontalPadding = 8.dp,
-        headingVerticalPadding = 6.dp,
+        headingColor = colors.content.subtle,
+        headingHorizontalPadding = theme.spacing(steps = 2f),
+        headingVerticalPadding = theme.spacing(steps = 1.5f),
         item = menu.copy(
-            highlight = colors.muted,
-            highlightContent = colors.foreground,
+            highlight = colors.fill.soft,
+            highlightContent = colors.content.strong,
             itemShape = RoundedCornerShape(theme.radii.sm),
-            itemHorizontalPadding = 8.dp,
-            itemVerticalPadding = 6.dp,
-            gap = 8.dp,
+            itemHorizontalPadding = theme.spacing(steps = 2f),
+            itemVerticalPadding = theme.spacing(steps = 1.5f),
+            gap = theme.spacing(steps = 2f),
         ),
         emptyStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-        emptyPadding = 24.dp,
-        separatorColor = colors.border,
-        gap = 4.dp,
+        emptyPadding = theme.spacing(steps = 6f),
+        separatorColor = colors.stroke.default,
+        gap = theme.spacing(steps = 1f),
         tabs = defaultTabsStyle(theme = theme, variant = TabsVariant.Line),
         pathStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
-        pathColor = colors.mutedForeground,
-        scrim = Color.Black.copy(alpha = SCRIM),
-        dialogPanel = PanelStyle(
-            container = colors.popover,
-            content = colors.popoverForeground,
-            shape = RoundedCornerShape(theme.radii.xl),
-            ring = Border(width = theme.borders.thin, color = colors.border),
+        pathColor = colors.content.subtle,
+        scrim = colors.scrim.copy(alpha = SCRIM),
+        dialogPanel = panel.copy(
+            ring = Border(width = theme.borders.thin, color = colors.stroke.default),
             shadow = theme.shadows.lg,
-            padding = 4.dp,
         ),
-        dialogWidth = 560.dp,
-        dialogOffset = 96.dp,
+        dialogWidth = theme.spacing(steps = 140f),
+        dialogOffset = theme.spacing(steps = 24f),
     )
 }
 

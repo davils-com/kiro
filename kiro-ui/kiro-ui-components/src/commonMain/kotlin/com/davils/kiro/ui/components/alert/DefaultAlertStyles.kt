@@ -18,28 +18,28 @@ package com.davils.kiro.ui.components.alert
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.StatusColor
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 
 private val colorsByVariant: Map<AlertVariant, (Theme) -> AlertColors> = mapOf(
     AlertVariant.Default to { theme ->
         AlertColors(
-            content = theme.colors.cardForeground,
-            description = theme.colors.mutedForeground,
-            container = theme.colors.card,
-            border = theme.colors.border,
+            content = theme.colors.content.strong,
+            description = theme.colors.content.subtle,
+            container = theme.colors.surface.raised,
+            border = theme.colors.stroke.default,
         )
     },
     AlertVariant.Destructive to { theme ->
-        val destructive = theme.colors.destructive
+        val destructive = theme.colors.status.critical.content
         AlertColors(
             content = destructive,
             description = destructive,
-            container = theme.colors.card,
-            border = theme.colors.border,
+            container = theme.colors.surface.raised,
+            border = theme.colors.stroke.default,
         )
     },
     AlertVariant.Info to { theme -> statusColorsOf(theme.colors.status.info) },
@@ -48,32 +48,34 @@ private val colorsByVariant: Map<AlertVariant, (Theme) -> AlertColors> = mapOf(
 )
 
 private fun statusColorsOf(status: StatusColor): AlertColors = AlertColors(
-    content = status.foreground,
-    description = status.foreground,
-    container = status.surface,
-    border = status.border,
+    content = status.content,
+    description = status.content,
+    container = status.soft,
+    border = status.stroke,
 )
 
 internal fun defaultAlertStyle(theme: Theme, variant: AlertVariant): AlertStyle {
     val colorsOf = requireNotNull(colorsByVariant[variant]) { "No default style for the alert variant $variant." }
     val colors = colorsOf(theme)
     val text = theme.typography.scale.sm
+    val inset = theme.spacing(steps = 2f)
+    val hairGap = theme.spacing(steps = 0.5f)
     return AlertStyle(
         shape = RoundedCornerShape(theme.radii.lg),
         container = colors.container,
         content = colors.content,
         border = Border(width = theme.borders.thin, color = colors.border),
-        horizontalPadding = 10.dp,
-        verticalPadding = 8.dp,
-        gap = 2.dp,
-        iconGap = 8.dp,
-        iconSize = 16.dp,
-        iconOffset = 2.dp,
+        horizontalPadding = theme.spacing(steps = 2.5f),
+        verticalPadding = inset,
+        gap = hairGap,
+        iconGap = inset,
+        iconSize = theme.sizes.md.icon,
+        iconOffset = hairGap,
         textStyle = theme.textStyleOf(size = text),
         titleStyle = theme.textStyleOf(size = text, weight = FontWeight.Medium),
         descriptionStyle = theme.textStyleOf(size = text),
         descriptionColor = colors.description,
-        actionInset = 8.dp,
-        actionReserve = 72.dp,
+        actionInset = inset,
+        actionReserve = theme.spacing(steps = 18f),
     )
 }

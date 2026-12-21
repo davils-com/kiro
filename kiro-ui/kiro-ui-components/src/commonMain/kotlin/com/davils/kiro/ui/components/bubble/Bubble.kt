@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.message.LocalMessage
 import com.davils.kiro.ui.components.message.MessageAlign
 import com.davils.kiro.ui.components.message.MessageContext
@@ -134,7 +133,7 @@ public fun BubbleContent(
     val isFocusVisible = state.isFocusVisible
     val target = style.hover.takeIf { onClick != null && state.isHovered } ?: style.container
     val container by animateColor(target, theme.colorTransition())
-    val border = Border(width = 1.dp, color = style.focusBorder.takeIf { isFocusVisible } ?: style.border)
+    val border = Border(width = theme.borders.thin, color = style.focusBorder.takeIf { isFocusVisible } ?: style.border)
     val ring = Border(width = style.ringWidth, color = style.ring.takeIf { isFocusVisible } ?: Color.Transparent)
     val click = onClick?.let { action ->
         Modifier.pressableCursor().focusAnchor().clickable(

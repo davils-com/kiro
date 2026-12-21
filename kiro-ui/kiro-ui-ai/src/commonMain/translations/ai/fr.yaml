@@ -1,0 +1,162 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+agent:
+  instructions: Instructions
+  tools: Outils
+  output: Sortie
+
+artifact:
+  copy: Copier
+  download: Télécharger
+  regenerate: Régénérer
+  close: Fermer
+
+canvas:
+  label: Canevas
+  zoomIn: Zoom avant
+  zoomOut: Zoom arrière
+  fit: Ajuster à la vue
+  reset: Réinitialiser la vue
+
+chainOfThought:
+  title: Raisonnement
+  done: Terminé
+  active: En cours
+  pending: Pas commencé
+
+chat:
+  title: Commencer une conversation
+  description: Posez une question ou décrivez une tâche pour commencer.
+
+checkpoint:
+  restore: Restaurer le point de contrôle
+  hint: Revenir à la conversation telle qu’elle était à ce moment
+
+confirmation:
+  title: Approbation requise
+  approve: Approuver
+  reject: Refuser
+  approved: Approuvé
+  rejected: Refusé
+
+context:
+  title: Fenêtre de contexte
+  usage: '{$used} sur {$max} jetons'
+  summary: '{$percent} utilisé, {$used} sur {$max} jetons'
+  input: Entrée
+  output: Sortie
+  reasoning: Raisonnement
+  cache: Cache
+  cost: Coût
+
+generatedImage:
+  loading: Génération de l’image…
+
+inlineCitation:
+  more: '+{$count :integer}'
+  page: '{$index :integer} sur {$count :integer}'
+  label: 'Source {$index :integer} sur {$count :integer} : {$title}'
+  previous: Source précédente
+  next: Source suivante
+
+messageBranch:
+  previous: Version précédente
+  next: Version suivante
+  position: '{$current :integer} sur {$total :integer}'
+  spoken: 'Version {$current :integer} sur {$total :integer}'
+
+micSelector:
+  label: Microphone
+  placeholder: Choisir un microphone
+  empty: Aucun microphone correspondant
+  none: Aucun microphone trouvé
+  permission: Autorisez l’accès au microphone pour choisir un appareil.
+  allow: Autoriser l’accès
+  default: '{$name} (par défaut)'
+
+modelSelector:
+  title: Choisir un modèle
+  placeholder: Rechercher des modèles
+  empty: Aucun modèle ne correspond à la recherche.
+  results: 'Modèles trouvés : {$count :integer}'
+
+openInChat:
+  trigger: Ouvrir dans le chat
+  heading: Ouvrir dans
+  copy: Copier le prompt
+
+persona:
+  name: Assistant
+  idle: Prêt
+  listening: À l’écoute
+  thinking: Réfléchit
+  speaking: Parle
+  asleep: En veille
+
+plan:
+  stepNumber: '{$number :integer}.'
+
+promptInput:
+  placeholder: Écrire un message…
+  submit: Envoyer
+  stop: Arrêter la réponse
+  retry: Réessayer
+  attach: Joindre des fichiers
+  remove: 'Retirer {$name}'
+
+queue:
+  pending: En attente
+  active: En cours
+  done: Terminé
+
+reasoning:
+  thinking: Réflexion…
+  thoughtFor: 'Réflexion : {$seconds :integer} s'
+  thoughtBriefly: Réflexion de quelques secondes
+
+runState:
+  pending: En attente
+  running: En cours
+  awaitingApproval: En attente d’approbation
+  completed: Terminé
+  failed: Échec
+
+sources:
+  title: 'Sources utilisées : {$count :integer}'
+
+speechInput:
+  start: Démarrer la dictée
+  stop: Arrêter la dictée
+  processing: Traitement de la parole
+  listening: Écoute en cours
+
+tool:
+  parameters: Paramètres
+  result: Résultat
+  error: Erreur
+
+transcription:
+  title: Transcription
+  seek: 'Lire à partir de {$time}'
+
+voiceSelector:
+  title: Choisir une voix
+  placeholder: Rechercher des voix
+  empty: Aucune voix ne correspond à la recherche.
+  results: 'Voix trouvées : {$count :integer}'
+  preview: 'Écouter un extrait de {$voice}'
+  stop: Arrêter l’extrait

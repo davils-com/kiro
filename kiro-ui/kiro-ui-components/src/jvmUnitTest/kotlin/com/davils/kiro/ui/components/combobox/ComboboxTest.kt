@@ -37,10 +37,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.ChevronsUpDown
 import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.core.spec.style.FunSpec
@@ -68,12 +68,15 @@ private fun hasInk(pixels: PixelMap, from: Float, to: Float): Boolean {
 @OptIn(ExperimentalTestApi::class)
 class ComboboxTest : FunSpec({
     context("styles") {
-        test("open 6 below a select-like trigger with an up and down chevron") {
-            val style = ComboboxStyles.Default.resolve(Theme.light())
+        test("open a step and a half below a select-like trigger with an up and down chevron") {
+            val light = Theme.light()
+            val style = ComboboxStyles.Default.resolve(light)
 
-            style.sideOffset shouldBe 6.dp
+            style.sideOffset shouldBe light.spacing(steps = 1.5f)
             style.triggerIcon shouldBe Lucide.ChevronsUpDown
-            style.minWidth shouldBe 200.dp
+            style.minWidth shouldBe light.spacing(steps = 50f)
+            style.listMaxHeight shouldBe light.spacing(steps = 60f)
+            style.menu.gap shouldBe light.spacing(steps = 2f)
         }
     }
 

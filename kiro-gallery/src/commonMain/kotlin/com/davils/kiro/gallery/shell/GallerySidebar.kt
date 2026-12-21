@@ -59,7 +59,7 @@ internal fun GallerySidebar(menu: MenuTree, appearance: AppearanceState, modifie
             SidebarBrand(
                 title = "Kiro UI",
                 logo = Lucide.Component,
-                subtitle = GalleryTexts.shell.components(demos.size.toLong()).text(),
+                subtitle = GalleryTexts.shell.examples(demos.sumOf { demo -> demo.sections.size }.toLong()).text(),
             )
             SidebarInput(
                 value = query,
@@ -71,7 +71,7 @@ internal fun GallerySidebar(menu: MenuTree, appearance: AppearanceState, modifie
             Text(
                 text = GalleryTexts.shell.nothingFound(query).text(),
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
-                color = theme.colors.mutedForeground,
+                color = theme.colors.content.subtle,
             )
         },
         footer = {

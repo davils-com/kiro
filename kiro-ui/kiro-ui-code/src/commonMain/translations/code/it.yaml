@@ -1,0 +1,112 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+codeEditor:
+  label: Codice
+
+commit:
+  copyHash: 'Copia l''hash del commit'
+  filesChanged: 'File modificati: {$count :integer}'
+  additions: '+{$count :integer}'
+  deletions: '−{$count :integer}'
+  added: Aggiunto
+  modified: Modificato
+  deleted: Eliminato
+  renamed: Rinominato
+
+console:
+  warning: Avviso
+  error: Errore
+  empty: Nessun messaggio
+  label: Console
+
+duration:
+  milliseconds: '{$count :integer} ms'
+  seconds: '{$seconds :number} s'
+
+environment:
+  title: 'Variabili d''ambiente'
+  showAll: Mostra i valori
+  hidden: Valore nascosto
+  unset: Non impostata
+  required: Obbligatoria
+  show: 'Mostra il valore di {$name}'
+  hide: 'Nascondi il valore di {$name}'
+  copy: 'Copia il valore di {$name}'
+
+packageInfo:
+  major: Principale
+  minor: Secondaria
+  patch: Correzione
+  added: Aggiunto
+  removed: Rimosso
+  dependencies: Dipendenze
+  versionChange: 'Versione da {$current} a {$next}'
+
+sandbox:
+  code: Codice
+  output: Output
+  copy: Copia il codice
+  empty: Ancora nessun output
+  pending: In attesa
+  running: In esecuzione
+  completed: Completato
+  failed: Non riuscito
+
+sandboxRun:
+  run: Esegui
+  stop: Interrompi
+  exitCode: 'Codice di uscita {$code :integer}'
+
+schema:
+  parameters: Parametri
+  request: Corpo della richiesta
+  response: Corpo della risposta
+  required: Obbligatorio
+  path: Percorso
+  query: Query
+  header: Intestazione
+  cookie: Cookie
+
+stackTrace:
+  copy: Copia lo stack trace
+  frames: 'Frame: {$count :integer}'
+  libraryFrames: 'Frame di librerie: {$count :integer}'
+
+terminal:
+  title: Terminale
+  copy: 'Copia l''output'
+  clear: 'Cancella l''output'
+  end: Scorri fino alla fine
+  output: Output
+  input: Comando
+  prompt: $
+
+testResults:
+  passed: 'Superati: {$count :integer}'
+  failed: 'Falliti: {$count :integer}'
+  skipped: 'Saltati: {$count :integer}'
+  suite: 'Superati: {$passed :integer} su {$total :integer}'
+  passedStatus: Superato
+  failedStatus: Fallito
+  skippedStatus: Saltato
+
+webPreview:
+  back: Indietro
+  forward: Avanti
+  reload: Ricarica
+  address: Indirizzo
+  blank: Nessuna pagina caricata

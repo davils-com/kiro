@@ -1,0 +1,131 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.ui.components.tagsinput
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+private const val SEPARATOR: String = ", "
+
+@Stable
+internal class TagSession(private var style: TagsInputStyle) {
+    var text: String by mutableStateOf("")
+        private set
+
+    var highlighted: Int? by mutableStateOf(null)
+        private set
+
+    var said: String by mutableStateOf("")
+        private set
+
+    var commits: Int by mutableIntStateOf(0)
+        private set
+
+    private var tags: List<String> = emptyList()
+    private var editor: TagEditor = TagEditor(TagsInputOptions())
+    private var onTagsChange: (List<String>) -> Unit = {}
+
+    fun bind(tags: List<String>, editor: TagEditor, style: TagsInputStyle, onTagsChange: (List<String>) -> Unit) {
+        this.tags = tags
+        this.editor = editor
+        this.style = style
+        this.onTagsChange = onTagsChange
+    }
+
+    fun typed(value: String) {
+        highlighted = null
+        if (!editor.isSplit(value)) {
+            text = value
+            return
+        }
+        commit(value)
+    }
+
+    fun submit(): Boolean {
+        if (text.isBlank()) return false
+        commit(text)
+        return true
+    }
+
+    fun erase(): Boolean {
+        if (text.isNotEmpty() || tags.isEmpty()) return false
+        val index = highlighted
+        if (index == null) highlighted = tags.lastIndex
+        if (index != null) remove(index)
+        return true
+    }
+
+    fun delete(): Boolean {
+        val index = highlighted ?: return false
+        val next = editor.afterRemoval(index = index, count = tags.size)
+        remove(index)
+        highlighted = next
+        return true
+    }
+
+    fun step(isForward: Boolean): Boolean {
+        val isIdle = highlighted == null && (isForward || text.isNotEmpty())
+        if (isIdle || tags.isEmpty()) return false
+        highlighted = editor.stepped(highlighted = highlighted, count = tags.size, isForward = isForward)
+        return true
+    }
+
+    fun release(): Boolean {
+        val isHeld = highlighted != null
+        highlighted = null
+        return isHeld
+    }
+
+    fun remove(index: Int) {
+        val tag = tags.getOrNull(index) ?: return
+        highlighted = null
+        said = style.removed(tag)
+        change(tags.filterIndexed { position, _ -> position != index })
+    }
+
+    fun clear() {
+        highlighted = null
+        text = ""
+        said = style.cleared
+        change(emptyList())
+    }
+
+    private fun commit(value: String) {
+        val (next, refused) = editor.merged(tags = tags, pieces = editor.pieces(value))
+        val added = next.drop(tags.size)
+        commits += 1
+        text = refused.lastOrNull().orEmpty()
+        said = spoken(added = added, refused = refused)
+        if (added.isNotEmpty()) change(next)
+    }
+
+    private fun spoken(added: List<String>, refused: List<String>): String {
+        val taken = style.added(added.joinToString(separator = SEPARATOR)).takeIf { added.isNotEmpty() }
+        val denied = style.refused(refused.joinToString(separator = SEPARATOR)).takeIf { refused.isNotEmpty() }
+        return taken ?: denied ?: said
+    }
+
+    private fun change(next: List<String>) {
+        tags = next
+        onTagsChange(next)
+    }
+
+    override fun toString(): String = "TagSession(isHighlighting=${highlighted != null})"
+}

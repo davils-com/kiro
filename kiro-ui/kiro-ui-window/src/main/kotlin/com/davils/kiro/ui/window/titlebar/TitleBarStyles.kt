@@ -117,11 +117,11 @@ internal fun defaultTitleBarStyle(theme: Theme, platform: DesktopPlatform): Titl
     val isRound = platform != DesktopPlatform.Windows
     return TitleBarStyle(
         height = spacing(steps = heightSteps(platform)),
-        background = colors.background,
-        inactiveBackground = colors.background,
-        content = colors.foreground,
-        inactiveContent = colors.mutedForeground,
-        divider = Border(width = theme.borders.thin, color = colors.border),
+        background = colors.surface.canvas,
+        inactiveBackground = colors.surface.canvas,
+        content = colors.content.strong,
+        inactiveContent = colors.content.subtle,
+        divider = Border(width = theme.borders.thin, color = colors.stroke.default),
         titleStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium),
         horizontalPadding = spacing(steps = 2f),
         gap = spacing(steps = 1f),
@@ -131,7 +131,7 @@ internal fun defaultTitleBarStyle(theme: Theme, platform: DesktopPlatform): Titl
         closeColors = theme.closeColorsOf(isRound),
         buttonVariant = ButtonVariant.Ghost,
         buttonSize = ButtonSize.IconSm,
-        badgeColor = colors.destructive,
+        badgeColor = colors.status.critical.content,
         badgeContent = colors.knob,
         badgeTextStyle = theme.textStyleOf(size = scale.xs, weight = FontWeight.SemiBold),
         badgeDotSize = spacing(steps = 2f),
@@ -187,29 +187,29 @@ private fun Theme.linuxControls(): LinuxControls = LinuxControls(
 )
 
 private fun Theme.controlColorsOf(isRound: Boolean): StateColors {
-    val foreground = colors.foreground
+    val foreground = colors.content.strong
     val idle = foreground.copy(alpha = roundAlpha(isRound))
     val hovered = foreground.copy(alpha = hoverAlpha(isRound))
     val pressed = foreground.copy(alpha = darkAware(light = PRESSED_LIGHT, dark = PRESSED_DARK) + roundAlpha(isRound))
     return StateColors(
         container = StateValue(default = idle, hovered = hovered, pressed = pressed),
-        content = StateValue(default = foreground, disabled = colors.mutedForeground),
+        content = StateValue(default = foreground, disabled = colors.content.subtle),
         border = StateValue(default = Color.Transparent),
-        ring = StateValue(default = Color.Transparent, focusVisible = colors.ring),
+        ring = StateValue(default = Color.Transparent, focusVisible = colors.stroke.focus),
     )
 }
 
 private fun Theme.closeColorsOf(isRound: Boolean): StateColors {
     val base = controlColorsOf(isRound)
     if (isRound) return base
-    val close = colors.destructive
+    val close = colors.status.critical.content
     return base.copy(
         container = StateValue(
             default = Color.Transparent,
             hovered = close,
             pressed = close.copy(alpha = CLOSE_PRESSED_ALPHA),
         ),
-        content = StateValue(default = colors.foreground, hovered = colors.knob, pressed = colors.knob),
+        content = StateValue(default = colors.content.strong, hovered = colors.knob, pressed = colors.knob),
     )
 }
 

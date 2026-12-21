@@ -278,6 +278,12 @@ complexity:
     excludes:
       - '**/application/core/plugin/Pipeline.kt'
       - '**/ui/window/frame/WindowFrameApi.kt'
+  # The list of the gallery gives every example its title, and examples of different components share titles such as
+  # "Sizes" by nature.
+  StringLiteralDuplication:
+    active: true
+    excludes:
+      - '**/gallery/demo/Demos.kt'
   LabeledExpression:
     active: true
     ignoredLabels:

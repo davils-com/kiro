@@ -1,0 +1,162 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+agent:
+  instructions: Instructies
+  tools: Tools
+  output: Uitvoer
+
+artifact:
+  copy: Kopiëren
+  download: Downloaden
+  regenerate: Opnieuw genereren
+  close: Sluiten
+
+canvas:
+  label: Canvas
+  zoomIn: Inzoomen
+  zoomOut: Uitzoomen
+  fit: Passend maken
+  reset: Weergave herstellen
+
+chainOfThought:
+  title: Gedachtegang
+  done: Klaar
+  active: Bezig
+  pending: Niet begonnen
+
+chat:
+  title: Begin een gesprek
+  description: Stel een vraag of beschrijf een taak om te beginnen.
+
+checkpoint:
+  restore: Controlepunt herstellen
+  hint: Terug naar het gesprek zoals het op dit punt was
+
+confirmation:
+  title: Goedkeuring vereist
+  approve: Goedkeuren
+  reject: Afwijzen
+  approved: Goedgekeurd
+  rejected: Afgewezen
+
+context:
+  title: Contextvenster
+  usage: '{$used} van {$max} tokens'
+  summary: '{$percent} gebruikt, {$used} van {$max} tokens'
+  input: Invoer
+  output: Uitvoer
+  reasoning: Redeneren
+  cache: Cache
+  cost: Kosten
+
+generatedImage:
+  loading: Afbeelding wordt gemaakt…
+
+inlineCitation:
+  more: '+{$count :integer}'
+  page: '{$index :integer} van {$count :integer}'
+  label: 'Bron {$index :integer} van {$count :integer}: {$title}'
+  previous: Vorige bron
+  next: Volgende bron
+
+messageBranch:
+  previous: Vorige versie
+  next: Volgende versie
+  position: '{$current :integer} van {$total :integer}'
+  spoken: 'Versie {$current :integer} van {$total :integer}'
+
+micSelector:
+  label: Microfoon
+  placeholder: Kies een microfoon
+  empty: Geen passende microfoon
+  none: Geen microfoon gevonden
+  permission: Geef toegang tot de microfoon om een apparaat te kiezen.
+  allow: Toegang geven
+  default: '{$name} (standaard)'
+
+modelSelector:
+  title: Kies een model
+  placeholder: Modellen zoeken
+  empty: Geen model komt overeen met de zoekopdracht.
+  results: 'Gevonden modellen: {$count :integer}'
+
+openInChat:
+  trigger: Openen in chat
+  heading: Openen in
+  copy: Prompt kopiëren
+
+persona:
+  name: Assistent
+  idle: Klaar
+  listening: Luistert
+  thinking: Denkt na
+  speaking: Spreekt
+  asleep: Slaapt
+
+plan:
+  stepNumber: '{$number :integer}.'
+
+promptInput:
+  placeholder: Schrijf een bericht…
+  submit: Versturen
+  stop: Antwoord stoppen
+  retry: Opnieuw proberen
+  attach: Bestanden bijvoegen
+  remove: '{$name} verwijderen'
+
+queue:
+  pending: In afwachting
+  active: Bezig
+  done: Klaar
+
+reasoning:
+  thinking: Denkt na…
+  thoughtFor: '{$seconds :integer} s nagedacht'
+  thoughtBriefly: Een paar seconden nagedacht
+
+runState:
+  pending: In afwachting
+  running: Wordt uitgevoerd
+  awaitingApproval: Wacht op goedkeuring
+  completed: Voltooid
+  failed: Mislukt
+
+sources:
+  title: 'Gebruikte bronnen: {$count :integer}'
+
+speechInput:
+  start: Dicteren starten
+  stop: Dicteren stoppen
+  processing: Spraak wordt verwerkt
+  listening: Luistert
+
+tool:
+  parameters: Parameters
+  result: Resultaat
+  error: Fout
+
+transcription:
+  title: Transcript
+  seek: 'Afspelen vanaf {$time}'
+
+voiceSelector:
+  title: Kies een stem
+  placeholder: Stemmen zoeken
+  empty: Geen stem komt overeen met de zoekopdracht.
+  results: 'Gevonden stemmen: {$count :integer}'
+  preview: 'Fragment van {$voice} afspelen'
+  stop: Fragment stoppen

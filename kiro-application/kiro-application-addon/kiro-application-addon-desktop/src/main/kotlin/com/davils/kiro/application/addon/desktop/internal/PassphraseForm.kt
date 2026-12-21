@@ -102,7 +102,7 @@ private fun Introduction(isNew: Boolean) {
         modifier = Modifier.semantics { heading() },
         style = TextStyle(fontSize = theme.typography.scale.lg.fontSize, fontWeight = FontWeight.SemiBold),
     )
-    Text(text = hint.text(), color = theme.colors.mutedForeground)
+    Text(text = hint.text(), color = theme.colors.content.subtle)
 }
 
 @Composable

@@ -18,5 +18,10 @@ package com.davils.kiro.ui.core.color
 
 import androidx.compose.ui.graphics.Color
 
+private const val TINT_HUE: Double = 290.0
+
 internal fun neutral(lightness: Double, alpha: Double = 1.0): Color =
     oklch(lightness = lightness, chroma = 0.0, hue = 0.0, alpha = alpha)
+
+internal fun tinted(lightness: Double, chroma: Double = 0.006, alpha: Double = 1.0): Color =
+    oklch(lightness = lightness, chroma = chroma, hue = TINT_HUE, alpha = alpha)

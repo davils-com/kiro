@@ -42,9 +42,11 @@ import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
+import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.spacing.invoke
 import kotlin.math.roundToInt
 
-private val MIN_WIDTH = 144.dp
+private const val MIN_WIDTH_STEPS: Float = 36f
 
 /**
  * Wraps content that opens a menu at the position of the pointer when it is pressed with the secondary button.
@@ -94,7 +96,7 @@ public fun ContextMenu(
                 MenuPanel(
                     entries = entries,
                     controller = remember { MenuController() },
-                    minWidth = maxOf(a = style.minWidth, b = MIN_WIDTH),
+                    minWidth = maxOf(a = style.minWidth, b = theme.spacing(steps = MIN_WIDTH_STEPS)),
                     panelStyle = style.panel,
                     style = style,
                     onCloseAll = { isOpen = false },

@@ -1,0 +1,70 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+fileTree:
+  added: مضاف
+  addedLetter: A
+  modified: معدّل
+  modifiedLetter: M
+  deleted: محذوف
+  deletedLetter: D
+  renamed: أُعيدت تسميته
+  renamedLetter: R
+  untracked: غير متتبَّع
+  untrackedLetter: U
+
+gantt:
+  dates: 'من {$start} إلى {$end}'
+  quarter: 'الربع {$quarter :integer} {$year}'
+  today: اليوم
+  features: الميزات
+  earlier: تقديم يومًا
+  later: تأخير يومًا
+  endEarlier: الانتهاء قبل يوم
+  endLater: الانتهاء بعد يوم
+
+kanban:
+  position: '{$column}، الموضع {$position :integer} من {$count :integer}'
+  picked: 'تم التقاط {$card}. {$column}، الموضع {$position :integer} من {$count :integer}. تحرّكها مفاتيح الأسهم، ويُفلتها مفتاح المسافة، ويُلغي Escape.'
+  dropped: 'تم إفلات {$card}. {$column}، الموضع {$position :integer} من {$count :integer}.'
+  cancelled: 'أُلغي النقل. تبقى {$card} في {$column}.'
+  count: 'البطاقات: {$count :integer}'
+  moveUp: نقل لأعلى
+  moveDown: نقل لأسفل
+  movePrevious: نقل إلى العمود السابق
+  moveNext: نقل إلى العمود التالي
+  empty: لا توجد بطاقات
+
+keyboardTable:
+  keys: الاختصار
+  description: الإجراء
+
+tree:
+  expanded: موسّع
+  collapsed: مطوي
+  loading: جارٍ التحميل…
+
+treeView:
+  rename: الاسم الجديد
+
+typeTable:
+  name: الاسم
+  type: النوع
+  defaultValue: الافتراضي
+  parameters: المعاملات
+  returns: القيمة المعادة
+  requiredMark: '*'
+  required: مطلوب

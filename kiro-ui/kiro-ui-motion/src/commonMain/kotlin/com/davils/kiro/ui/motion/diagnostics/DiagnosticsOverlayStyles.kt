@@ -85,8 +85,8 @@ internal fun defaultDiagnosticsOverlayStyle(theme: Theme): DiagnosticsOverlaySty
     val typography = theme.typography
     val size = typography.scale.xs
     return DiagnosticsOverlayStyle(
-        container = colors.foreground.copy(alpha = CONTAINER_ALPHA),
-        content = colors.background,
+        container = colors.content.strong.copy(alpha = CONTAINER_ALPHA),
+        content = colors.surface.canvas,
         textStyle = TextStyle(
             fontFamily = typography.families.mono,
             fontSize = size.fontSize,

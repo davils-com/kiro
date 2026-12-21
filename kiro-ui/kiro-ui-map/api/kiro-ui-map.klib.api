@@ -1,0 +1,155 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-ui-map>
+abstract fun interface com.davils.kiro.ui.map/MapStyles { // com.davils.kiro.ui.map/MapStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.map/MapStyle // com.davils.kiro.ui.map/MapStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.map/MapStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.map/MapStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.map/MapStyles // com.davils.kiro.ui.map/MapStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+abstract fun interface com.davils.kiro.ui.map/MapTileSource { // com.davils.kiro.ui.map/MapTileSource|null[0]
+    abstract fun tileOf(kotlin/Int, kotlin/Int, kotlin/Int): androidx.compose.ui.graphics.painter/Painter? // com.davils.kiro.ui.map/MapTileSource.tileOf|tileOf(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final object Companion { // com.davils.kiro.ui.map/MapTileSource.Companion|null[0]
+        final val None // com.davils.kiro.ui.map/MapTileSource.Companion.None|{}None[0]
+            final fun <get-None>(): com.davils.kiro.ui.map/MapTileSource // com.davils.kiro.ui.map/MapTileSource.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
+abstract interface com.davils.kiro.ui.map/MapScope { // com.davils.kiro.ui.map/MapScope|null[0]
+    abstract fun (androidx.compose.ui/Modifier).at(com.davils.kiro.ui.map/GeoPoint): androidx.compose.ui/Modifier // com.davils.kiro.ui.map/MapScope.at|at@androidx.compose.ui.Modifier(com.davils.kiro.ui.map.GeoPoint){}[0]
+}
+
+final class com.davils.kiro.ui.map/GeoPoint { // com.davils.kiro.ui.map/GeoPoint|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double) // com.davils.kiro.ui.map/GeoPoint.<init>|<init>(kotlin.Double;kotlin.Double){}[0]
+
+    final val latitude // com.davils.kiro.ui.map/GeoPoint.latitude|{}latitude[0]
+        final fun <get-latitude>(): kotlin/Double // com.davils.kiro.ui.map/GeoPoint.latitude.<get-latitude>|<get-latitude>(){}[0]
+    final val longitude // com.davils.kiro.ui.map/GeoPoint.longitude|{}longitude[0]
+        final fun <get-longitude>(): kotlin/Double // com.davils.kiro.ui.map/GeoPoint.longitude.<get-longitude>|<get-longitude>(){}[0]
+
+    final fun copy(kotlin/Double = ..., kotlin/Double = ...): com.davils.kiro.ui.map/GeoPoint // com.davils.kiro.ui.map/GeoPoint.copy|copy(kotlin.Double;kotlin.Double){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.map/GeoPoint.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.map/GeoPoint.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.map/GeoPoint.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.map/MapState { // com.davils.kiro.ui.map/MapState|null[0]
+    constructor <init>(com.davils.kiro.ui.map/GeoPoint, kotlin/Double, kotlin/Double = ..., kotlin/Double = ...) // com.davils.kiro.ui.map/MapState.<init>|<init>(com.davils.kiro.ui.map.GeoPoint;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val center // com.davils.kiro.ui.map/MapState.center|{}center[0]
+        final fun <get-center>(): com.davils.kiro.ui.map/GeoPoint // com.davils.kiro.ui.map/MapState.center.<get-center>|<get-center>(){}[0]
+    final val maxZoom // com.davils.kiro.ui.map/MapState.maxZoom|{}maxZoom[0]
+        final fun <get-maxZoom>(): kotlin/Double // com.davils.kiro.ui.map/MapState.maxZoom.<get-maxZoom>|<get-maxZoom>(){}[0]
+    final val minZoom // com.davils.kiro.ui.map/MapState.minZoom|{}minZoom[0]
+        final fun <get-minZoom>(): kotlin/Double // com.davils.kiro.ui.map/MapState.minZoom.<get-minZoom>|<get-minZoom>(){}[0]
+
+    final var zoom // com.davils.kiro.ui.map/MapState.zoom|{}zoom[0]
+        final fun <get-zoom>(): kotlin/Double // com.davils.kiro.ui.map/MapState.zoom.<get-zoom>|<get-zoom>(){}[0]
+
+    final fun moveTo(com.davils.kiro.ui.map/GeoPoint, kotlin/Double = ...) // com.davils.kiro.ui.map/MapState.moveTo|moveTo(com.davils.kiro.ui.map.GeoPoint;kotlin.Double){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.map/MapState.toString|toString(){}[0]
+    final fun zoomBy(kotlin/Double) // com.davils.kiro.ui.map/MapState.zoomBy|zoomBy(kotlin.Double){}[0]
+
+    final object Companion { // com.davils.kiro.ui.map/MapState.Companion|null[0]
+        final const val DEFAULT_MAX_ZOOM // com.davils.kiro.ui.map/MapState.Companion.DEFAULT_MAX_ZOOM|{}DEFAULT_MAX_ZOOM[0]
+            final fun <get-DEFAULT_MAX_ZOOM>(): kotlin/Double // com.davils.kiro.ui.map/MapState.Companion.DEFAULT_MAX_ZOOM.<get-DEFAULT_MAX_ZOOM>|<get-DEFAULT_MAX_ZOOM>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.map/MapStyle { // com.davils.kiro.ui.map/MapStyle|null[0]
+    constructor <init>(androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Color, com.davils.kiro.ui.core.style/Border, androidx.compose.ui.graphics/Color, com.davils.kiro.ui.core.style/Border, androidx.compose.ui.graphics/Shape, androidx.compose.foundation.layout/PaddingValues, androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, com.davils.kiro.ui.components.button/ButtonStyle, com.davils.kiro.ui.icons/IconGraphic, com.davils.kiro.ui.icons/IconGraphic, com.davils.kiro.ui.icons/IconGraphic, androidx.compose.ui.unit/Dp, kotlin/Float, kotlin/Float, androidx.compose.animation.core/AnimationSpec<kotlin/Float>, kotlin/String, kotlin/String, kotlin/String, kotlin/String, kotlin/Function1<kotlin/Int, kotlin/String>) // com.davils.kiro.ui.map/MapStyle.<init>|<init>(androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.graphics.Shape;androidx.compose.foundation.layout.PaddingValues;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.components.button.ButtonStyle;com.davils.kiro.ui.icons.IconGraphic;com.davils.kiro.ui.icons.IconGraphic;com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.unit.Dp;kotlin.Float;kotlin.Float;androidx.compose.animation.core.AnimationSpec<kotlin.Float>;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.Function1<kotlin.Int,kotlin.String>){}[0]
+
+    final val background // com.davils.kiro.ui.map/MapStyle.background|{}background[0]
+        final fun <get-background>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.map/MapStyle.background.<get-background>|<get-background>(){}[0]
+    final val button // com.davils.kiro.ui.map/MapStyle.button|{}button[0]
+        final fun <get-button>(): com.davils.kiro.ui.components.button/ButtonStyle // com.davils.kiro.ui.map/MapStyle.button.<get-button>|<get-button>(){}[0]
+    final val controlGap // com.davils.kiro.ui.map/MapStyle.controlGap|{}controlGap[0]
+        final fun <get-controlGap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.map/MapStyle.controlGap.<get-controlGap>|<get-controlGap>(){}[0]
+    final val controlInset // com.davils.kiro.ui.map/MapStyle.controlInset|{}controlInset[0]
+        final fun <get-controlInset>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.map/MapStyle.controlInset.<get-controlInset>|<get-controlInset>(){}[0]
+    final val gridColor // com.davils.kiro.ui.map/MapStyle.gridColor|{}gridColor[0]
+        final fun <get-gridColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.map/MapStyle.gridColor.<get-gridColor>|<get-gridColor>(){}[0]
+    final val gridWidth // com.davils.kiro.ui.map/MapStyle.gridWidth|{}gridWidth[0]
+        final fun <get-gridWidth>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.map/MapStyle.gridWidth.<get-gridWidth>|<get-gridWidth>(){}[0]
+    final val keyStep // com.davils.kiro.ui.map/MapStyle.keyStep|{}keyStep[0]
+        final fun <get-keyStep>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.map/MapStyle.keyStep.<get-keyStep>|<get-keyStep>(){}[0]
+    final val label // com.davils.kiro.ui.map/MapStyle.label|{}label[0]
+        final fun <get-label>(): kotlin/String // com.davils.kiro.ui.map/MapStyle.label.<get-label>|<get-label>(){}[0]
+    final val locateIcon // com.davils.kiro.ui.map/MapStyle.locateIcon|{}locateIcon[0]
+        final fun <get-locateIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.map/MapStyle.locateIcon.<get-locateIcon>|<get-locateIcon>(){}[0]
+    final val locateLabel // com.davils.kiro.ui.map/MapStyle.locateLabel|{}locateLabel[0]
+        final fun <get-locateLabel>(): kotlin/String // com.davils.kiro.ui.map/MapStyle.locateLabel.<get-locateLabel>|<get-locateLabel>(){}[0]
+    final val markerColor // com.davils.kiro.ui.map/MapStyle.markerColor|{}markerColor[0]
+        final fun <get-markerColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.map/MapStyle.markerColor.<get-markerColor>|<get-markerColor>(){}[0]
+    final val markerRing // com.davils.kiro.ui.map/MapStyle.markerRing|{}markerRing[0]
+        final fun <get-markerRing>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.map/MapStyle.markerRing.<get-markerRing>|<get-markerRing>(){}[0]
+    final val markerSize // com.davils.kiro.ui.map/MapStyle.markerSize|{}markerSize[0]
+        final fun <get-markerSize>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.map/MapStyle.markerSize.<get-markerSize>|<get-markerSize>(){}[0]
+    final val markerTarget // com.davils.kiro.ui.map/MapStyle.markerTarget|{}markerTarget[0]
+        final fun <get-markerTarget>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.map/MapStyle.markerTarget.<get-markerTarget>|<get-markerTarget>(){}[0]
+    final val popupBorder // com.davils.kiro.ui.map/MapStyle.popupBorder|{}popupBorder[0]
+        final fun <get-popupBorder>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.map/MapStyle.popupBorder.<get-popupBorder>|<get-popupBorder>(){}[0]
+    final val popupColor // com.davils.kiro.ui.map/MapStyle.popupColor|{}popupColor[0]
+        final fun <get-popupColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.map/MapStyle.popupColor.<get-popupColor>|<get-popupColor>(){}[0]
+    final val popupGap // com.davils.kiro.ui.map/MapStyle.popupGap|{}popupGap[0]
+        final fun <get-popupGap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.map/MapStyle.popupGap.<get-popupGap>|<get-popupGap>(){}[0]
+    final val popupPadding // com.davils.kiro.ui.map/MapStyle.popupPadding|{}popupPadding[0]
+        final fun <get-popupPadding>(): androidx.compose.foundation.layout/PaddingValues // com.davils.kiro.ui.map/MapStyle.popupPadding.<get-popupPadding>|<get-popupPadding>(){}[0]
+    final val popupShape // com.davils.kiro.ui.map/MapStyle.popupShape|{}popupShape[0]
+        final fun <get-popupShape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.map/MapStyle.popupShape.<get-popupShape>|<get-popupShape>(){}[0]
+    final val routeColor // com.davils.kiro.ui.map/MapStyle.routeColor|{}routeColor[0]
+        final fun <get-routeColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.map/MapStyle.routeColor.<get-routeColor>|<get-routeColor>(){}[0]
+    final val routeWidth // com.davils.kiro.ui.map/MapStyle.routeWidth|{}routeWidth[0]
+        final fun <get-routeWidth>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.map/MapStyle.routeWidth.<get-routeWidth>|<get-routeWidth>(){}[0]
+    final val tileSize // com.davils.kiro.ui.map/MapStyle.tileSize|{}tileSize[0]
+        final fun <get-tileSize>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.map/MapStyle.tileSize.<get-tileSize>|<get-tileSize>(){}[0]
+    final val wheelStep // com.davils.kiro.ui.map/MapStyle.wheelStep|{}wheelStep[0]
+        final fun <get-wheelStep>(): kotlin/Float // com.davils.kiro.ui.map/MapStyle.wheelStep.<get-wheelStep>|<get-wheelStep>(){}[0]
+    final val zoomInIcon // com.davils.kiro.ui.map/MapStyle.zoomInIcon|{}zoomInIcon[0]
+        final fun <get-zoomInIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.map/MapStyle.zoomInIcon.<get-zoomInIcon>|<get-zoomInIcon>(){}[0]
+    final val zoomInLabel // com.davils.kiro.ui.map/MapStyle.zoomInLabel|{}zoomInLabel[0]
+        final fun <get-zoomInLabel>(): kotlin/String // com.davils.kiro.ui.map/MapStyle.zoomInLabel.<get-zoomInLabel>|<get-zoomInLabel>(){}[0]
+    final val zoomMotion // com.davils.kiro.ui.map/MapStyle.zoomMotion|{}zoomMotion[0]
+        final fun <get-zoomMotion>(): androidx.compose.animation.core/AnimationSpec<kotlin/Float> // com.davils.kiro.ui.map/MapStyle.zoomMotion.<get-zoomMotion>|<get-zoomMotion>(){}[0]
+    final val zoomOutIcon // com.davils.kiro.ui.map/MapStyle.zoomOutIcon|{}zoomOutIcon[0]
+        final fun <get-zoomOutIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.map/MapStyle.zoomOutIcon.<get-zoomOutIcon>|<get-zoomOutIcon>(){}[0]
+    final val zoomOutLabel // com.davils.kiro.ui.map/MapStyle.zoomOutLabel|{}zoomOutLabel[0]
+        final fun <get-zoomOutLabel>(): kotlin/String // com.davils.kiro.ui.map/MapStyle.zoomOutLabel.<get-zoomOutLabel>|<get-zoomOutLabel>(){}[0]
+    final val zoomState // com.davils.kiro.ui.map/MapStyle.zoomState|{}zoomState[0]
+        final fun <get-zoomState>(): kotlin/Function1<kotlin/Int, kotlin/String> // com.davils.kiro.ui.map/MapStyle.zoomState.<get-zoomState>|<get-zoomState>(){}[0]
+    final val zoomStep // com.davils.kiro.ui.map/MapStyle.zoomStep|{}zoomStep[0]
+        final fun <get-zoomStep>(): kotlin/Float // com.davils.kiro.ui.map/MapStyle.zoomStep.<get-zoomStep>|<get-zoomStep>(){}[0]
+
+    final fun copy(androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., com.davils.kiro.ui.core.style/Border = ..., androidx.compose.ui.graphics/Color = ..., com.davils.kiro.ui.core.style/Border = ..., androidx.compose.ui.graphics/Shape = ..., androidx.compose.foundation.layout/PaddingValues = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., com.davils.kiro.ui.components.button/ButtonStyle = ..., com.davils.kiro.ui.icons/IconGraphic = ..., com.davils.kiro.ui.icons/IconGraphic = ..., com.davils.kiro.ui.icons/IconGraphic = ..., androidx.compose.ui.unit/Dp = ..., kotlin/Float = ..., kotlin/Float = ..., androidx.compose.animation.core/AnimationSpec<kotlin/Float> = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Function1<kotlin/Int, kotlin/String> = ...): com.davils.kiro.ui.map/MapStyle // com.davils.kiro.ui.map/MapStyle.copy|copy(androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.graphics.Shape;androidx.compose.foundation.layout.PaddingValues;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.components.button.ButtonStyle;com.davils.kiro.ui.icons.IconGraphic;com.davils.kiro.ui.icons.IconGraphic;com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.unit.Dp;kotlin.Float;kotlin.Float;androidx.compose.animation.core.AnimationSpec<kotlin.Float>;kotlin.String;kotlin.String;kotlin.String;kotlin.String;kotlin.Function1<kotlin.Int,kotlin.String>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.map/MapStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.map/MapStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.map/MapStyle.toString|toString(){}[0]
+}
+
+final val com.davils.kiro.ui.map.texts/com_davils_kiro_ui_map_texts_MapTexts_Control$stableprop // com.davils.kiro.ui.map.texts/com_davils_kiro_ui_map_texts_MapTexts_Control$stableprop|#static{}com_davils_kiro_ui_map_texts_MapTexts_Control$stableprop[0]
+final val com.davils.kiro.ui.map.texts/com_davils_kiro_ui_map_texts_MapTexts_Map$stableprop // com.davils.kiro.ui.map.texts/com_davils_kiro_ui_map_texts_MapTexts_Map$stableprop|#static{}com_davils_kiro_ui_map_texts_MapTexts_Map$stableprop[0]
+final val com.davils.kiro.ui.map/MapStyleKey // com.davils.kiro.ui.map/MapStyleKey|{}MapStyleKey[0]
+    final fun <get-MapStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.map/MapStyles> // com.davils.kiro.ui.map/MapStyleKey.<get-MapStyleKey>|<get-MapStyleKey>(){}[0]
+final val com.davils.kiro.ui.map/com_davils_kiro_ui_map_GeoPoint$stableprop // com.davils.kiro.ui.map/com_davils_kiro_ui_map_GeoPoint$stableprop|#static{}com_davils_kiro_ui_map_GeoPoint$stableprop[0]
+final val com.davils.kiro.ui.map/com_davils_kiro_ui_map_MapState$stableprop // com.davils.kiro.ui.map/com_davils_kiro_ui_map_MapState$stableprop|#static{}com_davils_kiro_ui_map_MapState$stableprop[0]
+final val com.davils.kiro.ui.map/com_davils_kiro_ui_map_MapStyle$stableprop // com.davils.kiro.ui.map/com_davils_kiro_ui_map_MapStyle$stableprop|#static{}com_davils_kiro_ui_map_MapStyle$stableprop[0]
+
+final fun (com.davils.kiro.ui.map/MapScope).com.davils.kiro.ui.map/Marker(com.davils.kiro.ui.map/GeoPoint, kotlin/String, androidx.compose.ui/Modifier?, kotlin/Function0<kotlin/Unit>?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.map/Marker|Marker@com.davils.kiro.ui.map.MapScope(com.davils.kiro.ui.map.GeoPoint;kotlin.String;androidx.compose.ui.Modifier?;kotlin.Function0<kotlin.Unit>?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun (com.davils.kiro.ui.map/MapScope).com.davils.kiro.ui.map/Route(kotlin.collections/List<com.davils.kiro.ui.map/GeoPoint>, androidx.compose.ui/Modifier?, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.map/Route|Route@com.davils.kiro.ui.map.MapScope(kotlin.collections.List<com.davils.kiro.ui.map.GeoPoint>;androidx.compose.ui.Modifier?;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.map.texts/com_davils_kiro_ui_map_texts_MapTexts_Control$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.map.texts/com_davils_kiro_ui_map_texts_MapTexts_Control$stableprop_getter|com_davils_kiro_ui_map_texts_MapTexts_Control$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.map.texts/com_davils_kiro_ui_map_texts_MapTexts_Map$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.map.texts/com_davils_kiro_ui_map_texts_MapTexts_Map$stableprop_getter|com_davils_kiro_ui_map_texts_MapTexts_Map$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.map/Map(com.davils.kiro.ui.map/MapState, androidx.compose.ui/Modifier?, com.davils.kiro.ui.map/MapTileSource?, com.davils.kiro.ui.map/MapStyle?, kotlin/Function0<kotlin/Unit>?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Function3<com.davils.kiro.ui.map/MapScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.map/Map|Map(com.davils.kiro.ui.map.MapState;androidx.compose.ui.Modifier?;com.davils.kiro.ui.map.MapTileSource?;com.davils.kiro.ui.map.MapStyle?;kotlin.Function0<kotlin.Unit>?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Function3<com.davils.kiro.ui.map.MapScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.map/com_davils_kiro_ui_map_GeoPoint$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.map/com_davils_kiro_ui_map_GeoPoint$stableprop_getter|com_davils_kiro_ui_map_GeoPoint$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.map/com_davils_kiro_ui_map_MapState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.map/com_davils_kiro_ui_map_MapState$stableprop_getter|com_davils_kiro_ui_map_MapState$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.map/com_davils_kiro_ui_map_MapStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.map/com_davils_kiro_ui_map_MapStyle$stableprop_getter|com_davils_kiro_ui_map_MapStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.map/mapStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.map/MapStyle // com.davils.kiro.ui.map/mapStyle|mapStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.map/rememberMapState(com.davils.kiro.ui.map/GeoPoint, kotlin/Double, androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.map/MapState // com.davils.kiro.ui.map/rememberMapState|rememberMapState(com.davils.kiro.ui.map.GeoPoint;kotlin.Double;androidx.compose.runtime.Composer?;kotlin.Int){}[0]

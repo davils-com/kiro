@@ -14,6 +14,17 @@
 # limitations under the License.
 #
 
+actionBar:
+  label: Działania dla zaznaczenia
+  selection: 'Zaznaczono: {$count :integer}'
+  close: Wyczyść zaznaczenie
+
+angleSlider:
+  value: '{$value :number}°'
+
+autocomplete:
+  clear: Wyczyść
+
 calendar:
   previousMonth: Przejdź do poprzedniego miesiąca
   nextMonth: Przejdź do następnego miesiąca
@@ -29,6 +40,14 @@ codeBlock:
   copy: Kopiuj
   copied: Skopiowano
 
+colorPicker:
+  area: Nasycenie i jasność
+  areaValue: 'Nasycenie {$saturation}, jasność {$brightness}'
+  hue: Odcień
+  alpha: Krycie
+  hex: Kolor szesnastkowy
+  swatch: 'Kolor {$hex}'
+
 combobox:
   empty: Nie znaleziono elementów.
   placeholder: Wybierz element...
@@ -39,6 +58,20 @@ command:
   empty: Nie znaleziono wyników.
   placeholder: Wpisz polecenie lub szukaj...
 
+copyField:
+  copy: Kopiuj
+  copied: Skopiowano
+  failed: Nie udało się skopiować
+  done: Skopiowano do schowka
+
+creditCard:
+  label: Karta płatnicza
+  front: Przód
+  back: Tył
+  holder: Posiadacz karty
+  expiry: Ważna do
+  securityCode: Kod zabezpieczający
+
 dataTable:
   empty: Brak wyników.
   selectRow: 'Zaznacz wiersz {$row :integer}'
@@ -46,6 +79,19 @@ dataTable:
   row: 'Wiersz {$row :integer} z {$total :integer}'
   ascending: posortowane rosnąco
   descending: posortowane malejąco
+
+dateInput:
+  day: Dzień
+  month: Miesiąc
+  year: Rok
+  hour: Godzina
+  minute: Minuta
+  dayPlaceholder: dd
+  monthPlaceholder: mm
+  yearPlaceholder: rrrr
+  hourPlaceholder: gg
+  minutePlaceholder: mm
+  empty: Puste
 
 datePicker:
   placeholder: Wybierz datę
@@ -61,16 +107,58 @@ dropZone:
   browse: lub kliknij, aby wybrać, albo wklej
   paste: Wklej
 
+editable:
+  edit: Edytuj
+  submit: Zapisz
+  cancel: Anuluj
+
 field:
   required: wymagane
   invalid: nieprawidłowe
 
+floatingPanel:
+  handle: 'Przenieś: {$title}'
+  minimize: Minimalizuj
+  maximize: Maksymalizuj
+  restore: Przywróć
+  close: Zamknij
+
+hint:
+  description: '{$text}, skrót {$shortcut}'
+
+listbox:
+  empty: Brak opcji
+
 messageScroller:
   scrollToEnd: Przewiń do końca
+
+miniCalendar:
+  previous: Pokaż wcześniejsze dni
+  next: Pokaż późniejsze dni
+  today: Dzisiaj
+
+numberInput:
+  decrement: Zmniejsz
+  increment: Zwiększ
 
 pagination:
   previous: Poprzednia
   next: Następna
+
+passwordInput:
+  show: Pokaż hasło
+  hide: Ukryj hasło
+
+pinList:
+  pinned: Przypięte
+  others: Pozostałe
+  pin: 'Przypnij: {$name}'
+  unpin: 'Odepnij: {$name}'
+  nowPinned: 'Przypięto: {$name}'
+  nowUnpinned: 'Odpięto: {$name}'
+
+prose:
+  number: '{$index :integer}.'
 
 questionnaire:
   previous: Wstecz
@@ -79,6 +167,9 @@ questionnaire:
   submit: Wyślij
   required: Odpowiedz na to pytanie.
   progress: 'Pytanie {$current :integer} z {$total :integer}'
+
+rating:
+  value: 'Ocena: {$value :number} z {$max :integer}'
 
 resizable:
   junction: Zmień rozmiar w obu kierunkach
@@ -89,8 +180,54 @@ search:
 sidebar:
   toggle: Pokaż lub ukryj pasek boczny
 
+skipNav:
+  label: Przejdź do treści
+
+sortableList:
+  handle: 'Przenieś: {$name}'
+  grabbed: 'Podniesiono: {$name}, pozycja {$position :integer} z {$count :integer}. Strzałki przesuwają, spacja upuszcza, Escape odkłada na miejsce.'
+  moved: 'Przeniesiono: {$name}, pozycja {$position :integer} z {$count :integer}'
+  dropped: 'Upuszczono: {$name}, pozycja {$position :integer} z {$count :integer}'
+  cancelled: 'Odłożono: {$name}, pozycja {$position :integer} z {$count :integer}'
+
 spinner:
   loading: Wczytywanie
 
+steps:
+  position: 'Krok {$position :integer} z {$count :integer}'
+  completed: Ukończony
+  current: Bieżący krok
+  upcoming: Nierozpoczęty
+
+tableOfContents:
+  title: Na tej stronie
+
+tagsInput:
+  remove: 'Usuń: {$tag}'
+  clear: Usuń wszystkie tagi
+  added: 'Dodano: {$tag}'
+  removed: 'Usunięto: {$tag}'
+  cleared: Usunięto wszystkie tagi
+  refused: 'Nie dodano: {$tag}'
+
+timer:
+  days: Dni
+  hours: Godziny
+  minutes: Minuty
+  seconds: Sekundy
+  milliseconds: Milisekundy
+  complete: Czas minął
+  part: '{$value} {$unit}'
+
 toast:
   close: Zamknij
+
+toggleTooltip:
+  trigger: Więcej informacji
+
+tour:
+  progress: 'Krok {$current :integer} z {$total :integer}'
+  back: Wstecz
+  next: Dalej
+  finish: Gotowe
+  close: Zamknij przewodnik

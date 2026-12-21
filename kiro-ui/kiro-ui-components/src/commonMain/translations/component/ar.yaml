@@ -14,6 +14,17 @@
 # limitations under the License.
 #
 
+actionBar:
+  label: إجراءات التحديد
+  selection: 'المحدد: {$count :integer}'
+  close: مسح التحديد
+
+angleSlider:
+  value: '{$value :number}°'
+
+autocomplete:
+  clear: مسح
+
 calendar:
   previousMonth: الانتقال إلى الشهر السابق
   nextMonth: الانتقال إلى الشهر التالي
@@ -29,6 +40,14 @@ codeBlock:
   copy: نسخ
   copied: تم النسخ
 
+colorPicker:
+  area: التشبع والسطوع
+  areaValue: 'التشبع {$saturation}، السطوع {$brightness}'
+  hue: تدرج اللون
+  alpha: العتامة
+  hex: اللون السداسي عشري
+  swatch: 'اللون {$hex}'
+
 combobox:
   empty: لم يتم العثور على عناصر.
   placeholder: اختر عنصرًا...
@@ -39,6 +58,20 @@ command:
   empty: لم يتم العثور على نتائج.
   placeholder: اكتب أمرًا أو ابحث...
 
+copyField:
+  copy: نسخ
+  copied: تم النسخ
+  failed: تعذّر النسخ
+  done: تم النسخ إلى الحافظة
+
+creditCard:
+  label: بطاقة الدفع
+  front: الوجه الأمامي
+  back: الوجه الخلفي
+  holder: حامل البطاقة
+  expiry: تنتهي في
+  securityCode: رمز الأمان
+
 dataTable:
   empty: لا توجد نتائج.
   selectRow: 'تحديد الصف {$row :integer}'
@@ -46,6 +79,19 @@ dataTable:
   row: 'الصف {$row :integer} من {$total :integer}'
   ascending: مرتب تصاعديًا
   descending: مرتب تنازليًا
+
+dateInput:
+  day: اليوم
+  month: الشهر
+  year: السنة
+  hour: الساعة
+  minute: الدقيقة
+  dayPlaceholder: يوم
+  monthPlaceholder: شهر
+  yearPlaceholder: سنة
+  hourPlaceholder: س
+  minutePlaceholder: د
+  empty: فارغ
 
 datePicker:
   placeholder: اختر تاريخًا
@@ -61,16 +107,58 @@ dropZone:
   browse: أو انقر للاختيار أو الصقه
   paste: لصق
 
+editable:
+  edit: تعديل
+  submit: حفظ
+  cancel: إلغاء
+
 field:
   required: مطلوب
   invalid: غير صالح
 
+floatingPanel:
+  handle: 'نقل {$title}'
+  minimize: تصغير
+  maximize: تكبير
+  restore: استعادة
+  close: إغلاق
+
+hint:
+  description: '{$text}، الاختصار {$shortcut}'
+
+listbox:
+  empty: لا توجد خيارات
+
 messageScroller:
   scrollToEnd: التمرير إلى النهاية
+
+miniCalendar:
+  previous: عرض الأيام السابقة
+  next: عرض الأيام التالية
+  today: اليوم
+
+numberInput:
+  decrement: إنقاص
+  increment: زيادة
 
 pagination:
   previous: السابق
   next: التالي
+
+passwordInput:
+  show: إظهار كلمة المرور
+  hide: إخفاء كلمة المرور
+
+pinList:
+  pinned: المثبّتة
+  others: أخرى
+  pin: 'تثبيت {$name}'
+  unpin: 'إلغاء تثبيت {$name}'
+  nowPinned: 'تم تثبيت {$name}'
+  nowUnpinned: 'تم إلغاء تثبيت {$name}'
+
+prose:
+  number: '{$index :integer}.'
 
 questionnaire:
   previous: السابق
@@ -79,6 +167,9 @@ questionnaire:
   submit: إرسال
   required: يرجى الإجابة عن هذا السؤال.
   progress: 'السؤال {$current :integer} من {$total :integer}'
+
+rating:
+  value: 'التقييم: {$value :number} من {$max :integer}'
 
 resizable:
   junction: تغيير الحجم في الاتجاهين
@@ -89,8 +180,54 @@ search:
 sidebar:
   toggle: إظهار الشريط الجانبي أو إخفاؤه
 
+skipNav:
+  label: تخطَّ إلى المحتوى
+
+sortableList:
+  handle: 'إعادة ترتيب {$name}'
+  grabbed: 'تم التقاط {$name}، الموضع {$position :integer} من {$count :integer}. استخدم مفاتيح الأسهم للتحريك، ومفتاح المسافة للإفلات، ومفتاح Escape للإعادة.'
+  moved: 'تم نقل {$name} إلى الموضع {$position :integer} من {$count :integer}'
+  dropped: 'تم إفلات {$name} في الموضع {$position :integer} من {$count :integer}'
+  cancelled: 'تمت إعادة {$name} إلى الموضع {$position :integer} من {$count :integer}'
+
 spinner:
   loading: جارٍ التحميل
 
+steps:
+  position: 'الخطوة {$position :integer} من {$count :integer}'
+  completed: مكتملة
+  current: الخطوة الحالية
+  upcoming: لم تبدأ بعد
+
+tableOfContents:
+  title: في هذه الصفحة
+
+tagsInput:
+  remove: 'إزالة {$tag}'
+  clear: إزالة كل الوسوم
+  added: 'تمت الإضافة: {$tag}'
+  removed: 'تمت الإزالة: {$tag}'
+  cleared: تمت إزالة كل الوسوم
+  refused: 'لم تتم الإضافة: {$tag}'
+
+timer:
+  days: أيام
+  hours: ساعات
+  minutes: دقائق
+  seconds: ثوانٍ
+  milliseconds: مللي ثانية
+  complete: انتهى الوقت
+  part: '{$value} {$unit}'
+
 toast:
   close: إغلاق
+
+toggleTooltip:
+  trigger: معلومات إضافية
+
+tour:
+  progress: 'الخطوة {$current :integer} من {$total :integer}'
+  back: السابق
+  next: التالي
+  finish: تم
+  close: إغلاق الجولة

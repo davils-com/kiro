@@ -1,0 +1,162 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+agent:
+  instructions: التعليمات
+  tools: الأدوات
+  output: المخرجات
+
+artifact:
+  copy: نسخ
+  download: تنزيل
+  regenerate: إعادة الإنشاء
+  close: إغلاق
+
+canvas:
+  label: لوحة العمل
+  zoomIn: تكبير
+  zoomOut: تصغير
+  fit: ملاءمة العرض
+  reset: إعادة ضبط العرض
+
+chainOfThought:
+  title: سلسلة التفكير
+  done: تم
+  active: قيد التنفيذ
+  pending: لم يبدأ
+
+chat:
+  title: ابدأ محادثة
+  description: اطرح سؤالًا أو صف مهمة للبدء.
+
+checkpoint:
+  restore: استعادة نقطة الحفظ
+  hint: العودة إلى المحادثة كما كانت عند هذه النقطة
+
+confirmation:
+  title: الموافقة مطلوبة
+  approve: موافقة
+  reject: رفض
+  approved: تمت الموافقة
+  rejected: تم الرفض
+
+context:
+  title: نافذة السياق
+  usage: '{$used} من {$max} رمز'
+  summary: 'مستخدم {$percent}، {$used} من {$max} رمز'
+  input: الإدخال
+  output: الإخراج
+  reasoning: الاستدلال
+  cache: ذاكرة التخزين المؤقت
+  cost: التكلفة
+
+generatedImage:
+  loading: جارٍ إنشاء الصورة…
+
+inlineCitation:
+  more: '+{$count :integer}'
+  page: '{$index :integer} من {$count :integer}'
+  label: 'المصدر {$index :integer} من {$count :integer}: {$title}'
+  previous: المصدر السابق
+  next: المصدر التالي
+
+messageBranch:
+  previous: الإصدار السابق
+  next: الإصدار التالي
+  position: '{$current :integer} من {$total :integer}'
+  spoken: 'الإصدار {$current :integer} من {$total :integer}'
+
+micSelector:
+  label: الميكروفون
+  placeholder: اختر ميكروفونًا
+  empty: لا يوجد ميكروفون مطابق
+  none: لم يُعثر على ميكروفون
+  permission: اسمح بالوصول إلى الميكروفون لاختيار جهاز.
+  allow: السماح بالوصول
+  default: '{$name} (الافتراضي)'
+
+modelSelector:
+  title: اختر نموذجًا
+  placeholder: البحث عن النماذج
+  empty: لا يوجد نموذج يطابق البحث.
+  results: 'النماذج التي تم العثور عليها: {$count :integer}'
+
+openInChat:
+  trigger: فتح في المحادثة
+  heading: فتح في
+  copy: نسخ الطلب
+
+persona:
+  name: المساعد
+  idle: جاهز
+  listening: يستمع
+  thinking: يفكر
+  speaking: يتحدث
+  asleep: في وضع السكون
+
+plan:
+  stepNumber: '{$number :integer}.'
+
+promptInput:
+  placeholder: اكتب رسالة…
+  submit: إرسال
+  stop: إيقاف الرد
+  retry: أعد المحاولة
+  attach: إرفاق ملفات
+  remove: 'إزالة {$name}'
+
+queue:
+  pending: قيد الانتظار
+  active: قيد التنفيذ
+  done: منجز
+
+reasoning:
+  thinking: يفكر…
+  thoughtFor: 'فكّر لمدة {$seconds :integer} ث'
+  thoughtBriefly: فكّر لبضع ثوانٍ
+
+runState:
+  pending: قيد الانتظار
+  running: قيد التشغيل
+  awaitingApproval: بانتظار الموافقة
+  completed: مكتمل
+  failed: فشل
+
+sources:
+  title: 'المصادر المستخدمة: {$count :integer}'
+
+speechInput:
+  start: بدء الإملاء
+  stop: إيقاف الإملاء
+  processing: جارٍ معالجة الكلام
+  listening: جارٍ الاستماع
+
+tool:
+  parameters: المعاملات
+  result: النتيجة
+  error: خطأ
+
+transcription:
+  title: النص المفرغ
+  seek: 'تشغيل من {$time}'
+
+voiceSelector:
+  title: اختر صوتًا
+  placeholder: البحث عن الأصوات
+  empty: لا يوجد صوت يطابق البحث.
+  results: 'الأصوات التي تم العثور عليها: {$count :integer}'
+  preview: 'تشغيل عينة من {$voice}'
+  stop: إيقاف العينة

@@ -75,12 +75,11 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
-
-private val VERTICAL_ICON = 24.dp
 
 /**
  * Shows a file that is attached or being attached, made of an [AttachmentMedia], an [AttachmentContent] and
@@ -122,8 +121,14 @@ public fun Attachment(
         style.hover.takeIf { isHovered && onClick != null } ?: style.container,
         transition,
     )
-    val ring = Border(width = 1.dp, color = style.ring.takeIf { hasFocus } ?: Color.Transparent)
+    val hairline = theme.borders.thin
+    val ring = Border(width = hairline, color = style.ring.takeIf { hasFocus } ?: Color.Transparent)
     val border = style.errorBorder.takeIf { state == AttachmentState.Error } ?: style.border
+    val outline = outlineOf(
+        isDashed = state == AttachmentState.Idle,
+        stroke = Border(width = hairline, color = border),
+        style = style,
+    )
     val click = onClick?.let { action ->
         Modifier.pressableCursor().focusAnchor().clickable(
             interactionSource = source,
@@ -143,7 +148,7 @@ public fun Attachment(
                 Modifier
                     .then(sizeOf(context))
                     .surface(shape = style.shape, color = container, ring = ring)
-                    .then(outlineOf(isDashed = state == AttachmentState.Idle, color = border, style = style))
+                    .then(outline)
                     .onFocusChanged { focus -> hasFocus = focus.hasFocus }
                     .hoverable(interactionSource = source)
                     .then(click ?: Modifier)
@@ -185,6 +190,7 @@ public fun AttachmentMedia(
     val isError = context.state == AttachmentState.Error
     val isVertical = context.orientation == Orientation.Vertical
     val isDim = variant == AttachmentMediaVariant.Image && context.state !in settled
+    val verticalIcon = theme.spacing(steps = 6f)
     val sizing = Modifier.fillMaxWidth().aspectRatio(1f).takeIf { isVertical } ?: Modifier.size(
         style.mediaSize.scaledWithText(),
     )
@@ -201,7 +207,7 @@ public fun AttachmentMedia(
     ) {
         CompositionLocalProvider(
             LocalContentColor provides (style.errorContent.takeIf { isError } ?: style.content),
-            LocalIconStyle provides IconStyle(size = VERTICAL_ICON.takeIf { isVertical } ?: style.iconSize),
+            LocalIconStyle provides IconStyle(size = verticalIcon.takeIf { isVertical } ?: style.iconSize),
             content = content,
         )
     }
@@ -222,7 +228,7 @@ public fun AttachmentContent(modifier: Modifier = Modifier, content: @Composable
         context.hasContent = true
         onDispose { context.hasContent = false }
     }
-    val inset = 4.dp.takeIf { context.orientation == Orientation.Vertical } ?: 0.dp
+    val inset = theme.spacing(steps = 1f).takeIf { context.orientation == Orientation.Vertical } ?: 0.dp
     Column(modifier = modifier.layoutId(AttachmentSlot.Content).padding(horizontal = inset), content = content)
 }
 
@@ -244,7 +250,7 @@ public fun AttachmentTitle(text: String, modifier: Modifier = Modifier) {
     if (isShimmering) {
         ShimmerText(
             text = text,
-            highlight = theme.colors.foreground,
+            highlight = theme.colors.content.strong,
             modifier = modifier,
             style = context.style.titleStyle,
         )
@@ -269,7 +275,7 @@ public fun AttachmentDescription(text: String, modifier: Modifier = Modifier) {
     val color = style.errorDescription().takeIf { context.state == AttachmentState.Error } ?: style.descriptionColor
     Text(
         text = text,
-        modifier = modifier.padding(top = 2.dp),
+        modifier = modifier.padding(top = theme.spacing(steps = 0.5f)),
         style = style.descriptionStyle,
         color = color,
         maxLines = 1.linesScaledWithText(),
@@ -287,7 +293,7 @@ public fun AttachmentDescription(text: String, modifier: Modifier = Modifier) {
 public fun AttachmentActions(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = modifier.layoutId(AttachmentSlot.Actions),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(theme.spacing(steps = 1f)),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
@@ -334,7 +340,7 @@ public fun AttachmentGroup(
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
+        modifier = modifier.horizontalScroll(rememberScrollState()).padding(vertical = theme.spacing(steps = 1f)),
         horizontalArrangement = Arrangement.spacedBy(style.groupGap),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
@@ -355,13 +361,12 @@ private fun paddingOf(context: AttachmentContext): PaddingValues {
     return PaddingValues(horizontal = style.contentPadding, vertical = style.contentVerticalPadding)
 }
 
-private fun outlineOf(isDashed: Boolean, color: Color, style: AttachmentStyle): Modifier = Modifier.drawBehind {
-    val stroke = 1.dp.toPx()
+private fun outlineOf(isDashed: Boolean, stroke: Border, style: AttachmentStyle): Modifier = Modifier.drawBehind {
     val dash = style.dash * density
     val effect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)).takeIf { isDashed }
     drawOutline(
         outline = style.shape.createOutline(size, layoutDirection, this),
-        color = color,
-        style = Stroke(width = stroke, pathEffect = effect),
+        color = stroke.color,
+        style = Stroke(width = stroke.width.toPx(), pathEffect = effect),
     )
 }

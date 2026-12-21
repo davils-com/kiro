@@ -34,7 +34,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
@@ -42,6 +41,9 @@ import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
@@ -59,31 +61,48 @@ private const val HALF_PIXEL: Float = 0.6f
 class InputGroupTest : FunSpec({
     val light = Theme.light()
 
-    fun button(size: InputGroupButtonSize) =
-        InputGroupButtonStyles.Default.resolve(theme = light, variant = ButtonVariant.Ghost, size = size)
+    fun button(size: InputGroupButtonSize, theme: Theme = light) =
+        InputGroupButtonStyles.Default.resolve(theme = theme, variant = ButtonVariant.Ghost, size = size)
 
     context("styles") {
         test("frame the group like an input and pad addons by 2 and controls by 1.5 next to them") {
             val style = InputGroupStyles.Default.resolve(light)
 
-            style.minHeight shouldBe 32.dp
-            style.shape shouldBe RoundedCornerShape(10.dp)
-            style.colors.border.default shouldBe light.colors.input
-            style.addon.inlinePadding shouldBe 8.dp
-            style.addon.color shouldBe light.colors.mutedForeground
-            style.addon.textStyle.fontSize shouldBe 14.sp
-            style.control.inlinePadding shouldBe 6.dp
-            style.control.blockPadding shouldBe 12.dp
+            style.minHeight shouldBe light.sizes.md.height
+            style.shape shouldBe RoundedCornerShape(light.radii.lg)
+            style.colors.border.default shouldBe light.colors.stroke.field
+            style.addon.inlinePadding shouldBe light.spacing(steps = 2f)
+            style.addon.color shouldBe light.colors.content.subtle
+            style.addon.textStyle.fontSize shouldBe light.typography.scale.sm.fontSize
+            style.addon.iconSize shouldBe light.sizes.md.icon
+            style.control.horizontalPadding shouldBe light.sizes.md.padding
+            style.control.inlinePadding shouldBe light.spacing(steps = 1.5f)
+            style.control.blockPadding shouldBe light.spacing(steps = 3f)
         }
 
-        test("size the buttons like h-6, size-6 and size-8") {
-            button(InputGroupButtonSize.Xs).height shouldBe 24.dp
-            button(InputGroupButtonSize.Xs).shape shouldBe RoundedCornerShape(7.dp)
-            button(InputGroupButtonSize.Xs).iconSize shouldBe 14.dp
-            button(InputGroupButtonSize.Sm).height shouldBe 32.dp
-            button(InputGroupButtonSize.Sm).gap shouldBe 8.dp
-            button(InputGroupButtonSize.IconXs).minWidth shouldBe 24.dp
-            button(InputGroupButtonSize.IconSm).minWidth shouldBe 32.dp
+        test("size the buttons like the smallest and the medium control") {
+            val inset = RoundedCornerShape(light.radii.lg - light.spacing(steps = 0.75f))
+
+            button(InputGroupButtonSize.Xs).height shouldBe light.sizes.xs.height
+            button(InputGroupButtonSize.Xs).gap shouldBe light.sizes.xs.gap
+            button(InputGroupButtonSize.Xs).shape shouldBe inset
+            button(InputGroupButtonSize.Xs).iconSize shouldBe light.sizes.sm.icon
+            button(InputGroupButtonSize.Sm).height shouldBe light.sizes.md.height
+            button(InputGroupButtonSize.Sm).gap shouldBe light.spacing(steps = 2f)
+            button(InputGroupButtonSize.Sm).shape shouldBe RoundedCornerShape(light.radii.lg)
+            button(InputGroupButtonSize.IconXs).minWidth shouldBe light.sizes.xs.height
+            button(InputGroupButtonSize.IconXs).shape shouldBe inset
+            button(InputGroupButtonSize.IconSm).minWidth shouldBe light.sizes.md.height
+        }
+
+        test("follow the density of the theme") {
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+            val style = InputGroupStyles.Default.resolve(compact)
+
+            style.minHeight shouldBe compact.sizes.md.height
+            style.control.horizontalPadding shouldBe compact.sizes.md.padding
+            button(size = InputGroupButtonSize.IconXs, theme = compact).minWidth shouldBe compact.sizes.xs.height
+            button(size = InputGroupButtonSize.IconSm, theme = compact).minWidth shouldBe compact.sizes.md.height
         }
 
         test("need a style of their own for custom button sizes") {

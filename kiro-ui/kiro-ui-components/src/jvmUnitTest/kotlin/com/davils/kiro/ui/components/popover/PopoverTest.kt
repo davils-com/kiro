@@ -29,14 +29,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
+import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -46,14 +47,14 @@ private const val TITLE: String = "Dimensions"
 @OptIn(ExperimentalTestApi::class)
 class PopoverTest : FunSpec({
     context("styles") {
-        test("are w-72 p-2.5 popover panels with a gap of 2.5") {
+        test("are popover panels of 72 steps with a gap of two and a half steps") {
             val light = Theme.light()
             val style = PopoverStyles.Default.resolve(light)
 
-            style.width shouldBe 288.dp
-            style.gap shouldBe 10.dp
-            style.panel.container shouldBe light.colors.popover
-            style.panel.padding shouldBe 10.dp
+            style.width shouldBe light.spacing(steps = 72f)
+            style.gap shouldBe light.spacing(steps = 2.5f)
+            style.panel shouldBe light.popoverPanel()
+            style.panel.container shouldBe light.colors.surface.overlay
             style.panel.shadow shouldBe light.shadows.md
         }
     }

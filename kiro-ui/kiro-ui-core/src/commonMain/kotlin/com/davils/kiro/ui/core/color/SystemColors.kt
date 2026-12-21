@@ -20,40 +20,34 @@ import com.davils.kiro.ui.core.accessibility.SystemPalette
 
 internal fun colorsOf(palette: SystemPalette, base: Colors): Colors {
     val text = palette.foreground
-    val status = StatusColor(foreground = text, surface = palette.background, border = text)
+    val status = StatusColor(
+        solid = palette.highlight,
+        onSolid = palette.highlightForeground,
+        soft = palette.background,
+        content = text,
+        stroke = text,
+    )
     return base.copy(
-        background = palette.background,
-        foreground = text,
-        card = palette.background,
-        cardForeground = text,
-        popover = palette.background,
-        popoverForeground = text,
-        primary = palette.highlight,
-        primaryForeground = palette.highlightForeground,
-        secondary = palette.control,
-        secondaryForeground = palette.controlForeground,
-        muted = palette.background,
-        mutedForeground = text,
-        accent = palette.highlight,
-        accentForeground = palette.highlightForeground,
-        destructive = text,
-        border = text,
-        input = text,
-        ring = palette.highlight,
-        brand = text,
-        line = text,
-        knob = text,
-        chart = ChartColors(first = text, second = text, third = text, fourth = text, fifth = text),
-        sidebar = SidebarColors(
-            background = palette.background,
-            foreground = text,
-            primary = palette.highlight,
-            primaryForeground = palette.highlightForeground,
-            accent = palette.highlight,
-            accentForeground = palette.highlightForeground,
-            border = text,
-            ring = palette.highlight,
+        surface = SurfaceColors(
+            canvas = palette.background,
+            sunken = palette.background,
+            raised = palette.background,
+            overlay = palette.background,
         ),
-        status = StatusColors(info = status, success = status, warning = status, error = status),
+        content = ContentColors(strong = text, default = text, subtle = text, faint = palette.disabledForeground),
+        accent = AccentColors(
+            solid = palette.highlight,
+            onSolid = palette.highlightForeground,
+            hover = palette.highlight,
+            pressed = palette.highlight,
+            soft = palette.background,
+            content = text,
+        ),
+        fill = FillColors(soft = palette.background, hover = palette.background, pressed = palette.background),
+        stroke = StrokeColors(hairline = text, default = text, strong = text, field = text, focus = palette.highlight),
+        status = StatusColors(info = status, success = status, warning = status, critical = status),
+        knob = text,
+        brand = text,
+        chart = ChartColors(first = text, second = text, third = text, fourth = text, fifth = text),
     )
 }

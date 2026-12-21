@@ -37,6 +37,7 @@ import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
@@ -85,13 +86,15 @@ class ResizableTest : FunSpec({
             shouldThrow<IllegalArgumentException> { ResizableState(emptyList()) }
         }
 
-        test("styles draw a 1 dp border-colored handle with a 4 dp hit area") {
+        test("styles draw a thin border-colored handle with a hit area of one step") {
             val light = Theme.light()
             val style = ResizableStyles.Default.resolve(light)
 
-            style.thickness shouldBe 1.dp
-            style.hitArea shouldBe 4.dp
-            style.color shouldBe light.colors.border
+            style.thickness shouldBe light.borders.thin
+            style.hitArea shouldBe light.spacing(1f)
+            style.gripLength shouldBe light.spacing(steps = 6f)
+            style.gripThickness shouldBe light.spacing(1f)
+            style.color shouldBe light.colors.stroke.default
         }
     }
 

@@ -19,11 +19,11 @@ package com.davils.kiro.ui.components.popover
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -81,10 +81,10 @@ public fun popoverStyle(): PopoverStyle = PopoverStyleKey.current.resolve(theme)
 
 internal fun defaultPopoverStyle(theme: Theme): PopoverStyle = PopoverStyle(
     panel = theme.popoverPanel(),
-    width = 288.dp,
-    gap = 10.dp,
+    width = theme.spacing(steps = 72f),
+    gap = theme.spacing(steps = 2.5f),
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-    headerGap = 2.dp,
+    headerGap = theme.spacing(steps = 0.5f),
     titleStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
-    descriptionColor = theme.colors.mutedForeground,
+    descriptionColor = theme.colors.content.subtle,
 )

@@ -23,12 +23,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -42,14 +42,16 @@ private const val THEMES: String = "Themes"
 @OptIn(ExperimentalTestApi::class)
 class BreadcrumbTest : FunSpec({
     context("styles") {
-        test("are text-sm muted items with gap-1.5 and size-3.5 separators") {
+        test("are small subtle items a step and a half apart with separators of the small icon size") {
             val light = Theme.light()
             val style = BreadcrumbStyles.Default.resolve(light)
 
-            style.gap shouldBe 6.dp
-            style.color shouldBe light.colors.mutedForeground
-            style.pageColor shouldBe light.colors.foreground
-            style.separatorSize shouldBe 14.dp
+            style.gap shouldBe light.spacing(steps = 1.5f)
+            style.textStyle.fontSize shouldBe light.typography.scale.sm.fontSize
+            style.color shouldBe light.colors.content.subtle
+            style.pageColor shouldBe light.colors.content.strong
+            style.separatorSize shouldBe light.sizes.sm.icon
+            style.ellipsisSize shouldBe light.sizes.md.icon
         }
     }
 
@@ -58,7 +60,7 @@ class BreadcrumbTest : FunSpec({
             val dark = Theme.dark()
             val style = BreadcrumbStyles.Default.resolve(dark)
 
-            style.color shouldBe dark.colors.mutedForeground
+            style.color shouldBe dark.colors.content.subtle
         }
     }
 

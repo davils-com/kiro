@@ -90,7 +90,8 @@ private fun hiddenFocusOf(section: DemoSection): List<String> {
         mainClock.autoAdvance = false
         setContent {
             ThemeProvider(theme = still) {
-                Column(Modifier.fillMaxSize().background(still.colors.background).padding(20.dp)) { section.content() }
+                val canvas = still.colors.surface.canvas
+                Column(Modifier.fillMaxSize().background(canvas).padding(20.dp)) { section.content() }
             }
         }
         mainClock.advanceTimeBy(SETTLE)

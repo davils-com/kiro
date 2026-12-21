@@ -17,7 +17,10 @@
 package com.davils.kiro.gallery.navigation
 
 import com.davils.kiro.application.addon.navigation.menu.MenuNode
+import com.davils.kiro.gallery.demo.demos
 import com.davils.kiro.translation.core.format.Formats
+
+private const val SEPARATOR: String = "\n"
 
 internal fun searchOf(query: String, formats: Formats): ((MenuNode) -> Boolean)? {
     val needle = query.trim()
@@ -26,8 +29,14 @@ internal fun searchOf(query: String, formats: Formats): ((MenuNode) -> Boolean)?
 }
 
 private fun labelOf(node: MenuNode, formats: Formats): String = when (node) {
-    is MenuNode.Item -> node.label.text(formats)
+    is MenuNode.Item -> keywordsOf(node.label.text(formats))
     is MenuNode.Action -> node.label.text(formats)
     is MenuNode.Group -> node.label.text(formats)
     is MenuNode.Separator -> ""
+}
+
+private fun keywordsOf(label: String): String {
+    val demo = demos.firstOrNull { candidate -> candidate.name == label }
+    val titles = demo?.sections.orEmpty().flatMap { section -> listOf(section.name, section.title) }
+    return titles.joinToString(separator = SEPARATOR, prefix = label + SEPARATOR)
 }

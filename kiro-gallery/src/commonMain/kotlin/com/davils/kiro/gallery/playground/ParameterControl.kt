@@ -85,7 +85,7 @@ internal fun LabeledSlider(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Label(text = name, modifier = Modifier.weight(1f))
-            Text(text = valueText, color = theme.colors.mutedForeground, maxLines = 1)
+            Text(text = valueText, color = theme.colors.content.subtle, maxLines = 1)
         }
         NamedControl(name = name) {
             Slider(

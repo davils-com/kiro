@@ -18,35 +18,37 @@ package com.davils.kiro.ui.components.card
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.typography.TextSize
 
 private const val RING_ALPHA: Float = 0.1f
 private const val FOOTER_ALPHA: Float = 0.5f
 
-private val spacingBySize: Map<CardSize, Dp> = mapOf(
-    CardSize.Default to 16.dp,
-    CardSize.Sm to 12.dp,
+private const val DEFAULT_STEPS: Float = 4f
+private const val SMALL_STEPS: Float = 3f
+
+private val stepsBySize: Map<CardSize, Float> = mapOf(
+    CardSize.Default to DEFAULT_STEPS,
+    CardSize.Sm to SMALL_STEPS,
 )
 
 internal fun defaultCardStyle(theme: Theme, size: CardSize): CardStyle {
-    val spacing = requireNotNull(spacingBySize[size]) { "No default style for the card size $size." }
+    val steps = requireNotNull(stepsBySize[size]) { "No default style for the card size $size." }
     val scale = theme.typography.scale
     val colors = theme.colors
     val titleSize = titleSizeOf(theme, size)
     return CardStyle(
         shape = RoundedCornerShape(theme.radii.xl),
-        container = colors.card,
-        content = colors.cardForeground,
+        container = colors.surface.raised,
+        content = colors.content.strong,
         ring = Border(width = theme.borders.thin, color = theme.outlineColor(RING_ALPHA)),
-        spacing = spacing,
+        spacing = theme.spacing(steps),
         textStyle = theme.textStyleOf(size = scale.sm),
-        headerGap = 4.dp,
+        headerGap = theme.spacing(steps = 1f),
         titleStyle = theme.textStyleOf(
             size = titleSize,
             weight = FontWeight.Medium,
@@ -54,9 +56,9 @@ internal fun defaultCardStyle(theme: Theme, size: CardSize): CardStyle {
             family = theme.typography.families.heading,
         ),
         descriptionStyle = theme.textStyleOf(size = scale.sm),
-        descriptionColor = colors.mutedForeground,
-        footerContainer = colors.muted.copy(alpha = FOOTER_ALPHA),
-        footerBorder = Border(width = theme.borders.thin, color = colors.border),
+        descriptionColor = colors.content.subtle,
+        footerContainer = colors.fill.soft.copy(alpha = FOOTER_ALPHA),
+        footerBorder = Border(width = theme.borders.thin, color = colors.stroke.default),
     )
 }
 

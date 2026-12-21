@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The corner radii of a theme, from small to extra large.
+ * The corners of a theme: the radii, from small to extra large, and how smoothly a corner runs into its edges.
  *
  * @property sm the small radius.
  * @property md the medium radius.
@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
  * @property xl2 the radius twice extra large.
  * @property xl3 the radius three times extra large.
  * @property xl4 the radius four times extra large.
+ * @property smoothing how smoothly a corner runs into its edges, from 0, the arc of a circle, to 1, the softest corner.
  * @since 1.0.0
  */
 @Immutable
@@ -41,7 +42,12 @@ public class Radii(
     public val xl2: Dp,
     public val xl3: Dp,
     public val xl4: Dp,
+    public val smoothing: Float = ContinuousShape.DEFAULT_SMOOTHING,
 ) {
+    init {
+        require(smoothing in 0f..1f) { "The smoothing of a corner must lie between 0 and 1" }
+    }
+
     /**
      * Returns a copy of this [Radii] with the given values replaced and every other value kept.
      *
@@ -52,6 +58,7 @@ public class Radii(
      * @param xl2 the new value of [xl2].
      * @param xl3 the new value of [xl3].
      * @param xl4 the new value of [xl4].
+     * @param smoothing the new value of [smoothing].
      * @return the copy.
      * @since 1.0.0
      */
@@ -63,6 +70,7 @@ public class Radii(
         xl2: Dp = this.xl2,
         xl3: Dp = this.xl3,
         xl4: Dp = this.xl4,
+        smoothing: Float = this.smoothing,
     ): Radii = Radii(
         sm = sm,
         md = md,
@@ -71,6 +79,7 @@ public class Radii(
         xl2 = xl2,
         xl3 = xl3,
         xl4 = xl4,
+        smoothing = smoothing,
     )
 
     override fun equals(other: Any?): Boolean = other is Radii && values() == other.values()
@@ -84,7 +93,8 @@ public class Radii(
         "xl=$xl, " +
         "xl2=$xl2, " +
         "xl3=$xl3, " +
-        "xl4=$xl4)"
+        "xl4=$xl4, " +
+        "smoothing=$smoothing)"
 
     private fun values(): List<Any?> = listOf(
         sm,
@@ -94,10 +104,38 @@ public class Radii(
         xl2,
         xl3,
         xl4,
+        smoothing,
     )
 
     /**
-     * Builds the radii of a theme.
+     * Returns the shape of a surface with the given radius at every corner, smoothed as this theme asks.
+     *
+     * @param radius the radius of the corners.
+     * @return the shape.
+     * @since 1.0.0
+     */
+    public fun shape(radius: Dp): ContinuousShape = ContinuousShape(radius = radius, smoothing = smoothing)
+
+    /**
+     * Returns the shape of a surface with a radius of its own at every corner, smoothed as this theme asks.
+     *
+     * @param topStart the radius of the corner at the top and at the start.
+     * @param topEnd the radius of the corner at the top and at the end.
+     * @param bottomEnd the radius of the corner at the bottom and at the end.
+     * @param bottomStart the radius of the corner at the bottom and at the start.
+     * @return the shape.
+     * @since 1.0.0
+     */
+    public fun shape(topStart: Dp, topEnd: Dp, bottomEnd: Dp, bottomStart: Dp): ContinuousShape = ContinuousShape(
+        topStart = topStart,
+        topEnd = topEnd,
+        bottomEnd = bottomEnd,
+        bottomStart = bottomStart,
+        smoothing = smoothing,
+    )
+
+    /**
+     * The radii that ship with Kiro.
      *
      * @since 1.0.0
      */
@@ -110,14 +148,19 @@ public class Radii(
         public val DefaultBase: Dp = 10.dp
 
         /**
-         * Returns radii that grow from a base radius by the factors of the radius scale of shadcn/ui.
+         * Returns radii that grow from a base radius by the factors of a radius scale.
          *
          * @param base the radius [lg]; every other radius is a multiple of it.
          * @param factors the factors of the other radii.
+         * @param smoothing how smoothly a corner runs into its edges.
          * @return the radii.
          * @since 1.0.0
          */
-        public fun from(base: Dp = DefaultBase, factors: RadiusFactors = RadiusFactors()): Radii = Radii(
+        public fun from(
+            base: Dp = DefaultBase,
+            factors: RadiusFactors = RadiusFactors(),
+            smoothing: Float = ContinuousShape.DEFAULT_SMOOTHING,
+        ): Radii = Radii(
             sm = base * factors.sm,
             md = base * factors.md,
             lg = base,
@@ -125,6 +168,7 @@ public class Radii(
             xl2 = base * factors.xl2,
             xl3 = base * factors.xl3,
             xl4 = base * factors.xl4,
+            smoothing = smoothing,
         )
     }
 }

@@ -1,0 +1,162 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+agent:
+  instructions: Instrukcje
+  tools: Narzędzia
+  output: Wynik
+
+artifact:
+  copy: Kopiuj
+  download: Pobierz
+  regenerate: Wygeneruj ponownie
+  close: Zamknij
+
+canvas:
+  label: Obszar roboczy
+  zoomIn: Powiększ
+  zoomOut: Pomniejsz
+  fit: Dopasuj do widoku
+  reset: Resetuj widok
+
+chainOfThought:
+  title: Tok rozumowania
+  done: Gotowe
+  active: W toku
+  pending: Nierozpoczęte
+
+chat:
+  title: Rozpocznij rozmowę
+  description: Zadaj pytanie lub opisz zadanie, aby zacząć.
+
+checkpoint:
+  restore: Przywróć punkt kontrolny
+  hint: Wróć do rozmowy w stanie z tego miejsca
+
+confirmation:
+  title: Wymagane zatwierdzenie
+  approve: Zatwierdź
+  reject: Odrzuć
+  approved: Zatwierdzono
+  rejected: Odrzucono
+
+context:
+  title: Okno kontekstu
+  usage: '{$used} z {$max} tokenów'
+  summary: 'Użyto {$percent}, {$used} z {$max} tokenów'
+  input: Wejście
+  output: Wyjście
+  reasoning: Rozumowanie
+  cache: Pamięć podręczna
+  cost: Koszt
+
+generatedImage:
+  loading: Generowanie obrazu…
+
+inlineCitation:
+  more: '+{$count :integer}'
+  page: '{$index :integer} z {$count :integer}'
+  label: 'Źródło {$index :integer} z {$count :integer}: {$title}'
+  previous: Poprzednie źródło
+  next: Następne źródło
+
+messageBranch:
+  previous: Poprzednia wersja
+  next: Następna wersja
+  position: '{$current :integer} z {$total :integer}'
+  spoken: 'Wersja {$current :integer} z {$total :integer}'
+
+micSelector:
+  label: Mikrofon
+  placeholder: Wybierz mikrofon
+  empty: Brak pasującego mikrofonu
+  none: Nie znaleziono mikrofonu
+  permission: Zezwól na dostęp do mikrofonu, aby wybrać urządzenie.
+  allow: Zezwól na dostęp
+  default: '{$name} (domyślny)'
+
+modelSelector:
+  title: Wybierz model
+  placeholder: Szukaj modeli
+  empty: Żaden model nie pasuje do wyszukiwania.
+  results: 'Znalezione modele: {$count :integer}'
+
+openInChat:
+  trigger: Otwórz w czacie
+  heading: Otwórz w
+  copy: Kopiuj prompt
+
+persona:
+  name: Asystent
+  idle: Gotowy
+  listening: Słucha
+  thinking: Myśli
+  speaking: Mówi
+  asleep: Uśpiony
+
+plan:
+  stepNumber: '{$number :integer}.'
+
+promptInput:
+  placeholder: Napisz wiadomość…
+  submit: Wyślij
+  stop: Zatrzymaj odpowiedź
+  retry: Spróbuj ponownie
+  attach: Dołącz pliki
+  remove: 'Usuń {$name}'
+
+queue:
+  pending: Oczekuje
+  active: W toku
+  done: Gotowe
+
+reasoning:
+  thinking: Myślę…
+  thoughtFor: 'Myślenie: {$seconds :integer} s'
+  thoughtBriefly: Myślenie przez kilka sekund
+
+runState:
+  pending: Oczekuje
+  running: Trwa
+  awaitingApproval: Czeka na zatwierdzenie
+  completed: Zakończono
+  failed: Niepowodzenie
+
+sources:
+  title: 'Użyte źródła: {$count :integer}'
+
+speechInput:
+  start: Rozpocznij dyktowanie
+  stop: Zatrzymaj dyktowanie
+  processing: Przetwarzanie mowy
+  listening: Słucham
+
+tool:
+  parameters: Parametry
+  result: Wynik
+  error: Błąd
+
+transcription:
+  title: Transkrypcja
+  seek: 'Odtwórz od {$time}'
+
+voiceSelector:
+  title: Wybierz głos
+  placeholder: Szukaj głosów
+  empty: Żaden głos nie pasuje do wyszukiwania.
+  results: 'Znalezione głosy: {$count :integer}'
+  preview: 'Odtwórz próbkę głosu {$voice}'
+  stop: Zatrzymaj próbkę

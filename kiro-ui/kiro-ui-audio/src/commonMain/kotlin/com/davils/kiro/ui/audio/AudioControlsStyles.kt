@@ -151,8 +151,8 @@ internal fun defaultAudioControlsStyle(theme: Theme): AudioControlsStyle {
         idleAlpha = IDLE_ALPHA,
         playSize = spacing(steps = 11f),
         pressedScale = PRESSED_SCALE,
-        playContainer = colors.foreground,
-        playContent = colors.background,
+        playContainer = colors.content.strong,
+        playContent = colors.surface.canvas,
         coverRadius = theme.radii.xl,
         coverElevation = spacing(steps = 6f),
         pausedScale = PAUSED_SCALE,
@@ -189,9 +189,9 @@ internal fun defaultAudioControlsStyle(theme: Theme): AudioControlsStyle {
 }
 
 private fun contentsOf(colors: Colors): Pair<Color, Color> {
-    val isForegroundLight = colors.foreground.luminance() > colors.background.luminance()
-    if (isForegroundLight) return colors.foreground to colors.background
-    return colors.background to colors.foreground
+    val isForegroundLight = colors.content.strong.luminance() > colors.surface.canvas.luminance()
+    if (isForegroundLight) return colors.content.strong to colors.surface.canvas
+    return colors.surface.canvas to colors.content.strong
 }
 
 private fun defaultAudioIcons(): AudioIcons = AudioIcons(

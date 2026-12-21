@@ -18,17 +18,15 @@ package com.davils.kiro.ui.components.pagination
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 import com.davils.kiro.ui.icons.lucide.ChevronLeft
 import com.davils.kiro.ui.icons.lucide.ChevronRight
 import com.davils.kiro.ui.icons.lucide.Ellipsis
 import com.davils.kiro.ui.icons.lucide.Lucide
-
-private const val EDGE_STEPS: Float = 1.5f
 
 /**
  * Derives the [PaginationStyle] from the tokens of a theme.
@@ -84,11 +82,11 @@ public val PaginationStyleKey: StyleKey<PaginationStyles> = StyleKey(
 public fun paginationStyle(): PaginationStyle = PaginationStyleKey.current.resolve(theme)
 
 internal fun defaultPaginationStyle(theme: Theme): PaginationStyle = PaginationStyle(
-    gap = theme.spacing.unit / 2,
-    edgePadding = theme.spacing.unit * EDGE_STEPS,
+    gap = theme.spacing(steps = 0.5f),
+    edgePadding = theme.spacing(steps = 1.5f),
     previousIcon = Lucide.ChevronLeft,
     nextIcon = Lucide.ChevronRight,
     ellipsisIcon = Lucide.Ellipsis,
-    ellipsisBox = 32.dp,
-    iconSize = 16.dp,
+    ellipsisBox = theme.sizes.md.height,
+    iconSize = theme.sizes.md.icon,
 )

@@ -19,10 +19,10 @@ package com.davils.kiro.ui.components.scrollarea
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.motion.millisOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -83,11 +83,12 @@ public val ScrollAreaStyleKey: StyleKey<ScrollAreaStyles> = StyleKey(
 public fun scrollAreaStyle(): ScrollAreaStyle = ScrollAreaStyleKey.current.resolve(theme)
 
 internal fun defaultScrollAreaStyle(theme: Theme): ScrollAreaStyle = ScrollAreaStyle(
-    thickness = 10.dp,
-    inset = 1.dp,
+    thickness = theme.spacing(steps = 2.5f),
+    inset = theme.spacing(steps = 0.25f),
     thumbShape = CircleShape,
-    thumbColor = theme.colors.border,
-    thumbHoverColor = theme.colors.mutedForeground.copy(alpha = THUMB_HOVER_ALPHA),
-    minimalThumbLength = 16.dp,
+    thumbColor = theme.colors.stroke.default,
+    thumbHoverColor = theme.colors.content.subtle
+        .copy(alpha = THUMB_HOVER_ALPHA),
+    minimalThumbLength = theme.spacing(steps = 4f),
     hoverDurationMillis = millisOf(theme.motion.durations.short),
 )

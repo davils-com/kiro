@@ -1,0 +1,1730 @@
+public final class com/davils/kiro/ui/ai/RunState : java/lang/Enum {
+	public static final field AwaitingApproval Lcom/davils/kiro/ui/ai/RunState;
+	public static final field Completed Lcom/davils/kiro/ui/ai/RunState;
+	public static final field Failed Lcom/davils/kiro/ui/ai/RunState;
+	public static final field Pending Lcom/davils/kiro/ui/ai/RunState;
+	public static final field Running Lcom/davils/kiro/ui/ai/RunState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/ai/RunState;
+	public static fun values ()[Lcom/davils/kiro/ui/ai/RunState;
+}
+
+public final class com/davils/kiro/ui/ai/agent/AgentKt {
+	public static final fun Agent (Lcom/davils/kiro/ui/ai/agent/AgentProfile;ZLkotlin/jvm/functions/Function1;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/agent/AgentStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/agent/AgentProfile {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/agent/AgentProfile;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/agent/AgentProfile;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/agent/AgentProfile;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstructions ()Ljava/lang/String;
+	public final fun getModel ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOutputSchema ()Ljava/lang/String;
+	public final fun getTools ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/agent/AgentStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/icons/IconGraphic;FFLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JFLjava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/accordion/AccordionStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-abq_5rk (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/icons/IconGraphic;FFLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JFLjava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/accordion/AccordionStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;)Lcom/davils/kiro/ui/ai/agent/AgentStyle;
+	public static synthetic fun copy-abq_5rk$default (Lcom/davils/kiro/ui/ai/agent/AgentStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/icons/IconGraphic;FFLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JFLjava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/accordion/AccordionStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/agent/AgentStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccordion ()Lcom/davils/kiro/ui/components/accordion/AccordionStyle;
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getCode ()Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getDisclosure ()Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public final fun getHeaderGap-D9Ej5fM ()F
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getInstructionsColor-0d7_KjU ()J
+	public final fun getInstructionsLabel ()Ljava/lang/String;
+	public final fun getInstructionsStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getLabelColor-0d7_KjU ()J
+	public final fun getLabelGap-D9Ej5fM ()F
+	public final fun getLabelStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getModelBadge ()Lcom/davils/kiro/ui/components/badge/BadgeStyle;
+	public final fun getNameStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getOutputLabel ()Ljava/lang/String;
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getSectionGap-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getToolDescriptionColor-0d7_KjU ()J
+	public final fun getToolDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getToolNameStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getToolsLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/agent/AgentStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/agent/AgentStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/agent/AgentStyle;
+}
+
+public final class com/davils/kiro/ui/ai/agent/AgentStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/agent/AgentStyles;
+}
+
+public final class com/davils/kiro/ui/ai/agent/AgentStylesKt {
+	public static final fun agentStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/agent/AgentStyle;
+	public static final fun getAgentStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/ai/agent/AgentTool {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/agent/AgentTool;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/agent/AgentTool;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/agent/AgentTool;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSchema ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/artifact/ArtifactKt {
+	public static final fun Artifact (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ArtifactAction (Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLcom/davils/kiro/ui/ai/artifact/ArtifactStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ArtifactCloseAction (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ArtifactCopyAction (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ArtifactDownloadAction (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ArtifactRegenerateAction (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/artifact/ArtifactStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFFLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JJFFFLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-MJu5u2I (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFFLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JJFFFLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;
+	public static synthetic fun copy-MJu5u2I$default (Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFFLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JJFFFLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getActionGap-D9Ej5fM ()F
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getCloseIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getCloseLabel ()Ljava/lang/String;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getContentPadding-D9Ej5fM ()F
+	public final fun getCopyIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getCopyLabel ()Ljava/lang/String;
+	public final fun getDescriptionColor-0d7_KjU ()J
+	public final fun getDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getDividerColor-0d7_KjU ()J
+	public final fun getDividerWidth-D9Ej5fM ()F
+	public final fun getDownloadIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getDownloadLabel ()Ljava/lang/String;
+	public final fun getHeaderGap-D9Ej5fM ()F
+	public final fun getHeaderHorizontalPadding-D9Ej5fM ()F
+	public final fun getHeaderVerticalPadding-D9Ej5fM ()F
+	public final fun getRegenerateIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getRegenerateLabel ()Ljava/lang/String;
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getTitleColor-0d7_KjU ()J
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/artifact/ArtifactStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/artifact/ArtifactStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;
+}
+
+public final class com/davils/kiro/ui/ai/artifact/ArtifactStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/artifact/ArtifactStyles;
+}
+
+public final class com/davils/kiro/ui/ai/artifact/ArtifactStylesKt {
+	public static final fun artifactStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/artifact/ArtifactStyle;
+	public static final fun getArtifactStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/ai/canvas/CanvasControlsKt {
+	public static final fun CanvasControls (Lcom/davils/kiro/ui/ai/canvas/NodeCanvasState;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/canvas/CanvasStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CanvasPanel (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/canvas/CanvasStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/canvas/CanvasEdge {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;)Lcom/davils/kiro/ui/ai/canvas/CanvasEdge;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/canvas/CanvasEdge;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/canvas/CanvasEdge;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrom ()Ljava/lang/String;
+	public final fun getKind ()Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;
+	public final fun getTo ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/canvas/CanvasEdgeKind : java/lang/Enum {
+	public static final field Animated Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;
+	public static final field Solid Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;
+	public static final field Temporary Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;
+	public static fun values ()[Lcom/davils/kiro/ui/ai/canvas/CanvasEdgeKind;
+}
+
+public final class com/davils/kiro/ui/ai/canvas/CanvasNode {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/lang/String;JLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-MOpCEqE (Ljava/lang/String;JLjava/lang/String;)Lcom/davils/kiro/ui/ai/canvas/CanvasNode;
+	public static synthetic fun copy-MOpCEqE$default (Lcom/davils/kiro/ui/ai/canvas/CanvasNode;Ljava/lang/String;JLjava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/canvas/CanvasNode;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getPosition-RKDOV3M ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/canvas/CanvasStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JJFFJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JFJLcom/davils/kiro/ui/core/style/Border;JFJFFFJFJZFFFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-U49u3no (JJFFJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JFJLcom/davils/kiro/ui/core/style/Border;JFJFFFJFJZFFFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/canvas/CanvasStyle;
+	public static synthetic fun copy-U49u3no$default (Lcom/davils/kiro/ui/ai/canvas/CanvasStyle;JJFFJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JFJLcom/davils/kiro/ui/core/style/Border;JFJFFFJFJZFFFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lcom/davils/kiro/ui/ai/canvas/CanvasStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackground-0d7_KjU ()J
+	public final fun getControl ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getControlGap-D9Ej5fM ()F
+	public final fun getCurve-D9Ej5fM ()F
+	public final fun getDashGap-D9Ej5fM ()F
+	public final fun getDashLength-D9Ej5fM ()F
+	public final fun getEdgeColor-0d7_KjU ()J
+	public final fun getEdgeWidth-D9Ej5fM ()F
+	public final fun getFitIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getFitLabel ()Ljava/lang/String;
+	public final fun getFitPadding-D9Ej5fM ()F
+	public final fun getFlowColor-0d7_KjU ()J
+	public final fun getFlowPeriod-UwyO8pc ()J
+	public final fun getFlowSize-D9Ej5fM ()F
+	public final fun getGridColor-0d7_KjU ()J
+	public final fun getGridDotSize-D9Ej5fM ()F
+	public final fun getGridSpacing-D9Ej5fM ()F
+	public final fun getHandleBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getHandleColor-0d7_KjU ()J
+	public final fun getHandleSize-D9Ej5fM ()F
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getMoveStep-D9Ej5fM ()F
+	public final fun getNodeBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getNodeContainer-0d7_KjU ()J
+	public final fun getNodePadding-D9Ej5fM ()F
+	public final fun getNodeShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getNodeTextColor-0d7_KjU ()J
+	public final fun getNodeTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPanStep-D9Ej5fM ()F
+	public final fun getPanel ()Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;
+	public final fun getResetIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getResetLabel ()Ljava/lang/String;
+	public final fun getTemporaryColor-0d7_KjU ()J
+	public final fun getZoomInIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getZoomInLabel ()Ljava/lang/String;
+	public final fun getZoomOutIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getZoomOutLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isAnimated ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/canvas/CanvasStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/canvas/CanvasStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/canvas/CanvasStyle;
+}
+
+public final class com/davils/kiro/ui/ai/canvas/CanvasStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/canvas/CanvasStyles;
+}
+
+public final class com/davils/kiro/ui/ai/canvas/CanvasStylesKt {
+	public static final fun canvasStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/canvas/CanvasStyle;
+	public static final fun getCanvasStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/ai/canvas/NodeCanvasKt {
+	public static final fun NodeCanvas (Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/canvas/NodeCanvasState;Lcom/davils/kiro/ui/ai/canvas/CanvasStyle;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/canvas/NodeCanvasState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (FFF)V
+	public synthetic fun <init> (FFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun fit ()V
+	public final fun getMaxZoom ()F
+	public final fun getMinZoom ()F
+	public final fun getPan-F1C5BW0 ()J
+	public final fun getZoom ()F
+	public final fun getZoomStep ()F
+	public final fun panBy-k-4lQ0M (J)V
+	public final fun reset ()V
+	public final fun zoomBy-Uv8p0NA (FJ)V
+	public static synthetic fun zoomBy-Uv8p0NA$default (Lcom/davils/kiro/ui/ai/canvas/NodeCanvasState;FJILjava/lang/Object;)V
+	public final fun zoomIn ()V
+	public final fun zoomOut ()V
+}
+
+public final class com/davils/kiro/ui/ai/canvas/NodeCanvasStateKt {
+	public static final fun rememberNodeCanvasState (FFFLandroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/ai/canvas/NodeCanvasState;
+}
+
+public final class com/davils/kiro/ui/ai/chainofthought/ChainOfThoughtKt {
+	public static final fun ChainOfThought (Ljava/util/List;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyle;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/badge/BadgeStyle;FFFLcom/davils/kiro/ui/core/style/Border;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-JGTMz2s (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/badge/BadgeStyle;FFFLcom/davils/kiro/ui/core/style/Border;F)Lcom/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyle;
+	public static synthetic fun copy-JGTMz2s$default (Lcom/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/badge/BadgeStyle;FFFLcom/davils/kiro/ui/core/style/Border;FILjava/lang/Object;)Lcom/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActiveColor-0d7_KjU ()J
+	public final fun getActiveIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getActiveText ()Ljava/lang/String;
+	public final fun getConnector ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getConnectorGap-D9Ej5fM ()F
+	public final fun getDescriptionColor-0d7_KjU ()J
+	public final fun getDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getDisclosure ()Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public final fun getDoneColor-0d7_KjU ()J
+	public final fun getDoneIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getDoneText ()Ljava/lang/String;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getLabelStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPendingColor-0d7_KjU ()J
+	public final fun getPendingIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getPendingText ()Ljava/lang/String;
+	public final fun getResultBadge ()Lcom/davils/kiro/ui/components/badge/BadgeStyle;
+	public final fun getResultGap-D9Ej5fM ()F
+	public final fun getStepGap-D9Ej5fM ()F
+	public final fun getTextGap-D9Ej5fM ()F
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyle;
+}
+
+public final class com/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyles;
+}
+
+public final class com/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStylesKt {
+	public static final fun chainOfThoughtStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/chainofthought/ChainOfThoughtStyle;
+	public static final fun getChainOfThoughtStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/ai/chainofthought/StepState : java/lang/Enum {
+	public static final field Active Lcom/davils/kiro/ui/ai/chainofthought/StepState;
+	public static final field Done Lcom/davils/kiro/ui/ai/chainofthought/StepState;
+	public static final field Pending Lcom/davils/kiro/ui/ai/chainofthought/StepState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/ai/chainofthought/StepState;
+	public static fun values ()[Lcom/davils/kiro/ui/ai/chainofthought/StepState;
+}
+
+public final class com/davils/kiro/ui/ai/chainofthought/ThoughtStep {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/ai/chainofthought/StepState;Ljava/util/List;Lcom/davils/kiro/ui/icons/IconGraphic;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/ai/chainofthought/StepState;Ljava/util/List;Lcom/davils/kiro/ui/icons/IconGraphic;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/ai/chainofthought/StepState;Ljava/util/List;Lcom/davils/kiro/ui/icons/IconGraphic;)Lcom/davils/kiro/ui/ai/chainofthought/ThoughtStep;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/chainofthought/ThoughtStep;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/ai/chainofthought/StepState;Ljava/util/List;Lcom/davils/kiro/ui/icons/IconGraphic;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/chainofthought/ThoughtStep;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getResults ()Ljava/util/List;
+	public final fun getState ()Lcom/davils/kiro/ui/ai/chainofthought/StepState;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/chat/ChatKt {
+	public static final fun Chat (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/messagescroller/MessageScrollerState;ZLcom/davils/kiro/ui/ai/chat/ChatStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/chat/ChatStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JFFLcom/davils/kiro/ui/components/separator/SeparatorStyle;Lcom/davils/kiro/ui/components/messagescroller/MessageScrollerStyle;Lcom/davils/kiro/ui/components/empty/EmptyStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-ajzgl5Y (JFFLcom/davils/kiro/ui/components/separator/SeparatorStyle;Lcom/davils/kiro/ui/components/messagescroller/MessageScrollerStyle;Lcom/davils/kiro/ui/components/empty/EmptyStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/chat/ChatStyle;
+	public static synthetic fun copy-ajzgl5Y$default (Lcom/davils/kiro/ui/ai/chat/ChatStyle;JFFLcom/davils/kiro/ui/components/separator/SeparatorStyle;Lcom/davils/kiro/ui/components/messagescroller/MessageScrollerStyle;Lcom/davils/kiro/ui/components/empty/EmptyStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/chat/ChatStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getContentMaxWidth-D9Ej5fM ()F
+	public final fun getEmpty ()Lcom/davils/kiro/ui/components/empty/EmptyStyle;
+	public final fun getEmptyDescription ()Ljava/lang/String;
+	public final fun getEmptyIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getEmptyTitle ()Ljava/lang/String;
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getScroller ()Lcom/davils/kiro/ui/components/messagescroller/MessageScrollerStyle;
+	public final fun getSeparator ()Lcom/davils/kiro/ui/components/separator/SeparatorStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/chat/ChatStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/chat/ChatStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/chat/ChatStyle;
+}
+
+public final class com/davils/kiro/ui/ai/chat/ChatStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/chat/ChatStyles;
+}
+
+public final class com/davils/kiro/ui/ai/chat/ChatStylesKt {
+	public static final fun chatStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/chat/ChatStyle;
+	public static final fun getChatStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/ai/checkpoint/CheckpointKt {
+	public static final fun Checkpoint (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLcom/davils/kiro/ui/ai/checkpoint/CheckpointStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/checkpoint/CheckpointStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/icons/IconGraphic;FJLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/separator/SeparatorStyle;FLandroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-lCjOmNk (Lcom/davils/kiro/ui/icons/IconGraphic;FJLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/separator/SeparatorStyle;FLandroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/checkpoint/CheckpointStyle;
+	public static synthetic fun copy-lCjOmNk$default (Lcom/davils/kiro/ui/ai/checkpoint/CheckpointStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FJLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/separator/SeparatorStyle;FLandroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/checkpoint/CheckpointStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getButton ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getHint ()Ljava/lang/String;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconColor-0d7_KjU ()J
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getRestoreLabel ()Ljava/lang/String;
+	public final fun getSeparator ()Lcom/davils/kiro/ui/components/separator/SeparatorStyle;
+	public final fun getTextColor-0d7_KjU ()J
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/checkpoint/CheckpointStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/checkpoint/CheckpointStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/checkpoint/CheckpointStyle;
+}
+
+public final class com/davils/kiro/ui/ai/checkpoint/CheckpointStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/checkpoint/CheckpointStyles;
+}
+
+public final class com/davils/kiro/ui/ai/checkpoint/CheckpointStylesKt {
+	public static final fun checkpointStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/checkpoint/CheckpointStyle;
+	public static final fun getCheckpointStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/ai/confirmation/ConfirmationKt {
+	public static final fun Confirmation (Ljava/lang/String;Lcom/davils/kiro/ui/ai/confirmation/Decision;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/confirmation/ConfirmationStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/icons/IconGraphic;FJLjava/lang/String;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLjava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-WCQf6jE (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/icons/IconGraphic;FJLjava/lang/String;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLjava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJ)Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyle;
+	public static synthetic fun copy-WCQf6jE$default (Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/icons/IconGraphic;FJLjava/lang/String;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLjava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJILjava/lang/Object;)Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActionGap-D9Ej5fM ()F
+	public final fun getApproveButton ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getApproveLabel ()Ljava/lang/String;
+	public final fun getApprovedColor-0d7_KjU ()J
+	public final fun getApprovedIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getApprovedLabel ()Ljava/lang/String;
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconColor-0d7_KjU ()J
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getRejectButton ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getRejectLabel ()Ljava/lang/String;
+	public final fun getRejectedColor-0d7_KjU ()J
+	public final fun getRejectedIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getRejectedLabel ()Ljava/lang/String;
+	public final fun getRequestColor-0d7_KjU ()J
+	public final fun getRequestStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/confirmation/ConfirmationStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyle;
+}
+
+public final class com/davils/kiro/ui/ai/confirmation/ConfirmationStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyles;
+}
+
+public final class com/davils/kiro/ui/ai/confirmation/ConfirmationStylesKt {
+	public static final fun confirmationStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyle;
+	public static final fun getConfirmationStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/ai/confirmation/Decision : java/lang/Enum {
+	public static final field Approved Lcom/davils/kiro/ui/ai/confirmation/Decision;
+	public static final field Rejected Lcom/davils/kiro/ui/ai/confirmation/Decision;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/ai/confirmation/Decision;
+	public static fun values ()[Lcom/davils/kiro/ui/ai/confirmation/Decision;
+}
+
+public final class com/davils/kiro/ui/ai/context/ContextKt {
+	public static final fun Context (Lcom/davils/kiro/ui/ai/context/ContextUsage;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/context/ContextStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/context/ContextStyle {
+	public static final field $stable I
+	public synthetic fun <init> (FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/state/StateValue;Landroidx/compose/animation/core/AnimationSpec;FFJJJJFFLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/tooltip/TooltipStyle;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FFLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/progress/ProgressStyle;JFLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-idSVgx4 (FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/state/StateValue;Landroidx/compose/animation/core/AnimationSpec;FFJJJJFFLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/tooltip/TooltipStyle;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FFLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/progress/ProgressStyle;JFLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;)Lcom/davils/kiro/ui/ai/context/ContextStyle;
+	public static synthetic fun copy-idSVgx4$default (Lcom/davils/kiro/ui/ai/context/ContextStyle;FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/state/StateValue;Landroidx/compose/animation/core/AnimationSpec;FFJJJJFFLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/tooltip/TooltipStyle;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FFLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/progress/ProgressStyle;JFLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;IILjava/lang/Object;)Lcom/davils/kiro/ui/ai/context/ContextStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCacheLabel ()Ljava/lang/String;
+	public final fun getCard ()Lcom/davils/kiro/ui/components/tooltip/TooltipStyle;
+	public final fun getCardGap-D9Ej5fM ()F
+	public final fun getCardPlacement ()Lcom/davils/kiro/ui/components/primitive/overlay/Placement;
+	public final fun getCardWidth-D9Ej5fM ()F
+	public final fun getColorAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getCost ()Lkotlin/jvm/functions/Function1;
+	public final fun getCostLabel ()Ljava/lang/String;
+	public final fun getCriticalAt ()F
+	public final fun getCriticalColor-0d7_KjU ()J
+	public final fun getDividerColor-0d7_KjU ()J
+	public final fun getDividerWidth-D9Ej5fM ()F
+	public final fun getInputLabel ()Ljava/lang/String;
+	public final fun getLabelColor-0d7_KjU ()J
+	public final fun getLabelStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getMeter ()Lcom/davils/kiro/ui/components/progress/ProgressStyle;
+	public final fun getNormalColor-0d7_KjU ()J
+	public final fun getOutputLabel ()Ljava/lang/String;
+	public final fun getPanel ()Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;
+	public final fun getPercent ()Lkotlin/jvm/functions/Function1;
+	public final fun getPercentColor-0d7_KjU ()J
+	public final fun getPercentStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getReasoningLabel ()Ljava/lang/String;
+	public final fun getRingAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getRingSize-D9Ej5fM ()F
+	public final fun getRingThickness-D9Ej5fM ()F
+	public final fun getSummary ()Lkotlin/jvm/functions/Function3;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTitleColor-0d7_KjU ()J
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTokens ()Lkotlin/jvm/functions/Function1;
+	public final fun getTrackColor-0d7_KjU ()J
+	public final fun getTriggerContainer ()Lcom/davils/kiro/ui/core/state/StateValue;
+	public final fun getTriggerGap-D9Ej5fM ()F
+	public final fun getTriggerHeight-D9Ej5fM ()F
+	public final fun getTriggerPadding-D9Ej5fM ()F
+	public final fun getTriggerShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getUsage ()Lkotlin/jvm/functions/Function2;
+	public final fun getValueColor-0d7_KjU ()J
+	public final fun getValueStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getWarningAt ()F
+	public final fun getWarningColor-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/context/ContextStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/context/ContextStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/context/ContextStyle;
+}
+
+public final class com/davils/kiro/ui/ai/context/ContextStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/context/ContextStyles;
+}
+
+public final class com/davils/kiro/ui/ai/context/ContextStylesKt {
+	public static final fun contextStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/context/ContextStyle;
+	public static final fun getContextStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/ai/context/ContextUsage {
+	public static final field $stable I
+	public fun <init> (JJLjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Lcom/davils/kiro/translation/core/number/Money;)V
+	public synthetic fun <init> (JJLjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Lcom/davils/kiro/translation/core/number/Money;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (JJLjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Lcom/davils/kiro/translation/core/number/Money;)Lcom/davils/kiro/ui/ai/context/ContextUsage;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/context/ContextUsage;JJLjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Lcom/davils/kiro/translation/core/number/Money;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/context/ContextUsage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCachedTokens ()Ljava/lang/Long;
+	public final fun getCost ()Lcom/davils/kiro/translation/core/number/Money;
+	public final fun getInputTokens ()Ljava/lang/Long;
+	public final fun getMaxTokens ()J
+	public final fun getOutputTokens ()Ljava/lang/Long;
+	public final fun getReasoningTokens ()Ljava/lang/Long;
+	public final fun getUsedTokens ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/disclosure/DisclosureStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/icons/IconGraphic;FFJJFFFLandroidx/compose/ui/graphics/Shape;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Lcom/davils/kiro/ui/components/collapsible/CollapsibleStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-mgqlON8 (Lcom/davils/kiro/ui/icons/IconGraphic;FFJJFFFLandroidx/compose/ui/graphics/Shape;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Lcom/davils/kiro/ui/components/collapsible/CollapsibleStyle;)Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public static synthetic fun copy-mgqlON8$default (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FFJJFFFLandroidx/compose/ui/graphics/Shape;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Lcom/davils/kiro/ui/components/collapsible/CollapsibleStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChevron ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getChevronSize-D9Ej5fM ()F
+	public final fun getChevronTurn ()F
+	public final fun getColorAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getContentGap-D9Ej5fM ()F
+	public final fun getFocusShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getHeaderColor-0d7_KjU ()J
+	public final fun getHeaderGap-D9Ej5fM ()F
+	public final fun getHeaderHoverColor-0d7_KjU ()J
+	public final fun getHeaderVerticalPadding-D9Ej5fM ()F
+	public final fun getMotion ()Lcom/davils/kiro/ui/components/collapsible/CollapsibleStyle;
+	public final fun getTurnAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/generatedimage/GeneratedImageKt {
+	public static final fun GeneratedImage (Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/generatedimage/GeneratedImageStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GeneratedImage (Ljava/lang/String;ZLandroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/generatedimage/GeneratedImageStyle;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/generatedimage/GeneratedImageStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;JFLcom/davils/kiro/ui/components/skeleton/SkeletonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FJLjava/lang/String;Landroidx/compose/ui/text/TextStyle;FFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-vzXwvz8 (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;JFLcom/davils/kiro/ui/components/skeleton/SkeletonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FJLjava/lang/String;Landroidx/compose/ui/text/TextStyle;FFF)Lcom/davils/kiro/ui/ai/generatedimage/GeneratedImageStyle;
+	public static synthetic fun copy-vzXwvz8$default (Lcom/davils/kiro/ui/ai/generatedimage/GeneratedImageStyle;Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;JFLcom/davils/kiro/ui/components/skeleton/SkeletonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FJLjava/lang/String;Landroidx/compose/ui/text/TextStyle;FFFILjava/lang/Object;)Lcom/davils/kiro/ui/ai/generatedimage/GeneratedImageStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActionsGap-D9Ej5fM ()F
+	public final fun getActionsSpacing-D9Ej5fM ()F
+	public final fun getAspectRatio ()F
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getLoadingColor-0d7_KjU ()J
+	public final fun getLoadingGap-D9Ej5fM ()F
+	public final fun getLoadingIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getLoadingIconSize-D9Ej5fM ()F
+	public final fun getLoadingText ()Ljava/lang/String;
+	public final fun getLoadingTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPlaceholderColor-0d7_KjU ()J
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getSkeleton ()Lcom/davils/kiro/ui/components/skeleton/SkeletonStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/generatedimage/GeneratedImageStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/generatedimage/GeneratedImageStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/generatedimage/GeneratedImageStyle;
+}
+
+public final class com/davils/kiro/ui/ai/generatedimage/GeneratedImageStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/generatedimage/GeneratedImageStyles;
+}
+
+public final class com/davils/kiro/ui/ai/generatedimage/GeneratedImageStylesKt {
+	public static final fun generatedImageStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/generatedimage/GeneratedImageStyle;
+	public static final fun getGeneratedImageStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/ai/inlinecitation/InlineCitationKt {
+	public static final fun InlineCitation (Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/ai/inlinecitation/InlineCitationStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/inlinecitation/InlineCitationStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JJJLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;JLkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/tooltip/TooltipStyle;FFLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-hYbbp0E (JJJLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;JLkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/tooltip/TooltipStyle;FFLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;)Lcom/davils/kiro/ui/ai/inlinecitation/InlineCitationStyle;
+	public static synthetic fun copy-hYbbp0E$default (Lcom/davils/kiro/ui/ai/inlinecitation/InlineCitationStyle;JJJLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;JLkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/tooltip/TooltipStyle;FFLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/inlinecitation/InlineCitationStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCardGap-D9Ej5fM ()F
+	public final fun getCardWidth-D9Ej5fM ()F
+	public final fun getDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getLabel ()Lkotlin/jvm/functions/Function3;
+	public final fun getMore ()Lkotlin/jvm/functions/Function1;
+	public final fun getNextIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getNextLabel ()Ljava/lang/String;
+	public final fun getPage ()Lkotlin/jvm/functions/Function2;
+	public final fun getPagerIconSize-D9Ej5fM ()F
+	public final fun getPagerStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPillColor-0d7_KjU ()J
+	public final fun getPillHorizontalPadding-D9Ej5fM ()F
+	public final fun getPillHoverColor-0d7_KjU ()J
+	public final fun getPillPressedColor-0d7_KjU ()J
+	public final fun getPillShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getPillTextColor-0d7_KjU ()J
+	public final fun getPillTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPillVerticalPadding-D9Ej5fM ()F
+	public final fun getPreviousIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getPreviousLabel ()Ljava/lang/String;
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTooltip ()Lcom/davils/kiro/ui/components/tooltip/TooltipStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/inlinecitation/InlineCitationStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/inlinecitation/InlineCitationStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/inlinecitation/InlineCitationStyle;
+}
+
+public final class com/davils/kiro/ui/ai/inlinecitation/InlineCitationStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/inlinecitation/InlineCitationStyles;
+}
+
+public final class com/davils/kiro/ui/ai/inlinecitation/InlineCitationStylesKt {
+	public static final fun getInlineCitationStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun inlineCitationStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/inlinecitation/InlineCitationStyle;
+}
+
+public final class com/davils/kiro/ui/ai/messagebranch/MessageBranchKt {
+	public static final fun MessageBranch (IILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/message/MessageAlign;Lcom/davils/kiro/ui/ai/messagebranch/MessageBranchStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun MessageBranchSelector (IILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/messagebranch/MessageBranchStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/messagebranch/MessageBranchStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;FFLandroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-CbYOaug (Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;FFLandroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)Lcom/davils/kiro/ui/ai/messagebranch/MessageBranchStyle;
+	public static synthetic fun copy-CbYOaug$default (Lcom/davils/kiro/ui/ai/messagebranch/MessageBranchStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;FFLandroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/messagebranch/MessageBranchStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getButton ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getContentGap-D9Ej5fM ()F
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getNextIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getNextLabel ()Ljava/lang/String;
+	public final fun getPosition ()Lkotlin/jvm/functions/Function2;
+	public final fun getPreviousIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getPreviousLabel ()Ljava/lang/String;
+	public final fun getSpoken ()Lkotlin/jvm/functions/Function2;
+	public final fun getTextColor-0d7_KjU ()J
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/messagebranch/MessageBranchStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/messagebranch/MessageBranchStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/messagebranch/MessageBranchStyle;
+}
+
+public final class com/davils/kiro/ui/ai/messagebranch/MessageBranchStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/messagebranch/MessageBranchStyles;
+}
+
+public final class com/davils/kiro/ui/ai/messagebranch/MessageBranchStylesKt {
+	public static final fun getMessageBranchStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun messageBranchStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/messagebranch/MessageBranchStyle;
+}
+
+public final class com/davils/kiro/ui/ai/micselector/MicSelectorKt {
+	public static final fun MicSelector (Ljava/util/List;Lcom/davils/kiro/ui/ai/micselector/Microphone;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;Lcom/davils/kiro/ui/ai/micselector/MicSelectorStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/micselector/MicSelectorStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/combobox/ComboboxStyle;FFLandroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/icons/IconGraphic;FJLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/button/ButtonStyle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-gnsDSfc (Lcom/davils/kiro/ui/components/combobox/ComboboxStyle;FFLandroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/icons/IconGraphic;FJLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/button/ButtonStyle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/ui/ai/micselector/MicSelectorStyle;
+	public static synthetic fun copy-gnsDSfc$default (Lcom/davils/kiro/ui/ai/micselector/MicSelectorStyle;Lcom/davils/kiro/ui/components/combobox/ComboboxStyle;FFLandroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/icons/IconGraphic;FJLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/components/button/ButtonStyle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/micselector/MicSelectorStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllow ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getAllowLabel ()Ljava/lang/String;
+	public final fun getCombobox ()Lcom/davils/kiro/ui/components/combobox/ComboboxStyle;
+	public final fun getDeviceName ()Lkotlin/jvm/functions/Function1;
+	public final fun getEmptyText ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getNoDevicesText ()Ljava/lang/String;
+	public final fun getPermissionBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getPermissionContainer-0d7_KjU ()J
+	public final fun getPermissionGap-D9Ej5fM ()F
+	public final fun getPermissionIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getPermissionIconColor-0d7_KjU ()J
+	public final fun getPermissionIconSize-D9Ej5fM ()F
+	public final fun getPermissionPadding-D9Ej5fM ()F
+	public final fun getPermissionShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getPermissionText ()Ljava/lang/String;
+	public final fun getPermissionTextColor-0d7_KjU ()J
+	public final fun getPermissionTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPlaceholder ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/micselector/MicSelectorStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/micselector/MicSelectorStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/micselector/MicSelectorStyle;
+}
+
+public final class com/davils/kiro/ui/ai/micselector/MicSelectorStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/micselector/MicSelectorStyles;
+}
+
+public final class com/davils/kiro/ui/ai/micselector/MicSelectorStylesKt {
+	public static final fun getMicSelectorStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun micSelectorStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/micselector/MicSelectorStyle;
+}
+
+public final class com/davils/kiro/ui/ai/micselector/Microphone {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Z)Lcom/davils/kiro/ui/ai/micselector/Microphone;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/micselector/Microphone;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lcom/davils/kiro/ui/ai/micselector/Microphone;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isDefault ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/modelselector/ModelOption {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/davils/kiro/ui/ai/modelselector/ModelOption;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/modelselector/ModelOption;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/modelselector/ModelOption;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getKeywords ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/modelselector/ModelSelectorKt {
+	public static final fun ModelSelector (ZLkotlin/jvm/functions/Function1;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/modelselector/ModelSelectorStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ModelSelectorTrigger (Lkotlin/jvm/functions/Function0;Lcom/davils/kiro/ui/ai/modelselector/ModelOption;Landroidx/compose/ui/Modifier;ZLcom/davils/kiro/ui/ai/modelselector/ModelSelectorStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/modelselector/ModelSelectorStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/input/InputStyle;FFLandroidx/compose/ui/text/TextStyle;JFLandroidx/compose/ui/graphics/Shape;FFFJLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;JFLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;FLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-TAAD8oc (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/input/InputStyle;FFLandroidx/compose/ui/text/TextStyle;JFLandroidx/compose/ui/graphics/Shape;FFFJLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;JFLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;FLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;)Lcom/davils/kiro/ui/ai/modelselector/ModelSelectorStyle;
+	public static synthetic fun copy-TAAD8oc$default (Lcom/davils/kiro/ui/ai/modelselector/ModelSelectorStyle;Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/input/InputStyle;FFLandroidx/compose/ui/text/TextStyle;JFLandroidx/compose/ui/graphics/Shape;FFFJLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;JFLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;FLcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/modelselector/ModelSelectorStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCheckColor-0d7_KjU ()J
+	public final fun getCheckIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getDescriptionColor-0d7_KjU ()J
+	public final fun getDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getDialog ()Lcom/davils/kiro/ui/components/dialog/DialogStyle;
+	public final fun getEmptyColor-0d7_KjU ()J
+	public final fun getEmptyStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getEmptyText ()Ljava/lang/String;
+	public final fun getFocusRing ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getHeadingColor-0d7_KjU ()J
+	public final fun getHeadingPadding-D9Ej5fM ()F
+	public final fun getHeadingStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getListGap-D9Ej5fM ()F
+	public final fun getListMaxHeight-D9Ej5fM ()F
+	public final fun getLogoSize-D9Ej5fM ()F
+	public final fun getPlaceholder ()Ljava/lang/String;
+	public final fun getResults ()Lkotlin/jvm/functions/Function1;
+	public final fun getRowGap-D9Ej5fM ()F
+	public final fun getRowHeight-D9Ej5fM ()F
+	public final fun getRowHighlight-0d7_KjU ()J
+	public final fun getRowPadding-D9Ej5fM ()F
+	public final fun getRowShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getSearch ()Lcom/davils/kiro/ui/components/input/InputStyle;
+	public final fun getTextColor-0d7_KjU ()J
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTrigger ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getTriggerIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/modelselector/ModelSelectorStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/modelselector/ModelSelectorStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/modelselector/ModelSelectorStyle;
+}
+
+public final class com/davils/kiro/ui/ai/modelselector/ModelSelectorStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/modelselector/ModelSelectorStyles;
+}
+
+public final class com/davils/kiro/ui/ai/modelselector/ModelSelectorStylesKt {
+	public static final fun getModelSelectorStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun modelSelectorStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/modelselector/ModelSelectorStyle;
+}
+
+public final class com/davils/kiro/ui/ai/openinchat/OpenInChatKt {
+	public static final fun OpenInChat (Ljava/lang/String;Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;ZLcom/davils/kiro/ui/ai/openinchat/OpenInChatStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/openinchat/OpenInChatStyle {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/components/menu/MenuStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun copy (Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/components/menu/MenuStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/openinchat/OpenInChatStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/openinchat/OpenInChatStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/components/menu/MenuStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/openinchat/OpenInChatStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCopyIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getCopyLabel ()Ljava/lang/String;
+	public final fun getHeading ()Ljava/lang/String;
+	public final fun getMenu ()Lcom/davils/kiro/ui/components/menu/MenuStyle;
+	public final fun getTrigger ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getTriggerIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getTriggerLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/openinchat/OpenInChatStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/openinchat/OpenInChatStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/openinchat/OpenInChatStyle;
+}
+
+public final class com/davils/kiro/ui/ai/openinchat/OpenInChatStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/openinchat/OpenInChatStyles;
+}
+
+public final class com/davils/kiro/ui/ai/openinchat/OpenInChatStylesKt {
+	public static final fun getOpenInChatStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun openInChatStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/openinchat/OpenInChatStyle;
+}
+
+public final class com/davils/kiro/ui/ai/openinchat/OpenInChatTarget {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/icons/IconGraphic;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/icons/IconGraphic;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/icons/IconGraphic;)Lcom/davils/kiro/ui/ai/openinchat/OpenInChatTarget;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/openinchat/OpenInChatTarget;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/icons/IconGraphic;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/openinchat/OpenInChatTarget;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getOnOpen ()Lkotlin/jvm/functions/Function1;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/persona/PersonaKt {
+	public static final fun Persona (Lcom/davils/kiro/ui/ai/persona/PersonaState;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/persona/PersonaStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/persona/PersonaState : java/lang/Enum {
+	public static final field Asleep Lcom/davils/kiro/ui/ai/persona/PersonaState;
+	public static final field Idle Lcom/davils/kiro/ui/ai/persona/PersonaState;
+	public static final field Listening Lcom/davils/kiro/ui/ai/persona/PersonaState;
+	public static final field Speaking Lcom/davils/kiro/ui/ai/persona/PersonaState;
+	public static final field Thinking Lcom/davils/kiro/ui/ai/persona/PersonaState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/ai/persona/PersonaState;
+	public static fun values ()[Lcom/davils/kiro/ui/ai/persona/PersonaState;
+}
+
+public final class com/davils/kiro/ui/ai/persona/PersonaStyle {
+	public static final field $stable I
+	public synthetic fun <init> (FJJJJFFIJJJLandroidx/compose/animation/core/AnimationSpec;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-eR_WwqU (FJJJJFFIJJJLandroidx/compose/animation/core/AnimationSpec;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/persona/PersonaStyle;
+	public static synthetic fun copy-eR_WwqU$default (Lcom/davils/kiro/ui/ai/persona/PersonaStyle;FJJJJFFIJJJLandroidx/compose/animation/core/AnimationSpec;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/persona/PersonaStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAsleepColor-0d7_KjU ()J
+	public final fun getAsleepText ()Ljava/lang/String;
+	public final fun getBreathPeriod-UwyO8pc ()J
+	public final fun getDiscColor-0d7_KjU ()J
+	public final fun getDotColor-0d7_KjU ()J
+	public final fun getDotCount ()I
+	public final fun getDotSize-D9Ej5fM ()F
+	public final fun getIdleText ()Ljava/lang/String;
+	public final fun getListeningText ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOrbitPeriod-UwyO8pc ()J
+	public final fun getPulsePeriod-UwyO8pc ()J
+	public final fun getRingColor-0d7_KjU ()J
+	public final fun getRingWidth-D9Ej5fM ()F
+	public final fun getSize-D9Ej5fM ()F
+	public final fun getSpeakingText ()Ljava/lang/String;
+	public final fun getThinkingText ()Ljava/lang/String;
+	public final fun getTransition ()Landroidx/compose/animation/core/AnimationSpec;
+	public fun hashCode ()I
+	public final fun isAnimated ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/persona/PersonaStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/persona/PersonaStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/persona/PersonaStyle;
+}
+
+public final class com/davils/kiro/ui/ai/persona/PersonaStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/persona/PersonaStyles;
+}
+
+public final class com/davils/kiro/ui/ai/persona/PersonaStylesKt {
+	public static final fun getPersonaStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun personaStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/persona/PersonaStyle;
+}
+
+public final class com/davils/kiro/ui/ai/plan/PlanKt {
+	public static final fun Plan (Lcom/davils/kiro/ui/ai/plan/PlanOutline;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLcom/davils/kiro/ui/ai/plan/PlanStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/plan/PlanOutline {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/plan/PlanOutline;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/plan/PlanOutline;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/plan/PlanOutline;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getSteps ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/plan/PlanStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JJLkotlin/jvm/functions/Function1;FFFFJJLandroidx/compose/animation/core/Easing;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-Jk1mY2I (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JJLkotlin/jvm/functions/Function1;FFFFJJLandroidx/compose/animation/core/Easing;Z)Lcom/davils/kiro/ui/ai/plan/PlanStyle;
+	public static synthetic fun copy-Jk1mY2I$default (Lcom/davils/kiro/ui/ai/plan/PlanStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JJLkotlin/jvm/functions/Function1;FFFFJJLandroidx/compose/animation/core/Easing;ZILjava/lang/Object;)Lcom/davils/kiro/ui/ai/plan/PlanStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getDescriptionColor-0d7_KjU ()J
+	public final fun getDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getDisclosure ()Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public final fun getFooterGap-D9Ej5fM ()F
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getIndent-D9Ej5fM ()F
+	public final fun getNumberColor-0d7_KjU ()J
+	public final fun getNumberGap-D9Ej5fM ()F
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getShimmerColor-0d7_KjU ()J
+	public final fun getShimmerEasing ()Landroidx/compose/animation/core/Easing;
+	public final fun getShimmerPeriod-UwyO8pc ()J
+	public final fun getStepColor-0d7_KjU ()J
+	public final fun getStepGap-D9Ej5fM ()F
+	public final fun getStepNumber ()Lkotlin/jvm/functions/Function1;
+	public final fun getStepStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public final fun isShimmering ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/plan/PlanStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/plan/PlanStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/plan/PlanStyle;
+}
+
+public final class com/davils/kiro/ui/ai/plan/PlanStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/plan/PlanStyles;
+}
+
+public final class com/davils/kiro/ui/ai/plan/PlanStylesKt {
+	public static final fun getPlanStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun planStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/plan/PlanStyle;
+}
+
+public final class com/davils/kiro/ui/ai/promptinput/PromptAttachment {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/attachment/AttachmentState;Lcom/davils/kiro/ui/icons/IconGraphic;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/attachment/AttachmentState;Lcom/davils/kiro/ui/icons/IconGraphic;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/attachment/AttachmentState;Lcom/davils/kiro/ui/icons/IconGraphic;)Lcom/davils/kiro/ui/ai/promptinput/PromptAttachment;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/promptinput/PromptAttachment;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/attachment/AttachmentState;Lcom/davils/kiro/ui/icons/IconGraphic;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/promptinput/PromptAttachment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getState ()Lcom/davils/kiro/ui/components/attachment/AttachmentState;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/promptinput/PromptInputHandlers {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;)Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDropTarget ()Landroidx/compose/ui/Modifier;
+	public final fun getOnAttach ()Lkotlin/jvm/functions/Function0;
+	public final fun getOnPaste ()Lkotlin/jvm/functions/Function0;
+	public final fun getOnStop ()Lkotlin/jvm/functions/Function0;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/promptinput/PromptInputKt {
+	public static final fun PromptInput (Lcom/davils/kiro/ui/ai/promptinput/PromptInputState;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/promptinput/PromptStatus;Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;ZLcom/davils/kiro/ui/ai/promptinput/PromptInputStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/promptinput/PromptInputState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun attach (Lcom/davils/kiro/ui/ai/promptinput/PromptAttachment;)V
+	public final fun clear ()V
+	public final fun getAttachments ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public final fun isEmpty ()Z
+	public final fun remove (Ljava/lang/String;)V
+	public final fun setText (Ljava/lang/String;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/promptinput/PromptInputStateKt {
+	public static final fun rememberPromptInputState (Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/ai/promptinput/PromptInputState;
+}
+
+public final class com/davils/kiro/ui/ai/promptinput/PromptInputStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/components/input/InputStyle;Lcom/davils/kiro/ui/components/attachment/AttachmentStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/spinner/SpinnerStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-rkLdkZA (JLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/components/input/InputStyle;Lcom/davils/kiro/ui/components/attachment/AttachmentStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/spinner/SpinnerStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/ui/ai/promptinput/PromptInputStyle;
+	public static synthetic fun copy-rkLdkZA$default (Lcom/davils/kiro/ui/ai/promptinput/PromptInputStyle;JLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/components/input/InputStyle;Lcom/davils/kiro/ui/components/attachment/AttachmentStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/spinner/SpinnerStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/promptinput/PromptInputStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttachIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getAttachLabel ()Ljava/lang/String;
+	public final fun getAttachment ()Lcom/davils/kiro/ui/components/attachment/AttachmentStyle;
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getField ()Lcom/davils/kiro/ui/components/input/InputStyle;
+	public final fun getFocusRing ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getPlaceholder ()Ljava/lang/String;
+	public final fun getRemoveIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getRemoveLabel ()Lkotlin/jvm/functions/Function1;
+	public final fun getRetryIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getRetryLabel ()Ljava/lang/String;
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getSpinner ()Lcom/davils/kiro/ui/components/spinner/SpinnerStyle;
+	public final fun getStopIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getStopLabel ()Ljava/lang/String;
+	public final fun getSubmit ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getSubmitIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getSubmitLabel ()Ljava/lang/String;
+	public final fun getTool ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/promptinput/PromptInputStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/promptinput/PromptInputStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/promptinput/PromptInputStyle;
+}
+
+public final class com/davils/kiro/ui/ai/promptinput/PromptInputStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/promptinput/PromptInputStyles;
+}
+
+public final class com/davils/kiro/ui/ai/promptinput/PromptInputStylesKt {
+	public static final fun getPromptInputStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun promptInputStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/promptinput/PromptInputStyle;
+}
+
+public final class com/davils/kiro/ui/ai/promptinput/PromptStatus : java/lang/Enum {
+	public static final field Error Lcom/davils/kiro/ui/ai/promptinput/PromptStatus;
+	public static final field Ready Lcom/davils/kiro/ui/ai/promptinput/PromptStatus;
+	public static final field Streaming Lcom/davils/kiro/ui/ai/promptinput/PromptStatus;
+	public static final field Submitted Lcom/davils/kiro/ui/ai/promptinput/PromptStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/ai/promptinput/PromptStatus;
+	public static fun values ()[Lcom/davils/kiro/ui/ai/promptinput/PromptStatus;
+}
+
+public final class com/davils/kiro/ui/ai/queue/QueueItemState : java/lang/Enum {
+	public static final field Active Lcom/davils/kiro/ui/ai/queue/QueueItemState;
+	public static final field Done Lcom/davils/kiro/ui/ai/queue/QueueItemState;
+	public static final field Pending Lcom/davils/kiro/ui/ai/queue/QueueItemState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/ai/queue/QueueItemState;
+	public static fun values ()[Lcom/davils/kiro/ui/ai/queue/QueueItemState;
+}
+
+public final class com/davils/kiro/ui/ai/queue/QueueKt {
+	public static final fun Queue (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/queue/QueueStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun QueueItem (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/queue/QueueItemState;Ljava/lang/String;Lcom/davils/kiro/ui/ai/queue/QueueStyle;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun QueueItemAction (Lkotlin/jvm/functions/Function0;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/queue/QueueStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun QueueSection (Ljava/lang/String;ILandroidx/compose/ui/Modifier;ZLcom/davils/kiro/ui/ai/queue/QueueStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/queue/QueueStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/components/collapsible/CollapsibleStyle;FFLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;FJLcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFJLandroidx/compose/ui/text/TextStyle;JJLandroidx/compose/ui/text/style/TextDecoration;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJJLcom/davils/kiro/ui/components/button/ButtonStyle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-j48qzbY (JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/components/collapsible/CollapsibleStyle;FFLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;FJLcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFJLandroidx/compose/ui/text/TextStyle;JJLandroidx/compose/ui/text/style/TextDecoration;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJJLcom/davils/kiro/ui/components/button/ButtonStyle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/queue/QueueStyle;
+	public static synthetic fun copy-j48qzbY$default (Lcom/davils/kiro/ui/ai/queue/QueueStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFLcom/davils/kiro/ui/components/collapsible/CollapsibleStyle;FFLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;FJLcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FFJLandroidx/compose/ui/text/TextStyle;JJLandroidx/compose/ui/text/style/TextDecoration;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJJLcom/davils/kiro/ui/components/button/ButtonStyle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lcom/davils/kiro/ui/ai/queue/QueueStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getActiveColor-0d7_KjU ()J
+	public final fun getActiveIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getActiveLabel ()Ljava/lang/String;
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getCollapsedIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getCollapsible ()Lcom/davils/kiro/ui/components/collapsible/CollapsibleStyle;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getCount ()Lcom/davils/kiro/ui/components/badge/BadgeStyle;
+	public final fun getDescriptionColor-0d7_KjU ()J
+	public final fun getDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getDoneColor-0d7_KjU ()J
+	public final fun getDoneDecoration ()Landroidx/compose/ui/text/style/TextDecoration;
+	public final fun getDoneIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getDoneIconColor-0d7_KjU ()J
+	public final fun getDoneLabel ()Ljava/lang/String;
+	public final fun getExpandedIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getFocusRing ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getHeaderColor-0d7_KjU ()J
+	public final fun getHeaderGap-D9Ej5fM ()F
+	public final fun getHeaderHeight-D9Ej5fM ()F
+	public final fun getHeaderStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getIconColor-0d7_KjU ()J
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getItemGap-D9Ej5fM ()F
+	public final fun getItemHover-0d7_KjU ()J
+	public final fun getItemPadding-D9Ej5fM ()F
+	public final fun getItemShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getPendingColor-0d7_KjU ()J
+	public final fun getPendingIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getPendingLabel ()Ljava/lang/String;
+	public final fun getSectionGap-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getTextColor-0d7_KjU ()J
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/queue/QueueStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/queue/QueueStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/queue/QueueStyle;
+}
+
+public final class com/davils/kiro/ui/ai/queue/QueueStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/queue/QueueStyles;
+}
+
+public final class com/davils/kiro/ui/ai/queue/QueueStylesKt {
+	public static final fun getQueueStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun queueStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/queue/QueueStyle;
+}
+
+public final class com/davils/kiro/ui/ai/reasoning/ReasoningKt {
+	public static final fun Reasoning-xEWcMm4 (Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/time/Duration;Lcom/davils/kiro/ui/ai/reasoning/ReasoningStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/reasoning/ReasoningStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;JJLandroidx/compose/animation/core/Easing;ZLandroidx/compose/ui/text/TextStyle;JFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-wMZ8zcQ (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;JJLandroidx/compose/animation/core/Easing;ZLandroidx/compose/ui/text/TextStyle;JF)Lcom/davils/kiro/ui/ai/reasoning/ReasoningStyle;
+	public static synthetic fun copy-wMZ8zcQ$default (Lcom/davils/kiro/ui/ai/reasoning/ReasoningStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;JJLandroidx/compose/animation/core/Easing;ZLandroidx/compose/ui/text/TextStyle;JFILjava/lang/Object;)Lcom/davils/kiro/ui/ai/reasoning/ReasoningStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisclosure ()Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getIndent-D9Ej5fM ()F
+	public final fun getLabelStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getShimmerColor-0d7_KjU ()J
+	public final fun getShimmerEasing ()Landroidx/compose/animation/core/Easing;
+	public final fun getShimmerPeriod-UwyO8pc ()J
+	public final fun getTextColor-0d7_KjU ()J
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getThinking ()Ljava/lang/String;
+	public final fun getThoughtBriefly ()Ljava/lang/String;
+	public final fun getThoughtFor ()Lkotlin/jvm/functions/Function1;
+	public fun hashCode ()I
+	public final fun isShimmering ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/reasoning/ReasoningStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/reasoning/ReasoningStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/reasoning/ReasoningStyle;
+}
+
+public final class com/davils/kiro/ui/ai/reasoning/ReasoningStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/reasoning/ReasoningStyles;
+}
+
+public final class com/davils/kiro/ui/ai/reasoning/ReasoningStylesKt {
+	public static final fun getReasoningStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun reasoningStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/reasoning/ReasoningStyle;
+}
+
+public final class com/davils/kiro/ui/ai/sources/Source {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/sources/Source;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/sources/Source;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/sources/Source;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getQuote ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/sources/SourcesKt {
+	public static final fun Sources (Ljava/util/List;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/sources/SourcesStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/sources/SourcesStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/ui/text/TextStyle;JZLandroidx/compose/ui/text/TextStyle;JFFFLandroidx/compose/ui/graphics/Shape;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-7ZRL_uE (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/ui/text/TextStyle;JZLandroidx/compose/ui/text/TextStyle;JFFFLandroidx/compose/ui/graphics/Shape;)Lcom/davils/kiro/ui/ai/sources/SourcesStyle;
+	public static synthetic fun copy-7ZRL_uE$default (Lcom/davils/kiro/ui/ai/sources/SourcesStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/ui/text/TextStyle;JZLandroidx/compose/ui/text/TextStyle;JFFFLandroidx/compose/ui/graphics/Shape;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/sources/SourcesStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddressColor-0d7_KjU ()J
+	public final fun getAddressStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getDisclosure ()Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public final fun getFocusShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getIndent-D9Ej5fM ()F
+	public final fun getLinkColor-0d7_KjU ()J
+	public final fun getLinkGap-D9Ej5fM ()F
+	public final fun getLinkIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getLinkStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getListGap-D9Ej5fM ()F
+	public final fun getTitle ()Lkotlin/jvm/functions/Function1;
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public final fun isUnderlinedOnHover ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/sources/SourcesStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/sources/SourcesStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/sources/SourcesStyle;
+}
+
+public final class com/davils/kiro/ui/ai/sources/SourcesStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/sources/SourcesStyles;
+}
+
+public final class com/davils/kiro/ui/ai/sources/SourcesStylesKt {
+	public static final fun getSourcesStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun sourcesStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/sources/SourcesStyle;
+}
+
+public final class com/davils/kiro/ui/ai/speechinput/SpeechInputKt {
+	public static final fun SpeechInput (Lcom/davils/kiro/ui/ai/speechinput/SpeechInputState;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLcom/davils/kiro/ui/ai/speechinput/SpeechInputStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/speechinput/SpeechInputState : java/lang/Enum {
+	public static final field Idle Lcom/davils/kiro/ui/ai/speechinput/SpeechInputState;
+	public static final field Listening Lcom/davils/kiro/ui/ai/speechinput/SpeechInputState;
+	public static final field Processing Lcom/davils/kiro/ui/ai/speechinput/SpeechInputState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/ai/speechinput/SpeechInputState;
+	public static fun values ()[Lcom/davils/kiro/ui/ai/speechinput/SpeechInputState;
+}
+
+public final class com/davils/kiro/ui/ai/speechinput/SpeechInputStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJIFFJZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-xCD0b1k (Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJIFFJZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/speechinput/SpeechInputStyle;
+	public static synthetic fun copy-xCD0b1k$default (Lcom/davils/kiro/ui/ai/speechinput/SpeechInputStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;JJIFFJZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/speechinput/SpeechInputStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIdle ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getListening ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getListeningText ()Ljava/lang/String;
+	public final fun getMicIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getProcessing ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getProcessingIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getProcessingLabel ()Ljava/lang/String;
+	public final fun getProcessingText ()Ljava/lang/String;
+	public final fun getRingColor-0d7_KjU ()J
+	public final fun getRingCount ()I
+	public final fun getRingPeriod-UwyO8pc ()J
+	public final fun getRingReach ()F
+	public final fun getRingWidth-D9Ej5fM ()F
+	public final fun getStartLabel ()Ljava/lang/String;
+	public final fun getStopIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getStopLabel ()Ljava/lang/String;
+	public final fun getTurnDuration-UwyO8pc ()J
+	public fun hashCode ()I
+	public final fun isAnimated ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/speechinput/SpeechInputStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/speechinput/SpeechInputStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/speechinput/SpeechInputStyle;
+}
+
+public final class com/davils/kiro/ui/ai/speechinput/SpeechInputStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/speechinput/SpeechInputStyles;
+}
+
+public final class com/davils/kiro/ui/ai/speechinput/SpeechInputStylesKt {
+	public static final fun getSpeechInputStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun speechInputStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/speechinput/SpeechInputStyle;
+}
+
+public final class com/davils/kiro/ui/ai/subagent/SubagentKt {
+	public static final fun Subagent (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/ai/RunState;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/subagent/SubagentStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/subagent/SubagentStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;JLkotlin/time/Duration;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/core/style/Border;FFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-uADwNHk (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;JLkotlin/time/Duration;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/core/style/Border;FFF)Lcom/davils/kiro/ui/ai/subagent/SubagentStyle;
+	public static synthetic fun copy-uADwNHk$default (Lcom/davils/kiro/ui/ai/subagent/SubagentStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;JLkotlin/time/Duration;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/core/style/Border;FFFILjava/lang/Object;)Lcom/davils/kiro/ui/ai/subagent/SubagentStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getDisclosure ()Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getIndent-D9Ej5fM ()F
+	public final fun getLine ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getLinePadding-D9Ej5fM ()F
+	public final fun getNameStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getStateBadge ()Lcom/davils/kiro/ui/components/badge/BadgeStyle;
+	public final fun getStateColor-0d7_KjU ()J
+	public final fun getStateIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getStateLabel ()Ljava/lang/String;
+	public final fun getStateSpin-FghU774 ()Lkotlin/time/Duration;
+	public final fun getTaskColor-0d7_KjU ()J
+	public final fun getTaskStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getWorkGap-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/subagent/SubagentStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/subagent/SubagentStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/ai/RunState;)Lcom/davils/kiro/ui/ai/subagent/SubagentStyle;
+}
+
+public final class com/davils/kiro/ui/ai/subagent/SubagentStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/subagent/SubagentStyles;
+}
+
+public final class com/davils/kiro/ui/ai/subagent/SubagentStylesKt {
+	public static final fun getSubagentStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun subagentStyle (Lcom/davils/kiro/ui/ai/RunState;Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/subagent/SubagentStyle;
+}
+
+public final class com/davils/kiro/ui/ai/suggestion/SuggestionKt {
+	public static final fun Suggestion (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLcom/davils/kiro/ui/ai/suggestion/SuggestionStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Suggestions (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/suggestion/SuggestionStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/suggestion/SuggestionStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/button/ButtonStyle;FFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-VpY3zN4 (Lcom/davils/kiro/ui/components/button/ButtonStyle;FF)Lcom/davils/kiro/ui/ai/suggestion/SuggestionStyle;
+	public static synthetic fun copy-VpY3zN4$default (Lcom/davils/kiro/ui/ai/suggestion/SuggestionStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;FFILjava/lang/Object;)Lcom/davils/kiro/ui/ai/suggestion/SuggestionStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getButton ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getPadding-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/suggestion/SuggestionStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/suggestion/SuggestionStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/suggestion/SuggestionStyle;
+}
+
+public final class com/davils/kiro/ui/ai/suggestion/SuggestionStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/suggestion/SuggestionStyles;
+}
+
+public final class com/davils/kiro/ui/ai/suggestion/SuggestionStylesKt {
+	public static final fun getSuggestionStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun suggestionStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/suggestion/SuggestionStyle;
+}
+
+public final class com/davils/kiro/ui/ai/task/TaskItem {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/davils/kiro/ui/ai/task/TaskItem;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/task/TaskItem;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/task/TaskItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/task/TaskKt {
+	public static final fun Task (Ljava/lang/String;Ljava/util/List;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/task/TaskStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/task/TaskStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/components/badge/BadgeStyle;FFLcom/davils/kiro/ui/core/style/Border;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-Cxwpxyg (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/components/badge/BadgeStyle;FFLcom/davils/kiro/ui/core/style/Border;F)Lcom/davils/kiro/ui/ai/task/TaskStyle;
+	public static synthetic fun copy-Cxwpxyg$default (Lcom/davils/kiro/ui/ai/task/TaskStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;Lcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/components/badge/BadgeStyle;FFLcom/davils/kiro/ui/core/style/Border;FILjava/lang/Object;)Lcom/davils/kiro/ui/ai/task/TaskStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisclosure ()Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public final fun getFileBadge ()Lcom/davils/kiro/ui/components/badge/BadgeStyle;
+	public final fun getFileGap-D9Ej5fM ()F
+	public final fun getFileIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getIndent-D9Ej5fM ()F
+	public final fun getItemColor-0d7_KjU ()J
+	public final fun getItemGap-D9Ej5fM ()F
+	public final fun getItemStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getLine ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getLinePadding-D9Ej5fM ()F
+	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/task/TaskStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/task/TaskStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/task/TaskStyle;
+}
+
+public final class com/davils/kiro/ui/ai/task/TaskStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/task/TaskStyles;
+}
+
+public final class com/davils/kiro/ui/ai/task/TaskStylesKt {
+	public static final fun getTaskStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun taskStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/task/TaskStyle;
+}
+
+public final class com/davils/kiro/ui/ai/tool/ToolCall {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/tool/ToolCall;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/tool/ToolCall;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/tool/ToolCall;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Ljava/lang/String;
+	public final fun getInput ()Ljava/lang/String;
+	public final fun getOutput ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/tool/ToolKt {
+	public static final fun Tool (Ljava/lang/String;Lcom/davils/kiro/ui/ai/RunState;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/tool/ToolCall;Lcom/davils/kiro/ui/ai/tool/ToolStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/tool/ToolStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;JLkotlin/time/Duration;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;FFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-mavOwzg (Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;JLkotlin/time/Duration;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;FF)Lcom/davils/kiro/ui/ai/tool/ToolStyle;
+	public static synthetic fun copy-mavOwzg$default (Lcom/davils/kiro/ui/ai/tool/ToolStyle;Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLcom/davils/kiro/ui/icons/IconGraphic;FLandroidx/compose/ui/text/TextStyle;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;JLkotlin/time/Duration;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;FFILjava/lang/Object;)Lcom/davils/kiro/ui/ai/tool/ToolStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getCode ()Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getDisclosure ()Lcom/davils/kiro/ui/ai/disclosure/DisclosureStyle;
+	public final fun getErrorCode ()Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;
+	public final fun getErrorLabel ()Ljava/lang/String;
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getLabelColor-0d7_KjU ()J
+	public final fun getLabelGap-D9Ej5fM ()F
+	public final fun getLabelStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getNameStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPadding-D9Ej5fM ()F
+	public final fun getParametersLabel ()Ljava/lang/String;
+	public final fun getResultLabel ()Ljava/lang/String;
+	public final fun getSectionGap-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getStateBadge ()Lcom/davils/kiro/ui/components/badge/BadgeStyle;
+	public final fun getStateColor-0d7_KjU ()J
+	public final fun getStateIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getStateLabel ()Ljava/lang/String;
+	public final fun getStateSpin-FghU774 ()Lkotlin/time/Duration;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/tool/ToolStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/tool/ToolStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/ai/RunState;)Lcom/davils/kiro/ui/ai/tool/ToolStyle;
+}
+
+public final class com/davils/kiro/ui/ai/tool/ToolStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/tool/ToolStyles;
+}
+
+public final class com/davils/kiro/ui/ai/tool/ToolStylesKt {
+	public static final fun getToolStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun toolStyle (Lcom/davils/kiro/ui/ai/RunState;Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/tool/ToolStyle;
+}
+
+public final class com/davils/kiro/ui/ai/transcription/TranscriptSegment {
+	public static final field $stable I
+	public synthetic fun <init> (JJLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-O4J4VbY (JJLjava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/transcription/TranscriptSegment;
+	public static synthetic fun copy-O4J4VbY$default (Lcom/davils/kiro/ui/ai/transcription/TranscriptSegment;JJLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/transcription/TranscriptSegment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd-UwyO8pc ()J
+	public final fun getSpeaker ()Ljava/lang/String;
+	public final fun getStart-UwyO8pc ()J
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/transcription/TranscriptionKt {
+	public static final fun Transcription-5fuBHu4 (Ljava/util/List;JLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/transcription/TranscriptionStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/transcription/TranscriptionStyle {
+	public static final field $stable I
+	public synthetic fun <init> (FLcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;Landroidx/compose/ui/graphics/Shape;FFFLcom/davils/kiro/ui/core/state/StateValue;JLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/ui/text/TextStyle;JFLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JJLandroidx/compose/animation/core/AnimationSpec;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-6Zrv8AM (FLcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;Landroidx/compose/ui/graphics/Shape;FFFLcom/davils/kiro/ui/core/state/StateValue;JLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/ui/text/TextStyle;JFLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JJLandroidx/compose/animation/core/AnimationSpec;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/ui/ai/transcription/TranscriptionStyle;
+	public static synthetic fun copy-6Zrv8AM$default (Lcom/davils/kiro/ui/ai/transcription/TranscriptionStyle;FLcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;Landroidx/compose/ui/graphics/Shape;FFFLcom/davils/kiro/ui/core/state/StateValue;JLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/ui/text/TextStyle;JFLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JJLandroidx/compose/animation/core/AnimationSpec;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/transcription/TranscriptionStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActiveContainer-0d7_KjU ()J
+	public final fun getActiveTextColor-0d7_KjU ()J
+	public final fun getColorAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getMaxHeight-D9Ej5fM ()F
+	public final fun getRowContainer ()Lcom/davils/kiro/ui/core/state/StateValue;
+	public final fun getRowGap-D9Ej5fM ()F
+	public final fun getRowHorizontalPadding-D9Ej5fM ()F
+	public final fun getRowShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getRowVerticalPadding-D9Ej5fM ()F
+	public final fun getScrollAnimation ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getScrollArea ()Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;
+	public final fun getSeek ()Lkotlin/jvm/functions/Function1;
+	public final fun getSpeakerColor-0d7_KjU ()J
+	public final fun getSpeakerStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTextColor-0d7_KjU ()J
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTime ()Lkotlin/jvm/functions/Function1;
+	public final fun getTimeColor-0d7_KjU ()J
+	public final fun getTimeStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTimeWidth-D9Ej5fM ()F
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/transcription/TranscriptionStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/transcription/TranscriptionStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/transcription/TranscriptionStyle;
+}
+
+public final class com/davils/kiro/ui/ai/transcription/TranscriptionStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/transcription/TranscriptionStyles;
+}
+
+public final class com/davils/kiro/ui/ai/transcription/TranscriptionStylesKt {
+	public static final fun getTranscriptionStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun transcriptionStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/transcription/TranscriptionStyle;
+}
+
+public final class com/davils/kiro/ui/ai/voiceselector/VoiceOption {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/voiceselector/VoiceOption;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/voiceselector/VoiceOption;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/voiceselector/VoiceOption;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttributes ()Ljava/util/List;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/voiceselector/VoicePreview {
+	public static final field $stable I
+	public fun <init> (Lkotlin/jvm/functions/Function1;Ljava/lang/String;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Lkotlin/jvm/functions/Function1;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/voiceselector/VoicePreview;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/voiceselector/VoicePreview;Lkotlin/jvm/functions/Function1;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/voiceselector/VoicePreview;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOnPreview ()Lkotlin/jvm/functions/Function1;
+	public final fun getPlaying ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/ai/voiceselector/VoiceSelectorKt {
+	public static final fun VoiceSelector (ZLkotlin/jvm/functions/Function1;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/voiceselector/VoicePreview;Lcom/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/input/InputStyle;FFLandroidx/compose/ui/text/TextStyle;JFLandroidx/compose/ui/graphics/Shape;FFFJLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;JFLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-Nby2S-A (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/input/InputStyle;FFLandroidx/compose/ui/text/TextStyle;JFLandroidx/compose/ui/graphics/Shape;FFFJLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;JFLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/functions/Function1;Ljava/lang/String;)Lcom/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyle;
+	public static synthetic fun copy-Nby2S-A$default (Lcom/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyle;Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/input/InputStyle;FFLandroidx/compose/ui/text/TextStyle;JFLandroidx/compose/ui/graphics/Shape;FFFJLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/icons/IconGraphic;JFLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/badge/BadgeStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/functions/Function1;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttribute ()Lcom/davils/kiro/ui/components/badge/BadgeStyle;
+	public final fun getCheckColor-0d7_KjU ()J
+	public final fun getCheckIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getDescriptionColor-0d7_KjU ()J
+	public final fun getDescriptionStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getDialog ()Lcom/davils/kiro/ui/components/dialog/DialogStyle;
+	public final fun getEmptyColor-0d7_KjU ()J
+	public final fun getEmptyStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getEmptyText ()Ljava/lang/String;
+	public final fun getFocusRing ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getHeadingColor-0d7_KjU ()J
+	public final fun getHeadingPadding-D9Ej5fM ()F
+	public final fun getHeadingStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getListGap-D9Ej5fM ()F
+	public final fun getListMaxHeight-D9Ej5fM ()F
+	public final fun getPlaceholder ()Ljava/lang/String;
+	public final fun getPlayIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getPreview ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
+	public final fun getPreviewLabel ()Lkotlin/jvm/functions/Function1;
+	public final fun getResults ()Lkotlin/jvm/functions/Function1;
+	public final fun getRowGap-D9Ej5fM ()F
+	public final fun getRowHeight-D9Ej5fM ()F
+	public final fun getRowHighlight-0d7_KjU ()J
+	public final fun getRowPadding-D9Ej5fM ()F
+	public final fun getRowShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getSearch ()Lcom/davils/kiro/ui/components/input/InputStyle;
+	public final fun getStopIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getStopLabel ()Ljava/lang/String;
+	public final fun getTextColor-0d7_KjU ()J
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyles {
+	public static final field Companion Lcom/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyle;
+}
+
+public final class com/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyles;
+}
+
+public final class com/davils/kiro/ui/ai/voiceselector/VoiceSelectorStylesKt {
+	public static final fun getVoiceSelectorStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun voiceSelectorStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/ai/voiceselector/VoiceSelectorStyle;
+}
+

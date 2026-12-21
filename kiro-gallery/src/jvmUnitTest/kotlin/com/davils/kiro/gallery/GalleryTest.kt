@@ -79,7 +79,7 @@ class GalleryTest : FunSpec({
                 onNodeWithText("Overlays").assertExists()
                 type("draw")
                 onNodeWithText("Tabs").assertDoesNotExist()
-                click("Drawer")
+                click("Sheet")
                 waitFor("DrawerDemo.kt")
                 type("zzz")
                 onNodeWithText("No component matches \"drawzzz\".").assertExists()
@@ -95,7 +95,7 @@ class GalleryTest : FunSpec({
                 feedback.performScrollTo()
                 click(feedback)
                 mainClock.advanceTimeBy(SETTLE)
-                waitForGone("Skeleton")
+                waitForGone("Badge")
             }
         }
 

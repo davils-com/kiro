@@ -21,15 +21,19 @@ import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.lucide.AppWindow
 import com.davils.kiro.ui.icons.lucide.Bell
+import com.davils.kiro.ui.icons.lucide.Bot
 import com.davils.kiro.ui.icons.lucide.Compass
 import com.davils.kiro.ui.icons.lucide.Disc3
+import com.davils.kiro.ui.icons.lucide.Image
 import com.davils.kiro.ui.icons.lucide.LayoutDashboard
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.MessagesSquare
 import com.davils.kiro.ui.icons.lucide.PanelsTopLeft
 import com.davils.kiro.ui.icons.lucide.Sparkles
+import com.davils.kiro.ui.icons.lucide.SquareCode
 import com.davils.kiro.ui.icons.lucide.Table
 import com.davils.kiro.ui.icons.lucide.TextCursorInput
+import com.davils.kiro.ui.icons.lucide.WandSparkles
 import com.davils.kiro.ui.icons.lucide.Wrench
 
 internal enum class GalleryCategory(val label: String, val title: Message, val icon: IconGraphic) {
@@ -40,8 +44,12 @@ internal enum class GalleryCategory(val label: String, val title: Message, val i
     Feedback(label = "Feedback", title = GalleryTexts.category.feedback, icon = Lucide.Bell),
     Data(label = "Data display", title = GalleryTexts.category.data, icon = Lucide.Table),
     Conversation(label = "Conversation", title = GalleryTexts.category.conversation, icon = Lucide.MessagesSquare),
+    Ai(label = "AI", title = GalleryTexts.category.ai, icon = Lucide.Bot),
+    Code(label = "Code", title = GalleryTexts.category.code, icon = Lucide.SquareCode),
+    Media(label = "Media", title = GalleryTexts.category.media, icon = Lucide.Image),
     Audio(label = "Audio", title = GalleryTexts.category.audio, icon = Lucide.Disc3),
     Motion(label = "Motion", title = GalleryTexts.category.motion, icon = Lucide.Sparkles),
+    Effects(label = "Effects", title = GalleryTexts.category.effects, icon = Lucide.WandSparkles),
     Window(label = "Window", title = GalleryTexts.category.window, icon = Lucide.AppWindow),
     Utilities(label = "Utilities", title = GalleryTexts.category.utilities, icon = Lucide.Wrench),
     ;

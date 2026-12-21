@@ -64,17 +64,18 @@ class CoverPaletteTest : FunSpec({
         test("builds a fallback from the theme") {
             val colors = Theme.light().colors
 
-            fallbackPaletteOf(colors).vibrant shouldBe colors.primary
+            fallbackPaletteOf(colors).vibrant shouldBe colors.accent.solid
             saturationOf(Color.Black) shouldBe 0f
         }
 
         test("takes the light and the dark content from the theme in both themes") {
             val light = Theme.light().colors
-            val dark = AudioControlsStyles.Default.resolve(Theme.dark())
+            val darkTheme = Theme.dark()
+            val dark = AudioControlsStyles.Default.resolve(darkTheme)
 
-            style.lightContent shouldBe light.background
-            style.darkContent shouldBe light.foreground
-            dark.lightContent shouldBe Theme.dark().colors.foreground
+            style.lightContent shouldBe light.surface.canvas
+            style.darkContent shouldBe light.content.strong
+            dark.lightContent shouldBe darkTheme.colors.content.strong
         }
     }
 })

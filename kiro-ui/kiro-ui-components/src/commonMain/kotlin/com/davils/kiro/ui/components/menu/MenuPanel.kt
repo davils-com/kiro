@@ -42,7 +42,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.menu.intent.PanelCoordinates
 import com.davils.kiro.ui.components.menu.intent.pointerTracking
 import com.davils.kiro.ui.components.primitive.overlay.Align
@@ -53,6 +52,7 @@ import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import kotlinx.coroutines.delay
 
@@ -226,7 +226,7 @@ private fun MenuEntryView(
                 modifier = Modifier
                     .bleed(style.panel.padding)
                     .padding(vertical = style.separatorSpacing)
-                    .height(1.dp)
+                    .height(theme.borders.thin)
                     .background(style.separatorColor),
             )
         }

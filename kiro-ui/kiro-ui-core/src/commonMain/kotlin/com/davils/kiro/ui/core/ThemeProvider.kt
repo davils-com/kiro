@@ -94,7 +94,7 @@ private fun ProvideTheme(theme: Theme, content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalTheme provides resolved,
         LocalFormats provides resolved.formats,
-        LocalContentColor provides resolved.colors.foreground,
+        LocalContentColor provides resolved.colors.content.strong,
         LocalTextStyle provides textStyle,
         content = content,
     )

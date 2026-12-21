@@ -44,7 +44,7 @@ private fun Marks(theme: Theme) {
     ThemeProvider(theme = theme) {
         Row(
             modifier = Modifier
-                .background(color = theme.colors.background, shape = RoundedCornerShape(theme.radii.lg))
+                .background(color = theme.colors.surface.canvas, shape = RoundedCornerShape(theme.radii.lg))
                 .padding(24.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalAlignment = Alignment.CenterVertically,

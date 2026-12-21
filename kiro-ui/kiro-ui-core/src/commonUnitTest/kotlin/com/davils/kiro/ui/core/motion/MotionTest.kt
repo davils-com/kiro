@@ -17,9 +17,12 @@
 package com.davils.kiro.ui.core.motion
 
 import androidx.compose.ui.unit.dp
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.milliseconds
+
+private const val BARELY_SMALLER: Float = 0.9f
 
 class MotionTest : FunSpec({
     context("defaults") {
@@ -49,6 +52,29 @@ class MotionTest : FunSpec({
                 initialScale = 0.95f,
                 slideDistance = 8.dp,
             )
+        }
+
+        test("lets a control give way a little and spring back with a slight overshoot") {
+            (motion.press.scale < 1f) shouldBe true
+            (motion.press.scale > BARELY_SMALLER) shouldBe true
+            (motion.press.spring.dampingRatio < 1f) shouldBe true
+        }
+
+        test("moves the leading edge of a selection mark ahead of its trailing edge") {
+            (motion.indicator.leading.stiffness > motion.indicator.trailing.stiffness) shouldBe true
+        }
+
+        test("grows a surface out of what opened it and staggers the items of a list") {
+            motion.morph shouldBe MorphMotion(
+                spring = MotionSpring(dampingRatio = 0.86f, stiffness = 380f),
+                fade = 120.milliseconds,
+                initialScale = 0.9f,
+            )
+            motion.stagger shouldBe StaggerMotion(step = 28.milliseconds, limit = 12)
+        }
+
+        test("staggers no negative number of items") {
+            shouldThrow<IllegalArgumentException> { StaggerMotion(limit = -1) }
         }
 
         test("plays ambient motion such as backgrounds at its natural speed") {

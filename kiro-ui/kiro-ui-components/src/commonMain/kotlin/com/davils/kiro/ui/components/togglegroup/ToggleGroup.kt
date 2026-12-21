@@ -47,6 +47,7 @@ import com.davils.kiro.ui.components.toggle.ToggleStyle
 import com.davils.kiro.ui.components.toggle.ToggleVariant
 import com.davils.kiro.ui.components.toggle.defaultToggleStyle
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 
 /**
  * A row or column of toggles of which one or, with [isMultiple], several can be pressed.
@@ -136,10 +137,10 @@ public fun <T> ToggleGroup(
 
 internal fun defaultToggleGroupStyle(theme: Theme, variant: ToggleVariant, size: ToggleSize): ToggleGroupStyle =
     ToggleGroupStyle(
-        spacing = 8.dp,
+        spacing = theme.spacing(steps = 2f),
         item = defaultToggleStyle(theme = theme, variant = variant, size = size),
-        joinedPadding = 8.dp,
-        joinedIconEdgePadding = 6.dp,
+        joinedPadding = theme.spacing(steps = 2f),
+        joinedIconEdgePadding = theme.spacing(steps = 1.5f),
         radius = theme.radii.lg,
     )
 

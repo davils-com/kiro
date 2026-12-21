@@ -21,10 +21,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -39,8 +39,10 @@ class DataTableTest : FunSpec({
     val status = DataTableColumn<String>(header = "Status") { Text("ok") }
 
     context("styles") {
-        test("show an h-24 empty row") {
-            DataTableStyles.Default.resolve(Theme.light()).emptyHeight shouldBe 96.dp
+        test("show an empty row of twenty-four steps of the spacing") {
+            val light = Theme.light()
+
+            DataTableStyles.Default.resolve(light).emptyHeight shouldBe light.spacing(steps = 24f)
         }
     }
 

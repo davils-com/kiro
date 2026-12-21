@@ -33,6 +33,6 @@ internal fun Modifier.artFrame(theme: Theme, height: Dp = 280.dp): Modifier {
             .fillMaxWidth()
             .height(height)
             .clip(shape)
-            .border(width = theme.borders.thin, color = theme.colors.border, shape = shape),
+            .border(width = theme.borders.thin, color = theme.colors.stroke.default, shape = shape),
     )
 }

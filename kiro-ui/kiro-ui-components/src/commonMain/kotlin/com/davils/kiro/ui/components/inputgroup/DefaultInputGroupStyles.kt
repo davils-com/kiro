@@ -18,41 +18,49 @@ package com.davils.kiro.ui.components.inputgroup
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.input.fieldColorsOf
 import com.davils.kiro.ui.components.input.inputTextStyleOf
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 
 internal fun defaultInputGroupStyle(theme: Theme): InputGroupStyle = InputGroupStyle(
-    minHeight = 32.dp,
+    minHeight = theme.sizes.md.height,
     shape = RoundedCornerShape(theme.radii.lg),
     colors = fieldColorsOf(theme),
     borderWidth = theme.borders.thin,
     ringWidth = theme.focusRing.width,
     disabledAlpha = theme.disabledAlpha,
     colorAnimation = theme.colorTransition(),
-    control = InputGroupControlStyle(
-        text = inputTextStyleOf(theme),
-        horizontalPadding = 10.dp,
-        verticalPadding = 4.dp,
-        inlinePadding = 6.dp,
-        blockPadding = 12.dp,
-        textareaVerticalPadding = 8.dp,
-        textareaMinHeight = 64.dp,
-    ),
-    addon = InputGroupAddonStyle(
-        gap = 8.dp,
-        inlinePadding = 8.dp,
-        verticalPadding = 6.dp,
-        blockHorizontalPadding = 10.dp,
-        blockPadding = 8.dp,
-        textStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
-        plainTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-        color = theme.colors.mutedForeground,
-        iconSize = 16.dp,
-        buttonOffset = 4.8.dp,
-    ),
+    control = controlStyle(theme),
+    addon = addonStyle(theme),
 )
+
+private fun controlStyle(theme: Theme): InputGroupControlStyle = InputGroupControlStyle(
+    text = inputTextStyleOf(theme),
+    horizontalPadding = theme.sizes.md.padding,
+    verticalPadding = theme.spacing(steps = 1f),
+    inlinePadding = theme.spacing(steps = 1.5f),
+    blockPadding = theme.spacing(steps = 3f),
+    textareaVerticalPadding = theme.spacing(steps = 2f),
+    textareaMinHeight = theme.spacing(steps = 16f),
+)
+
+private fun addonStyle(theme: Theme): InputGroupAddonStyle {
+    val text = theme.typography.scale.sm
+    val gap = theme.spacing(steps = 2f)
+    return InputGroupAddonStyle(
+        gap = gap,
+        inlinePadding = gap,
+        verticalPadding = theme.spacing(steps = 1.5f),
+        blockHorizontalPadding = theme.sizes.md.padding,
+        blockPadding = gap,
+        textStyle = theme.textStyleOf(size = text, weight = FontWeight.Medium),
+        plainTextStyle = theme.textStyleOf(size = text),
+        color = theme.colors.content.subtle,
+        iconSize = theme.sizes.md.icon,
+        buttonOffset = theme.spacing(steps = 1.2f),
+    )
+}

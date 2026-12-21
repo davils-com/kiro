@@ -27,11 +27,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.seconds
@@ -76,12 +78,29 @@ class ToasterTest : FunSpec({
             }
         }
 
-        test("styles are 356 wide popover cards with a 14 gap") {
-            val style = ToastStyles.Default.resolve(Theme.light())
+        test("styles are cards of 89 steps with small text, three and a half steps apart") {
+            val light = Theme.light()
+            val style = ToastStyles.Default.resolve(light)
 
-            style.width shouldBe 356.dp
-            style.expandedGap shouldBe 14.dp
+            style.width shouldBe light.spacing(steps = 89f)
+            style.expandedGap shouldBe light.spacing(steps = 3.5f)
+            style.stackGap shouldBe style.expandedGap
+            style.titleStyle.fontSize shouldBe light.typography.scale.sm.fontSize
+            style.descriptionStyle.lineHeight shouldBe light.typography.scale.sm.lineHeight
+            style.iconSize shouldBe light.sizes.md.icon
             style.visibleCount shouldBe VISIBLE
+        }
+
+        test("the action takes the smallest control size and follows the density of the theme") {
+            val light = Theme.light()
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+            val action = ToastStyles.Default.resolve(light).action
+            val dense = ToastStyles.Default.resolve(compact).action
+
+            action.height shouldBe light.sizes.xs.height
+            action.horizontalPadding shouldBe light.sizes.xs.padding
+            action.textStyle.fontSize shouldBe light.typography.scale.xs.fontSize
+            dense.height shouldBe compact.sizes.xs.height
         }
     }
 

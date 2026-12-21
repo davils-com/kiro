@@ -29,12 +29,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -49,18 +49,21 @@ class AvatarTest : FunSpec({
     val light = Theme.light()
 
     context("styles") {
-        test("are size-8, size-6 and size-10 with matching badges") {
+        test("are eight, six and ten steps of the spacing with matching badges") {
             val default = AvatarStyles.Default.resolve(light, AvatarSize.Default)
             val sm = AvatarStyles.Default.resolve(light, AvatarSize.Sm)
             val lg = AvatarStyles.Default.resolve(light, AvatarSize.Lg)
 
-            default.size shouldBe 32.dp
-            sm.size shouldBe 24.dp
-            lg.size shouldBe 40.dp
-            default.badgeSize shouldBe 10.dp
+            default.size shouldBe light.spacing(steps = 8f)
+            sm.size shouldBe light.spacing(steps = 6f)
+            lg.size shouldBe light.spacing(steps = 10f)
+            default.badgeSize shouldBe light.spacing(steps = 2.5f)
             sm.badgeIconSize shouldBe null
-            sm.fallbackTextStyle.fontSize shouldBe 12.sp
-            lg.countIconSize shouldBe 20.dp
+            sm.fallbackTextStyle.fontSize shouldBe light.typography.scale.xs.fontSize
+            lg.countIconSize shouldBe light.spacing(steps = 5f)
+            default.badgeRing.width shouldBe light.borders.thick
+            default.groupRing shouldBe default.badgeRing
+            default.groupOverlap shouldBe light.spacing(2f)
         }
 
         test("darken the outline in light mode and lighten it in dark mode") {

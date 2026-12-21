@@ -25,21 +25,26 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
 private val borderKey: StyleKey<Border> = StyleKey(name = "border") { theme ->
-    Border(width = theme.borders.thin, color = theme.colors.border)
+    Border(width = theme.borders.thin, color = theme.colors.stroke.default)
 }
 
-private val ringKey: StyleKey<Color> = StyleKey(name = "ring") { theme -> theme.colors.ring }
+private val ringKey: StyleKey<Color> = StyleKey(name = "ring") { theme -> theme.colors.stroke.focus }
 
 class ComponentStylesTest : FunSpec({
     val theme = Theme.light()
 
     context("resolve") {
         test("returns the default of the key without an override") {
-            ComponentStyles.Default.resolve(borderKey, theme) shouldBe Border(width = 1.dp, color = theme.colors.border)
+            ComponentStyles.Default.resolve(borderKey, theme) shouldBe Border(
+                width = 1.dp,
+                color = theme.colors.stroke.default,
+            )
         }
 
         test("derives the default from the tokens of the given theme") {
-            ComponentStyles.Default.resolve(ringKey, Theme.dark()) shouldBe Theme.dark().colors.ring
+            val dark = Theme.dark()
+
+            ComponentStyles.Default.resolve(ringKey, dark) shouldBe dark.colors.stroke.focus
         }
 
         test("replaces the style as a whole") {
@@ -51,13 +56,13 @@ class ComponentStylesTest : FunSpec({
         test("changes single values of the default") {
             val styles = ComponentStyles.Default.with(borderKey) { _, style -> style.copy(width = 3.dp) }
 
-            styles.resolve(borderKey, theme) shouldBe Border(width = 3.dp, color = theme.colors.border)
+            styles.resolve(borderKey, theme) shouldBe Border(width = 3.dp, color = theme.colors.stroke.default)
         }
 
         test("hands the theme to the override") {
-            val styles = ComponentStyles.Default.with(ringKey) { current, _ -> current.colors.destructive }
+            val styles = ComponentStyles.Default.with(ringKey) { current, _ -> current.colors.status.critical.content }
 
-            styles.resolve(ringKey, theme) shouldBe theme.colors.destructive
+            styles.resolve(ringKey, theme) shouldBe theme.colors.status.critical.content
         }
 
         test("stacks the overrides of a key in the order they were added") {
@@ -78,7 +83,7 @@ class ComponentStylesTest : FunSpec({
         test("brings back the default of a key") {
             val styles = ComponentStyles.Default.with(ringKey) { _, _ -> Color.Red }.without(ringKey)
 
-            styles.resolve(ringKey, theme) shouldBe theme.colors.ring
+            styles.resolve(ringKey, theme) shouldBe theme.colors.stroke.focus
             styles.keys.shouldBeEmpty()
         }
     }
@@ -98,7 +103,7 @@ class ComponentStylesTest : FunSpec({
             val other: StyleKey<Color> = StyleKey(name = "ring") { _ -> Color.Green }
             val styles = ComponentStyles.Default.with(other) { _, _ -> Color.Red }
 
-            styles.resolve(ringKey, theme) shouldBe theme.colors.ring
+            styles.resolve(ringKey, theme) shouldBe theme.colors.stroke.focus
             ringKey.toString() shouldBe "StyleKey(ring)"
         }
 

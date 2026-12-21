@@ -21,13 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -35,7 +34,6 @@ private const val HALF: Float = 0.5f
 private const val ERROR_BORDER: Float = 0.3f
 private const val ERROR_MEDIA: Float = 0.1f
 private const val PENDING: Float = 0.6f
-private const val DASH: Float = 4f
 
 private val known: Set<AttachmentSize> = setOf(
     AttachmentSize.Default,
@@ -97,27 +95,30 @@ internal fun defaultAttachmentStyle(theme: Theme, size: AttachmentSize): Attachm
     val scale = theme.typography.scale
     val isXs = size == AttachmentSize.Xs
     val text = scale.sm.takeIf { size == AttachmentSize.Default } ?: scale.xs
+    val inset = theme.spacing(steps = size.pick(xs = 1f, sm = 1.5f, default = 2f))
     return AttachmentStyle(
         shape = RoundedCornerShape(theme.radii.lg.takeIf { isXs } ?: theme.radii.xl),
-        container = colors.card,
-        content = colors.cardForeground,
-        border = colors.border,
-        errorBorder = colors.destructive.copy(alpha = ERROR_BORDER),
-        hover = colors.muted.copy(alpha = HALF),
+        container = colors.surface.raised,
+        content = colors.content.strong,
+        border = colors.stroke.default,
+        errorBorder = colors.status.critical.content
+            .copy(alpha = ERROR_BORDER),
+        hover = colors.fill.soft.copy(alpha = HALF),
         ring = theme.ringColor(),
-        gap = size.pick(xs = 6.dp, sm = 10.dp, default = 8.dp),
-        contentPadding = size.pick(xs = 6.dp, sm = 8.dp, default = 10.dp),
-        contentVerticalPadding = size.pick(xs = 4.dp, sm = 6.dp, default = 8.dp),
-        mediaPadding = size.pick(xs = 4.dp, sm = 6.dp, default = 8.dp),
-        minWidth = 160.dp,
-        verticalWidth = 96.dp,
-        verticalContentWidth = 120.dp,
-        mediaSize = size.pick(xs = 28.dp, sm = 32.dp, default = 40.dp),
+        gap = theme.spacing(steps = size.pick(xs = 1.5f, sm = 2.5f, default = 2f)),
+        contentPadding = theme.spacing(steps = size.pick(xs = 1.5f, sm = 2f, default = 2.5f)),
+        contentVerticalPadding = inset,
+        mediaPadding = inset,
+        minWidth = theme.spacing(steps = 40f),
+        verticalWidth = theme.spacing(steps = 24f),
+        verticalContentWidth = theme.spacing(steps = 30f),
+        mediaSize = theme.spacing(steps = size.pick(xs = 7f, sm = 8f, default = 10f)),
         mediaShape = RoundedCornerShape(theme.radii.md.takeIf { isXs } ?: theme.radii.lg),
-        mediaContainer = colors.muted,
-        errorMedia = colors.destructive.copy(alpha = ERROR_MEDIA),
+        mediaContainer = colors.fill.soft,
+        errorMedia = colors.status.critical.content
+            .copy(alpha = ERROR_MEDIA),
         errorContent = theme.tintedDestructive(),
-        iconSize = 14.dp.takeIf { isXs } ?: 16.dp,
+        iconSize = theme.spacing(steps = size.pick(xs = 3.5f, sm = 4f, default = 4f)),
         textStyle = theme.textStyleOf(size = text, lineHeight = theme.typography.leading.tight),
         titleStyle = theme.textStyleOf(
             size = text,
@@ -125,15 +126,15 @@ internal fun defaultAttachmentStyle(theme: Theme, size: AttachmentSize): Attachm
             lineHeight = theme.typography.leading.tight,
         ),
         descriptionStyle = theme.textStyleOf(size = scale.xs),
-        descriptionColor = colors.mutedForeground,
+        descriptionColor = colors.content.subtle,
         pendingAlpha = PENDING,
-        actionInset = 12.dp,
-        groupGap = 12.dp,
-        dash = DASH,
+        actionInset = theme.spacing(steps = 3f),
+        groupGap = theme.spacing(steps = 3f),
+        dash = theme.spacing(steps = 1f).value,
     )
 }
 
-private fun AttachmentSize.pick(xs: Dp, sm: Dp, default: Dp): Dp {
+private fun AttachmentSize.pick(xs: Float, sm: Float, default: Float): Float {
     if (this == AttachmentSize.Xs) return xs
     return sm.takeIf { this == AttachmentSize.Sm } ?: default
 }

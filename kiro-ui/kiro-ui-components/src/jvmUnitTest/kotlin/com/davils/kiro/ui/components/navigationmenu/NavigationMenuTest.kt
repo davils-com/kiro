@@ -25,12 +25,13 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.ControlDensity
+import com.davils.kiro.ui.core.spacing.ControlSizes
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -47,13 +48,21 @@ private const val ACCESS: String = "Access layer"
 @OptIn(ExperimentalTestApi::class)
 class NavigationMenuTest : FunSpec({
     context("styles") {
-        test("are h-9 triggers with a size-3 chevron") {
+        test("take the large control size for the triggers and the smallest icon size for the chevron") {
             val light = Theme.light()
             val style = NavigationMenuStyles.Default.resolve(light)
 
-            style.triggerHeight shouldBe 36.dp
-            style.chevronSize shouldBe 12.dp
-            style.hover shouldBe light.colors.muted
+            style.triggerHeight shouldBe light.sizes.lg.height
+            style.triggerHorizontalPadding shouldBe light.sizes.lg.padding
+            style.chevronSize shouldBe light.sizes.xs.icon
+            style.hover shouldBe light.colors.fill.soft
+        }
+
+        test("follow the density of the theme") {
+            val light = Theme.light()
+            val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
+
+            NavigationMenuStyles.Default.resolve(compact).triggerHeight shouldBe compact.sizes.lg.height
         }
     }
 

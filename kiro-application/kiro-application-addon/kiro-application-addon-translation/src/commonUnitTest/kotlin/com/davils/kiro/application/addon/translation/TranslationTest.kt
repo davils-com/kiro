@@ -84,8 +84,8 @@ class TranslationTest : FunSpec({
     test("an application speaks the language the user chooses, at once") {
         translated { application, translator ->
             translator.choose(LanguageChoice(language = GERMAN, region = AUSTRIA)) shouldBe true
-            eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe HALLO }
-            application.formats.value.region shouldBe AUSTRIA
+            eventually(PATIENCE) { application.formats.value.region shouldBe AUSTRIA }
+            Greeting.text(application.formats.value) shouldBe HALLO
             translator.choice.value shouldBe LanguageChoice(language = GERMAN, region = AUSTRIA)
             translator.choose(LanguageChoice(language = LanguageTag.of("en"))) shouldBe true
             eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe "Hello" }

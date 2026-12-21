@@ -20,11 +20,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -80,18 +80,18 @@ public val MenubarStyleKey: StyleKey<MenubarStyles> = StyleKey(name = "menubar")
 public fun menubarStyle(): MenubarStyle = MenubarStyleKey.current.resolve(theme)
 
 internal fun defaultMenubarStyle(theme: Theme): MenubarStyle = MenubarStyle(
-    height = 32.dp,
-    padding = 2.dp,
-    gap = 2.dp,
+    height = theme.sizes.md.height,
+    padding = theme.spacing(steps = 0.5f),
+    gap = theme.spacing(steps = 0.5f),
     shape = RoundedCornerShape(theme.radii.lg),
-    border = Border(width = theme.borders.thin, color = theme.colors.border),
+    border = Border(width = theme.borders.thin, color = theme.colors.stroke.default),
     triggerShape = RoundedCornerShape(theme.radii.sm),
-    triggerHorizontalPadding = 6.dp,
-    triggerVerticalPadding = 2.dp,
+    triggerHorizontalPadding = theme.spacing(steps = 1.5f),
+    triggerVerticalPadding = theme.spacing(steps = 0.5f),
     triggerTextStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
-    triggerActive = theme.colors.muted,
-    menuMinWidth = 144.dp,
-    sideOffset = 8.dp,
-    alignOffset = (-4).dp,
+    triggerActive = theme.colors.fill.soft,
+    menuMinWidth = theme.spacing(steps = 36f),
+    sideOffset = theme.spacing(steps = 2f),
+    alignOffset = -theme.spacing(steps = 1f),
     menu = defaultMenuStyle(theme),
 )

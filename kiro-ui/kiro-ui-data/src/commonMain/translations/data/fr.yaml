@@ -1,0 +1,70 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+fileTree:
+  added: Ajouté
+  addedLetter: A
+  modified: Modifié
+  modifiedLetter: M
+  deleted: Supprimé
+  deletedLetter: D
+  renamed: Renommé
+  renamedLetter: R
+  untracked: Non suivi
+  untrackedLetter: U
+
+gantt:
+  dates: 'du {$start} au {$end}'
+  quarter: 'T{$quarter :integer} {$year}'
+  today: Aujourd’hui
+  features: Fonctionnalités
+  earlier: Avancer d’un jour
+  later: Reculer d’un jour
+  endEarlier: Finir un jour plus tôt
+  endLater: Finir un jour plus tard
+
+kanban:
+  position: '{$column}, position {$position :integer} sur {$count :integer}'
+  picked: '{$card} saisie. {$column}, position {$position :integer} sur {$count :integer}. Les flèches la déplacent, la barre d’espace la dépose, Échap annule.'
+  dropped: '{$card} déposée. {$column}, position {$position :integer} sur {$count :integer}.'
+  cancelled: 'Déplacement annulé. {$card} reste dans {$column}.'
+  count: 'Cartes : {$count :integer}'
+  moveUp: Monter
+  moveDown: Descendre
+  movePrevious: Déplacer vers la colonne précédente
+  moveNext: Déplacer vers la colonne suivante
+  empty: Aucune carte
+
+keyboardTable:
+  keys: Raccourci
+  description: Action
+
+tree:
+  expanded: Développé
+  collapsed: Réduit
+  loading: Chargement…
+
+treeView:
+  rename: Nouveau nom
+
+typeTable:
+  name: Nom
+  type: Type
+  defaultValue: Par défaut
+  parameters: Paramètres
+  returns: Retour
+  requiredMark: '*'
+  required: Obligatoire

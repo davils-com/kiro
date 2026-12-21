@@ -25,7 +25,7 @@ internal data class ButtonMetrics(
     val padding: Dp,
     val iconEdgePadding: Dp,
     val gap: Dp,
-    val radiusCap: Dp?,
+    val radius: Dp,
     val iconSize: Dp,
     val textSize: TextSize,
 )

@@ -20,10 +20,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -77,15 +77,15 @@ public val MessageStyleKey: StyleKey<MessageStyles> = StyleKey(name = "message")
 public fun messageStyle(): MessageStyle = MessageStyleKey.current.resolve(theme)
 
 internal fun defaultMessageStyle(theme: Theme): MessageStyle = MessageStyle(
-    gap = 8.dp,
-    contentGap = 10.dp,
-    groupGap = 8.dp,
+    gap = theme.spacing(steps = 2f),
+    contentGap = theme.spacing(steps = 2.5f),
+    groupGap = theme.spacing(steps = 2f),
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
-    avatarMinSize = 32.dp,
+    avatarMinSize = theme.spacing(steps = 8f),
     avatarShape = CircleShape,
-    avatarContainer = theme.colors.muted,
-    avatarLift = 32.dp,
+    avatarContainer = theme.colors.fill.soft,
+    avatarLift = theme.spacing(steps = 8f),
     labelStyle = theme.textStyleOf(size = theme.typography.scale.xs, weight = FontWeight.Medium),
-    labelColor = theme.colors.mutedForeground,
-    labelPadding = 12.dp,
+    labelColor = theme.colors.content.subtle,
+    labelPadding = theme.spacing(steps = 3f),
 )

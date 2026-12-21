@@ -43,10 +43,8 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
-
-private val ACTION_TOP = 14.dp
-private val ACTION_END = 12.dp
 
 /**
  * The header of a [Sidebar], a column at its top for content such as a [SidebarBrand] or a [SidebarInput].
@@ -102,7 +100,7 @@ public fun SidebarSeparator(modifier: Modifier = Modifier, style: SidebarStyle =
     val line = Modifier
         .padding(horizontal = style.section)
         .fillMaxWidth()
-        .height(1.dp)
+        .height(theme.borders.thin)
         .background(style.border)
     Box(modifier = modifier.then(line))
 }
@@ -143,9 +141,8 @@ public fun SidebarGroup(
         Column(modifier = Modifier.fillMaxWidth().padding(style.section), content = content)
         if (!LocalIconCollapsed.current) {
             action?.let { slot ->
-                Box(
-                    modifier = Modifier.align(Alignment.TopEnd).padding(top = ACTION_TOP, end = ACTION_END),
-                ) { slot() }
+                val corner = Modifier.padding(top = theme.spacing(steps = 3.5f), end = theme.spacing(steps = 3f))
+                Box(modifier = Modifier.align(Alignment.TopEnd).then(corner)) { slot() }
             }
         }
     }

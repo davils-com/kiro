@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.darkAware
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.ringColor
@@ -29,6 +28,7 @@ import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -104,33 +104,38 @@ internal fun defaultCodeBlockStyle(theme: Theme, variant: CodeBlockVariant, size
     val isSmall = size == CodeBlockSize.Sm
     val scale = theme.typography.scale
     val text = scale.xs.takeIf { isSmall } ?: scale.sm
-    val destructiveBorder = colors.destructive.copy(alpha = theme.darkAware(light = BORDER_LIGHT, dark = BORDER_DARK))
+    val critical = colors.status.critical.content
+    val destructiveBorder = critical.copy(alpha = theme.darkAware(light = BORDER_LIGHT, dark = BORDER_DARK))
     return CodeBlockStyle(
         shape = RoundedCornerShape(theme.radii.lg),
-        border = Border(width = theme.borders.thin, color = destructiveBorder.takeIf { isDestructive } ?: colors.input),
-        focusBorder = colors.ring,
+        border = Border(
+            width = theme.borders.thin,
+            color = destructiveBorder.takeIf { isDestructive } ?: colors.stroke.field,
+        ),
+        focusBorder = colors.stroke.focus,
         ring = Border(width = theme.focusRing.width, color = theme.ringColor()),
         container = Color.Transparent.takeIf { isDestructive } ?: fillOf(theme),
-        content = colors.destructive.takeIf { isDestructive } ?: colors.foreground,
-        muted = colors.destructive.takeIf { isDestructive } ?: colors.mutedForeground,
+        content = critical.takeIf { isDestructive } ?: colors.content.strong,
+        muted = critical.takeIf { isDestructive } ?: colors.content.subtle,
         titleStyle = theme.textStyleOf(size = text, weight = FontWeight.Medium),
         codeStyle = theme.textStyleOf(
             size = text,
             lineHeight = theme.typography.leading.relaxed,
             family = theme.typography.families.mono,
         ),
-        padding = 10.dp.takeIf { isSmall } ?: 12.dp,
-        sectionGap = 6.dp.takeIf { isSmall } ?: 8.dp,
-        gap = 8.dp,
-        gutterMinWidth = 24.dp,
-        gutterGap = 12.dp,
-        added = colors.muted,
-        removed = colors.destructive.copy(alpha = SOFT),
-        removedMarker = colors.destructive,
-        highlighted = colors.muted,
-        actionSurface = colors.background,
-        actionRing = Border(width = theme.borders.thin, color = colors.foreground.copy(alpha = SOFT)),
-        iconSize = 14.dp,
+        padding = theme.spacing(steps = 2.5f).takeIf { isSmall } ?: theme.spacing(steps = 3f),
+        sectionGap = theme.spacing(steps = 1.5f).takeIf { isSmall } ?: theme.spacing(steps = 2f),
+        gap = theme.spacing(steps = 2f),
+        gutterMinWidth = theme.spacing(steps = 6f),
+        gutterGap = theme.spacing(steps = 3f),
+        added = colors.fill.soft,
+        removed = colors.status.critical.content
+            .copy(alpha = SOFT),
+        removedMarker = colors.status.critical.content,
+        highlighted = colors.fill.soft,
+        actionSurface = colors.surface.canvas,
+        actionRing = Border(width = theme.borders.thin, color = colors.content.strong.copy(alpha = SOFT)),
+        iconSize = theme.sizes.sm.icon,
         copyIcon = Lucide.Copy,
         copiedIcon = Lucide.Check,
         copyLabel = ComponentTexts.codeBlock.copy.text(theme.formats),

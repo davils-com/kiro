@@ -1,0 +1,70 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+fileTree:
+  added: Hinzugefügt
+  addedLetter: A
+  modified: Geändert
+  modifiedLetter: M
+  deleted: Gelöscht
+  deletedLetter: D
+  renamed: Umbenannt
+  renamedLetter: R
+  untracked: Nicht verfolgt
+  untrackedLetter: U
+
+gantt:
+  dates: '{$start} bis {$end}'
+  quarter: 'Q{$quarter :integer} {$year}'
+  today: Heute
+  features: Vorhaben
+  earlier: Einen Tag früher
+  later: Einen Tag später
+  endEarlier: Einen Tag früher enden
+  endLater: Einen Tag später enden
+
+kanban:
+  position: '{$column}, Position {$position :integer} von {$count :integer}'
+  picked: '{$card} aufgenommen. {$column}, Position {$position :integer} von {$count :integer}. Die Pfeiltasten verschieben die Karte, die Leertaste legt sie ab, Escape bricht ab.'
+  dropped: '{$card} abgelegt. {$column}, Position {$position :integer} von {$count :integer}.'
+  cancelled: 'Verschieben abgebrochen. {$card} bleibt in {$column}.'
+  count: 'Karten: {$count :integer}'
+  moveUp: Nach oben verschieben
+  moveDown: Nach unten verschieben
+  movePrevious: In die vorige Spalte verschieben
+  moveNext: In die nächste Spalte verschieben
+  empty: Keine Karten
+
+keyboardTable:
+  keys: Tastenkürzel
+  description: Aktion
+
+tree:
+  expanded: Aufgeklappt
+  collapsed: Zugeklappt
+  loading: Wird geladen…
+
+treeView:
+  rename: Neuer Name
+
+typeTable:
+  name: Name
+  type: Typ
+  defaultValue: Standard
+  parameters: Parameter
+  returns: Rückgabe
+  requiredMark: '*'
+  required: Erforderlich

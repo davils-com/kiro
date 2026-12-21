@@ -32,6 +32,7 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
@@ -42,13 +43,14 @@ private const val OTHER: String = "other"
 @OptIn(ExperimentalTestApi::class)
 class ScrollAreaTest : FunSpec({
     context("styles") {
-        test("draw a w-2.5 scrollbar with a rounded border-colored thumb") {
+        test("draw a scrollbar of two and a half steps with a rounded border-colored thumb") {
             val light = Theme.light()
             val style = ScrollAreaStyles.Default.resolve(light)
 
-            style.thickness shouldBe 10.dp
-            style.inset shouldBe 1.dp
-            style.thumbColor shouldBe light.colors.border
+            style.thickness shouldBe light.spacing(steps = 2.5f)
+            style.inset shouldBe light.spacing(steps = 0.25f)
+            style.minimalThumbLength shouldBe light.spacing(steps = 4f)
+            style.thumbColor shouldBe light.colors.stroke.default
         }
     }
 

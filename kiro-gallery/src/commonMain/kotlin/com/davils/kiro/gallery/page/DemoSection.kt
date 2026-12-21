@@ -18,4 +18,4 @@ package com.davils.kiro.gallery.page
 
 import androidx.compose.runtime.Composable
 
-internal data class DemoSection(val name: String, val content: @Composable () -> Unit)
+internal data class DemoSection(val name: String, val title: String = name, val content: @Composable () -> Unit)

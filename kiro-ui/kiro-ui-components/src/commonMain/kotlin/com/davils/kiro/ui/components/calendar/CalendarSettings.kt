@@ -48,7 +48,7 @@ internal fun CalendarOptions.settled(): CalendarSettings {
 
 private fun Formats.firstDayOfWeekOrNull(): DayOfWeek? = firstDayOfWeek.takeUnless { language == Language.Root }
 
-private fun formatterOf(formats: Formats): CalendarFormatter {
+internal fun formatterOf(formats: Formats): CalendarFormatter {
     if (formats.language != Language.Root) return LocalizedCalendarFormatter(formats)
     return EnglishCalendarFormatter(
         previous = ComponentTexts.calendar.previousMonth.text(formats),

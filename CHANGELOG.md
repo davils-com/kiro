@@ -23,10 +23,225 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The theme of Kiro in `kiro-ui-core`.** Color roles with light and dark schemes, typography with the bundled
   variable fonts Inter, Archivo and Geist Mono, radii, spacing, border widths, elevation, motion, the focus ring, icon
   tokens and the `ComponentStyles` registry, through which a theme replaces or changes the style of every component.
+- **Continuous corners**: `ContinuousShape` rounds a surface with a superellipse instead of the arc of a circle;
+  `Radii.smoothing` and `Radii.shape` are its tokens.
+- **The sizes of controls as tokens**: `Theme.sizes` holds the height, padding, gap and icon size of four steps, scaled
+  by a `ControlDensity` that is compact, regular or comfortable.
+- **Motion tokens for press, indicator, morph and stagger** in `Motion`.
 - **The Lucide icons in `kiro-ui-icons`.** Every icon of Lucide 1.94.0 that is not deprecated, generated from its SVG
   by the build, with the `Icon` composable and a catalog for search.
 - **The components of Kiro in `kiro-ui-components`**, migrated from the user interface of Kide to Compose
   Multiplatform for the JVM and WebAssembly, without Material.
+- **New components in `kiro-ui-components`**, each with a style, a `StyleKey`, translated texts and examples in the
+  gallery:
+  - `Status`, a dot in the tone of a state that can pulse.
+  - `CircularProgress`, a ring that fills, or turns while the value is unknown, with `CircularProgressValue` in its
+    centre.
+  - `PasswordInput` with its `PasswordInputToggle` and a `PasswordVisibility` the caller can hold.
+  - `SegmentGroup`, a segmented control with an indicator that slides to the chosen segment, as a filled segment or
+    an underline.
+  - `Rating`, stars that take a score by pointer and keyboard, in whole or half steps, and `RatingDisplay`, which
+    shows one.
+  - `NumberInput`, a field for a number with buttons and keys that step through a `NumberScale`.
+  - `Hint`, a short note beside its trigger with the keys of a shortcut, drawn by `HintShortcut`.
+  - `ToggleTooltip`, an information button whose note stays open until it is closed, so that it can hold a link or a
+    button, with a `ToggleTooltipState`.
+  - `FloatingPanel`, a window inside its container that is moved, resized, reduced to its header and enlarged by
+    pointer and keyboard, with `FloatingPanelControls` and a `FloatingPanelState`.
+  - `Tour`, a tour through a page step by step: `Modifier.tourTarget` marks the targets, `TourState` holds the
+    `TourStep`s, the page is dimmed except for the target of the step.
+  - `Announcement`, a pill that tells news in one line, with a tag, the variants `Default` and `Outline` and an
+    optional action.
+  - `Floating`, an element on one of nine places (`FloatPlacement`) at the edge of its content.
+  - `SkipNavLink`, the link at the start of a page that shows while it has the focus and moves the focus to
+    `Modifier.skipNavTarget`, joined by a `SkipNavState`.
+  - `Prose`, long-form text in one style: `Heading`, `Paragraph`, `BulletList`, `NumberedList`, `Quote`, `Code` and
+    `Rule`, with strong, stressed and code parts and links the keyboard reaches.
+  - `LinkBox` and its `LinkOverlay`, which make a whole area activate one link while other controls in it keep their
+    own clicks.
+  - `CreditCard`, a payment card that turns between front and back by click, Enter or Space, with a
+    `CreditCardState`.
+  - `Guides`, the columns, rows, gutters and corner marks of a layout grid over its content, for documentation.
+  - `Anatomy`, numbered labels with leader lines that name the parts of its content marked by `Modifier.anatomyPart`.
+  - `TagsInput`, a field that turns typed text into removable tags, with a limit, a delimiter, a check and a clear
+    button, and `TagsInputTag` on its own.
+  - `Editable`, a text that becomes a field on a click or a double click and keeps or drops the change.
+  - `CopyField`, a read-only value with a button that copies it, and `CopyButton` on its own, which says whether the
+    copy succeeded.
+  - `Autocomplete`, a field that suggests completions from a list while typing, filtered by `AutocompleteFilter`.
+  - `DateInput` and `DateTimeInput`, a date or a date with a time typed segment by segment, within limits.
+  - `Listbox`, a list of options to choose one or several from, in groups and columns, with type-ahead.
+  - `SortableList`, rows that are reordered by dragging their handle or by picking them up and dropping them with a
+    click or the keyboard, and `List.moved` to apply a move.
+  - `PinList`, a list whose items are pinned to its top and unpinned again.
+  - `Steps` and `StepsIndicator`, the steps of a process with their state, horizontal or vertical, that can be chosen.
+  - `MiniCalendar`, a strip of a few days to pick a date from, with a `MiniCalendarState` that pages through them.
+  - `ActionBar`, a bar that slides in with actions for a selection and says how many items are chosen.
+  - `BottomNavigation`, `MenuDock` and `LimelightNav`, bars of destinations with an indicator that moves to the
+    chosen one.
+  - `Dock`, a row of tiles that grow under the pointer, with labels, separators and a mark of the active ones.
+  - `TableOfContents`, the headings of a page that follow the scroll position and jump to a section, with a
+    `TableOfContentsState` and `Modifier.tableOfContentsSection`.
+  - `AngleSlider` and `CircularSlider`, round dials that take an angle or a value on an arc by pointer and keyboard,
+    with their value in the centre.
+  - `ColorPicker`, a colour chosen in a saturation and brightness area, a hue band, an optional opacity band, a hex
+    field and swatches.
+  - `Timer`, a stopwatch or a countdown in the units the caller names, driven by a `TimerState`.
+  - `RelativeTime`, the time of several places at once, each with its offset from UTC.
+- **The assistant views of Kiro in `kiro-ui-ai`**, around values the caller supplies, without a model or a network:
+  - `Artifact`, a container for something an assistant generated: a header with its title as a heading, a description
+    and a slot for actions, a hairline, and the content; `ArtifactAction` makes a quiet icon button with a tooltip, and
+    `ArtifactCopyAction`, `ArtifactDownloadAction`, `ArtifactRegenerateAction` and `ArtifactCloseAction` are the common
+    ones, named in the language of the theme.
+  - `GeneratedImage`, a picture an assistant generated, given as a `Painter` or through a slot, with its alternative
+    text, the proportions of the picture, a skeleton that says "Generating image…" while there is none yet, and a row
+    of actions below.
+  - `Context`, a meter of the context window: a trigger with a ring and a percentage that turns to the warning and the
+    critical colour as the window fills, and on hover and keyboard focus a card with the tokens of a `ContextUsage`,
+    its input, output, reasoning and cache tokens and its cost, written by `Theme.formats`.
+  - `Transcription`, the `TranscriptSegment`s of a transcript with their times and speakers in a scroll area; the
+    segment at the current time is marked, selected for a screen reader and scrolled into view, and a click or Enter on
+    a segment asks to seek to its start.
+  - `SpeechInput`, a round button with a microphone that asks to start and to stop listening to speech in the
+    `SpeechInputState` the caller reports, with flat rings that pulse out while it listens and thin to nothing, a
+    turning icon while the caller processes, both still when the motion is reduced and paused off the screen, and the
+    state named and spoken; nothing is recorded or recognised.
+  - `MicSelector`, a combobox of the `Microphone`s the caller found, with the default one marked in its name, a text
+    when there is none, and a request for access with an "Allow access" button while the caller has no permission;
+    Kiro looks for no device.
+  - `Persona`, a flat figure for an assistant in the `PersonaState` the caller reports: a disc that breathes while it
+    waits, a ring that beats while it listens, orbiting dots while it thinks, a beating disc while it speaks and a
+    quiet disc while it sleeps, drawn in the draw phase, changing smoothly between states, still when the motion is
+    reduced, paused off the screen, and named and spoken when its state changes.
+  - `NodeCanvas`, a canvas of `CanvasNode`s at the positions the caller keeps, joined by `CanvasEdge`s that run as
+    curves from the right side of one node to the left side of another, solid, dashed while temporary or with a
+    travelling dot while animated; dragging or the arrow keys move a focused node and hand its position back, and the
+    background pans and zooms by dragging, the mouse wheel and the keyboard through a `NodeCanvasState`, with
+    `CanvasControls` to zoom, fit and reset and a `CanvasPanel` for the overlay; it lays nothing out.
+  - `Suggestion` and `Suggestions`, pills in a row that scrolls sideways and hand their text back.
+  - `MessageBranch` and `MessageBranchSelector`, which step through the versions of a message and show "2 of 3".
+  - `Checkpoint`, a line in a conversation with a button that restores it and a tooltip that says what that does.
+  - `OpenInChat`, a menu that opens a prompt in the chats the caller names, with an entry that copies it.
+  - `Queue` with `QueueSection`, `QueueItem` and `QueueItemAction`: collapsible sections of queued messages and todos
+    with counts, state marks and actions that appear on hover and focus.
+  - `ModelSelector` with `ModelOption` and `ModelSelectorTrigger`: a searchable dialog of the models the caller offers,
+    grouped, with optional logos and descriptions, arrow keys, Enter and spoken highlight.
+  - `VoiceSelector` with `VoiceOption` and `VoicePreview`: the same dialog for voices, with attribute badges and sample
+    buttons that the caller plays.
+  - `PromptInput` with `PromptInputState`, `PromptAttachment`, `PromptInputHandlers` and `PromptStatus`: the composer of
+    a chat. Enter sends, Shift+Enter breaks the line, an input method never sends; attachments arrive through callbacks
+    for paste, drop and the attach button; the button sends, stops or tries again.
+  - `Chat`: the layout of a conversation with an optional header, messages that follow the newest one, an empty state
+    with a translated invitation and a composer, kept within a greatest width.
+  - `Sources`, a header that names how many sources an answer used and folds out one link per `Source` with its title
+    and address; a link calls back.
+  - `Task`, a foldable task of an assistant with a title and `TaskItem`s along a line, each with badges for the
+    files it names.
+  - `Reasoning`, the thoughts of an assistant in a block that opens while it thinks and closes when it is done; its
+    header says "Thinking…" in a flat shimmer that rests when the motion is reduced, then how long it thought.
+  - `ChainOfThought`, the `ThoughtStep`s of an assistant in a block that folds: icons joined by a hairline, a label,
+    a description, results as badges and a slot for a picture, with the `StepState` of each step spoken.
+  - `Tool`, a call of a tool in a card that folds: its name, a badge of its `RunState` (pending, running, awaiting
+    approval, completed, failed) that is spoken when it changes, and the input, output or error of its `ToolCall`
+    as code; nothing is run.
+  - `Confirmation`, a card that asks a person to approve a request of an assistant with Reject and Approve and then
+    shows the `Decision`, spoken when it appears.
+  - `Plan`, a card that folds with the title, description and numbered steps of a `PlanOutline` and a footer for an
+    action; while it streams its texts turn between two flat colours, still when the motion is reduced.
+  - `Subagent`, a card that folds with the name, task and `RunState` of a subagent and its work behind a line.
+  - `Agent`, a card with the name and model of an `AgentProfile`, its instructions behind a heading that folds, its
+    `AgentTool`s in an accordion with their schemas, and the schema of its answer.
+  - `InlineCitation`, a pill after a passage that names the site of its first `Source` and the number of the others,
+    with the tooltip of the theme as a card that pages through the sources by its buttons or the arrow keys, says the
+    shown source and hands it to `onSourceClick`.
+  - `RunState` (pending, running, awaiting approval, completed, failed), shared by `Tool` and `Subagent`, and
+    `DisclosureStyle`, the look of the foldable header that `Sources`, `Task`, `Reasoning`, `ChainOfThought`, `Tool`,
+    `Plan`, `Subagent` and `Agent` share through their `disclosure` style value.
+- **The developer views of Kiro in `kiro-ui-code`**, which show what the caller supplies and run nothing:
+  - `PackageInfo`, a package with its current and new version, the kind of change in a badge of its tone, a description
+    and its dependencies.
+  - `Commit`, one commit with its short hash and a copy button, message, author with initials, time and a collapsible
+    list of changed files with their status and line counts.
+  - `EnvironmentVariables`, a list of environment variables whose values are masked until shown, with a copy button per
+    variable and a mark for required variables that are not set.
+  - `StackTrace`, an error type and message with a collapsible list of frames (function, file, line, column); frames of
+    libraries are folded into their own runs, a frame can be clicked and the whole trace copied.
+  - `TestResults`, a summary of passed, failed and skipped tests with duration and a bar, and collapsible suites whose
+    tests show their status, duration and, for failures, message and stack trace.
+  - `SchemaDisplay`, one API endpoint: the method in a badge of its tone, the path with marked path parameters, a
+    description, the parameters and the request and response bodies as collapsible trees of properties.
+  - `Terminal`, lines of output with their ANSI colors and styles, a view that follows new output until the user scrolls
+    away, keyboard scrolling, copy and clear buttons, a block while output streams and an input that reports typed
+    commands.
+  - `Sandbox`, a collapsible container of one run of code with its title, its state in a badge and tabs for the code,
+    with line numbers and a copy button, and for its output.
+  - `SandboxRun`, a button that starts or stops a run, its state, duration and exit code, and its messages with warnings
+    and errors in their status colors.
+  - `WebPreview`, a browser-like frame with back, forward and reload buttons, an address field, a content slot the
+    caller fills and a collapsible console with messages by level.
+  - `CodeEditor`, an editor in the frame of a code block with the language, a copy button, line numbers, highlighting as
+    one types, indentation with Tab and Shift+Tab and a read-only mode.
+- **The data views of Kiro in `kiro-ui-data`**, around values the caller supplies:
+  - `DataList`, the label and value pairs of one record, labels beside or above their values.
+  - `KeyboardTable`, a table of shortcuts and what they do, with keys drawn as `Kbd`.
+  - `TypeTable`, a reference table of properties with their types, defaults and expandable details.
+  - `FileTree`, a tree of folders and files with icons, version control marks, lazy folders and keys.
+  - `TreeView`, a general tree with single or multiple selection, check boxes (independent or cascading), renaming with
+    F2 and type-ahead.
+  - `Kanban`, a board of columns whose cards move by drag or with the keys (Space picks up and drops, arrows move,
+    Escape cancels), with announcements and screen reader actions.
+  - `Gantt`, a time line by day, month or quarter with zoom, a side bar, groups, markers and a today line; bars move and
+    resize by drag, arrows move a bar by a day and Shift with an arrow moves its end.
+- **The media views of Kiro in `kiro-ui-media`**, each with a style, a `StyleKey`, translated texts and examples in the
+  gallery. They show what the caller supplies and decode, load and record nothing themselves:
+  - `Frame` with `FrameHeader`, `FramePanel` and `FrameFooter`, a bordered frame around media and panels in a default
+    and a stacked variant.
+  - `Safari`, a neutral browser window with an address and tabs around a content slot.
+  - `IPhone` and `Android`, neutral phone frames drawn from flat shapes, without logos, around a content slot or a
+    `Painter`, with `AndroidStatusBar` and the side buttons as `PhoneButton`.
+  - `Comparison` with `ComparisonHandle`, a before and after view whose divider follows a drag, a click, the pointer
+    in `ComparisonMode.Hover` and the arrow, page, home and end keys.
+  - `QrCode`, a QR code of any text in byte mode at the four `QrErrorCorrection` levels, encoded in the module, with
+    rounded modules and a slot for a mark in its centre.
+  - `ImageZoom`, a picture that opens enlarged over the page from its place on a click or a key and closes on a click,
+    a scroll or escape.
+  - `SignaturePad`, a pad that takes smoothed strokes as a `Signature` in fractions of its size, with undo, clear and a
+    typed name instead of drawing.
+  - `ImageCropper`, a crop area over a picture in fractions of it, moved and resized by dragging, by the arrow, plus
+    and minus keys and by the actions of a screen reader, in any or a fixed aspect ratio.
+  - `VideoPlayer` with `VideoControls`, the frame, controls and captions around a video the caller plays, driven by a
+    `VideoPlayerState` and reporting `VideoAction`s, with seeking, volume, speeds, captions and a request for the full
+    screen.
+- **The effects of Kiro in `kiro-ui-effects`**: animated effects built from motion and geometry only:
+  flat colours, no filter, blur or gradient. Every clock stops while the theme asks for reduced motion and while the
+  effect is outside the window. Every effect animates in the draw or layer phase.
+  - `Marquee`: endless horizontal or vertical scrolling, with hard clipped edges. It rests under the pointer or while
+    the focus is inside. `EffectPlayback` stops it.
+  - `Ticker`: symbol, price and change, formatted for the locale and coloured by the status role. The digits roll
+    when the price changes, and a screen reader hears one sentence.
+  - `MotionHighlight`: a highlight that moves and resizes between items on hover, focus or selection, with a keyboard
+    focus ring.
+  - `AnimatedBeam`: a short segment of flat colour that travels along a curve between two `BeamAnchor`s.
+  - `AnimatedCursor`: a drawn pointer that follows scripted `CursorStop`s, clicks and shows labels, for product tours.
+  - `Cursor`: a custom pointer inside an area, with an optional name tag and message. It hides the system pointer on
+    the desktop.
+  - `AnimatedTooltip`: overlapping avatars. The one under the pointer or focus shows a name tag that springs in and
+    leans with the pointer.
+  - `AnimatedTestimonials`: quotes that change by themselves and by previous/next buttons. The pictures form a stack
+    and the words appear one after another. The change is announced only when a person presses a button.
+  - `HelloEffect`: a `HelloDrawing` written stroke by stroke, with an `onFinish` callback. By default it draws a
+    handwritten "hello".
+  - `PixelImage`: a picture revealed block by block in a grid, in random (seeded), row or column `PixelOrder`.
+  - `TiltCard`: a card that tilts towards the pointer. `TiltCardScope.lift` makes parts float above it.
+  - `TiltPin`: content that tilts back while a pin with a line and a label rises, on hover or on focus inside.
+  - `TiltMarquee`: tiles in a tilted plane whose columns scroll in alternating directions on one clock.
+- **The map of Kiro in `kiro-ui-map`**, a surface without a network or a provider of its own:
+  - `Map` with `MapState`/`rememberMapState`. People can pan by drag and arrow keys, and zoom by wheel, pinch, the
+    +/- keys, the zoom buttons and screen-reader actions.
+  - `MapScope.Marker` with popups and `MapScope.Route`.
+  - An optional locate button and an attribution slot.
+  - Tiles come from a `MapTileSource` that the application fills. By default the map shows a flat grid and loads
+    nothing itself.
 - **The audio players of Kiro in `kiro-ui-audio`**, migrated from the media components of Kide: `AudioPlayerBar`,
   `AudioPlayerCard`, `AudioPlayerFull` and `AudioPlayerMini` as separate components with a style each, sharing the
   `AudioPlayerState`, the controls and their `AudioControlsStyle`, tinted by the cover of the track.
@@ -342,6 +557,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The default styles of the components take their measures from the theme**: heights, paddings, gaps and icon sizes
+  from `Theme.sizes`, other lengths from `Theme.spacing`, texts from the type scale and corners from `Theme.radii`, so
+  that a density or a changed token reaches every component. Hover and pressed colors come from the roles `fill` and
+  `accent` instead of transparency. A few values move with it: the small text of `Button`, `Toggle` and the weekdays of
+  `Calendar` is 12 sp instead of 12.8 sp, the texts of a toast 14 sp instead of 13 sp, the shortcut of a questionnaire
+  choice 12 sp instead of 10 sp.
+- **The color roles have a vocabulary of their own**, grouped by what they are for: `surface` (`canvas`, `sunken`,
+  `raised`, `overlay`), `content` (`strong`, `default`, `subtle`, `faint`), `accent` (`solid`, `onSolid`, `hover`,
+  `pressed`, `soft`, `content`), `fill` (`soft`, `hover`, `pressed`), `stroke` (`hairline`, `default`, `strong`,
+  `field`, `focus`) and `status` (`info`, `success`, `warning`, `critical`). They replace `background`, `card`,
+  `popover`, `foreground`, `mutedForeground`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`,
+  `input` and `ring`; the colors of the sidebar are gone, which takes the common roles.
+- **The neutral colors are cool and faintly violet** instead of grey, and the texts of a status are darker in the light
+  theme.
 - **The colors of the light and the dark theme are stronger**, so that fields, the focus ring, errors and destructive
   actions reach the level AA of WCAG. The main color of the dark theme is lighter, and dark fields have a darker fill.
 - **`AppearanceState.enforcement` replaces `modeEnforcement`** and tells every value an administrator enforces;

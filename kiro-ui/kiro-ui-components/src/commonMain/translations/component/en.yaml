@@ -14,6 +14,22 @@
 # limitations under the License.
 #
 
+actionBar:
+  # The name of an action bar, announced when the bar appears.
+  label: Selection actions
+  # The text of an action bar that says how many things are selected.
+  selection: 'Selected: {$count :integer}'
+  # The spoken label of the button that closes an action bar and gives up the selection.
+  close: Clear selection
+
+angleSlider:
+  # The angle of an angle slider in degrees, shown in its centre and spoken.
+  value: '{$value :number}°'
+
+autocomplete:
+  # The spoken label of the button that empties an autocomplete.
+  clear: Clear
+
 calendar:
   # The spoken label of the button to the previous month.
   previousMonth: Go to the previous month
@@ -36,6 +52,20 @@ codeBlock:
   # Shown right after a block of code was copied.
   copied: Copied
 
+colorPicker:
+  # The spoken name of the area of a color picker that sets the saturation and the brightness.
+  area: Saturation and brightness
+  # The spoken value of the area of a color picker: the saturation and the brightness, each written as a percentage.
+  areaValue: 'Saturation {$saturation}, brightness {$brightness}'
+  # The spoken name of the slider of a color picker that sets the hue.
+  hue: Hue
+  # The spoken name of the slider of a color picker that sets the opacity.
+  alpha: Opacity
+  # The spoken name of the field of a color picker that takes the color as hexadecimal digits.
+  hex: Hex color
+  # The spoken name of a swatch of a color picker: the color it gives, as hexadecimal digits.
+  swatch: 'Color {$hex}'
+
 combobox:
   # Shown when no item matches the search.
   empty: No items found.
@@ -52,6 +82,30 @@ command:
   # Shown in the empty field of the command palette.
   placeholder: Type a command or search...
 
+copyField:
+  # The spoken label of the button that copies a value to the clipboard.
+  copy: Copy
+  # The spoken label of the copy button right after the value was copied.
+  copied: Copied
+  # The spoken label of the copy button right after the clipboard refused the value.
+  failed: Copying failed
+  # Spoken after a value was copied to the clipboard.
+  done: Copied to clipboard
+
+creditCard:
+  # The spoken name of the picture of a payment card.
+  label: Payment card
+  # The spoken state of a payment card while its front shows.
+  front: Front
+  # The spoken state of a payment card while its back shows.
+  back: Back
+  # The caption of the name of the holder on a payment card.
+  holder: Card holder
+  # The caption of the expiry date on a payment card.
+  expiry: Expires
+  # The caption of the security code on the back of a payment card.
+  securityCode: Security code
+
 dataTable:
   # Shown in a table without rows.
   empty: No results.
@@ -65,6 +119,30 @@ dataTable:
   ascending: sorted ascending
   # Added to the spoken label of a column the table is sorted by, from large to small.
   descending: sorted descending
+
+dateInput:
+  # The spoken name of the day of a date input.
+  day: Day
+  # The spoken name of the month of a date input.
+  month: Month
+  # The spoken name of the year of a date input.
+  year: Year
+  # The spoken name of the hour of a date input.
+  hour: Hour
+  # The spoken name of the minute of a date input.
+  minute: Minute
+  # Shown in the day of a date input while it is empty.
+  dayPlaceholder: dd
+  # Shown in the month of a date input while it is empty.
+  monthPlaceholder: mm
+  # Shown in the year of a date input while it is empty.
+  yearPlaceholder: yyyy
+  # Shown in the hour of a date input while it is empty.
+  hourPlaceholder: hh
+  # Shown in the minute of a date input while it is empty.
+  minutePlaceholder: mm
+  # Spoken for a part of a date input that holds no number yet.
+  empty: Empty
 
 datePicker:
   # Shown while no date is chosen.
@@ -88,21 +166,87 @@ dropZone:
   # The spoken name of the action that pastes the clipboard into the area.
   paste: Paste
 
+editable:
+  # The spoken label of the button that starts editing an editable text.
+  edit: Edit
+  # The spoken label of the button that keeps what was typed into an editable text.
+  submit: Save
+  # The spoken label of the button that drops what was typed into an editable text.
+  cancel: Cancel
+
 field:
   # Added to the spoken label of a field that has to be filled in.
   required: required
   # Added to the spoken label of a field with a wrong value.
   invalid: invalid
 
+floatingPanel:
+  # The spoken label of the header of a floating panel, which moves and resizes it.
+  handle: 'Move {$title}'
+  # The spoken label of the button that reduces a floating panel to its header.
+  minimize: Minimize
+  # The spoken label of the button that lets a floating panel fill its container.
+  maximize: Maximize
+  # The spoken label of the button that gives a floating panel its size back.
+  restore: Restore
+  # The spoken label of the button that closes a floating panel.
+  close: Close
+
+hint:
+  # The spoken text of a hint with a shortcut: its text and the keys of the shortcut.
+  description: '{$text}, shortcut {$shortcut}'
+
+listbox:
+  # The text a listbox shows while it has no options.
+  empty: No options
+
 messageScroller:
   # The spoken label of the button that scrolls to the newest message.
   scrollToEnd: Scroll to end
+
+miniCalendar:
+  # The spoken label of the button that shows the days before those of a mini calendar.
+  previous: Show earlier days
+  # The spoken label of the button that shows the days after those of a mini calendar.
+  next: Show later days
+  # The spoken mark of the current day of a mini calendar.
+  today: Today
+
+numberInput:
+  # The spoken label of the button that lowers the number of a number input.
+  decrement: Decrease
+  # The spoken label of the button that raises the number of a number input.
+  increment: Increase
 
 pagination:
   # The link to the previous page.
   previous: Previous
   # The link to the next page.
   next: Next
+
+passwordInput:
+  # The spoken label of the button that shows a hidden password.
+  show: Show password
+  # The spoken label of the button that hides a shown password.
+  hide: Hide password
+
+pinList:
+  # The label above the pinned rows of a pin list.
+  pinned: Pinned
+  # The label above the rows of a pin list that are not pinned.
+  others: Others
+  # The spoken label of the button that pins a row of a pin list.
+  pin: 'Pin {$name}'
+  # The spoken label of the button that unpins a row of a pin list.
+  unpin: 'Unpin {$name}'
+  # Said when a row of a pin list was pinned.
+  nowPinned: '{$name} pinned'
+  # Said when a row of a pin list was unpinned.
+  nowUnpinned: '{$name} unpinned'
+
+prose:
+  # The marker of an item of a numbered list: its number, counted from one.
+  number: '{$index :integer}.'
 
 questionnaire:
   # The button to the previous question.
@@ -117,6 +261,10 @@ questionnaire:
   required: Please answer this question.
   # The number of the current question and how many there are.
   progress: 'Question {$current :integer} of {$total :integer}'
+
+rating:
+  # The spoken text of a rating: its score and the highest score.
+  value: '{$value :number} of {$max :integer} stars'
 
 resizable:
   # The spoken label of a handle that resizes panels in both directions.
@@ -134,10 +282,86 @@ sidebar:
   # The spoken label of the button that opens and closes the sidebar.
   toggle: Toggle Sidebar
 
+skipNav:
+  # The text of the link that skips the navigation and moves the focus to the content of the page.
+  label: Skip to content
+
+sortableList:
+  # The spoken label of the handle that reorders a row of a sortable list.
+  handle: 'Reorder {$name}'
+  # Said when a row of a sortable list was picked up: its name, its position, the number of rows and the keys.
+  grabbed: '{$name} picked up, position {$position :integer} of {$count :integer}. Use the arrow keys to move it, Space to drop it, Escape to put it back.'
+  # Said when a row of a sortable list moved: its name, its new position and the number of rows.
+  moved: '{$name} moved to position {$position :integer} of {$count :integer}'
+  # Said when a row of a sortable list was dropped: its name, its position and the number of rows.
+  dropped: '{$name} dropped at position {$position :integer} of {$count :integer}'
+  # Said when a picked up row of a sortable list was put back: its name, its position and the number of rows.
+  cancelled: '{$name} put back at position {$position :integer} of {$count :integer}'
+
 spinner:
   # The spoken label of a spinner.
   loading: Loading
 
+steps:
+  # The spoken place of a step: its number and the number of steps.
+  position: 'Step {$position :integer} of {$count :integer}'
+  # The spoken state of a step that is done.
+  completed: Completed
+  # The spoken state of the step that is being worked on.
+  current: Current step
+  # The spoken state of a step that was not reached yet.
+  upcoming: Not started
+
+tableOfContents:
+  # The title above a table of contents.
+  title: On this page
+
+tagsInput:
+  # The spoken label of the button that removes one tag of a tags input.
+  remove: 'Remove {$tag}'
+  # The spoken label of the button that removes every tag of a tags input.
+  clear: Remove all tags
+  # Spoken after a tag was added to a tags input.
+  added: 'Added: {$tag}'
+  # Spoken after a tag was removed from a tags input.
+  removed: 'Removed: {$tag}'
+  # Spoken after every tag of a tags input was removed at once.
+  cleared: All tags removed
+  # Spoken when a tags input does not take what was typed as a tag.
+  refused: 'Not added: {$tag}'
+
+timer:
+  # The label below the days of a timer.
+  days: Days
+  # The label below the hours of a timer.
+  hours: Hours
+  # The label below the minutes of a timer.
+  minutes: Minutes
+  # The label below the seconds of a timer.
+  seconds: Seconds
+  # The label below the milliseconds of a timer.
+  milliseconds: Milliseconds
+  # Spoken once when a countdown reaches zero.
+  complete: Time is up
+  # One unit of the spoken time of a timer: its number and its label.
+  part: '{$value} {$unit}'
+
 toast:
   # The spoken label of the button that closes a notification.
   close: Close
+
+toggleTooltip:
+  # The spoken label of the button that opens and closes an info note.
+  trigger: More information
+
+tour:
+  # The progress of a tour: the number of the step that is shown and the number of steps.
+  progress: 'Step {$current :integer} of {$total :integer}'
+  # The label of the button that shows the step before of a tour.
+  back: Back
+  # The label of the button that shows the next step of a tour.
+  next: Next
+  # The label of the button that ends a tour on its last step.
+  finish: Done
+  # The spoken label of the button that closes a tour before its end.
+  close: Close tour

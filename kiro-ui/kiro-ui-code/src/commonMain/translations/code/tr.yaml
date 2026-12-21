@@ -1,0 +1,112 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+codeEditor:
+  label: Kod
+
+commit:
+  copyHash: Commit özetini kopyala
+  filesChanged: 'Değişen dosyalar: {$count :integer}'
+  additions: '+{$count :integer}'
+  deletions: '−{$count :integer}'
+  added: Eklendi
+  modified: Değiştirildi
+  deleted: Silindi
+  renamed: Yeniden adlandırıldı
+
+console:
+  warning: Uyarı
+  error: Hata
+  empty: Mesaj yok
+  label: Konsol
+
+duration:
+  milliseconds: '{$count :integer} ms'
+  seconds: '{$seconds :number} sn'
+
+environment:
+  title: Ortam değişkenleri
+  showAll: Değerleri göster
+  hidden: Gizli değer
+  unset: Ayarlanmadı
+  required: Zorunlu
+  show: '{$name} değerini göster'
+  hide: '{$name} değerini gizle'
+  copy: '{$name} değerini kopyala'
+
+packageInfo:
+  major: Ana sürüm
+  minor: Alt sürüm
+  patch: Yama
+  added: Eklendi
+  removed: Kaldırıldı
+  dependencies: Bağımlılıklar
+  versionChange: 'Sürüm {$current} yerine {$next}'
+
+sandbox:
+  code: Kod
+  output: Çıktı
+  copy: Kodu kopyala
+  empty: Henüz çıktı yok
+  pending: Bekliyor
+  running: Çalışıyor
+  completed: Tamamlandı
+  failed: Başarısız
+
+sandboxRun:
+  run: Çalıştır
+  stop: Durdur
+  exitCode: 'Çıkış kodu {$code :integer}'
+
+schema:
+  parameters: Parametreler
+  request: İstek gövdesi
+  response: Yanıt gövdesi
+  required: Zorunlu
+  path: Yol
+  query: Sorgu
+  header: Başlık
+  cookie: Çerez
+
+stackTrace:
+  copy: Yığın izini kopyala
+  frames: 'Çerçeveler: {$count :integer}'
+  libraryFrames: 'Kütüphane çerçeveleri: {$count :integer}'
+
+terminal:
+  title: Terminal
+  copy: Çıktıyı kopyala
+  clear: Çıktıyı temizle
+  end: Sona kaydır
+  output: Çıktı
+  input: Komut
+  prompt: $
+
+testResults:
+  passed: 'Başarılı: {$count :integer}'
+  failed: 'Başarısız: {$count :integer}'
+  skipped: 'Atlanan: {$count :integer}'
+  suite: 'Başarılı: {$passed :integer} / {$total :integer}'
+  passedStatus: Başarılı
+  failedStatus: Başarısız
+  skippedStatus: Atlandı
+
+webPreview:
+  back: Geri
+  forward: İleri
+  reload: Yeniden yükle
+  address: Adres
+  blank: Sayfa yüklenmedi

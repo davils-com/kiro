@@ -55,7 +55,7 @@ class RadioGroupTest : FunSpec({
             style.size shouldBe 16.dp
             style.dotSize shouldBe 8.dp
             style.groupGap shouldBe 8.dp
-            style.checkedColors.container.default shouldBe light.colors.primary
+            style.checkedColors.container.default shouldBe light.colors.accent.solid
         }
     }
 

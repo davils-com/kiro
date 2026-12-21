@@ -16,11 +16,11 @@
 
 package com.davils.kiro.ui.components.chart
 
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -28,6 +28,7 @@ import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.Contrast
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
@@ -80,48 +81,61 @@ public fun interface ChartStyles {
 @ReadOnlyComposable
 public fun chartStyle(): ChartStyle = ChartStyleKey.current.resolve(theme)
 
-private val dashes: List<Dp> = listOf(0.dp, 8.dp, 3.dp, 14.dp, 5.dp)
-
 internal fun defaultChartStyle(theme: Theme): ChartStyle {
     val colors = theme.colors
     val chart = colors.chart
     val xs = theme.textStyleOf(size = theme.typography.scale.xs)
     return ChartStyle(
         palette = listOf(chart.first, chart.second, chart.third, chart.fourth, chart.fifth),
-        dashes = dashes.takeIf { theme.contrast == Contrast.High }.orEmpty(),
+        dashes = dashesOf(theme),
         textStyle = xs,
-        tickColor = colors.mutedForeground,
-        labelColor = colors.foreground,
-        gridColor = colors.border.copy(alpha = HALF),
-        polarGridColor = colors.border,
-        cursorFill = colors.muted,
-        cursorLine = colors.border,
-        trackColor = colors.muted,
-        tickMargin = 8.dp,
-        margin = 5.dp,
-        barGap = 4.dp,
+        tickColor = colors.content.subtle,
+        labelColor = colors.content.strong,
+        gridColor = colors.stroke.default.copy(alpha = HALF),
+        polarGridColor = colors.stroke.default,
+        cursorFill = colors.fill.soft,
+        cursorLine = colors.stroke.default,
+        trackColor = colors.fill.soft,
+        tickMargin = theme.spacing(steps = 2f),
+        margin = theme.spacing(steps = 1.25f),
+        barGap = theme.spacing(steps = 1f),
         bandPadding = BAND_PADDING,
-        dotRadius = 3.dp,
-        activeDotRadius = 4.dp,
+        dotRadius = theme.spacing(steps = 0.75f),
+        activeDotRadius = theme.spacing(steps = 1f),
         outerRadius = OUTER_RADIUS,
-        labelOffset = 20.dp,
-        pointInset = 12.dp,
+        labelOffset = theme.spacing(steps = 5f),
+        pointInset = theme.spacing(steps = 3f),
         aspectRatio = ASPECT_VIDEO,
         animationMillis = ANIMATION_MILLIS,
-        animationEasing = CubicBezierEasing(a = 0.25f, b = 0.1f, c = 0.25f, d = 1f),
+        animationEasing = theme.motion.easings.ease,
         tooltip = defaultTooltipStyle(theme),
-        legend = ChartLegendStyle(
-            gap = 16.dp,
-            itemGap = 6.dp,
-            swatchSize = 8.dp,
-            swatchShape = RoundedCornerShape(2.dp),
-            spacing = 12.dp,
-            iconSize = 12.dp,
-            iconColor = colors.mutedForeground,
-            textStyle = xs,
-        ),
+        legend = defaultLegendStyle(theme),
     )
 }
+
+private fun dashesOf(theme: Theme): List<Dp> {
+    if (theme.contrast != Contrast.High) return emptyList()
+    return listOf(
+        0.dp,
+        theme.spacing(steps = 2f),
+        theme.spacing(steps = 0.75f),
+        theme.spacing(steps = 3.5f),
+        theme.spacing(steps = 1.25f),
+    )
+}
+
+private fun markShapeOf(theme: Theme): Shape = RoundedCornerShape(theme.spacing(steps = 0.5f))
+
+private fun defaultLegendStyle(theme: Theme): ChartLegendStyle = ChartLegendStyle(
+    gap = theme.spacing(steps = 4f),
+    itemGap = theme.spacing(steps = 1.5f),
+    swatchSize = theme.spacing(steps = 2f),
+    swatchShape = markShapeOf(theme),
+    spacing = theme.spacing(steps = 3f),
+    iconSize = theme.sizes.xs.icon,
+    iconColor = theme.colors.content.subtle,
+    textStyle = theme.textStyleOf(size = theme.typography.scale.xs),
+)
 
 private fun defaultTooltipStyle(theme: Theme): ChartTooltipStyle {
     val colors = theme.colors
@@ -132,25 +146,27 @@ private fun defaultTooltipStyle(theme: Theme): ChartTooltipStyle {
         lineHeight = theme.typography.leading.none,
         family = theme.typography.families.mono,
     )
+    val edge = theme.spacing(steps = 2.5f)
+    val gap = theme.spacing(steps = 1.5f)
     return ChartTooltipStyle(
         shape = RoundedCornerShape(theme.radii.lg),
-        container = colors.background,
-        border = colors.border.copy(alpha = HALF),
+        container = colors.surface.canvas,
+        border = colors.stroke.default.copy(alpha = HALF),
         shadow = theme.shadows.xl,
-        padding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-        gap = 6.dp,
-        minWidth = 128.dp,
+        padding = PaddingValues(horizontal = edge, vertical = gap),
+        gap = gap,
+        minWidth = theme.spacing(steps = 32f),
         labelStyle = theme.textStyleOf(size = theme.typography.scale.xs, weight = FontWeight.Medium),
         nameStyle = xs.copy(lineHeight = theme.typography.leading.none),
-        nameColor = colors.mutedForeground,
+        nameColor = colors.content.subtle,
         valueStyle = mono.copy(fontFeatureSettings = TABULAR),
-        valueColor = colors.foreground,
-        indicatorSize = 10.dp,
-        lineWidth = 4.dp,
-        dashWidth = 1.5.dp,
-        indicatorShape = RoundedCornerShape(2.dp),
-        iconSize = 10.dp,
-        offset = 10.dp,
+        valueColor = colors.content.strong,
+        indicatorSize = edge,
+        lineWidth = theme.spacing(steps = 1f),
+        dashWidth = theme.spacing(steps = 0.375f),
+        indicatorShape = markShapeOf(theme),
+        iconSize = edge,
+        offset = edge,
     )
 }
 
