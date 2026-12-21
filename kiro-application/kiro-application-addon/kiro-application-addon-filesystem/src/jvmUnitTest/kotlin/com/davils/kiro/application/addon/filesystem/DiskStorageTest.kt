@@ -42,6 +42,9 @@ import com.davils.kiro.application.addon.filesystem.fixture.forbidWriting
 import com.davils.kiro.application.addon.filesystem.fixture.scoped
 import com.davils.kiro.application.addon.filesystem.fixture.studio
 import com.davils.kiro.application.addon.filesystem.internal.SharedDirectory
+import com.davils.knot.environment.Environment
+import com.davils.knot.platform.Host
+import com.davils.knot.platform.OperatingSystem
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
@@ -63,6 +66,10 @@ private const val TEXT: String = "port: 1"
 private const val USER: String = "nobody"
 
 private const val SHARED: String = "system"
+
+private const val AUTOSTART: String = "autostart"
+
+private val EMPTY: Environment = Environment.EMPTY
 
 private val Server: Path = Path.parse("config://server.yaml")
 
@@ -111,6 +118,36 @@ private suspend fun DiskDirectory.unprotect() {
 
 class DiskStorageTest : FunSpec({
     context("the storage on the disk") {
+        test("mounts the autostart directory of the user where the system has one") {
+            val root = folder()
+            val place = root.host()
+            val home = place.resolve("home")
+            scoped { scope ->
+                val application = studio(scope) {
+                    install(FileSystem) {
+                        directories {
+                            portableRoot = place
+                            this.home = "$home"
+                            environment = EMPTY
+                        }
+                    }
+                }
+                application.start().failureOrNull() shouldBe null
+                val files = checkNotNull(application.host.addons.find(FileSystem))
+                val schemes = files.mounts.map { mount -> mount.scheme.value }
+                val entry = Path.parse("autostart://studio.desktop")
+                val system = Host.current.system.operatingSystem
+                val isPlaced = system == OperatingSystem.MacOs || system == OperatingSystem.Linux
+                (AUTOSTART in schemes) shouldBe isPlaced
+                if (isPlaced) {
+                    files.writeText(entry, TEXT).getOrNull() shouldNotBe null
+                    val written = root.find("**/studio.desktop").single()
+                    written.info().permissions shouldBe permissions("rw-------")
+                }
+                application.stop().isClean shouldBe true
+            }
+        }
+
         test("lies below the directories of the application and belongs to its user only") {
             val root = folder()
             val place = root.host()

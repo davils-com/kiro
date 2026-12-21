@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 internal class DiskStorage(
     private val directories: StorageDirectories,
     private val shared: HostPath?,
+    private val autostart: HostPath? = null,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     override val polled: List<Scheme> = emptyList(),
 ) : Storage {
@@ -43,7 +44,8 @@ internal class DiskStorage(
     override val areas: List<Scheme>
         get() {
             val placed = StorageArea.entries.filter { area -> directories.pathOrNull(area) != null }
-            return placed.map { area -> Scheme.of(area.identifier) }
+            val schemes = placed.map { area -> Scheme.of(area.identifier) }
+            return schemes + listOfNotNull(AUTOSTART.takeIf { autostart != null })
         }
 
     private val places: Map<Scheme, HostPath> = shared?.let(::placesBelow).orEmpty()
@@ -57,6 +59,7 @@ internal class DiskStorage(
         return DiskStorage(
             directories = directories,
             shared = shared,
+            autostart = autostart,
             dispatcher = dispatcher,
             polled = missing.keys.toList(),
         )
@@ -70,6 +73,20 @@ internal class DiskStorage(
             logging = log
         }
         places.forEach { [scheme, root] -> builder.mountShared(scheme = scheme, root = root, log = log) }
+        autostart?.let { root -> builder.mountAutostart(root = root, log = log) }
+    }
+
+    private fun FileSystemBuilder.mountAutostart(root: HostPath, log: FileSystemLogging) {
+        mount(AUTOSTART) {
+            isWatched = false
+            local {
+                this.root = root
+                context = dispatcher
+                logging = log
+                isOwnerOnly = true
+                isRootCreated = true
+            }
+        }
     }
 
     private fun placesBelow(directory: HostPath): Map<Scheme, HostPath> =
@@ -91,5 +108,7 @@ internal class DiskStorage(
         val SYSTEM: Scheme = Scheme.of("system")
 
         val POLICY: Scheme = Scheme.of(SharedDirectory.POLICY)
+
+        val AUTOSTART: Scheme = Scheme.of("autostart")
     }
 }

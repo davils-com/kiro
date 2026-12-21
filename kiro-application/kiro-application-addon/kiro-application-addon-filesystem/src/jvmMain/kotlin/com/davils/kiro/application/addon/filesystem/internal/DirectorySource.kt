@@ -28,8 +28,12 @@ internal class DirectorySource(
     private val configure: DirectoriesBuilder.() -> Unit,
 ) : StorageSource {
     override fun storageOf(application: String): Storage {
-        val directories = directories { describe(application) }
-        return DiskStorage(directories = directories, shared = shared ?: sharedOf(application))
+        var autostart: HostPath? = null
+        val directories = directories {
+            describe(application)
+            autostart = autostartPlace(system = host.system.operatingSystem, environment = environment, home = home)
+        }
+        return DiskStorage(directories = directories, shared = shared ?: sharedOf(application), autostart = autostart)
     }
 
     private fun sharedOf(application: String): HostPath? {
