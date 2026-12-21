@@ -1,0 +1,267 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-application-addon-instance>
+final enum class com.davils.kiro.application.addon.instance/ForwardRejection : kotlin/Enum<com.davils.kiro.application.addon.instance/ForwardRejection> { // com.davils.kiro.application.addon.instance/ForwardRejection|null[0]
+    enum entry DisallowedScheme // com.davils.kiro.application.addon.instance/ForwardRejection.DisallowedScheme|null[0]
+    enum entry ForeignPeer // com.davils.kiro.application.addon.instance/ForwardRejection.ForeignPeer|null[0]
+    enum entry InvalidFile // com.davils.kiro.application.addon.instance/ForwardRejection.InvalidFile|null[0]
+    enum entry InvalidLink // com.davils.kiro.application.addon.instance/ForwardRejection.InvalidLink|null[0]
+    enum entry Malformed // com.davils.kiro.application.addon.instance/ForwardRejection.Malformed|null[0]
+    enum entry ProtocolMismatch // com.davils.kiro.application.addon.instance/ForwardRejection.ProtocolMismatch|null[0]
+    enum entry RateLimited // com.davils.kiro.application.addon.instance/ForwardRejection.RateLimited|null[0]
+    enum entry Refused // com.davils.kiro.application.addon.instance/ForwardRejection.Refused|null[0]
+    enum entry TooLarge // com.davils.kiro.application.addon.instance/ForwardRejection.TooLarge|null[0]
+    enum entry UnknownArgument // com.davils.kiro.application.addon.instance/ForwardRejection.UnknownArgument|null[0]
+
+    final val code // com.davils.kiro.application.addon.instance/ForwardRejection.code|{}code[0]
+        final fun <get-code>(): kotlin/Int // com.davils.kiro.application.addon.instance/ForwardRejection.code.<get-code>|<get-code>(){}[0]
+    final val entries // com.davils.kiro.application.addon.instance/ForwardRejection.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.instance/ForwardRejection> // com.davils.kiro.application.addon.instance/ForwardRejection.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.instance/ForwardRejection // com.davils.kiro.application.addon.instance/ForwardRejection.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.instance/ForwardRejection> // com.davils.kiro.application.addon.instance/ForwardRejection.values|values#static(){}[0]
+
+    final object Companion { // com.davils.kiro.application.addon.instance/ForwardRejection.Companion|null[0]
+        final fun of(kotlin/Int): com.davils.kiro.application.addon.instance/ForwardRejection? // com.davils.kiro.application.addon.instance/ForwardRejection.Companion.of|of(kotlin.Int){}[0]
+    }
+}
+
+final enum class com.davils.kiro.application.addon.instance/Handoff : kotlin/Enum<com.davils.kiro.application.addon.instance/Handoff> { // com.davils.kiro.application.addon.instance/Handoff|null[0]
+    enum entry Quiet // com.davils.kiro.application.addon.instance/Handoff.Quiet|null[0]
+    enum entry Show // com.davils.kiro.application.addon.instance/Handoff.Show|null[0]
+
+    final val entries // com.davils.kiro.application.addon.instance/Handoff.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.instance/Handoff> // com.davils.kiro.application.addon.instance/Handoff.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.instance/Handoff // com.davils.kiro.application.addon.instance/Handoff.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.instance/Handoff> // com.davils.kiro.application.addon.instance/Handoff.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.instance/HandoffFailure : kotlin/Enum<com.davils.kiro.application.addon.instance/HandoffFailure> { // com.davils.kiro.application.addon.instance/HandoffFailure|null[0]
+    enum entry ProtocolMismatch // com.davils.kiro.application.addon.instance/HandoffFailure.ProtocolMismatch|null[0]
+    enum entry Rejected // com.davils.kiro.application.addon.instance/HandoffFailure.Rejected|null[0]
+    enum entry Unelectable // com.davils.kiro.application.addon.instance/HandoffFailure.Unelectable|null[0]
+    enum entry Unreachable // com.davils.kiro.application.addon.instance/HandoffFailure.Unreachable|null[0]
+
+    final val entries // com.davils.kiro.application.addon.instance/HandoffFailure.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.instance/HandoffFailure> // com.davils.kiro.application.addon.instance/HandoffFailure.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.instance/HandoffFailure // com.davils.kiro.application.addon.instance/HandoffFailure.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.instance/HandoffFailure> // com.davils.kiro.application.addon.instance/HandoffFailure.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.instance/InstanceMode : kotlin/Enum<com.davils.kiro.application.addon.instance/InstanceMode> { // com.davils.kiro.application.addon.instance/InstanceMode|null[0]
+    enum entry Multiple // com.davils.kiro.application.addon.instance/InstanceMode.Multiple|null[0]
+    enum entry Single // com.davils.kiro.application.addon.instance/InstanceMode.Single|null[0]
+
+    final val entries // com.davils.kiro.application.addon.instance/InstanceMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.instance/InstanceMode> // com.davils.kiro.application.addon.instance/InstanceMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.instance/InstanceMode // com.davils.kiro.application.addon.instance/InstanceMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.instance/InstanceMode> // com.davils.kiro.application.addon.instance/InstanceMode.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.application.addon.instance/InstanceRole : kotlin/Enum<com.davils.kiro.application.addon.instance/InstanceRole> { // com.davils.kiro.application.addon.instance/InstanceRole|null[0]
+    enum entry Primary // com.davils.kiro.application.addon.instance/InstanceRole.Primary|null[0]
+    enum entry Secondary // com.davils.kiro.application.addon.instance/InstanceRole.Secondary|null[0]
+
+    final val entries // com.davils.kiro.application.addon.instance/InstanceRole.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.application.addon.instance/InstanceRole> // com.davils.kiro.application.addon.instance/InstanceRole.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.application.addon.instance/InstanceRole // com.davils.kiro.application.addon.instance/InstanceRole.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.application.addon.instance/InstanceRole> // com.davils.kiro.application.addon.instance/InstanceRole.values|values#static(){}[0]
+}
+
+final class com.davils.kiro.application.addon.instance/ArgumentsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.instance/InstanceArguments> { // com.davils.kiro.application.addon.instance/ArgumentsBuilder|null[0]
+    final fun flag(kotlin/String) // com.davils.kiro.application.addon.instance/ArgumentsBuilder.flag|flag(kotlin.String){}[0]
+    final fun option(kotlin/String) // com.davils.kiro.application.addon.instance/ArgumentsBuilder.option|option(kotlin.String){}[0]
+}
+
+final class com.davils.kiro.application.addon.instance/HandoffException : kotlin.coroutines.debug/StackTraceRecoverable<com.davils.kiro.application.addon.instance/HandoffException>, kotlin/IllegalStateException { // com.davils.kiro.application.addon.instance/HandoffException|null[0]
+    final val failure // com.davils.kiro.application.addon.instance/HandoffException.failure|{}failure[0]
+        final fun <get-failure>(): com.davils.kiro.application.addon.instance/HandoffFailure // com.davils.kiro.application.addon.instance/HandoffException.failure.<get-failure>|<get-failure>(){}[0]
+    final val rejection // com.davils.kiro.application.addon.instance/HandoffException.rejection|{}rejection[0]
+        final fun <get-rejection>(): com.davils.kiro.application.addon.instance/ForwardRejection? // com.davils.kiro.application.addon.instance/HandoffException.rejection.<get-rejection>|<get-rejection>(){}[0]
+
+    final fun copyForStackTraceRecovery(): com.davils.kiro.application.addon.instance/HandoffException // com.davils.kiro.application.addon.instance/HandoffException.copyForStackTraceRecovery|copyForStackTraceRecovery(){}[0]
+}
+
+final class com.davils.kiro.application.addon.instance/InstanceArguments : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.instance/InstanceArguments|null[0]
+    final val flags // com.davils.kiro.application.addon.instance/InstanceArguments.flags|{}flags[0]
+        final fun <get-flags>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.application.addon.instance/InstanceArguments.flags.<get-flags>|<get-flags>(){}[0]
+    final val options // com.davils.kiro.application.addon.instance/InstanceArguments.options|{}options[0]
+        final fun <get-options>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.application.addon.instance/InstanceArguments.options.<get-options>|<get-options>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.instance/InstanceArguments.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.instance/InstanceArguments.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.instance/InstanceArguments.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.instance/InstanceArguments.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.instance/InstanceBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kiro.application.addon.instance/InstanceConfiguration> { // com.davils.kiro.application.addon.instance/InstanceBuilder|null[0]
+    final var handoff // com.davils.kiro.application.addon.instance/InstanceBuilder.handoff|{}handoff[0]
+        final fun <get-handoff>(): com.davils.kiro.application.addon.instance/Handoff // com.davils.kiro.application.addon.instance/InstanceBuilder.handoff.<get-handoff>|<get-handoff>(){}[0]
+        final fun <set-handoff>(com.davils.kiro.application.addon.instance/Handoff) // com.davils.kiro.application.addon.instance/InstanceBuilder.handoff.<set-handoff>|<set-handoff>(com.davils.kiro.application.addon.instance.Handoff){}[0]
+    final var handoffTimeout // com.davils.kiro.application.addon.instance/InstanceBuilder.handoffTimeout|{}handoffTimeout[0]
+        final fun <get-handoffTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.instance/InstanceBuilder.handoffTimeout.<get-handoffTimeout>|<get-handoffTimeout>(){}[0]
+        final fun <set-handoffTimeout>(kotlin.time/Duration) // com.davils.kiro.application.addon.instance/InstanceBuilder.handoffTimeout.<set-handoffTimeout>|<set-handoffTimeout>(kotlin.time.Duration){}[0]
+    final var mode // com.davils.kiro.application.addon.instance/InstanceBuilder.mode|{}mode[0]
+        final fun <get-mode>(): com.davils.kiro.application.addon.instance/InstanceMode // com.davils.kiro.application.addon.instance/InstanceBuilder.mode.<get-mode>|<get-mode>(){}[0]
+        final fun <set-mode>(com.davils.kiro.application.addon.instance/InstanceMode) // com.davils.kiro.application.addon.instance/InstanceBuilder.mode.<set-mode>|<set-mode>(com.davils.kiro.application.addon.instance.InstanceMode){}[0]
+
+    final fun arguments(kotlin/Function1<com.davils.kiro.application.addon.instance/ArgumentsBuilder, kotlin/Unit>) // com.davils.kiro.application.addon.instance/InstanceBuilder.arguments|arguments(kotlin.Function1<com.davils.kiro.application.addon.instance.ArgumentsBuilder,kotlin.Unit>){}[0]
+    final fun schemes(kotlin/Array<out kotlin/String>...) // com.davils.kiro.application.addon.instance/InstanceBuilder.schemes|schemes(kotlin.Array<out|kotlin.String>...){}[0]
+}
+
+final class com.davils.kiro.application.addon.instance/InstanceConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kiro.application.addon.instance/InstanceConfiguration|null[0]
+    final val arguments // com.davils.kiro.application.addon.instance/InstanceConfiguration.arguments|{}arguments[0]
+        final fun <get-arguments>(): com.davils.kiro.application.addon.instance/InstanceArguments // com.davils.kiro.application.addon.instance/InstanceConfiguration.arguments.<get-arguments>|<get-arguments>(){}[0]
+    final val handoff // com.davils.kiro.application.addon.instance/InstanceConfiguration.handoff|{}handoff[0]
+        final fun <get-handoff>(): com.davils.kiro.application.addon.instance/Handoff // com.davils.kiro.application.addon.instance/InstanceConfiguration.handoff.<get-handoff>|<get-handoff>(){}[0]
+    final val handoffTimeout // com.davils.kiro.application.addon.instance/InstanceConfiguration.handoffTimeout|{}handoffTimeout[0]
+        final fun <get-handoffTimeout>(): kotlin.time/Duration // com.davils.kiro.application.addon.instance/InstanceConfiguration.handoffTimeout.<get-handoffTimeout>|<get-handoffTimeout>(){}[0]
+    final val mode // com.davils.kiro.application.addon.instance/InstanceConfiguration.mode|{}mode[0]
+        final fun <get-mode>(): com.davils.kiro.application.addon.instance/InstanceMode // com.davils.kiro.application.addon.instance/InstanceConfiguration.mode.<get-mode>|<get-mode>(){}[0]
+    final val schemes // com.davils.kiro.application.addon.instance/InstanceConfiguration.schemes|{}schemes[0]
+        final fun <get-schemes>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.application.addon.instance/InstanceConfiguration.schemes.<get-schemes>|<get-schemes>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kiro.application.addon.instance/InstanceConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.instance/InstanceConfiguration.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.addon.instance/InstanceState { // com.davils.kiro.application.addon.instance/InstanceState|null[0]
+    final val handoff // com.davils.kiro.application.addon.instance/InstanceState.handoff|{}handoff[0]
+        final fun <get-handoff>(): com.davils.kiro.application.addon.instance/Handoff // com.davils.kiro.application.addon.instance/InstanceState.handoff.<get-handoff>|<get-handoff>(){}[0]
+    final val isForwarding // com.davils.kiro.application.addon.instance/InstanceState.isForwarding|{}isForwarding[0]
+        final fun <get-isForwarding>(): kotlin/Boolean // com.davils.kiro.application.addon.instance/InstanceState.isForwarding.<get-isForwarding>|<get-isForwarding>(){}[0]
+    final val mode // com.davils.kiro.application.addon.instance/InstanceState.mode|{}mode[0]
+        final fun <get-mode>(): com.davils.kiro.application.addon.instance/InstanceMode // com.davils.kiro.application.addon.instance/InstanceState.mode.<get-mode>|<get-mode>(){}[0]
+    final val role // com.davils.kiro.application.addon.instance/InstanceState.role|{}role[0]
+        final fun <get-role>(): com.davils.kiro.application.addon.instance/InstanceRole // com.davils.kiro.application.addon.instance/InstanceState.role.<get-role>|<get-role>(){}[0]
+    final val schemes // com.davils.kiro.application.addon.instance/InstanceState.schemes|{}schemes[0]
+        final fun <get-schemes>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.application.addon.instance/InstanceState.schemes.<get-schemes>|<get-schemes>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.instance/InstanceState.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.instance/InstanceState.hashCode|hashCode(){}[0]
+    final fun isAllowed(kotlin/String): kotlin/Boolean // com.davils.kiro.application.addon.instance/InstanceState.isAllowed|isAllowed(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.addon.instance/InstanceState.toString|toString(){}[0]
+}
+
+sealed class com.davils.kiro.application.addon.instance/InstanceEvent : com.davils.konfetti.core/Event { // com.davils.kiro.application.addon.instance/InstanceEvent|null[0]
+    open fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.instance/InstanceEvent.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.instance/InstanceEvent.hashCode|hashCode(){}[0]
+    open fun toString(): kotlin/String // com.davils.kiro.application.addon.instance/InstanceEvent.toString|toString(){}[0]
+
+    final class Elected : com.davils.kiro.application.addon.instance/InstanceEvent { // com.davils.kiro.application.addon.instance/InstanceEvent.Elected|null[0]
+        final val role // com.davils.kiro.application.addon.instance/InstanceEvent.Elected.role|{}role[0]
+            final fun <get-role>(): com.davils.kiro.application.addon.instance/InstanceRole // com.davils.kiro.application.addon.instance/InstanceEvent.Elected.role.<get-role>|<get-role>(){}[0]
+    }
+
+    final class Forwarded : com.davils.kiro.application.addon.instance/InstanceEvent { // com.davils.kiro.application.addon.instance/InstanceEvent.Forwarded|null[0]
+        final val count // com.davils.kiro.application.addon.instance/InstanceEvent.Forwarded.count|{}count[0]
+            final fun <get-count>(): kotlin/Int // com.davils.kiro.application.addon.instance/InstanceEvent.Forwarded.count.<get-count>|<get-count>(){}[0]
+        final val outcome // com.davils.kiro.application.addon.instance/InstanceEvent.Forwarded.outcome|{}outcome[0]
+            final fun <get-outcome>(): com.davils.kiro.application.core.activation/ActivationResult // com.davils.kiro.application.addon.instance/InstanceEvent.Forwarded.outcome.<get-outcome>|<get-outcome>(){}[0]
+    }
+
+    final class HandoffFailed : com.davils.kiro.application.addon.instance/InstanceEvent { // com.davils.kiro.application.addon.instance/InstanceEvent.HandoffFailed|null[0]
+        final val failure // com.davils.kiro.application.addon.instance/InstanceEvent.HandoffFailed.failure|{}failure[0]
+            final fun <get-failure>(): com.davils.kiro.application.addon.instance/HandoffFailure // com.davils.kiro.application.addon.instance/InstanceEvent.HandoffFailed.failure.<get-failure>|<get-failure>(){}[0]
+    }
+
+    final class Ignored : com.davils.kiro.application.addon.instance/InstanceEvent { // com.davils.kiro.application.addon.instance/InstanceEvent.Ignored|null[0]
+        final val count // com.davils.kiro.application.addon.instance/InstanceEvent.Ignored.count|{}count[0]
+            final fun <get-count>(): kotlin/Int // com.davils.kiro.application.addon.instance/InstanceEvent.Ignored.count.<get-count>|<get-count>(){}[0]
+    }
+
+    final class ProtocolMismatch : com.davils.kiro.application.addon.instance/InstanceEvent { // com.davils.kiro.application.addon.instance/InstanceEvent.ProtocolMismatch|null[0]
+        final val protocol // com.davils.kiro.application.addon.instance/InstanceEvent.ProtocolMismatch.protocol|{}protocol[0]
+            final fun <get-protocol>(): kotlin/Int // com.davils.kiro.application.addon.instance/InstanceEvent.ProtocolMismatch.protocol.<get-protocol>|<get-protocol>(){}[0]
+    }
+
+    final class Rejected : com.davils.kiro.application.addon.instance/InstanceEvent { // com.davils.kiro.application.addon.instance/InstanceEvent.Rejected|null[0]
+        final val rejection // com.davils.kiro.application.addon.instance/InstanceEvent.Rejected.rejection|{}rejection[0]
+            final fun <get-rejection>(): com.davils.kiro.application.addon.instance/ForwardRejection // com.davils.kiro.application.addon.instance/InstanceEvent.Rejected.rejection.<get-rejection>|<get-rejection>(){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.application.addon.instance/InstanceEvent.Companion|null[0]
+        final val TOPIC // com.davils.kiro.application.addon.instance/InstanceEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kiro.application.addon.instance/InstanceEvent> // com.davils.kiro.application.addon.instance/InstanceEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+final object com.davils.kiro.application.addon.instance/Limits { // com.davils.kiro.application.addon.instance/Limits|null[0]
+    final const val AUTOSTART_ARGUMENT // com.davils.kiro.application.addon.instance/Limits.AUTOSTART_ARGUMENT|{}AUTOSTART_ARGUMENT[0]
+        final fun <get-AUTOSTART_ARGUMENT>(): kotlin/String // com.davils.kiro.application.addon.instance/Limits.AUTOSTART_ARGUMENT.<get-AUTOSTART_ARGUMENT>|<get-AUTOSTART_ARGUMENT>(){}[0]
+    final const val MAX_ARGUMENTS // com.davils.kiro.application.addon.instance/Limits.MAX_ARGUMENTS|{}MAX_ARGUMENTS[0]
+        final fun <get-MAX_ARGUMENTS>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_ARGUMENTS.<get-MAX_ARGUMENTS>|<get-MAX_ARGUMENTS>(){}[0]
+    final const val MAX_ARGUMENT_NAME_LENGTH // com.davils.kiro.application.addon.instance/Limits.MAX_ARGUMENT_NAME_LENGTH|{}MAX_ARGUMENT_NAME_LENGTH[0]
+        final fun <get-MAX_ARGUMENT_NAME_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_ARGUMENT_NAME_LENGTH.<get-MAX_ARGUMENT_NAME_LENGTH>|<get-MAX_ARGUMENT_NAME_LENGTH>(){}[0]
+    final const val MAX_CONNECTIONS // com.davils.kiro.application.addon.instance/Limits.MAX_CONNECTIONS|{}MAX_CONNECTIONS[0]
+        final fun <get-MAX_CONNECTIONS>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_CONNECTIONS.<get-MAX_CONNECTIONS>|<get-MAX_CONNECTIONS>(){}[0]
+    final const val MAX_DECLARED_ARGUMENTS // com.davils.kiro.application.addon.instance/Limits.MAX_DECLARED_ARGUMENTS|{}MAX_DECLARED_ARGUMENTS[0]
+        final fun <get-MAX_DECLARED_ARGUMENTS>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_DECLARED_ARGUMENTS.<get-MAX_DECLARED_ARGUMENTS>|<get-MAX_DECLARED_ARGUMENTS>(){}[0]
+    final const val MAX_FILES // com.davils.kiro.application.addon.instance/Limits.MAX_FILES|{}MAX_FILES[0]
+        final fun <get-MAX_FILES>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_FILES.<get-MAX_FILES>|<get-MAX_FILES>(){}[0]
+    final const val MAX_FORWARDS_PER_SECOND // com.davils.kiro.application.addon.instance/Limits.MAX_FORWARDS_PER_SECOND|{}MAX_FORWARDS_PER_SECOND[0]
+        final fun <get-MAX_FORWARDS_PER_SECOND>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_FORWARDS_PER_SECOND.<get-MAX_FORWARDS_PER_SECOND>|<get-MAX_FORWARDS_PER_SECOND>(){}[0]
+    final const val MAX_FRAME_BYTES // com.davils.kiro.application.addon.instance/Limits.MAX_FRAME_BYTES|{}MAX_FRAME_BYTES[0]
+        final fun <get-MAX_FRAME_BYTES>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_FRAME_BYTES.<get-MAX_FRAME_BYTES>|<get-MAX_FRAME_BYTES>(){}[0]
+    final const val MAX_LINKS // com.davils.kiro.application.addon.instance/Limits.MAX_LINKS|{}MAX_LINKS[0]
+        final fun <get-MAX_LINKS>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_LINKS.<get-MAX_LINKS>|<get-MAX_LINKS>(){}[0]
+    final const val MAX_SCHEMES // com.davils.kiro.application.addon.instance/Limits.MAX_SCHEMES|{}MAX_SCHEMES[0]
+        final fun <get-MAX_SCHEMES>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_SCHEMES.<get-MAX_SCHEMES>|<get-MAX_SCHEMES>(){}[0]
+    final const val MAX_SCHEME_LENGTH // com.davils.kiro.application.addon.instance/Limits.MAX_SCHEME_LENGTH|{}MAX_SCHEME_LENGTH[0]
+        final fun <get-MAX_SCHEME_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_SCHEME_LENGTH.<get-MAX_SCHEME_LENGTH>|<get-MAX_SCHEME_LENGTH>(){}[0]
+    final const val MAX_TEXT_LENGTH // com.davils.kiro.application.addon.instance/Limits.MAX_TEXT_LENGTH|{}MAX_TEXT_LENGTH[0]
+        final fun <get-MAX_TEXT_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_TEXT_LENGTH.<get-MAX_TEXT_LENGTH>|<get-MAX_TEXT_LENGTH>(){}[0]
+    final const val MAX_TOKEN_LENGTH // com.davils.kiro.application.addon.instance/Limits.MAX_TOKEN_LENGTH|{}MAX_TOKEN_LENGTH[0]
+        final fun <get-MAX_TOKEN_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_TOKEN_LENGTH.<get-MAX_TOKEN_LENGTH>|<get-MAX_TOKEN_LENGTH>(){}[0]
+    final const val MAX_VERSION_LENGTH // com.davils.kiro.application.addon.instance/Limits.MAX_VERSION_LENGTH|{}MAX_VERSION_LENGTH[0]
+        final fun <get-MAX_VERSION_LENGTH>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MAX_VERSION_LENGTH.<get-MAX_VERSION_LENGTH>|<get-MAX_VERSION_LENGTH>(){}[0]
+    final const val MIN_FRAME_BYTES // com.davils.kiro.application.addon.instance/Limits.MIN_FRAME_BYTES|{}MIN_FRAME_BYTES[0]
+        final fun <get-MIN_FRAME_BYTES>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.MIN_FRAME_BYTES.<get-MIN_FRAME_BYTES>|<get-MIN_FRAME_BYTES>(){}[0]
+    final const val PROTOCOL // com.davils.kiro.application.addon.instance/Limits.PROTOCOL|{}PROTOCOL[0]
+        final fun <get-PROTOCOL>(): kotlin/Int // com.davils.kiro.application.addon.instance/Limits.PROTOCOL.<get-PROTOCOL>|<get-PROTOCOL>(){}[0]
+
+    final val DEFAULT_HANDOFF_TIMEOUT // com.davils.kiro.application.addon.instance/Limits.DEFAULT_HANDOFF_TIMEOUT|{}DEFAULT_HANDOFF_TIMEOUT[0]
+        final fun <get-DEFAULT_HANDOFF_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.instance/Limits.DEFAULT_HANDOFF_TIMEOUT.<get-DEFAULT_HANDOFF_TIMEOUT>|<get-DEFAULT_HANDOFF_TIMEOUT>(){}[0]
+    final val MAX_HANDOFF_TIMEOUT // com.davils.kiro.application.addon.instance/Limits.MAX_HANDOFF_TIMEOUT|{}MAX_HANDOFF_TIMEOUT[0]
+        final fun <get-MAX_HANDOFF_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.instance/Limits.MAX_HANDOFF_TIMEOUT.<get-MAX_HANDOFF_TIMEOUT>|<get-MAX_HANDOFF_TIMEOUT>(){}[0]
+    final val MIN_HANDOFF_TIMEOUT // com.davils.kiro.application.addon.instance/Limits.MIN_HANDOFF_TIMEOUT|{}MIN_HANDOFF_TIMEOUT[0]
+        final fun <get-MIN_HANDOFF_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.addon.instance/Limits.MIN_HANDOFF_TIMEOUT.<get-MIN_HANDOFF_TIMEOUT>|<get-MIN_HANDOFF_TIMEOUT>(){}[0]
+    final val READ_DEADLINE // com.davils.kiro.application.addon.instance/Limits.READ_DEADLINE|{}READ_DEADLINE[0]
+        final fun <get-READ_DEADLINE>(): kotlin.time/Duration // com.davils.kiro.application.addon.instance/Limits.READ_DEADLINE.<get-READ_DEADLINE>|<get-READ_DEADLINE>(){}[0]
+}
+
+final object com.davils.kiro.application.addon.instance/ViolationCodes { // com.davils.kiro.application.addon.instance/ViolationCodes|null[0]
+    final val DUPLICATE_ARGUMENT // com.davils.kiro.application.addon.instance/ViolationCodes.DUPLICATE_ARGUMENT|{}DUPLICATE_ARGUMENT[0]
+        final fun <get-DUPLICATE_ARGUMENT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.instance/ViolationCodes.DUPLICATE_ARGUMENT.<get-DUPLICATE_ARGUMENT>|<get-DUPLICATE_ARGUMENT>(){}[0]
+    final val INVALID_ARGUMENT // com.davils.kiro.application.addon.instance/ViolationCodes.INVALID_ARGUMENT|{}INVALID_ARGUMENT[0]
+        final fun <get-INVALID_ARGUMENT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.instance/ViolationCodes.INVALID_ARGUMENT.<get-INVALID_ARGUMENT>|<get-INVALID_ARGUMENT>(){}[0]
+    final val INVALID_HANDOFF_TIMEOUT // com.davils.kiro.application.addon.instance/ViolationCodes.INVALID_HANDOFF_TIMEOUT|{}INVALID_HANDOFF_TIMEOUT[0]
+        final fun <get-INVALID_HANDOFF_TIMEOUT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.instance/ViolationCodes.INVALID_HANDOFF_TIMEOUT.<get-INVALID_HANDOFF_TIMEOUT>|<get-INVALID_HANDOFF_TIMEOUT>(){}[0]
+    final val INVALID_LIMIT // com.davils.kiro.application.addon.instance/ViolationCodes.INVALID_LIMIT|{}INVALID_LIMIT[0]
+        final fun <get-INVALID_LIMIT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.instance/ViolationCodes.INVALID_LIMIT.<get-INVALID_LIMIT>|<get-INVALID_LIMIT>(){}[0]
+    final val INVALID_SCHEME // com.davils.kiro.application.addon.instance/ViolationCodes.INVALID_SCHEME|{}INVALID_SCHEME[0]
+        final fun <get-INVALID_SCHEME>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.instance/ViolationCodes.INVALID_SCHEME.<get-INVALID_SCHEME>|<get-INVALID_SCHEME>(){}[0]
+    final val RESERVED_ARGUMENT // com.davils.kiro.application.addon.instance/ViolationCodes.RESERVED_ARGUMENT|{}RESERVED_ARGUMENT[0]
+        final fun <get-RESERVED_ARGUMENT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.instance/ViolationCodes.RESERVED_ARGUMENT.<get-RESERVED_ARGUMENT>|<get-RESERVED_ARGUMENT>(){}[0]
+    final val TOO_MANY_ARGUMENTS // com.davils.kiro.application.addon.instance/ViolationCodes.TOO_MANY_ARGUMENTS|{}TOO_MANY_ARGUMENTS[0]
+        final fun <get-TOO_MANY_ARGUMENTS>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.instance/ViolationCodes.TOO_MANY_ARGUMENTS.<get-TOO_MANY_ARGUMENTS>|<get-TOO_MANY_ARGUMENTS>(){}[0]
+    final val TOO_MANY_SCHEMES // com.davils.kiro.application.addon.instance/ViolationCodes.TOO_MANY_SCHEMES|{}TOO_MANY_SCHEMES[0]
+        final fun <get-TOO_MANY_SCHEMES>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kiro.application.addon.instance/ViolationCodes.TOO_MANY_SCHEMES.<get-TOO_MANY_SCHEMES>|<get-TOO_MANY_SCHEMES>(){}[0]
+}
+
+final const val com.davils.kiro.application.addon.instance.config/DEFAULT_ENVIRONMENT_PREFIX // com.davils.kiro.application.addon.instance.config/DEFAULT_ENVIRONMENT_PREFIX|{}DEFAULT_ENVIRONMENT_PREFIX[0]
+    final fun <get-DEFAULT_ENVIRONMENT_PREFIX>(): kotlin/String // com.davils.kiro.application.addon.instance.config/DEFAULT_ENVIRONMENT_PREFIX.<get-DEFAULT_ENVIRONMENT_PREFIX>|<get-DEFAULT_ENVIRONMENT_PREFIX>(){}[0]
+
+final val com.davils.kiro.application.addon.instance/Instance // com.davils.kiro.application.addon.instance/Instance|{}Instance[0]
+    final fun <get-Instance>(): com.davils.kaddon.core.addon/Addon<com.davils.kiro.application.addon.instance/InstanceBuilder, com.davils.kiro.application.addon.instance/InstanceConfiguration, com.davils.kiro.application.addon.instance/InstanceState> // com.davils.kiro.application.addon.instance/Instance.<get-Instance>|<get-Instance>(){}[0]
+
+final fun (com.davils.kiro.application.addon.config/ConfigBuilder).com.davils.kiro.application.addon.instance.config/instance(kotlin/String? = ...) // com.davils.kiro.application.addon.instance.config/instance|instance@com.davils.kiro.application.addon.config.ConfigBuilder(kotlin.String?){}[0]

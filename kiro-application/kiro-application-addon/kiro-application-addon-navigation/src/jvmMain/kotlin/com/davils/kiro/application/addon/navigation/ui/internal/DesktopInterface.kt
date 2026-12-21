@@ -40,6 +40,7 @@ internal class DesktopInterface(
     private val screens: Extensions<StartScreen>,
     private val parts: Extensions<ApplicationPart>,
     private val dialogs: Extensions<ApplicationDialog>,
+    private val activations: DesktopActivations = DesktopActivations(),
 ) : ApplicationInterface {
     override fun check(host: Host) {
         val extension = screens.values.value.firstOrNull() ?: return
@@ -67,6 +68,7 @@ internal class DesktopInterface(
             screen = extension?.value,
             parts = parts,
             dialogs = dialogs,
+            activations = activations,
         )
     }
 }

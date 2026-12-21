@@ -27,9 +27,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.ApplicationScope
+import com.davils.kaddon.core.HostOutcome
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.addon.AddonHandle
 import com.davils.kaddon.core.extension.Extensions
+import com.davils.kiro.application.addon.instance.Instance
+import com.davils.kiro.application.addon.instance.InstanceState
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
@@ -50,6 +53,7 @@ import com.davils.knot.shutdown.ShutdownReason
 import com.davils.knot.shutdown.report.ShutdownReport
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -75,6 +79,7 @@ internal class DesktopRun(
     private val screen: StartScreen?,
     private val parts: Extensions<ApplicationPart>,
     private val dialogs: Extensions<ApplicationDialog>,
+    private val activations: DesktopActivations = DesktopActivations(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val drawn: CompletableDeferred<Unit> = CompletableDeferred()
@@ -138,8 +143,12 @@ internal class DesktopRun(
         val session = remember(router) {
             DesktopSessionImpl(application = application, router = router, main = main, scope = scope)
         }
+        LaunchedEffect(session) {
+            activations.follow(DesktopTarget(session = session, actions = desktop.actions, instance = ::instanceOf))
+        }
         val windows = DesktopWindows(
             session = session,
+            instance = ::instanceOf,
             configuration = configuration,
             desktop = desktop,
             onDrawn = { val _ = drawn.complete(Unit) },
@@ -150,15 +159,27 @@ internal class DesktopRun(
         shown.forEach { part -> key(part.value) { with(part.value) { Content(session) } } }
     }
 
+    private fun instanceOf(): InstanceState? = application.host.addons.find(Instance)
+
     private suspend fun perform(): Outcome<ShutdownReport, StartFailure> {
         val begun = application.host.timeSource.markNow()
         val started = withContext(dispatcher) { application.start() }
         val refusal = started.failureOrNull()
         if (refusal != null) return failed(refusal)
+        return ran(begun = begun, isConcluded = started.getOrNull() is HostOutcome.Concluded)
+    }
+
+    private suspend fun ran(begun: TimeMark, isConcluded: Boolean): Outcome<ShutdownReport, StartFailure> {
+        if (isConcluded) return concluded()
         remain(begun)
         isOpen = true
         handOver()
         return Outcome.Success(application.shutdown.awaitTermination())
+    }
+
+    private suspend fun concluded(): Outcome<ShutdownReport, StartFailure> {
+        isStartShown = false
+        return Outcome.Success(application.stop(ShutdownReason.Requested(source = START_SCREEN)))
     }
 
     private suspend fun failed(refusal: StartFailure): Outcome<ShutdownReport, StartFailure> {

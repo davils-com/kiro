@@ -1,0 +1,194 @@
+public final class com/davils/kiro/application/addon/instance/ArgumentsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun flag (Ljava/lang/String;)V
+	public final fun option (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/application/addon/instance/ForwardRejection : java/lang/Enum {
+	public static final field Companion Lcom/davils/kiro/application/addon/instance/ForwardRejection$Companion;
+	public static final field DisallowedScheme Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static final field ForeignPeer Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static final field InvalidFile Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static final field InvalidLink Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static final field Malformed Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static final field ProtocolMismatch Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static final field RateLimited Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static final field Refused Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static final field TooLarge Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static final field UnknownArgument Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public final fun getCode ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+	public static fun values ()[Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+}
+
+public final class com/davils/kiro/application/addon/instance/ForwardRejection$Companion {
+	public final fun of (I)Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+}
+
+public final class com/davils/kiro/application/addon/instance/Handoff : java/lang/Enum {
+	public static final field Quiet Lcom/davils/kiro/application/addon/instance/Handoff;
+	public static final field Show Lcom/davils/kiro/application/addon/instance/Handoff;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/instance/Handoff;
+	public static fun values ()[Lcom/davils/kiro/application/addon/instance/Handoff;
+}
+
+public final class com/davils/kiro/application/addon/instance/HandoffException : java/lang/IllegalStateException, kotlin/coroutines/debug/StackTraceRecoverable {
+	public fun copyForStackTraceRecovery ()Lcom/davils/kiro/application/addon/instance/HandoffException;
+	public synthetic fun copyForStackTraceRecovery ()Ljava/lang/Throwable;
+	public final fun getFailure ()Lcom/davils/kiro/application/addon/instance/HandoffFailure;
+	public final fun getRejection ()Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+}
+
+public final class com/davils/kiro/application/addon/instance/HandoffFailure : java/lang/Enum {
+	public static final field ProtocolMismatch Lcom/davils/kiro/application/addon/instance/HandoffFailure;
+	public static final field Rejected Lcom/davils/kiro/application/addon/instance/HandoffFailure;
+	public static final field Unelectable Lcom/davils/kiro/application/addon/instance/HandoffFailure;
+	public static final field Unreachable Lcom/davils/kiro/application/addon/instance/HandoffFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/instance/HandoffFailure;
+	public static fun values ()[Lcom/davils/kiro/application/addon/instance/HandoffFailure;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceArguments : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFlags ()Ljava/util/Set;
+	public final fun getOptions ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public final fun arguments (Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getHandoff ()Lcom/davils/kiro/application/addon/instance/Handoff;
+	public final fun getHandoffTimeout-UwyO8pc ()J
+	public final fun getMode ()Lcom/davils/kiro/application/addon/instance/InstanceMode;
+	public final fun schemes ([Ljava/lang/String;)V
+	public final fun setHandoff (Lcom/davils/kiro/application/addon/instance/Handoff;)V
+	public final fun setHandoffTimeout-LRDsOJo (J)V
+	public final fun setMode (Lcom/davils/kiro/application/addon/instance/InstanceMode;)V
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getArguments ()Lcom/davils/kiro/application/addon/instance/InstanceArguments;
+	public final fun getHandoff ()Lcom/davils/kiro/application/addon/instance/Handoff;
+	public final fun getHandoffTimeout-UwyO8pc ()J
+	public final fun getMode ()Lcom/davils/kiro/application/addon/instance/InstanceMode;
+	public final fun getSchemes ()Ljava/util/Set;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract class com/davils/kiro/application/addon/instance/InstanceEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kiro/application/addon/instance/InstanceEvent$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceEvent$Elected : com/davils/kiro/application/addon/instance/InstanceEvent {
+	public final fun getRole ()Lcom/davils/kiro/application/addon/instance/InstanceRole;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceEvent$Forwarded : com/davils/kiro/application/addon/instance/InstanceEvent {
+	public final fun getCount ()I
+	public final fun getOutcome ()Lcom/davils/kiro/application/core/activation/ActivationResult;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceEvent$HandoffFailed : com/davils/kiro/application/addon/instance/InstanceEvent {
+	public final fun getFailure ()Lcom/davils/kiro/application/addon/instance/HandoffFailure;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceEvent$Ignored : com/davils/kiro/application/addon/instance/InstanceEvent {
+	public final fun getCount ()I
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceEvent$ProtocolMismatch : com/davils/kiro/application/addon/instance/InstanceEvent {
+	public final fun getProtocol ()I
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceEvent$Rejected : com/davils/kiro/application/addon/instance/InstanceEvent {
+	public final fun getRejection ()Lcom/davils/kiro/application/addon/instance/ForwardRejection;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceKt {
+	public static final fun getInstance ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceMode : java/lang/Enum {
+	public static final field Multiple Lcom/davils/kiro/application/addon/instance/InstanceMode;
+	public static final field Single Lcom/davils/kiro/application/addon/instance/InstanceMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/instance/InstanceMode;
+	public static fun values ()[Lcom/davils/kiro/application/addon/instance/InstanceMode;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceRole : java/lang/Enum {
+	public static final field Primary Lcom/davils/kiro/application/addon/instance/InstanceRole;
+	public static final field Secondary Lcom/davils/kiro/application/addon/instance/InstanceRole;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/application/addon/instance/InstanceRole;
+	public static fun values ()[Lcom/davils/kiro/application/addon/instance/InstanceRole;
+}
+
+public final class com/davils/kiro/application/addon/instance/InstanceState {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHandoff ()Lcom/davils/kiro/application/addon/instance/Handoff;
+	public final fun getMode ()Lcom/davils/kiro/application/addon/instance/InstanceMode;
+	public final fun getRole ()Lcom/davils/kiro/application/addon/instance/InstanceRole;
+	public final fun getSchemes ()Ljava/util/Set;
+	public fun hashCode ()I
+	public final fun isAllowed (Ljava/lang/String;)Z
+	public final fun isForwarding ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/instance/Limits {
+	public static final field AUTOSTART_ARGUMENT Ljava/lang/String;
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/instance/Limits;
+	public static final field MAX_ARGUMENTS I
+	public static final field MAX_ARGUMENT_NAME_LENGTH I
+	public static final field MAX_CONNECTIONS I
+	public static final field MAX_DECLARED_ARGUMENTS I
+	public static final field MAX_FILES I
+	public static final field MAX_FORWARDS_PER_SECOND I
+	public static final field MAX_FRAME_BYTES I
+	public static final field MAX_LINKS I
+	public static final field MAX_SCHEMES I
+	public static final field MAX_SCHEME_LENGTH I
+	public static final field MAX_TEXT_LENGTH I
+	public static final field MAX_TOKEN_LENGTH I
+	public static final field MAX_VERSION_LENGTH I
+	public static final field MIN_FRAME_BYTES I
+	public static final field PROTOCOL I
+	public final fun getDEFAULT_HANDOFF_TIMEOUT-UwyO8pc ()J
+	public final fun getMAX_HANDOFF_TIMEOUT-UwyO8pc ()J
+	public final fun getMIN_HANDOFF_TIMEOUT-UwyO8pc ()J
+	public final fun getREAD_DEADLINE-UwyO8pc ()J
+}
+
+public final class com/davils/kiro/application/addon/instance/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kiro/application/addon/instance/ViolationCodes;
+	public final fun getDUPLICATE_ARGUMENT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ARGUMENT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_HANDOFF_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_LIMIT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_SCHEME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getRESERVED_ARGUMENT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_ARGUMENTS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_SCHEMES-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/addon/instance/config/InstanceConfigurationsKt {
+	public static final field DEFAULT_ENVIRONMENT_PREFIX Ljava/lang/String;
+	public static final fun instance (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;)V
+	public static synthetic fun instance$default (Lcom/davils/kiro/application/addon/config/ConfigBuilder;Ljava/lang/String;ILjava/lang/Object;)V
+}
+

@@ -45,6 +45,7 @@ dependencies {
     commonMainApi(project(":kiro-application:kiro-application-core"))
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-config"))
     commonMainApi(project(":kiro-application:kiro-application-addon:kiro-application-addon-shortcut"))
+    commonMainImplementation(project(":kiro-application:kiro-application-addon:kiro-application-addon-instance"))
     commonMainImplementation(libs.compose.navigationevent)
     jvmMainApi(project(":kiro-ui:kiro-ui-window"))
 }

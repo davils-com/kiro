@@ -130,4 +130,11 @@ public enum class LinkRefusal {
      * @since 1.0.0
      */
     Fragment,
+
+    /**
+     * The system opened a link whose scheme the addon Instance does not allow.
+     *
+     * @since 1.0.0
+     */
+    DisallowedScheme,
 }

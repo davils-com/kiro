@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.davils.kaddon.core.Host
+import com.davils.kaddon.core.HostOutcome
 import com.davils.kaddon.core.StartFailure
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
@@ -39,6 +40,7 @@ import com.davils.kiro.ui.core.translation.FormatsProvider
 import com.davils.knot.shutdown.report.ShutdownReport
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
 
 internal class BrowserInterface(
     private val configuration: InterfaceConfiguration,
@@ -47,11 +49,17 @@ internal class BrowserInterface(
     override fun check(host: Host) = Unit
 
     override suspend fun run(application: Application): Outcome<ShutdownReport, StartFailure> {
-        val refusal = application.start().failureOrNull()
+        val started = application.start()
+        val refusal = started.failureOrNull()
         if (refusal != null) {
             val _ = application.stop()
             return Outcome.Failure(refusal)
         }
+        return ran(application = application, isConcluded = started.getOrNull() is HostOutcome.Concluded)
+    }
+
+    private suspend fun ran(application: Application, isConcluded: Boolean): Outcome<ShutdownReport, StartFailure> {
+        if (isConcluded) return Outcome.Success(application.stop())
         val addons = application.host.addons
         addons.find(Navigation)?.let { router -> show(application = application, router = router) }
         return Outcome.Success(application.shutdown.awaitTermination())

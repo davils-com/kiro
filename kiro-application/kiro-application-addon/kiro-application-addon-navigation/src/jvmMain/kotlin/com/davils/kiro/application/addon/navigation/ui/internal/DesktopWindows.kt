@@ -20,8 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.ApplicationScope
+import com.davils.kiro.application.addon.instance.InstanceState
 import com.davils.kiro.application.addon.navigation.host.Windows
 import com.davils.kiro.application.addon.navigation.host.internal.linkTextOf
+import com.davils.kiro.application.addon.navigation.link.LinkResult
+import com.davils.kiro.application.addon.navigation.route.LinkRefusal
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.ui.window.application.ApplicationMenu
@@ -33,6 +36,7 @@ import java.net.URI
 
 internal class DesktopWindows(
     private val session: DesktopSessionImpl,
+    private val instance: () -> InstanceState?,
     private val configuration: InterfaceConfiguration,
     private val desktop: DesktopInterfaceConfiguration,
     private val onDrawn: () -> Unit,
@@ -92,10 +96,15 @@ internal class DesktopWindows(
     private fun open(scope: CoroutineScope, uri: URI) {
         val text = linkTextOf(uri)
         val actions = desktop.actions
-        val links = session.router.links
+        val isAllowed = instance()?.isAllowed(uri.toString()) ?: true
         val _ = scope.launch {
-            val result = links.open(text = text, target = actions.linkTarget)
+            val result = opened(text = text, isAllowed = isAllowed)
             session.call(name = "link") { actions.onLink(this, result) }
         }
+    }
+
+    private suspend fun opened(text: String, isAllowed: Boolean): LinkResult {
+        if (!isAllowed) return LinkResult.Rejected(LinkRefusal.DisallowedScheme)
+        return session.router.links.open(text = text, target = desktop.actions.linkTarget)
     }
 }

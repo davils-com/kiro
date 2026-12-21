@@ -25,6 +25,7 @@ import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfigura
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.StartScreens
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
+import com.davils.kiro.application.core.activation.ApplicationActivations
 import com.davils.kiro.application.core.ui.ApplicationInterface
 
 internal class DesktopPresentation(private val desktop: DesktopInterfaceConfiguration) : InterfacePlatform {
@@ -37,6 +38,8 @@ internal class DesktopPresentation(private val desktop: DesktopInterfaceConfigur
         val screens = setup.declare(StartScreens)
         val parts = setup.declare(ApplicationParts)
         val dialogs = setup.declare(ApplicationDialogs)
+        val activations = DesktopActivations()
+        setup.extend(ApplicationActivations, activations)
         val kinds = setup.configuration.kinds
         return DesktopInterface(
             configuration = configuration,
@@ -45,6 +48,7 @@ internal class DesktopPresentation(private val desktop: DesktopInterfaceConfigur
             screens = screens,
             parts = parts,
             dialogs = dialogs,
+            activations = activations,
         )
     }
 

@@ -89,6 +89,7 @@ final enum class com.davils.kiro.application.addon.navigation.guard/NavigationKi
 
 final enum class com.davils.kiro.application.addon.navigation.route/LinkRefusal : kotlin/Enum<com.davils.kiro.application.addon.navigation.route/LinkRefusal> { // com.davils.kiro.application.addon.navigation.route/LinkRefusal|null[0]
     enum entry ControlCharacter // com.davils.kiro.application.addon.navigation.route/LinkRefusal.ControlCharacter|null[0]
+    enum entry DisallowedScheme // com.davils.kiro.application.addon.navigation.route/LinkRefusal.DisallowedScheme|null[0]
     enum entry DotSegment // com.davils.kiro.application.addon.navigation.route/LinkRefusal.DotSegment|null[0]
     enum entry DuplicateQueryParameter // com.davils.kiro.application.addon.navigation.route/LinkRefusal.DuplicateQueryParameter|null[0]
     enum entry EmptySegment // com.davils.kiro.application.addon.navigation.route/LinkRefusal.EmptySegment|null[0]
