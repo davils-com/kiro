@@ -7,7 +7,7 @@ kreate = "5.12.0"
 kore = "3.4.1"
 knot = "4.0.0"
 kontext = "2.0.0"
-kaddon = "1.0.0"
+kaddon = "1.1.0"
 konfetti = "2.1.1"
 kollect = "3.0.0"
 kheck = "3.0.0"
@@ -15,7 +15,8 @@ katalog = "2.0.1"
 konfig = "2.1.0"
 kaml = "1.2.1"
 krypt = "2.0.0"
-kron = "2.0.1"
+kron = "2.1.0"
+konnect = "2.1.0"
 
 # compose
 compose = "1.13.0"
@@ -103,6 +104,14 @@ kaddon-testing = { module = "com.davils:kaddon-testing", version.ref = "kaddon" 
 kron-core = { module = "com.davils:kron-core", version.ref = "kron" }
 kron-kaml = { module = "com.davils:kron-kaml", version.ref = "kron" }
 kron-testing = { module = "com.davils:kron-testing", version.ref = "kron" }
+# konnect: the local connection between the running instance and a later start of the addon Instance on the JVM
+konnect-ipc-core = { module = "com.davils:konnect-ipc-core", version.ref = "konnect" }
+konnect-ipc-server = { module = "com.davils:konnect-ipc-server", version.ref = "konnect" }
+konnect-ipc-client = { module = "com.davils:konnect-ipc-client", version.ref = "konnect" }
+# konnect: the named pipes of Windows reached through its native library, which its POM leaves to the application
+konnect-ipc-core-windows-x64 = { module = "com.davils:konnect-ipc-core-windows-x86_64", version.ref = "konnect" }
+konnect-ipc-core-windows-aarch64 = { module = "com.davils:konnect-ipc-core-windows-aarch64", version.ref = "konnect" }
+konnect-testing = { module = "com.davils:konnect-testing", version.ref = "konnect" }
 # kore-serialization: the durations of the settings of the addon Jobs, written as 45s rather than PT45S
 kore-serialization = { module = "com.davils:kore-serialization", version.ref = "kore" }
 # kore-testing: the hostile fragments of the attack tests of the addon Jobs
