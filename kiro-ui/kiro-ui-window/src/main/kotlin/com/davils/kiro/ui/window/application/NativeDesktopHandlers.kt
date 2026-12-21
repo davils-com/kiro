@@ -18,6 +18,7 @@
 
 package com.davils.kiro.ui.window.application
 
+import com.davils.katalog.files.FilePath
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.awt.Desktop
@@ -27,7 +28,6 @@ import java.awt.desktop.OpenFilesHandler
 import java.awt.desktop.OpenURIHandler
 import java.awt.desktop.PreferencesHandler
 import java.awt.desktop.QuitHandler
-import java.io.File
 import java.net.URI
 
 @DavilsPlatformBinding
@@ -54,9 +54,15 @@ internal object NativeDesktopHandlers : DesktopHandlers {
         desktop.setQuitHandler(quit)
     }
 
-    override fun setOpenFilesHandler(handler: ((List<File>) -> Unit)?) {
+    override fun setOpenFilesHandler(handler: ((List<FilePath>) -> Unit)?) {
         val desktop = desktopFor(Desktop.Action.APP_OPEN_FILE) ?: return
-        desktop.setOpenFileHandler(handler?.let { action -> OpenFilesHandler { event -> action(event.files) } })
+        val opened = handler?.let { action ->
+            OpenFilesHandler { event ->
+                val paths = event.files.mapNotNull { file -> FilePath.parseOrNull(file.absolutePath) }
+                action(paths)
+            }
+        }
+        desktop.setOpenFileHandler(opened)
     }
 
     override fun setOpenUriHandler(handler: ((URI) -> Unit)?) {

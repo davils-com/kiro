@@ -16,15 +16,15 @@
 
 package com.davils.kiro.application.addon.navigation.ui.internal
 
+import com.davils.katalog.files.FilePath
 import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
-import java.io.File
 
 internal class MenuActions(
     val about: (suspend DesktopSession.() -> Unit)?,
     val settings: (suspend DesktopSession.() -> Unit)?,
-    val openFiles: (suspend DesktopSession.(List<File>) -> Unit)?,
+    val openFiles: (suspend DesktopSession.(List<FilePath>) -> Unit)?,
     val linkTarget: LinkTarget,
     val onLink: suspend DesktopSession.(LinkResult) -> Unit,
 )

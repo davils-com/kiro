@@ -16,8 +16,8 @@
 
 package com.davils.kiro.ui.window.application
 
+import com.davils.katalog.files.FilePath
 import com.davils.kore.core.annotation.DavilsInternal
-import java.io.File
 import java.net.URI
 
 /**
@@ -61,7 +61,7 @@ public interface DesktopHandlers {
      * @param handler called with the files to open, or `null` for none.
      * @since 1.0.0
      */
-    public fun setOpenFilesHandler(handler: ((List<File>) -> Unit)?)
+    public fun setOpenFilesHandler(handler: ((List<FilePath>) -> Unit)?)
 
     /**
      * Sets what happens when the system opens a link with the application.

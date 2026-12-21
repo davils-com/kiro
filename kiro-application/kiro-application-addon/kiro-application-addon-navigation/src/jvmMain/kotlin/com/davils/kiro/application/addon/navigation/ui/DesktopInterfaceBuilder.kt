@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
+import com.davils.katalog.files.FilePath
 import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.application.addon.navigation.ui.internal.FrameSettings
@@ -33,7 +34,6 @@ import com.davils.kiro.ui.window.titlebar.WindowTitle
 import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
-import java.io.File
 
 /**
  * Describes the windows and the application menu of an application on the desktop. Every value has a default, which is
@@ -59,7 +59,7 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
     }
     private var about: (suspend DesktopSession.() -> Unit)? = null
     private var settings: (suspend DesktopSession.() -> Unit)? = null
-    private var openFiles: (suspend DesktopSession.(List<File>) -> Unit)? = null
+    private var openFiles: (suspend DesktopSession.(List<FilePath>) -> Unit)? = null
     private var linkTarget: LinkTarget = LinkTarget.Focused
     private var onLink: suspend DesktopSession.(LinkResult) -> Unit = { _ -> }
 
@@ -186,7 +186,7 @@ public class DesktopInterfaceBuilder internal constructor() : ValidatingBuilder<
      * @param action called with the files.
      * @since 1.0.0
      */
-    public fun openFiles(action: suspend DesktopSession.(files: List<File>) -> Unit) {
+    public fun openFiles(action: suspend DesktopSession.(files: List<FilePath>) -> Unit) {
         checkOpen()
         openFiles = action
     }

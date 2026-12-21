@@ -22,8 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.window.ApplicationScope
+import com.davils.katalog.files.FilePath
 import com.davils.kore.core.annotation.DavilsInternal
-import java.io.File
 import java.net.URI
 
 /**
@@ -48,7 +48,7 @@ public fun ApplicationScope.ApplicationMenu(
     onQuitRequest: (QuitRequest) -> Unit,
     onAbout: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
-    onOpenFiles: ((List<File>) -> Unit)? = null,
+    onOpenFiles: ((List<FilePath>) -> Unit)? = null,
     onOpenUri: ((URI) -> Unit)? = null,
     onReopen: (() -> Unit)? = null,
 ) {

@@ -22,6 +22,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.davils.kaddon.core.addon.AddonId
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PathStyle
 import com.davils.kiro.application.addon.navigation.bench.EDITOR_PAGE
 import com.davils.kiro.application.addon.navigation.bench.Editor
 import com.davils.kiro.application.addon.navigation.bench.EditorRoute
@@ -45,7 +47,6 @@ import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
-import java.io.File
 import java.net.URI
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -63,6 +64,8 @@ private val Staying = windowKind(id = "staying") {
 }
 
 @OptIn(ExperimentalTestApi::class)
+private fun pathOf(text: String): FilePath = checkNotNull(FilePath.parseOrNull(text, PathStyle.Posix))
+
 class DesktopMenuTest : FunSpec({
     context("quit") {
         test("shuts the application down once every window closed and keeps it running while a guard refuses") {
@@ -98,7 +101,7 @@ class DesktopMenuTest : FunSpec({
                     desktop = {
                         about { calls += "about $router".substringBefore('(') }
                         settings { calls += "settings" }
-                        openFiles { files -> calls += files.map { file -> file.name } }
+                        openFiles { files -> calls += files.map { file -> file.name.orEmpty() } }
                         links(target = LinkTarget.Focused) { result -> calls += "link ${result.isSuccess}" }
                     }
                 },
@@ -106,7 +109,7 @@ class DesktopMenuTest : FunSpec({
                 waitUntil(timeoutMillis = WAIT) { stage.desktop.hasAboutHandler }
                 runOnIdle {
                     stage.desktop.showSettings()
-                    stage.desktop.open(listOf(File("inventory.kide")))
+                    stage.desktop.open(listOf(pathOf("/inventory.kide")))
                     stage.desktop.open(URI("kiro://app/servers/3"))
                 }
                 waitUntil(timeoutMillis = WAIT) { calls.size == MENU_CALLS }

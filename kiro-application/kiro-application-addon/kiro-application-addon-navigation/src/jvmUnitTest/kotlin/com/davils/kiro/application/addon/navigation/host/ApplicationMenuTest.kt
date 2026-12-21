@@ -22,6 +22,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PathStyle
 import com.davils.kiro.application.addon.navigation.bench.EDITOR_PAGE
 import com.davils.kiro.application.addon.navigation.bench.Editor
 import com.davils.kiro.application.addon.navigation.bench.EditorRoute
@@ -46,13 +48,14 @@ import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
-import java.io.File
 import java.net.URI
 import java.util.concurrent.CopyOnWriteArrayList
 
 private const val QUIT: String = "Quit the application?"
 
 @OptIn(ExperimentalTestApi::class)
+private fun pathOf(text: String): FilePath = checkNotNull(FilePath.parseOrNull(text, PathStyle.Posix))
+
 class ApplicationMenuTest : FunSpec({
     context("the link of the system") {
         test("loses its scheme, authority and fragment and keeps its encoded path and query") {
@@ -157,7 +160,7 @@ class ApplicationMenuTest : FunSpec({
                 runOnIdle {
                     desktop.showAbout()
                     desktop.showSettings()
-                    desktop.open(listOf(File("a"), File("b")))
+                    desktop.open(listOf(pathOf("/a"), pathOf("/b")))
                 }
                 calls shouldBe listOf("about", "settings", "files 2")
                 desktop.hasReopenHandler shouldBe false

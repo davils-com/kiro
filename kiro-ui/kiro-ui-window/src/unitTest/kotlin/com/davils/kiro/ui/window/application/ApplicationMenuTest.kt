@@ -24,15 +24,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PathStyle
 import com.davils.kiro.ui.window.fixture.RecordingApplication
 import com.davils.kiro.ui.window.testing.DesktopMock
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import java.io.File
 import java.net.URI
 
 @OptIn(ExperimentalTestApi::class)
+private fun pathOf(text: String): FilePath = checkNotNull(FilePath.parseOrNull(text, PathStyle.Posix))
+
 class ApplicationMenuTest : FunSpec({
     context("application menu") {
         test("registers every handler, routes the calls of the system and resets them when it leaves") {
@@ -49,7 +52,9 @@ class ApplicationMenuTest : FunSpec({
                                     onQuitRequest = { request -> request.confirm() },
                                     onAbout = { calls += "about" },
                                     onSettings = { calls += "settings" },
-                                    onOpenFiles = { files -> calls += files.map(File::getName).joinToString() },
+                                    onOpenFiles = { files ->
+                                        calls += files.joinToString { file -> file.name.orEmpty() }
+                                    },
                                     onOpenUri = { uri -> calls += uri.toString() },
                                     onReopen = { calls += "reopen" },
                                 )
@@ -61,7 +66,7 @@ class ApplicationMenuTest : FunSpec({
 
                 desktop.showAbout()
                 desktop.showSettings()
-                desktop.open(listOf(File("a.txt"), File("b.txt")))
+                desktop.open(listOf(pathOf("/a.txt"), pathOf("/b.txt")))
                 desktop.open(URI("kiro://open"))
                 desktop.reopen()
                 desktop.requestQuit()

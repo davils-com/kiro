@@ -18,13 +18,13 @@
 
 package com.davils.kiro.ui.window.testing
 
+import com.davils.katalog.files.FilePath
 import com.davils.kiro.ui.components.menubar.native.NativeMenuEntry
 import com.davils.kiro.ui.window.application.DesktopHandlers
 import com.davils.kiro.ui.window.application.DockApi
 import com.davils.kiro.ui.window.application.QuitRequest
 import com.davils.kore.core.annotation.DavilsInternal
 import java.awt.Image
-import java.io.File
 import java.net.URI
 
 /**
@@ -45,7 +45,7 @@ public class DesktopMock : DesktopHandlers, DockApi {
 
     private var quit: ((QuitRequest) -> Unit)? = null
 
-    private var openFiles: ((List<File>) -> Unit)? = null
+    private var openFiles: ((List<FilePath>) -> Unit)? = null
 
     private var openUri: ((URI) -> Unit)? = null
 
@@ -185,7 +185,7 @@ public class DesktopMock : DesktopHandlers, DockApi {
      * @param files the files to open.
      * @since 1.0.0
      */
-    public fun open(files: List<File>) {
+    public fun open(files: List<FilePath>) {
         openFiles?.invoke(files)
     }
 
@@ -220,7 +220,7 @@ public class DesktopMock : DesktopHandlers, DockApi {
         quit = handler
     }
 
-    override fun setOpenFilesHandler(handler: ((List<File>) -> Unit)?) {
+    override fun setOpenFilesHandler(handler: ((List<FilePath>) -> Unit)?) {
         openFiles = handler
     }
 

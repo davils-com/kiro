@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.window.ApplicationScope
+import com.davils.katalog.files.FilePath
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.host.internal.linkTextOf
@@ -29,7 +30,6 @@ import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.ui.window.application.ApplicationMenu
 import kotlinx.coroutines.launch
-import java.io.File
 
 /**
  * Connects [router] to the application menu of the operating system for as long as this call stays in the
@@ -59,7 +59,7 @@ public fun ApplicationScope.ApplicationMenu(
     router: Router,
     onAbout: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
-    onOpenFiles: ((List<File>) -> Unit)? = null,
+    onOpenFiles: ((List<FilePath>) -> Unit)? = null,
     linkTarget: LinkTarget = LinkTarget.Focused,
     onLink: (result: LinkResult) -> Unit = { _ -> },
     onReopen: (() -> Unit)? = {
