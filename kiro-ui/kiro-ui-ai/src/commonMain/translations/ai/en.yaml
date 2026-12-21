@@ -1,0 +1,259 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+agent:
+  # The heading above the instructions an assistant was given, which can be folded.
+  instructions: Instructions
+  # The heading above the list of the tools an assistant may call.
+  tools: Tools
+  # The heading above the schema of the answer an assistant has to give.
+  output: Output
+
+artifact:
+  # The label of the action that copies the content of an artifact.
+  copy: Copy
+  # The label of the action that downloads an artifact.
+  download: Download
+  # The label of the action that asks the assistant to generate an artifact again.
+  regenerate: Regenerate
+  # The label of the action that closes an artifact.
+  close: Close
+
+canvas:
+  # The name of a canvas of nodes joined by edges.
+  label: Canvas
+  # The name of the control that zooms a canvas in.
+  zoomIn: Zoom in
+  # The name of the control that zooms a canvas out.
+  zoomOut: Zoom out
+  # The name of the control that fits every node of a canvas into view.
+  fit: Fit to view
+  # The name of the control that resets the pan and the zoom of a canvas.
+  reset: Reset view
+
+chainOfThought:
+  # The header of the steps an assistant went through.
+  title: Chain of thought
+  # The spoken state of a step that is done.
+  done: Done
+  # The spoken state of the step the assistant is at.
+  active: In progress
+  # The spoken state of a step that has not started.
+  pending: Not started
+
+chat:
+  # The title shown in a chat that has no messages yet.
+  title: Start a conversation
+  # The line below the title of a chat that has no messages yet.
+  description: Ask a question or describe a task to begin.
+
+checkpoint:
+  # The button of a checkpoint that goes back to the state the checkpoint saved.
+  restore: Restore checkpoint
+  # The tooltip of the button of a checkpoint, which says what restoring does.
+  hint: Go back to the conversation as it was at this point
+
+confirmation:
+  # The heading of a request of an assistant that a person has to approve.
+  title: Approval required
+  # The button that approves the request of an assistant.
+  approve: Approve
+  # The button that rejects the request of an assistant.
+  reject: Reject
+  # Shown once a person approved the request of an assistant.
+  approved: Approved
+  # Shown once a person rejected the request of an assistant.
+  rejected: Rejected
+
+context:
+  # The title of the card of a context meter and the name of the meter.
+  title: Context window
+  # The line of a context meter with the tokens in use and the most the window takes.
+  usage: '{$used} of {$max} tokens'
+  # What a screen reader says about a context meter: the share in use and the tokens.
+  summary: '{$percent} used, {$used} of {$max} tokens'
+  # The name of the tokens of the input in the card of a context meter.
+  input: Input
+  # The name of the tokens of the output in the card of a context meter.
+  output: Output
+  # The name of the tokens an assistant spent on reasoning, in the card of a context meter.
+  reasoning: Reasoning
+  # The name of the tokens read from a cache, in the card of a context meter.
+  cache: Cache
+  # The name of the cost of the tokens, in the card of a context meter.
+  cost: Cost
+
+generatedImage:
+  # The text of the placeholder while an assistant generates a picture.
+  loading: Generating image…
+
+inlineCitation:
+  # Shown after the site of the first source of a citation, with the number of the others.
+  more: '+{$count :integer}'
+  # Which of the sources of a citation is shown, and how many there are.
+  page: '{$index :integer} of {$count :integer}'
+  # What a screen reader says of the shown source of a citation.
+  label: 'Source {$index :integer} of {$count :integer}: {$title}'
+  # The button that shows the previous source of a citation.
+  previous: Previous source
+  # The button that shows the next source of a citation.
+  next: Next source
+
+messageBranch:
+  # The spoken label of the button that shows the previous version of a message.
+  previous: Previous version
+  # The spoken label of the button that shows the next version of a message.
+  next: Next version
+  # The position of the shown version among all versions of a message.
+  position: '{$current :integer} of {$total :integer}'
+  # What a screen reader says about the shown version of a message.
+  spoken: 'Version {$current :integer} of {$total :integer}'
+
+micSelector:
+  # The name of the field that picks a microphone.
+  label: Microphone
+  # The text of the microphone field while none is picked.
+  placeholder: Select a microphone
+  # The text of the microphone menu when no microphone matches the search.
+  empty: No matching microphone
+  # The text of the microphone field when no microphone was found.
+  none: No microphone found
+  # The text that asks for access to the microphones of the device.
+  permission: Allow access to the microphone to choose a device.
+  # The text of the button that asks for access to the microphones.
+  allow: Allow access
+  # The name of the microphone the system uses unless another is picked.
+  default: '{$name} (default)'
+
+modelSelector:
+  # The title of the dialog that picks a model, and the text of its button while no model is chosen.
+  title: Choose a model
+  # The text of the empty search field of the dialog that picks a model.
+  placeholder: Search models
+  # Shown when no model matches the search.
+  empty: No model matches the search.
+  # What a screen reader says about the number of models that match the search.
+  results: 'Models found: {$count :integer}'
+
+openInChat:
+  # The button that opens the menu of the chats a prompt can be opened in.
+  trigger: Open in chat
+  # The label above the chats in the menu that opens a prompt in another chat.
+  heading: Open in
+  # The entry of the menu that copies the prompt.
+  copy: Copy prompt
+
+persona:
+  # The name of the figure that stands for an assistant.
+  name: Assistant
+  # The state of an assistant that waits.
+  idle: Ready
+  # The state of an assistant that listens.
+  listening: Listening
+  # The state of an assistant that thinks.
+  thinking: Thinking
+  # The state of an assistant that speaks.
+  speaking: Speaking
+  # The state of an assistant that sleeps.
+  asleep: Asleep
+
+plan:
+  # The number in front of a step of a plan.
+  stepNumber: '{$number :integer}.'
+
+promptInput:
+  # The text of the empty field in which a person writes to an assistant.
+  placeholder: Write a message…
+  # The spoken label of the button that sends the message.
+  submit: Send
+  # The spoken label of the button that stops the answer of the assistant.
+  stop: Stop the answer
+  # The spoken label of the button that sends the message again after an error.
+  retry: Try again
+  # The spoken label of the button that adds files to the message.
+  attach: Attach files
+  # The spoken label of the button that removes the named attachment from the message.
+  remove: 'Remove {$name}'
+
+queue:
+  # The spoken state of an item of a queue that has not started.
+  pending: Pending
+  # The spoken state of an item of a queue that is being worked on.
+  active: In progress
+  # The spoken state of an item of a queue that is finished.
+  done: Done
+
+reasoning:
+  # The header of the reasoning of an assistant while it still thinks.
+  thinking: Thinking…
+  # The header of the reasoning of an assistant once it is done, with how long it thought.
+  thoughtFor: 'Thought for {$seconds :integer} s'
+  # The header of the reasoning of an assistant once it is done, when the time is unknown.
+  thoughtBriefly: Thought for a few seconds
+
+runState:
+  # The state of a run, such as a tool call, that waits to start.
+  pending: Pending
+  # The state of a run, such as a tool call, that goes on.
+  running: Running
+  # The state of a run, such as a tool call, that waits for a person to approve it.
+  awaitingApproval: Awaiting approval
+  # The state of a run, such as a tool call, that ended as it should.
+  completed: Completed
+  # The state of a run, such as a tool call, that ended with an error.
+  failed: Failed
+
+sources:
+  # The header of the sources an answer used, with their number.
+  title: 'Sources used: {$count :integer}'
+
+speechInput:
+  # The spoken name of the button that starts to listen to speech.
+  start: Start dictation
+  # The spoken name of the button that stops listening to speech.
+  stop: Stop dictation
+  # The spoken name of the button while the speech is processed.
+  processing: Processing speech
+  # What a screen reader says when the button starts to listen to speech.
+  listening: Listening
+
+tool:
+  # The heading above the input of a tool call.
+  parameters: Parameters
+  # The heading above the output of a tool call.
+  result: Result
+  # The heading above the error of a tool call that failed.
+  error: Error
+
+transcription:
+  # The name of a transcript, which a screen reader says.
+  title: Transcript
+  # The spoken name of the action of a segment of a transcript, with its time.
+  seek: 'Play from {$time}'
+
+voiceSelector:
+  # The title of the dialog that picks a voice.
+  title: Choose a voice
+  # The text of the empty search field of the dialog that picks a voice.
+  placeholder: Search voices
+  # Shown when no voice matches the search.
+  empty: No voice matches the search.
+  # What a screen reader says about the number of voices that match the search.
+  results: 'Voices found: {$count :integer}'
+  # The spoken label of the button that plays a sample of a voice.
+  preview: 'Play a sample of {$voice}'
+  # The spoken label of the button that stops the sample of a voice.
+  stop: Stop the sample

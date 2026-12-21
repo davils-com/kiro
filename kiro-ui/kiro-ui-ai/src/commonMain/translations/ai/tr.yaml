@@ -1,0 +1,162 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+agent:
+  instructions: Talimatlar
+  tools: Araçlar
+  output: Çıktı
+
+artifact:
+  copy: Kopyala
+  download: İndir
+  regenerate: Yeniden oluştur
+  close: Kapat
+
+canvas:
+  label: Tuval
+  zoomIn: Yakınlaştır
+  zoomOut: Uzaklaştır
+  fit: Görünüme sığdır
+  reset: Görünümü sıfırla
+
+chainOfThought:
+  title: Düşünce zinciri
+  done: Tamamlandı
+  active: Sürüyor
+  pending: Başlamadı
+
+chat:
+  title: Bir sohbet başlatın
+  description: Başlamak için bir soru sorun veya bir görevi anlatın.
+
+checkpoint:
+  restore: Kontrol noktasını geri yükle
+  hint: Sohbete bu noktadaki hâliyle geri dön
+
+confirmation:
+  title: Onay gerekli
+  approve: Onayla
+  reject: Reddet
+  approved: Onaylandı
+  rejected: Reddedildi
+
+context:
+  title: Bağlam penceresi
+  usage: '{$max} tokenin {$used} kadarı'
+  summary: '{$percent} kullanıldı, {$max} tokenin {$used} kadarı'
+  input: Girdi
+  output: Çıktı
+  reasoning: Akıl yürütme
+  cache: Önbellek
+  cost: Maliyet
+
+generatedImage:
+  loading: Görsel oluşturuluyor…
+
+inlineCitation:
+  more: '+{$count :integer}'
+  page: '{$index :integer}/{$count :integer}'
+  label: 'Kaynak {$index :integer}/{$count :integer}: {$title}'
+  previous: Önceki kaynak
+  next: Sonraki kaynak
+
+messageBranch:
+  previous: Önceki sürüm
+  next: Sonraki sürüm
+  position: '{$current :integer}/{$total :integer}'
+  spoken: 'Sürüm {$current :integer}/{$total :integer}'
+
+micSelector:
+  label: Mikrofon
+  placeholder: Bir mikrofon seçin
+  empty: Eşleşen mikrofon yok
+  none: Mikrofon bulunamadı
+  permission: Bir cihaz seçmek için mikrofona erişim izni verin.
+  allow: Erişime izin ver
+  default: '{$name} (varsayılan)'
+
+modelSelector:
+  title: Bir model seçin
+  placeholder: Model ara
+  empty: Aramayla eşleşen model yok.
+  results: 'Bulunan model: {$count :integer}'
+
+openInChat:
+  trigger: Sohbette aç
+  heading: Şurada aç
+  copy: İstemi kopyala
+
+persona:
+  name: Asistan
+  idle: Hazır
+  listening: Dinliyor
+  thinking: Düşünüyor
+  speaking: Konuşuyor
+  asleep: Uykuda
+
+plan:
+  stepNumber: '{$number :integer}.'
+
+promptInput:
+  placeholder: Bir mesaj yazın…
+  submit: Gönder
+  stop: Yanıtı durdur
+  retry: Yeniden dene
+  attach: Dosya ekle
+  remove: '{$name} kaldır'
+
+queue:
+  pending: Bekliyor
+  active: Devam ediyor
+  done: Tamamlandı
+
+reasoning:
+  thinking: Düşünüyor…
+  thoughtFor: '{$seconds :integer} sn düşündü'
+  thoughtBriefly: Birkaç saniye düşündü
+
+runState:
+  pending: Bekliyor
+  running: Çalışıyor
+  awaitingApproval: Onay bekliyor
+  completed: Tamamlandı
+  failed: Başarısız
+
+sources:
+  title: 'Kullanılan kaynaklar: {$count :integer}'
+
+speechInput:
+  start: Dikteyi başlat
+  stop: Dikteyi durdur
+  processing: Konuşma işleniyor
+  listening: Dinleniyor
+
+tool:
+  parameters: Parametreler
+  result: Sonuç
+  error: Hata
+
+transcription:
+  title: Döküm
+  seek: '{$time} itibarıyla oynat'
+
+voiceSelector:
+  title: Bir ses seçin
+  placeholder: Ses ara
+  empty: Aramayla eşleşen ses yok.
+  results: 'Bulunan ses: {$count :integer}'
+  preview: '{$voice} için örnek çal'
+  stop: Örneği durdur
