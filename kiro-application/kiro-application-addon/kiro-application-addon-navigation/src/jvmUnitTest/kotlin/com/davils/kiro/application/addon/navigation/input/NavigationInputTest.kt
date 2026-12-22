@@ -16,19 +16,25 @@
 
 package com.davils.kiro.application.addon.navigation.input
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseButton
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.application.addon.navigation.bench.DrawerRoute
 import com.davils.kiro.application.addon.navigation.bench.EditorRoute
 import com.davils.kiro.application.addon.navigation.bench.HomeRoute
@@ -45,6 +51,8 @@ import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
 import com.davils.kiro.application.addon.navigation.stack.navigate
+import com.davils.kiro.ui.core.focus.focusRegion
+import com.davils.kiro.ui.core.focus.initialFocus
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -150,6 +158,33 @@ class NavigationInputTest : FunSpec({
                 waitForIdle()
                 bench.routes() shouldBe listOf(HomeRoute, ServerRoute(id = 1))
                 bench.routes().contains(DrawerRoute) shouldBe false
+            }
+        }
+
+        test("moves between the regions of the window with F6") {
+            benchUiTest { bench ->
+                val names = listOf("menu", "page")
+                setContent {
+                    Themed {
+                        NavigationInput(pages = bench.pages) {
+                            Row {
+                                names.forEach { name ->
+                                    Box(modifier = Modifier.focusRegion()) {
+                                        val part = Modifier.size(20.dp).testTag(name).initialFocus()
+                                        Box(modifier = part.focusable())
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                onNodeWithTag("menu").requestFocus()
+                onNodeWithTag("menu").performKeyInput { pressKey(Key.F6) }
+                waitForIdle()
+                onNodeWithTag("page").assertIsFocused()
+                onNodeWithTag("page").performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.F6) } }
+                waitForIdle()
+                onNodeWithTag("menu").assertIsFocused()
             }
         }
     }

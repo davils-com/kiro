@@ -86,6 +86,14 @@ class ValuesTest : FunSpec({
         "$settings" shouldBe "AutostartSettings(isSet=true, isLocked=false, hasWish=false)"
         settings.hashCode() shouldBe AutostartSettings(isEnabled = true).hashCode()
         settings shouldNotBe settings.withWish(isNext = true)
+        settings shouldBe AutostartSettings(isEnabled = true)
+        "${settings.withWish(isNext = true)}" shouldBe "AutostartSettings(isSet=true, isLocked=false, hasWish=true)"
+        "${AutostartSettings(isLocked = true)}" shouldBe "AutostartSettings(isSet=false, isLocked=true, hasWish=false)"
+        "${Desire(isPolicyOn = true, isLocked = false, isWished = null)}" shouldBe
+            "Desire(isPolicyOn=true, isLocked=false, isWished=none)"
+        desire shouldNotBe Desire(isPolicyOn = true, isLocked = true, isWished = false)
+        Reading.Failed(AutostartFailure.Storage) shouldNotBe Reading.Failed(AutostartFailure.Registry)
+        Reading.Unsupported(UnsupportedReason.Platform) shouldNotBe Reading.Unsupported(UnsupportedReason.NoMount)
         "${AutostartConnector()}" shouldBe "AutostartConnector"
     }
 
@@ -121,7 +129,9 @@ class ValuesTest : FunSpec({
             val files = fileSystem(scope) {}
             val placement = Placement(files = files, appId = "plant", name = "Plant", launcher = OPT, reason = null)
             "$placement" shouldBe "Placement(appId=plant, hasLauncher=true)"
-            "${FileEntry(files = files, name = "plant.desktop", launcher = OPT, content = null)}" shouldBe "FileEntry"
+            val nameless = FileEntry(files = files, name = "plant.desktop", launcher = OPT, content = null)
+            nameless.write() shouldBe Reading.Failed(AutostartFailure.InvalidLauncher)
+            "$nameless" shouldBe "FileEntry"
             files.close()
         }
     }

@@ -50,3 +50,6 @@ internal fun partAddon(part: ApplicationPart): Addon<UnconfiguredBuilder, Unconf
 
 internal fun gateAddon(gate: CompletableDeferred<Unit>): Addon<UnconfiguredBuilder, Unconfigured, Unit> =
     createAddon(id = GATE_ID) { start { gate.await() } }
+
+internal fun handoffAddon(): Addon<UnconfiguredBuilder, Unconfigured, Unit> =
+    createAddon(id = "com.acme.handoff") { start { conclude("handoff") } }

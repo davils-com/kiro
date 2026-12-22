@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.ui.fixture.GATE_ID
 import com.davils.kiro.application.addon.navigation.ui.fixture.SPLASH
 import com.davils.kiro.application.addon.navigation.ui.fixture.Splash
 import com.davils.kiro.application.addon.navigation.ui.fixture.gateAddon
+import com.davils.kiro.application.addon.navigation.ui.fixture.handoffAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.splashAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.stageUiTest
 import com.davils.kiro.ui.window.WindowOptions
@@ -159,6 +160,23 @@ class DesktopRunTest : FunSpec({
                 waitUntil(timeoutMillis = WAIT) { stage.hasExited }
                 waitForGone(BROKEN)
                 stage.outcome shouldContain "AddonFailed"
+                stage.windows.titles shouldBe emptyList()
+            }
+        }
+
+        test("leaves its start screen and ends without a window when another instance takes over") {
+            val splash = Splash()
+            stageUiTest(
+                describe = {
+                    addons = {
+                        install(handoffAddon())
+                        install(splashAddon(splash))
+                    }
+                },
+            ) { stage ->
+                waitUntil(timeoutMillis = WAIT) { stage.hasExited }
+                waitForGone(SPLASH)
+                stage.outcome shouldStartWith "Success("
                 stage.windows.titles shouldBe emptyList()
             }
         }

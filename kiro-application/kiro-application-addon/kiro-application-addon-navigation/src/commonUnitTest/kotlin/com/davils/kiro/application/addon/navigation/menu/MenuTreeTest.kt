@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.navigation.menu
 import com.davils.kiro.application.addon.navigation.fixture.Access
 import com.davils.kiro.application.addon.navigation.fixture.DeskOptions
 import com.davils.kiro.application.addon.navigation.fixture.Home
+import com.davils.kiro.application.addon.navigation.fixture.LostBadge
 import com.davils.kiro.application.addon.navigation.fixture.PROJECT
 import com.davils.kiro.application.addon.navigation.fixture.ProjectRoute
 import com.davils.kiro.application.addon.navigation.fixture.Search
@@ -184,6 +185,23 @@ class MenuTreeTest : FunSpec({
                 tree.nodes.value
                     .item(0)
                     .badge shouldBe Badge.Dot
+            }
+        }
+
+        test("keeps the last badge and follows the others when the source of one fails") {
+            val unread = MutableStateFlow<Badge?>(null)
+            val sidebar = menu(Sidebar) {
+                item(Home, badge = LostBadge)
+                item(ServerRoute(id = 1), badge = unread)
+            }
+            desk {
+                val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                val tree = treeOf(window, sidebar)
+                testCoroutineScheduler.runCurrent()
+                unread.value = Badge.Count(value = UNREAD)
+                testCoroutineScheduler.runCurrent()
+                val nodes = tree.nodes.value
+                listOf(nodes.item(0).badge, nodes.item(1).badge) shouldBe listOf(Badge.Dot, Badge.Count(value = UNREAD))
             }
         }
 

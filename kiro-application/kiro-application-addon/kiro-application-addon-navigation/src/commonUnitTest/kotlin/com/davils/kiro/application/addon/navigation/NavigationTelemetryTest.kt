@@ -197,5 +197,63 @@ class NavigationTelemetryTest : FunSpec({
                 logger.records.joinToString { record -> record.message + record.fields } shouldNotContain SECRET
             }
         }
+
+        test("names how a request ended that opened something else or nothing") {
+            hosted { scope ->
+                val tracer = RecordingTracer()
+                val moved = screen<ProjectRoute, Unit>(id = "moved", sample = PROJECT) {
+                    guard { _ -> GuardDecision.Redirect(SearchRoute(text = SECRET, page = null)) }
+                }
+                val broken = screen<TabsRoute, Unit>(id = "broken", sample = TabsRoute) { guard { _ -> error(SECRET) } }
+                val main = windowKind(id = "main") { start(Home) }
+                val host = testHost(scope) {
+                    telemetry { this.tracer = tracer }
+                    install(Navigation) {
+                        windows(main)
+                        destinations(Home, Search, moved, broken)
+                    }
+                }
+                val events = recorderOf(scope, host.events, NavigationEvent.TOPIC)
+                host.start().failureOrNull() shouldBe null
+                val window = host.router.windows.windows
+                    .awaiting { found -> found.size == 1 }
+                    .single()
+                window.pages.back() shouldBe NavigationResult.NoHistory
+                window.pages.navigate(broken, TabsRoute).isSuccess shouldBe false
+                window.pages.navigate(moved, PROJECT).isSuccess shouldBe true
+                val redirected =
+                    NavigationEvent.Redirected(window = window.id, from = "moved", destination = Search.id)
+                events.awaitPayloads { payloads -> redirected in payloads } shouldContainAll listOf(redirected)
+                val _ = host.stop()
+                val results = tracer.spans.map { span -> "${span.attributes["kiro.navigation.result"]}" }
+                results shouldContainAll listOf("navigated", "redirected")
+                tracer.spans.joinToString { span -> "${span.attributes}" } shouldNotContain SECRET
+            }
+        }
+
+        test("logs that the application runs without a window when the first one is refused") {
+            hosted { scope ->
+                val logger = RecordingLogger()
+                val closed = screen<ProjectRoute, Unit>(id = "closed", sample = PROJECT) {
+                    guard { _ -> GuardDecision.Deny(LOCKED) }
+                }
+                val main = windowKind(id = "main") { start(closed, PROJECT) }
+                val host = testHost(scope) {
+                    this.logger = logger
+                    install(Navigation) {
+                        windows(main)
+                        destinations(closed)
+                    }
+                }
+                val _ = host.start()
+                val message = "The first window did not open, the application runs without a window"
+                val _ = withTimeoutOrNull(5.seconds) {
+                    while (logger.records.none { record -> record.message == message }) delay(10.milliseconds)
+                }
+                host.router.windows.windows.value shouldBe emptyList()
+                val _ = host.stop()
+                logger.records.map { record -> record.message } shouldContainAll listOf(message)
+            }
+        }
     }
 })

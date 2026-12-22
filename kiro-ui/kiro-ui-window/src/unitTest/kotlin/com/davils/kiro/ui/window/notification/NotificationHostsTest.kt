@@ -106,4 +106,25 @@ class NotificationHostsTest : FunSpec({
             pressed shouldNotBe NotificationSignal.Pressed(id = EXPORT, button = "other")
         }
     }
+
+    context("the values of a notification") {
+        test("are equal by what they hold and show it") {
+            val button = NotificationButton(id = "open", label = "Open")
+            val asking = Spec.copy(buttons = listOf(button))
+
+            button shouldBe button.copy()
+            button.hashCode() shouldBe button.copy().hashCode()
+            button shouldNotBe button.copy(label = "Show")
+            "$button" shouldBe "NotificationButton(id=open, label=Open)"
+            Identity shouldBe Identity.copy()
+            Identity.hashCode() shouldBe Identity.copy().hashCode()
+            Identity shouldNotBe Identity.copy(name = "Works")
+            "$Identity" shouldBe "NotificationIdentity(applicationId=com.acme.studio, name=Studio)"
+            asking shouldBe asking.copy()
+            asking.hashCode() shouldBe asking.copy().hashCode()
+            asking shouldNotBe Spec
+            "$asking" shouldBe "NotificationSpec(id=export, title=Done, message=, urgency=Normal, isSilent=false, " +
+                "buttons=[$button])"
+        }
+    }
 })
