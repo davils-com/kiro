@@ -629,3 +629,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   current desktops do, and the bus of the system is connected again when it ends; until then the health is degraded.
 - System: an inhibitor that a changed policy forbids while the system is asked is not granted, a sleep is always let go
   when the addon ends, and a page that the browser keeps for later no longer shuts the application down.
+- Instance: a start while the running instance shuts down takes its place once it ended, instead of failing.

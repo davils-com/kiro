@@ -353,7 +353,8 @@ for critical infrastructure:
   something or reaches outside in its start, such as `Secrets`, is installed after `Instance`, as the README shows.
 - **It fails closed.** A later start that cannot reach the primary within `handoffTimeout`, is refused or meets another
   protocol fails its start with a `HandoffException`; one that cannot take or check the lock does as well. It never
-  becomes a second primary. Only in the browser, where a tab cannot end itself, does it stay as a secondary.
+  becomes a second primary. While it waits it asks for the lock again, so that a start during the shutdown of the primary becomes
+  the primary once the lock is free. Only in the browser, where a tab cannot end itself, does it stay as a secondary.
 - **Everything from the connection is hostile.** Messages are length-prefixed frames of a fixed binary format, read by
   type and never polymorphically, bounded by `Limits` before they are read and within a read deadline, from at most four
   connections and ten handoffs a second. Only declared arguments, absolute normalized files and links of allowed schemes

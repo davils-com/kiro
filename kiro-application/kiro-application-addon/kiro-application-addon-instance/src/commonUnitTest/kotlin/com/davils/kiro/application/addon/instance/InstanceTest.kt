@@ -41,6 +41,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.async
 import kotlin.time.Duration.Companion.seconds
 
 private const val HANDOFF: String = "instance.handoff"
@@ -121,6 +122,22 @@ class InstanceTest : FunSpec({
             first.stop().isClean shouldBe true
             val second = plant.application(scope).running()
             second.instance.role shouldBe InstanceRole.Primary
+            second.stop().isClean shouldBe true
+        }
+    }
+
+    test("becomes the instance when the running one ends instead of answering") {
+        scoped { scope ->
+            val plant = Plant()
+            val leading = Recorder()
+            val first = plant.application(scope).running()
+            plant.courier.isDeaf = true
+            val second = plant.application(scope, leading, arguments = listOf(LINK)) { handoffTimeout = 10.seconds }
+            val starting = scope.async { second.running() }
+            leading.awaitEvent(InstanceEvent.Elected(InstanceRole.Secondary))
+            first.stop().isClean shouldBe true
+            starting.await().instance.role shouldBe InstanceRole.Primary
+            leading.awaitActivations(1).single().links shouldBe listOf(LINK)
             second.stop().isClean shouldBe true
         }
     }

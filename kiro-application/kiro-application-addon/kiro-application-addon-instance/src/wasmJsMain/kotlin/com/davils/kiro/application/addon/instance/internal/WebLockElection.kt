@@ -32,6 +32,7 @@ internal class WebLockElection(private val name: String) : Election {
         var release: JsAny? = null
         val granted = suspendCancellableCoroutine { continuation ->
             release = requested(name) { code -> if (continuation.isActive) continuation.resume(code) }
+            continuation.invokeOnCancellation { release?.let(::released) }
         }
         val handle = release
         val seat: Seat = Seat.Taken.takeIf { _ -> granted == TAKEN }

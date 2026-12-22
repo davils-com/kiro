@@ -71,7 +71,7 @@ internal class InstanceSession(
         val election = platform.election(files, Identity.electionOf(context.host.name))
         return when (val elected = election.elect()) {
             is Seat.Held -> primary(elected)
-            Seat.Taken -> secondary()
+            Seat.Taken -> secondary(election)
             Seat.Broken -> failed(HandoffFailure.Unelectable, rejection = null)
         }
     }
@@ -137,20 +137,24 @@ internal class InstanceSession(
         return false
     }
 
-    private suspend fun secondary(): InstanceState {
+    private suspend fun secondary(election: Election): InstanceState {
         telemetry.elected(InstanceRole.Secondary)
         if (!effective.isForwarding) {
             telemetry.duplicate()
             return concluded(DUPLICATE)
         }
-        val handed = withTimeoutOrNull(configuration.handoffTimeout) { handedOver() } ?: Handed.Lost
-        return when (handed) {
+        val handed = withTimeoutOrNull(configuration.handoffTimeout) { handedOver(election) } ?: Handed.Lost
+        val won = seat
+        if (won != null) return primary(won)
+        return outcomeOf(handed)
+    }
+
+    private fun outcomeOf(handed: Handed): InstanceState = when (handed) {
             Handed.Accepted -> accepted()
             is Handed.Rejected -> failed(HandoffFailure.Rejected, handed.rejection)
             is Handed.Mismatched -> mismatched(handed.protocol)
             Handed.Lost -> failed(HandoffFailure.Unreachable, rejection = null)
         }
-    }
 
     private fun accepted(): InstanceState {
         telemetry.handedOver(platform.isConcluding)
@@ -173,42 +177,49 @@ internal class InstanceSession(
         return stateOf(InstanceRole.Secondary, isForwarding = false)
     }
 
-    private suspend fun handedOver(): Handed {
-        val id = awaitIdentity()
-        val name = Identity.nameOf(host = context.host.name, id = id)
-        val link = linkTo(name)
+    private suspend fun handedOver(election: Election): Handed {
+        val link = linkTo(Identity(files), election) ?: return Handed.Lost
+        val handed = Handover(link, platform.foreground).perform(hello(), forward())
+        if (handed == Handed.Lost) vacated(election)
+        return handed
+    }
+
+    private fun forward(): Forward {
         val split = grammar.split(activations.launch.arguments)
-        val forward = Forward(
+        return Forward(
             requestId = ByteString(context.entropy.nextBytes(Wire.REQUEST_ID_BYTES)),
             arguments = split.arguments + split.unknown,
             files = split.files,
             links = split.links + platform.links(),
             token = platform.token(),
         )
+    }
+
+    private fun hello(): Hello {
         val version = context.host.version
             .toString()
             .take(Limits.MAX_VERSION_LENGTH)
-        val hello = Hello(protocol = Limits.PROTOCOL, version = version, processId = platform.processId)
-        return Handover(link, platform.foreground).perform(hello, forward)
+        return Hello(protocol = Limits.PROTOCOL, version = version, processId = platform.processId)
     }
 
-    private suspend fun awaitIdentity(): String {
-        val identity = Identity(files)
-        var id = identity.read()
-        while (id == null) {
-            delay(POLL)
-            id = identity.read()
-        }
-        return id
+    private tailrec suspend fun linkTo(identity: Identity, election: Election): Link? {
+        val name = identity.read()?.let { id -> Identity.nameOf(host = context.host.name, id = id) }
+        val link = name?.let { found -> platform.courier.connect(found, CONNECT_TIMEOUT) }
+        if (link != null || isElected(election)) return link
+        delay(POLL)
+        return linkTo(identity, election)
     }
 
-    private suspend fun linkTo(name: String): Link {
-        var link = platform.courier.connect(name, CONNECT_TIMEOUT)
-        while (link == null) {
-            delay(POLL)
-            link = platform.courier.connect(name, CONNECT_TIMEOUT)
-        }
-        return link
+    private tailrec suspend fun vacated(election: Election) {
+        if (isElected(election)) return
+        delay(POLL)
+        vacated(election)
+    }
+
+    private suspend fun isElected(election: Election): Boolean {
+        val won = election.elect() as? Seat.Held
+        seat = won
+        return won != null
     }
 
     private fun stateOf(role: InstanceRole, isForwarding: Boolean): InstanceState = InstanceState(
