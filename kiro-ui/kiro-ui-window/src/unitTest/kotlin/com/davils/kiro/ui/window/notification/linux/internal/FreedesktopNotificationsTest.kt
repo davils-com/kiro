@@ -19,6 +19,7 @@
 package com.davils.kiro.ui.window.notification.linux.internal
 
 import com.davils.kiro.platform.foreign.dbus.DbusMessage
+import com.davils.kiro.platform.foreign.dbus.DbusMock
 import com.davils.kiro.ui.window.notification.NotificationButton
 import com.davils.kiro.ui.window.notification.NotificationCapabilities
 import com.davils.kiro.ui.window.notification.NotificationHost
@@ -61,6 +62,10 @@ private const val DEFAULT: String = "default"
 
 private const val NOTIFY: String = "Notify"
 
+private const val SERVICE: String = "org.freedesktop.Notifications"
+
+private const val SERVICE_PATH: String = "/org/freedesktop/Notifications"
+
 private const val INVOKED: String = "ActionInvoked"
 
 private const val LONG: Int = 2_000
@@ -83,11 +88,12 @@ private suspend fun opened(
     greeting: String = "OK 1234",
     timeout: Duration = 5.seconds,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    beforeReply: DbusMock.(DbusMessage) -> Unit = {},
     test: suspend (FakeBus, Outcome<NotificationHost, NotificationObstacle>, List<NotificationSignal>) -> Unit,
 ) {
     val scope = CoroutineScope(SupervisorJob() + dispatcher)
     val signals = CopyOnWriteArrayList<NotificationSignal>()
-    FakeBus(capabilities = capabilities, greeting = greeting).use { bus ->
+    FakeBus(capabilities = capabilities, greeting = greeting, beforeReply = beforeReply).use { bus ->
         bus.start(scope)
         val hosts = FreedesktopNotifications(environment = bus.environment, timeout = timeout)
         val host = hosts.open(identity = Identity, scope = scope, onSignal = signals::add)
@@ -173,13 +179,54 @@ class FreedesktopNotificationsTest : FunSpec({
             }
         }
 
-        test("end when the bus sends nonsense") {
+        test("hear what a person did before the service answered") {
+            opened(beforeReply = { call ->
+                if (call.member == NOTIFY) {
+                    signal(path = SERVICE_PATH, interfaceName = SERVICE, member = INVOKED) {
+                        int(1)
+                        string(DEFAULT)
+                    }
+                }
+            }) { _, outcome, signals ->
+                val host = checkNotNull(outcome.getOrNull())
+                host.show(Export) shouldBe true
+                eventually(5.seconds) { signals shouldBe listOf(NotificationSignal.Activated(EXPORT)) }
+                host.close()
+            }
+        }
+
+        test("go on after a signal without its values") {
             desk {
+                host.show(Export) shouldBe true
+                bus.signal(member = "ActivationToken", number = 1) {}
+                bus.signal(member = INVOKED, number = 1) {}
+                bus.signal(member = INVOKED, number = 1) { string(DEFAULT) }
+                eventually(5.seconds) { signals shouldBe listOf(NotificationSignal.Activated(EXPORT)) }
+            }
+        }
+
+        test("leave out null characters, for which the bus would end the connection") {
+            desk {
+                host.show(Export.copy(title = "Exp\u0000ort", message = "a\u0000")) shouldBe true
+                val reader = bus.readerOf(NOTIFY)
+                repeat(2) { val _ = reader.string() to reader.int() }
+            }
+        }
+
+        test("open the service again after the bus ended the connection") {
+            desk {
+                host.show(Export) shouldBe true
                 val huge = ByteBuffer.allocate(DbusMessage.PREFIX).order(ByteOrder.LITTLE_ENDIAN)
                 huge.put('l'.code.toByte())
                 huge.putInt(SIZE_OFFSET, Int.MAX_VALUE)
                 bus.send(huge.array())
-                eventually(5.seconds) { host.show(Export) shouldBe false }
+                eventually(5.seconds) { signals shouldBe listOf(NotificationSignal.Closed(EXPORT)) }
+
+                host.show(Export) shouldBe true
+                bus.callsOf("Hello").size shouldBe 2
+                val again = bus.readerOf(NOTIFY)
+                again.string() shouldBe NAME
+                again.int() shouldBe 0
             }
         }
     }

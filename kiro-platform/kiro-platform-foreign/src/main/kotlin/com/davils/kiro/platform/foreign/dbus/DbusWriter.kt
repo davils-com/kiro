@@ -27,6 +27,8 @@ private const val INT: Int = 4
 
 private const val STRUCT: Int = 8
 
+private const val NULL: Char = '\u0000'
+
 /**
  * Writes values in the order and the alignment of the bus, in little endian.
  *
@@ -123,9 +125,11 @@ public class DbusWriter {
      * Writes a text or the path of an object.
      *
      * @param value the text.
+     * @throws DbusException if the text holds a null character, for which a bus ends the connection.
      * @since 1.0.0
      */
     public fun string(value: String) {
+        if (NULL in value) throw DbusException("A text holds a null character")
         val text = value.encodeToByteArray()
         int(text.size)
         raw(text)

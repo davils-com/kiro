@@ -44,13 +44,15 @@ internal class FreedesktopNotifications(
         scope: CoroutineScope,
         onSignal: (NotificationSignal) -> Unit,
     ): Outcome<NotificationHost, NotificationObstacle> {
-        val path = DbusAddress.of(environment)
-        val connection = path?.let { found -> DbusConnection.open(found, dispatcher, timeout) }
-        val host = connection?.let { open -> FreedesktopHost(open, identity, onSignal) }
-        val isStarted = host?.start(scope) ?: false
-        return host?.takeIf { isStarted }?.let { started -> Outcome.Success(started) }
-            ?: Outcome.Failure(NotificationObstacle.NoService)
+        val host = FreedesktopHost(scope = scope, identity = identity, onSignal = onSignal, connect = ::connection)
+        if (!host.start()) return Outcome.Failure(NotificationObstacle.NoService)
+        return Outcome.Success(host)
     }
 
     override fun toString(): String = "FreedesktopNotifications"
+
+    private suspend fun connection(): DbusConnection? {
+        val path = DbusAddress.of(environment)
+        return path?.let { found -> DbusConnection.open(found, dispatcher, timeout) }
+    }
 }

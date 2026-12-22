@@ -21,8 +21,11 @@ package com.davils.kiro.platform.foreign.dbus
 import com.davils.katalog.files.FilePath
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.future.await
@@ -42,10 +45,12 @@ private const val LINE_LIMIT: Int = 1_024
 
 private const val LINE_FEED: Byte = 0x0A
 
+private const val UNKNOWN_METHOD: String = "org.freedesktop.DBus.Error.UnknownMethod"
+
 /**
  * A connection to a bus over its socket. Calls may run at once; an answer finds its call by the serial. Descriptors
  * travel only when the transport passes them and the bus agreed to `NEGOTIATE_UNIX_FD`; one that nobody takes, such as
- * on a late answer, is closed.
+ * on a late answer, is closed. A handler that fails loses only its own message.
  *
  * @since 1.0.0
  */
@@ -93,34 +98,96 @@ public class DbusConnection private constructor(
     public suspend fun answer(call: DbusCall): DbusMessage? {
         if (call.fds.isNotEmpty() && !isPassingFds) return null
         val answer = CompletableFuture<DbusMessage?>()
-        var serial = 0
-        val replied = attempted {
-            withTimeoutOrNull(timeout) {
-                writing.withLock {
-                    serial = ++lastSerial
-                    waiting[serial] = answer
-                    write(call.message(serial))
-                }
-                answer.await()
-            }
+        var found: DbusMessage? = null
+        try {
+            val replied = attempted { withTimeoutOrNull(timeout) { replyOf(call, answer) } }
+            found = replied.getOrNull()
+        } finally {
+            val _ = waiting.values.remove(answer)
+            if (found == null && !answer.complete(null)) late(answer)
         }
-        val _ = waiting.remove(serial)
-        val found = replied.getOrNull()
-        if (found == null && !answer.complete(null)) late(answer)
         return found?.takeIf { reply -> reply.type == DbusMessage.REPLY || reply.type == DbusMessage.ERROR }
     }
 
     /**
-     * Begins to read from the bus. It must run before the first [call].
+     * Answers a call that came in. A call whose sender waits for no answer gets none.
      *
-     * @param scope the scope the reading runs in.
-     * @param onSignal is handed every signal, on the thread that reads, and owns its descriptors.
+     * @param call the call.
+     * @param signature the types of the arguments, empty for none.
+     * @param write writes the arguments.
+     * @return whether the answer was sent, or none is expected.
      * @since 1.0.0
      */
-    public fun listen(scope: CoroutineScope, onSignal: (DbusMessage) -> Unit) {
+    public suspend fun reply(call: DbusMessage, signature: String = "", write: DbusWriter.() -> Unit = {}): Boolean {
+        if (!call.isAnswerExpected) return true
+        val fields = answerTo(call)
+        if (signature.isNotEmpty()) fields[DbusMessage.SIGNATURE] = signature
+        return sent(type = DbusMessage.REPLY, fields = fields, write = write)
+    }
+
+    /**
+     * Refuses a call that came in. A call whose sender waits for no answer gets none.
+     *
+     * @param call the call.
+     * @param name the name of the error, such as `org.freedesktop.DBus.Error.InvalidArgs`.
+     * @return whether the refusal was sent, or none is expected.
+     * @since 1.0.0
+     */
+    public suspend fun refuse(call: DbusMessage, name: String): Boolean {
+        if (!call.isAnswerExpected) return true
+        val fields = answerTo(call)
+        fields[DbusMessage.ERROR_NAME] = name
+        return sent(type = DbusMessage.ERROR, fields = fields)
+    }
+
+    /**
+     * Sends a signal to everyone who listens for it.
+     *
+     * @param path the object it comes from.
+     * @param interfaceName its interface.
+     * @param member its name.
+     * @param signature the types of the arguments, empty for none.
+     * @param write writes the arguments.
+     * @return whether it was sent.
+     * @since 1.0.0
+     */
+    public suspend fun emit(
+        path: String,
+        interfaceName: String,
+        member: String,
+        signature: String = "",
+        write: DbusWriter.() -> Unit = {},
+    ): Boolean {
+        val fields = buildMap<Int, Any> {
+            this[DbusMessage.PATH] = path
+            this[DbusMessage.INTERFACE] = interfaceName
+            this[DbusMessage.MEMBER] = member
+            if (signature.isNotEmpty()) this[DbusMessage.SIGNATURE] = signature
+        }
+        return sent(type = DbusMessage.SIGNAL, fields = fields, write = write)
+    }
+
+    /**
+     * Begins to read from the bus. It must run before the first [call]. The handlers run on the thread that reads and
+     * must not block it; one that fails loses its message and nothing else.
+     *
+     * @param scope the scope the reading runs in.
+     * @param onCall is handed every call of another process; `true` means that it took the call with its descriptors
+     * and answers with [reply] or [refuse], `false` that nobody knows the method, which the connection then answers.
+     * @param onClosed runs once when the connection ended, whether the bus or [close] ended it.
+     * @param onSignal is handed every signal and owns its descriptors.
+     * @since 1.0.0
+     */
+    public fun listen(
+        scope: CoroutineScope,
+        onCall: (DbusMessage) -> Boolean = { false },
+        onClosed: () -> Unit = {},
+        onSignal: (DbusMessage) -> Unit,
+    ) {
         val _ = scope.launch(dispatcher) {
-            val _ = attempted { while (true) receive(onSignal) }
+            val _ = attempted { while (true) dispatch(received(), onCall, onSignal) }
             close()
+            val _ = isolated(onClosed)
         }
     }
 
@@ -147,7 +214,33 @@ public class DbusConnection private constructor(
         late.getOrNull()?.closeFds()
     }
 
-    private fun receive(onSignal: (DbusMessage) -> Unit) {
+    private suspend fun replyOf(call: DbusCall, answer: CompletableFuture<DbusMessage?>): DbusMessage? {
+        writing.withLock {
+            val serial = ++lastSerial
+            waiting[serial] = answer
+            write(call.message(serial))
+        }
+        return answer.await()
+    }
+
+    private fun answerTo(call: DbusMessage): MutableMap<Int, Any> {
+        val fields = mutableMapOf<Int, Any>(DbusMessage.REPLY_SERIAL to call.serial)
+        call.sender?.let { sender -> fields[DbusMessage.DESTINATION] = sender }
+        return fields
+    }
+
+    private suspend fun sent(type: Int, fields: Map<Int, Any>, write: DbusWriter.() -> Unit = {}): Boolean {
+        val sent = attempted {
+            val writer = DbusWriter().apply(write)
+            val body = writer.toByteArray()
+            writing.withLock {
+                write(DbusMessage(type = type, serial = ++lastSerial, fields = fields, body = body))
+            }
+        }
+        return sent.isSuccess
+    }
+
+    private fun received(): DbusMessage {
         val prefix = transport.read(DbusMessage.PREFIX)
         val bytes = prefix + transport.read(DbusMessage.remainderOf(prefix))
         val count = DbusMessage.fdsOf(bytes)
@@ -155,18 +248,46 @@ public class DbusConnection private constructor(
         val fds = transport.takeFds(count)
         val message = runCatching { DbusMessage.decoded(bytes, fds) }
         message.onFailure { fds.forEach(UnixFd::close) }
-        dispatch(message.getOrThrow(), onSignal)
+        return message.getOrThrow()
     }
 
-    private fun dispatch(message: DbusMessage, onSignal: (DbusMessage) -> Unit) {
-        if (message.type == DbusMessage.SIGNAL) return onSignal(message)
+    private suspend fun dispatch(
+        message: DbusMessage,
+        onCall: (DbusMessage) -> Boolean,
+        onSignal: (DbusMessage) -> Unit,
+    ) {
+        when (message.type) {
+            DbusMessage.SIGNAL -> isolated { onSignal(message) }.onFailure { message.closeFds() }
+            DbusMessage.CALL -> called(message, onCall)
+            DbusMessage.REPLY, DbusMessage.ERROR -> answered(message)
+        }
+    }
+
+    private suspend fun called(message: DbusMessage, onCall: (DbusMessage) -> Boolean) {
+        val taken = isolated { onCall(message) }
+        if (taken.getOrDefault(false)) return
+        message.closeFds()
+        val _ = refuse(message, UNKNOWN_METHOD)
+    }
+
+    private fun answered(message: DbusMessage) {
         val waiter = message.replyTo?.let(waiting::remove)
         if (waiter == null || !waiter.complete(message)) message.closeFds()
     }
 
     private suspend fun write(message: DbusMessage) {
         val bytes = message.encoded()
-        withContext(dispatcher) { transport.write(bytes, message.fds) }
+        withContext(NonCancellable + dispatcher) {
+            val watchdog = launch {
+                delay(timeout)
+                transport.close()
+            }
+            try {
+                transport.write(bytes, message.fds)
+            } finally {
+                watchdog.cancel()
+            }
+        }
     }
 
     private fun send(text: String) {
@@ -225,9 +346,12 @@ public class DbusConnection private constructor(
         ): DbusConnection? = coroutineScope {
             val transport = AtomicReference<DbusTransport>()
             val isSettled = AtomicBoolean(false)
-            val watchdog = launch {
-                delay(timeout)
-                if (isSettled.compareAndSet(false, true)) transport.get()?.close()
+            val watchdog = launch(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    delay(timeout)
+                } finally {
+                    if (isSettled.compareAndSet(false, true)) transport.get()?.close()
+                }
             }
             val taken = { found: DbusTransport ->
                 transport.set(found)
@@ -237,9 +361,9 @@ public class DbusConnection private constructor(
             val opened = attempted {
                 connected(path = path, dispatcher = dispatcher, timeout = timeout, opening = opening)
             }
-            watchdog.cancel()
             val connection = opened.getOrNull()
             val isKept = connection != null && isSettled.compareAndSet(false, true)
+            watchdog.cancel()
             if (!isKept) connection?.close()
             connection.takeIf { isKept }
         }

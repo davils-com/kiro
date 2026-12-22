@@ -32,6 +32,7 @@ import java.nio.ByteOrder
  * @param order the byte order of the arguments.
  * @property fds the descriptors that came with the message, which [UNIX_FDS] counts; whoever handles the message
  * closes those it does not keep.
+ * @param flags the flags of the header, such as [NO_REPLY].
  * @constructor Holds the message.
  * @since 1.0.0
  */
@@ -43,7 +44,15 @@ public class DbusMessage(
     private val body: ByteArray = ByteArray(0),
     private val order: ByteOrder = ByteOrder.LITTLE_ENDIAN,
     public val fds: List<UnixFd> = emptyList(),
+    private val flags: Int = 0,
 ) {
+    /**
+     * Whether whoever sent the call waits for an answer.
+     *
+     * @since 1.0.0
+     */
+    public val isAnswerExpected: Boolean get() = type == CALL && flags and NO_REPLY == 0
+
     /**
      * The path of the object.
      *
@@ -134,7 +143,7 @@ public class DbusMessage(
      */
     public fun encoded(): ByteArray {
         val writer = DbusWriter()
-        listOf(LITTLE, type, 0, VERSION).forEach(writer::byte)
+        listOf(LITTLE, type, flags, VERSION).forEach(writer::byte)
         writer.int(body.size)
         writer.int(serial)
         writer.array(HEADER_ALIGNMENT) { fields.forEach { [code, value] -> field(code, value) } }
@@ -192,6 +201,13 @@ public class DbusMessage(
          * @since 1.0.0
          */
         public const val SIGNAL: Int = 4
+
+        /**
+         * The flag of a call whose sender waits for no answer.
+         *
+         * @since 1.0.0
+         */
+        public const val NO_REPLY: Int = 1
 
         /**
          * The code of the path of the object.
@@ -311,6 +327,7 @@ public class DbusMessage(
                 body = bytes.copyOfRange(fromIndex = size, toIndex = bytes.size),
                 order = order,
                 fds = fds,
+                flags = bytes[2].toInt(),
             )
         }
 

@@ -32,7 +32,9 @@ import com.davils.kiro.ui.window.notification.NotificationUrgency
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CoroutineScope
-import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicReference
 
 private const val BUS: String = "org.freedesktop.DBus"
 
@@ -48,14 +50,26 @@ private val entities: Map<Char, String> = mapOf('&' to "&amp;", '<' to "&lt;", '
 
 private const val DEFAULT: String = "default"
 
+private const val INVOKED: String = "ActionInvoked"
+
+private const val CLOSED: String = "NotificationClosed"
+
 private const val SERVER_DECIDES: Int = -1
 
+private const val NULL: Char = '\u0000'
+
 internal class FreedesktopHost(
-    private val connection: DbusConnection,
+    private val scope: CoroutineScope,
     private val identity: NotificationIdentity,
     private val onSignal: (NotificationSignal) -> Unit,
+    private val connect: suspend () -> DbusConnection?,
 ) : NotificationHost {
-    private val shown: MutableMap<String, SentBubble> = ConcurrentHashMap()
+    private val opening: Mutex = Mutex()
+    private val link: AtomicReference<DbusConnection?> = AtomicReference(null)
+    private val shown: SentBubbles = SentBubbles()
+
+    @Volatile
+    private var isEnded: Boolean = false
 
     @Volatile
     private var offered: Set<String> = emptySet()
@@ -65,54 +79,83 @@ internal class FreedesktopHost(
     override val capabilities: NotificationCapabilities
         get() = NotificationCapabilities(hasButtons = hasActions, isReplacing = true, isResponsive = hasActions)
 
-    suspend fun start(scope: CoroutineScope): Boolean {
-        connection.listen(scope, ::receive)
-        val greeted = connection.call(bus(member = "Hello"))
-        val matched = connection.call(bus(member = "AddMatch", signature = "s") { string(RULE) })
-        val answer = connection.call(service(member = "GetCapabilities"))
-        val found = attempted { answer?.run { reader().strings() } }
-        val names = found.getOrNull()
-        offered = names.orEmpty().toSet()
-        val isStarted = greeted != null && matched != null && names != null
-        if (!isStarted) connection.close()
-        return isStarted
-    }
+    suspend fun start(): Boolean = connected() != null
 
     override suspend fun permission(): NotificationPermission = NotificationPermission.Granted
 
     override suspend fun requestPermission(): NotificationPermission = NotificationPermission.Granted
 
     override suspend fun show(spec: NotificationSpec): Boolean {
-        val replaced = shown[spec.id]?.number ?: 0
-        val call = service(member = "Notify", signature = "susssasa{sv}i") { write(spec, replaced) }
-        val reply = connection.call(call)
-        val number = attempted { reply?.run { reader().int() } }
-        val sent = number.getOrNull() ?: return false
-        shown[spec.id] = SentBubble(
-            number = sent,
-            owner = reply?.sender.orEmpty(),
-            buttons = spec.buttons.map { button -> button.id },
-        )
-        return true
+        val connection = connected()
+        return connection != null && isSent(connection, spec)
     }
 
     override suspend fun withdraw(id: String) {
         val bubble = shown.remove(id) ?: return
-        val _ = connection.call(service(member = "CloseNotification", signature = "u") { int(bubble.number) })
+        val _ = link.get()?.call(service(member = "CloseNotification", signature = "u") { int(bubble.number) })
     }
 
     override suspend fun close() {
-        connection.close()
+        isEnded = true
+        link.getAndSet(null)?.close()
     }
 
     override fun toString(): String = "FreedesktopHost"
 
+    private suspend fun isSent(connection: DbusConnection, spec: NotificationSpec): Boolean {
+        val replaced = shown.numberOf(spec.id) ?: 0
+        val call = service(member = "Notify", signature = "susssasa{sv}i") { write(spec, replaced) }
+        val reply = connection.call(call)
+        val number = attempted { reply?.run { reader().int() } }
+        val sent = number.getOrNull() ?: return false
+        val bubble = SentBubble(
+            number = sent,
+            owner = reply?.sender.orEmpty(),
+            buttons = spec.buttons.map { button -> button.id },
+        )
+        shown.keep(id = spec.id, bubble = bubble).forEach { early -> heard(early) }
+        return true
+    }
+
+    private suspend fun connected(): DbusConnection? = opening.withLock {
+        val attach = ::attached.takeUnless { isEnded }
+        link.get() ?: attach?.invoke()
+    }
+
+    private suspend fun attached(): DbusConnection? {
+        val connection = connect() ?: return null
+        var isStarted = false
+        try {
+            isStarted = greeted(connection) && !isEnded
+        } finally {
+            if (!isStarted) connection.close()
+        }
+        return connection.takeIf { isStarted }
+    }
+
+    private suspend fun greeted(connection: DbusConnection): Boolean {
+        link.set(connection)
+        connection.listen(scope, onClosed = { lost(connection) }, onSignal = ::receive)
+        val greeted = connection.call(bus(member = "Hello"))
+        val matched = connection.call(bus(member = "AddMatch", signature = "s") { string(RULE) })
+        val answer = connection.call(service(member = "GetCapabilities"))
+        val found = attempted { answer?.run { reader().strings() } }
+        val names = found.getOrNull()
+        offered = names.orEmpty().toSet()
+        return greeted != null && matched != null && names != null
+    }
+
+    private fun lost(connection: DbusConnection) {
+        if (!link.compareAndSet(connection, null)) return
+        shown.clear().forEach { id -> onSignal(NotificationSignal.Closed(id)) }
+    }
+
     private fun DbusWriter.write(spec: NotificationSpec, replaced: Int) {
-        string(identity.name)
+        plain(identity.name)
         int(replaced)
         string("")
-        string(spec.title)
-        string(bodyOf(spec.message))
+        plain(spec.title)
+        plain(bodyOf(spec.message))
         strings(actionsOf(spec))
         dictionary(hintsOf(spec))
         int(SERVER_DECIDES)
@@ -126,30 +169,32 @@ internal class FreedesktopHost(
 
     private fun actionsOf(spec: NotificationSpec): List<String> {
         if (!hasActions) return emptyList()
-        val buttons = spec.buttons.flatMapIndexed { index, button -> listOf("$index", button.label) }
+        val buttons = spec.buttons.flatMapIndexed { index, button -> listOf("$index", plainOf(button.label)) }
         return listOf(DEFAULT, "") + buttons
     }
 
     private fun hintsOf(spec: NotificationSpec): Map<String, Pair<String, DbusWriter.() -> Unit>> = mapOf(
         "urgency" to ("y" to { byte(levelOf(spec.urgency)) }),
-        "desktop-entry" to ("s" to { string(identity.applicationId) }),
+        "desktop-entry" to ("s" to { plain(identity.applicationId) }),
         "suppress-sound" to ("b" to { boolean(spec.isSilent) }),
     )
 
     private fun receive(message: DbusMessage) {
-        if (message.interfaceName != SERVICE) return
+        val name = message.member.takeIf { message.interfaceName == SERVICE } ?: return
         val reader = message.reader()
         val number = reader.int()
-        val bubbles = shown.filterValues { bubble -> isFrom(bubble, number, message.sender) }
-        val found = bubbles.entries.firstOrNull() ?: return
-        when (message.member) {
-            "ActionInvoked" -> signalOf(id = found.key, action = reader.string(), bubble = found.value)?.let(onSignal)
-            "NotificationClosed" -> closed(found.key, found.value)
-        }
+        val action = name.takeIf { member -> member == INVOKED }?.let { reader.string() }
+        if (action == null && name != CLOSED) return
+        val signal = BubbleSignal(number = number, owner = message.sender.orEmpty(), action = action)
+        if (shown.expect(signal)) heard(signal)
     }
 
-    private fun closed(id: String, bubble: SentBubble) {
-        if (shown.remove(id, bubble)) onSignal(NotificationSignal.Closed(id))
+    private fun heard(signal: BubbleSignal) {
+        val [id, bubble] = shown.find(signal) ?: return
+        val action = signal.action
+        val told = action?.let { name -> signalOf(id = id, action = name, bubble = bubble) }
+        if (told != null) onSignal(told)
+        if (action == null && shown.remove(id, bubble)) onSignal(NotificationSignal.Closed(id))
     }
 
     private fun signalOf(id: String, action: String, bubble: SentBubble): NotificationSignal? {
@@ -177,8 +222,11 @@ internal class FreedesktopHost(
     )
 }
 
-private fun isFrom(bubble: SentBubble, number: Int, owner: String?): Boolean =
-    bubble.number == number && bubble.owner == owner
+private fun plainOf(text: String): String = text.filterNot { character -> character == NULL }
+
+private fun DbusWriter.plain(text: String) {
+    string(plainOf(text))
+}
 
 private fun levelOf(urgency: NotificationUrgency): Int = when (urgency) {
     NotificationUrgency.Low -> 0

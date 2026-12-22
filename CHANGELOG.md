@@ -596,3 +596,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `IllegalArgumentException`, which broke the gallery.
 - **The scopes of the components carry their public names.** The public interfaces of the scopes, such as
   `MenubarScope` and `CardScope`, had been named after their internal implementations.
+- **The connection to D-Bus survives a message that nobody can read.** A signal without its values ended every
+  notification and every system event on Linux. The connection also closes when a write blocks, releases its socket
+  when its opening is cancelled, refuses a text with a null character, for which the bus ends the connection, and
+  answers the calls of others, `UnknownMethod` when nobody knows the method.
+- **Notifications on Linux open their service again** after the bus ended the connection, and hear a click that comes
+  before the service answered.
+- **An application no longer waits three seconds for each open notification when it ends**, two seconds for all of them
+  at most.

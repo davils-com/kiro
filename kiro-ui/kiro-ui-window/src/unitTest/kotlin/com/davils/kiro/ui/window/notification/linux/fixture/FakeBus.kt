@@ -31,6 +31,7 @@ internal class FakeBus(
     private val capabilities: List<String>?,
     greeting: String,
     private val settings: MutableMap<String, DbusWriter.() -> Unit> = mutableMapOf(),
+    private val beforeReply: DbusMock.(DbusMessage) -> Unit = {},
 ) : AutoCloseable {
     private val numbers: AtomicInteger = AtomicInteger()
     private val bus: DbusMock = DbusMock(greeting = greeting) { call -> answer(call) }
@@ -66,6 +67,7 @@ internal class FakeBus(
     private fun DbusMock.answer(call: DbusMessage) {
         if (call.member == "GetCapabilities" && capabilities == null) return
         if (call.member == "Read") return setting(call)
+        beforeReply(call)
         reply(call) {
             when (call.member) {
                 "Hello" -> string(":1.42")

@@ -18,6 +18,7 @@
 package com.davils.kiro.platform.foreign.dbus
 
 import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PathStyle
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -26,8 +27,15 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -36,7 +44,13 @@ private const val SERVICE: String = "com.davils.kiro.test"
 
 private const val PATH: String = "/com/davils/kiro/test"
 
+private const val CHANGED: String = "Changed"
+
+private const val UNKNOWN: String = "Unknown"
+
 private const val ENDLESS: Int = 2_000
+
+private val Nowhere: FilePath = FilePath.parse("/nowhere/bus", PathStyle.Posix)
 
 private val Sent: ByteArray = "kiro".encodeToByteArray()
 
@@ -73,6 +87,53 @@ private suspend fun connected(
     scope.cancel()
 }
 
+private fun served(connection: DbusConnection, call: DbusMessage, scope: CoroutineScope): Boolean {
+    if (call.member == UNKNOWN) return false
+    val _ = scope.launch {
+        val isNamed = call.member == "Name" && connection.reply(call, "s") { string("kiro") }
+        if (!isNamed) connection.refuse(call, "$SERVICE.No")
+    }
+    return true
+}
+
+private suspend fun stuck(
+    transport: StuckTransport,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    test: suspend (Job) -> Unit,
+) {
+    val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    val opening = scope.launch {
+        val opened = DbusConnection.open(path = Nowhere, dispatcher = dispatcher, timeout = 60.seconds) { transport }
+        opened?.close()
+    }
+    transport.reached.await()
+    test(opening)
+    scope.cancel()
+}
+
+@Suppress("MissingUseCall")
+private suspend fun jammed(
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    timeout: Duration = 200.milliseconds,
+    test: suspend (JammedTransport, DbusConnection) -> Unit,
+) {
+    val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    val toBus = LinkedBlockingQueue<PipeChunk>()
+    val toClient = LinkedBlockingQueue<PipeChunk>()
+    DbusMock {}.use { bus ->
+        bus.serveOn(scope, PipeTransport(isPassingFds = false, inbox = toBus, outbox = toClient) {})
+        val transport = JammedTransport(PipeTransport(isPassingFds = false, inbox = toClient, outbox = toBus) {})
+        val opened = DbusConnection.open(path = Nowhere, dispatcher = dispatcher, timeout = timeout) { transport }
+        val connection = checkNotNull(opened)
+        connection.listen(scope) {}
+        test(transport, connection)
+    }
+    scope.cancel()
+}
+
+private suspend fun DbusConnection.changed(text: String): Boolean =
+    emit(path = PATH, interfaceName = SERVICE, member = CHANGED, signature = "s") { string(text) }
+
 class DbusConnectionTest : FunSpec({
     context("a connection to the bus") {
         test("finds the answer of a call") {
@@ -96,9 +157,9 @@ class DbusConnectionTest : FunSpec({
                 val connection = checkNotNull(opened)
                 val heard = CompletableDeferred<DbusMessage>()
                 connection.listen(scope) { signal -> heard.complete(signal) }
-                bus.signal(path = PATH, interfaceName = SERVICE, member = "Changed") { string("a") }
+                bus.signal(path = PATH, interfaceName = SERVICE, member = CHANGED) { string("a") }
                 val signal = heard.await()
-                signal.member shouldBe "Changed"
+                signal.member shouldBe CHANGED
                 signal.sender shouldNotBe null
                 signal.reader().string() shouldBe "a"
                 connection.close()
@@ -111,6 +172,103 @@ class DbusConnectionTest : FunSpec({
                 connection.listen(scope) {}
                 connection.call(callOf("Silent")) shouldBe null
                 connection.close()
+            }
+        }
+
+        test("goes on after a handler that failed") {
+            connected { bus, opened, scope ->
+                val connection = checkNotNull(opened)
+                val heard = CompletableDeferred<String>()
+                connection.listen(scope) { signal -> heard.complete(signal.reader().string()) }
+                bus.signal(path = PATH, interfaceName = SERVICE, member = "Empty")
+                bus.signal(path = PATH, interfaceName = SERVICE, member = CHANGED) { string("b") }
+
+                withTimeout(5.seconds) { heard.await() } shouldBe "b"
+                connection.call(callOf(member = "Echo", signature = "ay") { bytes(Sent) }) shouldNotBe null
+                connection.close()
+            }
+        }
+
+        test("answers, refuses and does not know the calls of others") {
+            connected { bus, opened, scope ->
+                val connection = checkNotNull(opened)
+                connection.listen(scope = scope, onCall = { call -> served(connection, call, scope) }) {}
+                val name = checkNotNull(bus.call(path = PATH, interfaceName = SERVICE, member = "Name"))
+                val refused = checkNotNull(bus.call(path = PATH, interfaceName = SERVICE, member = "Secret"))
+                val unknown = checkNotNull(bus.call(path = PATH, interfaceName = SERVICE, member = UNKNOWN))
+
+                name.signature shouldBe "s"
+                name.reader().string() shouldBe "kiro"
+                refused.errorName shouldBe "$SERVICE.No"
+                unknown.errorName shouldBe "org.freedesktop.DBus.Error.UnknownMethod"
+                connection.close()
+            }
+        }
+
+        test("stays silent when a caller waits for no answer") {
+            connected { bus, opened, scope ->
+                val connection = checkNotNull(opened)
+                connection.listen(scope) {}
+                val answer = bus.call(
+                    path = PATH,
+                    interfaceName = SERVICE,
+                    member = UNKNOWN,
+                    flags = DbusMessage.NO_REPLY,
+                    timeout = 200.milliseconds,
+                )
+
+                answer shouldBe null
+                connection.close()
+            }
+        }
+
+        test("sends signals, and none with a null character") {
+            connected { bus, opened, scope ->
+                val connection = checkNotNull(opened)
+                connection.listen(scope) {}
+
+                connection.changed("a\u0000b") shouldBe false
+                connection.changed("ab") shouldBe true
+                withTimeout(5.seconds) { while (bus.signals.isEmpty()) delay(10.milliseconds) }
+                val sent = bus.signals.single().reader()
+                sent.string() shouldBe "ab"
+                connection.close()
+            }
+        }
+
+        test("tells once that it ended") {
+            connected { bus, opened, scope ->
+                val connection = checkNotNull(opened)
+                val ended = CompletableDeferred<Unit>()
+                val times = AtomicInteger()
+                connection.listen(scope, onClosed = {
+                    val _ = times.incrementAndGet()
+                    val _ = ended.complete(Unit)
+                }) {}
+                bus.close()
+                withTimeout(5.seconds) { ended.await() }
+                connection.close()
+
+                times.get() shouldBe 1
+                connection.changed("late") shouldBe false
+            }
+        }
+
+        test("releases the socket when its opening is cancelled") {
+            StuckTransport().use { transport ->
+                stuck(transport) { opening ->
+                    withTimeout(5.seconds) { opening.cancelAndJoin() }
+                    transport.isClosed shouldBe true
+                }
+            }
+        }
+
+        test("ends when a write blocks longer than a call may take") {
+            jammed { transport, connection ->
+                transport.isJammed = true
+
+                withTimeout(5.seconds) { connection.call(callOf("Echo")) } shouldBe null
+                connection.changed("late") shouldBe false
             }
         }
 

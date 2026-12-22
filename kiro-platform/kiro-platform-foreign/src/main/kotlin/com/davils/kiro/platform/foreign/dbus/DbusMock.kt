@@ -25,14 +25,21 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.nio.channels.ClosedChannelException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private const val OWNER: String = ":1.7"
 
 private const val FAILED: String = "org.freedesktop.DBus.Error.Failed"
 
 private const val LINE_LIMIT: Int = 1_024
+
+private const val FIRST_SERIAL: Int = 1_000
 
 /**
  * A bus for tests that listens on a socket of its own and takes one connection after the other. It acts as the
@@ -55,6 +62,9 @@ public class DbusMock(
     private val answer: DbusMock.(DbusMessage) -> Unit,
 ) : AutoCloseable {
     private val received: MutableList<DbusMessage> = CopyOnWriteArrayList()
+    private val heard: MutableList<DbusMessage> = CopyOnWriteArrayList()
+    private val asked: MutableMap<Int, CompletableDeferred<DbusMessage>> = ConcurrentHashMap()
+    private val serial: AtomicInteger = AtomicInteger(FIRST_SERIAL)
 
     @Volatile
     private var socket: String? = null
@@ -74,6 +84,13 @@ public class DbusMock(
      * @since 1.0.0
      */
     public val calls: List<DbusMessage> get() = received
+
+    /**
+     * The signals the application sent so far.
+     *
+     * @since 1.0.0
+     */
+    public val signals: List<DbusMessage> get() = heard
 
     /**
      * An environment whose bus of the kind [bus] is this one, once it listens.
@@ -148,6 +165,50 @@ public class DbusMock(
             DbusMessage.ERROR_NAME to name,
         )
         send(DbusMessage(type = DbusMessage.ERROR, serial = 1, fields = fields).encoded())
+    }
+
+    /**
+     * Calls a method of the application, as another process on the bus does, and waits for its answer.
+     *
+     * @param path the object.
+     * @param interfaceName its interface.
+     * @param member the name of the method.
+     * @param sender who calls.
+     * @param flags the flags of the call, such as [DbusMessage.NO_REPLY].
+     * @param timeout how long it waits.
+     * @param write writes the arguments.
+     * @return the answer or the refusal, or `null` if none came in time.
+     * @since 1.0.0
+     */
+    public suspend fun call(
+        path: String,
+        interfaceName: String,
+        member: String,
+        sender: String = OWNER,
+        flags: Int = 0,
+        timeout: Duration = 5.seconds,
+        write: DbusWriter.() -> Unit = {},
+    ): DbusMessage? {
+        val fields = mapOf(
+            DbusMessage.PATH to path,
+            DbusMessage.INTERFACE to interfaceName,
+            DbusMessage.MEMBER to member,
+            DbusMessage.SENDER to sender,
+        )
+        val number = serial.incrementAndGet()
+        val answer = CompletableDeferred<DbusMessage>()
+        asked[number] = answer
+        val writer = DbusWriter().apply(write)
+        val body = writer.toByteArray()
+        val message = DbusMessage(
+            type = DbusMessage.CALL,
+            serial = number,
+            fields = fields,
+            body = body,
+            flags = flags,
+        )
+        send(message.encoded())
+        return withTimeoutOrNull(timeout) { answer.await() }
     }
 
     /**
@@ -244,9 +305,24 @@ public class DbusMock(
         send("$greeting\r\n".encodeToByteArray())
         negotiate(transport)
         while (!isClosed) {
-            val call = receive(transport)
-            received += call
-            answer(call)
+            handle(receive(transport))
+        }
+    }
+
+    private fun handle(message: DbusMessage) {
+        when (message.type) {
+            DbusMessage.SIGNAL -> {
+                heard += message
+            }
+
+            DbusMessage.CALL -> {
+                received += message
+                answer(message)
+            }
+
+            DbusMessage.REPLY, DbusMessage.ERROR -> {
+                val _ = message.replyTo?.let(asked::remove)?.complete(message)
+            }
         }
     }
 

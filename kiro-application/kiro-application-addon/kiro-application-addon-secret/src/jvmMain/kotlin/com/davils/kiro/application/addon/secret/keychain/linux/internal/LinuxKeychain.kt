@@ -61,7 +61,7 @@ internal class LinuxKeychain(
         val answer = attempted {
             coroutineScope {
                 try {
-                    opened.listen(this, client::heard)
+                    opened.listen(this, onSignal = client::heard)
                     client.begin()
                     block(client)
                 } finally {
