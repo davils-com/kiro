@@ -37,15 +37,15 @@ import com.davils.kiro.ui.components.dial.DialScale
 import com.davils.kiro.ui.components.field.LocalField
 import com.davils.kiro.ui.components.field.NamedControl
 import com.davils.kiro.ui.components.input.InputStyleKey
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val FULL_TURN: Float = 360f
 private const val HUE_STOPS: Int = 6

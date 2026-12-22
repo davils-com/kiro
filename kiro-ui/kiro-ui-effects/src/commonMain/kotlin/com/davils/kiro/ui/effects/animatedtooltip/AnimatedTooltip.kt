@@ -45,10 +45,10 @@ import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.springOf
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.effects.isOver
-import com.davils.kiro.ui.effects.springOf
-import com.davils.kiro.ui.effects.textStyleOf
 
 private const val GAP_STEPS: Float = 2f
 private const val PADDING_STEPS: Float = 3f

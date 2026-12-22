@@ -27,8 +27,8 @@ import androidx.compose.animation.slideIn
 import androidx.compose.animation.slideOut
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import com.davils.kiro.ui.components.primitive.motion.millisOf
 import com.davils.kiro.ui.core.motion.Motion
+import com.davils.kiro.ui.core.motion.millisOf
 import kotlin.time.Duration
 
 internal fun dialogTransitions(motion: Motion): ModalTransitions {

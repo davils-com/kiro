@@ -62,6 +62,7 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property shortcutContainer the color of that box.
  * @property shortcutStyle the text style of the shortcut.
  * @property shortcutColor the color of the shortcut.
+ * @property borderWidth the width of the borders of the choice, its indicator and its shortcut.
  * @since 1.0.0
  */
 @Immutable
@@ -100,6 +101,7 @@ public class QuestionnaireChoiceStyle(
     public val shortcutContainer: Color,
     public val shortcutStyle: TextStyle,
     public val shortcutColor: Color,
+    public val borderWidth: Dp,
 ) {
     /**
      * Returns a copy of this [QuestionnaireChoiceStyle] with the given values replaced and every other value kept.
@@ -141,6 +143,7 @@ public class QuestionnaireChoiceStyle(
         shortcutContainer: Color = this.shortcutContainer,
         shortcutStyle: TextStyle = this.shortcutStyle,
         shortcutColor: Color = this.shortcutColor,
+        borderWidth: Dp = this.borderWidth,
     ): QuestionnaireChoiceStyle = QuestionnaireChoiceStyle(
         minHeight = minHeight,
         shape = shape,
@@ -176,6 +179,7 @@ public class QuestionnaireChoiceStyle(
         shortcutContainer = shortcutContainer,
         shortcutStyle = shortcutStyle,
         shortcutColor = shortcutColor,
+        borderWidth = borderWidth,
     )
 
     override fun equals(other: Any?): Boolean = other is QuestionnaireChoiceStyle && values() == other.values()
@@ -216,7 +220,8 @@ public class QuestionnaireChoiceStyle(
         "shortcutBorder=$shortcutBorder, " +
         "shortcutContainer=$shortcutContainer, " +
         "shortcutStyle=$shortcutStyle, " +
-        "shortcutColor=$shortcutColor)"
+        "shortcutColor=$shortcutColor, " +
+        "borderWidth=$borderWidth)"
 
     private fun values(): List<Any?> = listOf(
         minHeight,
@@ -253,5 +258,6 @@ public class QuestionnaireChoiceStyle(
         shortcutContainer,
         shortcutStyle,
         shortcutColor,
+        borderWidth,
     )
 }

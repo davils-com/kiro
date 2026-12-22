@@ -43,8 +43,8 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.media.Framed
-import com.davils.kiro.ui.media.textStyleOf
 
 private const val WINDOW_BUTTONS: Int = 3
 

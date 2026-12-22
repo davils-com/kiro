@@ -19,11 +19,11 @@ package com.davils.kiro.ui.components.dial
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.typography.TextScale
 import com.davils.kiro.ui.core.typography.TextSize
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val DEFAULT_STEPS: Float = 24f
 private const val SMALL_STEPS: Float = 16f

@@ -14,11 +14,19 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.motion.color
+package com.davils.kiro.ui.core.accessibility
 
 import com.davils.kiro.ui.core.Theme
+import com.davils.kore.core.annotation.DavilsInternal
 
-internal fun <T> Theme.darkAware(light: T, dark: T): T {
-    if (isDark) return dark
-    return light
-}
+private const val DISABLED_ALPHA: Float = 0.5f
+private const val STRONG_DISABLED_ALPHA: Float = 0.65f
+
+/**
+ * The opacity of a disabled control, stronger in a theme of high contrast.
+ *
+ * @since 1.0.0
+ */
+@DavilsInternal
+public val Theme.disabledAlpha: Float
+    get() = STRONG_DISABLED_ALPHA.takeIf { contrast == Contrast.High } ?: DISABLED_ALPHA

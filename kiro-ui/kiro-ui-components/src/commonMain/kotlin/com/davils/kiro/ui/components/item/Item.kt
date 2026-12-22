@@ -36,11 +36,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 
 /**

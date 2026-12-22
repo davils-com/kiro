@@ -30,8 +30,8 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.media.Framed
-import com.davils.kiro.ui.media.textStyleOf
 
 private val variants: Map<FrameVariant, (Theme, FrameStyle) -> FrameStyle> = mapOf(
     FrameVariant.Default to { _, style -> style },

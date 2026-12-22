@@ -23,17 +23,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
-import com.davils.kiro.ui.components.primitive.darkAware
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.linkColor
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.spacing.ControlSize
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val OUTLINE_DARK_HOVER: Float = 1.6f
 private const val DESTRUCTIVE_LIGHT: Float = 0.1f
@@ -134,9 +134,9 @@ private fun outlineColors(theme: Theme): StateColors {
         expanded = fill.soft,
     )
     return theme.controlColors(
-        container = darkAware(theme = theme, light = container, dark = darkContainer),
+        container = theme.darkAware(light = container, dark = darkContainer),
         content = StateValue(default = colors.content.strong),
-        border = darkAware(theme = theme, light = colors.stroke.default, dark = colors.stroke.field),
+        border = theme.darkAware(light = colors.stroke.default, dark = colors.stroke.field),
     )
 }
 
@@ -181,8 +181,3 @@ private fun linkColors(theme: Theme): StateColors = theme.controlColors(
     container = StateValue(default = Color.Transparent),
     content = StateValue(default = theme.linkColor()),
 )
-
-private fun <T> darkAware(theme: Theme, light: T, dark: T): T {
-    if (theme.isDark) return dark
-    return light
-}

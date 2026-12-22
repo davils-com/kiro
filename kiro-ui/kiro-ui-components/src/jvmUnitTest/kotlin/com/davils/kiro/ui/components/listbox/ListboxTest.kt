@@ -52,9 +52,9 @@ import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.findings
 import com.davils.kiro.ui.components.fixture.formatsOf
 import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.assertions.throwables.shouldThrow

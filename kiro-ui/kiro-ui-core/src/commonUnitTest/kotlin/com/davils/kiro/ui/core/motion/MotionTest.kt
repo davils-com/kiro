@@ -21,6 +21,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val BARELY_SMALLER: Float = 0.9f
 
@@ -33,6 +34,9 @@ class MotionTest : FunSpec({
                 short = 150.milliseconds,
                 medium = 250.milliseconds,
                 long = 350.milliseconds,
+                caretBlink = 1.seconds,
+                refusal = 3.seconds,
+                confirmation = 3.seconds,
             )
         }
 

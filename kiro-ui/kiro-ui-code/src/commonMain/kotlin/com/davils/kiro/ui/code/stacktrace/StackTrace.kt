@@ -36,7 +36,6 @@ import com.davils.kiro.ui.code.disclosure.PressableRow
 import com.davils.kiro.ui.code.disclosure.rememberDisclosureKeys
 import com.davils.kiro.ui.code.disclosure.rememberDisclosureState
 import com.davils.kiro.ui.code.primitive.codeStyleOf
-import com.davils.kiro.ui.code.primitive.textStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.codeblock.CodeBlockCopyButton
 import com.davils.kiro.ui.components.codeblock.CodeBlockSize
@@ -47,6 +46,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 /**
  * A card for an error and the stack of calls that led to it: the type and the message of the error, a button that

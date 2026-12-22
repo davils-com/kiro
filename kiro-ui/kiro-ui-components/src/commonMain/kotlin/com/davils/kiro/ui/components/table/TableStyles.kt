@@ -20,15 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.primitive.colorTransition
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-
-private const val HALF: Float = 0.5f
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 /**
  * Resolves the style of a [Table] for a theme.
@@ -90,9 +88,9 @@ internal fun defaultTableStyle(theme: Theme): TableStyle {
         headHeight = theme.spacing(steps = 10f),
         headPadding = padding,
         cellPadding = padding,
-        hoverColor = muted.copy(alpha = HALF),
+        hoverColor = theme.colors.fill.faint,
         selectedColor = muted,
-        footerColor = muted.copy(alpha = HALF),
+        footerColor = theme.colors.fill.faint,
         footerTextStyle = theme.textStyleOf(size = sm, weight = FontWeight.Medium),
         border = Border(width = theme.borders.thin, color = theme.colors.stroke.default),
         captionStyle = theme.textStyleOf(size = sm),

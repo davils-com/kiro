@@ -57,13 +57,13 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 
 @Composable
 internal fun DialCore(

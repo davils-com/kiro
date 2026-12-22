@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import com.davils.kiro.ui.ai.conversation.conversationText
 import com.davils.kiro.ui.components.dialog.DialogStyle
 import com.davils.kiro.ui.components.dialog.DialogStyleKey
 import com.davils.kiro.ui.components.input.InputStyle
@@ -29,6 +28,7 @@ import com.davils.kiro.ui.components.input.InputStyleKey
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -40,7 +40,7 @@ internal class PickerDefaults(theme: Theme) {
     val search: InputStyle = theme.components.resolve(InputStyleKey, theme).resolve(theme)
     val listMaxHeight: Dp = theme.spacing(steps = 72f)
     val listGap: Dp = theme.borders.thin
-    val headingStyle: TextStyle = theme.conversationText(size = scale.xs, weight = FontWeight.Medium)
+    val headingStyle: TextStyle = theme.textStyleOf(size = scale.xs, weight = FontWeight.Medium)
     val headingColor: Color = colors.content.subtle
     val headingPadding: Dp = theme.sizes.xs.gap
     val rowShape: Shape = theme.radii.shape(theme.radii.md)
@@ -48,14 +48,14 @@ internal class PickerDefaults(theme: Theme) {
     val rowPadding: Dp = theme.sizes.sm.padding
     val rowGap: Dp = theme.sizes.sm.gap
     val rowHighlight: Color = colors.fill.hover
-    val textStyle: TextStyle = theme.conversationText(size = scale.sm, weight = FontWeight.Medium)
+    val textStyle: TextStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium)
     val textColor: Color = colors.content.strong
-    val descriptionStyle: TextStyle = theme.conversationText(size = scale.xs)
+    val descriptionStyle: TextStyle = theme.textStyleOf(size = scale.xs)
     val descriptionColor: Color = colors.content.subtle
     val checkIcon: IconGraphic = Lucide.Check
     val checkColor: Color = colors.content.strong
     val iconSize: Dp = theme.sizes.sm.icon
     val focusRing: Border = Border(width = theme.borders.thick, color = colors.stroke.focus)
-    val emptyStyle: TextStyle = theme.conversationText(size = scale.sm)
+    val emptyStyle: TextStyle = theme.textStyleOf(size = scale.sm)
     val emptyColor: Color = colors.content.subtle
 }

@@ -45,9 +45,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.ai.kit.TABULAR
-import com.davils.kiro.ui.ai.kit.clockOf
-import com.davils.kiro.ui.ai.kit.tweenOf
-import com.davils.kiro.ui.ai.kit.typeOf
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
@@ -59,9 +56,13 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.sizeTransition
+import com.davils.kiro.ui.core.motion.tweenOf
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.state.resolve
+import com.davils.kiro.ui.core.typography.clockOf
+import com.davils.kiro.ui.core.typography.textStyleOf
 import kotlin.time.Duration
 
 /**
@@ -177,17 +178,17 @@ internal fun defaultTranscriptionStyle(theme: Theme): TranscriptionStyle {
         rowContainer = StateValue(default = Color.Transparent, hovered = colors.fill.soft, pressed = colors.fill.hover),
         activeContainer = colors.accent.soft,
         colorAnimation = theme.tweenOf(duration = theme.motion.durations.short),
-        timeStyle = theme.typeOf(size = scale.xs, family = theme.typography.families.mono).copy(
+        timeStyle = theme.textStyleOf(size = scale.xs, family = theme.typography.families.mono).copy(
             fontFeatureSettings = TABULAR,
         ),
         timeColor = colors.content.subtle,
         timeWidth = theme.spacing(steps = 10f),
-        speakerStyle = theme.typeOf(size = scale.xs, weight = FontWeight.Medium),
+        speakerStyle = theme.textStyleOf(size = scale.xs, weight = FontWeight.Medium),
         speakerColor = colors.content.subtle,
-        textStyle = theme.typeOf(size = scale.sm),
+        textStyle = theme.textStyleOf(size = scale.sm),
         textColor = colors.content.default,
         activeTextColor = colors.content.strong,
-        scrollAnimation = theme.tweenOf(easing = theme.motion.easings.emphasized),
+        scrollAnimation = theme.sizeTransition(),
         title = AiTexts.transcription.title.text(theme.formats),
         time = ::clockOf,
         seek = TranscriptionText(theme.formats)::seek,

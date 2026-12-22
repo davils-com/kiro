@@ -89,6 +89,9 @@ Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasm
   on the desktop. Its code lives in `src/main/kotlin`, its tests in `src/unitTest/kotlin`, and it may use AWT and the
   API of the JetBrains Runtime directly, behind seams marked `@DavilsInternal` and bindings marked
   `@DavilsPlatformBinding`.
+- What several modules of `kiro-ui` need to build their styles, such as `textStyleOf`, `tweenOf`, `darkAware` and
+  `disabledAlpha`, lives once in `kiro-ui-core` and is marked `@DavilsInternal`; the modules of `kiro-ui` opt in
+  through `kiro.compose`. Never copy such a helper into a module.
 
 - Code lives in `src/commonMain/kotlin`. What only the desktop can offer, such as AWT, window menus and native menu
   bars, lives in `src/jvmMain/kotlin`.

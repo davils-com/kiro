@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.davils.kiro.ui.ai.conversation.conversationText
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
@@ -35,6 +34,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.tooltip.Tooltip
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.Bookmark
@@ -96,7 +96,7 @@ internal fun defaultCheckpointStyle(theme: Theme): CheckpointStyle {
         button = buttons.resolve(theme, ButtonVariant.Ghost, ButtonSize.Xs),
         separator = separators.resolve(theme),
         gap = theme.sizes.xs.gap,
-        textStyle = theme.conversationText(size = theme.typography.scale.xs),
+        textStyle = theme.textStyleOf(size = theme.typography.scale.xs),
         textColor = theme.colors.content.subtle,
         restoreLabel = AiTexts.checkpoint.restore.text(theme.formats),
         hint = AiTexts.checkpoint.hint.text(theme.formats),

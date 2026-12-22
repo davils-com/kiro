@@ -104,7 +104,7 @@ internal fun defaultLevelMeterStyle(theme: Theme): LevelMeterStyle {
         thickness = spacing(steps = 3f),
         length = spacing(steps = 56f),
         channelGap = spacing(steps = 1f),
-        radius = spacing(steps = 0.5f),
+        radius = theme.radii.xs2,
         range = DecibelRange(floor = Decibels(FLOOR), ceiling = Decibels(CEILING)),
         marks = marks.map(::Decibels),
         warning = Decibels(WARNING),

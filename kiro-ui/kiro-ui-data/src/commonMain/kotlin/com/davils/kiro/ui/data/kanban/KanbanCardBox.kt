@@ -47,7 +47,7 @@ import com.davils.kiro.ui.components.primitive.interaction.collectInteractionSta
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.onOwnKeyEvent
-import com.davils.kiro.ui.data.pressableCursor
+import com.davils.kiro.ui.core.state.pressableCursor
 
 private const val RAISED: Float = 1f
 

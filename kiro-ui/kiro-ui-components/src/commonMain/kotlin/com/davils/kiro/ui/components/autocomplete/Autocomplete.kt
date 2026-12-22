@@ -63,11 +63,11 @@ import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.panel
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.X
 
@@ -264,6 +264,7 @@ private fun lookOf(style: AutocompleteStyle): SearchLook = SearchLook(
     emptyColor = style.emptyColor,
     emptyPadding = style.emptyPadding,
     separatorColor = style.menu.separatorColor,
+    separatorThickness = style.menu.separatorThickness,
 )
 
 internal fun defaultAutocompleteStyle(theme: Theme): AutocompleteStyle {

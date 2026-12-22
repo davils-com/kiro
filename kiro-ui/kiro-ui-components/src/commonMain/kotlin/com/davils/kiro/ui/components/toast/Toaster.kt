@@ -51,7 +51,6 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.davils.kiro.ui.components.primitive.motion.animatedHeight
 import com.davils.kiro.ui.components.primitive.motion.spatialSpring
-import com.davils.kiro.ui.components.primitive.motion.tweenOf
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
@@ -59,9 +58,9 @@ import com.davils.kiro.ui.core.focus.FocusScopeState
 import com.davils.kiro.ui.core.focus.LocalInputModality
 import com.davils.kiro.ui.core.focus.focusRegion
 import com.davils.kiro.ui.core.focus.layerInput
+import com.davils.kiro.ui.core.motion.tweenOf
 import kotlin.math.abs
 
-private const val RESISTANCE: Float = 0.15f
 private const val EXIT_SHIFT: Float = 0.5f
 
 /**
@@ -193,20 +192,23 @@ private fun StackedToast(
     val isLeaving = toaster.isLeaving(toast.id)
     val leave = theme.tweenOf<Float>(theme.motion.durations.medium, theme.motion.easings.exit)
     val settle = theme.spatialSpring<Float>()
-    val width = with(LocalDensity.current) { style.width.toPx() }
+    val density = LocalDensity.current
+    val width = with(density) { style.width.toPx() }
+    val fling = with(density) { style.flingVelocity.toPx() }
     LaunchedEffect(isLeaving) { leaveIf(isLeaving = isLeaving, exit = exit, spec = leave) { toaster.remove(toast.id) } }
     val drag = Modifier.draggable(
         state = rememberDraggableState { delta -> swiped.floatValue += delta },
         orientation = Orientation.Horizontal,
         enabled = toast.isDismissible && !isLeaving,
         onDragStopped = { velocity ->
-            val shown = resisted(swiped = swiped.floatValue, swipe = options.swipe)
+            val shown = resisted(swiped = swiped.floatValue, swipe = options.swipe, resistance = style.swipeResistance)
             val outcome = SwipeRelease(
                 swiped = swiped.floatValue,
                 shown = shown,
                 velocity = velocity,
                 width = width,
                 threshold = style.swipeThreshold,
+                fling = fling,
             )
             release(
                 outcome = outcome,
@@ -234,6 +236,7 @@ private fun StackedToast(
             ),
             options = options,
             width = width,
+            resistance = style.swipeResistance,
             drag = drag,
         ),
     )
@@ -246,6 +249,7 @@ private fun stackedLayer(
     motion: StackMotion,
     options: ToastOptions,
     width: Float,
+    resistance: Float,
     drag: Modifier,
 ): Modifier {
     val direction = 1f.takeIf { placement.isTopEdge } ?: -1f
@@ -258,7 +262,7 @@ private fun stackedLayer(
         val height = heights[toast.id] ?: 0
         val entrance = motion.entrance.value
         val exit = motion.exit.value
-        val shift = resisted(swiped = motion.swiped.value, swipe = options.swipe)
+        val shift = resisted(swiped = motion.swiped.value, swipe = options.swipe, resistance = resistance)
         val hidden = entrance + exit * EXIT_SHIFT
         translationX = shift
         translationY = direction * (motion.offset.value - hidden * height)
@@ -289,9 +293,9 @@ private suspend fun release(outcome: SwipeRelease, spec: FiniteAnimationSpec<Flo
     ) { value, _ -> onFrame(value) }
 }
 
-private fun resisted(swiped: Float, swipe: Float): Float {
+private fun resisted(swiped: Float, swipe: Float, resistance: Float): Float {
     val isAgainstEdge = swipe != 0f && swiped * swipe < 0f
-    return (swiped * RESISTANCE).takeIf { isAgainstEdge } ?: swiped
+    return (swiped * resistance).takeIf { isAgainstEdge } ?: swiped
 }
 
 private fun swipeOf(position: ToastPosition): Float = when (position) {

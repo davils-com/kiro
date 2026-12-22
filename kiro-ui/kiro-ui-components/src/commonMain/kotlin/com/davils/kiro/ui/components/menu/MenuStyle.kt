@@ -60,6 +60,7 @@ import kotlin.time.Duration
  * @property subOpenDelay how long the pointer rests on a row before its submenu opens.
  * @property subCloseDelay how long a submenu stays open after the pointer moves to another row.
  * @property disabledAlpha the alpha of a disabled row.
+ * @property separatorThickness the thickness of the line of a separator.
  * @since 1.0.0
  */
 @Immutable
@@ -92,6 +93,7 @@ public class MenuStyle(
     public val subOpenDelay: Duration,
     public val subCloseDelay: Duration,
     public val disabledAlpha: Float,
+    public val separatorThickness: Dp,
 ) {
     /**
      * Returns a copy of this [MenuStyle] with the given values replaced and every other value kept.
@@ -124,6 +126,7 @@ public class MenuStyle(
      * @param subOpenDelay the new value of [subOpenDelay].
      * @param subCloseDelay the new value of [subCloseDelay].
      * @param disabledAlpha the new value of [disabledAlpha].
+     * @param separatorThickness the new value of [separatorThickness].
      * @return the copy.
      * @since 1.0.0
      */
@@ -156,6 +159,7 @@ public class MenuStyle(
         subOpenDelay: Duration = this.subOpenDelay,
         subCloseDelay: Duration = this.subCloseDelay,
         disabledAlpha: Float = this.disabledAlpha,
+        separatorThickness: Dp = this.separatorThickness,
     ): MenuStyle = MenuStyle(
         panel = panel,
         subPanel = subPanel,
@@ -185,6 +189,7 @@ public class MenuStyle(
         subOpenDelay = subOpenDelay,
         subCloseDelay = subCloseDelay,
         disabledAlpha = disabledAlpha,
+        separatorThickness = separatorThickness,
     )
 
     override fun equals(other: Any?): Boolean = other is MenuStyle && values() == other.values()
@@ -219,7 +224,8 @@ public class MenuStyle(
         "subIcon=$subIcon, " +
         "subOpenDelay=$subOpenDelay, " +
         "subCloseDelay=$subCloseDelay, " +
-        "disabledAlpha=$disabledAlpha)"
+        "disabledAlpha=$disabledAlpha, " +
+        "separatorThickness=$separatorThickness)"
 
     private fun values(): List<Any?> = listOf(
         panel,
@@ -250,5 +256,6 @@ public class MenuStyle(
         subOpenDelay,
         subCloseDelay,
         disabledAlpha,
+        separatorThickness,
     )
 }

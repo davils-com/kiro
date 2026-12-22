@@ -52,10 +52,10 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import com.davils.kiro.ui.components.dial.DialScale
 import com.davils.kiro.ui.components.field.fieldControl
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.slider.fractionAt
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 
 @Composable

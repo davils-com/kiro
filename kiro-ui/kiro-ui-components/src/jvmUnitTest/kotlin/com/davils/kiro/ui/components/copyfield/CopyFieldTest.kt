@@ -34,8 +34,8 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.announcing
 import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.components.fixture.spoken
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Copy
 import com.davils.kiro.ui.icons.lucide.Lucide

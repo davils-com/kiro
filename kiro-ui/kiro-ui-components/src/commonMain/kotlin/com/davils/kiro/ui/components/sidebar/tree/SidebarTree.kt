@@ -50,8 +50,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
-import com.davils.kiro.ui.components.primitive.motion.fadeTransition
-import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.primitive.motion.turnBy
 import com.davils.kiro.ui.components.sidebar.ButtonRowLook
 import com.davils.kiro.ui.components.sidebar.LocalIconCollapsed
@@ -64,6 +62,8 @@ import com.davils.kiro.ui.components.sidebar.sidebarStyle
 import com.davils.kiro.ui.components.sidebar.startLine
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.motion.fadeTransition
+import com.davils.kiro.ui.core.motion.sizeTransition
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.delay

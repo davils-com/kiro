@@ -28,6 +28,7 @@ import com.davils.kiro.ui.core.color.Colors
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.clockOf
 import com.davils.kiro.ui.icons.lucide.Disc3
 import com.davils.kiro.ui.icons.lucide.ListMusic
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -40,7 +41,6 @@ import com.davils.kiro.ui.icons.lucide.Volume
 import com.davils.kiro.ui.icons.lucide.Volume1
 import com.davils.kiro.ui.icons.lucide.Volume2
 import com.davils.kiro.ui.icons.lucide.VolumeX
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private const val SECONDARY_ALPHA: Float = 0.8f
@@ -71,9 +71,6 @@ private const val VIBRANT: Float = 0.25f
 private const val SLIDE: Float = 0.25f
 private const val SEEK_SECONDS: Int = 5
 private const val TABULAR: String = "tnum"
-private const val SECONDS_PER_MINUTE: Long = 60L
-private const val MINUTES_PER_HOUR: Long = 60L
-private const val PADDED: Int = 2
 
 /**
  * Derives the [AudioControlsStyle] of the audio players from the tokens of a theme.
@@ -221,13 +218,3 @@ private fun defaultAudioLabels(theme: Theme): AudioLabels = AudioLabels(
     seek = AudioTexts.controls.seek.text(theme.formats),
     nothingPlaying = AudioTexts.controls.nothingPlaying.text(theme.formats),
 )
-
-internal fun clockOf(duration: Duration): String {
-    val total = duration.coerceAtLeast(Duration.ZERO).inWholeSeconds
-    val seconds = (total % SECONDS_PER_MINUTE).toString().padStart(PADDED, '0')
-    val minutes = total / SECONDS_PER_MINUTE
-    val hours = minutes / MINUTES_PER_HOUR
-    if (hours == 0L) return "$minutes:$seconds"
-    val within = (minutes % MINUTES_PER_HOUR).toString().padStart(PADDED, '0')
-    return "$hours:$within:$seconds"
-}

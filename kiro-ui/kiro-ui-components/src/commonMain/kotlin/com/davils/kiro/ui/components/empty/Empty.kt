@@ -29,10 +29,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 /**
  * Shows an empty state, such as an empty list or a search without results: a centered column of a media, a title, a

@@ -22,15 +22,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.outlineColor
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.ChevronDown
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -93,6 +93,7 @@ private fun menuStyleOf(theme: Theme): NativeSelectMenuStyle {
         shadow = theme.shadows.md,
         padding = inset,
         offset = inset,
+        collisionPadding = theme.spacing(steps = 1.25f),
         itemPadding = PaddingValues(start = itemInset, top = itemInset, end = iconRoomOf(theme), bottom = itemInset),
         itemShape = RoundedCornerShape(theme.radii.md),
         itemTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),

@@ -20,18 +20,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
-import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.primitive.overlay.menuPanel
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.ChevronDown
 import com.davils.kiro.ui.icons.lucide.Lucide
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val HALF: Float = 0.5f
 private const val DELAY_MILLIS: Int = 50
 
 /**
@@ -96,12 +95,11 @@ internal fun defaultNavigationMenuStyle(theme: Theme): NavigationMenuStyle {
         triggerHorizontalPadding = control.padding,
         triggerTextStyle = theme.textStyleOf(size = sm, weight = FontWeight.Medium),
         hover = theme.colors.fill.soft,
-        open = theme.colors.fill.soft
-            .copy(alpha = HALF),
+        open = theme.colors.fill.faint,
         chevron = Lucide.ChevronDown,
         chevronSize = theme.sizes.xs.icon,
         chevronGap = theme.spacing(steps = 1f),
-        panel = theme.popoverPanel(padding = theme.spacing(steps = 1f)).copy(shadow = theme.shadows.sm),
+        panel = theme.menuPanel().copy(shadow = theme.shadows.sm),
         panelWidth = theme.spacing(steps = 64f),
         sideOffset = theme.spacing(steps = 1f),
         linkShape = RoundedCornerShape(theme.radii.md),

@@ -19,13 +19,13 @@ package com.davils.kiro.ui.components.field
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import com.davils.kiro.ui.components.primitive.disabledAlpha
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val REQUIRED_MARK: String = " *"
 

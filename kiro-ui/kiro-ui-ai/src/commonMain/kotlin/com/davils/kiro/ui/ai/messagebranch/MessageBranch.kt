@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
-import com.davils.kiro.ui.ai.conversation.conversationText
 import com.davils.kiro.ui.ai.conversation.rememberSaying
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.IconPlacement
@@ -38,6 +37,7 @@ import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.message.MessageAlign
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.lucide.ChevronLeft
 import com.davils.kiro.ui.icons.lucide.ChevronRight
@@ -170,7 +170,7 @@ internal fun defaultMessageBranchStyle(theme: Theme): MessageBranchStyle {
         nextIcon = Lucide.ChevronRight,
         gap = theme.sizes.xs.gap,
         contentGap = theme.sizes.sm.gap,
-        textStyle = theme.conversationText(size = theme.typography.scale.xs),
+        textStyle = theme.textStyleOf(size = theme.typography.scale.xs),
         textColor = theme.colors.content.subtle,
         previousLabel = AiTexts.messageBranch.previous.text(theme.formats),
         nextLabel = AiTexts.messageBranch.next.text(theme.formats),

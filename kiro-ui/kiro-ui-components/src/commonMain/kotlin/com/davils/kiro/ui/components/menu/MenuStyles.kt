@@ -21,16 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
-import com.davils.kiro.ui.components.primitive.darkAware
-import com.davils.kiro.ui.components.primitive.disabledAlpha
-import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
-import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.primitive.overlay.menuPanel
 import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.ChevronRight
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -98,7 +98,7 @@ internal fun defaultMenuStyle(theme: Theme): MenuStyle {
     val colors = theme.colors
     val scale = theme.typography.scale
     val control = theme.sizes.md
-    val panel = theme.popoverPanel(padding = theme.spacing(steps = 1f))
+    val panel = theme.menuPanel()
     return MenuStyle(
         panel = panel,
         subPanel = panel.copy(shadow = theme.shadows.lg),
@@ -130,5 +130,6 @@ internal fun defaultMenuStyle(theme: Theme): MenuStyle {
         subOpenDelay = SUB_OPEN_MILLIS.milliseconds,
         subCloseDelay = SUB_CLOSE_MILLIS.milliseconds,
         disabledAlpha = theme.disabledAlpha,
+        separatorThickness = theme.borders.thin,
     )
 }

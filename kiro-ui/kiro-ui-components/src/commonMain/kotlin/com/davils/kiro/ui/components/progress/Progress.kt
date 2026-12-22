@@ -47,14 +47,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.number.Decimal
-import com.davils.kiro.ui.components.primitive.motion.millisOf
-import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.millisOf
+import com.davils.kiro.ui.core.motion.sizeTransition
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 import kotlin.math.roundToInt
 
 private const val PERCENT: Float = 100f

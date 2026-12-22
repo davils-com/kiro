@@ -19,9 +19,9 @@ package com.davils.kiro.ui.components.scrollarea
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.components.primitive.motion.millisOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.millisOf
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current

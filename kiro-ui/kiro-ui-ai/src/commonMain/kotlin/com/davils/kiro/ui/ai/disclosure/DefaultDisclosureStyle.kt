@@ -16,15 +16,12 @@
 
 package com.davils.kiro.ui.ai.disclosure
 
-import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import com.davils.kiro.ui.components.collapsible.CollapsibleStyles
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.tweenOf
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.ChevronDown
 import com.davils.kiro.ui.icons.lucide.Lucide
-import kotlin.time.Duration
 
 private const val HALF_TURN: Float = 180f
 
@@ -38,12 +35,7 @@ internal fun defaultDisclosureStyle(theme: Theme): DisclosureStyle = DisclosureS
     headerVerticalPadding = theme.spacing(steps = 1f),
     contentGap = theme.spacing(steps = 2f),
     focusShape = theme.radii.shape(theme.radii.sm),
-    colorAnimation = theme.motionOf(theme.motion.durations.short),
-    turnAnimation = theme.motionOf(theme.motion.durations.medium),
+    colorAnimation = theme.tweenOf(theme.motion.durations.short),
+    turnAnimation = theme.tweenOf(theme.motion.durations.medium),
     motion = CollapsibleStyles.Default.resolve(theme),
 )
-
-internal fun <T> Theme.motionOf(duration: Duration): AnimationSpec<T> {
-    if (motion.isReduced) return snap()
-    return tween(durationMillis = duration.inWholeMilliseconds.toInt(), easing = motion.easings.standard)
-}

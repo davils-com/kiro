@@ -21,8 +21,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The corners of a theme: the radii, from small to extra large, and how smoothly a corner runs into its edges.
+ * The corners of a theme: the radii, from tiny to extra large, and how smoothly a corner runs into its edges.
  *
+ * @property xs2 the radius of a mark a few pixels thick, such as the bar of a chart.
+ * @property xs the radius of a very small control, such as a checkbox.
  * @property sm the small radius.
  * @property md the medium radius.
  * @property lg the large radius, the base of the scale.
@@ -35,6 +37,8 @@ import androidx.compose.ui.unit.dp
  */
 @Immutable
 public class Radii(
+    public val xs2: Dp,
+    public val xs: Dp,
     public val sm: Dp,
     public val md: Dp,
     public val lg: Dp,
@@ -51,6 +55,8 @@ public class Radii(
     /**
      * Returns a copy of this [Radii] with the given values replaced and every other value kept.
      *
+     * @param xs2 the new value of [xs2].
+     * @param xs the new value of [xs].
      * @param sm the new value of [sm].
      * @param md the new value of [md].
      * @param lg the new value of [lg].
@@ -63,6 +69,8 @@ public class Radii(
      * @since 1.0.0
      */
     public fun copy(
+        xs2: Dp = this.xs2,
+        xs: Dp = this.xs,
         sm: Dp = this.sm,
         md: Dp = this.md,
         lg: Dp = this.lg,
@@ -72,6 +80,8 @@ public class Radii(
         xl4: Dp = this.xl4,
         smoothing: Float = this.smoothing,
     ): Radii = Radii(
+        xs2 = xs2,
+        xs = xs,
         sm = sm,
         md = md,
         lg = lg,
@@ -87,6 +97,8 @@ public class Radii(
     override fun hashCode(): Int = values().hashCode()
 
     override fun toString(): String = "Radii(" +
+        "xs2=$xs2, " +
+        "xs=$xs, " +
         "sm=$sm, " +
         "md=$md, " +
         "lg=$lg, " +
@@ -97,6 +109,8 @@ public class Radii(
         "smoothing=$smoothing)"
 
     private fun values(): List<Any?> = listOf(
+        xs2,
+        xs,
         sm,
         md,
         lg,
@@ -161,6 +175,8 @@ public class Radii(
             factors: RadiusFactors = RadiusFactors(),
             smoothing: Float = ContinuousShape.DEFAULT_SMOOTHING,
         ): Radii = Radii(
+            xs2 = base * factors.xs2,
+            xs = base * factors.xs,
             sm = base * factors.sm,
             md = base * factors.md,
             lg = base,

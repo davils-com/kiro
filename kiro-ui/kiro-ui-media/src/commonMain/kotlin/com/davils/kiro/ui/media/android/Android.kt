@@ -40,6 +40,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.BatteryFull
@@ -50,7 +51,6 @@ import com.davils.kiro.ui.media.device.PhoneButton
 import com.davils.kiro.ui.media.device.PhoneEdge
 import com.davils.kiro.ui.media.device.PhoneFrame
 import com.davils.kiro.ui.media.device.PhoneLook
-import com.davils.kiro.ui.media.textStyleOf
 
 private const val ASPECT_RATIO: Float = 0.47f
 private const val BEZEL: Float = 0.03f

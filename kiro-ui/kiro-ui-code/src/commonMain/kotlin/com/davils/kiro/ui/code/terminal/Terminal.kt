@@ -54,7 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.code.primitive.codeStyleOf
 import com.davils.kiro.ui.code.primitive.edgeLine
 import com.davils.kiro.ui.code.primitive.isSubmitted
-import com.davils.kiro.ui.code.primitive.textStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.InlineScope
@@ -76,6 +75,7 @@ import com.davils.kiro.ui.core.focus.textInput
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.translation.text
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.ArrowDown

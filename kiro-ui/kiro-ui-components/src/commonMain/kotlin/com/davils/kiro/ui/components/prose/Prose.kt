@@ -35,13 +35,13 @@ import com.davils.kiro.ui.components.codeblock.CodeBlockSize
 import com.davils.kiro.ui.components.codeblock.CodeBlockStyleKey
 import com.davils.kiro.ui.components.codeblock.CodeBlockVariant
 import com.davils.kiro.ui.components.primitive.linkColor
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.typography.TextSize
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val MAX_WIDTH_STEPS: Float = 168f
 private const val BLOCK_STEPS: Float = 4f

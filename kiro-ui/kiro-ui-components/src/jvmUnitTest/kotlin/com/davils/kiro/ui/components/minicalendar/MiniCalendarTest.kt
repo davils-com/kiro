@@ -52,8 +52,8 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.findings
 import com.davils.kiro.ui.components.fixture.formatsOf
 import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.icons.lucide.ChevronLeft
 import com.davils.kiro.ui.icons.lucide.ChevronRight
 import com.davils.kiro.ui.icons.lucide.Lucide

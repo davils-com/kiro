@@ -44,7 +44,6 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -54,6 +53,7 @@ import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.elevation.BoxShadow
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle

@@ -63,7 +63,6 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.motion.animatedWidth
 import com.davils.kiro.ui.components.primitive.overlay.Side
@@ -75,6 +74,7 @@ import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.state.InteractionState
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kore.core.annotation.DavilsInternal
 

@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -30,6 +29,7 @@ import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.CircleCheck
 import com.davils.kiro.ui.icons.lucide.Info
 import com.davils.kiro.ui.icons.lucide.LoaderCircle
@@ -40,6 +40,9 @@ import com.davils.kiro.ui.icons.lucide.X
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val SHADOW_ALPHA: Float = 0.1f
+private const val SPIN_MILLIS: Int = 1000
+private const val SWEEP_MILLIS: Int = 1200
+private const val SWIPE_RESISTANCE: Float = 0.15f
 private const val SCALE_STEP: Float = 0.05f
 private const val VISIBLE: Int = 3
 private const val TICK_MILLIS: Int = 100
@@ -141,6 +144,12 @@ internal fun defaultToastStyle(theme: Theme): ToastStyle {
         timerHeight = theme.spacing(steps = 0.5f),
         timerColor = colors.content.strong.copy(alpha = TIMER_ALPHA),
         swipeThreshold = SWIPE_THRESHOLD,
+        closeIconSize = theme.sizes.xs.icon,
+        closeInset = theme.spacing(steps = 1f),
+        spinDuration = SPIN_MILLIS.milliseconds,
+        sweepDuration = SWEEP_MILLIS.milliseconds,
+        swipeResistance = SWIPE_RESISTANCE,
+        flingVelocity = theme.spacing(steps = 300f),
     )
 }
 
@@ -158,7 +167,7 @@ private fun actionStyleOf(theme: Theme): ToastActionStyle {
     return ToastActionStyle(
         height = control.height,
         horizontalPadding = control.padding,
-        shape = RoundedCornerShape(theme.spacing(steps = 1f)),
+        shape = RoundedCornerShape(theme.radii.xs),
         textStyle = theme.textStyleOf(size = theme.typography.scale.xs, weight = FontWeight.Medium),
         container = theme.colors.content.strong,
         content = theme.colors.surface.overlay,

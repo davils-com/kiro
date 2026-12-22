@@ -94,6 +94,10 @@ public final class com/davils/kiro/ui/core/accessibility/Contrast : java/lang/En
 	public static fun values ()[Lcom/davils/kiro/ui/core/accessibility/Contrast;
 }
 
+public final class com/davils/kiro/ui/core/accessibility/DisabledAlphaKt {
+	public static final fun getDisabledAlpha (Lcom/davils/kiro/ui/core/Theme;)F
+}
+
 public final class com/davils/kiro/ui/core/accessibility/LocalAccessibilityPreferencesKt {
 	public static final fun getLocalAccessibilityPreferences ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
@@ -223,12 +227,17 @@ public final class com/davils/kiro/ui/core/color/ContentColors {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/core/color/DarkAwareKt {
+	public static final fun darkAware (Lcom/davils/kiro/ui/core/Theme;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+}
+
 public final class com/davils/kiro/ui/core/color/FillColors {
 	public static final field $stable I
-	public synthetic fun <init> (JJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-ysEtTa8 (JJJ)Lcom/davils/kiro/ui/core/color/FillColors;
-	public static synthetic fun copy-ysEtTa8$default (Lcom/davils/kiro/ui/core/color/FillColors;JJJILjava/lang/Object;)Lcom/davils/kiro/ui/core/color/FillColors;
+	public synthetic fun <init> (JJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-jRlVdoo (JJJJ)Lcom/davils/kiro/ui/core/color/FillColors;
+	public static synthetic fun copy-jRlVdoo$default (Lcom/davils/kiro/ui/core/color/FillColors;JJJJILjava/lang/Object;)Lcom/davils/kiro/ui/core/color/FillColors;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFaint-0d7_KjU ()J
 	public final fun getHover-0d7_KjU ()J
 	public final fun getPressed-0d7_KjU ()J
 	public final fun getSoft-0d7_KjU ()J
@@ -474,13 +483,16 @@ public final class com/davils/kiro/ui/core/motion/AmbientMotion {
 public final class com/davils/kiro/ui/core/motion/Durations {
 	public static final field $stable I
 	public fun <init> ()V
-	public synthetic fun <init> (JJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-WzaCiaA (JJJ)Lcom/davils/kiro/ui/core/motion/Durations;
-	public static synthetic fun copy-WzaCiaA$default (Lcom/davils/kiro/ui/core/motion/Durations;JJJILjava/lang/Object;)Lcom/davils/kiro/ui/core/motion/Durations;
+	public synthetic fun <init> (JJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-cjkNElE (JJJJJJ)Lcom/davils/kiro/ui/core/motion/Durations;
+	public static synthetic fun copy-cjkNElE$default (Lcom/davils/kiro/ui/core/motion/Durations;JJJJJJILjava/lang/Object;)Lcom/davils/kiro/ui/core/motion/Durations;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCaretBlink-UwyO8pc ()J
+	public final fun getConfirmation-UwyO8pc ()J
 	public final fun getLong-UwyO8pc ()J
 	public final fun getMedium-UwyO8pc ()J
+	public final fun getRefusal-UwyO8pc ()J
 	public final fun getShort-UwyO8pc ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -555,6 +567,18 @@ public final class com/davils/kiro/ui/core/motion/Motion {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/core/motion/MotionSpecsKt {
+	public static final fun fadeTransition (Lcom/davils/kiro/ui/core/Theme;)Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public static final fun millisOf-LRDsOJo (J)I
+	public static final fun sizeTransition (Lcom/davils/kiro/ui/core/Theme;)Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public static final fun springOf (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/core/motion/MotionSpring;)Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public static final fun springOf (Lcom/davils/kiro/ui/core/motion/Motion;Lcom/davils/kiro/ui/core/motion/MotionSpring;)Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public static final fun tweenOf-8Mi8wO0 (Lcom/davils/kiro/ui/core/Theme;JLandroidx/compose/animation/core/Easing;)Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public static final fun tweenOf-8Mi8wO0 (Lcom/davils/kiro/ui/core/motion/Motion;JLandroidx/compose/animation/core/Easing;)Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public static synthetic fun tweenOf-8Mi8wO0$default (Lcom/davils/kiro/ui/core/Theme;JLandroidx/compose/animation/core/Easing;ILjava/lang/Object;)Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public static synthetic fun tweenOf-8Mi8wO0$default (Lcom/davils/kiro/ui/core/motion/Motion;JLandroidx/compose/animation/core/Easing;ILjava/lang/Object;)Landroidx/compose/animation/core/FiniteAnimationSpec;
+}
+
 public final class com/davils/kiro/ui/core/motion/MotionSpring {
 	public static final field $stable I
 	public fun <init> (FF)V
@@ -626,6 +650,10 @@ public final class com/davils/kiro/ui/core/motion/StaggerMotion {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/core/motion/WindowVisibilityKt {
+	public static final fun isShown-O0kMr_c (Landroidx/compose/ui/geometry/Rect;J)Z
+}
+
 public final class com/davils/kiro/ui/core/shape/ContinuousCorner {
 	public static final field $stable I
 	public static final field Companion Lcom/davils/kiro/ui/core/shape/ContinuousCorner$Companion;
@@ -670,10 +698,10 @@ public final class com/davils/kiro/ui/core/shape/ContinuousShape$Companion {
 public final class com/davils/kiro/ui/core/shape/Radii {
 	public static final field $stable I
 	public static final field Companion Lcom/davils/kiro/ui/core/shape/Radii$Companion;
-	public synthetic fun <init> (FFFFFFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (FFFFFFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-wGyPmSQ (FFFFFFFF)Lcom/davils/kiro/ui/core/shape/Radii;
-	public static synthetic fun copy-wGyPmSQ$default (Lcom/davils/kiro/ui/core/shape/Radii;FFFFFFFFILjava/lang/Object;)Lcom/davils/kiro/ui/core/shape/Radii;
+	public synthetic fun <init> (FFFFFFFFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFFFFFFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-uMfSwxs (FFFFFFFFFF)Lcom/davils/kiro/ui/core/shape/Radii;
+	public static synthetic fun copy-uMfSwxs$default (Lcom/davils/kiro/ui/core/shape/Radii;FFFFFFFFFFILjava/lang/Object;)Lcom/davils/kiro/ui/core/shape/Radii;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getLg-D9Ej5fM ()F
 	public final fun getMd-D9Ej5fM ()F
@@ -683,6 +711,8 @@ public final class com/davils/kiro/ui/core/shape/Radii {
 	public final fun getXl2-D9Ej5fM ()F
 	public final fun getXl3-D9Ej5fM ()F
 	public final fun getXl4-D9Ej5fM ()F
+	public final fun getXs-D9Ej5fM ()F
+	public final fun getXs2-D9Ej5fM ()F
 	public fun hashCode ()I
 	public final fun shape-0680j_4 (F)Lcom/davils/kiro/ui/core/shape/ContinuousShape;
 	public final fun shape-a9UjIt4 (FFFF)Lcom/davils/kiro/ui/core/shape/ContinuousShape;
@@ -698,10 +728,10 @@ public final class com/davils/kiro/ui/core/shape/Radii$Companion {
 public final class com/davils/kiro/ui/core/shape/RadiusFactors {
 	public static final field $stable I
 	public fun <init> ()V
-	public fun <init> (FFFFFF)V
-	public synthetic fun <init> (FFFFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy (FFFFFF)Lcom/davils/kiro/ui/core/shape/RadiusFactors;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/core/shape/RadiusFactors;FFFFFFILjava/lang/Object;)Lcom/davils/kiro/ui/core/shape/RadiusFactors;
+	public fun <init> (FFFFFFFF)V
+	public synthetic fun <init> (FFFFFFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (FFFFFFFF)Lcom/davils/kiro/ui/core/shape/RadiusFactors;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/core/shape/RadiusFactors;FFFFFFFFILjava/lang/Object;)Lcom/davils/kiro/ui/core/shape/RadiusFactors;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getMd ()F
 	public final fun getSm ()F
@@ -709,6 +739,8 @@ public final class com/davils/kiro/ui/core/shape/RadiusFactors {
 	public final fun getXl2 ()F
 	public final fun getXl3 ()F
 	public final fun getXl4 ()F
+	public final fun getXs ()F
+	public final fun getXs2 ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -800,6 +832,11 @@ public final class com/davils/kiro/ui/core/state/InteractionState {
 	public final fun isPressed ()Z
 	public final fun isSelected ()Z
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/state/PressableCursorKt {
+	public static final fun pressableCursor (Landroidx/compose/ui/Modifier;Z)Landroidx/compose/ui/Modifier;
+	public static synthetic fun pressableCursor$default (Landroidx/compose/ui/Modifier;ZILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/davils/kiro/ui/core/state/StateResolutionKt {
@@ -942,6 +979,10 @@ public final class com/davils/kiro/ui/core/translation/MessageTextKt {
 	public static final fun text (Lcom/davils/kiro/translation/core/message/Message;Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/core/typography/ClocksKt {
+	public static final fun clockOf-LRDsOJo (J)Ljava/lang/String;
+}
+
 public final class com/davils/kiro/ui/core/typography/FontFamilies {
 	public static final field $stable I
 	public static final field Companion Lcom/davils/kiro/ui/core/typography/FontFamilies$Companion;
@@ -1014,6 +1055,11 @@ public final class com/davils/kiro/ui/core/typography/TextSize {
 	public final fun getLineHeight-XSAIIZE ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/core/typography/TextStylesKt {
+	public static final fun textStyleOf-oYZNtH4 (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/core/typography/TextSize;Landroidx/compose/ui/text/font/FontWeight;JLandroidx/compose/ui/text/font/FontFamily;)Landroidx/compose/ui/text/TextStyle;
+	public static synthetic fun textStyleOf-oYZNtH4$default (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/core/typography/TextSize;Landroidx/compose/ui/text/font/FontWeight;JLandroidx/compose/ui/text/font/FontFamily;ILjava/lang/Object;)Landroidx/compose/ui/text/TextStyle;
 }
 
 public final class com/davils/kiro/ui/core/typography/Tracking {

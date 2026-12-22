@@ -23,14 +23,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.toSize
+import com.davils.kiro.ui.core.motion.isShown
 
 @Stable
 internal class Visibility(window: WindowInfo) {
@@ -46,10 +43,4 @@ internal class Visibility(window: WindowInfo) {
 internal fun rememberVisibility(): Visibility {
     val window = LocalWindowInfo.current
     return remember(window) { Visibility(window) }
-}
-
-internal fun isShown(bounds: Rect, window: IntSize): Boolean {
-    val area = Rect(offset = Offset.Zero, size = window.toSize()).takeIf { window.width > 0 && window.height > 0 }
-    val visible = bounds.intersect(area ?: bounds)
-    return visible.width > 0f && visible.height > 0f
 }

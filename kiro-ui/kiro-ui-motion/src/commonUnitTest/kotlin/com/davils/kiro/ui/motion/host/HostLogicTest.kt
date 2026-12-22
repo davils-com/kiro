@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.isShown
 import com.davils.kiro.ui.motion.input.ArtInputs
 import com.davils.kiro.ui.motion.input.PointerTracker
 import com.davils.kiro.ui.motion.power.PowerPolicy

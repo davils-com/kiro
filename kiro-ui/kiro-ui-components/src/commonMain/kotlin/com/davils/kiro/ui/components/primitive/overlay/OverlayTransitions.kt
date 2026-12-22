@@ -30,8 +30,8 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.primitive.motion.millisOf
 import com.davils.kiro.ui.core.motion.Motion
+import com.davils.kiro.ui.core.motion.millisOf
 
 @Immutable
 internal data class OverlayTransitions(val enter: EnterTransition, val exit: ExitTransition)

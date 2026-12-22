@@ -36,18 +36,13 @@ import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuPanel
 import com.davils.kiro.ui.components.menu.MenuScope
 import com.davils.kiro.ui.components.menu.MenuScopeImpl
-import com.davils.kiro.ui.components.menu.MenuStyle
-import com.davils.kiro.ui.components.menu.menuStyle
 import com.davils.kiro.ui.components.menu.rememberMenuCascade
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
-import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.spacing.invoke
 import kotlin.math.roundToInt
-
-private const val MIN_WIDTH_STEPS: Float = 36f
 
 /**
  * Wraps content that opens a menu at the position of the pointer when it is pressed with the secondary button.
@@ -57,7 +52,7 @@ private const val MIN_WIDTH_STEPS: Float = 36f
  *
  * @param menu builds the entries of the menu.
  * @param modifier the modifier of the box that holds the content.
- * @param style the style of the menu, by default the menu style of the theme.
+ * @param style the style of the menu, by default the context menu style of the theme.
  * @param content the content that opens the menu.
  * @since 1.0.0
  */
@@ -65,7 +60,7 @@ private const val MIN_WIDTH_STEPS: Float = 36f
 public fun ContextMenu(
     menu: MenuScope.() -> Unit,
     modifier: Modifier = Modifier,
-    style: MenuStyle = menuStyle(),
+    style: ContextMenuStyle = contextMenuStyle(),
     content: @Composable () -> Unit,
 ) {
     val entries = MenuScopeImpl().apply(menu).entries
@@ -100,9 +95,9 @@ public fun ContextMenu(
                 MenuPanel(
                     entries = entries,
                     controller = remember { MenuController() },
-                    minWidth = maxOf(a = style.minWidth, b = theme.spacing(steps = MIN_WIDTH_STEPS)),
-                    panelStyle = style.panel,
-                    style = style,
+                    minWidth = style.minWidth,
+                    panelStyle = style.menu.panel,
+                    style = style.menu,
                     onCloseAll = { isOpen = false },
                     isFocusRequested = true,
                     cascade = cascade,

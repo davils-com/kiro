@@ -19,10 +19,10 @@ package com.davils.kiro.ui.motion.art.field
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-import com.davils.kiro.ui.motion.color.darkAware
 
 private const val JITTER: Float = 0.35f
 private const val DRIFT: Float = 0.22f

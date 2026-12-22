@@ -19,10 +19,10 @@ package com.davils.kiro.ui.motion.art.particle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-import com.davils.kiro.ui.motion.color.darkAware
 
 private const val COUNT: Int = 9
 private const val PERIOD: Int = 120

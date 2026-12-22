@@ -24,10 +24,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.components.primitive.motion.fadeTransition
-import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.fadeTransition
+import com.davils.kiro.ui.core.motion.sizeTransition
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current

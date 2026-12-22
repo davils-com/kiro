@@ -18,11 +18,11 @@ package com.davils.kiro.ui.components.avatar
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.BlendMode
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.typography.TextSize
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private val metricsBySize: Map<AvatarSize, (Theme) -> AvatarMetrics> = mapOf(
     AvatarSize.Default to { theme ->

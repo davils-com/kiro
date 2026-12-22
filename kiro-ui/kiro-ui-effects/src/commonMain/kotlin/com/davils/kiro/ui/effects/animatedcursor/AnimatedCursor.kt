@@ -39,6 +39,7 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.effects.EffectClock
 import com.davils.kiro.ui.effects.EffectPlayback
 import com.davils.kiro.ui.effects.effectActivity
@@ -46,7 +47,6 @@ import com.davils.kiro.ui.effects.isRunning
 import com.davils.kiro.ui.effects.rememberEffectActivity
 import com.davils.kiro.ui.effects.rememberEffectClock
 import com.davils.kiro.ui.effects.rememberEffectPlayback
-import com.davils.kiro.ui.effects.textStyleOf
 
 private const val TRAVEL_DURATIONS: Int = 4
 private const val DWELL_DURATIONS: Int = 3

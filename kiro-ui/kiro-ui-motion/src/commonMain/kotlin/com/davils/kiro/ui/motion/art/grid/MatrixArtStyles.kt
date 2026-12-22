@@ -20,10 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-import com.davils.kiro.ui.motion.color.darkAware
 
 private const val GLYPHS: String = "0123456789ABCDEF<>/=+*{}"
 private const val COLUMN_SHARE: Float = 0.45f

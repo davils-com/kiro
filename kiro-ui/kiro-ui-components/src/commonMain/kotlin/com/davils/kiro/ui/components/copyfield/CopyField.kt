@@ -41,21 +41,21 @@ import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.input.fieldColorsOf
 import com.davils.kiro.ui.components.input.inputTextStyleOf
 import com.davils.kiro.ui.components.primitive.colorTransition
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.textfield.FieldText
 import com.davils.kiro.ui.components.primitive.textfield.TextFieldCore
 import com.davils.kiro.ui.components.primitive.textfield.collectFieldState
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val END_STEPS: Float = 1f
 

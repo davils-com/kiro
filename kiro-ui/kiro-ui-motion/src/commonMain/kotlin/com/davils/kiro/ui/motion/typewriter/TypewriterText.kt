@@ -46,7 +46,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.motion.host.isShown
+import com.davils.kiro.ui.core.motion.isShown
 
 private val rtlLetters: List<CharRange> = listOf(
     '\u0590'..'\u08FF',

@@ -20,7 +20,6 @@ import androidx.compose.runtime.Immutable
 import kotlin.math.abs
 import kotlin.math.sign
 
-private const val FLING: Float = 1200f
 private const val FLY_OUT: Float = 1.2f
 
 @Immutable
@@ -30,11 +29,12 @@ internal data class SwipeRelease(
     val velocity: Float,
     val width: Float,
     val threshold: Float,
+    val fling: Float,
 ) {
     val isGone: Boolean
         get() {
             val isFar = abs(shown) > width * threshold
-            val isFlung = abs(velocity) > FLING && velocity.sign == shown.sign && shown != 0f
+            val isFlung = abs(velocity) > fling && velocity.sign == shown.sign && shown != 0f
             return isFar || isFlung
         }
 

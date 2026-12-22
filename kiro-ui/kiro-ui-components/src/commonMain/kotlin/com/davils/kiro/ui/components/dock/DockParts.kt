@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -53,6 +52,7 @@ import com.davils.kiro.ui.components.tooltip.Tooltip
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.state.resolve
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle

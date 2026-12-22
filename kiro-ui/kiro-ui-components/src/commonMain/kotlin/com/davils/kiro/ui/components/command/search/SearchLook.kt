@@ -35,4 +35,5 @@ internal data class SearchLook(
     val emptyColor: Color,
     val emptyPadding: Dp,
     val separatorColor: Color,
+    val separatorThickness: Dp,
 )

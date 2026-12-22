@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.isShown
 import com.davils.kiro.ui.motion.color.artPalette
 import com.davils.kiro.ui.motion.diagnostics.ArtDiagnostics
 import com.davils.kiro.ui.motion.input.ArtInputs

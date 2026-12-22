@@ -52,6 +52,7 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property dialogPanel the panel of the menu in a [CommandDialog].
  * @property dialogWidth the width of the menu in a [CommandDialog].
  * @property dialogOffset the distance between the top of the window and the menu in a [CommandDialog].
+ * @property separatorThickness the thickness of the line of a separator.
  * @since 1.0.0
  */
 @Immutable
@@ -78,6 +79,7 @@ public class CommandStyle(
     public val dialogPanel: PanelStyle,
     public val dialogWidth: Dp,
     public val dialogOffset: Dp,
+    public val separatorThickness: Dp,
 ) {
     /**
      * Returns a copy of this [CommandStyle] with the given values replaced and every other value kept.
@@ -107,6 +109,7 @@ public class CommandStyle(
         dialogPanel: PanelStyle = this.dialogPanel,
         dialogWidth: Dp = this.dialogWidth,
         dialogOffset: Dp = this.dialogOffset,
+        separatorThickness: Dp = this.separatorThickness,
     ): CommandStyle = CommandStyle(
         panel = panel,
         input = input,
@@ -130,6 +133,7 @@ public class CommandStyle(
         dialogPanel = dialogPanel,
         dialogWidth = dialogWidth,
         dialogOffset = dialogOffset,
+        separatorThickness = separatorThickness,
     )
 
     override fun equals(other: Any?): Boolean = other is CommandStyle && values() == other.values()
@@ -158,7 +162,8 @@ public class CommandStyle(
         "scrim=$scrim, " +
         "dialogPanel=$dialogPanel, " +
         "dialogWidth=$dialogWidth, " +
-        "dialogOffset=$dialogOffset)"
+        "dialogOffset=$dialogOffset, " +
+        "separatorThickness=$separatorThickness)"
 
     private fun values(): List<Any?> = listOf(
         panel,
@@ -183,5 +188,6 @@ public class CommandStyle(
         dialogPanel,
         dialogWidth,
         dialogOffset,
+        separatorThickness,
     )
 }

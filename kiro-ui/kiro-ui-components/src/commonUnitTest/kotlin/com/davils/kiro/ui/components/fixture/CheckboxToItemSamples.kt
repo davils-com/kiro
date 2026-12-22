@@ -19,6 +19,8 @@ package com.davils.kiro.ui.components.fixture
 import androidx.compose.animation.EnterTransition
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.alertdialog.AlertDialogSize
+import com.davils.kiro.ui.components.alertdialog.defaultAlertDialogStyle
 import com.davils.kiro.ui.components.checkbox.defaultCheckboxStyle
 import com.davils.kiro.ui.components.codeblock.CodeBlockSize
 import com.davils.kiro.ui.components.codeblock.CodeBlockVariant
@@ -26,6 +28,7 @@ import com.davils.kiro.ui.components.codeblock.defaultCodeBlockStyle
 import com.davils.kiro.ui.components.collapsible.defaultCollapsibleStyle
 import com.davils.kiro.ui.components.combobox.defaultComboboxStyle
 import com.davils.kiro.ui.components.command.defaultCommandStyle
+import com.davils.kiro.ui.components.contextmenu.defaultContextMenuStyle
 import com.davils.kiro.ui.components.datatable.DataTableColumn
 import com.davils.kiro.ui.components.datatable.DataTableSort
 import com.davils.kiro.ui.components.datatable.DataTableView
@@ -215,6 +218,8 @@ private fun overlaySamples(): List<ValueSample> {
     val command = defaultCommandStyle(light)
     val datePicker = defaultDatePickerStyle(light)
     val dialog = defaultDialogStyle(light)
+    val contextMenu = defaultContextMenuStyle(light)
+    val alertDialog = defaultAlertDialogStyle(theme = light, size = AlertDialogSize.Default)
     val drawer = defaultDrawerStyle(light)
     val hoverCard = defaultHoverCardStyle(light)
     return listOf(
@@ -241,6 +246,18 @@ private fun overlaySamples(): List<ValueSample> {
             value = dialog,
             copy = dialog.copy(),
             changed = dialog.copy(scrim = Color.Red),
+        ),
+        ValueSample(
+            name = "AlertDialogStyle",
+            value = alertDialog,
+            copy = alertDialog.copy(),
+            changed = alertDialog.copy(mediaContainer = Color.Red),
+        ),
+        ValueSample(
+            name = "ContextMenuStyle",
+            value = contextMenu,
+            copy = contextMenu.copy(),
+            changed = contextMenu.copy(minWidth = 0.dp),
         ),
         ValueSample(
             name = "DrawerStyle",

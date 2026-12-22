@@ -37,16 +37,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
-import com.davils.kiro.ui.components.primitive.motion.millisOf
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.millisOf
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val WIDTH_STEPS: Float = 80f
 private const val ASPECT_RATIO: Float = 1.586f

@@ -20,8 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.application.addon.navigation.texts.NavigationTexts
 import com.davils.kiro.ui.components.alertdialog.AlertDialogSize
+import com.davils.kiro.ui.components.alertdialog.AlertDialogStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
-import com.davils.kiro.ui.components.dialog.DialogStyleKey
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -50,7 +50,7 @@ public fun interface LeaveDialogStyles {
      */
     public companion object {
         /**
-         * The default leave dialog styles: the dialog style of the theme, a destructive button named Leave and an
+         * The default leave dialog styles: the alert dialog style of the theme, a destructive button named Leave and an
          * outlined one named Stay.
          *
          * @since 1.0.0
@@ -70,9 +70,9 @@ public fun interface LeaveDialogStyles {
 public fun leaveDialogStyle(): LeaveDialogStyle = LeaveDialogStyleKey.current.resolve(Theme.current)
 
 internal fun defaultLeaveDialogStyle(theme: Theme): LeaveDialogStyle {
-    val dialogs = theme.components.resolve(key = DialogStyleKey, theme = theme)
+    val dialogs = theme.components.resolve(key = AlertDialogStyleKey, theme = theme)
     return LeaveDialogStyle(
-        dialog = dialogs.resolve(theme),
+        dialog = dialogs.resolve(theme = theme, size = AlertDialogSize.Default),
         size = AlertDialogSize.Default,
         leaveVariant = ButtonVariant.Destructive,
         stayVariant = ButtonVariant.Outline,

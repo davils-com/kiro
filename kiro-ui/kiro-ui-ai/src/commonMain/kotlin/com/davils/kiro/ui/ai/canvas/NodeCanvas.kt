@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.ai.kit.frameSecondsOf
 import com.davils.kiro.ui.ai.kit.rememberVisibility
-import com.davils.kiro.ui.ai.kit.typeOf
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyles
@@ -83,6 +82,7 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.onOwnKeyEvent
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.LocateFixed
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Scan
@@ -392,7 +392,7 @@ internal fun defaultCanvasStyle(theme: Theme): CanvasStyle {
         nodeBorder = Border(width = theme.borders.thin, color = colors.stroke.default),
         nodeShape = theme.radii.shape(theme.radii.md),
         nodePadding = theme.sizes.md.padding,
-        nodeTextStyle = theme.typeOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
+        nodeTextStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
         nodeTextColor = colors.content.strong,
         handleSize = theme.spacing(steps = 2.5f),
         handleColor = colors.surface.raised,

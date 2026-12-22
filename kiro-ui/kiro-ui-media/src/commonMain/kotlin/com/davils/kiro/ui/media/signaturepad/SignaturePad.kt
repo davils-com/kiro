@@ -54,14 +54,14 @@ import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Eraser
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Undo2
-import com.davils.kiro.ui.media.disabledAlpha
-import com.davils.kiro.ui.media.textStyleOf
 import com.davils.kiro.ui.media.texts.MediaTexts
 import kotlin.math.roundToInt
 

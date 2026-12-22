@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.focus.LocalInputModality
+import com.davils.kiro.ui.core.motion.springOf
 import com.davils.kiro.ui.core.style.Border
-import com.davils.kiro.ui.effects.springOf
 import kotlinx.coroutines.flow.collectLatest
 
 /**

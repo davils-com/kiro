@@ -47,7 +47,6 @@ import com.davils.kiro.ui.code.disclosure.DisclosureStyleKey
 import com.davils.kiro.ui.code.disclosure.rememberDisclosureState
 import com.davils.kiro.ui.code.primitive.edgeLine
 import com.davils.kiro.ui.code.primitive.isSubmitted
-import com.davils.kiro.ui.code.primitive.textStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
@@ -63,6 +62,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.translation.text
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.lucide.ArrowLeft
 import com.davils.kiro.ui.icons.lucide.ArrowRight

@@ -21,6 +21,8 @@ import androidx.compose.runtime.Immutable
 /**
  * The factors by which the radii of a theme grow from its base radius.
  *
+ * @property xs2 the factor of the radius of a thin mark.
+ * @property xs the factor of the radius of a very small control.
  * @property sm the factor of the small radius.
  * @property md the factor of the medium radius.
  * @property xl the factor of the extra large radius.
@@ -31,6 +33,8 @@ import androidx.compose.runtime.Immutable
  */
 @Immutable
 public class RadiusFactors(
+    public val xs2: Float = 0.2f,
+    public val xs: Float = 0.4f,
     public val sm: Float = 0.6f,
     public val md: Float = 0.8f,
     public val xl: Float = 1.4f,
@@ -41,6 +45,8 @@ public class RadiusFactors(
     /**
      * Returns a copy of this [RadiusFactors] with the given values replaced and every other value kept.
      *
+     * @param xs2 the new value of [xs2].
+     * @param xs the new value of [xs].
      * @param sm the new value of [sm].
      * @param md the new value of [md].
      * @param xl the new value of [xl].
@@ -51,6 +57,8 @@ public class RadiusFactors(
      * @since 1.0.0
      */
     public fun copy(
+        xs2: Float = this.xs2,
+        xs: Float = this.xs,
         sm: Float = this.sm,
         md: Float = this.md,
         xl: Float = this.xl,
@@ -58,6 +66,8 @@ public class RadiusFactors(
         xl3: Float = this.xl3,
         xl4: Float = this.xl4,
     ): RadiusFactors = RadiusFactors(
+        xs2 = xs2,
+        xs = xs,
         sm = sm,
         md = md,
         xl = xl,
@@ -71,6 +81,8 @@ public class RadiusFactors(
     override fun hashCode(): Int = values().hashCode()
 
     override fun toString(): String = "RadiusFactors(" +
+        "xs2=$xs2, " +
+        "xs=$xs, " +
         "sm=$sm, " +
         "md=$md, " +
         "xl=$xl, " +
@@ -79,6 +91,8 @@ public class RadiusFactors(
         "xl4=$xl4)"
 
     private fun values(): List<Any?> = listOf(
+        xs2,
+        xs,
         sm,
         md,
         xl,

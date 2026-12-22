@@ -590,6 +590,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI components: `isContentKept` of `Tabs` keeps the content of a tab that was shown, hidden from sight, from the focus
   and from a screen reader (#6).
 - UI core: `Colors.scrimAlpha`, how dark every modal surface makes the page (#25).
+- **Styles for alert dialogs and context menus.** `AlertDialogStyle` and `ContextMenuStyle` with their keys in the
+  component styles of a theme hold what was fixed in the code before: the width of each size, the media, the gaps and
+  the smallest width of a context menu. An alert dialog hands its style down to its parts.
+- **Smaller radii, a faint fill and more durations.** `Radii` has `xs` and `xs2` below `sm`, `FillColors` has `faint`,
+  and `Durations` has `caretBlink`, `refusal` and `confirmation`. The components take them in place of values of their
+  own.
 
 ### Changed
 
@@ -630,6 +636,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI components: `ToasterState.task` returns an `Outcome` instead of throwing the exception of its block again (#4).
 - UI components: `Dialog`, `Sheet`, `Drawer`, `Command` and `Tour` darken the page alike, by `Colors.scrimAlpha` (#25).
 - UI components: `List.moved` of `SortableList` is no longer public (#33).
+- **More values of the components are style fields**: the borders of bubbles, questionnaires and attachments, the
+  lines of markers, menus and command lists, the parts of an attachment, the arrow of a tooltip and the close button,
+  the turns and the swipe of a toast. The defaults look as before. The speed from which a swipe throws a toast out is
+  now measured in dp, so that it feels the same on every density.
+- **`AlertDialog` takes an `AlertDialogStyle` and `ContextMenu` a `ContextMenuStyle`** in place of the styles of a
+  dialog and a menu; both follow those styles of the theme by default. `LeaveDialogStyle.dialog` changes with them.
+- **The offsets of a `Placement` follow the spacing of the theme** unless they are given; they were fixed at 4 and
+  5 dp before.
+- **`AttachmentActions` needs its `Attachment`**, as the other parts do, and throws outside of one.
+- **The modules share their helpers for text styles, animations and cursors** in `kiro-ui-core`, marked
+  `@DavilsInternal`, in place of a copy in each module.
 
 ### Fixed
 
@@ -816,3 +833,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the pointer opens again, and only the inner one of two nested `ContextMenu`s opens.
 - UI components: A target of a `Tour` stays when another element with the same key replaces it.
 - UI components: The scrollbar of a `ScrollArea` no longer flickers where the content fits only beside it.
+- **The indicator of a `SegmentGroup` covers the chosen segment.** It took the padding of the track into account twice
+  and sat too far in and too low; it now shares the indicator of the tabs.

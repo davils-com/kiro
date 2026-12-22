@@ -43,15 +43,15 @@ import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.announced
+import com.davils.kiro.ui.core.motion.springOf
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.effects.EffectPlayback
 import com.davils.kiro.ui.effects.effectActivity
 import com.davils.kiro.ui.effects.isRunning
 import com.davils.kiro.ui.effects.rememberEffectActivity
 import com.davils.kiro.ui.effects.rememberEffectClock
 import com.davils.kiro.ui.effects.rememberEffectPlayback
-import com.davils.kiro.ui.effects.springOf
-import com.davils.kiro.ui.effects.textStyleOf
 import com.davils.kiro.ui.effects.texts.EffectsTexts
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.ArrowLeft

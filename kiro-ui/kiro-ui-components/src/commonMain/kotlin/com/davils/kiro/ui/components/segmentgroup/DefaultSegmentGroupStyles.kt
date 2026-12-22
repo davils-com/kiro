@@ -22,14 +22,14 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.colorTransition
-import com.davils.kiro.ui.components.primitive.disabledAlpha
-import com.davils.kiro.ui.components.primitive.motion.springOf
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
+import com.davils.kiro.ui.core.motion.springOf
 import com.davils.kiro.ui.core.spacing.ControlSize
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val PADDING_STEPS: Float = 0.75f
 private const val GAP_STEPS: Float = 0.5f

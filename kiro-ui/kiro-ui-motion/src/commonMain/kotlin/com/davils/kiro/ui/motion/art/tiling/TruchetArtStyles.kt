@@ -20,10 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.StrokeCap
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-import com.davils.kiro.ui.motion.color.darkAware
 import com.davils.kiro.ui.motion.quality.QualityLevel
 
 private const val FILL_ALPHA_LIGHT: Float = 0.05f

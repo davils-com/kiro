@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
@@ -36,6 +35,7 @@ import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.typography.TextScale
 import com.davils.kiro.ui.core.typography.TextSize
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val TABULAR: String = "tnum"
 private const val DEFAULT_GAP_STEPS: Float = 5f

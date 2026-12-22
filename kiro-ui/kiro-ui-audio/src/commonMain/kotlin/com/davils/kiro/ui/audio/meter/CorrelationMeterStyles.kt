@@ -87,7 +87,7 @@ internal fun defaultCorrelationMeterStyle(theme: Theme): CorrelationMeterStyle {
     return CorrelationMeterStyle(
         length = spacing(steps = 56f),
         thickness = spacing(steps = 2f),
-        radius = spacing(steps = 0.5f),
+        radius = theme.radii.xs2,
         track = colors.fill.soft,
         positiveColor = colors.status.success.content,
         negativeColor = colors.status.critical.content,

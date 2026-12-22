@@ -61,12 +61,12 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.fadeTransition
+import com.davils.kiro.ui.core.motion.sizeTransition
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
-import com.davils.kiro.ui.data.fadeTransition
-import com.davils.kiro.ui.data.pressableCursor
-import com.davils.kiro.ui.data.sizeTransition
-import com.davils.kiro.ui.data.textStyleOf
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.data.texts.DataTexts
 import com.davils.kiro.ui.data.toggled
 import com.davils.kiro.ui.icons.lucide.ChevronDown

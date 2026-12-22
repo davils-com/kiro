@@ -34,11 +34,15 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.takeOrElse
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.davils.kiro.ui.components.field.OutsideField
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.layerInput
+import com.davils.kiro.ui.core.spacing.invoke
+
+private const val COLLISION_STEPS: Float = 1.25f
 
 @Composable
 internal fun OverlayPopup(
@@ -56,20 +60,22 @@ internal fun OverlayPopup(
     val isShown = presence.currentState || presence.targetState
     if (!isShown) return
     val density = LocalDensity.current
+    val gap = placement.sideOffset.takeOrElse { theme.spacing(steps = 1f) }
+    val padding = placement.collisionPadding.takeOrElse { theme.spacing(steps = COLLISION_STEPS) }
     val physical = physicalSideOf(side = placement.side, isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
     val side = remember { mutableStateOf(physical) }
     val provider = with(density) {
         AnchorPositionProvider(
             side = placement.side,
             align = placement.align,
-            sideOffset = placement.sideOffset.roundToPx(),
+            sideOffset = gap.roundToPx(),
             alignOffset = placement.alignOffset.roundToPx(),
-            padding = placement.collisionPadding.roundToPx(),
+            padding = padding.roundToPx(),
             onSide = { placed -> side.value = placed },
         )
     }
     val motion = theme.motion
-    val slide = slideOf(distance = motion.overlay.slideDistance, gap = placement.sideOffset)
+    val slide = slideOf(distance = motion.overlay.slideDistance, gap = gap)
     val transitions = overlayTransitionsOf(
         motion = motion,
         physical = physical,

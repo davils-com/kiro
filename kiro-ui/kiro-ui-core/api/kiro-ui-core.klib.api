@@ -239,8 +239,10 @@ final class com.davils.kiro.ui.core.color/ContentColors { // com.davils.kiro.ui.
 }
 
 final class com.davils.kiro.ui.core.color/FillColors { // com.davils.kiro.ui.core.color/FillColors|null[0]
-    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color) // com.davils.kiro.ui.core.color/FillColors.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color) // com.davils.kiro.ui.core.color/FillColors.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
 
+    final val faint // com.davils.kiro.ui.core.color/FillColors.faint|{}faint[0]
+        final fun <get-faint>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/FillColors.faint.<get-faint>|<get-faint>(){}[0]
     final val hover // com.davils.kiro.ui.core.color/FillColors.hover|{}hover[0]
         final fun <get-hover>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/FillColors.hover.<get-hover>|<get-hover>(){}[0]
     final val pressed // com.davils.kiro.ui.core.color/FillColors.pressed|{}pressed[0]
@@ -248,7 +250,7 @@ final class com.davils.kiro.ui.core.color/FillColors { // com.davils.kiro.ui.cor
     final val soft // com.davils.kiro.ui.core.color/FillColors.soft|{}soft[0]
         final fun <get-soft>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/FillColors.soft.<get-soft>|<get-soft>(){}[0]
 
-    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ...): com.davils.kiro.ui.core.color/FillColors // com.davils.kiro.ui.core.color/FillColors.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ...): com.davils.kiro.ui.core.color/FillColors // com.davils.kiro.ui.core.color/FillColors.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.color/FillColors.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.color/FillColors.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.core.color/FillColors.toString|toString(){}[0]
@@ -487,16 +489,22 @@ final class com.davils.kiro.ui.core.motion/AmbientMotion { // com.davils.kiro.ui
 }
 
 final class com.davils.kiro.ui.core.motion/Durations { // com.davils.kiro.ui.core.motion/Durations|null[0]
-    constructor <init>(kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ...) // com.davils.kiro.ui.core.motion/Durations.<init>|<init>(kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration){}[0]
+    constructor <init>(kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ...) // com.davils.kiro.ui.core.motion/Durations.<init>|<init>(kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration){}[0]
 
+    final val caretBlink // com.davils.kiro.ui.core.motion/Durations.caretBlink|{}caretBlink[0]
+        final fun <get-caretBlink>(): kotlin.time/Duration // com.davils.kiro.ui.core.motion/Durations.caretBlink.<get-caretBlink>|<get-caretBlink>(){}[0]
+    final val confirmation // com.davils.kiro.ui.core.motion/Durations.confirmation|{}confirmation[0]
+        final fun <get-confirmation>(): kotlin.time/Duration // com.davils.kiro.ui.core.motion/Durations.confirmation.<get-confirmation>|<get-confirmation>(){}[0]
     final val long // com.davils.kiro.ui.core.motion/Durations.long|{}long[0]
         final fun <get-long>(): kotlin.time/Duration // com.davils.kiro.ui.core.motion/Durations.long.<get-long>|<get-long>(){}[0]
     final val medium // com.davils.kiro.ui.core.motion/Durations.medium|{}medium[0]
         final fun <get-medium>(): kotlin.time/Duration // com.davils.kiro.ui.core.motion/Durations.medium.<get-medium>|<get-medium>(){}[0]
+    final val refusal // com.davils.kiro.ui.core.motion/Durations.refusal|{}refusal[0]
+        final fun <get-refusal>(): kotlin.time/Duration // com.davils.kiro.ui.core.motion/Durations.refusal.<get-refusal>|<get-refusal>(){}[0]
     final val short // com.davils.kiro.ui.core.motion/Durations.short|{}short[0]
         final fun <get-short>(): kotlin.time/Duration // com.davils.kiro.ui.core.motion/Durations.short.<get-short>|<get-short>(){}[0]
 
-    final fun copy(kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ...): com.davils.kiro.ui.core.motion/Durations // com.davils.kiro.ui.core.motion/Durations.copy|copy(kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration){}[0]
+    final fun copy(kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ...): com.davils.kiro.ui.core.motion/Durations // com.davils.kiro.ui.core.motion/Durations.copy|copy(kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.motion/Durations.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.motion/Durations.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.core.motion/Durations.toString|toString(){}[0]
@@ -709,7 +717,7 @@ final class com.davils.kiro.ui.core.shape/ContinuousShape : androidx.compose.ui.
 }
 
 final class com.davils.kiro.ui.core.shape/Radii { // com.davils.kiro.ui.core.shape/Radii|null[0]
-    constructor <init>(androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, kotlin/Float = ...) // com.davils.kiro.ui.core.shape/Radii.<init>|<init>(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.Float){}[0]
+    constructor <init>(androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, kotlin/Float = ...) // com.davils.kiro.ui.core.shape/Radii.<init>|<init>(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.Float){}[0]
 
     final val lg // com.davils.kiro.ui.core.shape/Radii.lg|{}lg[0]
         final fun <get-lg>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.core.shape/Radii.lg.<get-lg>|<get-lg>(){}[0]
@@ -727,8 +735,12 @@ final class com.davils.kiro.ui.core.shape/Radii { // com.davils.kiro.ui.core.sha
         final fun <get-xl3>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.core.shape/Radii.xl3.<get-xl3>|<get-xl3>(){}[0]
     final val xl4 // com.davils.kiro.ui.core.shape/Radii.xl4|{}xl4[0]
         final fun <get-xl4>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.core.shape/Radii.xl4.<get-xl4>|<get-xl4>(){}[0]
+    final val xs // com.davils.kiro.ui.core.shape/Radii.xs|{}xs[0]
+        final fun <get-xs>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.core.shape/Radii.xs.<get-xs>|<get-xs>(){}[0]
+    final val xs2 // com.davils.kiro.ui.core.shape/Radii.xs2|{}xs2[0]
+        final fun <get-xs2>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.core.shape/Radii.xs2.<get-xs2>|<get-xs2>(){}[0]
 
-    final fun copy(androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., kotlin/Float = ...): com.davils.kiro.ui.core.shape/Radii // com.davils.kiro.ui.core.shape/Radii.copy|copy(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.Float){}[0]
+    final fun copy(androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., kotlin/Float = ...): com.davils.kiro.ui.core.shape/Radii // com.davils.kiro.ui.core.shape/Radii.copy|copy(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.Float){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.shape/Radii.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.shape/Radii.hashCode|hashCode(){}[0]
     final fun shape(androidx.compose.ui.unit/Dp): com.davils.kiro.ui.core.shape/ContinuousShape // com.davils.kiro.ui.core.shape/Radii.shape|shape(androidx.compose.ui.unit.Dp){}[0]
@@ -744,7 +756,7 @@ final class com.davils.kiro.ui.core.shape/Radii { // com.davils.kiro.ui.core.sha
 }
 
 final class com.davils.kiro.ui.core.shape/RadiusFactors { // com.davils.kiro.ui.core.shape/RadiusFactors|null[0]
-    constructor <init>(kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ...) // com.davils.kiro.ui.core.shape/RadiusFactors.<init>|<init>(kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
+    constructor <init>(kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ...) // com.davils.kiro.ui.core.shape/RadiusFactors.<init>|<init>(kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
 
     final val md // com.davils.kiro.ui.core.shape/RadiusFactors.md|{}md[0]
         final fun <get-md>(): kotlin/Float // com.davils.kiro.ui.core.shape/RadiusFactors.md.<get-md>|<get-md>(){}[0]
@@ -758,8 +770,12 @@ final class com.davils.kiro.ui.core.shape/RadiusFactors { // com.davils.kiro.ui.
         final fun <get-xl3>(): kotlin/Float // com.davils.kiro.ui.core.shape/RadiusFactors.xl3.<get-xl3>|<get-xl3>(){}[0]
     final val xl4 // com.davils.kiro.ui.core.shape/RadiusFactors.xl4|{}xl4[0]
         final fun <get-xl4>(): kotlin/Float // com.davils.kiro.ui.core.shape/RadiusFactors.xl4.<get-xl4>|<get-xl4>(){}[0]
+    final val xs // com.davils.kiro.ui.core.shape/RadiusFactors.xs|{}xs[0]
+        final fun <get-xs>(): kotlin/Float // com.davils.kiro.ui.core.shape/RadiusFactors.xs.<get-xs>|<get-xs>(){}[0]
+    final val xs2 // com.davils.kiro.ui.core.shape/RadiusFactors.xs2|{}xs2[0]
+        final fun <get-xs2>(): kotlin/Float // com.davils.kiro.ui.core.shape/RadiusFactors.xs2.<get-xs2>|<get-xs2>(){}[0]
 
-    final fun copy(kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ...): com.davils.kiro.ui.core.shape/RadiusFactors // com.davils.kiro.ui.core.shape/RadiusFactors.copy|copy(kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
+    final fun copy(kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ...): com.davils.kiro.ui.core.shape/RadiusFactors // com.davils.kiro.ui.core.shape/RadiusFactors.copy|copy(kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.shape/RadiusFactors.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.shape/RadiusFactors.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.core.shape/RadiusFactors.toString|toString(){}[0]
@@ -1162,6 +1178,8 @@ final val com.davils.kiro.ui.core.accessibility/LocalAnnouncer // com.davils.kir
     final fun <get-LocalAnnouncer>(): androidx.compose.runtime/ProvidableCompositionLocal<com.davils.kiro.ui.core.accessibility/Announcer> // com.davils.kiro.ui.core.accessibility/LocalAnnouncer.<get-LocalAnnouncer>|<get-LocalAnnouncer>(){}[0]
 final val com.davils.kiro.ui.core.accessibility/com_davils_kiro_ui_core_accessibility_AccessibilityPreferences$stableprop // com.davils.kiro.ui.core.accessibility/com_davils_kiro_ui_core_accessibility_AccessibilityPreferences$stableprop|#static{}com_davils_kiro_ui_core_accessibility_AccessibilityPreferences$stableprop[0]
 final val com.davils.kiro.ui.core.accessibility/com_davils_kiro_ui_core_accessibility_SystemPalette$stableprop // com.davils.kiro.ui.core.accessibility/com_davils_kiro_ui_core_accessibility_SystemPalette$stableprop|#static{}com_davils_kiro_ui_core_accessibility_SystemPalette$stableprop[0]
+final val com.davils.kiro.ui.core.accessibility/disabledAlpha // com.davils.kiro.ui.core.accessibility/disabledAlpha|@com.davils.kiro.ui.core.Theme{}disabledAlpha[0]
+    final fun (com.davils.kiro.ui.core/Theme).<get-disabledAlpha>(): kotlin/Float // com.davils.kiro.ui.core.accessibility/disabledAlpha.<get-disabledAlpha>|<get-disabledAlpha>@com.davils.kiro.ui.core.Theme(){}[0]
 final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_AccentColors$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_AccentColors$stableprop|#static{}com_davils_kiro_ui_core_color_AccentColors$stableprop[0]
 final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_ChartColors$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_ChartColors$stableprop|#static{}com_davils_kiro_ui_core_color_ChartColors$stableprop[0]
 final val com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_Colors$stableprop // com.davils.kiro.ui.core.color/com_davils_kiro_ui_core_color_Colors$stableprop|#static{}com_davils_kiro_ui_core_color_Colors$stableprop[0]
@@ -1247,11 +1265,20 @@ final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/initialFo
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/layerInput(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/layerInput|layerInput@androidx.compose.ui.Modifier(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/onOwnKeyEvent(kotlin/Function1<androidx.compose.ui.input.key/KeyEvent, kotlin/Boolean>): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/onOwnKeyEvent|onOwnKeyEvent@androidx.compose.ui.Modifier(kotlin.Function1<androidx.compose.ui.input.key.KeyEvent,kotlin.Boolean>){}[0]
 final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.focus/textInput(): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.focus/textInput|textInput@androidx.compose.ui.Modifier(){}[0]
+final fun (androidx.compose.ui/Modifier).com.davils.kiro.ui.core.state/pressableCursor(kotlin/Boolean = ...): androidx.compose.ui/Modifier // com.davils.kiro.ui.core.state/pressableCursor|pressableCursor@androidx.compose.ui.Modifier(kotlin.Boolean){}[0]
 final fun (com.davils.kiro.translation.core.message/Message).com.davils.kiro.ui.core.translation/text(androidx.compose.runtime/Composer?, kotlin/Int): kotlin/String // com.davils.kiro.ui.core.translation/text|text@com.davils.kiro.translation.core.message.Message(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (com.davils.kiro.ui.core.color/Oklch).com.davils.kiro.ui.core.color/toColor(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.core.color/toColor|toColor@com.davils.kiro.ui.core.color.Oklch(){}[0]
 final fun (com.davils.kiro.ui.core.spacing/Spacing).com.davils.kiro.ui.core.spacing/invoke(kotlin/Float): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.core.spacing/invoke|invoke@com.davils.kiro.ui.core.spacing.Spacing(kotlin.Float){}[0]
+final fun (com.davils.kiro.ui.core/Theme).com.davils.kiro.ui.core.typography/textStyleOf(com.davils.kiro.ui.core.typography/TextSize, androidx.compose.ui.text.font/FontWeight = ..., androidx.compose.ui.unit/TextUnit = ..., androidx.compose.ui.text.font/FontFamily = ...): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.core.typography/textStyleOf|textStyleOf@com.davils.kiro.ui.core.Theme(com.davils.kiro.ui.core.typography.TextSize;androidx.compose.ui.text.font.FontWeight;androidx.compose.ui.unit.TextUnit;androidx.compose.ui.text.font.FontFamily){}[0]
 final fun (kotlin/Int).com.davils.kiro.ui.core.accessibility/linesScaledWithText(androidx.compose.runtime/Composer?, kotlin/Int): kotlin/Int // com.davils.kiro.ui.core.accessibility/linesScaledWithText|linesScaledWithText@kotlin.Int(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun <#A: kotlin/Any?> (com.davils.kiro.ui.core.motion/Motion).com.davils.kiro.ui.core.motion/springOf(com.davils.kiro.ui.core.motion/MotionSpring): androidx.compose.animation.core/FiniteAnimationSpec<#A> // com.davils.kiro.ui.core.motion/springOf|springOf@com.davils.kiro.ui.core.motion.Motion(com.davils.kiro.ui.core.motion.MotionSpring){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (com.davils.kiro.ui.core.motion/Motion).com.davils.kiro.ui.core.motion/tweenOf(kotlin.time/Duration, androidx.compose.animation.core/Easing = ...): androidx.compose.animation.core/FiniteAnimationSpec<#A> // com.davils.kiro.ui.core.motion/tweenOf|tweenOf@com.davils.kiro.ui.core.motion.Motion(kotlin.time.Duration;androidx.compose.animation.core.Easing){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (com.davils.kiro.ui.core.state/StateValue<#A>).com.davils.kiro.ui.core.state/resolve(com.davils.kiro.ui.core.state/InteractionState): #A // com.davils.kiro.ui.core.state/resolve|resolve@com.davils.kiro.ui.core.state.StateValue<0:0>(com.davils.kiro.ui.core.state.InteractionState){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (com.davils.kiro.ui.core/Theme).com.davils.kiro.ui.core.color/darkAware(#A, #A): #A // com.davils.kiro.ui.core.color/darkAware|darkAware@com.davils.kiro.ui.core.Theme(0:0;0:0){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (com.davils.kiro.ui.core/Theme).com.davils.kiro.ui.core.motion/fadeTransition(): androidx.compose.animation.core/FiniteAnimationSpec<#A> // com.davils.kiro.ui.core.motion/fadeTransition|fadeTransition@com.davils.kiro.ui.core.Theme(){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (com.davils.kiro.ui.core/Theme).com.davils.kiro.ui.core.motion/sizeTransition(): androidx.compose.animation.core/FiniteAnimationSpec<#A> // com.davils.kiro.ui.core.motion/sizeTransition|sizeTransition@com.davils.kiro.ui.core.Theme(){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (com.davils.kiro.ui.core/Theme).com.davils.kiro.ui.core.motion/springOf(com.davils.kiro.ui.core.motion/MotionSpring): androidx.compose.animation.core/FiniteAnimationSpec<#A> // com.davils.kiro.ui.core.motion/springOf|springOf@com.davils.kiro.ui.core.Theme(com.davils.kiro.ui.core.motion.MotionSpring){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (com.davils.kiro.ui.core/Theme).com.davils.kiro.ui.core.motion/tweenOf(kotlin.time/Duration, androidx.compose.animation.core/Easing = ...): androidx.compose.animation.core/FiniteAnimationSpec<#A> // com.davils.kiro.ui.core.motion/tweenOf|tweenOf@com.davils.kiro.ui.core.Theme(kotlin.time.Duration;androidx.compose.animation.core.Easing){0§<kotlin.Any?>}[0]
 final fun com.davils.kiro.ui.core.accessibility/ZoomedWithText(kotlin/Float, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.core.accessibility/ZoomedWithText|ZoomedWithText(kotlin.Float;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.core.accessibility/com_davils_kiro_ui_core_accessibility_AccessibilityPreferences$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.accessibility/com_davils_kiro_ui_core_accessibility_AccessibilityPreferences$stableprop_getter|com_davils_kiro_ui_core_accessibility_AccessibilityPreferences$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.accessibility/com_davils_kiro_ui_core_accessibility_SystemPalette$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.accessibility/com_davils_kiro_ui_core_accessibility_SystemPalette$stableprop_getter|com_davils_kiro_ui_core_accessibility_SystemPalette$stableprop_getter(){}[0]
@@ -1286,6 +1313,8 @@ final fun com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_MotionSp
 final fun com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_OverlayMotion$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_OverlayMotion$stableprop_getter|com_davils_kiro_ui_core_motion_OverlayMotion$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_PressMotion$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_PressMotion$stableprop_getter|com_davils_kiro_ui_core_motion_PressMotion$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_StaggerMotion$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.motion/com_davils_kiro_ui_core_motion_StaggerMotion$stableprop_getter|com_davils_kiro_ui_core_motion_StaggerMotion$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.core.motion/isShown(androidx.compose.ui.geometry/Rect, androidx.compose.ui.unit/IntSize): kotlin/Boolean // com.davils.kiro.ui.core.motion/isShown|isShown(androidx.compose.ui.geometry.Rect;androidx.compose.ui.unit.IntSize){}[0]
+final fun com.davils.kiro.ui.core.motion/millisOf(kotlin.time/Duration): kotlin/Int // com.davils.kiro.ui.core.motion/millisOf|millisOf(kotlin.time.Duration){}[0]
 final fun com.davils.kiro.ui.core.resources/com_davils_kiro_ui_core_resources_Res_array$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.resources/com_davils_kiro_ui_core_resources_Res_array$stableprop_getter|com_davils_kiro_ui_core_resources_Res_array$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.resources/com_davils_kiro_ui_core_resources_Res_drawable$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.resources/com_davils_kiro_ui_core_resources_Res_drawable$stableprop_getter|com_davils_kiro_ui_core_resources_Res_drawable$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.resources/com_davils_kiro_ui_core_resources_Res_font$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.resources/com_davils_kiro_ui_core_resources_Res_font$stableprop_getter|com_davils_kiro_ui_core_resources_Res_font$stableprop_getter(){}[0]
@@ -1310,6 +1339,7 @@ final fun com.davils.kiro.ui.core.testing/accessibilityFindingsOf(kotlin.collect
 final fun com.davils.kiro.ui.core.testing/com_davils_kiro_ui_core_testing_AccessibilityFinding$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.testing/com_davils_kiro_ui_core_testing_AccessibilityFinding$stableprop_getter|com_davils_kiro_ui_core_testing_AccessibilityFinding$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.testing/com_davils_kiro_ui_core_testing_AnnouncerMock$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.testing/com_davils_kiro_ui_core_testing_AnnouncerMock$stableprop_getter|com_davils_kiro_ui_core_testing_AnnouncerMock$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.translation/FormatsProvider(com.davils.kiro.translation.core.format/Formats, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // com.davils.kiro.ui.core.translation/FormatsProvider|FormatsProvider(com.davils.kiro.translation.core.format.Formats;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.core.typography/clockOf(kotlin.time/Duration): kotlin/String // com.davils.kiro.ui.core.typography/clockOf|clockOf(kotlin.time.Duration){}[0]
 final fun com.davils.kiro.ui.core.typography/com_davils_kiro_ui_core_typography_FontFamilies$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.typography/com_davils_kiro_ui_core_typography_FontFamilies$stableprop_getter|com_davils_kiro_ui_core_typography_FontFamilies$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.typography/com_davils_kiro_ui_core_typography_Leading$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.typography/com_davils_kiro_ui_core_typography_Leading$stableprop_getter|com_davils_kiro_ui_core_typography_Leading$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.core.typography/com_davils_kiro_ui_core_typography_TextScale$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.core.typography/com_davils_kiro_ui_core_typography_TextScale$stableprop_getter|com_davils_kiro_ui_core_typography_TextScale$stableprop_getter(){}[0]

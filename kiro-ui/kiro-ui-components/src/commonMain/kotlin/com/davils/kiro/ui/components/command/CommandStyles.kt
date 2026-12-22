@@ -26,7 +26,6 @@ import com.davils.kiro.ui.components.inputgroup.defaultInputGroupStyle
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.tabs.TabsVariant
 import com.davils.kiro.ui.components.tabs.defaultTabsStyle
 import com.davils.kiro.ui.components.theme
@@ -37,6 +36,7 @@ import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Search
 
@@ -126,6 +126,7 @@ internal fun defaultCommandStyle(theme: Theme): CommandStyle {
         emptyStyle = theme.textStyleOf(size = theme.typography.scale.sm),
         emptyPadding = theme.spacing(steps = 6f),
         separatorColor = colors.stroke.default,
+        separatorThickness = theme.borders.thin,
         gap = theme.spacing(steps = 1f),
         tabs = defaultTabsStyle(theme = theme, variant = TabsVariant.Line),
         pathStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),

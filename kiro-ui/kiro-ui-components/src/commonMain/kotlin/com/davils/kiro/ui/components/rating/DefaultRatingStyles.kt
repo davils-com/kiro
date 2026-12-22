@@ -16,8 +16,8 @@
 
 package com.davils.kiro.ui.components.rating
 
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Star

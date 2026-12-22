@@ -45,7 +45,12 @@ internal object HighContrastPresets {
                 soft = raised,
                 content = accent,
             ),
-            fill = FillColors(soft = raised, hover = neutral(lightness = 0.9), pressed = neutral(lightness = 0.85)),
+            fill = FillColors(
+                faint = raised,
+                soft = raised,
+                hover = neutral(lightness = 0.9),
+                pressed = neutral(lightness = 0.85),
+            ),
             stroke = StrokeColors(hairline = line, default = line, strong = black, field = line, focus = black),
             status = StatusColors(
                 info = statusOf(lightness = 0.4, chroma = 0.2, hue = 264.0, soft = 0.97, onSolid = white),
@@ -83,7 +88,12 @@ internal object HighContrastPresets {
                 soft = raised,
                 content = accent,
             ),
-            fill = FillColors(soft = raised, hover = neutral(lightness = 0.35), pressed = neutral(lightness = 0.42)),
+            fill = FillColors(
+                faint = raised,
+                soft = raised,
+                hover = neutral(lightness = 0.35),
+                pressed = neutral(lightness = 0.42),
+            ),
             stroke = StrokeColors(hairline = line, default = line, strong = white, field = line, focus = white),
             status = StatusColors(
                 info = statusOf(lightness = 0.82, chroma = 0.1, hue = 254.0, soft = 0.2, onSolid = black),

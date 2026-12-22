@@ -21,7 +21,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.ui.components.inputgroup.defaultInputGroupStyle
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
 import com.davils.kiro.ui.components.primitive.inputTint
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.components.select.defaultSelectStyle
 import com.davils.kiro.ui.components.texts.ComponentTexts
@@ -31,6 +30,7 @@ import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.ChevronsUpDown
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Search

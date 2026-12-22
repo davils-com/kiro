@@ -35,7 +35,6 @@ import com.davils.kiro.ui.components.menu.MenuRow
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
-import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.translation.text
@@ -97,7 +96,7 @@ private fun SectionView(
 ) {
     when (section) {
         SearchSection.Separator -> {
-            Box(modifier = Modifier.fillMaxWidth().height(theme.borders.thin).background(look.separatorColor))
+            Box(modifier = Modifier.fillMaxWidth().height(look.separatorThickness).background(look.separatorColor))
         }
 
         is SearchSection.Group -> {

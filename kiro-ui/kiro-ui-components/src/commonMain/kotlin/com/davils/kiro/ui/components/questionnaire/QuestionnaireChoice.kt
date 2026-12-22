@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.Role
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
@@ -51,6 +50,7 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -129,7 +129,7 @@ public fun QuestionnaireChoice(
     val face = Modifier.surface(
         shape = style.shape,
         color = container,
-        border = Border(width = theme.borders.thin, color = border),
+        border = Border(width = style.borderWidth, color = border),
         ring = Border(style.ringWidth, ring),
     )
     Row(
@@ -188,7 +188,7 @@ private fun ChoiceIndicator(style: QuestionnaireChoiceStyle, isMultiple: Boolean
         modifier = Modifier
             .offset(y = style.indicatorOffset)
             .size(style.indicatorSize.scaledWithText())
-            .surface(shape = shape, color = fill, border = Border(width = theme.borders.thin, color = edge)),
+            .surface(shape = shape, color = fill, border = Border(width = style.borderWidth, color = edge)),
         contentAlignment = Alignment.Center,
     ) {
         if (isChecked) IndicatorMark(style = style, isMultiple = isMultiple)
@@ -222,7 +222,7 @@ private fun ChoiceShortcut(key: Char, style: QuestionnaireChoiceStyle) {
             .surface(
                 shape = style.shortcutShape,
                 color = style.shortcutContainer,
-                border = Border(width = theme.borders.thin, color = style.shortcutBorder),
+                border = Border(width = style.borderWidth, color = style.shortcutBorder),
             ),
         contentAlignment = Alignment.Center,
     ) {

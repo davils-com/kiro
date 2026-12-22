@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.ai.kit
+package com.davils.kiro.ui.core.typography
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -22,7 +22,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-class ClockTest : FunSpec({
+class ClocksTest : FunSpec({
     test("write minutes and seconds below an hour") {
         clockOf(0.seconds) shouldBe "0:00"
         clockOf(9.seconds) shouldBe "0:09"

@@ -18,12 +18,12 @@ package com.davils.kiro.ui.components.marker
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 /**
  * Derives the [MarkerStyle] of a [Marker] from a theme; the value of [MarkerStyleKey] in the component styles of a
@@ -82,4 +82,5 @@ internal fun defaultMarkerStyle(theme: Theme): MarkerStyle = MarkerStyle(
     lineGap = theme.spacing(steps = 1f),
     borderPadding = theme.spacing(steps = 2f),
     minHeight = theme.spacing(steps = 4f),
+    lineThickness = theme.borders.thin,
 )

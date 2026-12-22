@@ -59,7 +59,6 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.LocalInputModality
 
 private const val HALF_TURN_QUARTER: Float = 45f
-private const val ARROW_INSET_DP: Float = 2f
 
 /**
  * Shows a short label in a popup beside its trigger while the pointer is over the trigger or the trigger has the
@@ -146,7 +145,7 @@ private fun TooltipSpeech(label: String?, isSpoken: Boolean) {
 
 private fun DrawScope.drawArrow(physical: Physical, style: TooltipStyle) {
     val side = style.arrowSize.toPx()
-    val inset = ARROW_INSET_DP * density
+    val inset = style.arrowInset.toPx()
     val center = when (physical) {
         Physical.Top -> Offset(x = size.width / 2, y = size.height - inset)
         Physical.Bottom -> Offset(x = size.width / 2, y = inset)

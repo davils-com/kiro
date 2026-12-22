@@ -18,21 +18,14 @@ package com.davils.kiro.ui.components.primitive
 
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.unit.TextUnit
-import com.davils.kiro.ui.components.primitive.motion.fadeTransition
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.Contrast
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.color.mix
+import com.davils.kiro.ui.core.motion.fadeTransition
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
-import com.davils.kiro.ui.core.typography.TextSize
 
-private const val DISABLED_ALPHA: Float = 0.5f
-private const val STRONG_DISABLED_ALPHA: Float = 0.65f
 private const val INPUT_TINT: Float = 0.15f
 private const val LINK_SHADE: Float = 0.45f
 private const val DESTRUCTIVE_SHADE: Float = 0.2f
@@ -59,22 +52,6 @@ internal fun Theme.checkedColors(): StateColors = checkColors().copy(
     border = StateValue(default = colors.accent.solid),
 )
 
-internal fun Theme.textStyleOf(
-    size: TextSize,
-    weight: FontWeight = FontWeight.Normal,
-    lineHeight: TextUnit = size.lineHeight,
-    family: FontFamily = typography.families.sans,
-): TextStyle = TextStyle(
-    fontFamily = family,
-    fontSize = size.fontSize,
-    lineHeight = lineHeight,
-    fontWeight = weight,
-    lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
-)
-
-internal val Theme.disabledAlpha: Float
-    get() = STRONG_DISABLED_ALPHA.takeIf { contrast == Contrast.High } ?: DISABLED_ALPHA
-
 internal fun Theme.ringColor(): Color = colors.stroke.focus.copy(alpha = focusRing.alpha)
 
 internal fun Theme.outlineColor(alpha: Float): Color =
@@ -95,11 +72,6 @@ internal fun Theme.tintedDestructive(): Color {
     if (isDark) return colors.status.critical.content
     return colors.status.critical.content
         .mix(colors.content.strong, amount = DESTRUCTIVE_SHADE)
-}
-
-internal fun Theme.darkAware(light: Float, dark: Float): Float {
-    if (isDark) return dark
-    return light
 }
 
 internal fun Theme.controlColors(

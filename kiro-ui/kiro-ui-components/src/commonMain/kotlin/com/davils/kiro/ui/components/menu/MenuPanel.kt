@@ -52,7 +52,6 @@ import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.text.Text
-import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import kotlinx.coroutines.delay
 
@@ -226,7 +225,7 @@ private fun MenuEntryView(
                 modifier = Modifier
                     .bleed(style.panel.padding)
                     .padding(vertical = style.separatorSpacing)
-                    .height(theme.borders.thin)
+                    .height(style.separatorThickness)
                     .background(style.separatorColor),
             )
         }

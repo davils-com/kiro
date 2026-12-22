@@ -53,7 +53,6 @@ import com.davils.kiro.ui.components.primitive.layout.GlidingColumn
 import com.davils.kiro.ui.components.primitive.layout.rememberGlideState
 import com.davils.kiro.ui.components.primitive.motion.spatialSpring
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.announced
@@ -62,6 +61,7 @@ import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.GripVertical
 import com.davils.kiro.ui.icons.lucide.Lucide

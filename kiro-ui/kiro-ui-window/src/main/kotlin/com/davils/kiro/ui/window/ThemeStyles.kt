@@ -17,43 +17,18 @@
 package com.davils.kiro.ui.window
 
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.motion.Motion
-import com.davils.kiro.ui.core.typography.TextSize
-import kotlin.time.Duration
+import com.davils.kiro.ui.core.motion.tweenOf
 
 internal val theme: Theme
     @Composable
     @ReadOnlyComposable
     get() = Theme.current
-
-internal fun Theme.textStyleOf(
-    size: TextSize,
-    weight: FontWeight = FontWeight.Normal,
-    family: FontFamily = typography.families.sans,
-): TextStyle = TextStyle(
-    fontFamily = family,
-    fontSize = size.fontSize,
-    lineHeight = size.lineHeight,
-    fontWeight = weight,
-    lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
-)
-
-internal fun <T> Theme.darkAware(light: T, dark: T): T {
-    if (isDark) return dark
-    return light
-}
 
 internal fun Theme.colorTransition(): AnimationSpec<Color> =
     motion.tweenOf(duration = motion.durations.short, easing = motion.easings.standard)
@@ -64,8 +39,3 @@ internal fun <T> Motion.sliding(): FiniteAnimationSpec<T> = tweenOf(
     duration = durations.long,
     easing = easings.emphasized,
 )
-
-private fun <T> Motion.tweenOf(duration: Duration, easing: Easing): FiniteAnimationSpec<T> {
-    if (isReduced) return snap()
-    return tween(durationMillis = duration.inWholeMilliseconds.toInt(), easing = easing)
-}

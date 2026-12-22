@@ -19,12 +19,12 @@ package com.davils.kiro.ui.components.tooltip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import kotlin.time.Duration
 
 /**
@@ -86,7 +86,8 @@ internal fun defaultTooltipStyle(theme: Theme): TooltipStyle = TooltipStyle(
     maxWidth = theme.spacing(steps = 80f),
     gap = theme.spacing(steps = 1.5f),
     arrowSize = theme.spacing(steps = 2.5f),
-    arrowRadius = theme.spacing(steps = 0.5f),
+    arrowRadius = theme.radii.xs2,
     openDelay = Duration.ZERO,
     closeDelay = Duration.ZERO,
+    arrowInset = theme.spacing(steps = 0.5f),
 )

@@ -22,15 +22,14 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.primitive.ringColor
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 
-private const val HALF: Float = 0.5f
 private const val ERROR_BORDER: Float = 0.3f
 private const val ERROR_MEDIA: Float = 0.1f
 private const val PENDING: Float = 0.6f
@@ -103,7 +102,7 @@ internal fun defaultAttachmentStyle(theme: Theme, size: AttachmentSize): Attachm
         border = colors.stroke.default,
         errorBorder = colors.status.critical.content
             .copy(alpha = ERROR_BORDER),
-        hover = colors.fill.soft.copy(alpha = HALF),
+        hover = colors.fill.faint,
         ring = theme.ringColor(),
         gap = theme.spacing(steps = size.pick(xs = 1.5f, sm = 2.5f, default = 2f)),
         contentPadding = theme.spacing(steps = size.pick(xs = 1.5f, sm = 2f, default = 2.5f)),
@@ -131,6 +130,12 @@ internal fun defaultAttachmentStyle(theme: Theme, size: AttachmentSize): Attachm
         actionInset = theme.spacing(steps = 3f),
         groupGap = theme.spacing(steps = 3f),
         dash = theme.spacing(steps = 1f).value,
+        borderWidth = theme.borders.thin,
+        verticalIconSize = theme.spacing(steps = 6f),
+        verticalContentInset = theme.spacing(steps = 1f),
+        descriptionGap = theme.spacing(steps = 0.5f),
+        actionGap = theme.spacing(steps = 1f),
+        groupPadding = theme.spacing(steps = 1f),
     )
 }
 

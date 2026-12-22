@@ -35,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.code.primitive.ToneBadge
 import com.davils.kiro.ui.code.primitive.codeStyleOf
 import com.davils.kiro.ui.code.primitive.neutralTone
-import com.davils.kiro.ui.code.primitive.textStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.badge.BadgeStyleKey
 import com.davils.kiro.ui.components.badge.BadgeVariant
@@ -47,6 +46,7 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.color.StatusColor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.ArrowRight

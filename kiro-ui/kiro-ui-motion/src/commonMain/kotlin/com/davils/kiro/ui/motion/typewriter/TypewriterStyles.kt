@@ -27,7 +27,6 @@ import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
 private const val CARET_HEIGHT: Float = 0.82f
-private const val CARET_PERIOD: Double = 3.0
 private const val TYPE_DELAY: Double = 0.45
 private const val DELETE_DELAY: Double = 0.22
 private const val PUNCTUATION_DELAY: Double = 0.6
@@ -108,7 +107,7 @@ internal fun defaultTypewriterStyle(theme: Theme): TypewriterStyle {
         caretHeight = CARET_HEIGHT,
         caretGap = theme.spacing(steps = 0.5f),
         caretShape = RoundedCornerShape(size = theme.radii.sm),
-        caretPeriod = durations.long * CARET_PERIOD,
+        caretPeriod = durations.caretBlink,
         caretFade = durations.short,
         caretEasing = motion.easings.standard,
         hasCaret = true,

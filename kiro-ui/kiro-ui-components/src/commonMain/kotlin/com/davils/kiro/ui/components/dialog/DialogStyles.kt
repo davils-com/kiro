@@ -22,7 +22,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.primitive.outlineColor
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -31,11 +30,11 @@ import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.X
 
 private const val RING_ALPHA: Float = 0.1f
-private const val FOOTER_ALPHA: Float = 0.5f
 
 /**
  * Resolves the [DialogStyle] of a [Dialog] for a theme.
@@ -107,7 +106,7 @@ internal fun defaultDialogStyle(theme: Theme): DialogStyle {
         ),
         descriptionStyle = theme.textStyleOf(size = scale.sm),
         descriptionColor = colors.content.subtle,
-        footerContainer = colors.fill.soft.copy(alpha = FOOTER_ALPHA),
+        footerContainer = colors.fill.faint,
         footerBorder = Border(width = theme.borders.thin, color = colors.stroke.default),
         footerGap = theme.spacing(steps = 2f),
         closeIcon = Lucide.X,

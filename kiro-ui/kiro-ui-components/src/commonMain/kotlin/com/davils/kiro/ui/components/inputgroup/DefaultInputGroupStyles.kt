@@ -21,10 +21,10 @@ import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.input.fieldColorsOf
 import com.davils.kiro.ui.components.input.inputTextStyleOf
 import com.davils.kiro.ui.components.primitive.colorTransition
-import com.davils.kiro.ui.components.primitive.disabledAlpha
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 internal fun defaultInputGroupStyle(theme: Theme): InputGroupStyle = InputGroupStyle(
     minHeight = theme.sizes.md.height,

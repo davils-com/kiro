@@ -27,8 +27,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.effects.textStyleOf
-import com.davils.kiro.ui.effects.tweenOf
+import com.davils.kiro.ui.core.motion.tweenOf
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle

@@ -49,8 +49,6 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.ai.kit.TABULAR
-import com.davils.kiro.ui.ai.kit.tweenOf
-import com.davils.kiro.ui.ai.kit.typeOf
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.hovercard.HoverCardStyle
 import com.davils.kiro.ui.components.hovercard.HoverCardStyles
@@ -69,9 +67,12 @@ import com.davils.kiro.ui.components.tooltip.TooltipStyles
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.sizeTransition
+import com.davils.kiro.ui.core.motion.tweenOf
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.state.resolve
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val FULL_TURN: Float = 360f
 private const val TOP: Float = -90f
@@ -232,7 +233,8 @@ internal fun defaultContextStyle(theme: Theme): ContextStyle {
     val size = theme.sizes.sm
     val text = ContextText(theme.formats)
     val hover = HoverCardStyles.Default.resolve(theme)
-    val tabular = theme.typeOf(size = scale.xs).copy(fontFeatureSettings = TABULAR)
+    val tabular = theme.textStyleOf(size = scale.xs).copy(fontFeatureSettings = TABULAR)
+    val figures = theme.textStyleOf(size = scale.xs, weight = FontWeight.Medium)
     return ContextStyle(
         triggerHeight = size.height,
         triggerPadding = size.padding,
@@ -248,17 +250,17 @@ internal fun defaultContextStyle(theme: Theme): ContextStyle {
         criticalColor = colors.status.critical.solid,
         warningAt = WARNING_AT,
         criticalAt = CRITICAL_AT,
-        ringAnimation = theme.tweenOf(easing = theme.motion.easings.emphasized),
-        percentStyle = theme.typeOf(size = scale.xs, weight = FontWeight.Medium).copy(fontFeatureSettings = TABULAR),
+        ringAnimation = theme.sizeTransition(),
+        percentStyle = figures.copy(fontFeatureSettings = TABULAR),
         percentColor = colors.content.strong,
         card = theme.card(hover),
         cardPlacement = Placement(side = Side.Top, sideOffset = theme.spacing(steps = 1.5f)),
         panel = hover.panel.copy(padding = theme.sizes.md.padding),
         cardWidth = theme.spacing(steps = 64f),
         cardGap = theme.spacing(steps = 2f),
-        titleStyle = theme.typeOf(size = scale.sm, weight = FontWeight.Medium),
+        titleStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium),
         titleColor = colors.content.strong,
-        labelStyle = theme.typeOf(size = scale.xs),
+        labelStyle = theme.textStyleOf(size = scale.xs),
         labelColor = colors.content.subtle,
         valueStyle = tabular,
         valueColor = colors.content.strong,

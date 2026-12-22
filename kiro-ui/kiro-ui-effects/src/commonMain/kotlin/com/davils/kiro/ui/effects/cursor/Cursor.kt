@@ -44,8 +44,8 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.effects.animatedcursor.CursorArrow
-import com.davils.kiro.ui.effects.textStyleOf
 import com.davils.kore.core.annotation.DavilsInternal
 
 private const val LABEL_PADDING_STEPS: Float = 2f

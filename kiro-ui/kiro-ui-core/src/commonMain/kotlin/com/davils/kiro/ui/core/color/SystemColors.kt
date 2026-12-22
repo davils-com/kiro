@@ -43,7 +43,12 @@ internal fun colorsOf(palette: SystemPalette, base: Colors): Colors {
             soft = palette.background,
             content = text,
         ),
-        fill = FillColors(soft = palette.background, hover = palette.background, pressed = palette.background),
+        fill = FillColors(
+            faint = palette.background,
+            soft = palette.background,
+            hover = palette.background,
+            pressed = palette.background,
+        ),
         stroke = StrokeColors(hairline = text, default = text, strong = text, field = text, focus = palette.highlight),
         status = StatusColors(info = status, success = status, warning = status, critical = status),
         knob = text,

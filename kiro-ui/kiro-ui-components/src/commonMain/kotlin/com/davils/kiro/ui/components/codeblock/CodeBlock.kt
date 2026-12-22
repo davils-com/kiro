@@ -44,10 +44,10 @@ import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.rememberTouchReveal
 import com.davils.kiro.ui.components.primitive.motion.fadeBy
-import com.davils.kiro.ui.components.primitive.motion.fadeTransition
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.motion.fadeTransition
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kore.core.annotation.DavilsInternal
 

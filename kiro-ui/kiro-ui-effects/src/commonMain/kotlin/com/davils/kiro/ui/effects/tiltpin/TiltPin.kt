@@ -32,11 +32,11 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.springOf
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.effects.effectActivity
 import com.davils.kiro.ui.effects.rememberEffectActivity
-import com.davils.kiro.ui.effects.springOf
-import com.davils.kiro.ui.effects.textStyleOf
 import com.davils.kiro.ui.effects.theme
 
 private const val TILT: Float = 30f

@@ -20,6 +20,7 @@ import com.davils.kiro.ui.audio.fixture.FIRST
 import com.davils.kiro.ui.audio.fixture.SECOND
 import com.davils.kiro.ui.audio.fixture.THIRD
 import com.davils.kiro.ui.audio.fixture.tracks
+import com.davils.kiro.ui.core.typography.clockOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration

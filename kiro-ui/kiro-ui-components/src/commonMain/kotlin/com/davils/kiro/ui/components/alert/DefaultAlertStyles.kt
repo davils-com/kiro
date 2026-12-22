@@ -18,11 +18,11 @@ package com.davils.kiro.ui.components.alert
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.StatusColor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private val colorsByVariant: Map<AlertVariant, (Theme) -> AlertColors> = mapOf(
     AlertVariant.Default to { theme ->

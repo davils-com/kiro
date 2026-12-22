@@ -24,11 +24,11 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.motion.scene.ScenePresets
 import com.davils.kiro.ui.window.splash.defaultSplashFailureStyle
 import com.davils.kiro.ui.window.splash.progressStyle
 import com.davils.kiro.ui.window.splash.splashLabelsOf
-import com.davils.kiro.ui.window.textStyleOf
 
 private const val SCRIM_START: Float = 0.15f
 private const val SCRIM_END: Float = 0.6f

@@ -18,6 +18,7 @@ package com.davils.kiro.ui.ai.kit
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
+import com.davils.kiro.ui.core.motion.isShown
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 

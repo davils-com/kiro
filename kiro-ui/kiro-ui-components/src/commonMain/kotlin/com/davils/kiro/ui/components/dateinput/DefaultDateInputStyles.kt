@@ -18,11 +18,11 @@ package com.davils.kiro.ui.components.dateinput
 
 import com.davils.kiro.ui.components.input.fieldColorsOf
 import com.davils.kiro.ui.components.primitive.colorTransition
-import com.davils.kiro.ui.components.primitive.disabledAlpha
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val PADDING_STEPS: Float = 2f
 private const val SEGMENT_STEPS: Float = 6f

@@ -34,17 +34,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
-import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.motion.sizeTransition
+import kotlin.time.Duration
 
 private const val SEGMENT: Float = 0.4f
-private const val SWEEP_MILLIS: Long = 1200L
 
 @Composable
 internal fun ToastProgressBar(progress: ToastProgress, style: ToastStyle) {
     val determinate = progress as? ToastProgress.Determinate
     val fraction = animateFloatAsState(targetValue = determinate?.value ?: 0f, animationSpec = theme.sizeTransition())
-    val sweep = sweepOf(isRunning = determinate == null && !theme.motion.isReduced)
+    val sweep = sweepOf(isRunning = determinate == null && !theme.motion.isReduced, period = style.sweepDuration)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -83,8 +83,13 @@ private fun DrawScope.bar(start: Float, length: Float, color: Color) {
 }
 
 @Composable
-private fun sweepOf(isRunning: Boolean): State<Float> = produceState(initialValue = 0f, isRunning) {
+private fun sweepOf(isRunning: Boolean, period: Duration): State<Float> = produceState(
+    initialValue = 0f,
+    isRunning,
+    period,
+) {
+    val millis = period.inWholeMilliseconds.coerceAtLeast(1L)
     while (isRunning) {
-        withInfiniteAnimationFrameMillis { time -> value = (time % SWEEP_MILLIS).toFloat() / SWEEP_MILLIS }
+        withInfiniteAnimationFrameMillis { time -> value = (time % millis).toFloat() / millis }
     }
 }

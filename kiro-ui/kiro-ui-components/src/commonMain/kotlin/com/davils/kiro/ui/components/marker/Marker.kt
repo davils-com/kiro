@@ -34,8 +34,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
-import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
@@ -72,7 +70,7 @@ public fun Marker(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = style.minHeight.scaledWithText())
-                    .then(borderOf(variant = variant, style = style, thickness = theme.borders.thin)),
+                    .then(borderOf(variant = variant, style = style)),
             ),
             horizontalArrangement = Arrangement.spacedBy(style.gap),
             verticalAlignment = Alignment.CenterVertically,
@@ -108,13 +106,13 @@ public fun MarkerIcon(
 
 @Composable
 private fun Line(style: MarkerStyle, modifier: Modifier) {
-    Box(modifier = modifier.height(theme.borders.thin).background(style.lineColor))
+    Box(modifier = modifier.height(style.lineThickness).background(style.lineColor))
 }
 
-private fun borderOf(variant: MarkerVariant, style: MarkerStyle, thickness: Dp): Modifier {
+private fun borderOf(variant: MarkerVariant, style: MarkerStyle): Modifier {
     if (variant != MarkerVariant.Border) return Modifier
     val line = Modifier.drawBehind {
-        val stroke = thickness.toPx()
+        val stroke = style.lineThickness.toPx()
         drawLine(
             color = style.lineColor,
             start = Offset(x = 0f, y = size.height - stroke / 2),

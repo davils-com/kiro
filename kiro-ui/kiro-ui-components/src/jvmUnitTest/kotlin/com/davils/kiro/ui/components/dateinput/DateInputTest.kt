@@ -52,8 +52,8 @@ import com.davils.kiro.ui.components.field.FieldLabel
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.components.fixture.spoken
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly

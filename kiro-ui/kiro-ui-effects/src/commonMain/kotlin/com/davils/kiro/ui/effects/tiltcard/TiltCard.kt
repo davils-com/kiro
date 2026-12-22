@@ -32,7 +32,7 @@ import com.davils.kiro.ui.components.card.CardSize
 import com.davils.kiro.ui.components.card.CardStyleKey
 import com.davils.kiro.ui.components.primitive.interaction.isLeaving
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.effects.springOf
+import com.davils.kiro.ui.core.motion.springOf
 import com.davils.kiro.ui.effects.theme
 import com.davils.kore.core.annotation.DavilsInternal
 

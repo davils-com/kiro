@@ -223,4 +223,5 @@ private fun lookOf(style: CommandStyle): SearchLook = SearchLook(
     emptyColor = style.headingColor,
     emptyPadding = style.emptyPadding,
     separatorColor = style.separatorColor,
+    separatorThickness = style.separatorThickness,
 )

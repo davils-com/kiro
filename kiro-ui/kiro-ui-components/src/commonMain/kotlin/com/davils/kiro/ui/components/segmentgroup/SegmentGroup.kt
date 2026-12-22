@@ -26,7 +26,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
@@ -48,11 +46,11 @@ import com.davils.kiro.ui.components.field.LocalField
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.indicator.EdgeLayout
 import com.davils.kiro.ui.components.primitive.indicator.IndicatorEdges
-import com.davils.kiro.ui.components.primitive.indicator.SlidingIndicatorState
+import com.davils.kiro.ui.components.primitive.indicator.IndicatorMark
+import com.davils.kiro.ui.components.primitive.indicator.slidingIndicator
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
 import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
 import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
@@ -64,6 +62,7 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.state.resolve
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
@@ -120,7 +119,13 @@ public fun <T> SegmentGroup(
         .then(keys)
         .surface(shape = style.shape, color = style.trackColor, border = style.trackBorder)
         .padding(style.padding)
-        .then(indicatorOf(target = edges.value.getOrNull(chosen), orientation = orientation, style = style))
+        .slidingIndicator(
+            target = edges.value.getOrNull(chosen),
+            orientation = orientation,
+            mark = markOf(style),
+            leading = style.indicatorLeading,
+            trailing = style.indicatorTrailing,
+        )
     Layout(
         content = {
             CompositionLocalProvider(LocalField provides FieldState()) {
@@ -197,23 +202,11 @@ private fun <T> Segment(
     }
 }
 
-@Composable
-private fun indicatorOf(target: IndicatorEdges?, orientation: Orientation, style: SegmentGroupStyle): Modifier {
-    val indicator = remember { SlidingIndicatorState() }
-    LaunchedEffect(key1 = target, key2 = style.indicatorLeading, key3 = style.indicatorTrailing) {
-        target?.let { edges ->
-            indicator.moveTo(target = edges, leading = style.indicatorLeading, trailing = style.indicatorTrailing)
-        }
-    }
-    if (target == null) return Modifier
-    return Modifier.drawBehind {
-        if (indicator.isPlaced) {
-            drawIndicator(
-                start = indicator.start.value,
-                end = indicator.end.value,
-                orientation = orientation,
-                style = style,
-            )
-        }
-    }
-}
+private fun markOf(style: SegmentGroupStyle): IndicatorMark = IndicatorMark(
+    color = style.indicatorColor,
+    shape = style.indicatorShape,
+    thickness = style.indicatorThickness,
+    length = Dp.Unspecified,
+    isLeading = false,
+    border = style.indicatorBorder,
+)

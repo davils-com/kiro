@@ -19,10 +19,10 @@ package com.davils.kiro.ui.motion.art.line
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-import com.davils.kiro.ui.motion.color.darkAware
 
 private const val BEAMS: Int = 9
 private const val SPREAD: Float = 0.7f

@@ -44,9 +44,6 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
-import com.davils.kiro.ui.code.primitive.fadeTransition
-import com.davils.kiro.ui.code.primitive.pressableCursor
-import com.davils.kiro.ui.code.primitive.sizeTransition
 import com.davils.kiro.ui.components.collapsible.CollapsibleStyleKey
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
@@ -55,8 +52,11 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.fadeTransition
+import com.davils.kiro.ui.core.motion.sizeTransition
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.InteractionState
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.ChevronDown

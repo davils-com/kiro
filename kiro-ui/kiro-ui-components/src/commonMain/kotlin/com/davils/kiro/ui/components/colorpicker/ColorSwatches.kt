@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.Orientation
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
 import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
 import com.davils.kiro.ui.components.primitive.roving.rovingKeys
@@ -45,6 +44,7 @@ import com.davils.kiro.ui.components.primitive.roving.rovingStop
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

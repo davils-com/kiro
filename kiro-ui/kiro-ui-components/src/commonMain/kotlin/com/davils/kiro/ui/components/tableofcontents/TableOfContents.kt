@@ -57,14 +57,11 @@ import com.davils.kiro.ui.components.primitive.indicator.slidingIndicator
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
-import com.davils.kiro.ui.components.primitive.motion.springOf
 import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
 import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
 import com.davils.kiro.ui.components.primitive.roving.rovingKeys
 import com.davils.kiro.ui.components.primitive.roving.rovingStop
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
@@ -72,10 +69,13 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.springOf
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.state.resolve
 import com.davils.kiro.ui.core.translation.text
+import com.davils.kiro.ui.core.typography.textStyleOf
 import kotlinx.coroutines.launch
 
 private const val GAP_STEPS: Float = 2f

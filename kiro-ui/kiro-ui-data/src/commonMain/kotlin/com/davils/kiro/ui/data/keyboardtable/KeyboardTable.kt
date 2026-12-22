@@ -41,9 +41,9 @@ import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.data.PairMetrics
 import com.davils.kiro.ui.data.PairsMeasurePolicy
-import com.davils.kiro.ui.data.textStyleOf
 import com.davils.kiro.ui.data.texts.DataTexts
 
 private const val KEYS_STEPS: Float = 24f

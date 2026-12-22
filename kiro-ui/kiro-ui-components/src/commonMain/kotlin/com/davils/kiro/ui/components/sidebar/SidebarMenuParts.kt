@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.InlineScope
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
@@ -67,6 +66,7 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.InteractionState
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.BorderWidths
 import com.davils.kiro.ui.icons.Icon

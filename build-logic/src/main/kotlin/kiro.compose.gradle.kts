@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+
 plugins {
     id("kiro.base")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -30,6 +32,14 @@ val forbiddenGroups: List<String> = listOf(
 )
 val composeTestConfigurations: Set<String> = setOf("jvmUnitTestImplementation", "unitTestImplementation")
 val resourcePackage: String = "com.davils.kiro.${name.removePrefix("kiro-").replace('-', '.')}.resources"
+
+if (path.startsWith(":kiro-ui:")) {
+    tasks.withType<KotlinCompilationTask<*>>().configureEach {
+        compilerOptions {
+            optIn.add("com.davils.kore.core.annotation.DavilsInternal")
+        }
+    }
+}
 
 configurations.configureEach {
     forbiddenGroups.forEach { group -> exclude(group = group) }

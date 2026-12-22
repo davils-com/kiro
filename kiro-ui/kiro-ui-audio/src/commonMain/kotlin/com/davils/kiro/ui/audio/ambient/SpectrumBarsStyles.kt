@@ -93,7 +93,7 @@ internal fun defaultSpectrumBarsStyle(theme: Theme): SpectrumBarsStyle {
         range = DecibelRange(floor = Decibels(FLOOR), ceiling = Decibels(CEILING)),
         colors = listOf(chart.first, chart.second, chart.third),
         gap = GAP,
-        radius = spacing(steps = 0.5f),
+        radius = theme.radii.xs2,
         look = BarLook.Solid,
         segment = spacing(steps = 1f),
         segmentGap = spacing(steps = 0.5f),

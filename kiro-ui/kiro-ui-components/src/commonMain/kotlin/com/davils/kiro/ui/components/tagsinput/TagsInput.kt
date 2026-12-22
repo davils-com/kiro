@@ -62,7 +62,6 @@ import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.menu.HighlightAnnouncement
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.FieldText
 import com.davils.kiro.ui.components.primitive.textfield.TextFieldCore
@@ -73,6 +72,7 @@ import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.state.resolve
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon

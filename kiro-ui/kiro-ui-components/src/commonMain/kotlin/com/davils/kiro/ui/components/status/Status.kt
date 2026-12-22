@@ -31,9 +31,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
-import com.davils.kiro.ui.components.primitive.motion.millisOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.motion.millisOf
 import com.davils.kiro.ui.core.spacing.invoke
 
 private const val DEFAULT_STEPS: Float = 2.5f

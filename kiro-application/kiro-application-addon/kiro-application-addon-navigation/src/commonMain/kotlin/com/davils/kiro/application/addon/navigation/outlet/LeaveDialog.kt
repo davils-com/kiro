@@ -68,10 +68,10 @@ public fun LeaveDialog(
         style = style.dialog,
     ) {
         AlertDialogHeader {
-            AlertDialogTitle(text = title(shown), style = style.dialog)
-            AlertDialogDescription(text = description(shown), style = style.dialog)
+            AlertDialogTitle(text = title(shown))
+            AlertDialogDescription(text = description(shown))
         }
-        AlertDialogFooter(style = style.dialog) {
+        AlertDialogFooter {
             AlertDialogCancel(onClick = onStay, variant = style.stayVariant) { Text(style.stayLabel) }
             AlertDialogAction(onClick = onLeave, variant = style.leaveVariant) { Text(style.leaveLabel) }
         }

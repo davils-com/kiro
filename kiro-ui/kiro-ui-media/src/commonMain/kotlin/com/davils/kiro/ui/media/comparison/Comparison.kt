@@ -63,10 +63,10 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.tweenOf
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.lucide.ChevronsLeftRight
 import com.davils.kiro.ui.icons.lucide.Lucide
-import com.davils.kiro.ui.media.motionOf
 import com.davils.kiro.ui.media.texts.MediaTexts
 import kotlin.math.roundToInt
 
@@ -238,10 +238,9 @@ internal fun defaultComparisonStyle(theme: Theme): ComparisonStyle {
         handleIcon = Lucide.ChevronsLeftRight,
         iconSize = control.icon,
         focusRing = Border(width = theme.borders.thick, color = colors.stroke.focus),
-        colorAnimation = motionOf(
+        colorAnimation = theme.tweenOf(
             duration = motion.durations.short,
             easing = motion.easings.standard,
-            isAnimated = !motion.isReduced,
         ),
         step = STEP,
         largeStep = LARGE_STEP,

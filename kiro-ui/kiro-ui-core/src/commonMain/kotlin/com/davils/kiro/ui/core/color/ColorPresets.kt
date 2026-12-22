@@ -19,6 +19,7 @@ package com.davils.kiro.ui.core.color
 import androidx.compose.ui.graphics.Color
 
 private const val HAIRLINE_ALPHA: Float = 0.14f
+private const val FAINT_ALPHA: Float = 0.5f
 private const val SCRIM_ALPHA: Float = 0.5f
 
 internal object ColorPresets {
@@ -62,6 +63,7 @@ internal object ColorPresets {
                 content = oklch(lightness = 0.45, chroma = 0.25, hue = 301.924),
             ),
             fill = FillColors(
+                faint = tinted(lightness = 0.955).copy(alpha = FAINT_ALPHA),
                 soft = tinted(lightness = 0.955),
                 hover = tinted(lightness = 0.94),
                 pressed = tinted(lightness = 0.915),
@@ -137,6 +139,7 @@ internal object ColorPresets {
                 content = oklch(lightness = 0.78, chroma = 0.15, hue = 304.0),
             ),
             fill = FillColors(
+                faint = tinted(lightness = 0.269, chroma = 0.01).copy(alpha = FAINT_ALPHA),
                 soft = tinted(lightness = 0.269, chroma = 0.01),
                 hover = tinted(lightness = 0.295, chroma = 0.01),
                 pressed = tinted(lightness = 0.33, chroma = 0.01),

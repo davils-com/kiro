@@ -40,9 +40,7 @@ import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
@@ -52,7 +50,9 @@ import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.InteractionState
 import com.davils.kiro.ui.core.state.StateValue
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val PADDING_STEPS: Float = 4f
 

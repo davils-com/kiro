@@ -49,8 +49,6 @@ import com.davils.kiro.ui.transfer.content.transferContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val FEEDBACK_PERIODS: Int = 20
-
 /**
  * An icon button that copies a text to the clipboard and shows for a while whether the clipboard took it.
  *
@@ -145,6 +143,6 @@ internal fun defaultCopyButtonStyle(theme: Theme): CopyButtonStyle {
         copiedLabel = ComponentTexts.copyField.copied.text(theme.formats),
         failedLabel = ComponentTexts.copyField.failed.text(theme.formats),
         copiedAnnouncement = ComponentTexts.copyField.done.text(theme.formats),
-        feedbackDuration = theme.motion.durations.short * FEEDBACK_PERIODS,
+        feedbackDuration = theme.motion.durations.confirmation,
     )
 }

@@ -14,18 +14,36 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.ai.conversation
+package com.davils.kiro.ui.core.typography
 
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.TextUnit
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.typography.TextSize
+import com.davils.kore.core.annotation.DavilsInternal
 
-internal fun Theme.conversationText(size: TextSize, weight: FontWeight = FontWeight.Normal): TextStyle = TextStyle(
-    fontFamily = typography.families.sans,
+/**
+ * Builds a text style from the tokens of this theme, whose text is centered in its line.
+ *
+ * @param size the size of the text.
+ * @param weight the weight of the text.
+ * @param lineHeight the height of a line, by default the one of [size].
+ * @param family the font of the text, by default the sans font of the theme.
+ * @return the text style.
+ * @since 1.0.0
+ */
+@DavilsInternal
+public fun Theme.textStyleOf(
+    size: TextSize,
+    weight: FontWeight = FontWeight.Normal,
+    lineHeight: TextUnit = size.lineHeight,
+    family: FontFamily = typography.families.sans,
+): TextStyle = TextStyle(
+    fontFamily = family,
     fontSize = size.fontSize,
-    lineHeight = size.lineHeight,
+    lineHeight = lineHeight,
     fontWeight = weight,
     lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
 )

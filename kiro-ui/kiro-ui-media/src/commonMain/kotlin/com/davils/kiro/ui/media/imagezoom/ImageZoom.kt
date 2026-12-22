@@ -40,9 +40,9 @@ import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.tweenOf
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
-import com.davils.kiro.ui.media.motionOf
 import com.davils.kiro.ui.media.texts.MediaTexts
 
 /**
@@ -117,10 +117,9 @@ internal fun defaultImageZoomStyle(theme: Theme): ImageZoomStyle {
         enlargedShape = theme.radii.shape(theme.radii.xl),
         scrim = colors.scrim,
         margin = theme.spacing(steps = 8f),
-        motion = motionOf(
+        motion = theme.tweenOf(
             duration = motion.durations.long,
             easing = motion.easings.emphasized,
-            isAnimated = !motion.isReduced,
         ),
         enlargeLabel = texts.enlarge.text(theme.formats),
         closeLabel = texts.close.text(theme.formats),

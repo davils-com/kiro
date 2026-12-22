@@ -65,7 +65,6 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.text.ShimmerText
 import com.davils.kiro.ui.components.text.Text
@@ -76,6 +75,7 @@ import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
@@ -121,12 +121,11 @@ public fun Attachment(
         style.hover.takeIf { isHovered && onClick != null } ?: style.container,
         transition,
     )
-    val hairline = theme.borders.thin
-    val ring = Border(width = hairline, color = style.ring.takeIf { hasFocus } ?: Color.Transparent)
+    val ring = Border(width = style.borderWidth, color = style.ring.takeIf { hasFocus } ?: Color.Transparent)
     val border = style.errorBorder.takeIf { state == AttachmentState.Error } ?: style.border
     val outline = outlineOf(
         isDashed = state == AttachmentState.Idle,
-        stroke = Border(width = hairline, color = border),
+        stroke = Border(width = style.borderWidth, color = border),
         style = style,
     )
     val click = onClick?.let { action ->
@@ -190,7 +189,6 @@ public fun AttachmentMedia(
     val isError = context.state == AttachmentState.Error
     val isVertical = context.orientation == Orientation.Vertical
     val isDim = variant == AttachmentMediaVariant.Image && context.state !in settled
-    val verticalIcon = theme.spacing(steps = 6f)
     val sizing = Modifier.fillMaxWidth().aspectRatio(1f).takeIf { isVertical } ?: Modifier.size(
         style.mediaSize.scaledWithText(),
     )
@@ -207,7 +205,7 @@ public fun AttachmentMedia(
     ) {
         CompositionLocalProvider(
             LocalContentColor provides (style.errorContent.takeIf { isError } ?: style.content),
-            LocalIconStyle provides IconStyle(size = verticalIcon.takeIf { isVertical } ?: style.iconSize),
+            LocalIconStyle provides IconStyle(size = style.verticalIconSize.takeIf { isVertical } ?: style.iconSize),
             content = content,
         )
     }
@@ -228,7 +226,7 @@ public fun AttachmentContent(modifier: Modifier = Modifier, content: @Composable
         context.hasContent = true
         onDispose { context.hasContent = false }
     }
-    val inset = theme.spacing(steps = 1f).takeIf { context.orientation == Orientation.Vertical } ?: 0.dp
+    val inset = context.style.verticalContentInset.takeIf { context.orientation == Orientation.Vertical } ?: 0.dp
     Column(modifier = modifier.layoutId(AttachmentSlot.Content).padding(horizontal = inset), content = content)
 }
 
@@ -275,7 +273,7 @@ public fun AttachmentDescription(text: String, modifier: Modifier = Modifier) {
     val color = style.errorDescription().takeIf { context.state == AttachmentState.Error } ?: style.descriptionColor
     Text(
         text = text,
-        modifier = modifier.padding(top = theme.spacing(steps = 0.5f)),
+        modifier = modifier.padding(top = style.descriptionGap),
         style = style.descriptionStyle,
         color = color,
         maxLines = 1.linesScaledWithText(),
@@ -287,13 +285,15 @@ public fun AttachmentDescription(text: String, modifier: Modifier = Modifier) {
  *
  * @param modifier the modifier of the row.
  * @param content the actions.
+ * @throws IllegalArgumentException if it is not placed in an [Attachment].
  * @since 1.0.0
  */
 @Composable
 public fun AttachmentActions(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    val context = requireNotNull(LocalAttachment.current) { "The attachment actions need their attachment." }
     Row(
         modifier = modifier.layoutId(AttachmentSlot.Actions),
-        horizontalArrangement = Arrangement.spacedBy(theme.spacing(steps = 1f)),
+        horizontalArrangement = Arrangement.spacedBy(context.style.actionGap),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
@@ -340,7 +340,7 @@ public fun AttachmentGroup(
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()).padding(vertical = theme.spacing(steps = 1f)),
+        modifier = modifier.horizontalScroll(rememberScrollState()).padding(vertical = style.groupPadding),
         horizontalArrangement = Arrangement.spacedBy(style.groupGap),
         verticalAlignment = Alignment.CenterVertically,
         content = content,

@@ -43,6 +43,8 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.clockOf
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Captions
 import com.davils.kiro.ui.icons.lucide.CaptionsOff
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -53,7 +55,6 @@ import com.davils.kiro.ui.icons.lucide.Play
 import com.davils.kiro.ui.icons.lucide.Volume1
 import com.davils.kiro.ui.icons.lucide.Volume2
 import com.davils.kiro.ui.icons.lucide.VolumeX
-import com.davils.kiro.ui.media.textStyleOf
 import com.davils.kiro.ui.media.texts.MediaTexts
 import kotlin.time.Duration.Companion.seconds
 

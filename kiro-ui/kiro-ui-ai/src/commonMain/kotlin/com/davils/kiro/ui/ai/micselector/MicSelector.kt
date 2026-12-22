@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.davils.kiro.ui.ai.kit.typeOf
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
@@ -36,6 +35,7 @@ import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -127,7 +127,7 @@ internal fun defaultMicSelectorStyle(theme: Theme): MicSelectorStyle {
         permissionIcon = Lucide.MicOff,
         permissionIconSize = theme.sizes.md.icon,
         permissionIconColor = colors.content.subtle,
-        permissionTextStyle = theme.typeOf(size = theme.typography.scale.sm),
+        permissionTextStyle = theme.textStyleOf(size = theme.typography.scale.sm),
         permissionTextColor = colors.content.default,
         allow = ButtonStyles.Default.resolve(theme = theme, variant = ButtonVariant.Outline, size = ButtonSize.Sm),
         label = AiTexts.micSelector.label.text(theme.formats),

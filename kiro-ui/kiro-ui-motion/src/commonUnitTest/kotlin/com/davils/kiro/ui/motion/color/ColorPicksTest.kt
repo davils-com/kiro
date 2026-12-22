@@ -18,6 +18,7 @@ package com.davils.kiro.ui.motion.color
 
 import androidx.compose.ui.graphics.Color
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 

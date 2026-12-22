@@ -44,12 +44,12 @@ import com.davils.kiro.ui.components.message.MessageContext
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 
 /**
@@ -133,7 +133,7 @@ public fun BubbleContent(
     val isFocusVisible = state.isFocusVisible
     val target = style.hover.takeIf { onClick != null && state.isHovered } ?: style.container
     val container by animateColor(target, theme.colorTransition())
-    val border = Border(width = theme.borders.thin, color = style.focusBorder.takeIf { isFocusVisible } ?: style.border)
+    val border = Border(width = style.borderWidth, color = style.focusBorder.takeIf { isFocusVisible } ?: style.border)
     val ring = Border(width = style.ringWidth, color = style.ring.takeIf { isFocusVisible } ?: Color.Transparent)
     val click = onClick?.let { action ->
         Modifier.pressableCursor().focusAnchor().clickable(

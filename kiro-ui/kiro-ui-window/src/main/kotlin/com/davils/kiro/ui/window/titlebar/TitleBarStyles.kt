@@ -25,12 +25,14 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.window.colorTransition
 import com.davils.kiro.ui.window.controls.ControlPlacement
 import com.davils.kiro.ui.window.controls.LinuxControls
@@ -38,8 +40,6 @@ import com.davils.kiro.ui.window.controls.MacOsControls
 import com.davils.kiro.ui.window.controls.WindowButton
 import com.davils.kiro.ui.window.controls.WindowControls
 import com.davils.kiro.ui.window.controls.WindowsControls
-import com.davils.kiro.ui.window.darkAware
-import com.davils.kiro.ui.window.textStyleOf
 
 private const val HOVER_LIGHT: Float = 0.06f
 private const val HOVER_DARK: Float = 0.08f

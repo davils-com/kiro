@@ -14,15 +14,24 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.ai.kit
+package com.davils.kiro.ui.core.typography
 
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.time.Duration
 
 private const val SECONDS_PER_MINUTE: Long = 60L
 private const val MINUTES_PER_HOUR: Long = 60L
 private const val PADDED: Int = 2
 
-internal fun clockOf(duration: Duration): String {
+/**
+ * Writes the position in a recording the way a player shows it: `3:07`, or `1:03:07` from an hour on.
+ *
+ * @param duration the position; one before the start counts as the start.
+ * @return the text.
+ * @since 1.0.0
+ */
+@DavilsInternal
+public fun clockOf(duration: Duration): String {
     val total = duration.coerceAtLeast(Duration.ZERO).inWholeSeconds
     val seconds = (total % SECONDS_PER_MINUTE).toString().padStart(PADDED, '0')
     val minutes = total / SECONDS_PER_MINUTE

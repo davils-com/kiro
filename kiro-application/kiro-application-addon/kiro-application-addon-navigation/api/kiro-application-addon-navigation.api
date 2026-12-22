@@ -790,11 +790,11 @@ public final class com/davils/kiro/application/addon/navigation/outlet/LeaveDial
 
 public final class com/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle {
 	public static final field $stable I
-	public fun <init> (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonVariant;Ljava/lang/String;Ljava/lang/String;)V
-	public final fun copy (Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonVariant;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;
-	public static synthetic fun copy$default (Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;Lcom/davils/kiro/ui/components/dialog/DialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonVariant;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;
+	public fun <init> (Lcom/davils/kiro/ui/components/alertdialog/AlertDialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonVariant;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun copy (Lcom/davils/kiro/ui/components/alertdialog/AlertDialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonVariant;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogStyle;Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;Lcom/davils/kiro/ui/components/button/ButtonVariant;Lcom/davils/kiro/ui/components/button/ButtonVariant;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/application/addon/navigation/outlet/LeaveDialogStyle;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getDialog ()Lcom/davils/kiro/ui/components/dialog/DialogStyle;
+	public final fun getDialog ()Lcom/davils/kiro/ui/components/alertdialog/AlertDialogStyle;
 	public final fun getLeaveLabel ()Ljava/lang/String;
 	public final fun getLeaveVariant ()Lcom/davils/kiro/ui/components/button/ButtonVariant;
 	public final fun getSize ()Lcom/davils/kiro/ui/components/alertdialog/AlertDialogSize;

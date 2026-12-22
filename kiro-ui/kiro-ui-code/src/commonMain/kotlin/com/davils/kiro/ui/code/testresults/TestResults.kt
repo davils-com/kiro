@@ -46,7 +46,6 @@ import com.davils.kiro.ui.code.disclosure.DisclosureStyleKey
 import com.davils.kiro.ui.code.disclosure.rememberDisclosureKeys
 import com.davils.kiro.ui.code.primitive.codeStyleOf
 import com.davils.kiro.ui.code.primitive.durationTextOf
-import com.davils.kiro.ui.code.primitive.textStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -55,6 +54,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.CircleCheck

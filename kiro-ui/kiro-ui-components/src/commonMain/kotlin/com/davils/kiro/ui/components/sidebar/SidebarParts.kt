@@ -37,12 +37,12 @@ import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.input.inputStyle
 import com.davils.kiro.ui.components.primitive.motion.animatedHeight
 import com.davils.kiro.ui.components.primitive.motion.fadeBy
-import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.motion.sizeTransition
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 

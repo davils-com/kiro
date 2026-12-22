@@ -19,14 +19,13 @@ package com.davils.kiro.ui.components.card
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.primitive.outlineColor
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.typography.TextSize
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val RING_ALPHA: Float = 0.1f
-private const val FOOTER_ALPHA: Float = 0.5f
 
 private const val DEFAULT_STEPS: Float = 4f
 private const val SMALL_STEPS: Float = 3f
@@ -57,7 +56,7 @@ internal fun defaultCardStyle(theme: Theme, size: CardSize): CardStyle {
         ),
         descriptionStyle = theme.textStyleOf(size = scale.sm),
         descriptionColor = colors.content.subtle,
-        footerContainer = colors.fill.soft.copy(alpha = FOOTER_ALPHA),
+        footerContainer = colors.fill.faint,
         footerBorder = Border(width = theme.borders.thin, color = colors.stroke.default),
     )
 }

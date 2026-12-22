@@ -17,10 +17,10 @@
 package com.davils.kiro.ui.components.dock
 
 import com.davils.kiro.ui.components.primitive.colorTransition
-import com.davils.kiro.ui.components.primitive.disabledAlpha
-import com.davils.kiro.ui.components.primitive.motion.springOf
 import com.davils.kiro.ui.components.tooltip.TooltipStyleKey
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
+import com.davils.kiro.ui.core.motion.springOf
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border

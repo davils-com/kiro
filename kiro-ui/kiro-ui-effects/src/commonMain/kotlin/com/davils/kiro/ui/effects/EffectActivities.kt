@@ -20,8 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusEvent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -30,8 +28,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.toSize
+import com.davils.kiro.ui.core.motion.isShown
 
 @Composable
 internal fun rememberEffectActivity(): EffectActivity = remember { EffectActivity() }
@@ -67,15 +64,4 @@ private suspend fun PointerInputScope.watchPointer(activity: EffectActivity) {
 internal fun isOver(type: PointerEventType, wasOver: Boolean): Boolean {
     if (type == PointerEventType.Enter) return true
     return type != PointerEventType.Exit && wasOver
-}
-
-internal fun isShown(bounds: Rect, window: IntSize): Boolean {
-    val area = windowAreaOf(bounds = bounds, window = window)
-    val visible = bounds.intersect(area)
-    return visible.width > 0f && visible.height > 0f
-}
-
-private fun windowAreaOf(bounds: Rect, window: IntSize): Rect {
-    if (window.width <= 0 || window.height <= 0) return bounds
-    return Rect(offset = Offset.Zero, size = window.toSize())
 }

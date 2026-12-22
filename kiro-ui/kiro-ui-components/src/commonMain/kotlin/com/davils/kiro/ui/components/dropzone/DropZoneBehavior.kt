@@ -41,9 +41,9 @@ import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.pasteText
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.state.InteractionState
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.transfer.clipboard.LocalTransferClipboard
 import com.davils.kiro.ui.transfer.clipboard.TransferClipboard

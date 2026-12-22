@@ -25,6 +25,8 @@ class RadiiTest : FunSpec({
     context("from") {
         test("derives the radius scale of the website from 0.625rem") {
             Radii.from() shouldBe Radii(
+                xs2 = 2.dp,
+                xs = 4.dp,
                 sm = 6.dp,
                 md = 8.dp,
                 lg = 10.dp,

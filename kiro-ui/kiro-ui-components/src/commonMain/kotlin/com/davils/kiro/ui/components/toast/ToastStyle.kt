@@ -62,6 +62,12 @@ import kotlin.time.Duration
  * @property timerHeight the height of the bar of the remaining time.
  * @property timerColor the color of the bar of the remaining time.
  * @property swipeThreshold the fraction of its width that a toast must be swiped to be dismissed when it is not flung.
+ * @property closeIconSize the size of the icon of the close button.
+ * @property closeInset the space between the close button and the corner of the toast.
+ * @property spinDuration the time of one turn of the icon of a loading toast.
+ * @property sweepDuration the time a progress bar without a known value takes to sweep once.
+ * @property swipeResistance how much of a swipe against the edge the toast follows, from `0` to `1`.
+ * @property flingVelocity how far a swipe must move in a second to throw the toast out, however short it was.
  * @since 1.0.0
  */
 @Immutable
@@ -95,6 +101,12 @@ public class ToastStyle(
     public val timerHeight: Dp,
     public val timerColor: Color,
     public val swipeThreshold: Float,
+    public val closeIconSize: Dp,
+    public val closeInset: Dp,
+    public val spinDuration: Duration,
+    public val sweepDuration: Duration,
+    public val swipeResistance: Float,
+    public val flingVelocity: Dp,
 ) {
     /**
      * Returns a copy of this [ToastStyle] with the given values replaced and every other value kept.
@@ -128,6 +140,12 @@ public class ToastStyle(
      * @param timerHeight the new value of [timerHeight].
      * @param timerColor the new value of [timerColor].
      * @param swipeThreshold the new value of [swipeThreshold].
+     * @param closeIconSize the new value of [closeIconSize].
+     * @param closeInset the new value of [closeInset].
+     * @param spinDuration the new value of [spinDuration].
+     * @param sweepDuration the new value of [sweepDuration].
+     * @param swipeResistance the new value of [swipeResistance].
+     * @param flingVelocity the new value of [flingVelocity].
      * @return the copy.
      * @since 1.0.0
      */
@@ -161,6 +179,12 @@ public class ToastStyle(
         timerHeight: Dp = this.timerHeight,
         timerColor: Color = this.timerColor,
         swipeThreshold: Float = this.swipeThreshold,
+        closeIconSize: Dp = this.closeIconSize,
+        closeInset: Dp = this.closeInset,
+        spinDuration: Duration = this.spinDuration,
+        sweepDuration: Duration = this.sweepDuration,
+        swipeResistance: Float = this.swipeResistance,
+        flingVelocity: Dp = this.flingVelocity,
     ): ToastStyle = ToastStyle(
         width = width,
         padding = padding,
@@ -191,6 +215,12 @@ public class ToastStyle(
         timerHeight = timerHeight,
         timerColor = timerColor,
         swipeThreshold = swipeThreshold,
+        closeIconSize = closeIconSize,
+        closeInset = closeInset,
+        spinDuration = spinDuration,
+        sweepDuration = sweepDuration,
+        swipeResistance = swipeResistance,
+        flingVelocity = flingVelocity,
     )
 
     override fun equals(other: Any?): Boolean = other is ToastStyle && values() == other.values()
@@ -226,7 +256,13 @@ public class ToastStyle(
         "progressColor=$progressColor, " +
         "timerHeight=$timerHeight, " +
         "timerColor=$timerColor, " +
-        "swipeThreshold=$swipeThreshold)"
+        "swipeThreshold=$swipeThreshold, " +
+        "closeIconSize=$closeIconSize, " +
+        "closeInset=$closeInset, " +
+        "spinDuration=$spinDuration, " +
+        "sweepDuration=$sweepDuration, " +
+        "swipeResistance=$swipeResistance, " +
+        "flingVelocity=$flingVelocity)"
 
     private fun values(): List<Any?> = listOf(
         width,
@@ -258,5 +294,11 @@ public class ToastStyle(
         timerHeight,
         timerColor,
         swipeThreshold,
+        closeIconSize,
+        closeInset,
+        spinDuration,
+        sweepDuration,
+        swipeResistance,
+        flingVelocity,
     )
 }

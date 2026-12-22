@@ -28,19 +28,20 @@ import androidx.compose.ui.unit.dp
  *
  * @property side the side of the anchor on which the overlay opens.
  * @property align how the overlay lines up with the anchor along that side.
- * @property sideOffset the distance between the anchor and the overlay.
+ * @property sideOffset the distance between the anchor and the overlay; [Dp.Unspecified] is one step of the spacing.
  * @property alignOffset how far the overlay moves from its aligned position towards the inside of the anchor; a
  * centered overlay moves to the right, or down on the start and end sides.
- * @property collisionPadding the distance the overlay keeps from the edges of the window.
+ * @property collisionPadding the distance the overlay keeps from the edges of the window; [Dp.Unspecified] is a step
+ * and a quarter of the spacing.
  * @since 1.0.0
  */
 @Immutable
 public class Placement(
     public val side: Side = Side.Bottom,
     public val align: Align = Align.Center,
-    public val sideOffset: Dp = 4.dp,
+    public val sideOffset: Dp = Dp.Unspecified,
     public val alignOffset: Dp = 0.dp,
-    public val collisionPadding: Dp = 5.dp,
+    public val collisionPadding: Dp = Dp.Unspecified,
 ) {
     /**
      * Returns a copy of this [Placement] with the given values replaced and every other value kept.

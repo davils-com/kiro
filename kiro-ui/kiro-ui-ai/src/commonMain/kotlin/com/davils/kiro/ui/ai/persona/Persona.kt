@@ -38,10 +38,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import com.davils.kiro.ui.ai.kit.frameSecondsOf
 import com.davils.kiro.ui.ai.kit.rememberVisibility
-import com.davils.kiro.ui.ai.kit.tweenOf
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.announced
+import com.davils.kiro.ui.core.motion.tweenOf
 import com.davils.kiro.ui.core.spacing.invoke
 import kotlin.time.Duration
 import kotlin.time.DurationUnit

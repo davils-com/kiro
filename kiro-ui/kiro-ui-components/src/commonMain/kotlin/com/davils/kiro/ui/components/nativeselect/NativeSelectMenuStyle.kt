@@ -45,6 +45,7 @@ import com.davils.kiro.ui.core.style.Border
  * @property groupColor the color of the heading of a group.
  * @property check the check mark at the end of the picked option.
  * @property disabledAlpha the opacity of a disabled option.
+ * @property collisionPadding the space the panel keeps to the edges of the window.
  * @since 1.0.0
  */
 @Immutable
@@ -66,6 +67,7 @@ public class NativeSelectMenuStyle(
     public val groupColor: Color,
     public val check: NativeSelectIcon,
     public val disabledAlpha: Float,
+    public val collisionPadding: Dp,
 ) {
     /**
      * Returns a copy of this [NativeSelectMenuStyle] with the given values replaced and every other value kept.
@@ -87,6 +89,7 @@ public class NativeSelectMenuStyle(
      * @param groupColor the new value of [groupColor].
      * @param check the new value of [check].
      * @param disabledAlpha the new value of [disabledAlpha].
+     * @param collisionPadding the new value of [collisionPadding].
      * @return the copy.
      * @since 1.0.0
      */
@@ -108,6 +111,7 @@ public class NativeSelectMenuStyle(
         groupColor: Color = this.groupColor,
         check: NativeSelectIcon = this.check,
         disabledAlpha: Float = this.disabledAlpha,
+        collisionPadding: Dp = this.collisionPadding,
     ): NativeSelectMenuStyle = NativeSelectMenuStyle(
         container = container,
         content = content,
@@ -126,6 +130,7 @@ public class NativeSelectMenuStyle(
         groupColor = groupColor,
         check = check,
         disabledAlpha = disabledAlpha,
+        collisionPadding = collisionPadding,
     )
 
     override fun equals(other: Any?): Boolean = other is NativeSelectMenuStyle && values() == other.values()
@@ -149,7 +154,8 @@ public class NativeSelectMenuStyle(
         "groupTextStyle=$groupTextStyle, " +
         "groupColor=$groupColor, " +
         "check=$check, " +
-        "disabledAlpha=$disabledAlpha)"
+        "disabledAlpha=$disabledAlpha, " +
+        "collisionPadding=$collisionPadding)"
 
     private fun values(): List<Any?> = listOf(
         container,
@@ -169,5 +175,6 @@ public class NativeSelectMenuStyle(
         groupColor,
         check,
         disabledAlpha,
+        collisionPadding,
     )
 }

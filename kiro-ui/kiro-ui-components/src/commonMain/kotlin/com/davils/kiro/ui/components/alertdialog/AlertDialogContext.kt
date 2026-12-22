@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.code.primitive
+package com.davils.kiro.ui.components.alertdialog
 
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
 
-internal fun Modifier.pressableCursor(enabled: Boolean = true): Modifier {
-    if (!enabled) return this
-    return pointerHoverIcon(PointerIcon.Hand)
-}
+@Immutable
+internal data class AlertDialogContext(val size: AlertDialogSize, val style: AlertDialogStyle)
+
+internal val LocalAlertDialog: ProvidableCompositionLocal<AlertDialogContext?> = staticCompositionLocalOf { null }

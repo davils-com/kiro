@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.davils.kiro.ui.components.menu.HighlightAnnouncement
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.AnchorPositionProvider
 import com.davils.kiro.ui.components.primitive.overlay.Side
@@ -56,10 +55,10 @@ import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
-import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.layerInput
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
@@ -73,8 +72,7 @@ internal fun <T> NativeSelectMenu(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val offset = with(LocalDensity.current) { style.offset.roundToPx() }
-    val provider = rememberMenuPosition(offset)
+    val provider = rememberMenuPosition(offset = style.offset, padding = style.collisionPadding)
     val options = entries.filterIsInstance<NativeSelectEntry.Option<T>>()
     val highlight = remember { OptionHighlight(options = options, first = indexOf(options, selected)) }
     highlight.options = options
@@ -183,16 +181,17 @@ private fun MenuOption(
 }
 
 @Composable
-private fun rememberMenuPosition(offset: Int): AnchorPositionProvider {
-    val edge = theme.spacing(steps = 1.25f)
-    val padding = with(LocalDensity.current) { edge.roundToPx() }
-    return remember(key1 = offset, key2 = padding) {
+private fun rememberMenuPosition(offset: Dp, padding: Dp): AnchorPositionProvider {
+    val density = LocalDensity.current
+    val side = with(density) { offset.roundToPx() }
+    val edge = with(density) { padding.roundToPx() }
+    return remember(key1 = side, key2 = edge) {
         AnchorPositionProvider(
             side = Side.Bottom,
             align = Align.Center,
-            sideOffset = offset,
+            sideOffset = side,
             alignOffset = 0,
-            padding = padding,
+            padding = edge,
         )
     }
 }

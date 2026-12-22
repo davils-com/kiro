@@ -49,7 +49,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
-import com.davils.kiro.ui.ai.conversation.conversationText
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.badge.Badge
@@ -70,6 +69,7 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.LocalInputModality
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
@@ -310,7 +310,7 @@ internal fun defaultQueueStyle(theme: Theme): QueueStyle {
         collapsible = components.resolve(CollapsibleStyleKey, theme).resolve(theme),
         headerHeight = theme.sizes.sm.height,
         headerGap = theme.sizes.xs.gap,
-        headerStyle = theme.conversationText(size = scale.sm, weight = FontWeight.Medium),
+        headerStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium),
         headerColor = colors.content.strong,
         expandedIcon = Lucide.ChevronDown,
         collapsedIcon = Lucide.ChevronRight,
@@ -322,11 +322,11 @@ internal fun defaultQueueStyle(theme: Theme): QueueStyle {
         itemPadding = theme.sizes.sm.padding,
         itemGap = theme.sizes.sm.gap,
         itemHover = colors.fill.hover,
-        textStyle = theme.conversationText(size = scale.sm),
+        textStyle = theme.textStyleOf(size = scale.sm),
         textColor = colors.content.strong,
         doneColor = colors.content.subtle,
         doneDecoration = TextDecoration.LineThrough,
-        descriptionStyle = theme.conversationText(size = scale.xs),
+        descriptionStyle = theme.textStyleOf(size = scale.xs),
         descriptionColor = colors.content.subtle,
         pendingIcon = Lucide.Circle,
         activeIcon = Lucide.CircleDot,

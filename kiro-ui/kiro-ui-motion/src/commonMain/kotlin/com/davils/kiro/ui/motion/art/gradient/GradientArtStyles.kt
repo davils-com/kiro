@@ -19,10 +19,10 @@ package com.davils.kiro.ui.motion.art.gradient
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
-import com.davils.kiro.ui.motion.color.darkAware
 
 private const val STRENGTH_LIGHT: Float = 0.2f
 private const val STRENGTH_DARK: Float = 0.3f

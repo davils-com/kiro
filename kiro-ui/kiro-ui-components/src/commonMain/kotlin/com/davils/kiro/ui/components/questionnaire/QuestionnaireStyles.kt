@@ -23,19 +23,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.ringColor
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Lucide
 
-private const val HALF: Float = 0.5f
 private const val CHECKED_BORDER: Float = 0.4f
 private const val DARK_CHOICE: Float = 0.2f
 private const val DARK_INDICATOR: Float = 0.3f
@@ -132,7 +131,7 @@ private fun defaultChoiceStyle(theme: Theme): QuestionnaireChoiceStyle {
         padding = PaddingValues(horizontal = theme.spacing(steps = 3f), vertical = theme.spacing(steps = 2.5f)),
         gap = theme.spacing(steps = 2.5f),
         container = theme.inputTint(DARK_CHOICE).takeIf { isDark } ?: Color.Transparent,
-        hover = colors.fill.soft.copy(alpha = HALF),
+        hover = colors.fill.faint,
         checkedContainer = colors.fill.soft,
         border = colors.stroke.field,
         checkedBorder = colors.accent.solid.copy(alpha = CHECKED_BORDER),
@@ -145,7 +144,7 @@ private fun defaultChoiceStyle(theme: Theme): QuestionnaireChoiceStyle {
         labelGap = theme.spacing(steps = 0.5f),
         descriptionColor = colors.content.subtle,
         indicatorSize = theme.spacing(steps = 4f),
-        indicatorShape = RoundedCornerShape(theme.spacing(steps = 1f)),
+        indicatorShape = RoundedCornerShape(theme.radii.xs),
         radioShape = CircleShape,
         indicatorOffset = theme.spacing(steps = 0.45f),
         indicatorBorder = colors.stroke.field,
@@ -166,5 +165,6 @@ private fun defaultChoiceStyle(theme: Theme): QuestionnaireChoiceStyle {
             family = typography.families.mono,
         ),
         shortcutColor = colors.content.subtle,
+        borderWidth = theme.borders.thin,
     )
 }

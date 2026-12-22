@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.components.primitive.interaction
 
 import androidx.compose.ui.Modifier
+import com.davils.kiro.ui.core.state.pressableCursor
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe

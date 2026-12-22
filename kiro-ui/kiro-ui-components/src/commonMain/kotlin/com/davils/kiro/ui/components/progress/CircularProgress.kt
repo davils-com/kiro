@@ -38,15 +38,15 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.translation.core.number.Decimal
-import com.davils.kiro.ui.components.primitive.motion.millisOf
-import com.davils.kiro.ui.components.primitive.motion.sizeTransition
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.motion.millisOf
+import com.davils.kiro.ui.core.motion.sizeTransition
+import com.davils.kiro.ui.core.typography.textStyleOf
 import kotlin.math.roundToInt
 
 private const val PERCENT: Float = 100f

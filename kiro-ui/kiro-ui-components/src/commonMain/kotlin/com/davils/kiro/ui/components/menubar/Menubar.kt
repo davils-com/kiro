@@ -46,7 +46,6 @@ import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuNesting
 import com.davils.kiro.ui.components.menu.MenuPanel
 import com.davils.kiro.ui.components.primitive.interaction.expandable
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
@@ -56,6 +55,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 
 /**
  * A row of menu triggers, each opening a dropdown menu below it.

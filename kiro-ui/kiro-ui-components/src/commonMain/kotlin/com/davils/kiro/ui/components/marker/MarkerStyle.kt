@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Dp
  * @property lineGap the extra space between the content and the lines of [MarkerVariant.Separator].
  * @property borderPadding the space between the content and the line of [MarkerVariant.Border].
  * @property minHeight the smallest height of the row.
+ * @property lineThickness the thickness of the line of a separator and of a border.
  * @since 1.0.0
  */
 @Immutable
@@ -44,6 +45,7 @@ public class MarkerStyle(
     public val lineGap: Dp,
     public val borderPadding: Dp,
     public val minHeight: Dp,
+    public val lineThickness: Dp,
 ) {
     /**
      * Returns a copy of this [MarkerStyle] with the given values replaced and every other value kept.
@@ -56,6 +58,7 @@ public class MarkerStyle(
      * @param lineGap the new value of [lineGap].
      * @param borderPadding the new value of [borderPadding].
      * @param minHeight the new value of [minHeight].
+     * @param lineThickness the new value of [lineThickness].
      * @return the copy.
      * @since 1.0.0
      */
@@ -68,6 +71,7 @@ public class MarkerStyle(
         lineGap: Dp = this.lineGap,
         borderPadding: Dp = this.borderPadding,
         minHeight: Dp = this.minHeight,
+        lineThickness: Dp = this.lineThickness,
     ): MarkerStyle = MarkerStyle(
         textStyle = textStyle,
         color = color,
@@ -77,6 +81,7 @@ public class MarkerStyle(
         lineGap = lineGap,
         borderPadding = borderPadding,
         minHeight = minHeight,
+        lineThickness = lineThickness,
     )
 
     override fun equals(other: Any?): Boolean = other is MarkerStyle && values() == other.values()
@@ -91,7 +96,8 @@ public class MarkerStyle(
         "lineColor=$lineColor, " +
         "lineGap=$lineGap, " +
         "borderPadding=$borderPadding, " +
-        "minHeight=$minHeight)"
+        "minHeight=$minHeight, " +
+        "lineThickness=$lineThickness)"
 
     private fun values(): List<Any?> = listOf(
         textStyle,
@@ -102,5 +108,6 @@ public class MarkerStyle(
         lineGap,
         borderPadding,
         minHeight,
+        lineThickness,
     )
 }

@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
-import com.davils.kiro.ui.ai.kit.typeOf
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.skeleton.Skeleton
@@ -49,6 +48,7 @@ import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.ImageSparkles
@@ -185,7 +185,7 @@ internal fun defaultGeneratedImageStyle(theme: Theme): GeneratedImageStyle = Gen
     loadingIconSize = theme.sizes.lg.icon,
     loadingColor = theme.colors.content.subtle,
     loadingText = AiTexts.generatedImage.loading.text(theme.formats),
-    loadingTextStyle = theme.typeOf(size = theme.typography.scale.xs),
+    loadingTextStyle = theme.textStyleOf(size = theme.typography.scale.xs),
     loadingGap = theme.sizes.sm.gap,
     actionsGap = theme.spacing(steps = 0.5f),
     actionsSpacing = theme.spacing(steps = 2f),

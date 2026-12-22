@@ -61,6 +61,7 @@ import io.kotest.matchers.shouldBe
 
 private const val MONTH: String = "Month"
 private const val QUARTER: Int = 4
+private const val INSET: Int = 10
 
 @OptIn(ExperimentalTestApi::class)
 class SegmentGroupTest : FunSpec({
@@ -239,6 +240,42 @@ class SegmentGroupTest : FunSpec({
                 val quarter = pixels.width / QUARTER
                 pixels[quarter, pixels.height / 2] shouldBe Color.Blue
                 pixels[pixels.width - quarter, pixels.height / 2] shouldBe Color.Red
+            }
+        }
+
+        test("covers the whole chosen segment inside the padding of the track") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        val style = segmentGroupStyle(SegmentGroupVariant.Default)
+                        SegmentGroup(
+                            selected = "a",
+                            onSelectedChange = {},
+                            modifier = Modifier.testTag(TAG),
+                            style = style.copy(
+                                padding = INSET.dp,
+                                shape = RectangleShape,
+                                trackColor = Color.Red,
+                                trackBorder = Border(width = 0.dp, color = Color.Transparent),
+                                indicatorColor = Color.Blue,
+                                indicatorShape = RectangleShape,
+                                indicatorBorder = Border(width = 0.dp, color = Color.Transparent),
+                            ),
+                        ) {
+                            segment(value = "a") {}
+                            segment(value = "b") {}
+                        }
+                    }
+                }
+
+                val group = onNodeWithTag(TAG)
+                val pixels = group.captureToImage().toPixelMap()
+                val middle = pixels.height / 2
+                pixels[INSET - 1, middle] shouldBe Color.Red
+                pixels[INSET, middle] shouldBe Color.Blue
+                pixels[INSET, INSET - 1] shouldBe Color.Red
+                pixels[INSET, INSET] shouldBe Color.Blue
+                pixels[INSET, pixels.height - INSET - 1] shouldBe Color.Blue
             }
         }
 

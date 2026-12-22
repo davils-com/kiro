@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.media.videoplayer
 
+import com.davils.kiro.ui.core.typography.clockOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration

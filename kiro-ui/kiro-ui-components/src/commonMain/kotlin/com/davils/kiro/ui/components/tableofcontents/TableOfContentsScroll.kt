@@ -20,8 +20,8 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.motion.sizeTransition
 
 /**
  * What a [TableOfContentsState] needs from the page it belongs to: how far the page is scrolled, and a way to scroll

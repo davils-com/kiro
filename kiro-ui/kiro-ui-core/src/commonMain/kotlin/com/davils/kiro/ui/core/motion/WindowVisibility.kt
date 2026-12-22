@@ -14,20 +14,25 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.motion.host
+package com.davils.kiro.ui.core.motion
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
+import com.davils.kore.core.annotation.DavilsInternal
 
-internal fun isShown(bounds: Rect, window: IntSize): Boolean {
-    val area = windowAreaOf(bounds = bounds, window = window)
-    val visible = bounds.intersect(area)
+/**
+ * Checks whether something is seen in its window, so that its motion can rest while it is not.
+ *
+ * @param bounds the bounds of it in the window.
+ * @param window the size of the window; one without an area counts as not known and hides nothing.
+ * @return whether a part of [bounds] lies in the window.
+ * @since 1.0.0
+ */
+@DavilsInternal
+public fun isShown(bounds: Rect, window: IntSize): Boolean {
+    val area = Rect(offset = Offset.Zero, size = window.toSize()).takeIf { window.width > 0 && window.height > 0 }
+    val visible = bounds.intersect(area ?: bounds)
     return visible.width > 0f && visible.height > 0f
-}
-
-private fun windowAreaOf(bounds: Rect, window: IntSize): Rect {
-    if (window.width <= 0 || window.height <= 0) return bounds
-    return Rect(offset = Offset.Zero, size = window.toSize())
 }

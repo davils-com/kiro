@@ -56,11 +56,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.toSize
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
-import com.davils.kiro.ui.media.disabledAlpha
 import com.davils.kiro.ui.media.texts.MediaTexts
 import kotlin.math.roundToInt
 

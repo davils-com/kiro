@@ -35,13 +35,13 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.springOf
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.effects.fixture.TAG
 import com.davils.kiro.ui.effects.fixture.Themed
 import com.davils.kiro.ui.effects.fixture.animated
 import com.davils.kiro.ui.effects.fixture.colorAt
 import com.davils.kiro.ui.effects.fixture.countOf
-import com.davils.kiro.ui.effects.springOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeGreaterThan

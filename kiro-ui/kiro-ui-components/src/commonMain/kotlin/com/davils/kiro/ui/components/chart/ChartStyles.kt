@@ -24,13 +24,13 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 private const val HALF: Float = 0.5f
 private const val BAND_PADDING: Float = 0.1f
@@ -124,7 +124,7 @@ private fun dashesOf(theme: Theme): List<Dp> {
     )
 }
 
-private fun markShapeOf(theme: Theme): Shape = RoundedCornerShape(theme.spacing(steps = 0.5f))
+private fun markShapeOf(theme: Theme): Shape = RoundedCornerShape(theme.radii.xs2)
 
 private fun defaultLegendStyle(theme: Theme): ChartLegendStyle = ChartLegendStyle(
     gap = theme.spacing(steps = 4f),

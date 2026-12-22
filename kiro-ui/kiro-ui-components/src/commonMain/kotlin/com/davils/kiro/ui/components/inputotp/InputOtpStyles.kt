@@ -21,19 +21,20 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import com.davils.kiro.ui.components.input.fieldColorsOf
 import com.davils.kiro.ui.components.primitive.colorTransition
-import com.davils.kiro.ui.components.primitive.darkAware
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.inputTint
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
+import com.davils.kiro.ui.core.color.darkAware
+import com.davils.kiro.ui.core.motion.Motion
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Minus
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration
 
 private const val INVALID_RING_LIGHT: Float = 0.2f
 private const val INVALID_RING_DARK: Float = 0.4f
@@ -104,11 +105,13 @@ internal fun defaultInputOtpStyle(theme: Theme): InputOtpStyle = InputOtpStyle(
         width = theme.borders.thin,
         height = theme.spacing(steps = 4f),
         color = theme.colors.content.strong,
-        period = 1.seconds.takeUnless { theme.motion.isReduced },
+        period = blinkOf(theme.motion),
     ),
     disabledAlpha = theme.disabledAlpha,
     colorAnimation = theme.colorTransition(),
 )
+
+private fun blinkOf(motion: Motion): Duration? = motion.durations.caretBlink.takeUnless { motion.isReduced }
 
 private fun slotColorsOf(theme: Theme): StateColors {
     val colors = fieldColorsOf(theme)

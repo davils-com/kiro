@@ -45,6 +45,8 @@ public fun Modifier.panel(style: PanelStyle): Modifier {
     return filled.padding(style.padding)
 }
 
+internal fun Theme.menuPanel(): PanelStyle = popoverPanel(padding = spacing(steps = 1f))
+
 internal fun Theme.popoverPanel(padding: Dp = spacing(steps = 2.5f), radius: Dp = radii.lg): PanelStyle = PanelStyle(
     container = colors.surface.overlay,
     content = colors.content.strong,

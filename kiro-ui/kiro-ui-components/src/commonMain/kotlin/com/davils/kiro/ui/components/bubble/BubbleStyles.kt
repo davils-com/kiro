@@ -24,21 +24,20 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.primitive.darkAware
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.ringColor
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.color.mix
 import com.davils.kiro.ui.core.color.toColor
 import com.davils.kiro.ui.core.color.toOklch
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 
-private const val HALF: Float = 0.5f
 private const val HOVER: Float = 0.8f
 private const val SHADE: Float = 0.05f
 private const val INPUT: Float = 0.3f
@@ -85,7 +84,7 @@ private val paints: Map<BubbleVariant, (Theme) -> BubblePaint> = mapOf(
     BubbleVariant.Ghost to { theme ->
         val colors = theme.colors
         val soft = colors.fill.soft
-        val hover = soft.copy(alpha = HALF).takeIf { theme.isDark } ?: soft
+        val hover = colors.fill.faint.takeIf { theme.isDark } ?: soft
         BubblePaint(container = Color.Transparent, content = colors.content.strong, hover = hover)
     },
     BubbleVariant.Destructive to { theme ->
@@ -157,6 +156,7 @@ internal fun defaultBubbleStyle(theme: Theme, variant: BubbleVariant): BubbleSty
         focusBorder = colors.stroke.focus,
         ring = theme.ringColor(),
         ringWidth = theme.focusRing.width,
+        borderWidth = theme.borders.thin,
         padding = PaddingValues(0.dp).takeIf { isGhost } ?: filledPaddingOf(theme),
         textStyle = theme.textStyleOf(size = size, lineHeight = theme.typography.leading.relaxed),
         maxWidthFraction = 1f.takeIf { isGhost } ?: MAX_WIDTH,

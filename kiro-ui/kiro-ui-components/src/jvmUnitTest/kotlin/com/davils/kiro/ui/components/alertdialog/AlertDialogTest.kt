@@ -17,13 +17,21 @@
 package com.davils.kiro.ui.components.alertdialog
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.dialog.DialogStyles
+import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.reducedMotion
@@ -44,24 +52,50 @@ private const val CONTINUE: String = "Continue"
 
 @OptIn(ExperimentalTestApi::class)
 class AlertDialogTest : FunSpec({
-    context("sizes") {
-        test("are 96 steps wide by default and 80 steps when small") {
+    context("alert dialog styles") {
+        test("follow the dialog style of the theme and take the width of their size") {
             val light = Theme.light()
+            val dialog = DialogStyles.Default.resolve(light)
+            val style = AlertDialogStyles.Default.resolve(theme = light, size = AlertDialogSize.Default)
+            val small = AlertDialogStyles.Default.resolve(theme = light, size = AlertDialogSize.Sm)
 
-            maxWidthOf(theme = light, size = AlertDialogSize.Default) shouldBe light.spacing(steps = 96f)
-            maxWidthOf(theme = light, size = AlertDialogSize.Sm) shouldBe light.spacing(steps = 80f)
-            shouldThrow<IllegalArgumentException> { maxWidthOf(theme = light, size = Unknown) }
+            style.dialog shouldBe dialog.copy(maxWidth = light.spacing(steps = 96f))
+            small.dialog shouldBe dialog.copy(maxWidth = light.spacing(steps = 80f))
+            style.mediaShape shouldBe RoundedCornerShape(light.radii.md)
+            style.mediaContainer shouldBe light.colors.fill.soft
+            shouldThrow<IllegalArgumentException> {
+                AlertDialogStyles.Default.resolve(theme = light, size = Unknown)
+            }
         }
 
-        test("derive the media and the gaps of the header from the spacing of the theme") {
+        test("derive the media and the gaps from the spacing of the theme") {
             val light = Theme.light()
             val wide = light.copy(spacing = Spacing(unit = light.spacing.unit * 2))
+            val style = AlertDialogStyles.Default.resolve(theme = light, size = AlertDialogSize.Default)
+            val doubled = AlertDialogStyles.Default.resolve(theme = wide, size = AlertDialogSize.Default)
 
-            mediaSizeOf(light) shouldBe light.spacing(steps = 10f)
-            mediaIconSizeOf(light) shouldBe light.spacing(steps = 6f)
-            mediaGapOf(light) shouldBe light.spacing(steps = 4f)
-            textGapOf(light) shouldBe light.spacing(steps = 1.5f)
-            mediaSizeOf(wide) shouldBe mediaSizeOf(light) * 2
+            style.mediaSize shouldBe light.spacing(steps = 10f)
+            style.mediaIconSize shouldBe light.spacing(steps = 6f)
+            style.mediaGap shouldBe light.spacing(steps = 4f)
+            style.textGap shouldBe light.spacing(steps = 1.5f)
+            doubled.mediaSize shouldBe style.mediaSize * 2
+        }
+
+        test("reach the parts of the dialog without being handed to them") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        val style = alertDialogStyle()
+                        AlertDialog(open = true, onOpenChange = {}, style = style.copy(mediaSize = 70.dp)) {
+                            AlertDialogHeader(media = { AlertDialogMedia(Modifier.testTag(TAG)) { Text("!") } }) {
+                                AlertDialogTitle(text = TITLE)
+                            }
+                        }
+                    }
+                }
+
+                onNodeWithTag(testTag = TAG, useUnmergedTree = true).assertWidthIsEqualTo(70.dp)
+            }
         }
     }
 

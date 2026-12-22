@@ -23,21 +23,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.davils.kiro.ui.components.primitive.colorTransition
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.ringColor
-import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.CircleX
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Upload
-import kotlin.time.Duration.Companion.seconds
 
 private const val HALF: Float = 0.5f
 
@@ -138,7 +137,7 @@ private fun defaultDropZoneStyle(theme: Theme): DropZoneStyle {
         descriptionStyle = description.copy(textAlign = TextAlign.Center),
         descriptionColor = colors.content.subtle,
         disabledAlpha = theme.disabledAlpha,
-        refusedDuration = 3.seconds,
+        refusedDuration = theme.motion.durations.refusal,
         title = texts.title.text(formats),
         overTitle = texts.over.text(formats),
         refusedTitle = texts.refused.text(formats),

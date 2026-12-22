@@ -27,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.code.disclosure.DisclosureContent
 import com.davils.kiro.ui.code.disclosure.DisclosureRow
 import com.davils.kiro.ui.code.disclosure.DisclosureStyleKey
-import com.davils.kiro.ui.code.primitive.textStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.badge.BadgeStyleKey
 import com.davils.kiro.ui.components.badge.BadgeVariant
@@ -49,6 +48,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.translation.text
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 /**
  * A collapsible container of one run of code: a header with the title and the state of the run, and tabs that show

@@ -19,12 +19,12 @@ package com.davils.kiro.ui.audio.waveform
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
-import com.davils.kiro.ui.audio.clockOf
 import com.davils.kiro.ui.audio.texts.AudioTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.clockOf
 import kotlin.time.Duration.Companion.seconds
 
 private const val PEAK_ALPHA: Float = 0.45f

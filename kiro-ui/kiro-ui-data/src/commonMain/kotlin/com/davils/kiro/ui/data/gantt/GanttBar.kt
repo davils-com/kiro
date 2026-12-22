@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
-import com.davils.kiro.ui.data.pressableCursor
+import com.davils.kiro.ui.core.state.pressableCursor
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
 

@@ -54,7 +54,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.motion.turnBy
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -66,17 +65,17 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.color.StatusColor
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.motion.millisOf
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
 import kotlinx.coroutines.delay
+import kotlin.time.Duration
 
 private const val FULL_TURN: Float = 360f
-private const val SPIN_MILLIS: Int = 1000
-private const val CLOSE_ICON_SCALE: Float = 0.75f
-private const val CLOSE_INSET: Int = 4
 
 @Composable
 internal fun ToastItem(
@@ -192,7 +191,7 @@ private fun ToastIcon(icon: IconGraphic, color: Color?, isSpinning: Boolean, sty
     val isMoving = isSpinning && !theme.motion.isReduced
     val tint = color ?: LocalContentColor.current
     CompositionLocalProvider(LocalIconStyle provides IconStyle(size = style.iconSize, color = tint)) {
-        Icon(icon = icon, contentDescription = null, modifier = spinOf(isMoving))
+        Icon(icon = icon, contentDescription = null, modifier = spinOf(isMoving = isMoving, style = style))
     }
 }
 
@@ -206,33 +205,33 @@ private fun CloseButton(style: ToastStyle, modifier: Modifier, onClick: () -> Un
     Box(
         modifier = modifier.then(
             Modifier
-                .padding(style.padding / CLOSE_INSET)
+                .padding(style.closeInset)
                 .size(style.closeSize.scaledWithText())
                 .semantics { contentDescription = label }
                 .then(press),
         ),
         contentAlignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalIconStyle provides IconStyle(size = style.iconSize * CLOSE_ICON_SCALE)) {
+        CompositionLocalProvider(LocalIconStyle provides IconStyle(size = style.closeIconSize)) {
             Icon(icon = style.closeIcon, contentDescription = null)
         }
     }
 }
 
 @Composable
-private fun spinOf(isMoving: Boolean): Modifier {
+private fun spinOf(isMoving: Boolean, style: ToastStyle): Modifier {
     if (!isMoving) return Modifier
-    return Modifier.turnBy(spinning())
+    return Modifier.turnBy(spinning(style.spinDuration))
 }
 
 @Composable
-private fun spinning(): State<Float> {
+private fun spinning(period: Duration): State<Float> {
     val transition = rememberInfiniteTransition()
     return transition.animateFloat(
         initialValue = 0f,
         targetValue = FULL_TURN,
         animationSpec = infiniteRepeatable(
-            animation = tween(SPIN_MILLIS, easing = LinearEasing),
+            animation = tween(durationMillis = millisOf(period), easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
     )

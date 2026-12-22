@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import com.davils.kiro.ui.ai.kit.typeOf
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
@@ -47,6 +46,7 @@ import com.davils.kiro.ui.components.tooltip.Tooltip
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.lucide.Copy
 import com.davils.kiro.ui.icons.lucide.Download
@@ -253,9 +253,9 @@ internal fun defaultArtifactStyle(theme: Theme): ArtifactStyle {
         headerHorizontalPadding = theme.sizes.md.padding,
         headerVerticalPadding = theme.spacing(steps = 2f),
         headerGap = theme.sizes.md.gap,
-        titleStyle = theme.typeOf(size = scale.sm, weight = FontWeight.Medium),
+        titleStyle = theme.textStyleOf(size = scale.sm, weight = FontWeight.Medium),
         titleColor = colors.content.strong,
-        descriptionStyle = theme.typeOf(size = scale.xs),
+        descriptionStyle = theme.textStyleOf(size = scale.xs),
         descriptionColor = colors.content.subtle,
         dividerColor = colors.stroke.hairline,
         dividerWidth = theme.borders.thin,

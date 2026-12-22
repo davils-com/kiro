@@ -16,23 +16,4 @@
 
 package com.davils.kiro.ui.ai.kit
 
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
-import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.core.typography.TextSize
-
 internal const val TABULAR: String = "tnum"
-
-internal fun Theme.typeOf(
-    size: TextSize,
-    weight: FontWeight = FontWeight.Normal,
-    family: FontFamily = typography.families.sans,
-): TextStyle = TextStyle(
-    fontFamily = family,
-    fontSize = size.fontSize,
-    lineHeight = size.lineHeight,
-    fontWeight = weight,
-    lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
-)

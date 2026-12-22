@@ -54,6 +54,12 @@ import androidx.compose.ui.unit.Dp
  * @property actionInset the distance of the actions from the top and the end edge of a vertical attachment.
  * @property groupGap the space between the attachments of an [AttachmentGroup].
  * @property dash the length of the dashes and of the gaps of the dashed outline of an idle attachment, in dp.
+ * @property borderWidth the width of the border and of the ring.
+ * @property verticalIconSize the size of the icon in the media of a vertical attachment.
+ * @property verticalContentInset the space at the sides of the content of a vertical attachment.
+ * @property descriptionGap the space above the description.
+ * @property actionGap the space between the actions.
+ * @property groupPadding the space above and below the attachments of a group.
  * @since 1.0.0
  */
 @Immutable
@@ -86,6 +92,12 @@ public class AttachmentStyle(
     public val actionInset: Dp,
     public val groupGap: Dp,
     public val dash: Float,
+    public val borderWidth: Dp,
+    public val verticalIconSize: Dp,
+    public val verticalContentInset: Dp,
+    public val descriptionGap: Dp,
+    public val actionGap: Dp,
+    public val groupPadding: Dp,
 ) {
     /**
      * Returns a copy of this [AttachmentStyle] with the given values replaced and every other value kept.
@@ -121,6 +133,12 @@ public class AttachmentStyle(
         actionInset: Dp = this.actionInset,
         groupGap: Dp = this.groupGap,
         dash: Float = this.dash,
+        borderWidth: Dp = this.borderWidth,
+        verticalIconSize: Dp = this.verticalIconSize,
+        verticalContentInset: Dp = this.verticalContentInset,
+        descriptionGap: Dp = this.descriptionGap,
+        actionGap: Dp = this.actionGap,
+        groupPadding: Dp = this.groupPadding,
     ): AttachmentStyle = AttachmentStyle(
         shape = shape,
         container = container,
@@ -150,6 +168,12 @@ public class AttachmentStyle(
         actionInset = actionInset,
         groupGap = groupGap,
         dash = dash,
+        borderWidth = borderWidth,
+        verticalIconSize = verticalIconSize,
+        verticalContentInset = verticalContentInset,
+        descriptionGap = descriptionGap,
+        actionGap = actionGap,
+        groupPadding = groupPadding,
     )
 
     override fun equals(other: Any?): Boolean = other is AttachmentStyle && values() == other.values()
@@ -184,7 +208,13 @@ public class AttachmentStyle(
         "pendingAlpha=$pendingAlpha, " +
         "actionInset=$actionInset, " +
         "groupGap=$groupGap, " +
-        "dash=$dash)"
+        "dash=$dash, " +
+        "borderWidth=$borderWidth, " +
+        "verticalIconSize=$verticalIconSize, " +
+        "verticalContentInset=$verticalContentInset, " +
+        "descriptionGap=$descriptionGap, " +
+        "actionGap=$actionGap, " +
+        "groupPadding=$groupPadding)"
 
     private fun values(): List<Any?> = listOf(
         shape,
@@ -215,5 +245,11 @@ public class AttachmentStyle(
         actionInset,
         groupGap,
         dash,
+        borderWidth,
+        verticalIconSize,
+        verticalContentInset,
+        descriptionGap,
+        actionGap,
+        groupPadding,
     )
 }

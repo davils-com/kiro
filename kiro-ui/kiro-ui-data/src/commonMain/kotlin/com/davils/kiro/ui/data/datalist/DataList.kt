@@ -33,9 +33,9 @@ import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.data.PairMetrics
 import com.davils.kiro.ui.data.PairsMeasurePolicy
-import com.davils.kiro.ui.data.textStyleOf
 
 private const val LABEL_STEPS: Float = 24f
 private const val LABEL_FRACTION: Float = 0.4f

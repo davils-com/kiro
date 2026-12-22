@@ -25,9 +25,9 @@ import com.davils.kiro.ui.components.spinner.SpinnerStyle
 import com.davils.kiro.ui.components.spinner.SpinnerStyleKey
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.CircleX
 import com.davils.kiro.ui.icons.lucide.Lucide
-import com.davils.kiro.ui.window.textStyleOf
 
 private const val FAILURE_LINES: Int = 4
 

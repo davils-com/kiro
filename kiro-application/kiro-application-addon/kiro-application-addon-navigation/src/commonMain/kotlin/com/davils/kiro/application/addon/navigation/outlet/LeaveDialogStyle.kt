@@ -18,8 +18,8 @@ package com.davils.kiro.application.addon.navigation.outlet
 
 import androidx.compose.runtime.Immutable
 import com.davils.kiro.ui.components.alertdialog.AlertDialogSize
+import com.davils.kiro.ui.components.alertdialog.AlertDialogStyle
 import com.davils.kiro.ui.components.button.ButtonVariant
-import com.davils.kiro.ui.components.dialog.DialogStyle
 
 /**
  * The look of a [LeaveDialog].
@@ -34,7 +34,7 @@ import com.davils.kiro.ui.components.dialog.DialogStyle
  */
 @Immutable
 public class LeaveDialogStyle(
-    public val dialog: DialogStyle,
+    public val dialog: AlertDialogStyle,
     public val size: AlertDialogSize,
     public val leaveVariant: ButtonVariant,
     public val stayVariant: ButtonVariant,
@@ -47,7 +47,7 @@ public class LeaveDialogStyle(
      * @since 1.0.0
      */
     public fun copy(
-        dialog: DialogStyle = this.dialog,
+        dialog: AlertDialogStyle = this.dialog,
         size: AlertDialogSize = this.size,
         leaveVariant: ButtonVariant = this.leaveVariant,
         stayVariant: ButtonVariant = this.stayVariant,

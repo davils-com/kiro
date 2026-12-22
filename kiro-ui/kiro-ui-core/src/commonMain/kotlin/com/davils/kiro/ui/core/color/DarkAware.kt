@@ -14,13 +14,22 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.components.primitive.interaction
+package com.davils.kiro.ui.core.color
 
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
+import com.davils.kiro.ui.core.Theme
+import com.davils.kore.core.annotation.DavilsInternal
 
-internal fun Modifier.pressableCursor(enabled: Boolean = true): Modifier {
-    if (!enabled) return this
-    return pointerHoverIcon(PointerIcon.Hand)
+/**
+ * Picks the value for the brightness of this theme.
+ *
+ * @param T the type of the value.
+ * @param light the value in a light theme.
+ * @param dark the value in a dark theme.
+ * @return [dark] in a dark theme and [light] otherwise.
+ * @since 1.0.0
+ */
+@DavilsInternal
+public fun <T> Theme.darkAware(light: T, dark: T): T {
+    if (isDark) return dark
+    return light
 }

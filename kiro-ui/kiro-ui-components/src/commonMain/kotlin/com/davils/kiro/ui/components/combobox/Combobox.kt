@@ -67,7 +67,6 @@ import com.davils.kiro.ui.components.menu.MenuKeys
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.expandable
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
@@ -81,6 +80,7 @@ import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
@@ -330,4 +330,5 @@ private fun lookOf(style: ComboboxStyle): SearchLook = SearchLook(
     emptyColor = style.emptyColor,
     emptyPadding = style.emptyPadding,
     separatorColor = style.menu.separatorColor,
+    separatorThickness = style.menu.separatorThickness,
 )

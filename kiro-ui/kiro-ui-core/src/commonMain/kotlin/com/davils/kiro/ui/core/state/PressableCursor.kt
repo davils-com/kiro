@@ -14,19 +14,22 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.ai.kit
+package com.davils.kiro.ui.core.state
 
-import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
-import com.davils.kiro.ui.core.Theme
-import kotlin.time.Duration
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import com.davils.kore.core.annotation.DavilsInternal
 
-internal fun <T> Theme.tweenOf(
-    duration: Duration = motion.durations.medium,
-    easing: Easing = motion.easings.standard,
-): FiniteAnimationSpec<T> {
-    if (motion.isReduced) return snap()
-    return tween(durationMillis = duration.inWholeMilliseconds.toInt(), easing = easing)
+/**
+ * Shows the hand over something that can be pressed.
+ *
+ * @param enabled whether it can be pressed; the cursor stays as it is otherwise.
+ * @return the modifier.
+ * @since 1.0.0
+ */
+@DavilsInternal
+public fun Modifier.pressableCursor(enabled: Boolean = true): Modifier {
+    if (!enabled) return this
+    return pointerHoverIcon(PointerIcon.Hand)
 }

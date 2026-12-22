@@ -25,9 +25,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -38,8 +38,6 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.dialog.BleedingFooter
 import com.davils.kiro.ui.components.dialog.DialogPanel
-import com.davils.kiro.ui.components.dialog.DialogStyle
-import com.davils.kiro.ui.components.dialog.dialogStyle
 import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
 import com.davils.kiro.ui.components.primitive.overlay.PaneDescription
 import com.davils.kiro.ui.components.primitive.overlay.PaneTitle
@@ -65,7 +63,7 @@ import com.davils.kiro.ui.icons.LocalIconStyle
  * @param size the size of the dialog.
  * @param style the style of the dialog.
  * @param content the content of the dialog, laid out in a column.
- * @throws IllegalArgumentException if [size] is neither [AlertDialogSize.Default] nor [AlertDialogSize.Sm].
+ * @throws IllegalArgumentException if [size] is one the styles of the theme do not know.
  * @since 1.0.0
  */
 @Composable
@@ -74,23 +72,24 @@ public fun AlertDialog(
     onOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     size: AlertDialogSize = AlertDialogSize.Default,
-    style: DialogStyle = dialogStyle(),
+    style: AlertDialogStyle = alertDialogStyle(size),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val width = maxWidthOf(theme = theme, size = size)
+    val dialog = style.dialog
+    val context = remember(key1 = size, key2 = style) { AlertDialogContext(size = size, style = style) }
     ModalLayer(
         isOpen = open,
         onDismiss = { onOpenChange(false) },
         isScrimDismissing = false,
-        scrim = style.scrim,
+        scrim = dialog.scrim,
         transitions = dialogTransitions(theme.motion),
         alignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalAlertDialogSize provides size) {
-            DialogPanel(modifier = modifier, style = style.copy(maxWidth = width)) {
+        CompositionLocalProvider(LocalAlertDialog provides context) {
+            DialogPanel(modifier = modifier, style = dialog) {
                 Column(
-                    modifier = Modifier.padding(style.panel.padding),
-                    verticalArrangement = Arrangement.spacedBy(style.gap),
+                    modifier = Modifier.padding(dialog.panel.padding),
+                    verticalArrangement = Arrangement.spacedBy(dialog.gap),
                     content = content,
                 )
             }
@@ -104,6 +103,7 @@ public fun AlertDialog(
  *
  * @param modifier the modifier of the header.
  * @param media the media of the header, such as an [AlertDialogMedia], or `null` for none.
+ * @param style the style whose gaps separate the media and the texts, by default the one of the dialog.
  * @param content the title and description of the header, laid out in a column.
  * @since 1.0.0
  */
@@ -111,14 +111,14 @@ public fun AlertDialog(
 public fun AlertDialogHeader(
     modifier: Modifier = Modifier,
     media: (@Composable () -> Unit)? = null,
+    style: AlertDialogStyle = partStyle(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val isCompact = LocalAlertDialogSize.current == AlertDialogSize.Sm
-    val textGap = textGapOf(theme)
+    val isCompact = LocalAlertDialog.current?.size == AlertDialogSize.Sm
     if (isCompact) {
         Column(
             modifier = modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(textGap),
+            verticalArrangement = Arrangement.spacedBy(style.textGap),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             media?.invoke()
@@ -126,29 +126,33 @@ public fun AlertDialogHeader(
         }
         return
     }
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(mediaGapOf(theme))) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(style.mediaGap)) {
         media?.invoke()
-        Column(verticalArrangement = Arrangement.spacedBy(textGap), content = content)
+        Column(verticalArrangement = Arrangement.spacedBy(style.textGap), content = content)
     }
 }
 
 /**
- * A square box with the muted color of the theme that holds an icon in the header of an [AlertDialog].
+ * A square box in the media color of the style that holds an icon in the header of an [AlertDialog].
  *
  * @param modifier the modifier of the box.
+ * @param style the look of the box, by default the one of the dialog.
  * @param content the content of the box, usually an icon, centered in it.
  * @since 1.0.0
  */
 @Composable
-public fun AlertDialogMedia(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val colors = theme.colors
+public fun AlertDialogMedia(
+    modifier: Modifier = Modifier,
+    style: AlertDialogStyle = partStyle(),
+    content: @Composable () -> Unit,
+) {
     Box(
         modifier = modifier
-            .size(mediaSizeOf(theme).scaledWithText())
-            .surface(shape = RoundedCornerShape(theme.radii.md), color = colors.fill.soft),
+            .size(style.mediaSize.scaledWithText())
+            .surface(shape = style.mediaShape, color = style.mediaContainer),
         contentAlignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalIconStyle provides IconStyle(size = mediaIconSizeOf(theme)), content = content)
+        CompositionLocalProvider(LocalIconStyle provides IconStyle(size = style.mediaIconSize), content = content)
     }
 }
 
@@ -157,16 +161,16 @@ public fun AlertDialogMedia(modifier: Modifier = Modifier, content: @Composable 
  *
  * @param text the title.
  * @param modifier the modifier of the title.
- * @param style the style of the dialog whose title style is used.
+ * @param style the style of the dialog whose title style is used, by default the enclosing one.
  * @since 1.0.0
  */
 @Composable
-public fun AlertDialogTitle(text: String, modifier: Modifier = Modifier, style: DialogStyle = dialogStyle()) {
+public fun AlertDialogTitle(text: String, modifier: Modifier = Modifier, style: AlertDialogStyle = partStyle()) {
     PaneTitle(text)
     Text(
         text = text,
         modifier = modifier.semantics { heading() },
-        style = style.titleStyle.copy(textAlign = alignOf(LocalAlertDialogSize.current)),
+        style = style.dialog.titleStyle.copy(textAlign = alignOf(LocalAlertDialog.current?.size)),
     )
 }
 
@@ -176,17 +180,18 @@ public fun AlertDialogTitle(text: String, modifier: Modifier = Modifier, style: 
  *
  * @param text the description.
  * @param modifier the modifier of the description.
- * @param style the style of the dialog whose description style and color are used.
+ * @param style the style of the dialog whose description style and color are used, by default the
+ * enclosing one.
  * @since 1.0.0
  */
 @Composable
-public fun AlertDialogDescription(text: String, modifier: Modifier = Modifier, style: DialogStyle = dialogStyle()) {
+public fun AlertDialogDescription(text: String, modifier: Modifier = Modifier, style: AlertDialogStyle = partStyle()) {
     PaneDescription(text)
     Text(
         text = text,
         modifier = modifier,
-        style = style.descriptionStyle.copy(textAlign = alignOf(LocalAlertDialogSize.current)),
-        color = style.descriptionColor,
+        style = style.dialog.descriptionStyle.copy(textAlign = alignOf(LocalAlertDialog.current?.size)),
+        color = style.dialog.descriptionColor,
     )
 }
 
@@ -195,17 +200,17 @@ public fun AlertDialogDescription(text: String, modifier: Modifier = Modifier, s
  * style, that aligns its actions to the end.
  *
  * @param modifier the modifier of the footer.
- * @param style the style of the dialog.
+ * @param style the style of the dialog, by default the one the footer is placed in.
  * @param content the actions of the footer, such as [AlertDialogAction] and [AlertDialogCancel].
  * @since 1.0.0
  */
 @Composable
 public fun AlertDialogFooter(
     modifier: Modifier = Modifier,
-    style: DialogStyle = dialogStyle(),
+    style: AlertDialogStyle = partStyle(),
     content: @Composable RowScope.() -> Unit,
 ) {
-    BleedingFooter(style = style, modifier = modifier, content = content)
+    BleedingFooter(style = style.dialog, modifier = modifier, content = content)
 }
 
 /**
@@ -250,11 +255,11 @@ public fun RowScope.AlertDialogCancel(
 
 @Composable
 private fun stretchOf(scope: RowScope): Modifier {
-    if (LocalAlertDialogSize.current != AlertDialogSize.Sm) return Modifier
+    if (LocalAlertDialog.current?.size != AlertDialogSize.Sm) return Modifier
     return with(scope) { Modifier.weight(1f) }
 }
 
-private fun alignOf(size: AlertDialogSize): TextAlign {
+private fun alignOf(size: AlertDialogSize?): TextAlign {
     if (size == AlertDialogSize.Sm) return TextAlign.Center
     return TextAlign.Start
 }

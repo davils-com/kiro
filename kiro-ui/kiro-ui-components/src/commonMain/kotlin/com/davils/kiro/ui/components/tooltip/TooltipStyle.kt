@@ -38,6 +38,7 @@ import kotlin.time.Duration
  * @property arrowRadius the corner radius of the arrow.
  * @property openDelay how long the pointer or the focus must stay before the tooltip opens.
  * @property closeDelay how long the tooltip stays open after the pointer or the focus has left.
+ * @property arrowInset how far the center of the arrow lies inside the edge of the panel.
  * @since 1.0.0
  */
 @Immutable
@@ -54,6 +55,7 @@ public class TooltipStyle(
     public val arrowRadius: Dp,
     public val openDelay: Duration,
     public val closeDelay: Duration,
+    public val arrowInset: Dp,
 ) {
     /**
      * Returns a copy of this [TooltipStyle] with the given values replaced and every other value kept.
@@ -70,6 +72,7 @@ public class TooltipStyle(
      * @param arrowRadius the new value of [arrowRadius].
      * @param openDelay the new value of [openDelay].
      * @param closeDelay the new value of [closeDelay].
+     * @param arrowInset the new value of [arrowInset].
      * @return the copy.
      * @since 1.0.0
      */
@@ -86,6 +89,7 @@ public class TooltipStyle(
         arrowRadius: Dp = this.arrowRadius,
         openDelay: Duration = this.openDelay,
         closeDelay: Duration = this.closeDelay,
+        arrowInset: Dp = this.arrowInset,
     ): TooltipStyle = TooltipStyle(
         container = container,
         content = content,
@@ -99,6 +103,7 @@ public class TooltipStyle(
         arrowRadius = arrowRadius,
         openDelay = openDelay,
         closeDelay = closeDelay,
+        arrowInset = arrowInset,
     )
 
     override fun equals(other: Any?): Boolean = other is TooltipStyle && values() == other.values()
@@ -117,7 +122,8 @@ public class TooltipStyle(
         "arrowSize=$arrowSize, " +
         "arrowRadius=$arrowRadius, " +
         "openDelay=$openDelay, " +
-        "closeDelay=$closeDelay)"
+        "closeDelay=$closeDelay, " +
+        "arrowInset=$arrowInset)"
 
     private fun values(): List<Any?> = listOf(
         container,
@@ -132,5 +138,6 @@ public class TooltipStyle(
         arrowRadius,
         openDelay,
         closeDelay,
+        arrowInset,
     )
 }

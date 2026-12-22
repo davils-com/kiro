@@ -32,6 +32,7 @@ import com.davils.kiro.ui.components.alertdialog.AlertDialogFooter
 import com.davils.kiro.ui.components.alertdialog.AlertDialogHeader
 import com.davils.kiro.ui.components.alertdialog.AlertDialogSize
 import com.davils.kiro.ui.components.alertdialog.AlertDialogTitle
+import com.davils.kiro.ui.components.alertdialog.alertDialogStyle
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.calendar.CalendarOptions
 import com.davils.kiro.ui.components.combobox.Combobox
@@ -39,6 +40,7 @@ import com.davils.kiro.ui.components.combobox.comboboxStyle
 import com.davils.kiro.ui.components.command.Command
 import com.davils.kiro.ui.components.command.commandStyle
 import com.davils.kiro.ui.components.contextmenu.ContextMenu
+import com.davils.kiro.ui.components.contextmenu.contextMenuStyle
 import com.davils.kiro.ui.components.datepicker.DatePicker
 import com.davils.kiro.ui.components.datepicker.datePickerStyle
 import com.davils.kiro.ui.components.dialog.Dialog
@@ -140,7 +142,11 @@ private fun Floating(label: String, isOdd: Boolean, tick: Int) {
     ) {
         item(label = label, onClick = {})
     }
-    ContextMenu(menu = { item(label = label, onClick = {}) }, modifier = Modifier, style = menuStyle()) { Text(label) }
+    ContextMenu(
+        menu = { item(label = label, onClick = {}) },
+        modifier = Modifier,
+        style = contextMenuStyle(),
+    ) { Text(label) }
     Menubar(modifier = Modifier, style = menubarStyle()) { menu(label = label) { item(label = label, onClick = {}) } }
     NavigationMenu(modifier = Modifier, style = navigationMenuStyle()) {
         item(label = label) {
@@ -212,13 +218,13 @@ private fun Modals(label: String, isOdd: Boolean, tick: Int) {
         onOpenChange = {},
         modifier = Modifier,
         size = AlertDialogSize.Sm,
-        style = dialogStyle(),
+        style = alertDialogStyle(),
     ) {
         AlertDialogHeader(modifier = Modifier, media = null) {
-            AlertDialogTitle(text = label, modifier = Modifier, style = dialogStyle())
-            AlertDialogDescription(text = label, modifier = Modifier, style = dialogStyle())
+            AlertDialogTitle(text = label, modifier = Modifier, style = alertDialogStyle())
+            AlertDialogDescription(text = label, modifier = Modifier, style = alertDialogStyle())
         }
-        AlertDialogFooter(modifier = Modifier, style = dialogStyle()) {
+        AlertDialogFooter(modifier = Modifier, style = alertDialogStyle()) {
             AlertDialogCancel(onClick = {}, modifier = Modifier, variant = ButtonVariant.Outline) { Text(label) }
             AlertDialogAction(onClick = {}, modifier = Modifier, variant = ButtonVariant.Default) { Text(label) }
         }

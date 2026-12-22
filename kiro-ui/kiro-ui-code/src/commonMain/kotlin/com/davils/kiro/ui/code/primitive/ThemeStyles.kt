@@ -18,29 +18,14 @@ package com.davils.kiro.ui.code.primitive
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.unit.TextUnit
 import com.davils.kiro.ui.components.badge.BadgeStyle
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.StatusColor
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.core.typography.TextSize
-
-internal fun Theme.textStyleOf(
-    size: TextSize,
-    weight: FontWeight = FontWeight.Normal,
-    lineHeight: TextUnit = size.lineHeight,
-    family: FontFamily = typography.families.sans,
-): TextStyle = TextStyle(
-    fontFamily = family,
-    fontSize = size.fontSize,
-    lineHeight = lineHeight,
-    fontWeight = weight,
-    lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
-)
+import com.davils.kiro.ui.core.typography.textStyleOf
 
 internal fun Theme.codeStyleOf(size: TextSize, weight: FontWeight = FontWeight.Normal): TextStyle =
     textStyleOf(size = size, weight = weight, family = typography.families.mono)

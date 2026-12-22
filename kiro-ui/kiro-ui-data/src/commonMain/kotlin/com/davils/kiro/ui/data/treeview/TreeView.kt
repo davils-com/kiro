@@ -51,8 +51,10 @@ import com.davils.kiro.ui.components.checkbox.Checkbox
 import com.davils.kiro.ui.components.checkbox.CheckboxStyleKey
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.fadeTransition
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.data.TreeFocus
 import com.davils.kiro.ui.data.TreeList
 import com.davils.kiro.ui.data.TreeLook
@@ -60,8 +62,6 @@ import com.davils.kiro.ui.data.TreeNode
 import com.davils.kiro.ui.data.TreeRow
 import com.davils.kiro.ui.data.TreeState
 import com.davils.kiro.ui.data.TreeTexts
-import com.davils.kiro.ui.data.fadeTransition
-import com.davils.kiro.ui.data.textStyleOf
 import com.davils.kiro.ui.data.texts.DataTexts
 import com.davils.kiro.ui.data.treeColors
 import com.davils.kiro.ui.data.treeSelectedColors

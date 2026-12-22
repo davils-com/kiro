@@ -18,6 +18,7 @@ package com.davils.kiro.ui.motion.color
 
 import androidx.compose.ui.graphics.Color
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.color.darkAware
 import com.davils.kiro.ui.core.color.mix
 import com.davils.kiro.ui.core.color.oklch
 import com.davils.kiro.ui.core.color.toOklch

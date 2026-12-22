@@ -27,13 +27,13 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.motion.art.geometry.OrbitArt
 import com.davils.kiro.ui.motion.art.geometry.OrbitArtStyleKey
 import com.davils.kiro.ui.motion.scene.Scene
 import com.davils.kiro.ui.motion.scene.scene
 import com.davils.kiro.ui.window.splash.defaultSplashFailureStyle
 import com.davils.kiro.ui.window.splash.splashLabelsOf
-import com.davils.kiro.ui.window.textStyleOf
 
 private const val CENTER: Float = 0.5f
 private const val VEIL_ALPHA: Float = 0.92f

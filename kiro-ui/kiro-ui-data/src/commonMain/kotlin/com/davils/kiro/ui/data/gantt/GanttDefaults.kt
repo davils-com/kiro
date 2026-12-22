@@ -19,12 +19,12 @@ package com.davils.kiro.ui.data.gantt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.fadeTransition
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
-import com.davils.kiro.ui.data.fadeTransition
-import com.davils.kiro.ui.data.textStyleOf
+import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.data.texts.DataTexts
 
 private const val SIDEBAR_STEPS: Float = 56f

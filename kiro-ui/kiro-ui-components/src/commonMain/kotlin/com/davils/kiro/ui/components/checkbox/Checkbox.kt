@@ -35,18 +35,18 @@ import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.checkColors
 import com.davils.kiro.ui.components.primitive.checkedColors
 import com.davils.kiro.ui.components.primitive.colorTransition
-import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.interaction.Target
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
-import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.disabledAlpha
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StateColors
 import com.davils.kiro.ui.icons.Icon
@@ -130,7 +130,7 @@ public fun Checkbox(
 
 internal fun defaultCheckboxStyle(theme: Theme): CheckboxStyle = CheckboxStyle(
     size = theme.spacing(steps = 4f),
-    shape = RoundedCornerShape(theme.spacing(steps = 1f)),
+    shape = RoundedCornerShape(theme.radii.xs),
     colors = theme.checkColors(),
     checkedColors = theme.checkedColors(),
     borderWidth = theme.borders.thin,
