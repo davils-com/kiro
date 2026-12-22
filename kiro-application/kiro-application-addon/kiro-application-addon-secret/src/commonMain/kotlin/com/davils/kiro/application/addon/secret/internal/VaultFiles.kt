@@ -24,6 +24,7 @@ import com.davils.katalog.core.readBytes
 import com.davils.katalog.core.write
 import com.davils.kiro.application.addon.secret.Limits
 import com.davils.kiro.application.addon.secret.SecretFailure
+import com.davils.kiro.application.addon.secret.document.internal.VaultDocument
 import kotlinx.io.bytestring.ByteString
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -45,10 +46,11 @@ internal class VaultFiles(private val files: FileSystem) {
         is FileResult.Failure -> missing(found.failure)
     }
 
-    suspend fun read(): ByteString? {
+    suspend fun read(): KeptVault? {
         val stamp = stamp() ?: return null
         if (stamp.size > Limits.MAX_VAULT_BYTES) refuse(SecretFailure.Damaged)
-        return answered(files.readBytes(vault))
+        val bytes = answered(files.readBytes(vault))
+        return KeptVault(document = VaultDocument.read(bytes), stamp = stamp)
     }
 
     suspend fun write(bytes: ByteString): FileStamp {

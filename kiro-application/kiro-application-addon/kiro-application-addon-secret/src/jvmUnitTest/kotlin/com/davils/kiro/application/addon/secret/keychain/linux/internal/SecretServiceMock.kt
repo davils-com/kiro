@@ -41,6 +41,8 @@ internal class SecretServiceMock(
     private val peer: ByteArray? = null,
     private val isSilent: Boolean = false,
     private val isConfused: Boolean = false,
+    private val refusal: String? = null,
+    private val isForged: Boolean = false,
 ) {
     private val random: SecureRandom = SecureRandom()
     private val kept: MutableMap<String, Pair<Map<String, String>, ByteArray>> = linkedMapOf()
@@ -52,7 +54,8 @@ internal class SecretServiceMock(
         val reader = call.reader()
         when (call.member) {
             "Hello", "AddMatch" -> reply(call)
-            "StartServiceByName" -> call.takeIf { hasService }?.let { known -> reply(known) } ?: refuse(call)
+            "StartServiceByName" -> start(call)
+            "GetNameOwner" -> reply(call) { string(":1.7") }
             "OpenSession" -> session(call, reader)
             "ReadAlias" -> reply(call) { string(COLLECTION.takeIf { hasCollection } ?: NOTHING) }
             "SearchItems" -> search(call, reader)
@@ -62,6 +65,11 @@ internal class SecretServiceMock(
             "CreateItem" -> create(call, reader)
             "Delete" -> delete(call)
         }
+    }
+
+    private fun DbusMock.start(call: DbusMessage) {
+        if (hasService) return reply(call)
+        refuse(call, checkNotNull(refusal))
     }
 
     private fun DbusMock.delete(call: DbusMessage) {
@@ -102,8 +110,16 @@ internal class SecretServiceMock(
     private fun DbusMock.prompt(call: DbusMessage) {
         reply(call)
         isLocked = isDismissing
-        signal(path = PROMPT, interfaceName = "org.freedesktop.Secret.Prompt", member = "Completed") {
-            boolean(isDismissing)
+        if (isForged) {
+            completed(path = "$PROMPT/other", isDismissed = false)
+            completed(path = PROMPT, isDismissed = false, sender = ":1.66")
+        }
+        completed(path = PROMPT, isDismissed = isDismissing)
+    }
+
+    private fun DbusMock.completed(path: String, isDismissed: Boolean, sender: String = ":1.7") {
+        signal(path = path, interfaceName = "org.freedesktop.Secret.Prompt", member = "Completed", sender = sender) {
+            boolean(isDismissed)
             variant("s") { string("") }
         }
     }

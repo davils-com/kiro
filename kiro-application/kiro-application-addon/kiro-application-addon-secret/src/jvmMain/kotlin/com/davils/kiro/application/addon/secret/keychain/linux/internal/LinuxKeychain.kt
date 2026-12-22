@@ -17,6 +17,9 @@
 
 package com.davils.kiro.application.addon.secret.keychain.linux.internal
 
+import com.davils.katalog.files.Disk
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.exists
 import com.davils.kiro.application.addon.secret.keychain.Keychain
 import com.davils.kiro.application.addon.secret.keychain.KeychainEntry
 import com.davils.kiro.application.addon.secret.keychain.KeychainFailure
@@ -56,7 +59,7 @@ internal class LinuxKeychain(
     private suspend fun <T> connected(block: suspend (SecretServiceClient) -> T): Outcome<T, KeychainFailure> {
         val path = DbusAddress.of(environment)
         val connection = path?.let { found -> DbusConnection.open(found, dispatcher, timeout) }
-        val opened = connection ?: return Outcome.Failure(KeychainFailure.Absent)
+        val opened = connection ?: return Outcome.Failure(missing(path))
         val client = SecretServiceClient(connection = opened, random = random, promptTimeout = promptTimeout)
         val answer = attempted {
             coroutineScope {
@@ -71,6 +74,12 @@ internal class LinuxKeychain(
             }
         }
         return answer.fold(onSuccess = { value -> Outcome.Success(value) }, onFailure = ::refused)
+    }
+
+    private suspend fun missing(path: FilePath?): KeychainFailure {
+        val socket = path?.let { found -> Disk(dispatcher).file(found) }
+        val isThere = socket?.exists() ?: false
+        return KeychainFailure.Unavailable.takeIf { isThere } ?: KeychainFailure.Absent
     }
 
     private fun refused(cause: Throwable): Outcome<Nothing, KeychainFailure> =

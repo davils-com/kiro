@@ -614,3 +614,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   behind it, also while its shortest time runs, and take its place in one step. A window that starts hidden no longer
   keeps the start screen for five seconds.
 - The splash screen follows the size of the texts while it is open.
+- Secrets: the keychain learns the revision of every change again. After the keys were created or replaced once, each
+  later change failed to record it, so that an old vault file was no longer told from the current one.
+- Secrets: a vault that another process changes while it is opened is read again instead of refused as a rollback, and
+  replacing the keys twice no longer loses the only key when the disk fails in between.
+- Secrets: on Linux a Secret Service that does not answer or does not start is `Unavailable` instead of absent, so that
+  no vault with a weaker protection takes its place, and only the answer of the own prompt unlocks the collection.
+- Secrets: in the browser a key takes its place only for the vault it was created for, and an aborted change of the key
+  store is told instead of waiting forever.

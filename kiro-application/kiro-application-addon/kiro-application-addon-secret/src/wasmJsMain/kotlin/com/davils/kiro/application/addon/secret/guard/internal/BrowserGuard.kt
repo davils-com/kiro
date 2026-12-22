@@ -37,14 +37,14 @@ internal class BrowserGuard(private val service: String) : KeyGuard {
 
     override suspend fun create(): Guarded {
         val id = answered { BrowserKeys.create(store = service, slot = NEXT) }
-        return Guarded(service = serviceOf(id), parameters = id.encodeToByteString(), onCommit = { promote() })
+        return Guarded(service = serviceOf(id), parameters = id.encodeToByteString(), onCommit = { promote(id) })
     }
 
     override suspend fun open(parameters: ByteString, isOpening: suspend (KeyManagementService) -> Boolean): Guarded {
         val id = parameters.decodeToString()
         val slot = answered { BrowserKeys.slotOf(store = service, id = id) }
         if (slot.isEmpty()) refuse(SecretFailure.KeyLost)
-        if (slot == NEXT) promote()
+        if (slot == NEXT) promote(id)
         return Guarded(service = serviceOf(id), parameters = parameters)
     }
 
@@ -52,8 +52,8 @@ internal class BrowserGuard(private val service: String) : KeyGuard {
         answered { BrowserKeys.forget(service) }
     }
 
-    private suspend fun promote() {
-        answered { BrowserKeys.promote(store = service, from = NEXT, to = CURRENT) }
+    private suspend fun promote(id: String) {
+        answered { BrowserKeys.promote(store = service, id = id, from = NEXT, to = CURRENT) }
     }
 
     private fun serviceOf(id: String): KeyManagementService = BrowserKeyService(store = service, id = id)

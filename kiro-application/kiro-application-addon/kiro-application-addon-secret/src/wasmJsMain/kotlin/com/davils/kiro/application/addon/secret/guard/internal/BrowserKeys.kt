@@ -27,8 +27,8 @@ internal object BrowserKeys {
 
     suspend fun slotOf(store: String, id: String): String = textOf(found(store, id))
 
-    suspend fun promote(store: String, from: String, to: String) {
-        val _ = textOf(moved(store, from, to))
+    suspend fun promote(store: String, id: String, from: String, to: String) {
+        val _ = textOf(moved(store, id, from, to))
     }
 
     suspend fun forget(store: String) {
@@ -60,7 +60,7 @@ internal object BrowserKeys {
                     const change = opening.result.transaction('keys', 'readwrite');
                     change.objectStore('keys').put({ id, key }, slot);
                     change.oncomplete = () => { opening.result.close(); done(id); };
-                    change.onerror = () => { opening.result.close(); failed(change.error); };
+                    change.onabort = () => { opening.result.close(); failed(change.error); };
                 };
             });
         })""",
@@ -81,14 +81,14 @@ private external fun created(store: String, slot: String): Promise<JsString>
                 asked.onsuccess = () => { if (asked.result && asked.result.id === id) slot = name; };
             }
             reading.oncomplete = () => { opening.result.close(); done(slot); };
-            reading.onerror = () => { opening.result.close(); failed(reading.error); };
+            reading.onabort = () => { opening.result.close(); failed(reading.error); };
         };
     })""",
 )
 private external fun found(store: String, id: String): Promise<JsString>
 
 @JsFun(
-    """(store, from, to) => new Promise((done, failed) => {
+    """(store, id, from, to) => new Promise((done, failed) => {
         const opening = globalThis.indexedDB.open('kiro-keys-' + store, 1);
         opening.onupgradeneeded = () => opening.result.createObjectStore('keys');
         opening.onerror = () => failed(opening.error);
@@ -97,16 +97,16 @@ private external fun found(store: String, id: String): Promise<JsString>
             const keys = change.objectStore('keys');
             const asked = keys.get(from);
             asked.onsuccess = () => {
-                if (!asked.result) return;
+                if (!asked.result || asked.result.id !== id) return;
                 keys.put(asked.result, to);
                 keys.delete(from);
             };
             change.oncomplete = () => { opening.result.close(); done(to); };
-            change.onerror = () => { opening.result.close(); failed(change.error); };
+            change.onabort = () => { opening.result.close(); failed(change.error); };
         };
     })""",
 )
-private external fun moved(store: String, from: String, to: String): Promise<JsString>
+private external fun moved(store: String, id: String, from: String, to: String): Promise<JsString>
 
 @JsFun(
     """(store) => new Promise((done, failed) => {

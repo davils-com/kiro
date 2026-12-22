@@ -26,10 +26,15 @@ internal class MemoryKeychain(var failure: KeychainFailure? = null) : Keychain {
 
     var refused: String? = null
 
-    override suspend fun load(entry: KeychainEntry): Outcome<SecretBytes?, KeychainFailure> =
-        answer { kept[entry.account]?.copy() }
+    var onAccess: suspend (String) -> Unit = {}
+
+    override suspend fun load(entry: KeychainEntry): Outcome<SecretBytes?, KeychainFailure> {
+        onAccess(entry.account)
+        return answer { kept[entry.account]?.copy() }
+    }
 
     override suspend fun store(entry: KeychainEntry, secret: SecretBytes): Outcome<Unit, KeychainFailure> {
+        onAccess(entry.account)
         if (entry.account == refused) return Outcome.Failure(KeychainFailure.Unavailable)
         return answer { kept[entry.account] = secret.copy() }
     }

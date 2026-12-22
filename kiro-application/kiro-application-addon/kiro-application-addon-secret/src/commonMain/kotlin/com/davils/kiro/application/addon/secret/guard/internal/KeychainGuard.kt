@@ -101,10 +101,15 @@ internal class KeychainGuard(
     }
 
     private suspend fun promote(id: ByteString) {
-        val key = keyOf(entry = next, id = id) ?: refuse(SecretFailure.KeyLost)
+        val key = keyOf(entry = next, id = id) ?: return assured(id)
         val packed = key.use { secret -> packed(id.toByteArray(), secret) }
         packed.use { secret -> answered(keychain.store(current, secret)) }
         answered(keychain.delete(next))
+    }
+
+    private suspend fun assured(id: ByteString) {
+        val key = keyOf(entry = current, id = id) ?: refuse(SecretFailure.KeyLost)
+        key.destroy()
     }
 
     private suspend fun keyOf(entry: KeychainEntry, id: ByteString): SecretBytes? {

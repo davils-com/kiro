@@ -50,6 +50,11 @@ private const val NOTHING: String = "/"
 
 private const val PAIR: Int = 8
 
+private val absences: Set<String> = setOf(
+    "org.freedesktop.DBus.Error.ServiceUnknown",
+    "org.freedesktop.DBus.Error.NameHasNoOwner",
+)
+
 internal class SecretServiceClient(
     private val connection: DbusConnection,
     private val random: SecureRandom,
@@ -57,6 +62,7 @@ internal class SecretServiceClient(
 ) {
     private val completed: Channel<DbusMessage> = Channel(Channel.BUFFERED)
     private var session: String = NOTHING
+    private var owner: String? = null
     private var key: TransferKey? = null
 
     fun heard(signal: DbusMessage) {
@@ -66,12 +72,14 @@ internal class SecretServiceClient(
     }
 
     suspend fun begin() {
-        val _ = bus(member = "Hello") ?: refuse(KeychainFailure.Absent)
-        val _ = bus(member = "StartServiceByName", signature = "su") {
+        bus(member = "Hello")
+        bus(member = "StartServiceByName", signature = "su") {
             string(NAME)
             int(0)
-        } ?: refuse(KeychainFailure.Absent)
-        val _ = bus(member = "AddMatch", signature = "s") { string(RULE) }
+        }
+        bus(member = "AddMatch", signature = "s") { string(RULE) }
+        val named = bus(member = "GetNameOwner", signature = "s") { string(NAME) }
+        owner = named.reader().string()
         val offer = TransferKey.Offer(random)
         val answer = service(member = "OpenSession", signature = "sv") {
             string(TransferKey.ALGORITHM)
@@ -157,9 +165,16 @@ internal class SecretServiceClient(
     private suspend fun confirmed(prompt: String, failure: KeychainFailure = KeychainFailure.Denied) {
         if (prompt == NOTHING) return
         val _ = called(path = prompt, interfaceName = PROMPT, member = "Prompt", signature = "s") { string("") }
-        val answer = withTimeoutOrNull(promptTimeout) { completed.receive() }
+        val answer = withTimeoutOrNull(promptTimeout) { answerTo(prompt) }
         val isDismissed = answer?.run { reader().int() != 0 } ?: true
         if (isDismissed) refuse(failure)
+    }
+
+    private tailrec suspend fun answerTo(prompt: String): DbusMessage {
+        val signal = completed.receive()
+        val isAnswer = signal.path == prompt && signal.sender == owner && signal.interfaceName == PROMPT
+        if (isAnswer) return signal
+        return answerTo(prompt)
     }
 
     private fun propertiesOf(entry: KeychainEntry): Map<String, Pair<String, DbusWriter.() -> Unit>> = mapOf(
@@ -173,17 +188,20 @@ internal class SecretServiceClient(
         "account" to entry.account,
     )
 
-    private suspend fun bus(member: String, signature: String = "", write: DbusWriter.() -> Unit = {}): DbusMessage? =
-        connection.call(
-            DbusCall(
-                destination = BUS,
-                path = "/org/freedesktop/DBus",
-                interfaceName = BUS,
-                member = member,
-                signature = signature,
-                write = write,
-            ),
+    private suspend fun bus(member: String, signature: String = "", write: DbusWriter.() -> Unit = {}): DbusMessage {
+        val call = DbusCall(
+            destination = BUS,
+            path = "/org/freedesktop/DBus",
+            interfaceName = BUS,
+            member = member,
+            signature = signature,
+            write = write,
         )
+        val answer = connection.answer(call) ?: refuse(KeychainFailure.Unavailable)
+        if (answer.type == DbusMessage.REPLY) return answer
+        val isAbsent = answer.errorName in absences
+        refuse(KeychainFailure.Absent.takeIf { isAbsent } ?: KeychainFailure.Unavailable)
+    }
 
     private suspend fun service(member: String, signature: String, write: DbusWriter.() -> Unit): DbusReader =
         called(path = ROOT, interfaceName = SERVICE, member = member, signature = signature, write = write)

@@ -30,6 +30,8 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.milliseconds
 
+private const val ERROR: String = "org.freedesktop.DBus.Error"
+
 private val Entry: KeychainEntry = KeychainEntry(service = "s", account = "a")
 
 private val Value: SecretBytes = SecretBytes.copyOf(byteArrayOf(1, 2, 3))
@@ -60,12 +62,28 @@ class LinuxKeychainTest : FunSpec({
         test("is absent without a bus, without a service and without a collection") {
             val alone = LinuxKeychain(environment = { null })
             alone.load(Entry).failureOrNull() shouldBe KeychainFailure.Absent
-            withService(SecretServiceMock(hasService = false)) { keychain ->
+            withService(SecretServiceMock(hasService = false, refusal = "$ERROR.ServiceUnknown")) { keychain ->
                 keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Absent
             }
             withService(SecretServiceMock(hasCollection = false)) { keychain ->
                 keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Absent
                 keychain.store(Entry, Value).failureOrNull() shouldBe KeychainFailure.Absent
+            }
+        }
+
+        test("that is there but does not start is unavailable, never absent") {
+            withService(SecretServiceMock(hasService = false, refusal = "$ERROR.TimedOut")) { keychain ->
+                keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Unavailable
+            }
+            withBus(DbusMock(greeting = "REJECTED") {}) { keychain ->
+                keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Unavailable
+            }
+        }
+
+        test("listens to no answer but the one of its own prompt") {
+            val service = SecretServiceMock(isLocked = true, isDismissing = true, isForged = true)
+            withService(service) { keychain ->
+                keychain.store(Entry, Value).failureOrNull() shouldBe KeychainFailure.Locked
             }
         }
 

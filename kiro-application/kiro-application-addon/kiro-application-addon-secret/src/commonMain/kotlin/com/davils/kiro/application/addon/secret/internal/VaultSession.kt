@@ -137,7 +137,7 @@ internal class VaultSession(
         val found = known?.let { open -> store.refreshed(open, isForced) }
         if (known != null && found == null) dismiss()
         if (found != null) return adopt(found)
-        val result = guarded { store.open() }
+        val result = guarded { store.open(isHeld = isForced) }
         val isRecorded = recorded(AuditEntries.OPEN, VAULT, result)
         return when (result) {
             is Outcome.Success -> admitted(result.value, isRecorded)

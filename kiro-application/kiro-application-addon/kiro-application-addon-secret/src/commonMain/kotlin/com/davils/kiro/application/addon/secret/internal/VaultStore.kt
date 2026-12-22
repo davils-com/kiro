@@ -36,18 +36,21 @@ internal class VaultStore(
     private val random: RandomSource,
     private val telemetry: SecretTelemetry,
 ) {
-    suspend fun open(isRestored: Boolean = false): OpenVault {
-        val bytes = files.read()
-        return bytes?.let { found -> opened(found, isRestored) } ?: files.exclusively { created(isRestored) }
+    tailrec suspend fun open(isRestored: Boolean = false, isHeld: Boolean = false): OpenVault {
+        val kept = files.read()
+        val opened = kept?.let { found -> opened(kept = found, isRestored = isRestored, isHeld = isHeld) }
+        val found = opened ?: ::created.takeIf { kept == null }?.let { create -> held(isHeld) { create() } }
+        return found ?: open(isRestored = isRestored, isHeld = isHeld)
     }
 
     suspend fun refreshed(vault: OpenVault, isForced: Boolean = false): OpenVault? {
-        val stamp = files.stamp() ?: refuse(SecretFailure.Vanished)
-        if (stamp == vault.stamp && !isForced) return vault
-        val document = VaultDocument.read(files.read() ?: refuse(SecretFailure.Vanished))
+        val found = files.stamp() ?: refuse(SecretFailure.Vanished)
+        if (found == vault.stamp && !isForced) return vault
+        val kept = files.read() ?: refuse(SecretFailure.Vanished)
+        val document = kept.document
         val known = vault.document
         val isSame = document.header.vaultId == known.header.vaultId && document.keyset == known.keyset
-        return vault.takeIf { isSame }?.let { found -> followed(found, document, stamp) }
+        return vault.takeIf { isSame }?.let { same -> followed(same, document, kept.stamp) }
     }
 
     suspend fun save(
@@ -68,6 +71,7 @@ internal class VaultStore(
     suspend fun <T> exclusively(block: suspend () -> T): T = files.exclusively(block)
 
     suspend fun rotated(vault: OpenVault): OpenVault {
+        vault.guarded.commit()
         val guarded = vault.guarded.takeUnless { vault.guard.isRenewable } ?: vault.guard.create()
         val keyset = cipher.createKeyset()
         val next = keeping(vault, guarded, keyset) {
@@ -121,9 +125,13 @@ internal class VaultStore(
         )
     }
 
-    private suspend fun created(isRestored: Boolean): OpenVault {
-        val bytes = files.read()
-        if (bytes != null) return opened(bytes, isRestored)
+    private suspend fun <T> held(isHeld: Boolean, block: suspend () -> T): T {
+        if (isHeld) return block()
+        return files.exclusively(block)
+    }
+
+    private suspend fun created(): OpenVault? {
+        if (files.stamp() != null) return null
         val guard = guards.forNew()
         if (guard.isKnown()) refuse(SecretFailure.Vanished)
         val guarded = guard.create()
@@ -155,43 +163,60 @@ internal class VaultStore(
         return written(draft, document, directory)
     }
 
-    private suspend fun opened(bytes: ByteString, isRestored: Boolean): OpenVault {
-        val document = VaultDocument.read(bytes)
+    private suspend fun opened(kept: KeptVault, isRestored: Boolean, isHeld: Boolean): OpenVault? {
+        val document = kept.document
         val header = document.header
         val guard = guards.trusted(header.protection)
         val guarded = guard.open(header.parameters) { service ->
             cipher.isOpening(wrapped = document.keyset, service = service, vaultId = header.vaultId)
         }
         var keyset: Keyset? = null
-        var isOpened = false
+        var accepted: OpenVault? = null
         try {
             val found = cipher.unwrap(wrapped = document.keyset, service = guarded.service, vaultId = header.vaultId)
             keyset = found
-            val recorded = recordedOf(guarded, header.vaultId, isRestored)
-            if (recorded > header.revision && !isRestored) refuse(SecretFailure.Rollback)
             val vault = OpenVault(
                 document = document,
                 directory = directoryOf(document, found),
                 keyset = found,
                 guard = guard,
                 guarded = guarded,
-                stamp = files.stamp(),
+                stamp = kept.stamp,
             )
-            val accepted = vault.takeUnless { recorded > header.revision } ?: overtaking(vault, recorded)
-            if (recorded < header.revision) remember(accepted)
-            isOpened = true
+            accepted = accepted(vault = vault, isRestored = isRestored, isHeld = isHeld)
             return accepted
         } finally {
-            if (!isOpened) {
+            if (accepted == null) {
                 guarded.wipe()
                 keyset?.let(cipher::wipe)
             }
         }
     }
 
-    private suspend fun recordedOf(guarded: Guarded, vaultId: ByteString, isRestored: Boolean): Long {
-        val ledger = guarded.ledger ?: return 0
-        val found = guarded { ledger.current(vaultId) }
+    private tailrec suspend fun accepted(vault: OpenVault, isRestored: Boolean, isHeld: Boolean): OpenVault? {
+        val revision = vault.document.header.revision
+        val recorded = recordedOf(vault, isRestored)
+        if (recorded == revision) return vault
+        val settled = held(isHeld) { settled(vault, isRestored) }
+        if (settled != null) return settled
+        val current = refreshed(vault, isForced = true) ?: return null
+        return accepted(vault = current, isRestored = isRestored, isHeld = isHeld)
+    }
+
+    private suspend fun settled(vault: OpenVault, isRestored: Boolean): OpenVault? {
+        if (files.stamp() != vault.stamp) return null
+        val revision = vault.document.header.revision
+        val recorded = recordedOf(vault, isRestored)
+        if (recorded > revision && !isRestored) refuse(SecretFailure.Rollback)
+        if (recorded > revision) return overtaking(vault, recorded)
+        remember(vault)
+        return vault
+    }
+
+    private suspend fun recordedOf(vault: OpenVault, isRestored: Boolean): Long {
+        val header = vault.document.header
+        val ledger = vault.guarded.ledger ?: return header.revision
+        val found = guarded { ledger.current(header.vaultId) }
         val failure = (found as? Outcome.Failure)?.failure
         val isOther = failure == SecretFailure.Rollback && isRestored
         if (failure != null && !isOther) refuse(failure)
