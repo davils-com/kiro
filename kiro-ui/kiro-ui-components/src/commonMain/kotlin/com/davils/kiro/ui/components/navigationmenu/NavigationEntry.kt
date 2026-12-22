@@ -19,6 +19,7 @@ package com.davils.kiro.ui.components.navigationmenu
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.menu.MenuEntry
 
 @Immutable
@@ -28,6 +29,7 @@ internal data class NavigationEntry(
     val onClick: (() -> Unit)?,
     val isActive: Boolean,
     val menu: List<MenuEntry>? = null,
+    val width: Dp? = null,
 ) {
     val hasPanel: Boolean
         get() = content != null || menu != null

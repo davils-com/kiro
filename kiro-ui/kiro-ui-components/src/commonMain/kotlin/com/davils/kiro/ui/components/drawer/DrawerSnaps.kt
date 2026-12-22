@@ -25,7 +25,7 @@ import androidx.compose.runtime.setValue
 import kotlin.math.abs
 
 @Stable
-internal class DrawerSnaps(private val points: List<Float>) {
+internal class DrawerSnaps(private val points: List<Float>, private val size: Float? = null) {
     init {
         require(points.isNotEmpty()) { "A drawer needs at least one snap point." }
     }
@@ -35,14 +35,22 @@ internal class DrawerSnaps(private val points: List<Float>) {
 
     private var fraction: Float by mutableFloatStateOf(points.first())
 
+    private val stops: List<Float>
+        get() {
+            val fixed = size?.let { height -> listOf(height.coerceAtMost(available)) }
+            return fixed ?: points.map { point -> point * available }
+        }
+
     val isAway: Boolean
-        get() = fraction < points.first()
+        get() = shown < stops.first()
 
     val shown: Float
         get() = fraction * available
 
     fun measure(space: Float) {
-        if (space != available) available = space
+        if (space == available) return
+        available = space
+        if (size != null) hold(stops.first())
     }
 
     fun drag(by: Float) {
@@ -50,9 +58,8 @@ internal class DrawerSnaps(private val points: List<Float>) {
     }
 
     fun targetOf(dismissFraction: Float): Float? {
-        val first = points.first() * available
-        if (shown < first * (1f - dismissFraction)) return null
-        return points.map { point -> point * available }.minBy { stop -> abs(stop - shown) }
+        if (shown < stops.first() * (1f - dismissFraction)) return null
+        return stops.minBy { stop -> abs(stop - shown) }
     }
 
     suspend fun settle(target: Float, spec: FiniteAnimationSpec<Float>) {
@@ -60,7 +67,7 @@ internal class DrawerSnaps(private val points: List<Float>) {
     }
 
     suspend fun rest(spec: FiniteAnimationSpec<Float>) {
-        settle(target = points.first() * available, spec = spec)
+        settle(target = stops.first(), spec = spec)
     }
 
     private fun hold(height: Float) {

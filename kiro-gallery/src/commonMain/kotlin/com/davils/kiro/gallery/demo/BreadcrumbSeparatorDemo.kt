@@ -23,17 +23,17 @@ import com.davils.kiro.ui.components.breadcrumb.BreadcrumbLink
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbPage
 import com.davils.kiro.ui.components.breadcrumb.BreadcrumbSeparator
 import com.davils.kiro.ui.components.breadcrumb.breadcrumbStyle
+import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Slash
 
 @Composable
 internal fun BreadcrumbSeparatorDemo() {
-    val slashed = breadcrumbStyle().copy(separatorIcon = Lucide.Slash)
-    Breadcrumb {
+    Breadcrumb(style = breadcrumbStyle().copy(separatorIcon = Lucide.Slash)) {
         BreadcrumbItem { BreadcrumbLink(text = "Home", onClick = {}) }
-        BreadcrumbSeparator(style = slashed)
+        BreadcrumbSeparator()
         BreadcrumbItem { BreadcrumbLink(text = "Components", onClick = {}) }
-        BreadcrumbSeparator(style = slashed)
+        BreadcrumbSeparator { Text("·") }
         BreadcrumbItem { BreadcrumbPage(text = "Breadcrumb") }
     }
 }

@@ -16,19 +16,26 @@
 
 package com.davils.kiro.ui.components.popover
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
@@ -105,6 +112,23 @@ class PopoverTest : FunSpec({
                 onNodeWithText(TITLE).performClick()
                 waitForIdle()
                 onNodeWithText(TITLE).assertDoesNotExist()
+            }
+        }
+    }
+
+    context("width") {
+        test("comes from the caller") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Popover(expanded = true, onExpandedChange = {}, trigger = { Text(OPEN) }, width = 400.dp) {
+                            Box(modifier = Modifier.fillMaxWidth().testTag(TITLE))
+                        }
+                    }
+                }
+
+                val inset = Theme.light().popoverPanel().padding * 2
+                onNodeWithTag(TITLE).assertWidthIsEqualTo(400.dp - inset)
             }
         }
     }

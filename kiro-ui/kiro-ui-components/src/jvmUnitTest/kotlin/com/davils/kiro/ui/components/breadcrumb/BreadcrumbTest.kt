@@ -18,15 +18,19 @@ package com.davils.kiro.ui.components.breadcrumb
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
+import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
@@ -118,6 +122,25 @@ class BreadcrumbTest : FunSpec({
             }
 
             visited shouldBe THEMES
+        }
+    }
+
+    context("handed down") {
+        test("gives its style to its parts and takes a separator of the caller") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Breadcrumb(style = breadcrumbStyle().copy(ellipsisBox = 60.dp)) {
+                            BreadcrumbItem { BreadcrumbEllipsis(contentDescription = MORE) }
+                            BreadcrumbSeparator { Text("/") }
+                            BreadcrumbItem { BreadcrumbPage(text = PAGE) }
+                        }
+                    }
+                }
+
+                onNodeWithContentDescription(MORE).assertWidthIsEqualTo(60.dp)
+                onNodeWithText("/").assertExists()
+            }
         }
     }
 })

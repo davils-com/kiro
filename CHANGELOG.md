@@ -569,6 +569,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   back to a fixed offset where the platform has no time zone database, and a row receives its offset (#31).
 - UI media: `QrCodeStyles.Themed` draws a QR code in the colors of the theme (#34).
 - UI core: `Colors.media`, the color behind a video that does not fill its frame (#35).
+- UI components: The parts of a `Breadcrumb` follow its style, and `BreadcrumbSeparator` takes a separator of your own
+  (#1).
+- UI components: `size` of `Sheet` and `Drawer`, and their body parts `SheetBody` and `DrawerBody` (#2).
+- UI components: `width` of `Popover`, `HoverCard` and the items of a `NavigationMenu`, whose panels have a width from
+  the style, and `HoverCardStyle.placement` (#3).
+- UI components: Checkboxes and radio items of a menu take an icon, radio items a shortcut and submenus a variant (#5).
 
 ### Changed
 

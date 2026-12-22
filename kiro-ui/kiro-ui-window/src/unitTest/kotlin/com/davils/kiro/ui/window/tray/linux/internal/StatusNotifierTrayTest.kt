@@ -210,7 +210,7 @@ class StatusNotifierTrayTest : FunSpec({
                     item("Open_file", shortcut = KeyShortcut(key = Key.O, ctrl = true, shift = true)),
                     NativeMenuEntry.Separator,
                     checkbox {},
-                    NativeMenuEntry.Radio(label = "Dark", isSelected = false, isEnabled = false) {},
+                    NativeMenuEntry.Radio(label = "Dark", isSelected = false, isEnabled = false, shortcut = null) {},
                     NativeMenuEntry.Menu(label = "More", isEnabled = true, entries = listOf(item("Deep"))),
                 )
                 isShown()

@@ -41,6 +41,7 @@ import com.davils.kiro.ui.core.style.Border
  * @property edgeInset the part of the height of the window that a drawer at the top or bottom edge never covers.
  * @property sectionPadding the padding of the header and the footer.
  * @property headerGap the space between the parts of the header.
+ * @property bodyGap the gap between the children of a [DrawerBody].
  * @property footerGap the space between the parts of the footer.
  * @property titleStyle the text style of the title.
  * @property descriptionStyle the text style of the description.
@@ -67,6 +68,7 @@ public class DrawerStyle(
     public val edgeInset: Dp,
     public val sectionPadding: Dp,
     public val headerGap: Dp,
+    public val bodyGap: Dp,
     public val footerGap: Dp,
     public val titleStyle: TextStyle,
     public val descriptionStyle: TextStyle,
@@ -92,6 +94,7 @@ public class DrawerStyle(
      * @param edgeInset the new value of [edgeInset].
      * @param sectionPadding the new value of [sectionPadding].
      * @param headerGap the new value of [headerGap].
+     * @param bodyGap the new value of [bodyGap].
      * @param footerGap the new value of [footerGap].
      * @param titleStyle the new value of [titleStyle].
      * @param descriptionStyle the new value of [descriptionStyle].
@@ -117,6 +120,7 @@ public class DrawerStyle(
         edgeInset: Dp = this.edgeInset,
         sectionPadding: Dp = this.sectionPadding,
         headerGap: Dp = this.headerGap,
+        bodyGap: Dp = this.bodyGap,
         footerGap: Dp = this.footerGap,
         titleStyle: TextStyle = this.titleStyle,
         descriptionStyle: TextStyle = this.descriptionStyle,
@@ -139,6 +143,7 @@ public class DrawerStyle(
         edgeInset = edgeInset,
         sectionPadding = sectionPadding,
         headerGap = headerGap,
+        bodyGap = bodyGap,
         footerGap = footerGap,
         titleStyle = titleStyle,
         descriptionStyle = descriptionStyle,
@@ -167,6 +172,7 @@ public class DrawerStyle(
         "edgeInset=$edgeInset, " +
         "sectionPadding=$sectionPadding, " +
         "headerGap=$headerGap, " +
+        "bodyGap=$bodyGap, " +
         "footerGap=$footerGap, " +
         "titleStyle=$titleStyle, " +
         "descriptionStyle=$descriptionStyle, " +
@@ -190,6 +196,7 @@ public class DrawerStyle(
         edgeInset,
         sectionPadding,
         headerGap,
+        bodyGap,
         footerGap,
         titleStyle,
         descriptionStyle,

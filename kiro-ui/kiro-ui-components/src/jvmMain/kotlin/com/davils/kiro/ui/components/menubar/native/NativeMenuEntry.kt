@@ -135,6 +135,7 @@ public sealed interface NativeMenuEntry {
      * @property label the text of the item.
      * @property isSelected whether the item is the selected one of its group.
      * @property isEnabled whether the item can be chosen.
+     * @property shortcut the keyboard shortcut of the item, or `null` for none.
      * @property onSelect called when the item is chosen.
      * @since 1.0.0
      */
@@ -143,6 +144,7 @@ public sealed interface NativeMenuEntry {
         public val label: String,
         public val isSelected: Boolean,
         public val isEnabled: Boolean,
+        public val shortcut: KeyShortcut?,
         public val onSelect: () -> Unit,
     ) : NativeMenuEntry {
         /**
@@ -151,6 +153,7 @@ public sealed interface NativeMenuEntry {
          * @param label the new value of [label].
          * @param isSelected the new value of [isSelected].
          * @param isEnabled the new value of [isEnabled].
+         * @param shortcut the new value of [shortcut].
          * @param onSelect the new value of [onSelect].
          * @return the copy.
          * @since 1.0.0
@@ -159,17 +162,28 @@ public sealed interface NativeMenuEntry {
             label: String = this.label,
             isSelected: Boolean = this.isSelected,
             isEnabled: Boolean = this.isEnabled,
+            shortcut: KeyShortcut? = this.shortcut,
             onSelect: () -> Unit = this.onSelect,
-        ): Radio = Radio(label = label, isSelected = isSelected, isEnabled = isEnabled, onSelect = onSelect)
+        ): Radio = Radio(
+            label = label,
+            isSelected = isSelected,
+            isEnabled = isEnabled,
+            shortcut = shortcut,
+            onSelect = onSelect,
+        )
 
         override fun equals(other: Any?): Boolean = other is Radio && values() == other.values()
 
         override fun hashCode(): Int = values().hashCode()
 
-        override fun toString(): String =
-            "Radio(label=$label, isSelected=$isSelected, isEnabled=$isEnabled, onSelect=$onSelect)"
+        override fun toString(): String = "Radio(" +
+            "label=$label, " +
+            "isSelected=$isSelected, " +
+            "isEnabled=$isEnabled, " +
+            "shortcut=${shortcut ?: "null"}, " +
+            "onSelect=$onSelect)"
 
-        private fun values(): List<Any?> = listOf(label, isSelected, isEnabled, onSelect)
+        private fun values(): List<Any?> = listOf(label, isSelected, isEnabled, shortcut, onSelect)
     }
 
     /**

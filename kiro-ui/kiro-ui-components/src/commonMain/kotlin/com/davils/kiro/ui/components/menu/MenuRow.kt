@@ -47,7 +47,6 @@ import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.icons.Icon
-import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
 import com.davils.kore.core.annotation.DavilsInternal
@@ -60,7 +59,7 @@ internal fun MenuRow(
     onHover: () -> Unit,
     onActivate: () -> Unit,
 ) {
-    val isDestructive = (entry as? MenuEntry.Action)?.isDestructive == true
+    val isDestructive = entry.isDestructive
     val content = contentOf(isHighlighted = isHighlighted, isDestructive = isDestructive, style = style)
     val container = containerOf(isHighlighted = isHighlighted, isDestructive = isDestructive, style = style)
     Box(
@@ -84,10 +83,10 @@ internal fun MenuRow(
                 horizontalArrangement = Arrangement.spacedBy(style.gap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                iconOf(entry)?.let { icon -> Icon(icon = icon, contentDescription = null) }
+                entry.icon?.let { icon -> Icon(icon = icon, contentDescription = null) }
                 Text(text = entry.label, maxLines = 1.linesScaledWithText())
                 Spacer(modifier = Modifier.weight(1f))
-                shortcutOf(entry)?.let { shortcut ->
+                entry.shortcut?.let { shortcut ->
                     Text(
                         text = shortcut,
                         style = style.shortcutStyle,
@@ -144,20 +143,6 @@ private fun interactionOf(entry: MenuEntry.Interactive, onActivate: () -> Unit):
             .pressableCursor(enabled = entry.isEnabled)
             .clickable(enabled = entry.isEnabled, role = Role.Button, onClick = onActivate)
     }
-}
-
-private fun iconOf(entry: MenuEntry.Interactive): IconGraphic? = when (entry) {
-    is MenuEntry.Action -> entry.icon
-    is MenuEntry.Sub -> entry.icon
-    is MenuEntry.Check -> null
-    is MenuEntry.Radio -> null
-}
-
-private fun shortcutOf(entry: MenuEntry.Interactive): String? = when (entry) {
-    is MenuEntry.Action -> entry.shortcut
-    is MenuEntry.Check -> entry.shortcut
-    is MenuEntry.Radio -> null
-    is MenuEntry.Sub -> null
 }
 
 private fun isMarked(entry: MenuEntry.Interactive): Boolean = when (entry) {

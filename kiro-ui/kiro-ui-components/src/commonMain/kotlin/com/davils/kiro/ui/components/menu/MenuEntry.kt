@@ -26,6 +26,11 @@ internal sealed interface MenuEntry {
         val label: String
         val isEnabled: Boolean
         val isInset: Boolean
+        val icon: IconGraphic?
+        val shortcut: String?
+            get() = null
+        val isDestructive: Boolean
+            get() = false
     }
 
     @Immutable
@@ -33,9 +38,9 @@ internal sealed interface MenuEntry {
         override val label: String,
         val onClick: () -> Unit,
         override val isEnabled: Boolean,
-        val icon: IconGraphic?,
-        val shortcut: String?,
-        val isDestructive: Boolean,
+        override val icon: IconGraphic?,
+        override val shortcut: String?,
+        override val isDestructive: Boolean,
         override val isInset: Boolean,
     ) : Interactive
 
@@ -45,7 +50,8 @@ internal sealed interface MenuEntry {
         val isChecked: Boolean,
         val onCheckedChange: (Boolean) -> Unit,
         override val isEnabled: Boolean,
-        val shortcut: String?,
+        override val icon: IconGraphic?,
+        override val shortcut: String?,
         override val isInset: Boolean,
     ) : Interactive
 
@@ -57,15 +63,18 @@ internal sealed interface MenuEntry {
         override val isEnabled: Boolean,
         override val isInset: Boolean,
         val isClosing: Boolean = false,
+        override val icon: IconGraphic? = null,
+        override val shortcut: String? = null,
     ) : Interactive
 
     @Immutable
     data class Sub(
         override val label: String,
-        val icon: IconGraphic?,
+        override val icon: IconGraphic?,
         override val isEnabled: Boolean,
         override val isInset: Boolean,
         val entries: List<MenuEntry>,
+        override val isDestructive: Boolean = false,
     ) : Interactive
 
     @Immutable

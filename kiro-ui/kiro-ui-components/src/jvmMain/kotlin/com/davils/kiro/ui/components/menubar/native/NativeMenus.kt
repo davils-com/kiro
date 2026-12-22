@@ -72,6 +72,7 @@ private fun nativeEntryOf(entry: MenuEntry): NativeMenuEntry = when (entry) {
             label = entry.label,
             isSelected = entry.isSelected,
             isEnabled = entry.isEnabled,
+            shortcut = entry.shortcut?.let(ShortcutParser::parse),
             onSelect = entry.onSelect,
         )
     }

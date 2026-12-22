@@ -16,6 +16,7 @@
 
 package com.davils.kiro.gallery.demo
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,9 +35,9 @@ private val components: List<Pair<String, String>> = listOf(
 @Composable
 internal fun NavigationMenuPanelDemo() {
     NavigationMenu {
-        item(label = "Components") {
+        item(label = "Components", width = 320.dp) {
             components.forEach { [title, description] ->
-                NavigationMenuLink(onClick = {}, modifier = Modifier.width(280.dp)) {
+                NavigationMenuLink(onClick = {}, modifier = Modifier.fillMaxWidth()) {
                     Text(title)
                     Text(description, color = theme.colors.content.subtle)
                 }

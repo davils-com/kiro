@@ -60,6 +60,7 @@ internal class TrayMenuScopeImpl(
         checked: Boolean,
         onCheckedChange: (Boolean) -> Unit,
         enabled: Boolean,
+        icon: IconGraphic?,
         shortcut: String?,
         isInset: Boolean,
     ) {
@@ -68,6 +69,7 @@ internal class TrayMenuScopeImpl(
             checked = checked,
             onCheckedChange = { value -> calls.contained(name = ENTRY) { onCheckedChange(value) } },
             enabled = enabled,
+            icon = icon,
             shortcut = shortcut,
             isInset = isInset,
         )
@@ -79,6 +81,8 @@ internal class TrayMenuScopeImpl(
         selected: T,
         onSelect: (T) -> Unit,
         enabled: Boolean,
+        icon: IconGraphic?,
+        shortcut: String?,
         isInset: Boolean,
     ) {
         scope.radio(
@@ -87,6 +91,8 @@ internal class TrayMenuScopeImpl(
             selected = selected,
             onSelect = { chosen -> calls.contained(name = ENTRY) { onSelect(chosen) } },
             enabled = enabled,
+            icon = icon,
+            shortcut = shortcut,
             isInset = isInset,
         )
     }
@@ -95,10 +101,11 @@ internal class TrayMenuScopeImpl(
         label: String,
         icon: IconGraphic?,
         enabled: Boolean,
+        variant: MenuItemVariant,
         isInset: Boolean,
         content: MenuScope.() -> Unit,
     ) {
-        scope.sub(label = label, icon = icon, enabled = enabled, isInset = isInset) {
+        scope.sub(label = label, icon = icon, enabled = enabled, variant = variant, isInset = isInset) {
             val inner = TrayMenuScopeImpl(
                 scope = this,
                 session = session,

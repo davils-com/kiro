@@ -37,7 +37,9 @@ import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
+import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuItemVariant
+import com.davils.kiro.ui.components.menu.MenuScopeImpl
 import com.davils.kiro.ui.components.menu.MenuStyles
 import com.davils.kiro.ui.components.primitive.tintedDestructive
 import com.davils.kiro.ui.components.text.Text
@@ -199,6 +201,21 @@ class DropdownMenuTest : FunSpec({
 
             picked shouldBe TEAMS
             isOpen shouldBe false
+        }
+    }
+
+    context("parts of the entries") {
+        test("are the same for checkboxes, radio items and submenus") {
+            val scope = MenuScopeImpl()
+            scope.checkbox(label = EMAIL, checked = true, onCheckedChange = {}, icon = Lucide.User)
+            scope.radio(label = TEAMS, value = 1, selected = 1, onSelect = {}, icon = Lucide.User, shortcut = "Ctrl+T")
+            scope.sub(label = MORE, variant = MenuItemVariant.Destructive) { item(label = PROFILE, onClick = {}) }
+
+            val [check, radio, sub] = scope.entries.filterIsInstance<MenuEntry.Interactive>()
+            check.icon shouldBe Lucide.User
+            radio.icon shouldBe Lucide.User
+            radio.shortcut shouldBe "Ctrl+T"
+            sub.isDestructive shouldBe true
         }
     }
 })

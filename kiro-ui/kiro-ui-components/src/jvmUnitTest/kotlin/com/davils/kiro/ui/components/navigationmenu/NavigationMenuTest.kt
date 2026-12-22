@@ -16,12 +16,18 @@
 
 package com.davils.kiro.ui.components.navigationmenu
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -29,6 +35,8 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
@@ -36,6 +44,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.ControlDensity
 import com.davils.kiro.ui.core.spacing.ControlSizes
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -200,6 +209,29 @@ class NavigationMenuTest : FunSpec({
                 onNodeWithText(COMPONENTS).performMouseInput { click(center) }
                 waitForIdle()
                 onNodeWithText(ALERT).assertDoesNotExist()
+            }
+        }
+    }
+
+    context("panel width") {
+        test("comes from the item, or else from the style") {
+            mapOf<Dp?, Dp>(null to 256.dp, 400.dp to 400.dp).forEach { [width, expected] ->
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            NavigationMenu {
+                                item(label = COMPONENTS, width = width) {
+                                    Box(modifier = Modifier.fillMaxWidth().testTag(ALERT))
+                                }
+                            }
+                        }
+                    }
+
+                    onNodeWithText(COMPONENTS).performClick()
+                    waitForIdle()
+                    val inset = Theme.light().spacing(steps = 1f) * 2
+                    onNodeWithTag(ALERT).assertWidthIsEqualTo(expected - inset)
+                }
             }
         }
     }

@@ -89,6 +89,7 @@ internal fun defaultDrawerStyle(theme: Theme): DrawerStyle {
         edgeInset = theme.spacing(steps = 24f),
         sectionPadding = sheet.sectionPadding,
         headerGap = sheet.headerGap,
+        bodyGap = theme.spacing(steps = 3f),
         footerGap = sheet.footerGap,
         titleStyle = sheet.titleStyle,
         descriptionStyle = sheet.descriptionStyle,

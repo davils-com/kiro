@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +51,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.menu.MenuController
@@ -178,7 +180,7 @@ private fun EntryPanel(
     NavigationPanel(
         isOpen = isOpen,
         style = style,
-        isFramed = entry.menu == null,
+        width = (entry.width ?: style.panelWidth).takeIf { entry.menu == null },
         onHover = onHover,
         onDismiss = onOutside,
         content = content,
@@ -207,7 +209,7 @@ private fun menuPanelOf(
 private fun NavigationPanel(
     isOpen: Boolean,
     style: NavigationMenuStyle,
-    isFramed: Boolean,
+    width: Dp?,
     onHover: (Boolean) -> Unit,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
@@ -222,7 +224,7 @@ private fun NavigationPanel(
             LocalContentColor provides style.panel.content,
             LocalTextStyle provides style.linkTextStyle,
         ) {
-            val frame = Modifier.panel(style.panel).takeIf { isFramed } ?: Modifier
+            val frame = width?.let { wide -> Modifier.width(wide.scaledWithText()).panel(style.panel) } ?: Modifier
             Column(modifier = Modifier.hoverTracking(onHover = onHover).then(frame), content = content)
         }
     }

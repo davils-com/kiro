@@ -16,7 +16,9 @@
 
 package com.davils.kiro.gallery.demo
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.components.navigationmenu.NavigationMenu
 import com.davils.kiro.ui.components.navigationmenu.NavigationMenuLink
 import com.davils.kiro.ui.components.text.Text
@@ -25,12 +27,12 @@ import com.davils.kiro.ui.components.text.Text
 internal fun NavigationMenuDemo() {
     NavigationMenu {
         item(label = "Getting started") {
-            NavigationMenuLink(onClick = {}) { Text("Introduction") }
-            NavigationMenuLink(onClick = {}) { Text("Installation") }
+            NavigationMenuLink(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("Introduction") }
+            NavigationMenuLink(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("Installation") }
         }
         item(label = "Components") {
-            NavigationMenuLink(onClick = {}) { Text("Button") }
-            NavigationMenuLink(onClick = {}) { Text("Dialog") }
+            NavigationMenuLink(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("Button") }
+            NavigationMenuLink(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("Dialog") }
         }
         menu(label = "Products") {
             item(label = "Overview", onClick = {})

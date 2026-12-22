@@ -16,12 +16,22 @@
 
 package com.davils.kiro.ui.components.hovercard
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.primitive.overlay.Placement
+import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -44,7 +54,7 @@ class HoverCardTest : FunSpec({
 
             style.width shouldBe light.spacing(steps = 64f)
             style.panel shouldBe light.popoverPanel()
-            defaultHoverCardPlacement(light).alignOffset shouldBe light.spacing(steps = 1f)
+            style.placement.alignOffset shouldBe light.spacing(steps = 1f)
             style.openDelay shouldBe 600.milliseconds
             style.closeDelay shouldBe 300.milliseconds
         }
@@ -68,6 +78,29 @@ class HoverCardTest : FunSpec({
                 mainClock.advanceTimeBy(WAIT_MILLIS)
                 waitForIdle()
                 onNodeWithText(CARD).assertDoesNotExist()
+            }
+        }
+    }
+
+    context("width and place") {
+        test("come from the caller, or else from the style") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        HoverCard(
+                            trigger = { Text(TRIGGER) },
+                            width = 120.dp,
+                            style = hoverCardStyle().copy(placement = Placement(side = Side.End, sideOffset = 0.dp)),
+                        ) { Box(modifier = Modifier.fillMaxWidth().testTag(CARD)) { Text(CARD) } }
+                    }
+                }
+
+                onNodeWithText(TRIGGER).performMouseInput { moveTo(center) }
+                mainClock.advanceTimeBy(WAIT_MILLIS)
+                waitForIdle()
+                val card = onNodeWithTag(CARD).getBoundsInRoot()
+                val padding = card.left - onNodeWithText(TRIGGER).getBoundsInRoot().right
+                card.width shouldBe 120.dp - padding * 2
             }
         }
     }

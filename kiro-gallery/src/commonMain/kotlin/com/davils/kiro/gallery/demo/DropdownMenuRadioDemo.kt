@@ -25,8 +25,17 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.dropdownmenu.DropdownMenu
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.icons.IconGraphic
+import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kiro.ui.icons.lucide.PanelBottom
+import com.davils.kiro.ui.icons.lucide.PanelRight
+import com.davils.kiro.ui.icons.lucide.PanelTop
 
-private val positions: List<String> = listOf("Top", "Bottom", "Right")
+private val positions: Map<String, IconGraphic> = mapOf(
+    "Top" to Lucide.PanelTop,
+    "Bottom" to Lucide.PanelBottom,
+    "Right" to Lucide.PanelRight,
+)
 
 @Composable
 internal fun DropdownMenuRadioDemo() {
@@ -38,8 +47,15 @@ internal fun DropdownMenuRadioDemo() {
         trigger = { Button(onClick = { isOpen = true }, variant = ButtonVariant.Outline) { Text("Panel: $position") } },
     ) {
         label(text = "Panel position")
-        positions.forEach { place ->
-            radio(label = place, value = place, selected = position, onSelect = { chosen -> position = chosen })
+        positions.forEach { [place, icon] ->
+            radio(
+                label = place,
+                value = place,
+                selected = position,
+                onSelect = { chosen -> position = chosen },
+                icon = icon,
+                shortcut = "Ctrl+${place.first()}",
+            )
         }
     }
 }

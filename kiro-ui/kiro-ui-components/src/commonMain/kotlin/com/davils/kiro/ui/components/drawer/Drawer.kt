@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -64,10 +65,12 @@ import com.davils.kiro.ui.components.primitive.overlay.drawerTransitions
 import com.davils.kiro.ui.components.primitive.overlay.latched
 import com.davils.kiro.ui.components.primitive.overlay.physicalSideOf
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.components.sheet.EdgeExtent
 import com.davils.kiro.ui.components.sheet.alignmentOf
 import com.davils.kiro.ui.components.sheet.edgeSized
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusScope
@@ -82,13 +85,15 @@ private const val ANSWER_FRAMES: Int = 2
  * A drawer at the top or bottom edge opens to the first snap point of the style, a fraction of the height of the window
  * less the edge inset, and can be dragged between the snap points; dragged far enough below the first one, it asks to
  * be closed. A drawer at the start or end edge takes a fraction of the width of the window and asks to be closed when
- * it is dragged further than the dismiss fraction of its width. A click on the scrim and the Escape key ask to close it
- * too.
+ * it is dragged further than the dismiss fraction of its width. With a [size] the drawer has only that one. A click on
+ * the scrim and the Escape key ask to close it too.
  *
  * @param open whether the drawer is shown.
  * @param onOpenChange called with `false` when the drawer asks to be closed.
  * @param modifier the modifier of the panel of the drawer.
  * @param side the edge of the window the drawer slides in from; start and end follow the layout direction.
+ * @param size the width of the panel at the start or end edge, or its height at the top or bottom edge, which grows
+ * with the size of the text, or `null` for the snap points or the share of the window that the style gives.
  * @param style the style of the drawer.
  * @param content the content of the drawer, laid out in a column.
  * @throws IllegalArgumentException if the drawer is at the top or bottom edge and the snap points of [style] are
@@ -101,6 +106,7 @@ public fun Drawer(
     onOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     side: Side = Side.Bottom,
+    size: Dp? = null,
     style: DrawerStyle = drawerStyle(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -122,6 +128,7 @@ public fun Drawer(
             DrawerPanel(
                 isOpen = open,
                 physical = physical,
+                size = size?.scaledWithText(),
                 modifier = modifier,
                 style = style,
                 onDismiss = { onOpenChange(false) },
@@ -135,6 +142,7 @@ public fun Drawer(
 private fun DrawerPanel(
     isOpen: Boolean,
     physical: Physical,
+    size: Dp?,
     modifier: Modifier,
     style: DrawerStyle,
     onDismiss: () -> Unit,
@@ -146,6 +154,7 @@ private fun DrawerPanel(
         EdgeDrawer(
             isOpen = isOpen,
             physical = physical,
+            size = size,
             modifier = modifier,
             face = face,
             style = style,
@@ -157,6 +166,7 @@ private fun DrawerPanel(
     SideDrawer(
         isOpen = isOpen,
         physical = physical,
+        size = size,
         modifier = modifier,
         face = face,
         style = style,
@@ -169,13 +179,15 @@ private fun DrawerPanel(
 private fun EdgeDrawer(
     isOpen: Boolean,
     physical: Physical,
+    size: Dp?,
     modifier: Modifier,
     face: Modifier,
     style: DrawerStyle,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val snaps = remember(style.snapPoints) { DrawerSnaps(points = style.snapPoints) }
+    val height = with(LocalDensity.current) { size?.toPx() }
+    val snaps = remember(style.snapPoints, height) { DrawerSnaps(points = style.snapPoints, size = height) }
     val isStillOpen by rememberUpdatedState(isOpen)
     val sign = dismissSignOf(physical)
     val spring = theme.spatialSpring<Float>()
@@ -210,6 +222,7 @@ private fun EdgeDrawer(
 private fun SideDrawer(
     isOpen: Boolean,
     physical: Physical,
+    size: Dp?,
     modifier: Modifier,
     face: Modifier,
     style: DrawerStyle,
@@ -240,8 +253,8 @@ private fun SideDrawer(
         modifier = modifier.then(
             Modifier
                 .graphicsLayer { translationX = offset * sign }
-                .edgeSized(physical = physical, fraction = style.sideFraction, minSize = style.minSize)
-                .onSizeChanged { size -> extent = size.width.toFloat() }
+                .edgeSized(physical, EdgeExtent(size, style.sideFraction, style.minSize))
+                .onSizeChanged { panel -> extent = panel.width.toFloat() }
                 .then(face)
                 .then(drag)
                 .focusScope(state = rememberFocusScopeState(), isEntered = true),
@@ -310,6 +323,28 @@ public fun DrawerHeader(
         ),
         verticalArrangement = Arrangement.spacedBy(style.headerGap),
         horizontalAlignment = Alignment.CenterHorizontally.takeIf { isCentered } ?: Alignment.Start,
+        content = content,
+    )
+}
+
+/**
+ * The content between the header and the footer of a [Drawer], laid out in a column with the section padding of the
+ * style on every side.
+ *
+ * @param modifier the modifier of the body.
+ * @param style the style that gives the padding and the gap of the body.
+ * @param content the content of the body.
+ * @since 1.0.0
+ */
+@Composable
+public fun DrawerBody(
+    modifier: Modifier = Modifier,
+    style: DrawerStyle = drawerStyle(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth().padding(style.sectionPadding),
+        verticalArrangement = Arrangement.spacedBy(style.bodyGap),
         content = content,
     )
 }

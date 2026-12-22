@@ -25,6 +25,8 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.dropdownmenu.DropdownMenu
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kiro.ui.icons.lucide.PanelBottom
 
 @Composable
 internal fun DropdownMenuCheckboxDemo() {
@@ -49,6 +51,11 @@ internal fun DropdownMenuCheckboxDemo() {
             onCheckedChange = { checked -> isActivityBarShown = checked },
             enabled = false,
         )
-        checkbox(label = "Panel", checked = isPanelShown, onCheckedChange = { checked -> isPanelShown = checked })
+        checkbox(
+            label = "Panel",
+            checked = isPanelShown,
+            onCheckedChange = { checked -> isPanelShown = checked },
+            icon = Lucide.PanelBottom,
+        )
     }
 }

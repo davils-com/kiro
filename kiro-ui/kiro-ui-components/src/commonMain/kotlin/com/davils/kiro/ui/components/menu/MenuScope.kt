@@ -55,6 +55,7 @@ public interface MenuScope {
      * @param checked whether the item is checked.
      * @param onCheckedChange called with the new checked state when the item is chosen.
      * @param enabled whether the item can be highlighted and chosen.
+     * @param icon the icon before the label, or `null` for none.
      * @param shortcut the keyboard shortcut shown at the end of the item, or `null` for none; it is only shown, not
      * bound.
      * @param isInset whether the label is indented to line up with items that show an icon.
@@ -65,6 +66,7 @@ public interface MenuScope {
         checked: Boolean,
         onCheckedChange: (Boolean) -> Unit,
         enabled: Boolean = true,
+        icon: IconGraphic? = null,
         shortcut: String? = null,
         isInset: Boolean = false,
     )
@@ -78,6 +80,9 @@ public interface MenuScope {
      * @param selected the value that is selected in the group; the item is selected when it equals [value].
      * @param onSelect called with [value] when the item is chosen.
      * @param enabled whether the item can be highlighted and chosen.
+     * @param icon the icon before the label, or `null` for none.
+     * @param shortcut the keyboard shortcut shown at the end of the item, or `null` for none; it is only shown, not
+     * bound.
      * @param isInset whether the label is indented to line up with items that show an icon.
      * @since 1.0.0
      */
@@ -87,6 +92,8 @@ public interface MenuScope {
         selected: T,
         onSelect: (T) -> Unit,
         enabled: Boolean = true,
+        icon: IconGraphic? = null,
+        shortcut: String? = null,
         isInset: Boolean = false,
     )
 
@@ -112,6 +119,7 @@ public interface MenuScope {
      * @param label the text of the item.
      * @param icon the icon before the label, or `null` for none.
      * @param enabled whether the item can be highlighted and its submenu opened.
+     * @param variant the look of the item.
      * @param isInset whether the label is indented to line up with items that show an icon.
      * @param content adds the entries of the submenu.
      * @since 1.0.0
@@ -120,6 +128,7 @@ public interface MenuScope {
         label: String,
         icon: IconGraphic? = null,
         enabled: Boolean = true,
+        variant: MenuItemVariant = MenuItemVariant.Default,
         isInset: Boolean = false,
         content: MenuScope.() -> Unit,
     )

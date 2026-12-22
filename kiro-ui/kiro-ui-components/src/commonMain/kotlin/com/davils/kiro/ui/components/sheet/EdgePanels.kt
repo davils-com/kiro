@@ -23,10 +23,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.overlay.Physical
 import com.davils.kiro.ui.core.style.Border
-import kotlin.math.roundToInt
 
 internal fun alignmentOf(physical: Physical): Alignment = when (physical) {
     Physical.Top -> Alignment.TopCenter
@@ -35,13 +33,13 @@ internal fun alignmentOf(physical: Physical): Alignment = when (physical) {
     Physical.Right -> AbsoluteAlignment.CenterRight
 }
 
-internal fun Modifier.edgeSized(physical: Physical, fraction: Float, minSize: Dp): Modifier = layout {
+internal fun Modifier.edgeSized(physical: Physical, extent: EdgeExtent): Modifier = layout {
         measurable,
         constraints,
     ->
     val isAcross = physical == Physical.Top || physical == Physical.Bottom
-    val extent = constraints.maxHeight.takeIf { isAcross } ?: constraints.maxWidth
-    val size = maxOf(a = (extent * fraction).roundToInt(), b = minSize.roundToPx()).coerceAtMost(extent)
+    val room = constraints.maxHeight.takeIf { isAcross } ?: constraints.maxWidth
+    val size = extent.of(room = room, density = this)
     val fixed = Constraints.fixed(width = constraints.maxWidth, height = size).takeIf { isAcross }
         ?: Constraints.fixed(width = size, height = constraints.maxHeight)
     val placeable = measurable.measure(fixed)

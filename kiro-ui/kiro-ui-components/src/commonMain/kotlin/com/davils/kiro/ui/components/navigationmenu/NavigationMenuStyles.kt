@@ -102,6 +102,7 @@ internal fun defaultNavigationMenuStyle(theme: Theme): NavigationMenuStyle {
         chevronSize = theme.sizes.xs.icon,
         chevronGap = theme.spacing(steps = 1f),
         panel = theme.popoverPanel(padding = theme.spacing(steps = 1f)).copy(shadow = theme.shadows.sm),
+        panelWidth = theme.spacing(steps = 64f),
         sideOffset = theme.spacing(steps = 1f),
         linkShape = RoundedCornerShape(theme.radii.md),
         linkPadding = theme.spacing(steps = 2f),

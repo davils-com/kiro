@@ -31,6 +31,7 @@ import com.davils.kiro.ui.icons.lucide.CreditCard
 import com.davils.kiro.ui.icons.lucide.LogOut
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Settings
+import com.davils.kiro.ui.icons.lucide.Trash
 import com.davils.kiro.ui.icons.lucide.User
 import com.davils.kiro.ui.icons.lucide.UserPlus
 
@@ -50,6 +51,9 @@ internal fun DropdownMenuIconsDemo() {
         item(label = "Invite users", onClick = {}, icon = Lucide.UserPlus)
         item(label = "API", onClick = {}, enabled = false, icon = Lucide.Cloud)
         separator()
+        sub(label = "Danger zone", icon = Lucide.Trash, variant = MenuItemVariant.Destructive) {
+            item(label = "Delete account", onClick = {}, variant = MenuItemVariant.Destructive)
+        }
         item(label = "Log out", onClick = {}, icon = Lucide.LogOut, variant = MenuItemVariant.Destructive)
     }
 }

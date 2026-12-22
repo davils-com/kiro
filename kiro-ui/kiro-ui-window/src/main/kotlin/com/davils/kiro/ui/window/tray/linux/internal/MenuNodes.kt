@@ -36,7 +36,7 @@ internal object MenuNodes {
     private fun propertiesOf(entry: NativeMenuEntry): Map<String, BusValue> = when (entry) {
         is NativeMenuEntry.Item -> labelled(entry.label, entry.isEnabled) + shortcutOf(entry.shortcut)
         is NativeMenuEntry.Checkbox -> checkable(entry)
-        is NativeMenuEntry.Radio -> labelled(entry.label, entry.isEnabled) + toggled("radio", entry.isSelected)
+        is NativeMenuEntry.Radio -> selectable(entry)
         is NativeMenuEntry.Menu -> labelled(entry.label, entry.isEnabled) + Submenu
         NativeMenuEntry.Separator -> mapOf("type" to BusValue.text("separator"))
     }
@@ -44,6 +44,11 @@ internal object MenuNodes {
     private fun checkable(entry: NativeMenuEntry.Checkbox): Map<String, BusValue> {
         val described = labelled(entry.label, entry.isEnabled) + shortcutOf(entry.shortcut)
         return described + toggled(kind = "checkmark", isOn = entry.isChecked)
+    }
+
+    private fun selectable(entry: NativeMenuEntry.Radio): Map<String, BusValue> {
+        val described = labelled(entry.label, entry.isEnabled) + shortcutOf(entry.shortcut)
+        return described + toggled(kind = "radio", isOn = entry.isSelected)
     }
 
     private fun actionOf(entry: NativeMenuEntry): (() -> Unit)? = when (entry) {

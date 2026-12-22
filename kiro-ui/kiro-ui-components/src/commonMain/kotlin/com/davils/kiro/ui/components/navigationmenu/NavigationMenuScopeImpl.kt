@@ -18,6 +18,7 @@ package com.davils.kiro.ui.components.navigationmenu
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.menu.MenuScope
 import com.davils.kiro.ui.components.menu.MenuScopeImpl
 
@@ -26,8 +27,8 @@ internal class NavigationMenuScopeImpl : NavigationMenuScope {
 
     val entries: List<NavigationEntry> get() = collected.toList()
 
-    override fun item(label: String, content: @Composable ColumnScope.() -> Unit) {
-        collected += NavigationEntry(label = label, content = content, onClick = null, isActive = false)
+    override fun item(label: String, width: Dp?, content: @Composable ColumnScope.() -> Unit) {
+        collected += NavigationEntry(label = label, content = content, onClick = null, isActive = false, width = width)
     }
 
     override fun link(label: String, onClick: () -> Unit, isActive: Boolean) {

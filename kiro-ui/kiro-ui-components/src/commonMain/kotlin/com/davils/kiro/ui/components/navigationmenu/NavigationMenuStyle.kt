@@ -38,6 +38,7 @@ import kotlin.time.Duration
  * @property chevronSize the size of [chevron].
  * @property chevronGap the space between the label of a trigger and [chevron].
  * @property panel the panel around the content of an item: its colors, shape, ring, shadow and padding.
+ * @property panelWidth the width of the panel of an item unless the item has a width of its own.
  * @property sideOffset the distance between a trigger and its panel.
  * @property linkShape the shape of the background of a link.
  * @property linkPadding the padding around the content of a link.
@@ -59,6 +60,7 @@ public class NavigationMenuStyle(
     public val chevronSize: Dp,
     public val chevronGap: Dp,
     public val panel: PanelStyle,
+    public val panelWidth: Dp,
     public val sideOffset: Dp,
     public val linkShape: Shape,
     public val linkPadding: Dp,
@@ -83,6 +85,7 @@ public class NavigationMenuStyle(
         chevronSize: Dp = this.chevronSize,
         chevronGap: Dp = this.chevronGap,
         panel: PanelStyle = this.panel,
+        panelWidth: Dp = this.panelWidth,
         sideOffset: Dp = this.sideOffset,
         linkShape: Shape = this.linkShape,
         linkPadding: Dp = this.linkPadding,
@@ -101,6 +104,7 @@ public class NavigationMenuStyle(
         chevronSize = chevronSize,
         chevronGap = chevronGap,
         panel = panel,
+        panelWidth = panelWidth,
         sideOffset = sideOffset,
         linkShape = linkShape,
         linkPadding = linkPadding,
@@ -125,6 +129,7 @@ public class NavigationMenuStyle(
         "chevronSize=$chevronSize, " +
         "chevronGap=$chevronGap, " +
         "panel=$panel, " +
+        "panelWidth=$panelWidth, " +
         "sideOffset=$sideOffset, " +
         "linkShape=$linkShape, " +
         "linkPadding=$linkPadding, " +
@@ -144,6 +149,7 @@ public class NavigationMenuStyle(
         chevronSize,
         chevronGap,
         panel,
+        panelWidth,
         sideOffset,
         linkShape,
         linkPadding,

@@ -32,6 +32,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import com.davils.kiro.ui.components.fixture.RightToLeft
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
@@ -210,6 +211,34 @@ class DrawerTest : FunSpec({
             snaps.measure(FAR * 2)
 
             snaps.shown shouldBe FAR * 2
+        }
+    }
+
+    context("size") {
+        test("takes the size of the caller at the bottom and at the side") {
+            listOf(Side.Bottom, Side.End).forEach { side ->
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            Drawer(
+                                open = true,
+                                onOpenChange = {},
+                                modifier = Modifier.testTag(PANEL),
+                                side = side,
+                                size = 200.dp,
+                            ) {
+                                DrawerBody { Text("Body") }
+                            }
+                        }
+                    }
+
+                    val panel = onNodeWithTag(PANEL).getBoundsInRoot()
+                    val height = (panel.bottom - panel.top).takeIf { side == Side.Bottom }
+                    val extent = height ?: panel.width
+                    extent shouldBe 200.dp
+                    onNodeWithText("Body").assertExists()
+                }
+            }
         }
     }
 })

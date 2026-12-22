@@ -48,6 +48,7 @@ internal class MenuScopeImpl : MenuScope {
         checked: Boolean,
         onCheckedChange: (Boolean) -> Unit,
         enabled: Boolean,
+        icon: IconGraphic?,
         shortcut: String?,
         isInset: Boolean,
     ) {
@@ -56,6 +57,7 @@ internal class MenuScopeImpl : MenuScope {
             isChecked = checked,
             onCheckedChange = onCheckedChange,
             isEnabled = enabled,
+            icon = icon,
             shortcut = shortcut,
             isInset = isInset,
         )
@@ -67,6 +69,8 @@ internal class MenuScopeImpl : MenuScope {
         selected: T,
         onSelect: (T) -> Unit,
         enabled: Boolean,
+        icon: IconGraphic?,
+        shortcut: String?,
         isInset: Boolean,
     ) {
         collected += MenuEntry.Radio(
@@ -74,6 +78,8 @@ internal class MenuScopeImpl : MenuScope {
             isSelected = value == selected,
             onSelect = { onSelect(value) },
             isEnabled = enabled,
+            icon = icon,
+            shortcut = shortcut,
             isInset = isInset,
         )
     }
@@ -90,6 +96,7 @@ internal class MenuScopeImpl : MenuScope {
         label: String,
         icon: IconGraphic?,
         enabled: Boolean,
+        variant: MenuItemVariant,
         isInset: Boolean,
         content: MenuScope.() -> Unit,
     ) {
@@ -97,6 +104,7 @@ internal class MenuScopeImpl : MenuScope {
             label = label,
             icon = icon,
             isEnabled = enabled,
+            isDestructive = variant == MenuItemVariant.Destructive,
             isInset = isInset,
             entries = MenuScopeImpl().apply(content).entries,
         )

@@ -25,6 +25,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
@@ -71,7 +72,7 @@ import com.davils.kore.core.annotation.DavilsInternal
  * Place [BreadcrumbItem]s in it, with a [BreadcrumbSeparator] between them, and end it with a [BreadcrumbPage].
  *
  * @param modifier the modifier of the breadcrumb.
- * @param style the look of the breadcrumb, whose text style and color it hands to its content.
+ * @param style the look of the breadcrumb and of its parts, unless a part has a style of its own.
  * @param content the items and separators.
  * @since 1.0.0
  */
@@ -79,15 +80,19 @@ import com.davils.kore.core.annotation.DavilsInternal
 public fun Breadcrumb(
     modifier: Modifier = Modifier,
     style: BreadcrumbStyle = breadcrumbStyle(),
-    content: @Composable RowScope.() -> Unit,
+    content: @Composable FlowRowScope.() -> Unit,
 ) {
-    CompositionLocalProvider(LocalTextStyle provides style.textStyle, LocalContentColor provides style.color) {
+    CompositionLocalProvider(
+        LocalBreadcrumbStyle provides style,
+        LocalTextStyle provides style.textStyle,
+        LocalContentColor provides style.color,
+    ) {
         FlowRow(
             modifier = modifier.semantics { isTraversalGroup = true },
             horizontalArrangement = Arrangement.spacedBy(style.gap),
             verticalArrangement = Arrangement.Center,
             itemVerticalAlignment = Alignment.CenterVertically,
-            content = { content() },
+            content = content,
         )
     }
 }
@@ -164,21 +169,26 @@ public fun BreadcrumbPage(text: String, modifier: Modifier = Modifier, style: Br
 }
 
 /**
- * The icon between two steps of a [Breadcrumb], mirrored in a right-to-left layout and hidden from assistive
- * technologies.
+ * The separator between two steps of a [Breadcrumb], hidden from assistive technologies: the icon of the style,
+ * mirrored in a right-to-left layout, or a [content] of your own.
  *
- * @param modifier the modifier of the icon.
+ * @param modifier the modifier of the separator.
  * @param style the style that gives the icon and its size.
+ * @param content what separates the steps, such as a text.
  * @since 1.0.0
  */
 @Composable
-public fun BreadcrumbSeparator(modifier: Modifier = Modifier, style: BreadcrumbStyle = breadcrumbStyle()) {
+public fun BreadcrumbSeparator(
+    modifier: Modifier = Modifier,
+    style: BreadcrumbStyle = breadcrumbStyle(),
+    content: @Composable () -> Unit = {
+        Icon(icon = style.separatorIcon, contentDescription = null, modifier = Modifier.mirroredInRtl())
+    },
+) {
     CompositionLocalProvider(LocalIconStyle provides IconStyle(size = style.separatorSize)) {
-        Icon(
-            icon = style.separatorIcon,
-            contentDescription = null,
-            modifier = modifier.mirroredInRtl().semantics { hideFromAccessibility() },
-        )
+        Box(modifier = modifier.semantics { hideFromAccessibility() }, contentAlignment = Alignment.Center) {
+            content()
+        }
     }
 }
 

@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.overlay.LocalPane
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.PaneBond
@@ -54,6 +55,7 @@ import com.davils.kiro.ui.core.focus.rememberFocusScopeState
  * @param trigger the content the popover opens next to, such as a button that sets [expanded].
  * @param modifier the modifier of the box around the trigger.
  * @param placement where the popover opens relative to the trigger.
+ * @param width the width of the panel, which grows with the size of the text, or `null` for the width of the style.
  * @param style the style of the popover.
  * @param content the content of the panel, laid out in a column.
  * @since 1.0.0
@@ -65,6 +67,7 @@ public fun Popover(
     trigger: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     placement: Placement = Placement(),
+    width: Dp? = null,
     style: PopoverStyle = popoverStyle(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -84,7 +87,7 @@ public fun Popover(
             ) {
                 Column(
                     modifier = Modifier
-                        .width(style.width.scaledWithText())
+                        .width((width ?: style.width).scaledWithText())
                         .panel(style.panel)
                         .pane(title = bond.title, description = bond.description)
                         .focusScope(state = rememberFocusScopeState(), isEntered = true),

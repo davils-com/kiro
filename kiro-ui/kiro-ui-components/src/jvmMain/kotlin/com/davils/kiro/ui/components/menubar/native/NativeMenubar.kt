@@ -71,6 +71,7 @@ internal object NativeMenubar {
                     text = entry.label,
                     selected = entry.isSelected,
                     enabled = entry.isEnabled,
+                    shortcut = entry.shortcut,
                     onClick = entry.onSelect,
                 )
             }

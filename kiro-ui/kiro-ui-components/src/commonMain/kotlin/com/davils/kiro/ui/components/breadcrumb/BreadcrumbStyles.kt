@@ -18,7 +18,9 @@ package com.davils.kiro.ui.components.breadcrumb
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -62,15 +64,19 @@ public fun interface BreadcrumbStyles {
     }
 }
 
+internal val LocalBreadcrumbStyle: ProvidableCompositionLocal<BreadcrumbStyle?> = staticCompositionLocalOf { null }
+
 /**
- * Returns the breadcrumb style of the current theme.
+ * Returns the style of the [Breadcrumb] this is called in, or outside of one the breadcrumb style of the current theme.
  *
- * @return the style that the [BreadcrumbStyles] registered under [BreadcrumbStyleKey] resolve.
+ * @return the style of the surrounding breadcrumb, or the one that the [BreadcrumbStyles] registered under
+ * [BreadcrumbStyleKey] resolve.
  * @since 1.0.0
  */
 @Composable
 @ReadOnlyComposable
-public fun breadcrumbStyle(): BreadcrumbStyle = BreadcrumbStyleKey.current.resolve(theme)
+public fun breadcrumbStyle(): BreadcrumbStyle =
+    LocalBreadcrumbStyle.current ?: BreadcrumbStyleKey.current.resolve(theme)
 
 internal fun defaultBreadcrumbStyle(theme: Theme): BreadcrumbStyle = BreadcrumbStyle(
     gap = theme.spacing(steps = 1.5f),

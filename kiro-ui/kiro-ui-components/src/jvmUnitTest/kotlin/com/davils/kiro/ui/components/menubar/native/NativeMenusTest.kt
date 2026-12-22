@@ -182,7 +182,13 @@ class NativeMenusTest : FunSpec({
             shortcut = null,
             onCheckedChange = check,
         )
-        val radio = NativeMenuEntry.Radio(label = "Sepia", isSelected = false, isEnabled = true, onSelect = click)
+        val radio = NativeMenuEntry.Radio(
+            label = "Sepia",
+            isSelected = false,
+            isEnabled = true,
+            shortcut = null,
+            onSelect = click,
+        )
         val menu = NativeMenuEntry.Menu(label = "File", isEnabled = true, entries = listOf(item))
 
         test("compare by their values") {

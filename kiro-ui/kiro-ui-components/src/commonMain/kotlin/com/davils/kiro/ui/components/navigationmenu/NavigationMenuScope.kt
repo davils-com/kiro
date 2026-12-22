@@ -18,6 +18,7 @@ package com.davils.kiro.ui.components.navigationmenu
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.menu.MenuScope
 
 /**
@@ -30,10 +31,12 @@ public interface NavigationMenuScope {
      * Adds a trigger that opens a framed panel with content of its own, such as a grid of [NavigationMenuLink]s.
      *
      * @param label the text of the trigger.
+     * @param width the width of the panel, which grows with the size of the text, or `null` for the panel width of the
+     * style.
      * @param content the content of the panel, laid out in a column.
      * @since 1.0.0
      */
-    public fun item(label: String, content: @Composable ColumnScope.() -> Unit)
+    public fun item(label: String, width: Dp? = null, content: @Composable ColumnScope.() -> Unit)
 
     /**
      * Adds a trigger without a panel that acts as a link.

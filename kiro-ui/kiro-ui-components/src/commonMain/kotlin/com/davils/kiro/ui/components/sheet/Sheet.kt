@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.dialog.CloseButton
 import com.davils.kiro.ui.components.primitive.overlay.ModalLayer
@@ -42,6 +43,7 @@ import com.davils.kiro.ui.components.primitive.overlay.sheetTransitions
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusScope
@@ -50,13 +52,16 @@ import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 /**
  * A modal panel that slides in from an edge of the window over a scrim.
  *
- * The panel takes a fraction of the width or the height of the window, but at least the minimum size of the style.
+ * The panel takes its [size], or without one a fraction of the width or the height of the window, but at least the
+ * minimum size of the style. It is never larger than the window.
  * Clicking the scrim, pressing Escape or clicking the close button asks to close it.
  *
  * @param open whether the sheet is open.
  * @param onOpenChange called with `false` when the sheet asks to close.
  * @param modifier the modifier of the panel.
  * @param side the edge the sheet slides in from; [Side.Start] and [Side.End] follow the layout direction.
+ * @param size the width of the panel at the start or end edge, or its height at the top or bottom edge, which grows
+ * with the size of the text, or `null` for the share of the window that the style gives.
  * @param isCloseButtonShown whether a close button is shown in the top end corner of the panel.
  * @param style the look of the sheet and its parts.
  * @param content the content of the panel, laid out in a column.
@@ -68,6 +73,7 @@ public fun Sheet(
     onOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     side: Side = Side.End,
+    size: Dp? = null,
     isCloseButtonShown: Boolean = true,
     style: SheetStyle = sheetStyle(),
     content: @Composable ColumnScope.() -> Unit,
@@ -86,7 +92,7 @@ public fun Sheet(
             Box(
                 modifier = modifier.then(
                     Modifier
-                        .edgeSized(physical = physical, fraction = style.fraction, minSize = style.minSize)
+                        .edgeSized(physical, EdgeExtent(size?.scaledWithText(), style.fraction, style.minSize))
                         .boxShadow(shape = RectangleShape, shadow = style.shadow)
                         .background(style.container)
                         .innerEdge(physical = physical, border = style.border)
@@ -123,6 +129,28 @@ public fun SheetHeader(
     Column(
         modifier = modifier.padding(style.sectionPadding),
         verticalArrangement = Arrangement.spacedBy(style.headerGap),
+        content = content,
+    )
+}
+
+/**
+ * The content between the header and the footer of a [Sheet], laid out in a column with the section padding at the
+ * sides.
+ *
+ * @param modifier the modifier of the body.
+ * @param style the style that gives the padding and the gap of the body.
+ * @param content the content of the body.
+ * @since 1.0.0
+ */
+@Composable
+public fun SheetBody(
+    modifier: Modifier = Modifier,
+    style: SheetStyle = sheetStyle(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier.padding(horizontal = style.sectionPadding),
+        verticalArrangement = Arrangement.spacedBy(style.gap),
         content = content,
     )
 }

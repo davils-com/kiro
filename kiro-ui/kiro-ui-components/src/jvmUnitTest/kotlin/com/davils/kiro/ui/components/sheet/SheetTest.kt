@@ -32,6 +32,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.RightToLeft
 import com.davils.kiro.ui.components.fixture.Themed
@@ -129,6 +130,34 @@ class SheetTest : FunSpec({
                 }
 
                 onNodeWithTag(PANEL).getBoundsInRoot().left shouldBe 0.dp
+            }
+        }
+    }
+
+    context("size") {
+        test("takes the size of the caller at the side and at the bottom, up to the size of the window") {
+            listOf(Side.End, Side.Bottom).forEach { side ->
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            Sheet(
+                                open = true,
+                                onOpenChange = {},
+                                modifier = Modifier.testTag(PANEL),
+                                side = side,
+                                size = 200.dp,
+                            ) {
+                                SheetBody { Text("Body") }
+                            }
+                        }
+                    }
+
+                    val panel = onNodeWithTag(PANEL).getBoundsInRoot()
+                    val height = (panel.bottom - panel.top).takeIf { side == Side.Bottom }
+                    val extent = height ?: panel.width
+                    extent shouldBe 200.dp
+                    onNodeWithText("Body").getBoundsInRoot().left shouldBe panel.left + 16.dp
+                }
             }
         }
     }

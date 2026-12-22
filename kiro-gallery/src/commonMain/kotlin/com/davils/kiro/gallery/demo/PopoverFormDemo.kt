@@ -46,6 +46,7 @@ internal fun PopoverFormDemo() {
         expanded = isOpen,
         onExpandedChange = { open -> isOpen = open },
         trigger = { Button(onClick = { isOpen = true }, variant = ButtonVariant.Outline) { Text("Dimensions") } },
+        width = 320.dp,
     ) {
         PopoverHeader {
             PopoverTitle(text = "Dimensions")

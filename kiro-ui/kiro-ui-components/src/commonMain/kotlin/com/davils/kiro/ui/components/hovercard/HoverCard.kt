@@ -26,12 +26,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.delayedVisibility
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.primitive.overlay.panel
-import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
@@ -44,7 +44,8 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
  *
  * @param trigger the content that shows the card while hovered.
  * @param modifier the modifier of the box around the trigger.
- * @param placement where the card sits relative to the trigger.
+ * @param placement where the card sits relative to the trigger, or `null` for the placement of the style.
+ * @param width the width of the card, which grows with the size of the text, or `null` for the width of the style.
  * @param style the style of the hover card.
  * @param content the content of the card.
  * @since 1.0.0
@@ -53,7 +54,8 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
 public fun HoverCard(
     trigger: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    placement: Placement = defaultHoverCardPlacement(theme),
+    placement: Placement? = null,
+    width: Dp? = null,
     style: HoverCardStyle = hoverCardStyle(),
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -68,7 +70,7 @@ public fun HoverCard(
         trigger()
         OverlayPopup(
             isOpen = isVisible,
-            placement = placement,
+            placement = placement ?: style.placement,
             isFocusable = false,
             onDismiss = {
                 isTriggerHovered = false
@@ -82,7 +84,7 @@ public fun HoverCard(
                 Box(
                     modifier = Modifier
                         .hoverTracking(onHover = { hovered -> isContentHovered = hovered })
-                        .width(style.width.scaledWithText())
+                        .width((width ?: style.width).scaledWithText())
                         .panel(style.panel),
                     content = content,
                 )

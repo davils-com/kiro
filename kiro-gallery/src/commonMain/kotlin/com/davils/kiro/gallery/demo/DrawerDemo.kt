@@ -17,19 +17,17 @@
 package com.davils.kiro.gallery.demo
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.drawer.Drawer
+import com.davils.kiro.ui.components.drawer.DrawerBody
 import com.davils.kiro.ui.components.drawer.DrawerDescription
 import com.davils.kiro.ui.components.drawer.DrawerFooter
 import com.davils.kiro.ui.components.drawer.DrawerHeader
@@ -66,9 +64,7 @@ internal fun DrawerDemo() {
             DrawerTitle(text = "Nightly maintenance")
             DrawerDescription(text = "Drag the handle up to see every task, down to close.")
         }
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            goals.forEach { goal -> Text(goal) }
-        }
+        DrawerBody { goals.forEach { goal -> Text(goal) } }
         DrawerFooter { Button(onClick = { isOpen = false }) { Text("Submit") } }
     }
 }

@@ -852,7 +852,7 @@ public final class com/davils/kiro/ui/components/breadcrumb/BreadcrumbKt {
 	public static final fun BreadcrumbItem (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun BreadcrumbLink (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;Landroidx/compose/runtime/Composer;II)V
 	public static final fun BreadcrumbPage (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;Landroidx/compose/runtime/Composer;II)V
-	public static final fun BreadcrumbSeparator (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun BreadcrumbSeparator (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/breadcrumb/BreadcrumbStyle {
@@ -2802,7 +2802,8 @@ public final class com/davils/kiro/ui/components/dock/DockStylesKt {
 }
 
 public final class com/davils/kiro/ui/components/drawer/DrawerKt {
-	public static final fun Drawer (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Side;Lcom/davils/kiro/ui/components/drawer/DrawerStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Drawer-UcWoP3I (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Side;Landroidx/compose/ui/unit/Dp;Lcom/davils/kiro/ui/components/drawer/DrawerStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun DrawerBody (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/drawer/DrawerStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun DrawerDescription (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/drawer/DrawerStyle;Landroidx/compose/runtime/Composer;II)V
 	public static final fun DrawerFooter (Landroidx/compose/foundation/layout/ColumnScope;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/drawer/DrawerStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun DrawerHeader (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/drawer/DrawerStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
@@ -2811,10 +2812,11 @@ public final class com/davils/kiro/ui/components/drawer/DrawerKt {
 
 public final class com/davils/kiro/ui/components/drawer/DrawerStyle {
 	public static final field $stable I
-	public synthetic fun <init> (JJLcom/davils/kiro/ui/core/style/Border;FFFFJLandroidx/compose/ui/text/TextStyle;FFLjava/util/List;FFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JJFLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-IbKVPgg (JJLcom/davils/kiro/ui/core/style/Border;FFFFJLandroidx/compose/ui/text/TextStyle;FFLjava/util/List;FFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JJF)Lcom/davils/kiro/ui/components/drawer/DrawerStyle;
-	public static synthetic fun copy-IbKVPgg$default (Lcom/davils/kiro/ui/components/drawer/DrawerStyle;JJLcom/davils/kiro/ui/core/style/Border;FFFFJLandroidx/compose/ui/text/TextStyle;FFLjava/util/List;FFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JJFILjava/lang/Object;)Lcom/davils/kiro/ui/components/drawer/DrawerStyle;
+	public synthetic fun <init> (JJLcom/davils/kiro/ui/core/style/Border;FFFFJLandroidx/compose/ui/text/TextStyle;FFLjava/util/List;FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JJFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-u4shsU8 (JJLcom/davils/kiro/ui/core/style/Border;FFFFJLandroidx/compose/ui/text/TextStyle;FFLjava/util/List;FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JJF)Lcom/davils/kiro/ui/components/drawer/DrawerStyle;
+	public static synthetic fun copy-u4shsU8$default (Lcom/davils/kiro/ui/components/drawer/DrawerStyle;JJLcom/davils/kiro/ui/core/style/Border;FFFFJLandroidx/compose/ui/text/TextStyle;FFLjava/util/List;FFFFFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JJFILjava/lang/Object;)Lcom/davils/kiro/ui/components/drawer/DrawerStyle;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBodyGap-D9Ej5fM ()F
 	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
 	public final fun getContainer-0d7_KjU ()J
 	public final fun getContent-0d7_KjU ()J
@@ -3453,18 +3455,19 @@ public final class com/davils/kiro/ui/components/hint/HintStylesKt {
 }
 
 public final class com/davils/kiro/ui/components/hovercard/HoverCardKt {
-	public static final fun HoverCard (Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Lcom/davils/kiro/ui/components/hovercard/HoverCardStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun HoverCard-Y3c_0f4 (Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Landroidx/compose/ui/unit/Dp;Lcom/davils/kiro/ui/components/hovercard/HoverCardStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/hovercard/HoverCardStyle {
 	public static final field $stable I
-	public synthetic fun <init> (Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLandroidx/compose/ui/text/TextStyle;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-tYhzLtE (Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLandroidx/compose/ui/text/TextStyle;JJ)Lcom/davils/kiro/ui/components/hovercard/HoverCardStyle;
-	public static synthetic fun copy-tYhzLtE$default (Lcom/davils/kiro/ui/components/hovercard/HoverCardStyle;Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLandroidx/compose/ui/text/TextStyle;JJILjava/lang/Object;)Lcom/davils/kiro/ui/components/hovercard/HoverCardStyle;
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLcom/davils/kiro/ui/components/primitive/overlay/Placement;Landroidx/compose/ui/text/TextStyle;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-WlZ1ZMI (Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLcom/davils/kiro/ui/components/primitive/overlay/Placement;Landroidx/compose/ui/text/TextStyle;JJ)Lcom/davils/kiro/ui/components/hovercard/HoverCardStyle;
+	public static synthetic fun copy-WlZ1ZMI$default (Lcom/davils/kiro/ui/components/hovercard/HoverCardStyle;Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLcom/davils/kiro/ui/components/primitive/overlay/Placement;Landroidx/compose/ui/text/TextStyle;JJILjava/lang/Object;)Lcom/davils/kiro/ui/components/hovercard/HoverCardStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCloseDelay-UwyO8pc ()J
 	public final fun getOpenDelay-UwyO8pc ()J
 	public final fun getPanel ()Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;
+	public final fun getPlacement ()Lcom/davils/kiro/ui/components/primitive/overlay/Placement;
 	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getWidth-D9Ej5fM ()F
 	public fun hashCode ()I
@@ -4212,17 +4215,17 @@ public final class com/davils/kiro/ui/components/menu/MenuItemVariant$Destructiv
 }
 
 public abstract interface class com/davils/kiro/ui/components/menu/MenuScope {
-	public abstract fun checkbox (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ZLjava/lang/String;Z)V
-	public static synthetic fun checkbox$default (Lcom/davils/kiro/ui/components/menu/MenuScope;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ZLjava/lang/String;ZILjava/lang/Object;)V
+	public abstract fun checkbox (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ZLcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Z)V
+	public static synthetic fun checkbox$default (Lcom/davils/kiro/ui/components/menu/MenuScope;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ZLcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;ZILjava/lang/Object;)V
 	public abstract fun item (Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/components/menu/MenuItemVariant;Z)V
 	public static synthetic fun item$default (Lcom/davils/kiro/ui/components/menu/MenuScope;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Lcom/davils/kiro/ui/components/menu/MenuItemVariant;ZILjava/lang/Object;)V
 	public abstract fun label (Ljava/lang/String;Z)V
 	public static synthetic fun label$default (Lcom/davils/kiro/ui/components/menu/MenuScope;Ljava/lang/String;ZILjava/lang/Object;)V
-	public abstract fun radio (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;ZZ)V
-	public static synthetic fun radio$default (Lcom/davils/kiro/ui/components/menu/MenuScope;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;ZZILjava/lang/Object;)V
+	public abstract fun radio (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;ZLcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Z)V
+	public static synthetic fun radio$default (Lcom/davils/kiro/ui/components/menu/MenuScope;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;ZLcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;ZILjava/lang/Object;)V
 	public abstract fun separator ()V
-	public abstract fun sub (Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;ZZLkotlin/jvm/functions/Function1;)V
-	public static synthetic fun sub$default (Lcom/davils/kiro/ui/components/menu/MenuScope;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;ZZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public abstract fun sub (Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;ZLcom/davils/kiro/ui/components/menu/MenuItemVariant;ZLkotlin/jvm/functions/Function1;)V
+	public static synthetic fun sub$default (Lcom/davils/kiro/ui/components/menu/MenuScope;Ljava/lang/String;Lcom/davils/kiro/ui/icons/IconGraphic;ZLcom/davils/kiro/ui/components/menu/MenuItemVariant;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
 public final class com/davils/kiro/ui/components/menu/MenuStyle {
@@ -4394,12 +4397,13 @@ public final class com/davils/kiro/ui/components/menubar/native/NativeMenuEntry$
 
 public final class com/davils/kiro/ui/components/menubar/native/NativeMenuEntry$Radio : com/davils/kiro/ui/components/menubar/native/NativeMenuEntry {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;ZZLkotlin/jvm/functions/Function0;)V
-	public final fun copy (Ljava/lang/String;ZZLkotlin/jvm/functions/Function0;)Lcom/davils/kiro/ui/components/menubar/native/NativeMenuEntry$Radio;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/components/menubar/native/NativeMenuEntry$Radio;Ljava/lang/String;ZZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/menubar/native/NativeMenuEntry$Radio;
+	public fun <init> (Ljava/lang/String;ZZLandroidx/compose/ui/input/key/KeyShortcut;Lkotlin/jvm/functions/Function0;)V
+	public final fun copy (Ljava/lang/String;ZZLandroidx/compose/ui/input/key/KeyShortcut;Lkotlin/jvm/functions/Function0;)Lcom/davils/kiro/ui/components/menubar/native/NativeMenuEntry$Radio;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/components/menubar/native/NativeMenuEntry$Radio;Ljava/lang/String;ZZLandroidx/compose/ui/input/key/KeyShortcut;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/menubar/native/NativeMenuEntry$Radio;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getLabel ()Ljava/lang/String;
 	public final fun getOnSelect ()Lkotlin/jvm/functions/Function0;
+	public final fun getShortcut ()Landroidx/compose/ui/input/key/KeyShortcut;
 	public fun hashCode ()I
 	public final fun isEnabled ()Z
 	public final fun isSelected ()Z
@@ -4779,7 +4783,8 @@ public final class com/davils/kiro/ui/components/navigationmenu/NavigationMenuKt
 }
 
 public abstract interface class com/davils/kiro/ui/components/navigationmenu/NavigationMenuScope {
-	public abstract fun item (Ljava/lang/String;Lkotlin/jvm/functions/Function3;)V
+	public abstract fun item-ZCAqi1o (Ljava/lang/String;Landroidx/compose/ui/unit/Dp;Lkotlin/jvm/functions/Function3;)V
+	public static synthetic fun item-ZCAqi1o$default (Lcom/davils/kiro/ui/components/navigationmenu/NavigationMenuScope;Ljava/lang/String;Landroidx/compose/ui/unit/Dp;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
 	public abstract fun link (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Z)V
 	public static synthetic fun link$default (Lcom/davils/kiro/ui/components/navigationmenu/NavigationMenuScope;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZILjava/lang/Object;)V
 	public abstract fun menu (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
@@ -4787,9 +4792,9 @@ public abstract interface class com/davils/kiro/ui/components/navigationmenu/Nav
 
 public final class com/davils/kiro/ui/components/navigationmenu/NavigationMenuStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FLandroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JJLcom/davils/kiro/ui/icons/IconGraphic;FFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-ALiMFV0 (FLandroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JJLcom/davils/kiro/ui/icons/IconGraphic;FFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;JJ)Lcom/davils/kiro/ui/components/navigationmenu/NavigationMenuStyle;
-	public static synthetic fun copy-ALiMFV0$default (Lcom/davils/kiro/ui/components/navigationmenu/NavigationMenuStyle;FLandroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JJLcom/davils/kiro/ui/icons/IconGraphic;FFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;JJILjava/lang/Object;)Lcom/davils/kiro/ui/components/navigationmenu/NavigationMenuStyle;
+	public synthetic fun <init> (FLandroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JJLcom/davils/kiro/ui/icons/IconGraphic;FFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FFLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-TEHSpmo (FLandroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JJLcom/davils/kiro/ui/icons/IconGraphic;FFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FFLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;JJ)Lcom/davils/kiro/ui/components/navigationmenu/NavigationMenuStyle;
+	public static synthetic fun copy-TEHSpmo$default (Lcom/davils/kiro/ui/components/navigationmenu/NavigationMenuStyle;FLandroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JJLcom/davils/kiro/ui/icons/IconGraphic;FFLcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;FFLandroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;JJILjava/lang/Object;)Lcom/davils/kiro/ui/components/navigationmenu/NavigationMenuStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getChevron ()Lcom/davils/kiro/ui/icons/IconGraphic;
 	public final fun getChevronGap-D9Ej5fM ()F
@@ -4803,6 +4808,7 @@ public final class com/davils/kiro/ui/components/navigationmenu/NavigationMenuSt
 	public final fun getOpen-0d7_KjU ()J
 	public final fun getOpenDelay-UwyO8pc ()J
 	public final fun getPanel ()Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;
+	public final fun getPanelWidth-D9Ej5fM ()F
 	public final fun getSideOffset-D9Ej5fM ()F
 	public final fun getTriggerHeight-D9Ej5fM ()F
 	public final fun getTriggerHorizontalPadding-D9Ej5fM ()F
@@ -5057,7 +5063,7 @@ public final class com/davils/kiro/ui/components/pinlist/PinListStylesKt {
 }
 
 public final class com/davils/kiro/ui/components/popover/PopoverKt {
-	public static final fun Popover (ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Lcom/davils/kiro/ui/components/popover/PopoverStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Popover-CHqGF0E (ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Placement;Landroidx/compose/ui/unit/Dp;Lcom/davils/kiro/ui/components/popover/PopoverStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun PopoverDescription (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/popover/PopoverStyle;Landroidx/compose/runtime/Composer;II)V
 	public static final fun PopoverHeader (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/popover/PopoverStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun PopoverTitle (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/popover/PopoverStyle;Landroidx/compose/runtime/Composer;II)V
@@ -6154,7 +6160,8 @@ public final class com/davils/kiro/ui/components/separator/SeparatorStylesKt {
 }
 
 public final class com/davils/kiro/ui/components/sheet/SheetKt {
-	public static final fun Sheet (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Side;ZLcom/davils/kiro/ui/components/sheet/SheetStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Sheet-ROuykTE (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/primitive/overlay/Side;Landroidx/compose/ui/unit/Dp;ZLcom/davils/kiro/ui/components/sheet/SheetStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun SheetBody (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sheet/SheetStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun SheetDescription (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sheet/SheetStyle;Landroidx/compose/runtime/Composer;II)V
 	public static final fun SheetFooter (Landroidx/compose/foundation/layout/ColumnScope;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sheet/SheetStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun SheetHeader (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/sheet/SheetStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V

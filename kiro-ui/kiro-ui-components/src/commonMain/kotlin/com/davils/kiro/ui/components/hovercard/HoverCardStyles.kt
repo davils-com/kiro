@@ -77,12 +77,11 @@ public fun hoverCardStyle(): HoverCardStyle = HoverCardStyleKey.current.resolve(
 internal fun defaultHoverCardStyle(theme: Theme): HoverCardStyle = HoverCardStyle(
     panel = theme.popoverPanel(),
     width = theme.spacing(steps = 64f),
+    placement = Placement(alignOffset = theme.spacing(steps = 1f)),
     textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
     openDelay = OPEN_DELAY_MILLIS.milliseconds,
     closeDelay = CLOSE_DELAY_MILLIS.milliseconds,
 )
-
-internal fun defaultHoverCardPlacement(theme: Theme): Placement = Placement(alignOffset = theme.spacing(steps = 1f))
 
 /**
  * The key of the [HoverCardStyles] of a [HoverCard] in the components of a theme; its default is

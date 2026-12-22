@@ -20,6 +20,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
+import com.davils.kiro.ui.components.primitive.overlay.Placement
 import kotlin.time.Duration
 
 /**
@@ -27,6 +28,7 @@ import kotlin.time.Duration
  *
  * @property panel the panel of the card: its colors, shape, ring, shadow and padding.
  * @property width the width of the card.
+ * @property placement where the card sits relative to its trigger unless the caller says otherwise.
  * @property textStyle the text style of the content of the card.
  * @property openDelay how long the pointer has to hover before the card appears.
  * @property closeDelay how long the card stays after the pointer has left the trigger and the card.
@@ -36,6 +38,7 @@ import kotlin.time.Duration
 public class HoverCardStyle(
     public val panel: PanelStyle,
     public val width: Dp,
+    public val placement: Placement,
     public val textStyle: TextStyle,
     public val openDelay: Duration,
     public val closeDelay: Duration,
@@ -48,12 +51,14 @@ public class HoverCardStyle(
     public fun copy(
         panel: PanelStyle = this.panel,
         width: Dp = this.width,
+        placement: Placement = this.placement,
         textStyle: TextStyle = this.textStyle,
         openDelay: Duration = this.openDelay,
         closeDelay: Duration = this.closeDelay,
     ): HoverCardStyle = HoverCardStyle(
         panel = panel,
         width = width,
+        placement = placement,
         textStyle = textStyle,
         openDelay = openDelay,
         closeDelay = closeDelay,
@@ -66,6 +71,7 @@ public class HoverCardStyle(
     override fun toString(): String = "HoverCardStyle(" +
         "panel=$panel, " +
         "width=$width, " +
+        "placement=$placement, " +
         "textStyle=$textStyle, " +
         "openDelay=$openDelay, " +
         "closeDelay=$closeDelay)"
@@ -73,6 +79,7 @@ public class HoverCardStyle(
     private fun values(): List<Any?> = listOf(
         panel,
         width,
+        placement,
         textStyle,
         openDelay,
         closeDelay,
