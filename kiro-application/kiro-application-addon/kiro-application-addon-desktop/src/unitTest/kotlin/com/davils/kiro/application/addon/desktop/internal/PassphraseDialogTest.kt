@@ -33,6 +33,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.application.addon.desktop.fixture.NoExit
 import com.davils.kiro.application.addon.desktop.fixture.WAIT
@@ -126,6 +127,16 @@ class PassphraseDialogTest : FunSpec({
                 enter(index = 0, text = "a")
                 onAllNodes(hasSetTextAction())[0].performKeyInput { pressKey(Key.Enter) }
                 textOf(answer) shouldBe "a"
+            }
+        }
+
+        test("is cancelled by the key Enter on its button") {
+            asking(Unlock) { answer ->
+                enter(index = 0, text = "a")
+                val button = onNodeWithText("Cancel")
+                button.requestFocus().performKeyInput { pressKey(Key.Enter) }
+                waitUntil(timeoutMillis = WAIT) { answer.isCompleted }
+                answer.getCompleted() shouldBe PassphraseAnswer.Cancelled
             }
         }
 

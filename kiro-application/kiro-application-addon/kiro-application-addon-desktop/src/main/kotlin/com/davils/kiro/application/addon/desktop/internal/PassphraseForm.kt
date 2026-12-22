@@ -65,7 +65,7 @@ internal fun PassphraseForm(question: PassphraseQuestion) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .onPreviewKeyEvent { event -> isHandled(event, entry) }
+            .onPreviewKeyEvent { event -> isPressed(event, setOf(Key.Escape), entry::cancel) }
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -78,6 +78,7 @@ internal fun PassphraseForm(question: PassphraseQuestion) {
             hint = length.takeIf { entry.isNew },
             error = texts.wrong.takeIf { entry.isWrong },
             onChange = { text -> entry.text = text },
+            onSubmit = entry::submit,
         )
         if (entry.isNew) {
             Entry(
@@ -85,6 +86,7 @@ internal fun PassphraseForm(question: PassphraseQuestion) {
                 value = entry.repeated,
                 error = texts.different.takeIf { entry.isDifferent },
                 onChange = { text -> entry.repeated = text },
+                onSubmit = entry::submit,
             )
         }
         Actions(entry)
@@ -126,6 +128,7 @@ private fun Entry(
     hint: Message? = null,
     error: Message? = null,
     onChange: (String) -> Unit,
+    onSubmit: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (isFocused) focus.requestFocus() }
@@ -134,7 +137,10 @@ private fun Entry(
         Input(
             value = value,
             onValueChange = onChange,
-            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focus)
+                .onPreviewKeyEvent { event -> isPressed(event, setOf(Key.Enter, Key.NumPadEnter), onSubmit) },
             options = InputOptions(
                 isSecure = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -145,9 +151,8 @@ private fun Entry(
     }
 }
 
-private fun isHandled(event: KeyEvent, entry: PassphraseEntry): Boolean {
-    val actions = mapOf(Key.Enter to entry::submit, Key.NumPadEnter to entry::submit, Key.Escape to entry::cancel)
-    val action = actions[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
-    action?.invoke()
-    return action != null
+private fun isPressed(event: KeyEvent, keys: Set<Key>, action: () -> Unit): Boolean {
+    val isPressed = event.key in keys && event.type == KeyEventType.KeyDown
+    if (isPressed) action()
+    return isPressed
 }

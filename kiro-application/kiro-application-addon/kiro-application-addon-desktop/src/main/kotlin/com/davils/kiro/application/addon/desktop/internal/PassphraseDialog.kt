@@ -35,8 +35,10 @@ import com.davils.kiro.application.core.passphrase.PassphraseRequest
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.window.ChromeWindow
 import com.davils.kiro.ui.window.rememberChromeWindowState
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -53,10 +55,17 @@ internal class PassphraseDialog(private val patience: Duration = 5.seconds) : Pa
         if (!isShowing) return PassphraseAnswer.Unavailable
         val question = PassphraseQuestion(request)
         current.value = question
-        try {
-            question.await()
-        } finally {
-            current.value = null
+        coroutineScope {
+            val leaving = launch {
+                val _ = presence.first { found -> !found }
+                question.answer(PassphraseAnswer.Cancelled)
+            }
+            try {
+                question.await()
+            } finally {
+                leaving.cancel()
+                current.value = null
+            }
         }
     }
 
@@ -64,10 +73,7 @@ internal class PassphraseDialog(private val patience: Duration = 5.seconds) : Pa
     override fun ApplicationScope.Content() {
         DisposableEffect(Unit) {
             presence.value = true
-            onDispose {
-                presence.value = false
-                current.value?.answer(PassphraseAnswer.Cancelled)
-            }
+            onDispose { presence.value = false }
         }
         val question by current.collectAsState()
         question?.let { found -> key(found) { Window(found) } }
