@@ -25,8 +25,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.time.Duration
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
-internal class PendingConfirmation : LeaveConfirmation {
+internal class PendingConfirmation(
+    private val source: TimeSource = TimeSource.Monotonic,
+    private val rest: Duration = Duration.ZERO,
+) : LeaveConfirmation {
+    private val left: MutableStateFlow<TimeMark?> = MutableStateFlow(null)
     private val asking: Mutex = Mutex()
     private val answer: MutableStateFlow<CompletableDeferred<LeaveDecision>?> = MutableStateFlow(null)
     private val requests: MutableStateFlow<LeaveRequest?> = MutableStateFlow(null)
@@ -46,7 +53,9 @@ internal class PendingConfirmation : LeaveConfirmation {
     }
 
     override fun confirm() {
-        answer.value?.complete(LeaveDecision.Leave)
+        val isRepeated = left.value?.let { mark -> mark.elapsedNow() < rest } == true
+        val isAnswered = !isRepeated && answer.value?.complete(LeaveDecision.Leave) == true
+        if (isAnswered) left.value = source.markNow()
     }
 
     override fun cancel() {

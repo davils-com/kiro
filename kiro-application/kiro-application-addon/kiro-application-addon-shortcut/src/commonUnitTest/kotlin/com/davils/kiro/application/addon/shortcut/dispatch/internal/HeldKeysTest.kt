@@ -19,7 +19,6 @@ package com.davils.kiro.application.addon.shortcut.dispatch.internal
 import androidx.compose.ui.input.key.Key
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 
@@ -40,9 +39,9 @@ class HeldKeysTest : FunSpec({
         val time = TestTimeSource()
         val held = HeldKeys(time)
         held.press(Key.S) shouldBe false
-        time += 500.milliseconds
-        held.press(Key.S) shouldBe true
         time += 2.seconds
+        held.press(Key.S) shouldBe true
+        time += 3.seconds
         held.press(Key.S) shouldBe false
     }
 })

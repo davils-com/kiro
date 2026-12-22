@@ -29,6 +29,8 @@ internal class FakeBrowser(url: String, marker: Int? = null) : BrowserApi {
 
     val focuses: MutableStateFlow<Int> = MutableStateFlow(0)
 
+    val isStuck: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
     val listening: Int get() = listeners.value.size
 
     val visit: Visit get() = visits.value[position.value]
@@ -48,6 +50,7 @@ internal class FakeBrowser(url: String, marker: Int? = null) : BrowserApi {
     }
 
     override fun go(delta: Int) {
+        if (isStuck.value) return
         position.update { found -> (found + delta).coerceIn(minimumValue = 0, maximumValue = visits.value.lastIndex) }
         pop()
     }

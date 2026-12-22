@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.window
 
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.ViolationCodes
+import com.davils.kiro.application.addon.navigation.fixture.Access
 import com.davils.kiro.application.addon.navigation.fixture.BrokenFlag
 import com.davils.kiro.application.addon.navigation.fixture.DeskOptions
 import com.davils.kiro.application.addon.navigation.fixture.DialogRoute
@@ -52,6 +53,7 @@ import com.davils.kiro.application.addon.navigation.stack.Launch
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.internal.ConditionTargets
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
+import com.davils.kore.core.principal.principal
 import com.davils.kore.core.validation.validateOrThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
@@ -276,6 +278,45 @@ class ConditionTest : FunSpec({
                 locked.value = false
                 testCoroutineScheduler.runCurrent()
                 window.routes() shouldBe listOf(HomeRoute, TabsRoute)
+            }
+        }
+
+        test("applies to a kind of window that does not list its page") {
+            val locked = MutableStateFlow(true)
+            val main = kindOf { destinations(Home) }
+            desk(Lock, options = DeskOptions(conditions = listOf(conditionOf(locked)))) {
+                val window = router.open(main).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                testCoroutineScheduler.runCurrent()
+                window.routes() shouldBe listOf(HomeRoute, FilesRoute)
+                window.pages.back() shouldBe HELD
+            }
+        }
+
+        test("shows its page again when the page was cut from the stack") {
+            val locked = MutableStateFlow(false)
+            val access = Access(principal = principal("alice", "servers.admin"))
+            val options = DeskOptions(conditions = listOf(conditionOf(locked)), access = access)
+            desk(Lock, ADMINS, options = options) {
+                val window = router.open(kindOf(), PROJECT).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                locked.value = true
+                testCoroutineScheduler.runCurrent()
+                window.routes() shouldBe listOf(HomeRoute, PROJECT, FilesRoute)
+                access.principal.value = null
+                testCoroutineScheduler.runCurrent()
+                window.routes() shouldBe listOf(HomeRoute, FilesRoute)
+                window.pages.navigate(ServerPage, ServerRoute(id = 1)) shouldBe HELD
+            }
+        }
+
+        test("leaves no way forward to its page once it ended") {
+            val locked = MutableStateFlow(true)
+            desk(Lock, options = DeskOptions(conditions = listOf(conditionOf(locked)))) {
+                val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                testCoroutineScheduler.runCurrent()
+                locked.value = false
+                testCoroutineScheduler.runCurrent()
+                window.routes() shouldBe listOf(HomeRoute)
+                window.pages.stack.value.hasForward shouldBe false
             }
         }
 

@@ -96,6 +96,13 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         }
     }
 
+    fun notOpened(result: WindowOpenResult) {
+        write(LogLevel.Error) {
+            field(name = CAUSE, value = "$result")
+            "The first window did not open, the application runs without a window"
+        }
+    }
+
     fun storeFailed(operation: String, cause: Throwable?) {
         write(LogLevel.Warn) {
             field(name = OPERATION, value = operation)

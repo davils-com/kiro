@@ -169,7 +169,8 @@ internal class RouterImpl(
     suspend fun opening() {
         val restored = store?.let { found -> restoredFrom(found) }.orEmpty()
         val first = configuration.kinds.firstOrNull()?.takeIf { restored.isEmpty() }
-        first?.let { kind -> val _ = router.open(kind = kind, route = null) }
+        val result = first?.let { kind -> router.open(kind = kind, route = null) }
+        if (result?.isSuccess == false) telemetry.notOpened(result)
     }
 
     suspend fun close() {

@@ -37,6 +37,7 @@ import com.davils.kiro.application.addon.navigation.guard.GuardDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
+import com.davils.kiro.application.addon.navigation.guard.RouteGuard
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
@@ -48,9 +49,12 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
+import kotlin.time.Duration.Companion.seconds
 
 private val LOCKED: Denial = Denial("windows.locked")
 
@@ -205,6 +209,43 @@ class WindowRouterTest : FunSpec({
         }
     }
 
+    context("a window of a single instance that closes") {
+        test("is opened anew once it closed, and stays the one when it does not") {
+            val door = Door()
+            val editors = screen<ProjectRoute, Editor>(id = EDITORS, sample = PROJECT) {
+                controller { _ -> Editor(door) }
+            }
+            val tray = kindOf {
+                instances = WindowInstances.Single
+                onLastClosed = LastWindowPolicy.KeepRunning
+            }
+            desk(editors) {
+                val window = router
+                    .open(tray, PROJECT)
+                    .shouldBeInstanceOf<WindowOpenResult.Opened>()
+                    .window
+                door.confirmation.value = window.pages.confirmation
+                val staying = scope.async { router.close(window) }
+                window.pages.confirmation.pending
+                    .first { request -> request != null }
+                val same = scope.async { router.open(tray) }
+                testCoroutineScheduler.runCurrent()
+                window.pages.confirmation.cancel()
+                staying.await().shouldBeInstanceOf<WindowCloseResult.Refused>()
+                same.await().shouldBeInstanceOf<WindowOpenResult.Focused>().window shouldBeSameInstanceAs window
+                val closing = scope.async { router.close(window) }
+                window.pages.confirmation.pending
+                    .first { request -> request != null }
+                val anew = scope.async { router.open(tray) }
+                testCoroutineScheduler.runCurrent()
+                window.pages.confirmation.confirm()
+                closing.await() shouldBe WindowCloseResult.Closed
+                val opened = anew.await().shouldBeInstanceOf<WindowOpenResult.Opened>()
+                windows shouldBe listOf(opened.window)
+            }
+        }
+    }
+
     context("focus") {
         test("moves to the window asked for and to the last one left when the focused one closes") {
             val main = kindOf()
@@ -287,6 +328,92 @@ class WindowRouterTest : FunSpec({
                 router.close(window) shouldBe WindowCloseResult.NotOpen
                 window.pages.confirmation.confirm()
                 closing.await() shouldBe WindowCloseResult.Closed
+            }
+        }
+
+        test("refuses to close all while a window is asked already, and leaves that question alone") {
+            val door = Door()
+            val editors = screen<ProjectRoute, Editor>(id = EDITORS, sample = PROJECT) {
+                controller { _ -> Editor(door) }
+            }
+            desk(editors) {
+                val window = router
+                    .open(kindOf(), PROJECT)
+                    .shouldBeInstanceOf<WindowOpenResult.Opened>()
+                    .window
+                door.confirmation.value = window.pages.confirmation
+                val closing = scope.async { router.closeAll() }
+                window.pages.confirmation.pending
+                    .first { request -> request != null }
+                val again = router.closeAll().shouldBeInstanceOf<WindowCloseResult.Refused>()
+                again.navigation shouldBe NavigationResult.Busy
+                windows shouldBe listOf(window)
+                closing.cancelAndJoin()
+                window.state.value shouldBe WindowState.Open
+                door.confirmation.value = null
+                router.closeAll() shouldBe WindowCloseResult.Closed
+            }
+        }
+
+        test("announces the last windows when they close at the same time") {
+            val door = Door()
+            val editors = screen<ProjectRoute, Editor>(id = EDITORS, sample = PROJECT) {
+                controller { _ -> Editor(door) }
+            }
+            val tray = kindOf { onLastClosed = LastWindowPolicy.KeepRunning }
+            desk(editors) {
+                val first = router
+                    .open(tray, PROJECT)
+                    .shouldBeInstanceOf<WindowOpenResult.Opened>()
+                    .window
+                val second = router.open(tray).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                door.confirmation.value = first.pages.confirmation
+                val closing = scope.async { router.close(first) }
+                first.pages.confirmation.pending
+                    .first { request -> request != null }
+                router.close(second) shouldBe WindowCloseResult.Closed
+                closings.value shouldBe 1
+                first.pages.confirmation.confirm()
+                closing.await() shouldBe WindowCloseResult.Closed
+                closings.value shouldBe 2
+            }
+        }
+
+        test("works while another window opens, and a window cannot open another one while it opens") {
+            val routers = MutableStateFlow<WindowRouter?>(null)
+            val opened = MutableStateFlow<WindowOpenResult?>(null)
+            val main = kindOf()
+            val closing = RouteGuard { _ ->
+                val router = checkNotNull(routers.value)
+                router.close(router.windows.value.first()) shouldBe WindowCloseResult.Closed
+                opened.value = router.open(main)
+                GuardDecision.Allow
+            }
+            val projects = screen<ProjectRoute, Unit>(id = "projects", sample = PROJECT) { guard(closing) }
+            desk(projects) {
+                routers.value = router
+                router.open(main).isSuccess shouldBe true
+                router.open(main, PROJECT).isSuccess shouldBe true
+                windows.map { window -> window.routes() } shouldBe listOf(listOf(HomeRoute, PROJECT))
+                val refused = opened.value.shouldBeInstanceOf<WindowOpenResult.Refused>()
+                refused.navigation shouldBe NavigationResult.Busy
+            }
+        }
+
+        test("closes the entries of a window whose opening was cancelled") {
+            val gate = Gate()
+            val locked = screen<ProjectRoute, Unit>(id = "locked", sample = PROJECT) { guard(gate) }
+            gate.pause.value = 1.seconds
+            desk(locked) {
+                val children = scope.coroutineContext.job.children
+                val before = children.count()
+                val opening = scope.async { router.open(kindOf(), PROJECT) }
+                val asked = gate.requests
+                val _ = asked.first { requests -> requests.isNotEmpty() }
+                opening.cancelAndJoin()
+                testCoroutineScheduler.runCurrent()
+                windows shouldBe emptyList()
+                children.count() shouldBe before
             }
         }
 

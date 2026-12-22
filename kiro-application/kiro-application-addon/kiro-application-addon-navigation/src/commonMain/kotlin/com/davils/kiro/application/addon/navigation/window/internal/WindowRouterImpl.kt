@@ -35,14 +35,14 @@ import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.WindowRequest
 import com.davils.kiro.application.addon.navigation.window.WindowRouter
+import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private val SINGLE_TOP: NavigationOptions = NavigationOptions(launch = Launch.SingleTop)
@@ -50,7 +50,7 @@ private val SINGLE_TOP: NavigationOptions = NavigationOptions(launch = Launch.Si
 internal class WindowRouterImpl(private val environment: WindowEnvironment) : WindowRouter {
     private val opened: MutableStateFlow<List<WindowHandleImpl>> = MutableStateFlow(emptyList())
     private val focus: MutableStateFlow<WindowHandleImpl?> = MutableStateFlow(null)
-    private val lock: Mutex = Mutex()
+    private val opening: OpeningQueue = OpeningQueue()
 
     override val windows: StateFlow<List<WindowHandle>> = opened.asStateFlow()
 
@@ -63,7 +63,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     suspend fun open(kind: WindowKind, route: Route?, navigation: NavigationKind): WindowOpenResult {
         if (!environment.kinds.isKnown(kind)) return WindowOpenResult.Denied(Denial.UNKNOWN_WINDOW)
-        return lock.withLock {
+        return opening.run {
             val single = singleOf(kind)
             single?.let { found -> focusedOn(window = found, route = route, navigation = navigation) }
                 ?: fresh(kind = kind, route = route, navigation = navigation)
@@ -77,7 +77,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         geometry: WindowGeometry? = null,
     ): WindowOpenResult {
         if (!environment.kinds.isKnown(kind)) return WindowOpenResult.Denied(Denial.UNKNOWN_WINDOW)
-        return lock.withLock {
+        return opening.run {
             val single = singleOf(kind)
             val opening = Opening(kind = kind, targets = targets, navigation = navigation, geometry = geometry)
             single?.let { found -> replacedIn(window = found, targets = targets, navigation = navigation) }
@@ -87,23 +87,14 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     override suspend fun close(window: WindowHandle): WindowCloseResult {
         val found = handleOf(window)?.takeIf { handle -> handle.beginClosing() } ?: return WindowCloseResult.NotOpen
-        val refusal = found.router.asked(LeaveReason.CloseWindow)
-        if (refusal == null) removed(windows = listOf(found), reason = LeaveReason.CloseWindow, isGuarded = true)
-        if (refusal != null) found.stayOpen()
-        return refusal?.let { found -> WindowCloseResult.Refused(found) } ?: WindowCloseResult.Closed
+        return closed(windows = listOf(found), reason = LeaveReason.CloseWindow)
     }
 
     override suspend fun closeAll(reason: LeaveReason): WindowCloseResult {
-        val closing = opened.value.filter { window -> window.beginClosing() }
-        closing.forEach { window ->
-            val refusal = window.router.asked(reason)
-            if (refusal != null) {
-                closing.forEach { found -> found.stayOpen() }
-                return WindowCloseResult.Refused(refusal)
-            }
-        }
-        removed(windows = closing, reason = reason, isGuarded = true)
-        return WindowCloseResult.Closed
+        val [closing, asked] = opened.value.partition { window -> window.beginClosing() }
+        if (asked.isEmpty()) return closed(windows = closing, reason = reason)
+        closing.forEach { window -> window.stayOpen() }
+        return WindowCloseResult.Refused(NavigationResult.Busy)
     }
 
     suspend fun closeByForce(windows: List<WindowHandleImpl>, reason: LeaveReason) {
@@ -124,6 +115,20 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
     }
 
     override fun toString(): String = "WindowRouter(windows=${opened.value.size})"
+
+    private suspend fun closed(windows: List<WindowHandleImpl>, reason: LeaveReason): WindowCloseResult {
+        var isLeft = false
+        try {
+            val refusal = windows.firstNotNullOfOrNull { window -> window.router.asked(reason) }
+            isLeft = refusal == null
+            return refusal?.let { found -> WindowCloseResult.Refused(found) } ?: WindowCloseResult.Closed
+        } finally {
+            when (isLeft) {
+                true -> removed(windows = windows, reason = reason, isGuarded = true)
+                false -> windows.forEach { window -> window.stayOpen() }
+            }
+        }
+    }
 
     private suspend fun focusedOn(
         window: WindowHandleImpl,
@@ -196,10 +201,13 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     private suspend fun created(opening: Opening): WindowOpenResult {
         val window = WindowHandleImpl(kind = opening.kind, environment = environment, geometry = opening.geometry)
-        val result = window.router.replace(targets = opening.targets, kind = opening.navigation)
-        if (!result.isSuccess) {
-            withContext(NonCancellable) { window.dispose(LeaveReason.Abandoned) }
-            return WindowOpenResult.Refused(result)
+        var isKept = false
+        try {
+            val result = window.router.replace(targets = opening.targets, kind = opening.navigation)
+            isKept = result.isSuccess
+            if (!isKept) return WindowOpenResult.Refused(result)
+        } finally {
+            if (!isKept) withContext(NonCancellable) { window.dispose(LeaveReason.Abandoned) }
         }
         opened.update { found -> found + window }
         window.watcher.start()
@@ -221,12 +229,10 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
     private suspend fun removed(windows: List<WindowHandleImpl>, reason: LeaveReason, isGuarded: Boolean) {
         if (windows.isEmpty()) return
         withContext(NonCancellable) {
-            val isLast = isGuarded && opened.value.all { window -> window in windows }
+            val isLast = isGuarded && opened.value.all { window -> window in windows || window.isClosing }
             if (isLast) environment.closingLast()
-            lock.withLock {
-                opened.update { found -> found - windows.toSet() }
-                focus.update { current -> current.takeUnless { window -> window in windows } ?: handles.lastOrNull() }
-            }
+            opened.update { found -> found - windows.toSet() }
+            focus.update { current -> current.takeUnless { window -> window in windows } ?: handles.lastOrNull() }
             windows.forEach { window ->
                 window.dispose(reason)
                 environment.observer.closed(window = window, reason = reason, count = opened.value.size)
@@ -237,9 +243,14 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         if (isExit) environment.exit()
     }
 
-    private fun singleOf(kind: WindowKind): WindowHandleImpl? {
+    private suspend fun singleOf(kind: WindowKind): WindowHandleImpl? {
         val isSingle = kind.instances == WindowInstances.Single
-        return opened.value.firstOrNull { window -> window.kind === kind }?.takeIf { isSingle }
+        val found = opened.value.firstOrNull { window -> window.kind === kind && isSingle } ?: return null
+        if (found.isClosing) {
+            val _ = focus(found)
+        }
+        val settled = found.state.first { state -> state != WindowState.Closing }
+        return found.takeIf { settled == WindowState.Open }
     }
 
     fun handleOf(window: WindowHandle): WindowHandleImpl? = opened.value.firstOrNull { found -> found === window }

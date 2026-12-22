@@ -106,6 +106,21 @@ class BrowserHistoryTest : FunSpec({
             }
         }
 
+        test("goes on when the browser does not move") {
+            browsing("/") {
+                browser.awaitVisits(Visit(marker = 0, url = "/"))
+                val pages = window.pages
+                val _ = pages.navigate(ServerPage, ServerRoute(id = 1)) {}
+                browser.position.awaiting { found -> found == 1 }
+                browser.isStuck.value = true
+                val _ = pages.back()
+                browser.awaitStep("/")
+                browser.isStuck.value = false
+                val _ = pages.navigate(ServerPage, ServerRoute(id = 2)) {}
+                browser.awaitStep("/servers/2")
+            }
+        }
+
         test("gives every page an entry of its own when several are opened before the history follows") {
             browsing("/") {
                 browser.awaitVisits(Visit(marker = 0, url = "/"))

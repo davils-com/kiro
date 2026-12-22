@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.navigation.stack
 import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.ViolationCodes
 import com.davils.kiro.application.addon.navigation.fixture.Access
+import com.davils.kiro.application.addon.navigation.fixture.DeskOptions
 import com.davils.kiro.application.addon.navigation.fixture.DialogRoute
 import com.davils.kiro.application.addon.navigation.fixture.Door
 import com.davils.kiro.application.addon.navigation.fixture.Editor
@@ -33,6 +34,8 @@ import com.davils.kiro.application.addon.navigation.fixture.ServerRoute
 import com.davils.kiro.application.addon.navigation.fixture.TabsRoute
 import com.davils.kiro.application.addon.navigation.fixture.bench
 import com.davils.kiro.application.addon.navigation.fixture.codesOf
+import com.davils.kiro.application.addon.navigation.fixture.desk
+import com.davils.kiro.application.addon.navigation.fixture.kindOf
 import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.guard.Denial
 import com.davils.kiro.application.addon.navigation.guard.GuardDecision
@@ -41,13 +44,16 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.RouteGuard
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Presentation
+import com.davils.kiro.application.addon.navigation.stack.internal.NavigationPipeline
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterSettings
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
+import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kore.core.principal.principal
 import com.davils.kore.core.validation.validateOrThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.async
 
 private const val READ: String = "servers.read"
@@ -172,6 +178,32 @@ class AccessTest : FunSpec({
                 access.principal.value = principal(ALICE, READ)
                 testCoroutineScheduler.runCurrent()
                 routes() shouldBe listOf(HomeRoute, FilesRoute)
+            }
+        }
+
+        test("also closes an entry that was opened while the role was taken away") {
+            val access = Access(principal = principal(ALICE, READ, ADMIN))
+            val late = NavigationPipeline { request, proceed ->
+                val result = proceed()
+                if (request.destination === ADMINS) access.principal.value = null
+                result
+            }
+            bench(ADMINS, access = access, pipeline = late) {
+                router.setStack(HomeRoute)
+                val _ = router.navigate(ADMINS, PROJECT)
+                routes() shouldBe listOf(HomeRoute)
+            }
+        }
+
+        test("leaves a window its start when no entry is left") {
+            val access = Access(principal = principal(ALICE, READ, ADMIN))
+            desk(ADMINS, options = DeskOptions(access = access)) {
+                val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
+                window.pages.setStack(listOf(PROJECT)).isSuccess shouldBe true
+                access.principal.value = null
+                testCoroutineScheduler.runCurrent()
+                val entries = window.pages.stack.value.entries
+                entries.map { entry -> entry.route } shouldBe listOf(HomeRoute)
             }
         }
 

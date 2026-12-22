@@ -25,10 +25,7 @@ internal suspend fun dismiss(pages: PageRouter, entry: Entry): NavigationResult?
     val entries = pages.stack.value.entries
     val index = entries.indexOf(entry)
     val below = entries.getOrNull(index - 1) ?: return null
-    return when (index == entries.lastIndex) {
-        true -> pages.back()
-        false -> pages.backTo(below.id)
-    }
+    return pages.backTo(below.id)
 }
 
 internal fun keyOf(entry: Entry): String = keyOf(entry.id)

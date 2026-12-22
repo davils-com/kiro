@@ -27,6 +27,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 internal class BrowserHistory(
     private val links: Links,
@@ -51,7 +54,7 @@ internal class BrowserHistory(
             start()
             coroutineScope {
                 val _ = launch { window.pages.stack.collect { _ -> events.send(HistoryEvent.Changed) } }
-                for (event in events) handle(event)
+                while (true) handle(nextOf(events))
             }
         } finally {
             stop()
@@ -60,8 +63,22 @@ internal class BrowserHistory(
 
     override fun toString(): String = "BrowserHistory(${window.id}, position=$current)"
 
+    private suspend fun nextOf(events: Channel<HistoryEvent>): HistoryEvent {
+        if (expected == null) return events.receive()
+        return withTimeoutOrNull(MOVED_WITHIN) { events.receive() } ?: HistoryEvent.Stalled
+    }
+
+    private fun stalled() {
+        expected = null
+        current = browser.marker ?: current
+        fill(current)
+        written = browser.location
+        settle()
+    }
+
     private suspend fun handle(event: HistoryEvent) {
         when (event) {
+            HistoryEvent.Stalled -> stalled()
             HistoryEvent.Changed -> reconcile()
             is HistoryEvent.Popped -> popped(event.marker)
         }
@@ -222,5 +239,9 @@ internal class BrowserHistory(
 
     private fun trim() {
         while (trail.size > current) trail.removeAt(trail.lastIndex)
+    }
+
+    private companion object {
+        val MOVED_WITHIN: Duration = 2.seconds
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,8 +37,10 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.outlet.internal.LocalEntry
 import com.davils.kiro.application.addon.navigation.outlet.internal.LocalHostedConfirmation
+import com.davils.kiro.application.addon.navigation.outlet.internal.LocalParkedGuards
 import com.davils.kiro.application.addon.navigation.outlet.internal.OverlayRetention
 import com.davils.kiro.application.addon.navigation.outlet.internal.PageFrame
+import com.davils.kiro.application.addon.navigation.outlet.internal.ParkedGuards
 import com.davils.kiro.application.addon.navigation.outlet.internal.Shown
 import com.davils.kiro.application.addon.navigation.outlet.internal.dismiss
 import com.davils.kiro.application.addon.navigation.outlet.internal.framesOf
@@ -199,7 +202,13 @@ private fun Overlay(
 
 @Composable
 private fun EntryContent(entry: Entry, holder: SaveableStateHolder, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalEntry provides entry) {
+    val parked = remember(entry) { ParkedGuards() }
+    DisposableEffect(entry, parked) {
+        entry.state.keepGuards(emptyList())
+        onDispose { entry.state.keepGuards(parked.take()) }
+    }
+    LaunchedEffect(parked) { parked.release() }
+    CompositionLocalProvider(LocalEntry provides entry, LocalParkedGuards provides parked) {
         holder.SaveableStateProvider(key = keyOf(entry), content = content)
     }
 }

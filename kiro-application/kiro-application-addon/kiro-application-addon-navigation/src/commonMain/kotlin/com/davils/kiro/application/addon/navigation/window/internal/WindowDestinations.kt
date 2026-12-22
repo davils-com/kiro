@@ -16,16 +16,21 @@
 
 package com.davils.kiro.application.addon.navigation.window.internal
 
+import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationLookup
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 
-internal class WindowDestinations(private val base: DestinationLookup, private val kind: WindowKind) :
-    DestinationLookup {
-    override fun destinationOf(route: Route): Destination<*, *>? =
-        base.destinationOf(route)?.takeIf { destination -> kind.allows(destination) }
+internal class WindowDestinations(
+    private val base: DestinationLookup,
+    private val kind: WindowKind,
+    private val redirects: List<RedirectCondition> = emptyList(),
+) : DestinationLookup {
+    override fun destinationOf(route: Route): Destination<*, *>? = base.destinationOf(route)?.takeIf(::isAllowed)
 
-    override fun isKnown(destination: Destination<*, *>): Boolean =
-        kind.allows(destination) && base.isKnown(destination)
+    override fun isKnown(destination: Destination<*, *>): Boolean = isAllowed(destination) && base.isKnown(destination)
+
+    private fun isAllowed(destination: Destination<*, *>): Boolean =
+        kind.allows(destination) || redirects.any { redirect -> base.destinationOf(redirect.to) === destination }
 }

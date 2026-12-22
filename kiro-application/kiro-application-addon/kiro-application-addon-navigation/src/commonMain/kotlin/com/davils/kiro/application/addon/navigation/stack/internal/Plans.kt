@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.stack.internal
 
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.guard.NavigationRequest
+import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.stack.BackStack
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.Launch
@@ -37,6 +38,13 @@ internal fun reachedOf(entries: List<Entry>, step: Step): Entry? = when (step.op
     Launch.SingleTop -> entries.lastOrNull()?.takeIf { entry -> entry.target.isSameAs(step.target) }
     Launch.BringToFront -> entries.lastOrNull { entry -> entry.target.isSameAs(step.target) }
     Launch.Push, Launch.Replace, Launch.Reset -> null
+}
+
+internal fun shownWith(entries: List<Entry>, entry: Entry): List<Entry> {
+    val above = entries.drop(entries.indexOf(entry) + 1)
+    val overlays = above.takeWhile { found -> found.destination.presentation != Presentation.Page }
+    val isPage = entry.destination.presentation == Presentation.Page
+    return listOf(entry) + overlays.takeIf { isPage }.orEmpty()
 }
 
 internal fun requestOf(current: BackStack, target: Target, kind: NavigationKind): NavigationRequest =

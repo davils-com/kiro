@@ -71,13 +71,15 @@ internal class Transitions(private val environment: RouterEnvironment, private v
         settlement: Settlement,
     ): NavigationResult {
         val isTop = entry === current.top
-        val reordered = current.entries.filterNot { found -> found === entry } + entry
+        val moved = shownWith(entries = current.entries, entry = entry)
+        val reordered = current.entries.filterNot { found -> found in moved } + moved
         val forward = current.forwardTargets.takeIf { isTop }.orEmpty()
         val change = Change(
             entries = reordered,
             forward = forward,
             result = NavigationResult.Navigated(entry),
             waiter = step.waiter,
+            waited = entry,
         )
         return commit(change = change, settlement = settlement)
     }
@@ -147,7 +149,8 @@ internal class Transitions(private val environment: RouterEnvironment, private v
         val removed = above.asReversed()
         val request = requestOf(current = current, target = target.target, kind = passage.kind)
         return piped(request = request, settlement = settlement) {
-            val forward = above.map { entry -> entry.target } + current.forwardTargets
+            val left = above.map { entry -> entry.target } + current.forwardTargets
+            val forward = left.takeUnless { passage.isExempt }.orEmpty()
             val change = Change(
                 entries = current.entries.take(index + 1),
                 forward = forward.take(Limits.MAX_FORWARD),
@@ -225,8 +228,8 @@ internal class Transitions(private val environment: RouterEnvironment, private v
 
     private suspend fun commit(change: Change, settlement: Settlement): NavigationResult = withContext(NonCancellable) {
         publish(entries = change.entries, forward = change.forward)
-        val top = change.entries.last()
-        change.waiter?.let { waiter -> top.state.addWaiter(waiter) }
+        val waited = change.waited ?: change.entries.last()
+        change.waiter?.let { waiter -> waited.state.addWaiter(waiter) }
         val result = settlement.settle(change.result)
         change.removed.forEach { entry -> entries.close(entry = entry, reason = change.reason) }
         change.overflowed.asReversed().forEach { entry -> entries.close(entry = entry, reason = LeaveReason.Overflow) }
@@ -253,7 +256,8 @@ internal class Transitions(private val environment: RouterEnvironment, private v
             false -> environment.observer.withdrawn(removed)
         }
         val last = kept.lastOrNull()
-        val known = environment.fallback?.takeIf { target -> environment.destinations.isKnown(target.destination) }
+        val candidates = listOfNotNull(environment.fallback, environment.start.takeIf { last == null })
+        val known = candidates.firstOrNull { target -> environment.destinations.isKnown(target.destination) }
         val fallback = known?.takeIf { target -> last == null || !last.target.isSameAs(target) }
         val opened = fallback?.let { target -> entries.opened(target = target, pages = pages) }
         opened?.getOrNull()?.let { entry -> publish(entries = kept + entry, forward = emptyList()) }

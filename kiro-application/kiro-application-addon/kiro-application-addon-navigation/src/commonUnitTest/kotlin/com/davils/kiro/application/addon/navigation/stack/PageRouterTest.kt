@@ -120,6 +120,17 @@ class PageRouterTest : FunSpec({
             }
         }
 
+        test("bring to front takes the dialog of a page along, and a dialog never ends up below every page") {
+            val dialogs = screen<DialogRoute, Unit>(id = "dialogs", sample = DialogRoute) {
+                presentation = Presentation.Dialog
+            }
+            bench(dialogs) {
+                router.setStack(FIRST, DialogRoute, SECOND)
+                router.navigate(ServerPage, FIRST) { launch = Launch.BringToFront }
+                routes() shouldBe listOf(SECOND, FIRST, DialogRoute)
+            }
+        }
+
         test("reset closes every entry and starts anew") {
             bench {
                 router.setStack(FIRST, SECOND)

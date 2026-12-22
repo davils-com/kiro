@@ -21,6 +21,10 @@ internal sealed interface HistoryEvent {
         override fun toString(): String = "Changed"
     }
 
+    object Stalled : HistoryEvent {
+        override fun toString(): String = "Stalled"
+    }
+
     class Popped(val marker: Int?) : HistoryEvent {
         override fun toString(): String = "Popped(${marker ?: "none"})"
     }

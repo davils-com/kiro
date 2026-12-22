@@ -53,6 +53,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.guard.internal.PendingConfirmation
 import com.davils.kiro.application.addon.navigation.outlet.internal.dismiss
 import com.davils.kiro.application.addon.navigation.stack.navigate
+import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.assertions.throwables.shouldThrow
@@ -60,6 +61,9 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 private const val SLOW: Int = 10
@@ -175,6 +179,38 @@ class OutletTest : FunSpec({
                 onNodeWithText(LEAVE).performClick()
                 leaving.await().isSuccess shouldBe true
                 waitFor(HOME_PAGE)
+            }
+        }
+
+        test("asks for a guarded page below another one, until the guard is gone") {
+            benchUiTest { bench ->
+                setContent { Themed { Outlet(pages = bench.pages) } }
+                val _ = bench.real { pages.navigate(Editor, EditorRoute) {} }
+                waitFor(EDITOR_PAGE)
+                val _ = bench.real { pages.navigate(ServerPage, ServerRoute(id = 7)) {} }
+                waitForGone(EDITOR_PAGE)
+                val closing = bench.async { router.windows.close(window) }
+                waitFor(CLOSE)
+                onNodeWithText(STAY).performClick()
+                closing.await().shouldBeInstanceOf<WindowCloseResult.Refused>()
+                val _ = bench.real { pages.back() }
+                waitFor(EDITOR_PAGE)
+                val entries = bench.pages.stack.value.entries
+                val entry = entries.last()
+                entry.state.leaveGuards.value.size shouldBe 1
+            }
+        }
+
+        test("closes only one page when Escape is pressed twice") {
+            benched { bench ->
+                val _ = bench.real { pages.navigate(ServerPage, ServerRoute(id = 1)) {} }
+                val _ = bench.real { pages.navigate(Picker, PickerRoute) {} }
+                val entries = bench.pages.stack.value.entries
+                val entry = entries.last()
+                bench.real {
+                    coroutineScope { repeat(2) { launch { val _ = dismiss(pages, entry) } } }
+                }
+                bench.routes() shouldBe listOf(HomeRoute, ServerRoute(id = 1))
             }
         }
 

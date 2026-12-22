@@ -653,3 +653,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The accessibility preferences of a Linux desktop are asked for again when the portal answers late or goes away.
 - The first notification on Windows is no longer refused because Windows does not know the application yet, and on macOS
   the question for the permission no longer holds up other notifications.
+- **Closing every window asks each question once.** A second quit while a leave guard asked closed the window without
+  its answer; it is refused as busy now. A cancelled quit no longer leaves a window that can be neither used nor closed,
+  and the last windows that close at the same moment end the application.
+- **Opening a window no longer blocks the others.** A guard that closed or opened a window waited for itself for ever. A
+  window that opens another one of its router while it opens is refused as busy, and an opening that is cancelled leaves
+  nothing behind.
+- **A lock page always shows.** `redirectWhen` also reaches a window whose kind does not list the page, shows it again
+  when a role that is taken away cut it from the stack, and leaves no way forward to it.
+- **A window is never empty.** When the last page is taken away and there is no fallback, its start page opens.
+- **A page that opens while its role is taken away closes again.** It stayed open until the principal changed next.
+- **A leave guard also speaks for a page below others** when its window closes. Only the page on top was asked.
+- **The second click on "Leave" no longer answers the next question** without anyone having read it.
+- **A link of the application wins over the same link of an addon.**
+- **`Launch.BringToFront` takes the dialogs and sheets of a page along** instead of leaving them on another page.
+- **Two fast Escapes close one dialog**, not the page below it as well.
+- **The address of the browser goes on working** after a step back that the browser never took.
+- **A shortcut works again after its key was released in another window.**
+- **A `MenuSidebar` selects nothing on a page that is not in its menu**, through the new `clearSelection` of
+  `SidebarTreeState`. It kept the entry that was left.
+- **A first window that a guard refuses is written to the log as an error.** The application ran without a window and
+  said nothing.

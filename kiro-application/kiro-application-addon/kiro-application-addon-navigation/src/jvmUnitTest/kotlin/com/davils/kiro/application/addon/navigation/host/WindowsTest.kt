@@ -50,6 +50,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlin.time.Duration.Companion.seconds
 
 private const val HOME: String = "Home"
 
@@ -187,6 +188,7 @@ class WindowsTest : FunSpec({
                 val moved = WindowGeometry(x = 140, y = 90, width = 1000, height = 720)
                 runOnIdle { first.size = DpSize(width = 1000.dp, height = 720.dp) }
                 waitUntil(timeoutMillis = WAIT) { bench.window.geometry.value == moved }
+                mainClock.advanceTimeBy(1.seconds.inWholeMilliseconds)
                 runOnIdle { first.placement = WindowPlacement.Fullscreen }
                 waitUntil(timeoutMillis = WAIT) {
                     bench.window.geometry.value == moved.copy(mode = WindowMode.Fullscreen)

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
 internal class ConditionWatcher(
@@ -81,6 +82,7 @@ internal class ConditionWatcher(
     }
 
     private suspend fun reconcile() {
+        dropLost()
         val desired = desired()
         val engaged = chain.value
         val kept = engaged.dropLastWhile { found -> found.condition !== desired && !isActive(found.condition) }
@@ -100,6 +102,19 @@ internal class ConditionWatcher(
                 desired?.let { found -> entered(found) }
             }
         }
+    }
+
+    private fun dropLost() {
+        val stack = router.stack.value
+        val lost = chain.value.filter { found ->
+            val isGone = stack.entries.none { entry -> entry.id == found.entry }
+            val isOutside = holdOf(found)?.let { allowed -> stack.page?.destination !in allowed } == true
+            isGone && isOutside
+        }
+        if (lost.isEmpty()) return
+        val kept = chain.updateAndGet { found -> found - lost.toSet() }
+        router.hold(kept.lastOrNull()?.let(::holdOf))
+        left(lost)
     }
 
     private fun isActive(condition: RedirectCondition): Boolean = values.value[condition] == true

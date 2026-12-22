@@ -174,7 +174,7 @@ private fun Tree(nodes: List<MenuNode>, view: TreeView) {
 private fun Follow(nodes: List<MenuNode>, state: SidebarTreeState<String>, view: TreeView) {
     val groups = groupIdsOf(nodes)
     val opened = groups.takeIf { view.isFiltered }.orEmpty()
-    LaunchedEffect(state, view.active) { view.active?.let(state::select) }
+    LaunchedEffect(state, view.active) { view.active?.let(state::select) ?: state.clearSelection() }
     LaunchedEffect(state, opened) { opened.forEach(state::expand) }
 }
 

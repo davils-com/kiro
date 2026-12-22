@@ -35,6 +35,7 @@ internal class RouterEnvironment(
     val fallback: Target? = null,
     val window: WindowHandle? = null,
     val overflow: StackOverflow = StackOverflow.Refuse,
+    val start: Target? = null,
 ) {
     fun within(child: CoroutineScope): RouterEnvironment = copy(scope = child)
 
@@ -44,6 +45,7 @@ internal class RouterEnvironment(
         observer: NavigationObserver = this.observer,
         confirmation: PendingConfirmation = this.confirmation,
         window: WindowHandle? = this.window,
+        start: Target? = this.start,
     ): RouterEnvironment = RouterEnvironment(
         scope = scope,
         destinations = destinations,
@@ -55,5 +57,6 @@ internal class RouterEnvironment(
         fallback = fallback,
         window = window,
         overflow = overflow,
+        start = start,
     )
 }

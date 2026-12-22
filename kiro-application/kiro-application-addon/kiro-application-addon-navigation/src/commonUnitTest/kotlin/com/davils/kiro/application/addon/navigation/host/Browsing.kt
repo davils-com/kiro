@@ -32,9 +32,11 @@ import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.ContinuationInterceptor
 
 internal class Browsing(
@@ -70,3 +72,9 @@ internal suspend fun browsing(
 
 internal suspend fun FakeBrowser.awaitVisits(vararg expected: Visit): List<Visit> =
     visits.awaiting { found -> found == expected.toList() }
+
+internal suspend fun FakeBrowser.awaitStep(url: String, dispatcher: CoroutineDispatcher = Dispatchers.Default) {
+    withContext(dispatcher) {
+        val _ = visits.awaiting { found -> found.last().url == url }
+    }
+}

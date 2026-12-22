@@ -2731,6 +2731,7 @@ final class <#A: kotlin/Any?> com.davils.kiro.ui.components.sidebar.tree/Sidebar
     final var selected // com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState.selected|{}selected[0]
         final fun <get-selected>(): #A? // com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState.selected.<get-selected>|<get-selected>(){}[0]
 
+    final fun clearSelection() // com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState.clearSelection|clearSelection(){}[0]
     final fun collapse(#A) // com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState.collapse|collapse(1:0){}[0]
     final fun collapseAll() // com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState.collapseAll|collapseAll(){}[0]
     final fun expand(#A) // com.davils.kiro.ui.components.sidebar.tree/SidebarTreeState.expand|expand(1:0){}[0]

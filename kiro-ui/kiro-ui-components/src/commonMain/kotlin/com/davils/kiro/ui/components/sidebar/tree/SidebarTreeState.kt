@@ -64,6 +64,15 @@ public class SidebarTreeState<T>(selected: T? = null, expanded: Set<T> = emptySe
     }
 
     /**
+     * Selects no node.
+     *
+     * @since 1.0.0
+     */
+    public fun clearSelection() {
+        selected = null
+    }
+
+    /**
      * Returns whether a branch is expanded.
      *
      * @param value the value of the branch.

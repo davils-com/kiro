@@ -60,6 +60,7 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
         val addedKinds = kinds.filterNot { kind -> kind.id in kindIds }
         val updated = Contents(
             destinations = added + configuration.destinations,
+            linked = configuration.destinations + added,
             kinds = configuration.kinds + addedKinds,
         )
         contents.value = updated
@@ -90,9 +91,13 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
     override fun toString(): String =
         "Catalog(destinations=${contents.value.destinations.size}, kinds=${contents.value.kinds.size})"
 
-    private class Contents(val destinations: List<Destination<*, *>>, val kinds: List<WindowKind>) {
+    private class Contents(
+        val destinations: List<Destination<*, *>>,
+        val kinds: List<WindowKind>,
+        linked: List<Destination<*, *>> = destinations,
+    ) {
         val index: DestinationIndex = DestinationIndex(destinations)
 
-        val resolver: LinkResolver = LinkResolver(destinations)
+        val resolver: LinkResolver = LinkResolver(linked)
     }
 }

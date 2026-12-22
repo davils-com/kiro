@@ -18,7 +18,7 @@ package com.davils.kiro.application.addon.shortcut.dispatch.internal
 
 import androidx.compose.ui.input.key.Key
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -42,6 +42,6 @@ internal class HeldKeys(private val time: TimeSource) {
     override fun toString(): String = "HeldKeys(${held.size})"
 
     private companion object {
-        val LOST_AFTER: Duration = 1.seconds
+        val LOST_AFTER: Duration = 2_500.milliseconds
     }
 }

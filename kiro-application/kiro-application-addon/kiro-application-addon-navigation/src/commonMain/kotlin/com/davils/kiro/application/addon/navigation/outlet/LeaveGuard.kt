@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.outlet.internal.ComposedGuard
 import com.davils.kiro.application.addon.navigation.outlet.internal.LocalEntry
+import com.davils.kiro.application.addon.navigation.outlet.internal.LocalParkedGuards
 
 /**
  * Guards the entry an [Outlet] shows around this composable while [isEnabled]: before the entry closes, whether by
@@ -44,10 +45,11 @@ import com.davils.kiro.application.addon.navigation.outlet.internal.LocalEntry
 @Composable
 public fun LeaveGuard(isEnabled: Boolean = true, onLeave: (suspend (request: LeaveRequest) -> LeaveDecision)? = null) {
     val entry = checkNotNull(LocalEntry.current) { "A leave guard needs the entry of an outlet" }
+    val parked = LocalParkedGuards.current
     val decide = rememberUpdatedState(onLeave)
     DisposableEffect(entry, isEnabled) {
         val guard = ComposedGuard(entry = entry, decide = decide)
         val handle = guard.takeIf { isEnabled }?.register()
-        onDispose { handle?.dispose() }
+        onDispose { handle?.let { found -> parked?.park(found) ?: found.dispose() } }
     }
 }

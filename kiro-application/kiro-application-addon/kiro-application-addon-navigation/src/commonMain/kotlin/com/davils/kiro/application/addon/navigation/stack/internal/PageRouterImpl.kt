@@ -188,6 +188,7 @@ internal class PageRouterImpl(private val environment: RouterEnvironment) : Page
 
     private suspend fun submit(work: suspend (Settlement) -> NavigationResult): NavigationResult {
         val result = queue.submit(work)
+        if (result.isSuccess) revoke()
         settled.update { count -> count + 1 }
         return result
     }

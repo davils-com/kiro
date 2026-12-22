@@ -44,6 +44,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class WindowHandleImpl(
     override val kind: WindowKind,
@@ -62,10 +64,15 @@ internal class WindowHandleImpl(
 
     val routing: RouterEnvironment = environment.pages.copy(
         scope = scope,
-        destinations = WindowDestinations(base = environment.pages.destinations, kind = kind),
+        destinations = WindowDestinations(
+            base = environment.pages.destinations,
+            kind = kind,
+            redirects = environment.conditions + kind.conditions,
+        ),
         observer = environment.observer.pagesOf(window = this, base = environment.pages.observer),
-        confirmation = PendingConfirmation(),
+        confirmation = PendingConfirmation(source = environment.pages.timing.source, rest = ANSWER_REST),
         window = this,
+        start = kind.startTarget(),
     )
 
     val router: PageRouterImpl = rootRouterOf(routing)
@@ -82,6 +89,8 @@ internal class WindowHandleImpl(
     override val focusRequests: SharedFlow<Unit> = requests.asSharedFlow()
 
     override val geometry: StateFlow<WindowGeometry?> = geometries.asStateFlow()
+
+    val isClosing: Boolean get() = states.value != WindowState.Open
 
     init {
         scope.launch { router.stack.collectLatest(::follow) }
@@ -120,6 +129,8 @@ internal class WindowHandleImpl(
 
     private companion object {
         private val Untitled: Message = Message.of("")
+
+        private val ANSWER_REST: Duration = 300.milliseconds
 
         fun childOf(parent: CoroutineScope): CoroutineScope {
             val context = parent.coroutineContext

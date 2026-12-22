@@ -64,6 +64,7 @@ internal class RequestQueue {
         coroutineScope {
             val job = launch(Marker(this@RequestQueue)) { settlement.settle(work(settlement)) }
             running.value = job
+            if (epoch.value != admittedAt) job.cancel()
             job.join()
             running.value = null
         }

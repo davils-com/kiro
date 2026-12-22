@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -122,6 +123,18 @@ class MenuSidebarTest : FunSpec({
                 waitFor(SERVER_TWO)
                 onNodeWithText("Pick").performClick()
                 waitUntil(timeoutMillis = WAIT) { bench.routes().last() == PickerRoute }
+            }
+        }
+
+        test("selects nothing while a page is shown that is not in the menu") {
+            benchUiTest(navigation = menuNavigation) { bench ->
+                val menu = checkNotNull(bench.router.menuOf(window = bench.window, key = Primary))
+                setContent { Themed { MenuSidebar(menu = menu) } }
+                onNodeWithText("Home").assertIsSelected()
+                val _ = bench.real { pages.setStack(listOf(ServerRoute(id = 99))) }
+                waitUntil(timeoutMillis = WAIT) {
+                    runCatching { onNodeWithText("Home").assertIsNotSelected() }.isSuccess
+                }
             }
         }
 

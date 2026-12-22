@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.stack.EntryLifecycle
 import com.davils.kiro.application.addon.navigation.stack.ResultKey
 import com.davils.kiro.translation.core.message.Message
+import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
@@ -34,6 +35,7 @@ internal class EntryState(title: Message) {
     val controller: MutableStateFlow<Any?> = MutableStateFlow(null)
     val sections: MutableStateFlow<SectionRouterImpl?> = MutableStateFlow(null)
     val leaveGuards: MutableStateFlow<List<LeaveGuard>> = MutableStateFlow(emptyList())
+    private val kept: MutableStateFlow<List<DisposableHandle>> = MutableStateFlow(emptyList())
     val closers: MutableStateFlow<List<suspend (LeaveReason) -> Unit>> = MutableStateFlow(emptyList())
     val results: MutableStateFlow<Map<ResultKey<*>, Any>> = MutableStateFlow(emptyMap())
     val waiters: MutableStateFlow<List<Waiter<*>>> = MutableStateFlow(emptyList())
@@ -50,6 +52,11 @@ internal class EntryState(title: Message) {
 
     fun removeLeaveGuard(guard: LeaveGuard) {
         leaveGuards.update { guards -> guards.filterNot { found -> found === guard } }
+    }
+
+    fun keepGuards(handles: List<DisposableHandle>) {
+        val before = kept.getAndUpdate { handles }
+        before.forEach(DisposableHandle::dispose)
     }
 
     fun addCloser(closer: suspend (LeaveReason) -> Unit) {
