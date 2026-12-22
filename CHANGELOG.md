@@ -706,3 +706,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI map: Escape closes the popup of a marker from an element inside it as well, and the marker takes the focus back.
 - UI AI: The arrow and zoom keys of `NodeCanvas` leave the keys to a field inside a node.
 - UI code: `Terminal` no longer shows window titles, links and character set codes as text.
+- UI audio: A clip on a `ClipTrack` keeps its length on the screen when it is wider than its lane, so that its edges
+  and its waveform stay where they belong, and a clip of any length no longer fails at a high zoom.
+- UI audio: Time runs from left to right in a `ClipTimeline` in a layout from right to left as well, instead of the
+  clips, the ruler and the playhead disagreeing.
+- UI audio: The clips and the ruler of a `ClipTimeline` work by the keyboard. Arrow keys move, trim and fade a clip and
+  change its gain, and move the playhead; `AudioClipStyle` and `TimeRulerStyle` got the sizes of their steps.

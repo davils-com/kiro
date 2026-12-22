@@ -54,6 +54,8 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property gainColor the color of the line of the gain.
  * @property gainRange the gains from the bottom to the top of the body.
  * @property edgeWidth how close to an edge, a handle or the line of the gain the pointer grabs it.
+ * @property keyStep how far an arrow key moves the clip, its edges and its fades on the screen.
+ * @property gainStep how much an arrow key changes the gain.
  * @property muted the icon of a muted clip.
  * @property locked the icon of a locked clip.
  * @property gainLabel the text of a gain, shown while it is dragged.
@@ -91,6 +93,8 @@ public class AudioClipStyle(
     public val gainColor: Color,
     public val gainRange: DecibelRange,
     public val edgeWidth: Dp,
+    public val keyStep: Dp,
+    public val gainStep: Decibels,
     public val muted: IconGraphic,
     public val locked: IconGraphic,
     public val gainLabel: (Decibels) -> String,
@@ -131,6 +135,8 @@ public class AudioClipStyle(
      * @param gainColor the new value of [gainColor].
      * @param gainRange the new value of [gainRange].
      * @param edgeWidth the new value of [edgeWidth].
+     * @param keyStep the new value of [keyStep].
+     * @param gainStep the new value of [gainStep].
      * @param muted the new value of [muted].
      * @param locked the new value of [locked].
      * @param gainLabel the new value of [gainLabel].
@@ -167,6 +173,8 @@ public class AudioClipStyle(
         gainColor: Color = this.gainColor,
         gainRange: DecibelRange = this.gainRange,
         edgeWidth: Dp = this.edgeWidth,
+        keyStep: Dp = this.keyStep,
+        gainStep: Decibels = this.gainStep,
         muted: IconGraphic = this.muted,
         locked: IconGraphic = this.locked,
         gainLabel: (Decibels) -> String = this.gainLabel,
@@ -200,6 +208,8 @@ public class AudioClipStyle(
         gainColor = gainColor,
         gainRange = gainRange,
         edgeWidth = edgeWidth,
+        keyStep = keyStep,
+        gainStep = gainStep,
         muted = muted,
         locked = locked,
         gainLabel = gainLabel,
@@ -239,6 +249,8 @@ public class AudioClipStyle(
         "gainColor=$gainColor, " +
         "gainRange=$gainRange, " +
         "edgeWidth=$edgeWidth, " +
+        "keyStep=$keyStep, " +
+        "gainStep=$gainStep, " +
         "muted=$muted, " +
         "locked=$locked, " +
         "gainLabel=$gainLabel, " +
@@ -273,6 +285,8 @@ public class AudioClipStyle(
         gainColor,
         gainRange,
         edgeWidth,
+        keyStep,
+        gainStep,
         muted,
         locked,
         gainLabel,

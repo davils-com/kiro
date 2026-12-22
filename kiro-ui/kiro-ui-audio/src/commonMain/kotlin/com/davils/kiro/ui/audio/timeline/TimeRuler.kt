@@ -17,26 +17,43 @@
 package com.davils.kiro.ui.audio.timeline
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.accessibility.ZoomedWithText
+import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.focus.onOwnKeyEvent
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.time.Duration
@@ -47,8 +64,12 @@ import kotlin.time.DurationUnit
  * The ruler above the tracks of a timeline: major ticks with a timecode, minor ticks between them, both spaced to suit
  * the zoom, and the head of the playhead. A tap or a drag moves the playhead.
  *
+ * The ruler is a stop of the Tab key. The arrow keys left and right move the playhead, Home and End move it to the
+ * start and to the end, and the plus and the minus key zoom around it. The timeline scrolls to a playhead that leaves
+ * what is shown.
+ *
  * @param state the state of the timeline, whose zoom, scroll position and playhead the ruler shows.
- * @param onAction receives the [TimelineAction.Seek] actions.
+ * @param onAction receives the [TimelineAction.Seek], [TimelineAction.Scroll] and [TimelineAction.Zoom] actions.
  * @param modifier the modifier of the ruler.
  * @param style the style of the ruler.
  * @since 1.0.0
@@ -63,23 +84,59 @@ public fun TimeRuler(
     ZoomedWithText {
         val act by rememberUpdatedState(onAction)
         val measurer = rememberTextMeasurer()
+        val source = remember { MutableInteractionSource() }
+        val width = remember { mutableIntStateOf(0) }
+        val keys = remember(state, style) { RulerKeys(state = state, style = style) }
+        val density = LocalDensity.current.density
+        val shown = { (width.intValue / (state.zoom * density)).toDouble().seconds }
+        val typed = { event: KeyEvent ->
+            val actions = keys.actionsOf(event = event, shown = shown())
+            actions.forEach { action -> act(action) }
+            actions.isNotEmpty()
+        }
+        val focus = Modifier
+            .focusOutline(source = source, shape = RectangleShape)
+            .onOwnKeyEvent(typed)
+            .focusAnchor()
+            .focusable(interactionSource = source)
+        val spoken = spokenOf(state = state, style = style) { target ->
+            keys.seekTo(position = target, shown = shown()).forEach { action -> act(action) }
+        }
         Canvas(
             modifier = modifier.then(
                 Modifier
                     .fillMaxWidth()
                     .height(style.height)
+                    .clipToBounds()
+                    .background(style.background)
                     .pointerHoverIcon(PointerIcon.Hand)
                     .then(seekingOf(state = state, act = { action -> act(action) }))
-                    .semantics { contentDescription = style.description },
+                    .onSizeChanged { size -> width.intValue = size.width }
+                    .then(focus)
+                    .then(spoken),
             ),
         ) {
-            drawRect(color = style.background)
             val perSecond = state.zoom * density
             drawTicks(scroll = state.scroll, perSecond = perSecond, measurer = measurer, style = style)
             drawHead(x = xOf(time = state.playhead - state.scroll, perSecond = perSecond), style = style)
         }
     }
 }
+
+private fun spokenOf(state: TimelineState, style: TimeRulerStyle, seek: (Duration) -> Unit): Modifier =
+    Modifier.semantics {
+        val end = state.duration.toDouble(DurationUnit.SECONDS).toFloat()
+        contentDescription = style.description
+        stateDescription = style.time(state.playhead)
+        progressBarRangeInfo = ProgressBarRangeInfo(
+            current = state.playhead.toDouble(DurationUnit.SECONDS).toFloat(),
+            range = 0f..end,
+        )
+        setProgress { target ->
+            seek(target.toDouble().seconds)
+            true
+        }
+    }
 
 private fun seekingOf(state: TimelineState, act: (TimelineAction) -> Unit): Modifier {
     val tapping = Modifier.pointerInput(state) {

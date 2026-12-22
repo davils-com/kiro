@@ -33,7 +33,6 @@ class ClipGeometryTest : FunSpec({
     val clip = clipOf()
     val geometry = ClipGeometry(
         clip = clip,
-        width = 400f,
         height = HEIGHT,
         perSecond = PER_SECOND,
         style = style,
@@ -78,7 +77,6 @@ class ClipGeometryTest : FunSpec({
     test("asks nothing of a locked clip") {
         val fixed = ClipGeometry(
             clip = clipOf(isLocked = true),
-            width = 400f,
             height = HEIGHT,
             perSecond = PER_SECOND,
             style = style,

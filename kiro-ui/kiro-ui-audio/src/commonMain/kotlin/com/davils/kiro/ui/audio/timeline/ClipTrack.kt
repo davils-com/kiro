@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
@@ -34,15 +33,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import com.davils.kiro.ui.core.accessibility.ZoomedWithText
-import kotlin.math.roundToInt
 
 /**
  * A track of a timeline as editing programs show it: a header with the name of the track and its switches for mute,
@@ -94,22 +92,19 @@ public fun ClipTrack(
                     .background(style.laneColor)
                     .clipToBounds()
                     .pointerInput(lane.id) { detectTapGestures { act(TimelineAction.Select(null)) } },
+                contentAlignment = AbsoluteAlignment.TopLeft,
             ) {
                 lane.clips.forEach { clip ->
                     key(clip.id.value) {
-                        AudioClip(
+                        ClipView(
                             clip = clip,
                             zoom = state.zoom,
                             onAction = onAction,
-                            modifier = Modifier
-                                .padding(vertical = style.clipInset)
-                                .offset {
-                                    val x = xOf(time = clip.start - state.scroll, perSecond = state.zoom * density)
-                                    IntOffset(x = x.roundToInt(), y = 0)
-                                },
+                            modifier = Modifier.padding(vertical = style.clipInset),
                             isSelected = state.selection == clip.id,
                             style = clipStyle,
-                        )
+                            start = { xOf(time = clip.start - state.scroll, perSecond = state.zoom * density) },
+                        ) { ClipBadges(clip = clip, style = clipStyle) }
                     }
                 }
             }

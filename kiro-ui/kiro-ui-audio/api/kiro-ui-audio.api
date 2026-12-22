@@ -1127,9 +1127,9 @@ public final class com/davils/kiro/ui/audio/timeline/AudioClipKt {
 
 public final class com/davils/kiro/ui/audio/timeline/AudioClipStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FFLjava/util/List;FFFLandroidx/compose/ui/text/TextStyle;JJFFFFJFFFJFJFFJJLcom/davils/kiro/ui/audio/signal/DecibelRange;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-Boz4eVA (FFLjava/util/List;FFFLandroidx/compose/ui/text/TextStyle;JJFFFFJFFFJFJFFJJLcom/davils/kiro/ui/audio/signal/DecibelRange;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/audio/timeline/AudioClipStyle;
-	public static synthetic fun copy-Boz4eVA$default (Lcom/davils/kiro/ui/audio/timeline/AudioClipStyle;FFLjava/util/List;FFFLandroidx/compose/ui/text/TextStyle;JJFFFFJFFFJFJFFJJLcom/davils/kiro/ui/audio/signal/DecibelRange;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/audio/timeline/AudioClipStyle;
+	public synthetic fun <init> (FFLjava/util/List;FFFLandroidx/compose/ui/text/TextStyle;JJFFFFJFFFJFJFFJJLcom/davils/kiro/ui/audio/signal/DecibelRange;FFFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-HxgXAbY (FFLjava/util/List;FFFLandroidx/compose/ui/text/TextStyle;JJFFFFJFFFJFJFFJJLcom/davils/kiro/ui/audio/signal/DecibelRange;FFFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/audio/timeline/AudioClipStyle;
+	public static synthetic fun copy-HxgXAbY$default (Lcom/davils/kiro/ui/audio/timeline/AudioClipStyle;FFLjava/util/List;FFFLandroidx/compose/ui/text/TextStyle;JJFFFFJFFFJFJFFJJLcom/davils/kiro/ui/audio/signal/DecibelRange;FFFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lcom/davils/kiro/ui/audio/timeline/AudioClipStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBodyAlpha ()F
 	public final fun getBorder-D9Ej5fM ()F
@@ -1142,12 +1142,14 @@ public final class com/davils/kiro/ui/audio/timeline/AudioClipStyle {
 	public final fun getGainColor-0d7_KjU ()J
 	public final fun getGainLabel ()Lkotlin/jvm/functions/Function1;
 	public final fun getGainRange ()Lcom/davils/kiro/ui/audio/signal/DecibelRange;
+	public final fun getGainStep-vU2nErY ()F
 	public final fun getHandleColor-0d7_KjU ()J
 	public final fun getHandleSize-D9Ej5fM ()F
 	public final fun getHeaderAlpha ()F
 	public final fun getHeaderHeight-D9Ej5fM ()F
 	public final fun getHoverAlpha ()F
 	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getKeyStep-D9Ej5fM ()F
 	public final fun getLightName-0d7_KjU ()J
 	public final fun getLineWidth-D9Ej5fM ()F
 	public final fun getLocked ()Lcom/davils/kiro/ui/icons/IconGraphic;
@@ -1324,14 +1326,15 @@ public final class com/davils/kiro/ui/audio/timeline/TimeRulerKt {
 
 public final class com/davils/kiro/ui/audio/timeline/TimeRulerStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FJJFFFILandroidx/compose/ui/text/TextStyle;JFFLjava/util/List;Lkotlin/jvm/functions/Function1;JFLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-wJKEwHc (FJJFFFILandroidx/compose/ui/text/TextStyle;JFFLjava/util/List;Lkotlin/jvm/functions/Function1;JFLjava/lang/String;)Lcom/davils/kiro/ui/audio/timeline/TimeRulerStyle;
-	public static synthetic fun copy-wJKEwHc$default (Lcom/davils/kiro/ui/audio/timeline/TimeRulerStyle;FJJFFFILandroidx/compose/ui/text/TextStyle;JFFLjava/util/List;Lkotlin/jvm/functions/Function1;JFLjava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/audio/timeline/TimeRulerStyle;
+	public synthetic fun <init> (FJJFFFILandroidx/compose/ui/text/TextStyle;JFFLjava/util/List;Lkotlin/jvm/functions/Function1;JFFFLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-h199sN8 (FJJFFFILandroidx/compose/ui/text/TextStyle;JFFLjava/util/List;Lkotlin/jvm/functions/Function1;JFFFLjava/lang/String;)Lcom/davils/kiro/ui/audio/timeline/TimeRulerStyle;
+	public static synthetic fun copy-h199sN8$default (Lcom/davils/kiro/ui/audio/timeline/TimeRulerStyle;FJJFFFILandroidx/compose/ui/text/TextStyle;JFFLjava/util/List;Lkotlin/jvm/functions/Function1;JFFFLjava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/audio/timeline/TimeRulerStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackground-0d7_KjU ()J
 	public final fun getDescription ()Ljava/lang/String;
 	public final fun getHeight-D9Ej5fM ()F
 	public final fun getIntervals ()Ljava/util/List;
+	public final fun getKeyStep-D9Ej5fM ()F
 	public final fun getLabelColor-0d7_KjU ()J
 	public final fun getLabelPadding-D9Ej5fM ()F
 	public final fun getLabelStyle ()Landroidx/compose/ui/text/TextStyle;
@@ -1344,6 +1347,7 @@ public final class com/davils/kiro/ui/audio/timeline/TimeRulerStyle {
 	public final fun getTickColor-0d7_KjU ()J
 	public final fun getTickWidth-D9Ej5fM ()F
 	public final fun getTime ()Lkotlin/jvm/functions/Function1;
+	public final fun getZoomStep ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

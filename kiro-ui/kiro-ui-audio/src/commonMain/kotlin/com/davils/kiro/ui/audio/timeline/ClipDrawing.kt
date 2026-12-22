@@ -17,7 +17,6 @@
 package com.davils.kiro.ui.audio.timeline
 
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -30,6 +29,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import com.davils.kiro.ui.audio.waveform.Envelope
@@ -44,12 +45,12 @@ internal fun clipDrawing(
     clip: Clip,
     zoom: Float,
     marks: ClipMarks,
+    window: ClipWindow,
     measurer: TextMeasurer,
     style: AudioClipStyle,
 ): Modifier = Modifier.drawWithCache {
     val geometry = ClipGeometry(
         clip = clip,
-        width = size.width,
         height = size.height,
         perSecond = zoom * density,
         style = style,
@@ -57,56 +58,70 @@ internal fun clipDrawing(
     )
     val tint = style.tintOf(clip)
     val outline = Path()
-    outline.addRoundRect(RoundRect(rect = size.toRect(), cornerRadius = CornerRadius(style.radius.toPx())))
-    val body = Rect(left = 0f, top = geometry.header, right = size.width, bottom = size.height)
+    val whole = Size(width = geometry.width, height = size.height)
+    outline.addRoundRect(RoundRect(rect = whole.toRect(), cornerRadius = CornerRadius(style.radius.toPx())))
+    val body = Rect(left = 0f, top = geometry.header, right = whole.width, bottom = whole.height)
+    val shift = window.shift
+    val part = body.copy(left = shift, right = shift + size.width)
     val envelope = Envelope.of(
         channels = clip.peaks.channels,
-        window = windowOf(clip),
+        window = windowOf(clip = clip, from = shift / whole.width, to = part.right / whole.width),
         width = size.width,
         look = Pair(first = 1f, second = 1f),
     )
     val fades = fadesOf(geometry = geometry, body = body)
     val gain = DECADE.pow(clip.gain.value / DECIBELS_PER_DECADE)
     onDrawBehind {
-        clipPath(outline) {
-            drawRect(color = tint.copy(alpha = style.bodyAlpha), topLeft = body.topLeft, size = body.size)
-            drawRect(
-                color = tint.copy(alpha = style.headerAlpha),
-                size = Size(width = size.width, height = geometry.header),
-            )
-            drawEnvelope(
-                envelope = envelope,
-                area = body,
-                gain = gain,
-                colors = Pair(first = tint.copy(alpha = style.peakAlpha), second = tint),
-                isBars = false,
-            )
-            drawFades(fades = fades, style = style)
-            if (marks.hovered.value != null) drawRect(color = style.selectedColor.copy(alpha = style.hoverAlpha))
+        inWindow(shift = shift) {
+            clipPath(outline) {
+                drawRect(color = tint.copy(alpha = style.bodyAlpha), topLeft = body.topLeft, size = body.size)
+                drawRect(
+                    color = tint.copy(alpha = style.headerAlpha),
+                    size = Size(width = whole.width, height = geometry.header),
+                )
+                drawEnvelope(
+                    envelope = envelope,
+                    area = part,
+                    gain = gain,
+                    colors = Pair(first = tint.copy(alpha = style.peakAlpha), second = tint),
+                    isBars = false,
+                )
+                drawFades(fades = fades, style = style)
+                if (marks.hovered != null) {
+                    val veil = style.selectedColor.copy(alpha = style.hoverAlpha)
+                    drawRect(color = veil, topLeft = Offset.Zero, size = whole)
+                }
+            }
+            val isActive = marks.isSelected || marks.hovered != null || marks.dragged != null
+            if (isActive && !clip.isLocked) drawHandles(geometry = geometry, style = style)
+            if (marks.dragged == ClipZone.Gain) {
+                val label = measurer.measure(
+                    text = style.gainLabel(clip.gain),
+                    style = style.nameStyle.copy(color = style.gainColor),
+                )
+                val y = (geometry.gain - label.size.height).coerceAtLeast(minimumValue = geometry.header)
+                drawText(label, topLeft = Offset(x = shift + style.padding.toPx(), y = y))
+            }
+            drawBorder(tint = tint, whole = whole, isSelected = marks.isSelected, style = style)
         }
-        val isActive = marks.isSelected || marks.hovered.value != null || marks.dragged != null
-        if (isActive && !clip.isLocked) drawHandles(geometry = geometry, style = style)
-        if (marks.dragged == ClipZone.Gain) {
-            val label = measurer.measure(
-                text = style.gainLabel(clip.gain),
-                style = style.nameStyle.copy(color = style.gainColor),
-            )
-            val y = (geometry.gain - label.size.height).coerceAtLeast(minimumValue = geometry.header)
-            drawText(label, topLeft = Offset(x = style.padding.toPx(), y = y))
-        }
-        drawBorder(tint = tint, isSelected = marks.isSelected, style = style)
     }
 }
 
-private fun windowOf(clip: Clip): ClosedFloatingPointRange<Float> {
-    val total = clip.peaks.duration.toDouble(DurationUnit.SECONDS)
-    if (total <= 0.0) return 0f..1f
-    val from = clip.sourceOffset.toDouble(DurationUnit.SECONDS) / total
-    val to = (clip.sourceOffset + clip.length).toDouble(DurationUnit.SECONDS) / total
-    return from.toFloat()..to.toFloat()
+private fun DrawScope.inWindow(shift: Float, draw: DrawScope.() -> Unit) {
+    clipRect { translate(left = -shift, block = draw) }
 }
 
-private fun CacheDrawScope.fadesOf(geometry: ClipGeometry, body: Rect): List<Pair<Path, Path>> {
+private fun windowOf(clip: Clip, from: Float, to: Float): ClosedFloatingPointRange<Float> {
+    val total = clip.peaks.duration.toDouble(DurationUnit.SECONDS)
+    if (total <= 0.0) return 0f..1f
+    val offset = clip.sourceOffset.toDouble(DurationUnit.SECONDS)
+    val length = clip.length.toDouble(DurationUnit.SECONDS)
+    val first = (offset + length * from) / total
+    val last = (offset + length * to) / total
+    return first.toFloat()..last.toFloat()
+}
+
+private fun fadesOf(geometry: ClipGeometry, body: Rect): List<Pair<Path, Path>> {
     val top = body.top
     val bottom = body.bottom
     val shadeIn = Path()
@@ -118,13 +133,13 @@ private fun CacheDrawScope.fadesOf(geometry: ClipGeometry, body: Rect): List<Pai
     curveIn.moveTo(x = 0f, y = bottom)
     curveIn.quadraticTo(x1 = 0f, y1 = top, x2 = geometry.fadeIn, y2 = top)
     val shadeOut = Path()
-    shadeOut.moveTo(x = size.width, y = top)
+    shadeOut.moveTo(x = geometry.width, y = top)
     shadeOut.lineTo(x = geometry.fadeOut, y = top)
-    shadeOut.quadraticTo(x1 = size.width, y1 = top, x2 = size.width, y2 = bottom)
+    shadeOut.quadraticTo(x1 = geometry.width, y1 = top, x2 = geometry.width, y2 = bottom)
     shadeOut.close()
     val curveOut = Path()
-    curveOut.moveTo(x = size.width, y = bottom)
-    curveOut.quadraticTo(x1 = size.width, y1 = top, x2 = geometry.fadeOut, y2 = top)
+    curveOut.moveTo(x = geometry.width, y = bottom)
+    curveOut.quadraticTo(x1 = geometry.width, y1 = top, x2 = geometry.fadeOut, y2 = top)
     return listOf(Pair(first = shadeIn, second = curveIn), Pair(first = shadeOut, second = curveOut))
 }
 
@@ -139,7 +154,7 @@ private fun DrawScope.drawFades(fades: List<Pair<Path, Path>>, style: AudioClipS
 private fun DrawScope.drawHandles(geometry: ClipGeometry, style: AudioClipStyle) {
     val handle = style.handleSize.toPx()
     val half = handle / 2f
-    val room = (size.width - handle).coerceAtLeast(minimumValue = 0f)
+    val room = (geometry.width - handle).coerceAtLeast(minimumValue = 0f)
     listOf(geometry.fadeIn, geometry.fadeOut).forEach { x ->
         val left = (x - half).coerceIn(minimumValue = 0f, maximumValue = room)
         drawRect(
@@ -151,19 +166,19 @@ private fun DrawScope.drawHandles(geometry: ClipGeometry, style: AudioClipStyle)
     drawLine(
         color = style.gainColor,
         start = Offset(x = 0f, y = geometry.gain),
-        end = Offset(x = size.width, y = geometry.gain),
+        end = Offset(x = geometry.width, y = geometry.gain),
         strokeWidth = style.lineWidth.toPx(),
     )
 }
 
-private fun DrawScope.drawBorder(tint: Color, isSelected: Boolean, style: AudioClipStyle) {
+private fun DrawScope.drawBorder(tint: Color, whole: Size, isSelected: Boolean, style: AudioClipStyle) {
     val width = style.selectedWidth.toPx().takeIf { isSelected } ?: style.border.toPx()
     val color = style.selectedColor.takeIf { isSelected } ?: tint.copy(alpha = style.borderAlpha)
     val inset = width / 2f
     drawRoundRect(
         color = color,
         topLeft = Offset(x = inset, y = inset),
-        size = Size(width = size.width - width, height = size.height - width),
+        size = Size(width = whole.width - width, height = whole.height - width),
         cornerRadius = CornerRadius(style.radius.toPx()),
         style = Stroke(width = width),
     )

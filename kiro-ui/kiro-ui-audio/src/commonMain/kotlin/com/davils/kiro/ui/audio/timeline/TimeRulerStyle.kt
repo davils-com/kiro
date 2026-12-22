@@ -40,6 +40,8 @@ import kotlin.time.Duration
  * @property time the text of the time of a major tick, a timecode by default.
  * @property playheadColor the color of the head of the playhead.
  * @property playheadSize the width of the head of the playhead.
+ * @property keyStep how far an arrow key moves the playhead on the screen.
+ * @property zoomStep the factor that the plus and the minus key change the zoom by.
  * @property description what the ruler announces to accessibility services.
  * @since 1.0.0
  */
@@ -60,6 +62,8 @@ public class TimeRulerStyle(
     public val time: (Duration) -> String,
     public val playheadColor: Color,
     public val playheadSize: Dp,
+    public val keyStep: Dp,
+    public val zoomStep: Float,
     public val description: String,
 ) {
     /**
@@ -80,6 +84,8 @@ public class TimeRulerStyle(
      * @param time the new value of [time].
      * @param playheadColor the new value of [playheadColor].
      * @param playheadSize the new value of [playheadSize].
+     * @param keyStep the new value of [keyStep].
+     * @param zoomStep the new value of [zoomStep].
      * @param description the new value of [description].
      * @return the copy.
      * @since 1.0.0
@@ -100,6 +106,8 @@ public class TimeRulerStyle(
         time: (Duration) -> String = this.time,
         playheadColor: Color = this.playheadColor,
         playheadSize: Dp = this.playheadSize,
+        keyStep: Dp = this.keyStep,
+        zoomStep: Float = this.zoomStep,
         description: String = this.description,
     ): TimeRulerStyle = TimeRulerStyle(
         height = height,
@@ -117,6 +125,8 @@ public class TimeRulerStyle(
         time = time,
         playheadColor = playheadColor,
         playheadSize = playheadSize,
+        keyStep = keyStep,
+        zoomStep = zoomStep,
         description = description,
     )
 
@@ -140,6 +150,8 @@ public class TimeRulerStyle(
         "time=$time, " +
         "playheadColor=$playheadColor, " +
         "playheadSize=$playheadSize, " +
+        "keyStep=$keyStep, " +
+        "zoomStep=$zoomStep, " +
         "description=$description)"
 
     private fun values(): List<Any?> = listOf(
@@ -158,6 +170,8 @@ public class TimeRulerStyle(
         time,
         playheadColor,
         playheadSize,
+        keyStep,
+        zoomStep,
         description,
     )
 }

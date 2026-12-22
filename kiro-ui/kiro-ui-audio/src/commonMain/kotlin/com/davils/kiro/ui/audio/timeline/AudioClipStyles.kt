@@ -42,6 +42,7 @@ private const val MUTED_ALPHA: Float = 0.85f
 private const val FADE_ALPHA: Float = 0.45f
 private const val QUIETEST: Float = -36f
 private const val LOUDEST: Float = 12f
+private const val GAIN_STEP: Float = 1f
 private const val SMALL: Float = 0.9f
 
 /**
@@ -140,6 +141,8 @@ internal fun defaultAudioClipStyle(theme: Theme): AudioClipStyle {
         gainColor = colors.content.strong,
         gainRange = DecibelRange(floor = Decibels(QUIETEST), ceiling = Decibels(LOUDEST)),
         edgeWidth = spacing(steps = 1.5f),
+        keyStep = spacing(steps = 2f),
+        gainStep = Decibels(GAIN_STEP),
         muted = Lucide.VolumeX,
         locked = Lucide.Lock,
         gainLabel = { gain -> "${tenthsOf(level = gain.value, signed = true)} dB" },

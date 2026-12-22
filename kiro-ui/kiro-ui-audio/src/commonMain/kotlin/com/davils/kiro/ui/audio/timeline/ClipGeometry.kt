@@ -26,7 +26,6 @@ import kotlin.time.DurationUnit
 
 internal class ClipGeometry(
     private val clip: Clip,
-    width: Float,
     height: Float,
     private val perSecond: Float,
     private val style: AudioClipStyle,
@@ -37,6 +36,8 @@ internal class ClipGeometry(
     private val edge: Float = with(density) { style.edgeWidth.toPx() }
 
     val body: Float = (height - header).coerceAtLeast(minimumValue = 0f)
+
+    val width: Float = pixelsOf(clip.length)
 
     val fadeIn: Float = pixelsOf(clip.fadeIn)
 

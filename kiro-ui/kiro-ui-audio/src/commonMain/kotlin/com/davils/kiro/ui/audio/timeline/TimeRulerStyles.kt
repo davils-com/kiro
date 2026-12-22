@@ -32,6 +32,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val MINOR_COUNT: Int = 4
 private const val FRAMES_PER_SECOND: Int = 30
+private const val ZOOM_STEP: Float = 1.25f
 private const val SMALL: Float = 0.8f
 private const val TABULAR: String = "tnum"
 
@@ -125,6 +126,8 @@ internal fun defaultTimeRulerStyle(theme: Theme): TimeRulerStyle {
         time = { time -> timecodeOf(time = time, framesPerSecond = FRAMES_PER_SECOND) },
         playheadColor = colors.status.critical.content,
         playheadSize = spacing(steps = 3f),
+        keyStep = spacing(steps = 2f),
+        zoomStep = ZOOM_STEP,
         description = AudioTexts.timeline.ruler.text(theme.formats),
     )
 }

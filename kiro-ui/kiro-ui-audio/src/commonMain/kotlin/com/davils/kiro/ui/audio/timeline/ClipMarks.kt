@@ -16,6 +16,16 @@
 
 package com.davils.kiro.ui.audio.timeline
 
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
-internal class ClipMarks(val isSelected: Boolean, val hovered: MutableState<ClipZone?>, val dragged: ClipZone?)
+@Stable
+internal class ClipMarks {
+    var isSelected: Boolean by mutableStateOf(false)
+
+    var hovered: ClipZone? by mutableStateOf(null)
+
+    var dragged: ClipZone? by mutableStateOf(null)
+}

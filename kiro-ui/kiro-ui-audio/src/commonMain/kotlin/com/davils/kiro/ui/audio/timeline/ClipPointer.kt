@@ -21,7 +21,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.drag
-import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -32,8 +31,8 @@ import androidx.compose.ui.unit.IntSize
 
 internal class ClipPointer(
     private val geometryOf: (IntSize, Density) -> ClipGeometry,
-    private val hovered: MutableState<ClipZone?>,
-    private val dragged: MutableState<ClipZone?>,
+    private val window: ClipWindow,
+    private val marks: ClipMarks,
     private val act: (TimelineAction) -> Unit,
 ) {
     fun modifier(keys: List<Any>, id: () -> ClipId): Modifier {
@@ -42,8 +41,8 @@ internal class ClipPointer(
                 while (true) {
                     val event = awaitPointerEvent()
                     val position = event.changes.firstOrNull()?.position ?: Offset.Zero
-                    val zone = geometryOf(size, this).zoneAt(position)
-                    hovered.value = zone.takeIf { event.type != PointerEventType.Exit }
+                    val zone = geometryOf(size, this).zoneAt(window.pointOf(position))
+                    marks.hovered = zone.takeIf { event.type != PointerEventType.Exit }
                 }
             }
         }
@@ -52,10 +51,10 @@ internal class ClipPointer(
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 val geometry = geometryOf(size, this)
-                val zone = geometry.zoneAt(down.position)
+                val zone = geometry.zoneAt(window.pointOf(down.position))
                 val slop = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
                 if (slop != null) {
-                    dragged.value = zone
+                    marks.dragged = zone
                     act(TimelineAction.Select(id()))
                     var total = slop.position - down.position
                     geometry.actionOf(zone = zone, drag = total)?.let(act)
@@ -64,7 +63,7 @@ internal class ClipPointer(
                         change.consume()
                         geometry.actionOf(zone = zone, drag = total)?.let(act)
                     }
-                    dragged.value = null
+                    marks.dragged = null
                 }
             }
         }

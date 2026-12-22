@@ -19,15 +19,22 @@ package com.davils.kiro.ui.audio.timeline
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.ScrollWheel
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -35,8 +42,13 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.audio.fixture.TAG
 import com.davils.kiro.ui.audio.fixture.Themed
@@ -51,9 +63,14 @@ import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 private const val ZOOM: Float = 100f
 private const val DRAG: Float = 120f
+private const val MAXIMUM: Float = 2_000f
+private const val WIDTH: Int = 900
+private const val RULER: String = "Time ruler"
 
 @OptIn(ExperimentalTestApi::class)
 private fun dragOn(clip: Clip, from: (header: Float) -> Offset, by: Offset): List<TimelineAction> {
@@ -242,6 +259,146 @@ class TimelineTest : FunSpec({
         }
         (state.scroll > Duration.ZERO) shouldBe true
         (state.zoom > ZOOM) shouldBe true
+    }
+
+    test("shows the visible part of a clip that is wider than its lane and grabs it where it is seen") {
+        val long = clip.copy(start = Duration.ZERO, length = clip.length)
+        val state = TimelineState(lanes = lanesOf().map { lane -> lane.copy(clips = listOf(long)) }, zoom = MAXIMUM)
+        val actions = mutableListOf<TimelineAction>()
+        state.apply(TimelineAction.Scroll(clip.length / 2))
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    ClipTrack(
+                        lane = state.lanes.first(),
+                        state = state,
+                        onAction = { action -> actions += action },
+                        modifier = Modifier.width(WIDTH.dp),
+                    )
+                }
+            }
+            val shown = onNodeWithContentDescription(long.name).getBoundsInRoot()
+            shown.right shouldBe WIDTH.dp
+            onNodeWithContentDescription(long.name).performMouseInput {
+                moveTo(Offset(x = width - 1f, y = height - 2f))
+                press()
+                moveBy(Offset(x = -DRAG, y = 0f))
+                release()
+            }
+            onRoot().captureToImage()
+            actions.last().shouldBeInstanceOf<TimelineAction.Move>()
+            state.apply(TimelineAction.Scroll(clip.length - 0.1.seconds))
+            waitForIdle()
+            onNodeWithContentDescription(long.name).performMouseInput {
+                moveTo(Offset(x = width - 1f, y = height - 2f))
+                press()
+                moveBy(Offset(x = -DRAG, y = 0f))
+                release()
+            }
+            actions.last().shouldBeInstanceOf<TimelineAction.Trim>().edge shouldBe ClipEdge.End
+        }
+    }
+
+    test("moves, trims, fades and selects a clip by the keyboard") {
+        val actions = mutableListOf<TimelineAction>()
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    Box(modifier = Modifier.height(120.dp)) {
+                        AudioClip(
+                            clip = clip,
+                            zoom = ZOOM,
+                            onAction = { action -> actions += action },
+                            modifier = Modifier.testTag(TAG),
+                        )
+                    }
+                }
+            }
+            val node = onNodeWithContentDescription(clip.name)
+            node.requestFocus()
+            node.performKeyInput {
+                pressKey(Key.Enter)
+                pressKey(Key.DirectionRight)
+                pressKey(Key.DirectionUp)
+                withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionLeft) }
+                withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionUp) }
+                withKeyDown(Key.AltLeft) { pressKey(Key.DirectionRight) }
+                withKeyDown(Key.AltLeft) { pressKey(Key.DirectionDown) }
+                withKeyDown(Key.CtrlLeft) { pressKey(Key.DirectionDown) }
+                pressKey(Key.A)
+            }
+        }
+        val step = (audioClipStyleOf().keyStep.value / ZOOM).toDouble().seconds
+        actions shouldBe listOf(
+            TimelineAction.Select(clip.id),
+            TimelineAction.Move(clip = clip.id, start = clip.start + step),
+            TimelineAction.Gain(clip = clip.id, gain = Decibels(clip.gain.value + 1f)),
+            TimelineAction.Trim(clip = clip.id, edge = ClipEdge.End, at = clip.end - step),
+            TimelineAction.Fade(clip = clip.id, edge = ClipEdge.End, length = clip.fadeOut + step),
+            TimelineAction.Trim(clip = clip.id, edge = ClipEdge.Start, at = clip.start + step),
+            TimelineAction.Fade(clip = clip.id, edge = ClipEdge.Start, length = clip.fadeIn - step),
+        )
+    }
+
+    test("scrolls to a clip that takes the focus outside of what is shown") {
+        val state = TimelineState(lanes = lanesOf(), zoom = ZOOM)
+        val lane = state.lanes.first()
+        val last = lane.clips.last()
+        state.apply(TimelineAction.Scroll(state.duration * 2))
+        runComposeUiTest {
+            setContent {
+                Themed { ClipTimeline(state = state, onAction = state::apply, modifier = Modifier.width(WIDTH.dp)) }
+            }
+            onNodeWithContentDescription(last.name).requestFocus()
+            waitForIdle()
+            state.scroll shouldBe last.start
+        }
+    }
+
+    test("moves the playhead and zooms by the keyboard and tells accessibility services where it is") {
+        val state = TimelineState(lanes = lanesOf(), zoom = ZOOM)
+        val style = TimeRulerStyles.Default.resolve(Theme.light())
+        runComposeUiTest {
+            setContent {
+                Themed { ClipTimeline(state = state, onAction = state::apply, modifier = Modifier.width(WIDTH.dp)) }
+            }
+            val ruler = onNodeWithContentDescription(RULER)
+            ruler.requestFocus()
+            ruler.performKeyInput { pressKey(Key.DirectionRight) }
+            state.playhead shouldBe (style.keyStep.value / ZOOM).toDouble().seconds
+            ruler.performKeyInput { pressKey(Key.MoveEnd) }
+            state.playhead shouldBe state.duration
+            waitForIdle()
+            ruler.assert(
+                SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, style.time(state.duration)),
+            )
+            ruler.performKeyInput { pressKey(Key.Minus) }
+            (state.zoom < ZOOM) shouldBe true
+            ruler.performKeyInput { pressKey(Key.MoveHome) }
+            state.playhead shouldBe Duration.ZERO
+            state.scroll shouldBe Duration.ZERO
+            ruler.performSemanticsAction(SemanticsActions.SetProgress) { action -> action(1f) }
+            state.playhead shouldBe 1.seconds
+        }
+    }
+
+    test("keeps time from left to right in a layout from right to left") {
+        val state = TimelineState(lanes = lanesOf(), zoom = ZOOM)
+        val lane = state.lanes.first()
+        val first = lane.clips.first()
+        val start = (first.start.toDouble(DurationUnit.SECONDS) * ZOOM).dp
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        ClipTimeline(state = state, onAction = state::apply, modifier = Modifier.width(WIDTH.dp))
+                    }
+                }
+            }
+            val ruler = onNodeWithContentDescription(RULER).getBoundsInRoot()
+            onNodeWithContentDescription(first.name).getBoundsInRoot().left shouldBe ruler.left + start
+            onRoot().captureToImage()
+        }
     }
 
     test("shows a changed style of the ruler") {

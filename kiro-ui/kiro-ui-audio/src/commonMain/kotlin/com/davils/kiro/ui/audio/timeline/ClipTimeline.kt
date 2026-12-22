@@ -38,10 +38,13 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import kotlin.math.pow
 import kotlin.time.Duration.Companion.seconds
@@ -74,9 +77,12 @@ public fun ClipTimeline(
     ZoomedWithText {
         val act by rememberUpdatedState(onAction)
         val shape = RoundedCornerShape(style.radius)
+        val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val lane = trackStyle.headerWidth.takeUnless { isReversed } ?: 0.dp
+        val lead = trackStyle.headerWidth - lane
         val wheeling = wheelOf(
             state = state,
-            header = trackStyle.headerWidth,
+            header = lane,
             style = style,
             act = { action -> act(action) },
         )
@@ -88,7 +94,7 @@ public fun ClipTimeline(
                     .background(color = style.background, shape = shape)
                     .border(width = style.borderWidth, color = style.border, shape = shape)
                     .then(wheeling)
-                    .then(playheadOf(state = state, header = trackStyle.headerWidth, style = style))
+                    .then(playheadOf(state = state, header = lane, end = lead, style = style))
                     .semantics { contentDescription = style.description },
             ),
         ) {
@@ -135,12 +141,12 @@ private fun wheelOf(
     }
 }
 
-private fun playheadOf(state: TimelineState, header: Dp, style: ClipTimelineStyle): Modifier =
+private fun playheadOf(state: TimelineState, header: Dp, end: Dp, style: ClipTimelineStyle): Modifier =
     Modifier.drawWithContent {
         drawContent()
         val left = header.toPx()
         val x = left + xOf(time = state.playhead - state.scroll, perSecond = state.zoom * density)
-        if (x >= left) {
+        if (x in left..size.width - end.toPx()) {
             drawLine(
                 color = style.playheadColor,
                 start = Offset(x = x, y = 0f),
