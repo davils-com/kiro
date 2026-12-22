@@ -644,3 +644,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A dropped or pasted file with a name that is no path is refused as unreadable instead of failing the drop.
 - The key Enter on the cancel button of the passphrase dialog cancels instead of sending the passphrase, and a question
   that comes while the dialog leaves is cancelled instead of waiting without an end.
+- Secrets: a start that gives up no longer waits for the passphrase at the console; what is entered later is wiped.

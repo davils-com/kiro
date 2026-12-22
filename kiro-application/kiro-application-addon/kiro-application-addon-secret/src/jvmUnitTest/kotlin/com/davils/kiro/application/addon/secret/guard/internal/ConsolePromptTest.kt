@@ -19,8 +19,13 @@ import com.davils.kiro.application.core.passphrase.PassphraseAnswer
 import com.davils.kiro.application.core.passphrase.PassphrasePurpose
 import com.davils.kiro.application.core.passphrase.PassphraseRequest
 import com.davils.knot.platform.OperatingSystem
+import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.CompletableFuture
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val STUDIO: String = "studio"
 
@@ -55,6 +60,17 @@ class ConsolePromptTest : FunSpec({
             textOf(askedFor(PassphrasePurpose.Create, "a", "b").first) shouldBe ""
             textOf(askedFor(PassphrasePurpose.Create, "a", null).first) shouldBe ""
             askedFor(PassphrasePurpose.Unlock, null).first shouldBe PassphraseAnswer.Cancelled
+        }
+
+        test("does not hold the one who gave up, and wipes what is entered afterwards") {
+            val entered = CompletableFuture<CharArray>()
+            val prompt = ConsolePrompt(service = STUDIO, read = { _ -> entered.get() })
+            withTimeoutOrNull(50.milliseconds) {
+                prompt.ask(PassphraseRequest(PassphrasePurpose.Unlock))
+            } shouldBe null
+            val late = "late".toCharArray()
+            val _ = entered.complete(late)
+            eventually(5.seconds) { late.all { character -> character == Char(0) } shouldBe true }
         }
 
         test("is not asked when there is none") {

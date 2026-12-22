@@ -20,17 +20,32 @@ import com.davils.kiro.application.core.passphrase.PassphrasePrompt
 import com.davils.kiro.application.core.passphrase.PassphrasePurpose
 import com.davils.kiro.application.core.passphrase.PassphraseRequest
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.isActive
 import java.io.Console
 
 internal class ConsolePrompt(
     private val service: String,
     private val read: (String) -> CharArray?,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : PassphrasePrompt {
-    override suspend fun ask(request: PassphraseRequest): PassphraseAnswer =
-        runInterruptible(dispatcher) { answerOf(request) }
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher)
+
+    override suspend fun ask(request: PassphraseRequest): PassphraseAnswer {
+        val asked = scope.async {
+            val answer = answerOf(request)
+            if (!isActive) (answer as? PassphraseAnswer.Given)?.run { characters.fill(Char(0)) }
+            answer
+        }
+        try {
+            return asked.await()
+        } finally {
+            asked.cancel()
+        }
+    }
 
     private fun answerOf(request: PassphraseRequest): PassphraseAnswer {
         val isNew = request.purpose == PassphrasePurpose.Create
