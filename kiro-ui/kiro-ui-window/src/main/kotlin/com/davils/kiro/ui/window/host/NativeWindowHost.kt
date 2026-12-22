@@ -19,15 +19,22 @@
 package com.davils.kiro.ui.window.host
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.awt.SwingWindow
 import androidx.compose.ui.window.FrameWindowScope
-import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowDecoration
 import com.davils.kiro.ui.window.frame.JdkWindowFrameApi
 import com.davils.kiro.ui.window.frame.WindowFrameApi
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.jetbrains.JBR
+import java.awt.EventQueue
+import java.util.concurrent.atomic.AtomicBoolean
 
+@OptIn(ExperimentalComposeUiApi::class)
 @DavilsPlatformBinding
 internal object NativeWindowHost : WindowHost {
     override val isDecorationSupported: Boolean by lazy { JBR.isWindowDecorationsSupported() }
@@ -35,20 +42,32 @@ internal object NativeWindowHost : WindowHost {
     @Composable
     override fun Open(spec: WindowSpec, content: @Composable FrameWindowScope.(WindowFrameApi) -> Unit) {
         val options = spec.options
-        Window(
+        val isNeeded = remember { AtomicBoolean(true) }
+        DisposableEffect(isNeeded) { onDispose { isNeeded.set(false) } }
+        SwingWindow(
             onCloseRequest = spec.onCloseRequest,
             state = spec.state,
             visible = options.isVisible,
             title = spec.title,
             icon = options.icon,
-            undecorated = spec.isUndecorated,
+            decoration = decorationOf(spec),
             transparent = spec.isTransparent,
             resizable = spec.isResizable,
             onPreviewKeyEvent = options.onPreviewKeyEvent,
             onKeyEvent = options.onKeyEvent,
+            init = { window -> EventQueue.invokeLater { if (isNeeded.get()) realize(window) } },
         ) {
             val api = remember(window) { JdkWindowFrameApi(window) }
             content(api)
         }
+    }
+
+    private fun decorationOf(spec: WindowSpec): WindowDecoration {
+        val undecorated = WindowDecoration.Undecorated().takeIf { spec.isUndecorated }
+        return undecorated ?: WindowDecoration.SystemDefault
+    }
+
+    private fun realize(window: ComposeWindow) {
+        if (!window.isDisplayable) window.addNotify()
     }
 }

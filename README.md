@@ -849,8 +849,8 @@ install(Desktop) {
 }
 ```
 
-- **The splash screen shows the real start.** It opens before the first addon starts and leaves once the first window
-  drew itself. An addon with a `step` is named; every addon counts for the progress. When the start fails, it says so
+- **The splash screen shows the real start.** It opens before the first addon starts. The windows are composed
+  hidden behind it and take its place in one step once they are ready. An addon with a `step` is named; every addon counts for the progress. When the start fails, it says so
   and stays until the user closes it. It shows a `CenteredSplash` unless `content { }` says otherwise.
 - **The tray** shows while the application runs, also without a window when the window kind has
   `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries`. On a

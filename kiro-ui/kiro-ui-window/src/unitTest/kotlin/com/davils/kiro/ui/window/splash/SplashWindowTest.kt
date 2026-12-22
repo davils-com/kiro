@@ -20,11 +20,13 @@ package com.davils.kiro.ui.window.splash
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,6 +34,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPosition
@@ -48,6 +51,7 @@ import io.kotest.matchers.shouldBe
 
 private const val TITLE: String = "kiro"
 private const val LOADING: String = "Loading"
+private const val LARGE: Float = 1.5f
 
 private val silent: NativeSplash = NativeSplash {}
 
@@ -109,6 +113,30 @@ class SplashWindowTest : FunSpec({
             val spec = host.opened.single()
             spec.isTransparent shouldBe false
             spec.state.size shouldBe size
+        }
+
+        test("grows with its content when the texts are scaled while it is open") {
+            val host = DetachedWindowHost()
+            var scale by mutableFloatStateOf(1f)
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(
+                            LocalWindowHost provides host,
+                            LocalNativeSplash provides silent,
+                            LocalDensity provides Density(density = 1f, fontScale = scale),
+                        ) { SplashWindow(onCloseRequest = {}, title = TITLE) { Text(LOADING) } }
+                    }
+                }
+                waitForIdle()
+                scale = LARGE
+                waitForIdle()
+            }
+
+            val state = host.opened.last().state
+            state.size shouldBe DpSize(width = 1_320.dp, height = 780.dp)
+            state.position shouldBe WindowPosition(Alignment.Center)
         }
 
         test("hands the close request to the window") {

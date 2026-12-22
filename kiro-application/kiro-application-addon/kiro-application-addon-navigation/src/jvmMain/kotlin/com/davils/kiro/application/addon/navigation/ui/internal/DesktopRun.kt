@@ -44,16 +44,19 @@ import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.LocalApplication
 import com.davils.kiro.application.addon.navigation.ui.StartScreen
 import com.davils.kiro.application.addon.navigation.window.WindowKind
-import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.translation.FormatsProvider
 import com.davils.kiro.ui.window.application.QuitRequest
 import com.davils.knot.shutdown.ShutdownReason
 import com.davils.knot.shutdown.report.ShutdownReport
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.log
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -69,7 +72,9 @@ import kotlin.time.TimeMark
 
 private const val START_SCREEN: String = "start-screen"
 
-private val HANDOVER: Duration = 5.seconds
+private const val LOGGER: String = "start"
+
+private val COMPOSING: Duration = 3.seconds
 
 internal class DesktopRun(
     private val application: Application,
@@ -82,12 +87,14 @@ internal class DesktopRun(
     private val activations: DesktopActivations = DesktopActivations(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
-    private val drawn: CompletableDeferred<Unit> = CompletableDeferred()
+    private val progress: WindowProgress = WindowProgress()
     private val dismissed: CompletableDeferred<Unit> = CompletableDeferred()
     private val requests: MutableList<QuitRequest> = CopyOnWriteArrayList()
     private var failure: StartFailure? by mutableStateOf(null)
     private var isOpen: Boolean by mutableStateOf(false)
     private var isStartShown: Boolean by mutableStateOf(screen != null)
+    private var isRevealed: Boolean by mutableStateOf(screen == null)
+    private val logger: Logger = application.logger.child(LOGGER)
     private var ended: Outcome<ShutdownReport, StartFailure>? = null
 
     val outcome: Outcome<ShutdownReport, StartFailure> get() = checkNotNull(ended) { "The application has not ended" }
@@ -151,7 +158,8 @@ internal class DesktopRun(
             instance = ::instanceOf,
             configuration = configuration,
             desktop = desktop,
-            onDrawn = { val _ = drawn.complete(Unit) },
+            progress = progress,
+            isRevealed = isRevealed,
             onQuitRequest = { request -> requests += request },
         )
         with(windows) { Content() }
@@ -171,9 +179,8 @@ internal class DesktopRun(
 
     private suspend fun ran(begun: TimeMark, isConcluded: Boolean): Outcome<ShutdownReport, StartFailure> {
         if (isConcluded) return concluded()
-        remain(begun)
         isOpen = true
-        handOver()
+        if (isStartShown) handOver(begun)
         return Outcome.Success(application.shutdown.awaitTermination())
     }
 
@@ -192,23 +199,22 @@ internal class DesktopRun(
         return Outcome.Failure(refusal)
     }
 
-    private suspend fun remain(begun: TimeMark) {
-        if (!isStartShown) return
+    private suspend fun handOver(begun: TimeMark) {
+        val router = application.host.addons.find(Navigation)
+        val windows = router?.run { windows.windows.value }.orEmpty()
+        val composed = withTimeoutOrNull(COMPOSING) { progress.awaitComposed(windows) }
+        if (composed == null) logged(LogLevel.Warn) { "The windows were not ready in time and show before they are" }
         val minimum = screen?.minimumDuration ?: Duration.ZERO
         delay(minimum - begun.elapsedNow())
-    }
-
-    private suspend fun handOver() {
-        if (!isStartShown) return
-        val router = application.host.addons.find(Navigation)
-        val isWindowed = router != null && isWindowed(router.windows)
-        if (isWindowed) withTimeoutOrNull(HANDOVER) { drawn.await() }
+        if (dismissed.isCompleted) return
+        isRevealed = true
         isStartShown = false
+        val front = router?.run { this.windows.focused.value } ?: windows.firstOrNull()
+        val _ = front?.let { window -> router?.run { this.windows.focus(window) } }
     }
 
-    private fun isWindowed(router: WindowRouter): Boolean {
-        val windows = router.windows.value
-        return windows.isNotEmpty()
+    private fun logged(level: LogLevel, event: () -> String) {
+        val _ = isolated { logger.log(level) { event() } }
     }
 
     private fun dismiss(scope: CoroutineScope) {

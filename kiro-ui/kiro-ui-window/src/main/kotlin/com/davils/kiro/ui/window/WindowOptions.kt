@@ -24,7 +24,8 @@ import androidx.compose.ui.input.key.KeyEvent
  * The options of a window that do not change how it looks: its icon, whether it shows and its keyboard handlers.
  *
  * @property icon the icon of the window in the task bar and the switcher, or `null` for the icon of the application.
- * @property isVisible whether the window shows.
+ * @property isVisible whether the window shows. A hidden window composes its content, so that it is there at once when
+ * it shows.
  * @property onPreviewKeyEvent handles a key event before the focused content, and returns `true` if it consumed it.
  * @property onKeyEvent handles a key event that the focused content did not consume, and returns `true` if it
  * consumed it.

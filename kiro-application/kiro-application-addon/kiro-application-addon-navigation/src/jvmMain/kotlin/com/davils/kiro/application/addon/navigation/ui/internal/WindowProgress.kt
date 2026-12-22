@@ -16,21 +16,21 @@
 
 package com.davils.kiro.application.addon.navigation.ui.internal
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
-import com.davils.kiro.application.addon.navigation.shell.Shell
-import com.davils.kiro.application.addon.navigation.shell.ShellScope
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 
-internal class DrawnShell(private val shell: Shell, private val onDrawn: () -> Unit) : Shell {
-    @Composable
-    override fun ShellScope.Content() {
-        LaunchedEffect(Unit) {
-            withFrameNanos { _ -> }
-            onDrawn()
-        }
-        with(shell) { Content() }
+internal class WindowProgress {
+    private val composed: MutableStateFlow<Set<WindowHandle>> = MutableStateFlow(emptySet())
+
+    fun composed(window: WindowHandle) {
+        composed.update { found -> found + window }
     }
 
-    override fun toString(): String = "$shell"
+    suspend fun awaitComposed(windows: List<WindowHandle>) {
+        val _ = composed.first { found -> found.containsAll(windows) }
+    }
+
+    override fun toString(): String = "WindowProgress(composed=${composed.value.size})"
 }

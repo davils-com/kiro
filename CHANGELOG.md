@@ -610,3 +610,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at most.
 - A notification is no longer reported as sent through a tray that is not there, and the route of `Notifications`
   follows the tray when it goes or comes back.
+- The start screen no longer stands beside the first window or freezes in front of it: the windows are composed hidden
+  behind it, also while its shortest time runs, and take its place in one step. A window that starts hidden no longer
+  keeps the start screen for five seconds.
+- The splash screen follows the size of the texts while it is open.

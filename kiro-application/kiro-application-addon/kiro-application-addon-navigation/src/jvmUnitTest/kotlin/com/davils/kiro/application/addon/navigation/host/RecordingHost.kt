@@ -21,6 +21,7 @@ package com.davils.kiro.application.addon.navigation.host
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -33,11 +34,14 @@ import com.davils.kiro.ui.window.host.WindowSpec
 import com.davils.kiro.ui.window.testing.WindowFrameMock
 import com.davils.kore.core.annotation.DavilsInternal
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 
 internal class RecordingHost : WindowHost {
     private val frames: MutableMap<WindowState, WindowFrameMock> = ConcurrentHashMap()
     private val infos: MutableMap<WindowState, FocusInfo> = ConcurrentHashMap()
     private val open: MutableMap<WindowState, WindowSpec> = ConcurrentHashMap()
+
+    val visibilities: MutableList<Boolean> = CopyOnWriteArrayList()
 
     override val isDecorationSupported: Boolean get() = false
 
@@ -55,7 +59,9 @@ internal class RecordingHost : WindowHost {
     override fun Open(spec: WindowSpec, content: @Composable FrameWindowScope.(WindowFrameApi) -> Unit) {
         val frame = remember(spec.state) { frameOf(spec.state) }
         val info = remember(spec.state) { infoOf(spec.state) }
+        val isVisible = spec.options.isVisible
         SideEffect { open[spec.state] = spec }
+        LaunchedEffect(isVisible) { visibilities += isVisible }
         DisposableEffect(spec.state) { onDispose { val _ = open.remove(spec.state) } }
         CompositionLocalProvider(LocalWindowInfo provides info) { with(NoFrame) { content(frame) } }
     }

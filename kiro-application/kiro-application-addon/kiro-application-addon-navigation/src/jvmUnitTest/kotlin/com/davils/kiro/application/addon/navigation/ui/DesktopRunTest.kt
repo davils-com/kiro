@@ -31,6 +31,7 @@ import com.davils.kiro.application.addon.navigation.ui.fixture.Splash
 import com.davils.kiro.application.addon.navigation.ui.fixture.gateAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.splashAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.stageUiTest
+import com.davils.kiro.ui.window.WindowOptions
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
@@ -74,6 +75,30 @@ class DesktopRunTest : FunSpec({
             }
         }
 
+        test("prepares its windows hidden behind the start screen and shows them once they are ready") {
+            val splash = Splash()
+            stageUiTest(describe = { addons = { install(splashAddon(splash)) } }) { stage ->
+                waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
+                waitForGone(SPLASH)
+                stage.windows.visibilities.first() shouldBe false
+                stage.windows.visibilities.last() shouldBe true
+            }
+        }
+
+        test("leaves its start screen at once when its window starts hidden") {
+            val splash = Splash()
+            stageUiTest(
+                describe = {
+                    addons = { install(splashAddon(splash)) }
+                    desktop = { options { _ -> WindowOptions(isVisible = false) } }
+                },
+            ) { stage ->
+                waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
+                waitForGone(SPLASH)
+                stage.windows.visibilities.distinct() shouldBe listOf(false)
+            }
+        }
+
         test("shows its windows without a start screen") {
             stageUiTest { stage ->
                 waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
@@ -90,11 +115,24 @@ class DesktopRunTest : FunSpec({
                 waitUntil(timeoutMillis = WAIT) { stage.isRunning }
                 mainClock.advanceTimeBy(SECOND)
                 onNodeWithText(SPLASH).assertExists()
-                stage.windows.titles shouldBe emptyList()
+                stage.windows.visibilities.none { isVisible -> isVisible } shouldBe true
                 mainClock.advanceTimeBy(SHORTEST.inWholeMilliseconds)
                 mainClock.autoAdvance = true
                 waitUntil(timeoutMillis = WAIT) { stage.windows.titles == listOf(HOME) }
                 waitForGone(SPLASH)
+            }
+        }
+
+        test("never shows its windows when the user closes the start screen while they wait behind it") {
+            val splash = Splash(minimumDuration = SHORTEST)
+            stageUiTest(describe = { addons = { install(splashAddon(splash)) } }) { stage ->
+                mainClock.autoAdvance = false
+                waitUntil(timeoutMillis = WAIT) { stage.isRunning }
+                mainClock.advanceTimeBy(SECOND)
+                runOnIdle { checkNotNull(splash.start).onClose() }
+                mainClock.autoAdvance = true
+                waitUntil(timeoutMillis = WAIT) { stage.hasExited }
+                stage.windows.visibilities.none { isVisible -> isVisible } shouldBe true
             }
         }
     }

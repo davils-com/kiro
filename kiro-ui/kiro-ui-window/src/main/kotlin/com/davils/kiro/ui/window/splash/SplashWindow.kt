@@ -76,7 +76,14 @@ public fun SplashWindow(
     val native = LocalNativeSplash.current
     val scale = LocalDensity.current.fontScale * LocalAccessibilityPreferences.current.textScale
     val zoom = scale.coerceIn(minimumValue = 1f, maximumValue = MAX_ZOOM)
-    val state = rememberWindowState(position = WindowPosition(Alignment.Center), size = size * zoom)
+    val zoomed = size * zoom
+    val state = rememberWindowState(position = WindowPosition(Alignment.Center), size = zoomed)
+    LaunchedEffect(state, zoomed) {
+        if (state.size != zoomed) {
+            state.size = zoomed
+            state.position = WindowPosition(Alignment.Center)
+        }
+    }
     val spec = WindowSpec(
         onCloseRequest = onCloseRequest,
         state = state,

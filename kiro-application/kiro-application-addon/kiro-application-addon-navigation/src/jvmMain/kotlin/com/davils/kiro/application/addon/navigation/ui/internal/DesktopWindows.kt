@@ -27,6 +27,8 @@ import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.route.LinkRefusal
 import com.davils.kiro.application.addon.navigation.ui.DesktopInterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.ui.window.WindowOptions
 import com.davils.kiro.ui.window.application.ApplicationMenu
 import com.davils.kiro.ui.window.application.QuitRequest
 import com.davils.kiro.ui.window.chromeWindowStyle
@@ -39,7 +41,8 @@ internal class DesktopWindows(
     private val instance: () -> InstanceState?,
     private val configuration: InterfaceConfiguration,
     private val desktop: DesktopInterfaceConfiguration,
-    private val onDrawn: () -> Unit,
+    private val progress: WindowProgress,
+    private val isRevealed: Boolean,
     private val onQuitRequest: (QuitRequest) -> Unit,
 ) {
     @Composable
@@ -47,7 +50,7 @@ internal class DesktopWindows(
         Menu()
         val router = session.router
         val shell = remember(router) {
-            DrawnShell(shell = configuration.shell(router), onDrawn = onDrawn)
+            ReportingShell(shell = configuration.shell(router), progress = progress)
         }
         val frame = desktop.frame
         val style = frame.style?.invoke() ?: chromeWindowStyle(desktop.platform)
@@ -58,7 +61,7 @@ internal class DesktopWindows(
             platform = desktop.platform,
             style = style,
             title = configuration.title,
-            options = frame.options,
+            options = { window -> optionsOf(window) },
             state = frame.state,
             screens = frame.screens,
             minimumVisible = frame.minimumVisible ?: style.minimumSize,
@@ -67,6 +70,12 @@ internal class DesktopWindows(
             leaveDialog = configuration.leaveDialog,
             titleBar = { window, title -> titleBar(session, window, title) },
         )
+    }
+
+    @Composable
+    private fun optionsOf(window: WindowHandle): WindowOptions {
+        val options = desktop.frame.options(window)
+        return options.copy(isVisible = options.isVisible && isRevealed)
     }
 
     @Composable
