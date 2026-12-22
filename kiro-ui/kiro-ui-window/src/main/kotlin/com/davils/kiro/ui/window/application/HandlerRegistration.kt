@@ -20,6 +20,7 @@ package com.davils.kiro.ui.window.application
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import com.davils.kore.core.annotation.DavilsInternal
 
 @Composable
@@ -38,8 +39,8 @@ internal fun HandlerRegistration(
 
 @Composable
 internal fun <T : Any> DockValue(dock: DockApi, value: T?, write: DockApi.(T?) -> Unit) {
-    DisposableEffect(dock, value) {
-        dock.write(value)
+    DisposableEffect(dock) {
         onDispose { dock.write(null) }
     }
+    LaunchedEffect(dock, value) { dock.write(value) }
 }

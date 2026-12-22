@@ -34,12 +34,14 @@ import com.davils.kore.core.annotation.DavilsInternal
  *
  * @param api the frame the windows read and change, a [WindowFrameMock] by default.
  * @param isDecorationSupported whether the windows behave as on the JetBrains Runtime with its window decorations.
+ * @param isTransparencySupported whether the windows can be transparent.
  * @since 1.0.0
  */
 @DavilsInternal
 public class DetachedWindowHost(
     private val api: WindowFrameApi = WindowFrameMock(),
     override val isDecorationSupported: Boolean = false,
+    override val isTransparencySupported: Boolean = true,
 ) : WindowHost {
     private val specs = mutableListOf<WindowSpec>()
 

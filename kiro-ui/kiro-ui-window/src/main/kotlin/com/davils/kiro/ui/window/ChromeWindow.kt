@@ -72,10 +72,11 @@ public fun ChromeWindow(
         preference = style.frame,
         isDecorationSupported = host.isDecorationSupported,
     )
+    val shown = style.takeIf { host.isTransparencySupported } ?: style.copy(cornerRadius = 0.dp)
     val setup = ChromeSetup(
         state = state,
         strategy = strategy,
-        style = style,
+        style = shown,
         titleBarStyle = titleBarStyle(platform),
         theme = theme,
     )
@@ -85,7 +86,7 @@ public fun ChromeWindow(
         title = title,
         options = options,
         isUndecorated = !strategy.hasSystemFrame,
-        isTransparent = isTransparent(strategy = strategy, style = style),
+        isTransparent = isTransparent(strategy = strategy, style = shown),
         isResizable = true,
     )
     host.Open(spec) { api ->

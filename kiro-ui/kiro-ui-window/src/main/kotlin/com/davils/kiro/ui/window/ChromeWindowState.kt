@@ -60,6 +60,11 @@ public class ChromeWindowState(public val window: WindowState = WindowState(), r
     public var isFocused: Boolean by mutableStateOf(false)
         internal set
 
+    private var settled: DpRect by mutableStateOf(boundsOf(window))
+
+    internal val currentBounds: DpRect?
+        get() = boundsOf(window).takeIf { window.placement == WindowPlacement.Floating && !window.isMinimized }
+
     internal var isFocusRequested: Boolean by mutableStateOf(false)
 
     /**
@@ -87,7 +92,7 @@ public class ChromeWindowState(public val window: WindowState = WindowState(), r
      * @since 1.0.0
      */
     public val floatingBounds: DpRect
-        get() = restoreBounds ?: boundsOf(window)
+        get() = restoreBounds ?: currentBounds ?: settled
 
     /**
      * The layout of the window to remember, such as when the application quits.
@@ -106,6 +111,10 @@ public class ChromeWindowState(public val window: WindowState = WindowState(), r
      */
     public fun requestFocus() {
         isFocusRequested = true
+    }
+
+    internal fun settle(bounds: DpRect) {
+        settled = bounds
     }
 }
 

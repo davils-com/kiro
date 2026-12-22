@@ -35,6 +35,13 @@ import com.davils.kiro.ui.window.screen.workAreaOf
 import com.davils.kiro.ui.window.titlebar.TitleBarChrome
 import com.davils.kiro.ui.window.titlebar.WindowActions
 import com.davils.kore.core.annotation.DavilsInternal
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+
+private val SETTLED_AFTER: Duration = 200.milliseconds
 
 internal class ChromeFrame(
     private val chrome: ChromeWindowState,
@@ -80,6 +87,14 @@ internal class ChromeFrame(
     suspend fun followFocusRequests() {
         val requests = snapshotFlow { chrome.isFocusRequested }
         requests.collect { isRequested -> if (isRequested) bringToFront() }
+    }
+
+    suspend fun followBounds() {
+        val bounds = snapshotFlow { chrome.currentBounds }
+        bounds.filterNotNull().collectLatest { found ->
+            delay(SETTLED_AFTER)
+            if (chrome.currentBounds == found) chrome.settle(found)
+        }
     }
 
     fun reportFocus(isFocused: Boolean) {

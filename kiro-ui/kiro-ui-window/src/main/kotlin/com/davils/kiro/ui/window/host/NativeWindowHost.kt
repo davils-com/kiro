@@ -30,14 +30,22 @@ import com.davils.kiro.ui.window.frame.JdkWindowFrameApi
 import com.davils.kiro.ui.window.frame.WindowFrameApi
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
+import com.davils.kore.core.failure.isolated
 import com.jetbrains.JBR
 import java.awt.EventQueue
+import java.awt.GraphicsDevice.WindowTranslucency.PERPIXEL_TRANSLUCENT
+import java.awt.GraphicsEnvironment
 import java.util.concurrent.atomic.AtomicBoolean
 
 @OptIn(ExperimentalComposeUiApi::class)
 @DavilsPlatformBinding
 internal object NativeWindowHost : WindowHost {
     override val isDecorationSupported: Boolean by lazy { JBR.isWindowDecorationsSupported() }
+
+    override val isTransparencySupported: Boolean by lazy {
+        val screen = isolated { GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice }
+        screen.getOrNull()?.isWindowTranslucencySupported(PERPIXEL_TRANSLUCENT) == true
+    }
 
     @Composable
     override fun Open(spec: WindowSpec, content: @Composable FrameWindowScope.(WindowFrameApi) -> Unit) {

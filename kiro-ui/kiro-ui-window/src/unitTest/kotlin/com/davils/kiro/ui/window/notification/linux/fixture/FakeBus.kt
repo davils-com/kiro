@@ -31,10 +31,11 @@ internal class FakeBus(
     private val capabilities: List<String>?,
     greeting: String,
     private val settings: MutableMap<String, DbusWriter.() -> Unit> = mutableMapOf(),
+    isSilent: (DbusMessage) -> Boolean = { false },
     private val beforeReply: DbusMock.(DbusMessage) -> Unit = {},
 ) : AutoCloseable {
     private val numbers: AtomicInteger = AtomicInteger()
-    private val bus: DbusMock = DbusMock(greeting = greeting) { call -> answer(call) }
+    private val bus: DbusMock = DbusMock(greeting = greeting) { call -> if (!isSilent(call)) answer(call) }
 
     val environment: (String) -> String? get() = bus.environment
 

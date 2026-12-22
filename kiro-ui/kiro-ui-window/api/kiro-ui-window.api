@@ -338,6 +338,7 @@ public final class com/davils/kiro/ui/window/host/LocalWindowHostKt {
 public abstract interface class com/davils/kiro/ui/window/host/WindowHost {
 	public abstract fun Open (Lcom/davils/kiro/ui/window/host/WindowSpec;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;I)V
 	public abstract fun isDecorationSupported ()Z
+	public fun isTransparencySupported ()Z
 }
 
 public final class com/davils/kiro/ui/window/host/WindowSpec {
@@ -953,11 +954,12 @@ public final class com/davils/kiro/ui/window/testing/DesktopMock : com/davils/ki
 public final class com/davils/kiro/ui/window/testing/DetachedWindowHost : com/davils/kiro/ui/window/host/WindowHost {
 	public static final field $stable I
 	public fun <init> ()V
-	public fun <init> (Lcom/davils/kiro/ui/window/frame/WindowFrameApi;Z)V
-	public synthetic fun <init> (Lcom/davils/kiro/ui/window/frame/WindowFrameApi;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/davils/kiro/ui/window/frame/WindowFrameApi;ZZ)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/window/frame/WindowFrameApi;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun Open (Lcom/davils/kiro/ui/window/host/WindowSpec;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;I)V
 	public final fun getOpened ()Ljava/util/List;
 	public fun isDecorationSupported ()Z
+	public fun isTransparencySupported ()Z
 }
 
 public final class com/davils/kiro/ui/window/testing/NotificationHostMock : com/davils/kiro/ui/window/notification/NotificationHost, com/davils/kiro/ui/window/notification/NotificationHosts {

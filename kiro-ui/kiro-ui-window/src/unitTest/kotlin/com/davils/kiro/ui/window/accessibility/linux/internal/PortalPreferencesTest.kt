@@ -18,6 +18,7 @@
 
 package com.davils.kiro.ui.window.accessibility.linux.internal
 
+import com.davils.kiro.platform.foreign.dbus.DbusMessage
 import com.davils.kiro.platform.foreign.dbus.DbusWriter
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.Contrast
@@ -30,11 +31,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -46,6 +51,8 @@ private const val MOTION: String = "org.freedesktop.appearance reduced-motion"
 private const val GNOME: String = "org.gnome.desktop.interface"
 
 private const val DOUBLE: Int = 8
+
+private const val BROKEN: Int = 64
 
 private const val HUGE: Double = 12.0
 
@@ -73,13 +80,19 @@ private suspend fun watched(
     settings: MutableMap<String, DbusWriter.() -> Unit>,
     greeting: String = "OK 1234",
     timeout: Duration = 5.seconds,
+    isSilent: (DbusMessage) -> Boolean = { false },
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     test: suspend (FakeBus, PortalPreferences) -> Unit,
 ) {
     val scope = CoroutineScope(SupervisorJob() + dispatcher)
-    FakeBus(capabilities = emptyList(), greeting = greeting, settings = settings).use { bus ->
+    FakeBus(
+        capabilities = emptyList(),
+        greeting = greeting,
+        settings = settings,
+        isSilent = isSilent,
+    ).use { bus ->
         bus.start(scope)
-        test(bus, PortalPreferences(environment = bus.environment, timeout = timeout))
+        test(bus, PortalPreferences(environment = bus.environment, timeout = timeout, pause = 1.milliseconds))
     }
     scope.cancel()
 }
@@ -122,6 +135,25 @@ class PortalPreferencesTest : FunSpec({
                     bus.signal(member = "SettingChanged", number = 0) {}
                 }
                 found shouldBe listOf(AccessibilityPreferences(), AccessibilityPreferences(contrast = Contrast.High))
+            }
+        }
+
+        test("are asked for again when the portal did not answer in time or went away") {
+            val settings = mutableMapOf(CONTRAST to number(1))
+            val isSilent = AtomicBoolean(true)
+            val beforeReply: (DbusMessage) -> Boolean = { call -> isSilent.get() && call.member == "Read" }
+            watched(settings, timeout = 50.milliseconds, isSilent = beforeReply) { bus, source ->
+                val found = Channel<AccessibilityPreferences?>(Channel.UNLIMITED)
+                coroutineScope {
+                    val watching = launch { source.watch().collect(found::send) }
+                    found.receive() shouldBe null
+                    isSilent.set(false)
+                    found.receive() shouldBe AccessibilityPreferences(contrast = Contrast.High)
+                    settings[CONTRAST] = number(0)
+                    bus.send(ByteArray(BROKEN))
+                    found.receive() shouldBe AccessibilityPreferences()
+                    watching.cancel()
+                }
             }
         }
 

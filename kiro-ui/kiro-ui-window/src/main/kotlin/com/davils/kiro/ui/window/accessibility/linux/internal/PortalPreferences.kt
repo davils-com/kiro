@@ -18,6 +18,7 @@
 
 package com.davils.kiro.ui.window.accessibility.linux.internal
 
+import com.davils.katalog.files.FilePath
 import com.davils.kiro.platform.foreign.dbus.DbusAddress
 import com.davils.kiro.platform.foreign.dbus.DbusCall
 import com.davils.kiro.platform.foreign.dbus.DbusConnection
@@ -30,7 +31,8 @@ import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -55,30 +57,62 @@ private const val GNOME: String = "org.gnome.desktop.interface"
 
 private const val GNOME_ACCESS: String = "org.gnome.desktop.a11y.interface"
 
+private const val CONTRAST: String = "contrast"
+
+private const val REDUCED_MOTION: String = "reduced-motion"
+
+private const val HIGH_CONTRAST: String = "high-contrast"
+
+private const val ANIMATIONS: String = "enable-animations"
+
+private const val TEXT_SCALE: String = "text-scaling-factor"
+
+private const val ATTEMPTS: Int = 5
+
+private val spaces: Map<String, String> = mapOf(
+    CONTRAST to APPEARANCE,
+    REDUCED_MOTION to APPEARANCE,
+    HIGH_CONTRAST to GNOME_ACCESS,
+    ANIMATIONS to GNOME,
+    TEXT_SCALE to GNOME,
+)
+
 private val scales: ClosedFloatingPointRange<Double> = 0.5..3.0
 
 internal class PortalPreferences(
     private val environment: (String) -> String? = { name -> System.getenv(name) },
     private val timeout: Duration = 3.seconds,
+    private val pause: Duration = 2.seconds,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : PreferenceSource {
     override fun watch(): Flow<AccessibilityPreferences?> {
         val found = channelFlow {
-            opened()?.let { connection -> follow(connection).collect(::send) } ?: send(null)
+            val path = DbusAddress.of(environment)
+            if (path == null) send(null)
+            path?.let { found -> keep(found, ::send) }
         }
         return found.distinctUntilChanged()
     }
 
     override fun toString(): String = "PortalPreferences"
 
-    private suspend fun opened(): DbusConnection? {
-        val path = DbusAddress.of(environment) ?: return null
-        return DbusConnection.open(path, dispatcher, timeout)
+    private suspend fun keep(path: FilePath, tell: suspend (AccessibilityPreferences?) -> Unit) {
+        var round = 0
+        while (round < ATTEMPTS) {
+            val connection = DbusConnection.open(path, dispatcher, timeout)
+            val isFollowed = connection?.let { opened -> follow(opened, tell) } == true
+            if (!isFollowed) tell(null)
+            round = (round + 1).takeUnless { isFollowed } ?: 0
+            delay(pause * (round + 1))
+        }
     }
 
-    private fun follow(connection: DbusConnection): Flow<AccessibilityPreferences?> = channelFlow {
+    private suspend fun follow(
+        connection: DbusConnection,
+        tell: suspend (AccessibilityPreferences?) -> Unit,
+    ): Boolean = coroutineScope {
         val changes = Channel<Unit>(Channel.CONFLATED)
-        connection.listen(this) { message ->
+        connection.listen(this, onClosed = { val _ = changes.close() }) { message ->
             if (message.member == CHANGED) {
                 val _ = changes.trySend(Unit)
             }
@@ -86,45 +120,50 @@ internal class PortalPreferences(
         try {
             val greeted = connection.call(busCall(member = "Hello"))
             val matched = connection.call(busCall(member = "AddMatch", signature = "s") { string(RULE) })
-            val isFollowed = greeted != null && matched != null
-            send(preferencesOf(connection).takeIf { isFollowed })
-            changes.consumeEach { _ -> send(preferencesOf(connection)) }
+            var found = settingsOf(connection).takeIf { greeted != null && matched != null }
+            val isFollowed = found != null
+            while (found != null) {
+                tell(preferencesOf(found))
+                val change = changes.receiveCatching()
+                found = change.getOrNull()?.let { _ -> settingsOf(connection) }
+            }
+            isFollowed
         } finally {
             connection.close()
         }
     }
 
-    private suspend fun preferencesOf(connection: DbusConnection): AccessibilityPreferences? {
-        val contrast = connection.read(space = APPEARANCE, key = "contrast")
-        val motion = connection.read(space = APPEARANCE, key = "reduced-motion")
-        val strong = connection.read(space = GNOME_ACCESS, key = "high-contrast")
-        val animated = connection.read(space = GNOME, key = "enable-animations")
-        val scale = connection.read(space = GNOME, key = "text-scaling-factor")
-        val found = listOf(contrast, motion, strong, animated, scale)
-        if (found.all { value -> value == null }) return null
-        val isStrong = contrast == 1 || strong == true
-        return AccessibilityPreferences(
-            contrast = Contrast.High.takeIf { isStrong } ?: Contrast.Standard,
-            isMotionReduced = motion == 1 || animated == false,
-            textScale = (scale as? Double)?.takeIf { value -> value in scales }?.toFloat() ?: 1f,
-        )
+    private suspend fun settingsOf(connection: DbusConnection): Map<String, Any?>? {
+        val found = mutableMapOf<String, Any?>()
+        for ([key, space] in spaces) {
+            val reply = connection.answer(readCall(space = space, key = key)) ?: return null
+            val value = attempted { reply.reader().value() }
+            found[key] = value.getOrNull().takeIf { reply.errorName == null }
+        }
+        return found
     }
 
-    private suspend fun DbusConnection.read(space: String, key: String): Any? {
-        val call = DbusCall(
-            destination = PORTAL,
-            path = PORTAL_PATH,
-            interfaceName = SETTINGS,
-            member = "Read",
-            signature = "ss",
-        ) {
-            string(space)
-            string(key)
-        }
-        val reply = call(call) ?: return null
-        val value = attempted { reply.reader().value() }
-        return value.getOrNull()
+    private fun preferencesOf(settings: Map<String, Any?>): AccessibilityPreferences? {
+        if (settings.values.all { value -> value == null }) return null
+        val isStrong = settings[CONTRAST] == 1 || settings[HIGH_CONTRAST] == true
+        val scale = settings[TEXT_SCALE] as? Double
+        return AccessibilityPreferences(
+            contrast = Contrast.High.takeIf { isStrong } ?: Contrast.Standard,
+            isMotionReduced = settings[REDUCED_MOTION] == 1 || settings[ANIMATIONS] == false,
+            textScale = scale?.takeIf { value -> value in scales }?.toFloat() ?: 1f,
+        )
     }
+}
+
+private fun readCall(space: String, key: String): DbusCall = DbusCall(
+    destination = PORTAL,
+    path = PORTAL_PATH,
+    interfaceName = SETTINGS,
+    member = "Read",
+    signature = "ss",
+) {
+    string(space)
+    string(key)
 }
 
 private fun busCall(member: String, signature: String = "", write: DbusWriter.() -> Unit = {}): DbusCall = DbusCall(

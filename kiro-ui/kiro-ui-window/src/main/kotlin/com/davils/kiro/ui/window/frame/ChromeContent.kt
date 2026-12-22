@@ -52,6 +52,7 @@ internal fun FrameWindowScope.ChromeContent(
     }
     val isFocused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(frame) { frame.followFocusRequests() }
+    LaunchedEffect(frame) { frame.followBounds() }
     LaunchedEffect(frame, isFocused) { frame.reportFocus(isFocused) }
     DisposableEffect(frame) { onDispose { frame.reportFocus(isFocused = false) } }
     FormatsProvider(formats = LocalFormats.current) {

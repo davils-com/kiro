@@ -18,10 +18,12 @@
 
 package com.davils.kiro.ui.window.frame
 
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.size
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
@@ -31,6 +33,10 @@ import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlin.time.Duration.Companion.seconds
 
 private val minimum = DpSize(width = 400.dp, height = 300.dp)
 
@@ -152,6 +158,30 @@ class ChromeFrameTest : FunSpec({
             state.placement shouldBe WindowPlacement.Maximized
             frame.isMaximized shouldBe true
             frame.isResizable shouldBe false
+        }
+    }
+
+    context("the bounds of a window the platform maximizes") {
+        test("stay those it floated with") {
+            runTest {
+                val state = floating()
+                val chrome = ChromeWindowState(state)
+                val frame = frameOf(state, chrome = chrome, strategy = FrameStrategy.FullContent)
+                val following = backgroundScope.launch { frame.followBounds() }
+                val moved = DpRect(left = 10.dp, top = 20.dp, right = 510.dp, bottom = 420.dp)
+                state.position = WindowPosition(x = moved.left, y = moved.top)
+                state.size = moved.size
+                Snapshot.sendApplyNotifications()
+                delay(1.seconds)
+                state.position = WindowPosition(x = 0.dp, y = 0.dp)
+                state.size = DpSize(width = 1920.dp, height = 1080.dp)
+                state.placement = WindowPlacement.Maximized
+                Snapshot.sendApplyNotifications()
+                delay(1.seconds)
+
+                chrome.floatingBounds shouldBe moved
+                following.cancel()
+            }
         }
     }
 

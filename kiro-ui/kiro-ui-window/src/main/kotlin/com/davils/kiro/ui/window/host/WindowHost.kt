@@ -37,6 +37,14 @@ public interface WindowHost {
     public val isDecorationSupported: Boolean
 
     /**
+     * Whether the windows of this host can be transparent, which the round corners of a frame need. Without it a
+     * window is opaque and its corners are square.
+     *
+     * @since 1.0.0
+     */
+    public val isTransparencySupported: Boolean get() = true
+
+    /**
      * Opens a window and composes [content] in it.
      *
      * @param spec what the window looks like and how it behaves.

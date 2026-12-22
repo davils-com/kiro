@@ -38,8 +38,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPosition
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.window.ChromeWindow
 import com.davils.kiro.ui.window.fixture.Themed
 import com.davils.kiro.ui.window.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.window.host.LocalWindowHost
@@ -113,6 +115,24 @@ class SplashWindowTest : FunSpec({
             val spec = host.opened.single()
             spec.isTransparent shouldBe false
             spec.state.size shouldBe size
+        }
+
+        test("is opaque with square corners where no window can be transparent, and so is a window with a frame") {
+            val host = DetachedWindowHost(isTransparencySupported = false)
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalWindowHost provides host, LocalNativeSplash provides silent) {
+                            SplashWindow(onCloseRequest = {}, title = TITLE) { Text(LOADING) }
+                            ChromeWindow(onCloseRequest = {}, title = TITLE, platform = DesktopPlatform.Linux) {}
+                        }
+                    }
+                }
+                waitForIdle()
+            }
+
+            host.opened.map { spec -> spec.isTransparent } shouldBe listOf(false, false)
         }
 
         test("grows with its content when the texts are scaled while it is open") {

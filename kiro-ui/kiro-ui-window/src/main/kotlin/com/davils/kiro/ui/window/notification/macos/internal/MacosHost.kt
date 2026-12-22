@@ -50,6 +50,7 @@ private val ANSWER: Duration = 5.seconds
 @DavilsPlatformBinding
 internal class MacosHost(private val center: MemorySegment) : NotificationHost {
     private val calls: Mutex = Mutex()
+    private val asking: Mutex = Mutex()
     private val categories: MutableMap<String, List<NotificationButton>> = LinkedHashMap()
 
     override val capabilities: NotificationCapabilities =
@@ -57,8 +58,8 @@ internal class MacosHost(private val center: MemorySegment) : NotificationHost {
 
     override suspend fun permission(): NotificationPermission = calls.withLock { current() }
 
-    override suspend fun requestPermission(): NotificationPermission = calls.withLock {
-        val before = current()
+    override suspend fun requestPermission(): NotificationPermission = asking.withLock {
+        val before = permission()
         if (before == NotificationPermission.Undecided) {
             val answer = MacosCallbacks.asking { block ->
                 val message = "requestAuthorizationWithOptions:completionHandler:"
@@ -66,7 +67,7 @@ internal class MacosHost(private val center: MemorySegment) : NotificationHost {
             }
             val _ = answer.await()
         }
-        current()
+        permission()
     }
 
     override suspend fun show(spec: NotificationSpec): Boolean = calls.withLock {

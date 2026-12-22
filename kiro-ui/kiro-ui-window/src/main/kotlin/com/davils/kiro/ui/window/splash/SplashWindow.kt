@@ -84,16 +84,18 @@ public fun SplashWindow(
             state.position = WindowPosition(Alignment.Center)
         }
     }
+    val host = LocalWindowHost.current
+    val shown = style.takeIf { host.isTransparencySupported } ?: style.copy(cornerRadius = 0.dp)
     val spec = WindowSpec(
         onCloseRequest = onCloseRequest,
         state = state,
         title = title,
         options = WindowOptions(icon = icon),
         isUndecorated = true,
-        isTransparent = style.cornerRadius > 0.dp,
+        isTransparent = shown.cornerRadius > 0.dp,
         isResizable = false,
     )
-    LocalWindowHost.current.Open(spec) { _ ->
+    host.Open(spec) { _ ->
         val scope = this
         LaunchedEffect(native) {
             withFrameNanos { _ -> }
@@ -101,7 +103,7 @@ public fun SplashWindow(
         }
         FormatsProvider(formats = LocalFormats.current) {
             ThemeProvider(theme = current) {
-                SplashFrame(style = style) { ZoomedWithText(maximum = MAX_ZOOM) { scope.content() } }
+                SplashFrame(style = shown) { ZoomedWithText(maximum = MAX_ZOOM) { scope.content() } }
             }
         }
     }

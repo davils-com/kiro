@@ -101,6 +101,28 @@ class DockTest : FunSpec({
             desktop.menu.shouldBeNull()
         }
 
+        test("does not take a value away before it shows the next one") {
+            val badges = mutableListOf<String?>()
+            val desktop = object : DockApi by DesktopMock() {
+                override fun setBadge(badge: String?) {
+                    badges += badge
+                }
+            }
+            var badge by mutableStateOf<String?>("3")
+
+            runComposeUiTest {
+                setContent {
+                    CompositionLocalProvider(LocalDockApi provides desktop) {
+                        with(RecordingApplication()) { Dock(badge = badge) }
+                    }
+                }
+                waitForIdle()
+                badge = "4"
+                waitForIdle()
+                badges shouldBe listOf("3", "4")
+            }
+        }
+
         test("leaves out what is not given") {
             val desktop = DesktopMock()
             var ticks by mutableIntStateOf(0)

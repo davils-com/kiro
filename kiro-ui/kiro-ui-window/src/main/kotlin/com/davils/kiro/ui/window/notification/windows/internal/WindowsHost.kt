@@ -40,6 +40,11 @@ private const val CANCELED_BY_USER: Int = 0
 
 private const val TOKEN_SIZE: Long = 8
 
+internal fun permissionOf(setting: Int?): NotificationPermission {
+    val isDenied = setting != null && setting != ENABLED
+    return NotificationPermission.Denied.takeIf { isDenied } ?: NotificationPermission.Granted
+}
+
 @DavilsPlatformBinding
 internal class WindowsHost(
     private val applicationId: String,
@@ -60,8 +65,7 @@ internal class WindowsHost(
 
     override suspend fun permission(): NotificationPermission = withContext(dispatcher) {
         val setting = isolated { WindowsRuntime.number(notifier, ToastInterfaces.GET_SETTING) }
-        val isEnabled = setting.getOrNull() == ENABLED
-        NotificationPermission.Granted.takeIf { isEnabled } ?: NotificationPermission.Denied
+        permissionOf(setting.getOrNull())
     }
 
     override suspend fun requestPermission(): NotificationPermission = permission()

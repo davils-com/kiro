@@ -647,3 +647,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Secrets: a start that gives up no longer waits for the passphrase at the console; what is entered later is wiped.
 - `RunLoopThread` signals no source that was already released, and a message window of Windows that opened too late ends
   its thread.
+- A window the operating system maximized is saved with the bounds it had before, not with those of the screen.
+- Windows that need transparency open opaque with square corners on a screen without it instead of failing.
+- The dock keeps its badge, progress, icon and menu while they change instead of clearing them in between.
+- The accessibility preferences of a Linux desktop are asked for again when the portal answers late or goes away.
+- The first notification on Windows is no longer refused because Windows does not know the application yet, and on macOS
+  the question for the permission no longer holds up other notifications.
