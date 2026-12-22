@@ -80,12 +80,13 @@ internal class AwtTransferClipboard(
         Outcome.Success(ClipboardReceipt(omitted = emptySet(), isConcealed = isSensitive))
     }
 
-    override suspend fun release(content: TransferContent): Outcome<Boolean, ClipboardFailure> = calling { clipboard ->
-        val own = clipboard.getContents(null)?.let(::ownOf)
-        val isHeld = own === content
-        if (isHeld) empty(clipboard)
-        Outcome.Success(isHeld)
-    }
+    override suspend fun release(content: TransferContent): Outcome<Boolean, ClipboardFailure> =
+        calling(isKeptUp = true) { clipboard ->
+            val own = clipboard.getContents(null)?.let(::ownOf)
+            val isHeld = own === content
+            if (isHeld) empty(clipboard)
+            Outcome.Success(isHeld)
+        }
 
     override suspend fun clear(): Outcome<Unit, ClipboardFailure> = calling { clipboard ->
         empty(clipboard)
@@ -112,12 +113,15 @@ internal class AwtTransferClipboard(
         return Outcome.Success(own.takeIf { content -> content.kinds.any { kind -> kind in kinds } })
     }
 
-    private suspend fun <T> calling(call: (Clipboard) -> Outcome<T, ClipboardFailure>): Outcome<T, ClipboardFailure> {
+    private suspend fun <T> calling(
+        isKeptUp: Boolean = false,
+        call: (Clipboard) -> Outcome<T, ClipboardFailure>,
+    ): Outcome<T, ClipboardFailure> {
         val running = scope.async { persistent(call) }
         try {
             return withTimeoutOrNull(timeout) { running.await() } ?: Outcome.Failure(ClipboardFailure.Busy)
         } finally {
-            running.cancel()
+            if (!isKeptUp) running.cancel()
         }
     }
 

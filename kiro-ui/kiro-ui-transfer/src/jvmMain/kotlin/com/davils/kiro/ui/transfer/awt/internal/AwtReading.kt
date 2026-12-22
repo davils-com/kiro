@@ -84,14 +84,20 @@ private fun TransferContentBuilder.take(kind: TransferKind, part: Any?) {
         TransferKind.Html -> (part as? String)?.let(::html)
         TransferKind.Links -> linksOf(part as? String).forEach(::link)
         TransferKind.Image -> (part as? Image)?.let(::bitmapOf)?.let(::image)
-        TransferKind.Files -> filesOf(part).forEach(::file)
+        TransferKind.Files -> (part as? Collection<*>)?.let(::takeFiles)
         TransferKind.Values -> Unit
     }
 }
 
+private fun TransferContentBuilder.takeFiles(files: Collection<*>) {
+    files.filterIsInstance<TransferFile>().forEach(::file)
+}
+
 private fun partOf(transferable: Transferable, kind: TransferKind): Any? {
-    val flavor = flavorOf(transferable, kind) ?: return null
-    return dataOf(transferable = transferable, flavor = flavor)
+    val flavor = flavorOf(transferable, kind)
+    val data = flavor?.let { offered -> dataOf(transferable = transferable, flavor = offered) }
+    if (kind != TransferKind.Files) return data
+    return isolated { filesOf(data) }.getOrNull()
 }
 
 private fun flavorOf(transferable: Transferable, kind: TransferKind): DataFlavor? {

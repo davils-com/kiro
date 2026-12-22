@@ -30,6 +30,8 @@ import com.davils.kiro.ui.transfer.fixture.FakeTransferable
 import com.davils.kiro.ui.transfer.fixture.ForgetfulClipboard
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
+import io.kotest.assertions.nondeterministic.continually
+import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainAll
@@ -43,6 +45,9 @@ import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+private const val SECRET: String = "s3cr3t"
 
 private const val NUMBER: Int = 42
 
@@ -97,11 +102,11 @@ class AwtTransferClipboardTest : FunSpec({
         test("marks a secret for the history and takes it off only while it is still there") {
             val system = Clipboard("test")
             val clipboard = AwtTransferClipboard({ system })
-            val secret = transferContent { text("s3cr3t") }
+            val secret = transferContent { text(SECRET) }
 
             clipboard.write(content = secret, isSensitive = true).getOrNull()?.isConcealed shouldBe true
             system.availableDataFlavors.toList() shouldContainAll ConcealedFlavors.marks.keys
-            clipboard.release(transferContent { text("s3cr3t") }).getOrNull() shouldBe false
+            clipboard.release(transferContent { text(SECRET) }).getOrNull() shouldBe false
             clipboard.release(secret).getOrNull() shouldBe true
             system.availableDataFlavors.size shouldBe 0
             clipboard.hold(content = secret, duration = 1.milliseconds).isSuccess shouldBe true
@@ -173,6 +178,24 @@ class AwtTransferClipboardTest : FunSpec({
 
             clipboard.read().failureOrNull() shouldBe ClipboardFailure.Busy
             latch.countDown()
+        }
+
+        test("does not keep a secret that it took only after the time was over") {
+            val latch = CountDownLatch(1)
+            val system = Clipboard("test")
+            val clipboard = AwtTransferClipboard(
+                source = {
+                    latch.await()
+                    system
+                },
+                timeout = 20.milliseconds,
+            )
+            val secret = transferContent { text(SECRET) }
+
+            clipboard.hold(content = secret, duration = 1.seconds).failureOrNull() shouldBe ClipboardFailure.Busy
+            latch.countDown()
+            eventually(5.seconds) { system.availableDataFlavors.size shouldBe 0 }
+            continually(100.milliseconds) { system.availableDataFlavors.size shouldBe 0 }
         }
 
         test("is unavailable without a desktop and when it breaks") {

@@ -118,12 +118,14 @@ class AwtReadingTest : FunSpec({
         test("is refused when it is too large or not handed over") {
             val large = FakeTransferable(mapOf(DataFlavor.imageFlavor to { SizedImage(HUGE, HUGE) }))
             val gone = FakeTransferable(mapOf(DataFlavor.stringFlavor to { error("gone") }))
+            val impossible = FakeTransferable(mapOf(DataFlavor.javaFileListFlavor to { listOf(File("/tmp/a\u0000b")) }))
             val many = FakeTransferable(
                 mapOf(DataFlavor.javaFileListFlavor to { List(Limits.MAX_FILES + 1) { Document } }),
             )
 
             readFrom(transferable = large, kinds = All).failureOrNull() shouldBe TransferRefusal.TooLarge
             readFrom(transferable = gone, kinds = All).failureOrNull() shouldBe TransferRefusal.Unreadable
+            readFrom(transferable = impossible, kinds = All).failureOrNull() shouldBe TransferRefusal.Unreadable
             readFrom(transferable = many, kinds = All).failureOrNull() shouldBe TransferRefusal.TooLarge
         }
 

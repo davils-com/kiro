@@ -39,16 +39,15 @@ public suspend fun TransferClipboard.hold(
     content: TransferContent,
     duration: Duration,
 ): Outcome<ClipboardReceipt, ClipboardFailure> {
-    val written = write(content = content, isSensitive = true)
-    if (written.isFailure) return written
     var released: Outcome<Boolean, ClipboardFailure> = Outcome.Success(false)
-    try {
-        delay(duration)
+    val written = try {
+        val taken = write(content = content, isSensitive = true)
+        if (taken.isSuccess) delay(duration)
+        taken
     } finally {
         withContext(NonCancellable) { released = release(content) }
     }
-    return when (val ended = released) {
-        is Outcome.Success -> written
-        is Outcome.Failure -> ended
-    }
+    val ended = released
+    if (written.isFailure || ended !is Outcome.Failure) return written
+    return ended
 }

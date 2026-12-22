@@ -639,3 +639,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `UnsupportedReason.NoPortal` instead of broken.
 - Autostart: an entry the user turned off stays off when the launcher of the application moved, on Windows and Linux.
   A downloads directory with a name in another language counts as untrusted as well.
+- A held content leaves the clipboard as well when its coroutine is cancelled while it is written, or when the system
+  takes it only after the time was over.
+- A dropped or pasted file with a name that is no path is refused as unreadable instead of failing the drop.

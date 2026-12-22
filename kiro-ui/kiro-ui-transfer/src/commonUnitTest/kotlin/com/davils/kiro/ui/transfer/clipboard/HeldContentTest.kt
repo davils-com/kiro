@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.transfer.clipboard
 
+import com.davils.kiro.ui.transfer.content.TransferContent
 import com.davils.kiro.ui.transfer.content.transferContent
 import com.davils.kiro.ui.transfer.testing.TransferClipboardMock
 import com.davils.kore.core.outcome.Outcome
@@ -24,6 +25,8 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -68,6 +71,25 @@ class HeldContentTest : FunSpec({
                 runCurrent()
                 held.cancel()
                 held.join()
+                clipboard.content shouldBe null
+            }
+        }
+
+        test("leaves the clipboard as well when the coroutine is cancelled while it is written") {
+            runTest {
+                val clipboard = TransferClipboardMock()
+                val slow = object : TransferClipboard by clipboard {
+                    override suspend fun write(
+                        content: TransferContent,
+                        isSensitive: Boolean,
+                    ): Outcome<ClipboardReceipt, ClipboardFailure> {
+                        val _ = clipboard.write(content = content, isSensitive = isSensitive)
+                        awaitCancellation()
+                    }
+                }
+                val held = launch { val _ = slow.hold(content = password, duration = 30.seconds) }
+                runCurrent()
+                held.cancelAndJoin()
                 clipboard.content shouldBe null
             }
         }
