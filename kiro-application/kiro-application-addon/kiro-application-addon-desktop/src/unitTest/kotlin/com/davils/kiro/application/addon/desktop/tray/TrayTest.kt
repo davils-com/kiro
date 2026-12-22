@@ -220,10 +220,9 @@ class TrayTest : FunSpec({
             ) { stage ->
                 stage.labels shouldBe listOf(SYNC)
                 runOnIdle { stage.click(SYNC) }
-                waitUntil(timeoutMillis = WAIT) { failures.size >= 2 }
-                val origins = failures.map { failure -> failure.origin }
-                origins shouldContain FailureOrigin.Component(kind = "desktop", name = "tray-menu")
-                origins shouldContain FailureOrigin.Component(kind = "desktop", name = "tray-entry")
+                val parts = listOf("tray-menu", "tray-entry")
+                val origins = parts.map { part -> FailureOrigin.Component(kind = "desktop", name = part) }
+                waitUntil(timeoutMillis = WAIT) { failures.map { failure -> failure.origin }.containsAll(origins) }
                 val records = logging.logger.records
                 val contained = records.filter { record -> "was contained" in record.message }
                 contained.map { record -> "${record.fields["call"]}" } shouldContain "\"tray-menu\""
