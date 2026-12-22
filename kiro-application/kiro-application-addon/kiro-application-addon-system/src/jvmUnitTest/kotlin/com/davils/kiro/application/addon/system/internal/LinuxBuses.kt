@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val SANDBOX: String = "FLATPAK_ID"
 
@@ -37,9 +38,11 @@ private const val WORDS: Int = 4
 
 internal class LinuxBuses(
     val bus: FakeBus = FakeBus(),
-    private val sandbox: String? = null,
+    sandbox: String? = null,
+    sessionId: String? = null,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AutoCloseable {
+    private val variables: Map<String, String?> = mapOf(SANDBOX to sandbox, "XDG_SESSION_ID" to sessionId)
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher)
     val system: DbusMock = DbusMock(bus = DbusBus.System, isPassingFds = true) { call -> bus.answer(this, call) }
     val session: DbusMock = DbusMock(bus = DbusBus.Session) { call -> bus.answer(this, call) }
@@ -50,13 +53,14 @@ internal class LinuxBuses(
         system.start(scope)
         session.start(scope)
         val environment = { name: String ->
-            system.environment(name) ?: session.environment(name) ?: sandbox.takeIf { name == SANDBOX }
+            system.environment(name) ?: session.environment(name) ?: variables[name]
         }
         val platform = LinuxPlatform(
             system = clock,
             environment = environment,
             connector = DbusConnectors.descriptors(isNativeAllowed = true),
             processId = PROCESS,
+            firstWait = 50.milliseconds,
         )
         return platform.open(sink, scope, "plant")
     }

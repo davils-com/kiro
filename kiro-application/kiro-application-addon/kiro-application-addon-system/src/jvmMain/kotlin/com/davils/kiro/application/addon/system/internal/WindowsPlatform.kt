@@ -51,9 +51,15 @@ internal class WindowsPlatform(
     private val system: WindowsSystem,
     private val hold: Duration = Limits.SHUTDOWN_HOLD,
 ) : SystemPlatform {
-    @Suppress("MissingUseCall")
     override suspend fun open(sink: SystemSink, scope: CoroutineScope, holder: String): PlatformSource {
         val opened = Opened()
+        return opened.orClosed { source(sink, opened) }
+    }
+
+    override fun toString(): String = "WindowsPlatform"
+
+    @Suppress("MissingUseCall")
+    private fun source(sink: SystemSink, opened: Opened): PlatformSource {
         val messages = WindowsMessageHandler(sink = sink, system = system, hold = hold)
         val window = system.window(WINDOW, WindowScope.TopLevel, messages)
         messages.window = window
@@ -73,8 +79,6 @@ internal class WindowsPlatform(
         }
         return WindowsSource(system = system, messages = messages, opened = opened)
     }
-
-    override fun toString(): String = "WindowsPlatform"
 
     private fun network(sink: SystemSink, hint: NetworkHint) {
         val isLimited = hint.isOverDataLimit || hint.isApproachingDataLimit || hint.isRoaming

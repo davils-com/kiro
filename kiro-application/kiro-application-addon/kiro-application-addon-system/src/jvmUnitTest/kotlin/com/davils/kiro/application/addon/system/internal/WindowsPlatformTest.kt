@@ -142,12 +142,17 @@ class WindowsPlatformTest : FunSpec({
         val window = system.window
         window.send(WindowsMessages.QUERY_END_SESSION) shouldBe 1
         window.send(WindowsMessages.QUERY_END_SESSION) shouldBe 1
-        sink.calls shouldBe listOf("shutdown")
+        sink.calls shouldBe emptyList()
         system.shutdownBlocks.values.single() shouldBe "kiro.system.drain"
         window.send(WindowsMessages.END_SESSION, wParam = 0) shouldBe 0
+        system.shutdownBlocks shouldBe emptyMap()
+        sink.calls shouldBe emptyList()
+        window.send(WindowsMessages.QUERY_END_SESSION) shouldBe 1
         val ending = platformScope().async { window.send(WindowsMessages.END_SESSION, wParam = 1) }
         delay(100.milliseconds)
         ending.isCompleted shouldBe false
+        sink.calls shouldBe listOf("shutdown")
+        system.shutdownBlocks.size shouldBe 1
         sink.releases.single().invoke()
         ending.await() shouldBe 0
         system.shutdownBlocks shouldBe emptyMap()

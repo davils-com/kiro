@@ -43,6 +43,8 @@ internal class FakePlatform(
 
     var isFailing: Boolean = false
 
+    var onInhibit: suspend () -> Unit = {}
+
     var isClosed: Boolean = false
         private set
 
@@ -71,6 +73,7 @@ internal class FakePlatform(
 
         @Suppress("MissingUseCall")
         override suspend fun inhibit(kind: Inhibition, reason: InhibitReason): AutoCloseable? {
+            onInhibit()
             if (isRefusing) return null
             val hold = FakeHold(kind, reason)
             holds.update { current -> current + hold }

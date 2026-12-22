@@ -60,6 +60,8 @@ internal class SignalSink : SystemSink {
 
     override fun shutdownPending(release: () -> Unit) = send(Signal.Shutdown(release))
 
+    override fun reachable(isReachable: Boolean) = send(Signal.Source(isReachable))
+
     fun close() {
         val _ = signals.close()
         generateSequence { signals.tryReceive().getOrNull() }.forEach { signal ->

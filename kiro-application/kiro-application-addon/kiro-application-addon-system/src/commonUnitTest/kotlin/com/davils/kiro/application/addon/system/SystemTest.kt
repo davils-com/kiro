@@ -48,6 +48,8 @@ private const val SESSION_EVENTS: Int = 4
 
 private const val OPENED: String = "The system tells and does what its platform supports"
 
+private const val GONE: String = "The bus of the system is gone, so its events are missing until it is back"
+
 private val QUIET: SystemBuilder.() -> Unit = { detectorInterval = 1.minutes }
 
 class SystemTest : FunSpec({
@@ -221,6 +223,43 @@ class SystemTest : FunSpec({
             "${report.reason}" shouldContain "com.davils.kiro.system"
             eventually { releases.value == 2 }
             plant.logging.messages shouldContain "The system shuts down, so the application shuts down as well"
+        }
+    }
+
+    test("holds the shutdown of the system until the whole application ended") {
+        scoped { scope ->
+            val plant = Plant()
+            val releases = MutableStateFlow(0)
+            val seen = MutableStateFlow<Pair<Int, Boolean>?>(null)
+            val application = plant.started(scope, describe = QUIET)
+            val _ = application.shutdown.register {
+                flush {
+                    task("last") {
+                        after("kaddon.plant.finish")
+                        action { seen.value = releases.value to plant.platform.isClosed }
+                    }
+                }
+            }
+            val sink = plant.platform.sink()
+            repeat(2) { sink.shutdownPending { releases.update { count -> count + 1 } } }
+            val _ = withTimeout(10.seconds) { application.shutdown.awaitTermination() }
+            seen.value shouldBe (0 to false)
+            eventually { releases.value == 2 && plant.platform.isClosed }
+        }
+    }
+
+    test("degrades while the bus of the system is gone") {
+        scoped { scope ->
+            val plant = Plant()
+            val application = plant.started(scope, describe = QUIET)
+            val sink = plant.platform.sink()
+            sink.reachable(false)
+            eventually { GONE in plant.logging.messages }
+            application.host.health().status shouldBe HealthStatus.Degraded
+            sink.reachable(true)
+            eventually { "The bus of the system is back" in plant.logging.messages }
+            application.host.health().status shouldBe HealthStatus.Up
+            application.stop()
         }
     }
 

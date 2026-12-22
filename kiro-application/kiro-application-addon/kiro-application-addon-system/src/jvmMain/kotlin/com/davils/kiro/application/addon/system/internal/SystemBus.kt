@@ -25,9 +25,11 @@ import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.platform.foreign.dbus.DbusCall
 import com.davils.kiro.platform.foreign.dbus.DbusConnection
 import com.davils.kiro.platform.foreign.dbus.DbusMessage
+import com.davils.kiro.platform.foreign.dbus.DbusWriter
 import com.davils.kiro.platform.foreign.dbus.UnixFd
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -50,6 +52,8 @@ private const val BLOCK: String = "block"
 private const val SLEEP_WHY: String = "kiro.system.suspend-tasks"
 
 private const val SHUTDOWN_WHY: String = "kiro.system.shutdown"
+
+private const val USER: String = "org.freedesktop.login1.User"
 
 private const val MAX_HOLDER: Int = 64
 
@@ -90,6 +94,7 @@ internal class SystemBus(
     private val owners: MutableMap<String, String> = ConcurrentHashMap()
     private val sleepDelay: AtomicReference<UnixFd?> = AtomicReference(null)
     private val shutdownDelay: AtomicReference<UnixFd?> = AtomicReference(null)
+    private val ended: CompletableDeferred<Unit> = CompletableDeferred()
     private val claimed: MutableSet<SystemCapability> = ConcurrentHashMap.newKeySet()
 
     @Volatile
@@ -109,7 +114,7 @@ internal class SystemBus(
     val capabilities: Set<SystemCapability> get() = claimed.toSet()
 
     suspend fun start(): Boolean {
-        connection.listen(scope) { message ->
+        connection.listen(scope = scope, onClosed = { ended.complete(Unit) }) { message ->
             if (!inbox.trySend(message).isSuccess) message.closeFds()
         }
         if (connection.call(Buses.bus(member = "Hello")) == null) return false
@@ -137,6 +142,10 @@ internal class SystemBus(
         return inhibitor(what = what, why = reason.code, mode = BLOCK)
     }
 
+    suspend fun awaitEnd() {
+        ended.await()
+    }
+
     fun close() {
         release(sleepDelay)
         release(shutdownDelay)
@@ -162,13 +171,31 @@ internal class SystemBus(
     }
 
     private suspend fun sessionOf(): String? {
+        val process: DbusWriter.() -> Unit = { int(identity.processId.toInt()) }
+        val own = placeOf(member = "GetSessionByPID", signature = "u", write = process)
+        val named = own ?: identity.sessionId?.let { id ->
+            placeOf(member = "GetSession", signature = "s") { string(id) }
+        }
+        val user = named ?: placeOf(member = "GetUserByPID", signature = "u", write = process) ?: return null
+        return named ?: displayOf(user)
+    }
+
+    private suspend fun displayOf(user: String): String? {
+        val place = BusPlace(service = BusPlace.Login.service, path = user, interfaceName = USER)
+        val display = Buses.property(connection, place, "Display") as? List<*>
+        val path = display?.lastOrNull() as? String
+        return path?.takeIf { found -> found.startsWith(BusPlace.Login.path) }
+    }
+
+    private suspend fun placeOf(member: String, signature: String, write: DbusWriter.() -> Unit): String? {
         val call = DbusCall(
             destination = BusPlace.Login.service,
             path = BusPlace.Login.path,
             interfaceName = BusPlace.Login.interfaceName,
-            member = "GetSessionByPID",
-            signature = "u",
-        ) { int(identity.processId.toInt()) }
+            member = member,
+            signature = signature,
+            write = write,
+        )
         val reply = connection.call(call) ?: return null
         return Buses.read(reply) { reader().string() }
     }

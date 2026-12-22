@@ -383,7 +383,8 @@ for critical infrastructure:
   the current owner of its service, the zone, the locale and the network are re-read from their service rather than
   taken from a signal, and every native callback runs contained.
 - **Bounded waits.** The tasks before a sleep end within their budget and the deadline of the system, the hold of a
-  shutdown within `Limits.SHUTDOWN_HOLD`; the release of a delay always runs, also when the addon stops.
+  shutdown within `Limits.SHUTDOWN_HOLD`; the release of a delay always runs, also when the addon stops. The hold of a
+  shutdown outlives the addon and ends with the shutdown of the application, so the sources close only after it.
 - **The platforms are interfaces with fakes.** Its logic is tested against `FakeMacosSystem`, `FakeWindowsSystem`,
   `FakeLinuxSystem`, `DbusMock` as the system bus and a fake page, the natives against the real systems on the pipeline
   and with `KIRO_SYSTEM_TESTS=true`.

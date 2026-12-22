@@ -36,6 +36,12 @@ internal class Opened {
         claimed += capabilities
     }
 
+    fun <T> orClosed(open: () -> T): T {
+        val opened = runCatching(open)
+        opened.onFailure { close() }
+        return opened.getOrThrow()
+    }
+
     fun close() {
         closeables.reversed().forEach { closeable -> val _ = runCatching { closeable.close() } }
         closeables.clear()

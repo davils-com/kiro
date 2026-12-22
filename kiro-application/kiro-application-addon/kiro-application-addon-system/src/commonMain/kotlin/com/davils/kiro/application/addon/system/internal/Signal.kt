@@ -41,6 +41,8 @@ internal sealed interface Signal {
 
     class Shutdown(override val release: () -> Unit) : Signal
 
+    class Source(val isReachable: Boolean) : Signal
+
     object Tick : Signal
 
     class Check(val detected: TimeMark, val isResume: Boolean) : Signal

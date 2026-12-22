@@ -70,6 +70,10 @@ internal class RecordingSink(private val isReleasing: Boolean = true) : SystemSi
         recorded += "locale:${reading.languages}:${reading.region ?: NONE}"
     }
 
+    override fun reachable(isReachable: Boolean) {
+        recorded += "reachable:$isReachable"
+    }
+
     override fun shutdownPending(release: () -> Unit) {
         recorded += "shutdown"
         keep(release)

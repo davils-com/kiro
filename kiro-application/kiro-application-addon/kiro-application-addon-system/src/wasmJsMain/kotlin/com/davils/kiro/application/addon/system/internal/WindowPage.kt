@@ -37,7 +37,7 @@ internal object WindowPage : BrowserPage {
 
     override val hasWakeLock: Boolean get() = isWakeLock()
 
-    override fun listen(target: PageTarget, event: String, listener: () -> Unit): AutoCloseable? {
+    override fun listen(target: PageTarget, event: String, listener: (isKept: Boolean) -> Unit): AutoCloseable? {
         val name = target.name.lowercase()
         val handle = listened(name, event, listener) ?: return null
         return AutoCloseable { unlistened(name, event, handle) }
@@ -84,12 +84,12 @@ private external fun isWakeLock(): Boolean
             : target === 'document' ? globalThis.document
             : (globalThis.navigator && globalThis.navigator.connection);
         if (!found || typeof found.addEventListener !== 'function') return null;
-        const handle = () => listener();
+        const handle = (event) => listener(!!event && event.persisted === true);
         found.addEventListener(event, handle);
         return handle;
     }""",
 )
-private external fun listened(target: String, event: String, listener: () -> Unit): JsAny?
+private external fun listened(target: String, event: String, listener: (Boolean) -> Unit): JsAny?
 
 @JsFun(
     """(target, event, handle) => {

@@ -16,6 +16,11 @@
 
 package com.davils.kiro.application.addon.system.internal
 
-internal class BusIdentity(val holder: String, val processId: Long, val isInhibiting: Boolean) {
+internal class BusIdentity(
+    val holder: String,
+    val processId: Long,
+    val sessionId: String?,
+    val isInhibiting: Boolean,
+) {
     override fun toString(): String = "BusIdentity(isInhibiting=$isInhibiting)"
 }

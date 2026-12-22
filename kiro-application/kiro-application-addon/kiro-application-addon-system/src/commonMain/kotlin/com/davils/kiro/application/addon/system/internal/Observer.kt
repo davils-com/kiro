@@ -23,27 +23,21 @@ import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.application.addon.system.SystemEvent
 import com.davils.kiro.application.addon.system.SystemEventKind
 import com.davils.knot.shutdown.Shutdown
-import com.davils.knot.shutdown.ShutdownReason
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZoneContext
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlin.time.TimeMark
 
-private const val SHUTDOWN_SOURCE: String = "com.davils.kiro.system"
-
 internal class Observer(
     private val scope: CoroutineScope,
-    private val shutdown: Shutdown,
+    private val hold: ShutdownHold,
     private val sink: SignalSink,
     private val timekeeper: Timekeeper,
     private val rules: Rules,
@@ -96,6 +90,7 @@ internal class Observer(
             is Signal.Zone -> zone(signal.id)
             is Signal.Locale -> locale(signal.reading)
             is Signal.Shutdown -> shutdown(signal.release)
+            is Signal.Source -> telemetry.reachable(signal.isReachable)
             Signal.Tick -> tick()
             is Signal.Check -> check(signal.detected, signal.isResume)
         }
@@ -195,22 +190,15 @@ internal class Observer(
 
     private fun shutdown(release: () -> Unit) {
         val isFollowed = rules.current.isOn(SystemEventKind.Shutdown)
-        if (isShutdownPending || !isFollowed) {
+        if (!isFollowed) {
             val _ = isolated(release)
             return
         }
+        hold.drain(release)
+        if (isShutdownPending) return
         isShutdownPending = true
         parts.publisher.publish(SystemEvent.ShutdownPending(EventSource.Os, timekeeper.now()))
         telemetry.shutdownStarted()
-        val _ = scope.launch {
-            try {
-                val _ = withTimeoutOrNull(Limits.SHUTDOWN_HOLD) {
-                    shutdown.initiate(ShutdownReason.Requested(source = SHUTDOWN_SOURCE))
-                }
-            } finally {
-                withContext(NonCancellable) { val _ = isolated(release) }
-            }
-        }
     }
 
     private fun tick() {

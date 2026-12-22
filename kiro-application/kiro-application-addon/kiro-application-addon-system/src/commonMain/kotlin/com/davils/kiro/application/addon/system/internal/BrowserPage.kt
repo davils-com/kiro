@@ -25,7 +25,7 @@ internal interface BrowserPage {
 
     val hasWakeLock: Boolean
 
-    fun listen(target: PageTarget, event: String, listener: () -> Unit): AutoCloseable?
+    fun listen(target: PageTarget, event: String, listener: (isKept: Boolean) -> Unit): AutoCloseable?
 
     fun isOnline(): Boolean?
 

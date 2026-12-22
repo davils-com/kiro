@@ -60,6 +60,7 @@ internal class WindowsMessageHandler(
     @Volatile
     var window: MessageWindow? = null
 
+    private val block: AtomicReference<AutoCloseable?> = AtomicReference(null)
     private val drain: AtomicReference<CountDownLatch?> = AtomicReference(null)
     private val handlers: Map<Int, (Long) -> Long> = mapOf(
         WindowsMessages.POWER_BROADCAST to ::power,
@@ -100,25 +101,28 @@ internal class WindowsMessageHandler(
 
     private fun query(): Long {
         if (shutdownBlocks.get() > 0) return REFUSED
-        val _ = draining()
+        blocked()
         return ALLOWED
     }
 
     private fun ended(isEnding: Long): Long {
-        if (isEnding == 0L) return HANDLED
-        val latch = draining()
-        val _ = latch.await(hold.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+        if (isEnding != 0L) {
+            blocked()
+            val _ = draining().await(hold.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+        }
+        block.getAndSet(null)?.close()
         return HANDLED
+    }
+
+    private fun blocked() {
+        if (block.get() != null) return
+        block.set(window?.let { found -> system.blockShutdown(found, DRAIN) })
     }
 
     private fun draining(): CountDownLatch {
         val latch = CountDownLatch(1)
         if (!drain.compareAndSet(null, latch)) return drain.get() ?: latch
-        val block = window?.let { found -> system.blockShutdown(found, DRAIN) }
-        sink.shutdownPending {
-            block?.close()
-            latch.countDown()
-        }
+        sink.shutdownPending(latch::countDown)
         return latch
     }
 }

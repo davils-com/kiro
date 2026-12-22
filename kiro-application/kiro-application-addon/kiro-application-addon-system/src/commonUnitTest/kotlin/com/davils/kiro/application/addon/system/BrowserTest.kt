@@ -59,6 +59,7 @@ private suspend fun followed(scope: CoroutineScope) {
     page.fire(PageTarget.Document, "visibilitychange")
     page.zone = null
     page.fire(PageTarget.Document, "visibilitychange")
+    page.fire(PageTarget.Window, "pagehide", isKept = true)
     page.fire(PageTarget.Window, "pagehide")
     sink.calls shouldBe listOf(
         "connectivity:Online:false",

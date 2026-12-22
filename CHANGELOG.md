@@ -622,3 +622,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no vault with a weaker protection takes its place, and only the answer of the own prompt unlocks the collection.
 - Secrets: in the browser a key takes its place only for the vault it was created for, and an aborted change of the key
   store is told instead of waiting forever.
+- System: a shutdown of the operating system waits until the whole application ended, at most 20 seconds. The hold used
+  to end with the addon, before the last tasks of the shutdown ran. On Windows the application shuts down only once the
+  shutdown is certain, no longer when it may still be cancelled, and no longer waits for itself.
+- System: on Linux the lock and the session are followed as well when a service of the user started the application, as
+  current desktops do, and the bus of the system is connected again when it ends; until then the health is degraded.
+- System: an inhibitor that a changed policy forbids while the system is asked is not granted, a sleep is always let go
+  when the addon ends, and a page that the browser keeps for later no longer shuts the application down.

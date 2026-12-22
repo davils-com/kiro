@@ -37,4 +37,6 @@ internal interface SystemSink {
     fun localeChanged(reading: LocaleReading)
 
     fun shutdownPending(release: () -> Unit)
+
+    fun reachable(isReachable: Boolean)
 }

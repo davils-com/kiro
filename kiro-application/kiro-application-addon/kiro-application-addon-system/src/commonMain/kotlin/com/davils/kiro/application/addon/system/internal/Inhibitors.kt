@@ -111,7 +111,8 @@ internal class Inhibitors(
         held.update { current -> current + handle }
         handle.expireAfter(scope, timeout)
         telemetry.granted(holder = holder, kind = kind, reason = reason, timeout = timeout)
-        InhibitResult.Granted(handle)
+        follow(rules.current)
+        InhibitResult.Granted(handle).takeIf { handle.isHeld } ?: InhibitResult.Refused(InhibitRefusal.Policy)
     }
 
     private fun ended(handle: HeldInhibition, ending: InhibitionEnding) {

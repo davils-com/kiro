@@ -26,7 +26,11 @@ internal class Listeners(private val page: BrowserPage) {
     val capabilities: Set<SystemCapability> get() = claimed.toSet()
 
     fun on(event: PageEvent, listener: () -> Unit) {
-        val added = page.listen(event.target, event.type) { val _ = isolated(listener) } ?: return
+        val added = page.listen(event.target, event.type) { isKept ->
+            if (!isKept) {
+                val _ = isolated(listener)
+            }
+        } ?: return
         listening += added
         claimed += event.capability
     }

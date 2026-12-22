@@ -49,9 +49,10 @@ internal class SystemTelemetry(private val context: AddonContext) {
     private val audits: Emitter<SystemAudit> = Emitter(context.events, SystemAudit.TOPIC)
     private val unreported: MutableStateFlow<Set<SystemEventKind>> = MutableStateFlow(emptySet())
     private val broken: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private val lost: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     fun health(): HealthStatus {
-        val isDegraded = broken.value || unreported.value.isNotEmpty()
+        val isDegraded = broken.value || lost.value || unreported.value.isNotEmpty()
         return HealthStatus.Degraded.takeIf { isDegraded } ?: HealthStatus.Up
     }
 
@@ -67,6 +68,15 @@ internal class SystemTelemetry(private val context: AddonContext) {
     fun openFailed() {
         broken.value = true
         write(LogLevel.Error) { "The sources of the system could not be opened, so only the detector runs" }
+    }
+
+    fun reachable(isReachable: Boolean) {
+        lost.value = !isReachable
+        val level = LogLevel.Info.takeIf { isReachable } ?: LogLevel.Error
+        write(level) {
+            "The bus of the system is back".takeIf { isReachable }
+                ?: "The bus of the system is gone, so its events are missing until it is back"
+        }
     }
 
     fun published(event: SystemEvent) {

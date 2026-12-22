@@ -22,6 +22,8 @@ import com.davils.kiro.application.addon.system.SuspendTask
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -37,7 +39,8 @@ internal class SuspendRunner(
     private val tasks: Extensions<SuspendTask>,
     private val telemetry: SystemTelemetry,
 ) {
-    fun run(deadline: Duration?, release: () -> Unit): Job = scope.launch {
+    @OptIn(DelicateCoroutinesApi::class)
+    fun run(deadline: Duration?, release: () -> Unit): Job = scope.launch(start = CoroutineStart.ATOMIC) {
         try {
             val offered = tasks.values.value.map { extension -> extension.value }
             val running = offered.take(Limits.MAX_SUSPEND_TASKS)

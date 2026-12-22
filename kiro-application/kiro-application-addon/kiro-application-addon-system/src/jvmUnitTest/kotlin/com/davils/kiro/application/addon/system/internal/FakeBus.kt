@@ -31,6 +31,8 @@ private const val LOGIN_SERVICE: String = "org.freedesktop.login1"
 
 internal const val TIME_SERVICE: String = "org.freedesktop.timedate1"
 
+private const val PAIR: Int = 8
+
 private const val STDERR: Int = 2
 
 private const val OWNER: String = ":1.7"
@@ -56,6 +58,7 @@ internal class FakeBus(
     var isRefusingHello: Boolean = false,
     var connectivity: Int = ONLINE,
     val services: Set<String> = Trusted,
+    private val sessionFrom: String = "GetSessionByPID",
 ) {
     fun answer(mock: DbusMock, call: DbusMessage) {
         val path = call.path.orEmpty()
@@ -67,7 +70,9 @@ internal class FakeBus(
             "AddMatch" to { mock.reply(call) },
             "Close" to { mock.reply(call) },
             "GetNameOwner" to { owner(mock, call) },
-            "GetSessionByPID" to { mock.reply(call) { string(SESSION) } },
+            "GetSessionByPID" to { session(mock, call) },
+            "GetSession" to { session(mock, call) },
+            "GetUserByPID" to { mock.reply(call) { string("/org/freedesktop/login1/user/_1000") } },
             "Get" to { property(mock, call) },
             "GetAll" to { all(mock, call) },
             "Inhibit" to { inhibit(mock, call) },
@@ -81,6 +86,11 @@ internal class FakeBus(
         val name = call.reader().string()
         if (name !in services) return mock.refuse(call)
         mock.reply(call) { string(OWNER) }
+    }
+
+    private fun session(mock: DbusMock, call: DbusMessage) {
+        if (call.member != sessionFrom) return mock.refuse(call)
+        mock.reply(call) { string(SESSION) }
     }
 
     private fun all(mock: DbusMock, call: DbusMessage) {
@@ -101,6 +111,15 @@ internal class FakeBus(
         val values: Map<String, () -> Unit> = mapOf(
             "InhibitDelayMaxUSec" to { mock.reply(call) { variant("t") { long(DELAY) } } },
             "Timezone" to { mock.reply(call) { variant("s") { string("Europe/Berlin") } } },
+            "Display" to {
+                mock.reply(call) {
+                    variant("(so)") {
+                        align(PAIR)
+                        string("1")
+                        string(SESSION)
+                    }
+                }
+            },
             "Locale" to {
                 mock.reply(call) { variant("as") { strings(listOf("LANG=de_DE.UTF-8", "LANGUAGE=de:en")) } }
             },

@@ -35,6 +35,8 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val FLATPAK_ID: String = "FLATPAK_ID"
 
+private const val SESSION_ID: String = "XDG_SESSION_ID"
+
 internal class LinuxPlatform(
     private val system: LinuxSystem,
     private val environment: (String) -> String?,
@@ -42,19 +44,27 @@ internal class LinuxPlatform(
     private val processId: Long,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val timeout: Duration = 3.seconds,
+    private val firstWait: Duration = 1.seconds,
 ) : SystemPlatform {
     override suspend fun open(sink: SystemSink, scope: CoroutineScope, holder: String): PlatformSource {
         val opened = Opened()
-        var bus: SystemBus? = null
+        var bus: BusLink? = null
         var isOpen = false
         try {
             opened.add(system.followClock(sink::clockChanged), SystemCapability.ClockEvents)
             val isSandboxed = environment(FLATPAK_ID)?.let(Flatpak::isValid) == true
-            val identity = BusIdentity(holder = holder, processId = processId, isInhibiting = !isSandboxed)
-            bus = systemBus(sink, scope, identity)
+            val identity = BusIdentity(
+                holder = holder,
+                processId = processId,
+                sessionId = environment(SESSION_ID)?.ifBlank { null },
+                isInhibiting = !isSandboxed,
+            )
+            val link = BusLink(sink = sink, firstWait = firstWait) { systemBus(sink, scope, identity) }
+            bus = link
+            link.open(scope)
             val portal = scope.takeIf { isSandboxed }?.let { found -> portal(found) }
             isOpen = true
-            return LinuxSource(opened = opened, bus = bus, portal = portal)
+            return LinuxSource(opened = opened, link = link, portal = portal)
         } finally {
             if (!isOpen) {
                 opened.close()

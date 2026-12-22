@@ -44,9 +44,15 @@ internal class MacosPlatform(
     private val system: MacosSystem,
     private val deadline: Duration = SLEEP_DEADLINE,
 ) : SystemPlatform {
-    @Suppress("MissingUseCall")
     override suspend fun open(sink: SystemSink, scope: CoroutineScope, holder: String): PlatformSource {
         val opened = Opened()
+        return opened.orClosed { source(sink, opened) }
+    }
+
+    override fun toString(): String = "MacosPlatform"
+
+    @Suppress("MissingUseCall")
+    private fun source(sink: SystemSink, opened: Opened): PlatformSource {
         val registration = AtomicReference<PowerRegistration?>()
         val power = system.followPower { message, notification ->
             told(sink = sink, registration = registration, message = message, notification = notification)
@@ -61,8 +67,6 @@ internal class MacosPlatform(
         if (probe != null) opened.claim(SystemCapability.InhibitDisplay)
         return MacosSource(system, opened)
     }
-
-    override fun toString(): String = "MacosPlatform"
 
     private fun observe(opened: Opened, sink: SystemSink) {
         val zone = { system.timeZone()?.let(sink::zoneChanged) ?: Unit }

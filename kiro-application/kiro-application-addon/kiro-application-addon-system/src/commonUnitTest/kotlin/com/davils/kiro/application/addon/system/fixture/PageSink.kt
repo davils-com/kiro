@@ -59,6 +59,8 @@ internal class PageSink : SystemSink {
         calls += "locale:${reading.languages}"
     }
 
+    override fun reachable(isReachable: Boolean) = Unit
+
     override fun shutdownPending(release: () -> Unit) {
         calls += "shutdown"
         release()

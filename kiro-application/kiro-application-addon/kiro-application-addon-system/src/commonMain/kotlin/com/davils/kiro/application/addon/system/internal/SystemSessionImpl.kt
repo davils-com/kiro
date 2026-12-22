@@ -62,9 +62,10 @@ internal class SystemSessionImpl(
     private val publisher: Publisher = Publisher(rules, telemetry)
     private val inhibitors: Inhibitors =
         Inhibitors(scope = scope, timeSource = context.timeSource, telemetry = telemetry, rules = rules)
+    private val hold: ShutdownHold = ShutdownHold(context)
     private val observer: Observer = Observer(
         scope = scope,
-        shutdown = context.shutdown,
+        hold = hold,
         sink = sink,
         timekeeper = timekeeper,
         rules = rules,
@@ -116,8 +117,8 @@ internal class SystemSessionImpl(
         withContext(NonCancellable) {
             inhibitors.close()
             sink.close()
-            val _ = isolated { source.close() }
             scope.cancel()
+            hold.whenOver { val _ = isolated { source.close() } }
         }
     }
 

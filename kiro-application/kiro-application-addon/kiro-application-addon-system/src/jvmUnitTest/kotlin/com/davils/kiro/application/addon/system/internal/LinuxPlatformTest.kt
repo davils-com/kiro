@@ -69,6 +69,14 @@ private const val IDLE_FLAG: Int = 8
 
 private const val INHIBITS_AFTER_WAKE: Int = 3
 
+private const val INHIBITS_AFTER_RETURN: Int = 4
+
+private const val BROKEN: Int = 16
+
+private const val LOCK: String = "Lock"
+
+private const val LOCKED: String = "locked:true"
+
 private val REASON: InhibitReason = InhibitReason("backup.upload")
 
 private val ALL_BUT_DISPLAY: Set<SystemCapability> =
@@ -105,8 +113,8 @@ private suspend fun followed(linux: LinuxBuses) {
     linux.system.manager(SLEEP) { boolean(false) }
     linux.sink.awaitCall("resumed")
     eventually { linux.inhibits().size == INHIBITS_AFTER_WAKE }
-    linux.system.signal(path = SESSION, interfaceName = SESSION_INTERFACE, member = "Lock")
-    linux.sink.awaitCall("locked:true")
+    linux.system.signal(path = SESSION, interfaceName = SESSION_INTERFACE, member = LOCK)
+    linux.sink.awaitCall(LOCKED)
     linux.system.changed(SESSION) {
         string(SESSION_INTERFACE)
         dictionary(mapOf("LockedHint" to ("b" to { boolean(false) }), "Active" to ("b" to { boolean(false) })))
@@ -193,6 +201,31 @@ class LinuxPlatformTest : FunSpec({
             held.close()
             held.isOpen shouldBe false
             source.close()
+        }
+    }
+
+    test("connects again when the bus ended, and tells both") {
+        LinuxBuses().use { linux ->
+            val source = linux.open()
+            linux.system.send(ByteArray(BROKEN) { -1 })
+            linux.sink.awaitCall("reachable:false")
+            linux.sink.awaitCall("reachable:true")
+            linux.system.signal(path = SESSION, interfaceName = SESSION_INTERFACE, member = LOCK)
+            linux.sink.awaitCall(LOCKED)
+            linux.inhibits().size shouldBe INHIBITS_AFTER_RETURN
+            source.close()
+        }
+    }
+
+    test("finds the session of a process that a service of the user started") {
+        listOf("GetSession" to "1", "Display" to null).forEach { [member, id] ->
+            LinuxBuses(bus = FakeBus(sessionFrom = member), sessionId = id).use { linux ->
+                val source = linux.open()
+                source.capabilities shouldContain SystemCapability.LockEvents
+                linux.system.signal(path = SESSION, interfaceName = SESSION_INTERFACE, member = LOCK)
+                linux.sink.awaitCall(LOCKED)
+                source.close()
+            }
         }
     }
 

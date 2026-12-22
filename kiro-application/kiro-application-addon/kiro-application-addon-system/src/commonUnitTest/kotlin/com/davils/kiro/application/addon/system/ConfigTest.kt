@@ -116,6 +116,25 @@ class ConfigTest : FunSpec({
         }
     }
 
+    test("holds nothing that a changed policy forbade while the system was asked") {
+        scoped { scope ->
+            val plant = Plant()
+            plant.write(scope = scope, path = PATH, text = yaml(INHIBIT, "  allowed: [display, sleep]"))
+            val application = plant.started(scope, config = { system() }) { detectorInterval = 1.minutes }
+            val session = application.system
+
+            @Suppress("MissingUseCall")
+            val display = session.handleOf(Inhibition.Display)
+            plant.platform.onInhibit = {
+                plant.write(scope = scope, path = PATH, text = yaml(INHIBIT, "  allowed: [idle]"))
+                eventually { !display.isHeld }
+            }
+            session.held(Inhibition.Sleep) shouldBe InhibitResult.Refused(InhibitRefusal.Policy)
+            plant.platform.held.all { hold -> hold.isClosed } shouldBe true
+            application.stop()
+        }
+    }
+
     test("refuses the start for settings that name what does not exist or break a bound") {
         scoped { scope ->
             listOf(

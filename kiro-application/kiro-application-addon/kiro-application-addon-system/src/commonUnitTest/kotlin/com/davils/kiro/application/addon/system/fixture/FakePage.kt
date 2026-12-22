@@ -29,17 +29,17 @@ internal class FakePage(
     override val hasNetwork: Boolean = true,
     override val hasWakeLock: Boolean = true,
 ) : BrowserPage {
-    val listeners: MutableMap<Pair<PageTarget, String>, () -> Unit> = mutableMapOf()
+    val listeners: MutableMap<Pair<PageTarget, String>, (Boolean) -> Unit> = mutableMapOf()
     var isReachable: Boolean? = true
     var type: String? = "wifi"
     var zone: String? = "Europe/Paris"
     var isBroken: Boolean = false
 
-    fun fire(target: PageTarget, event: String) {
-        listeners[target to event]?.invoke()
+    fun fire(target: PageTarget, event: String, isKept: Boolean = false) {
+        listeners[target to event]?.invoke(isKept)
     }
 
-    override fun listen(target: PageTarget, event: String, listener: () -> Unit): AutoCloseable? {
+    override fun listen(target: PageTarget, event: String, listener: (isKept: Boolean) -> Unit): AutoCloseable? {
         if (isBroken && target == PageTarget.Connection) return null
         listeners[target to event] = listener
         return AutoCloseable { val _ = listeners.remove(target to event) }
