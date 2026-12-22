@@ -56,7 +56,7 @@ internal class TextsEmitter(
         own.forEach { message -> message(file = file, message = message, indent = depth + 1) }
         val groups = deeper.groupBy { message -> message.source.path[depth] }
         groups.forEach { (name, inner) ->
-            val type = KotlinNames.pascal(name)
+            val type = names.groupName(name)
             val value = KotlinNames.escaped(KotlinNames.camel(name))
             file.line("/** The messages below `${KotlinText.comment(name)}`. */", indent = depth + 1)
             file.line("${member}val $value: $type get() = $type", indent = depth + 1)

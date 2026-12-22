@@ -22,6 +22,7 @@ import com.davils.katalog.files.Entry
 import com.davils.katalog.files.FileType
 import com.davils.katalog.files.list
 import com.davils.katalog.files.readText
+import com.davils.kiro.translation.compiler.check.NameCheck
 import com.davils.kiro.translation.compiler.check.VariantCheck
 import com.davils.kiro.translation.compiler.diagnostic.DiagnosticCode
 import com.davils.kiro.translation.compiler.diagnostic.Diagnostics
@@ -54,6 +55,7 @@ internal class BundleReader(
         val texts = textsOf(source)
         checkKeys(texts)
         val messages = texts.mapNotNull { text -> typed(text = text, language = source, original = null) }
+        NameCheck(diagnostics).checkTypes(names = BundleNames(bundle), messages = messages)
         val originals = messages.associateBy { message -> message.source.key }
         val keys = texts.map(SourceText::key).toSet()
         val others = languages.filterNot(TargetLanguage::isSource)
@@ -130,14 +132,9 @@ internal class BundleReader(
                 "$bundle has more than ${Limits.MAX_MESSAGES} messages",
             )
         }
-        val names = BundleNames(bundle)
         val invalid = texts.filterNot { text -> text.path.all(KotlinNames::isKey) }
         invalid.forEach { text -> diagnostics.report(DiagnosticCode.KeyInvalid, text.keyPlace, text.key) }
-        val same = (texts - invalid.toSet()).groupBy { text -> names.method(text.path).lowercase() }
-        same.values.filter { group -> group.size > 1 }.forEach { group ->
-            val keys = group.joinToString { text -> text.key }
-            diagnostics.report(DiagnosticCode.KeyCollision, group.last().keyPlace, keys)
-        }
+        NameCheck(diagnostics).checkMembers(texts - invalid.toSet())
     }
 
     private suspend fun isFolder(): Boolean {

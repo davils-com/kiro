@@ -84,7 +84,8 @@ internal class MessageCode(private val message: TypedMessage, private val names:
 
     private fun numericOf(index: Int, key: String, selector: TypedValue): String {
         val category = "category$index == PluralCategory.${KotlinNames.pascal(key)}".takeIf { key in categories }
-        val whole = "${values.whole(selector)} == ${key}L".takeIf { values.isWhole(selector) }
+        val number = key.toLongOrNull()?.takeIf { values.isWhole(selector) }
+        val whole = number?.let { value -> "${values.whole(selector)} == ${KotlinNames.number(value)}" }
         return category ?: whole ?: "${values.decimal(selector)}.compareTo(Decimal.of(\"$key\")) == 0"
     }
 

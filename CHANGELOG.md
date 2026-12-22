@@ -674,3 +674,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SidebarTreeState`. It kept the entry that was left.
 - **A first window that a guard refuses is written to the log as an error.** The application ran without a window and
   said nothing.
+- **The translation compiler refuses digits that no number can have**, such as more fraction digits at least than at
+  most. They passed the build and threw an exception when the text was shown.
+- **The translation compiler refuses two names that become one in Kotlin wherever they stand**, also a message and a
+  group. A group named like a type of the messages, such as `message`, gets the object `MessageTexts`. Numbers such as
+  `007` or the smallest `Long` compile.

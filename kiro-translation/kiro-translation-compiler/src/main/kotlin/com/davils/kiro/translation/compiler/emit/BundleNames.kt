@@ -32,11 +32,15 @@ internal class BundleNames(val bundle: String) {
 
     fun method(path: List<String>): String = KotlinNames.escaped(path.joinToString("_", transform = KotlinNames::camel))
 
+    fun groupName(key: String): String = nested(name = KotlinNames.pascal(key), suffix = "Texts")
+
     fun choiceName(message: String, parameter: Parameter): String =
-        KotlinNames.pascal(message) + KotlinNames.pascal(parameter.name)
+        nested(name = KotlinNames.pascal(message) + KotlinNames.pascal(parameter.name), suffix = "Choice")
+
+    private fun nested(name: String, suffix: String): String = name + suffix.takeIf { name in USED }.orEmpty()
 
     fun choice(path: List<String>, parameter: Parameter): String {
-        val groups = path.dropLast(1).map(KotlinNames::pascal)
+        val groups = path.dropLast(1).map(::groupName)
         return buildList {
             addAll(listOf(this@BundleNames.texts))
             addAll(groups)
@@ -62,6 +66,10 @@ internal class BundleNames(val bundle: String) {
         }
 
     companion object {
+        private val USED: Set<String> = setOf(
+            "Decimal", "List", "LocalDate", "LocalDateTime", "LocalTime", "Long", "Message", "Money", "String",
+        )
+
         fun suffixOf(tag: String): String = tag.split('-').joinToString("") { part ->
             part.lowercase().replaceFirstChar(Char::uppercaseChar)
         }

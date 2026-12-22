@@ -27,10 +27,14 @@ private const val ALWAYS: String = "always"
 
 private const val MAX_DIGITS: Int = 100
 
-private val DIGITS: (String) -> Boolean = { value ->
+private fun digits(lowest: Int): (String) -> Boolean = { value ->
     val count = value.toIntOrNull() ?: -1
-    count in 0..MAX_DIGITS
+    count in lowest..MAX_DIGITS && count.toString() == value
 }
+
+private val DIGITS: (String) -> Boolean = digits(lowest = 0)
+
+private val SIGNIFICANT: (String) -> Boolean = digits(lowest = 1)
 
 private val CODE: (String) -> Boolean = { value -> value.length == 3 && value.all { letter -> letter in 'A'..'Z' } }
 
@@ -44,8 +48,8 @@ private fun oneOf(vararg values: String): (String) -> Boolean = values.toSet()::
 private val ROUNDING: Map<String, (String) -> Boolean> = mapOf(
     "useGrouping" to oneOf(AUTO, ALWAYS, NEVER, "min2"),
     "minimumIntegerDigits" to DIGITS,
-    "minimumSignificantDigits" to DIGITS,
-    "maximumSignificantDigits" to DIGITS,
+    "minimumSignificantDigits" to SIGNIFICANT,
+    "maximumSignificantDigits" to SIGNIFICANT,
     "trailingZeroDisplay" to oneOf(AUTO, "stripIfInteger"),
     "roundingPriority" to oneOf(AUTO),
     "roundingIncrement" to oneOf(
@@ -120,6 +124,15 @@ internal object OptionRules {
         mapOf(FunctionKind.Unit to "unit", FunctionKind.Relative to "unit", FunctionKind.Select to "values")
 
     fun ruleOf(kind: FunctionKind, option: String): ((String) -> Boolean)? = rules.getValue(kind)[option]
+
+    fun conflictOf(options: Map<String, String>): String? {
+        val kinds = listOf("Fraction", "Significant")
+        return kinds.firstNotNullOfOrNull { kind ->
+            val fewest = options["minimum${kind}Digits"]?.toInt() ?: 0
+            val most = options["maximum${kind}Digits"]?.toInt() ?: MAX_DIGITS
+            "minimum${kind}Digits=$fewest is more than maximum${kind}Digits=$most".takeIf { fewest > most }
+        }
+    }
 
     fun requiredOf(kind: FunctionKind): String? = required[kind]
 

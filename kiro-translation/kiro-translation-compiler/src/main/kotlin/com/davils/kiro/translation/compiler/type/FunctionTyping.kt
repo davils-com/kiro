@@ -33,8 +33,11 @@ internal class FunctionTyping(private val report: (code: DiagnosticCode, detail:
         val all = inherited + options + whole.orEmpty()
         val missing = OptionRules.requiredOf(kind)?.takeUnless { name -> name in all }
         if (missing != null) report(DiagnosticCode.OptionInvalid, ":${call.name} needs the option $missing")
+        val conflict = OptionRules.conflictOf(all)
+        if (conflict != null) report(DiagnosticCode.OptionInvalid, ":${call.name} $conflict")
         val function = TypedFunction(kind = kind, options = all, offset = base?.offset ?: 0L)
-        return function.takeIf { missing == null }?.let { found -> shifted(function = found, base = base) }
+        val typed = function.takeIf { missing == null && conflict == null }
+        return typed?.let { found -> shifted(function = found, base = base) }
     }
 
     private fun shifted(function: TypedFunction, base: TypedFunction?): TypedFunction? {
@@ -43,7 +46,8 @@ internal class FunctionTyping(private val report: (code: DiagnosticCode, detail:
         val isWhole = base == null || base.kind in kinds
         if (!isWhole) report(DiagnosticCode.FunctionOperand, ":offset needs a whole number")
         val change = amountOf(function, "add") - amountOf(function, "subtract")
-        val options = base?.options.orEmpty()
+        val known = OptionRules.namesOf(FunctionKind.Integer)
+        val options = base?.options.orEmpty().filterKeys { name -> name in known }
         val shifted = TypedFunction(kind = FunctionKind.Integer, options = options, offset = function.offset + change)
         return shifted.takeIf { isWhole }
     }

@@ -82,6 +82,10 @@ private val CODE: Map<String, String> = mapOf(
     "{|2026-12-31T18:30:00| :datetime}" to "formats.dateTime(LocalDateTime.parse(\"2026-12-31T18:30:00\")",
     "{5 :integer} {1.5 :number}" to
         """formats.number(5L, NumberStyle.Integer) + " " + formats.number(Decimal.of("1.5")""",
+    "{007 :integer} {-9223372036854775808 :integer}" to
+        """formats.number(7L, NumberStyle.Integer) + " " + formats.number(Long.MIN_VALUE, NumberStyle.Integer)""",
+    ".local \$w = {5 :number minimumFractionDigits=2} {{{\$w :offset add=1}}}" to
+        "formats.number((5L + 1L), NumberStyle.Integer)",
     "{0.5 :percent}" to "formats.percent(Decimal.of(\"0.5\"), NumberStyle.Default)",
 )
 
@@ -98,6 +102,11 @@ private val REFUSED: Map<String, String> = mapOf(
     "{\$v :number digits=2}" to "message.option",
     "{\$v :number minimumFractionDigits=a}" to VALUE,
     "{\$v :number minimumFractionDigits=\$w}" to VALUE,
+    "{\$v :number minimumFractionDigits=4 maximumFractionDigits=2}" to VALUE,
+    "{\$v :number minimumSignificantDigits=4 maximumSignificantDigits=2}" to VALUE,
+    "{\$v :number maximumSignificantDigits=0}" to VALUE,
+    "{\$v :number minimumIntegerDigits=+1}" to VALUE,
+    ".local \$w = {\$v :number minimumFractionDigits=4} {{{\$w :number maximumFractionDigits=2}}}" to VALUE,
     "{\$v :unit}" to VALUE,
     "{\$v :unit unit=parsec}" to VALUE,
     "{\$v :currency currency=euro}" to VALUE,

@@ -36,7 +36,7 @@ internal class ValueCode(private val parameters: List<Parameter>) {
     fun whole(value: TypedValue): String {
         val offset = value.function?.offset ?: 0L
         val base = when (value) {
-            is TypedValue.Constant -> "${value.value}L"
+            is TypedValue.Constant -> KotlinNames.number(value.value.toLong())
             is TypedValue.Argument -> nameOf(value)
         }
         return "($base + ${offset}L)".takeIf { offset != 0L } ?: base
@@ -119,7 +119,8 @@ internal class ValueCode(private val parameters: List<Parameter>) {
             is TypedValue.Argument -> isWhole(value)
             is TypedValue.Constant -> ConstantCheck.isInteger(value.value)
         }
-        return whole(value).takeIf { isWhole } ?: decimal(value)
+        if (isWhole) return whole(value)
+        return decimal(value)
     }
 
     private fun money(value: TypedValue): String {

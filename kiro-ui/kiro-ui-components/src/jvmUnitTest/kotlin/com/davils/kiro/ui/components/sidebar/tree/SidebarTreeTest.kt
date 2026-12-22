@@ -96,6 +96,10 @@ class SidebarTreeTest : FunSpec({
             state.expanded shouldBe emptySet()
             state.expandAll()
             state.expanded shouldBe setOf(PROJECTS, ARCHIVE)
+            state.selected shouldBe LEGACY
+            state.clearSelection()
+            state.selected shouldBe null
+            state.expanded shouldBe setOf(PROJECTS, ARCHIVE)
         }
     }
 

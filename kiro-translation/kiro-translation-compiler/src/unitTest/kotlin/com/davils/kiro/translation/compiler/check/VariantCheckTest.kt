@@ -74,6 +74,17 @@ class VariantCheckTest : FunSpec({
         )
     }
 
+    test("a whole number is compared with the value of a key, however the key is written") {
+        val source = "text: '${INTEGER choosing "-9223372036854775808 {{a}} one {{b}} * {{c}}"}'"
+        val german = "text: '${":number" choosing "1.0 {{a}} 1.5 {{b}} one {{c}} * {{d}}"}'"
+        val compiled = compiled(english = source, "de" to german)
+        compiled.codes() shouldBe emptyList()
+        compiled.file(CATALOG) shouldContain "value0 == Long.MIN_VALUE -> \"a\""
+        val catalog = compiled.file("ShopCatalogDe")
+        catalog shouldContain """Decimal.of(value0).compareTo(Decimal.of("1.0")) == 0 -> "a""""
+        catalog shouldContain """Decimal.of(value0).compareTo(Decimal.of("1.5")) == 0 -> "b""""
+    }
+
     test("ordinals, percentages and choices select as well") {
         val ordinal = ":integer select=ordinal" choosing "one {{a}} two {{b}} few {{c}} * {{d}}"
         val percent = ":percent" choosing "one {{a}} * {{b}}"

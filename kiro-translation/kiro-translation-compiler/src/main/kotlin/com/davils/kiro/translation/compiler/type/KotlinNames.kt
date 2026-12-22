@@ -39,6 +39,8 @@ internal object KotlinNames {
 
     fun pascal(key: String): String = camel(key).replaceFirstChar(Char::uppercaseChar)
 
+    fun number(value: Long): String = "Long.MIN_VALUE".takeIf { value == Long.MIN_VALUE } ?: "${value}L"
+
     fun escaped(name: String): String = "`$name`".takeIf { name in KEYWORDS } ?: name
 
     private fun isLetter(character: Char): Boolean = character in 'a'..'z' || character in 'A'..'Z'
