@@ -38,6 +38,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.color.toColor
 import com.davils.kiro.ui.core.color.toOklch
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
@@ -72,7 +73,10 @@ class BubbleTest : FunSpec({
 
             style.container shouldBe light.colors.accent.solid
             style.content shouldBe light.colors.accent.onSolid
-            style.padding shouldBe PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            style.padding shouldBe PaddingValues(
+                horizontal = light.spacing(steps = 3f),
+                vertical = light.spacing(steps = 2f),
+            )
             style.maxWidthFraction shouldBe MAX_WIDTH
         }
 

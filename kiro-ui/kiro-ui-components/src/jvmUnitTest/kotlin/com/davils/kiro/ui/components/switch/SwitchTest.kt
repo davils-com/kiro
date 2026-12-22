@@ -31,12 +31,12 @@ import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -47,12 +47,12 @@ class SwitchTest : FunSpec({
     val dark = Theme.dark()
 
     context("styles") {
-        test("are 32 by 18.4 with a size-4 thumb on the input color") {
+        test("take their sizes from the spacing and stand on the input color") {
             val style = SwitchStyles.Default.resolve(light, SwitchSize.Default)
 
-            style.width shouldBe 32.dp
-            style.height shouldBe 18.4.dp
-            style.thumb.size shouldBe 16.dp
+            style.width shouldBe light.spacing(steps = 8f)
+            style.height shouldBe light.spacing(steps = 4.6f)
+            style.thumb.size shouldBe light.spacing(steps = 4f)
             style.thumb.color shouldBe light.colors.surface.canvas
             style.colors.container.default shouldBe light.colors.stroke.field
             style.checkedColors.container.default shouldBe light.colors.accent.solid
@@ -61,8 +61,8 @@ class SwitchTest : FunSpec({
         test("shrink for the small size and color the thumb in dark mode") {
             val small = SwitchStyles.Default.resolve(dark, SwitchSize.Sm)
 
-            small.width shouldBe 24.dp
-            small.thumb.size shouldBe 12.dp
+            small.width shouldBe dark.spacing(steps = 6f)
+            small.thumb.size shouldBe dark.spacing(steps = 3f)
             small.thumb.color shouldBe dark.colors.content.strong
             small.thumb.checkedColor shouldBe dark.colors.accent.onSolid
             small.colors.container.default shouldBe dark.colors.stroke.field
@@ -72,7 +72,7 @@ class SwitchTest : FunSpec({
             val bright = SwitchStyles.Default.resolve(light, SwitchSize.Default)
             val night = SwitchStyles.Default.resolve(dark, SwitchSize.Default)
 
-            bright.thumb.border.width shouldBe 1.dp
+            bright.thumb.border.width shouldBe light.borders.thin
             bright.thumb.border.color shouldBe light.colors.content.strong
                 .copy(alpha = 0.25f)
             night.thumb.border.color shouldBe dark.colors.surface.canvas
@@ -98,7 +98,7 @@ class SwitchTest : FunSpec({
                 }
 
                 val node = onNodeWithTag(TAG)
-                node.assertWidthIsEqualTo(32.dp)
+                node.assertWidthIsEqualTo(light.spacing(steps = 8f))
                 node.assertIsOff()
                 node.performClick()
                 node.assertIsOn()
@@ -121,7 +121,7 @@ class SwitchTest : FunSpec({
                 }
 
                 val node = onNodeWithTag(TAG)
-                node.assertHeightIsEqualTo(14.dp)
+                node.assertHeightIsEqualTo(light.spacing(steps = 3.5f))
                 node.assertIsNotEnabled()
             }
         }

@@ -35,11 +35,11 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -50,12 +50,12 @@ class CheckboxTest : FunSpec({
     val light = Theme.light()
 
     context("styles") {
-        test("are size-4 rounded-[4px] and fill with the primary color when checked") {
+        test("take their sizes and radius from the theme and fill with the primary color when checked") {
             val style = CheckboxStyles.Default.resolve(light)
 
-            style.size shouldBe 16.dp
-            style.shape shouldBe RoundedCornerShape(4.dp)
-            style.indicator.size shouldBe 14.dp
+            style.size shouldBe light.spacing(steps = 4f)
+            style.shape shouldBe RoundedCornerShape(light.radii.xs)
+            style.indicator.size shouldBe light.spacing(steps = 3.5f)
             style.colors.border.default shouldBe light.colors.stroke.field
             style.checkedColors.container.default shouldBe light.colors.accent.solid
             style.checkedColors.border.default shouldBe light.colors.accent.solid
@@ -86,7 +86,7 @@ class CheckboxTest : FunSpec({
                 }
 
                 val node = onNodeWithTag(TAG)
-                node.assertHeightIsEqualTo(16.dp)
+                node.assertHeightIsEqualTo(light.spacing(steps = 4f))
                 node.assertIsOff()
                 node.performClick()
                 node.assertIsOn()

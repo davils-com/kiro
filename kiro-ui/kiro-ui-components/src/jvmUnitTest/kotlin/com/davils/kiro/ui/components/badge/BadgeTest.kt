@@ -28,7 +28,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
@@ -38,6 +37,7 @@ import com.davils.kiro.ui.components.fixture.pixelsOf
 import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.assertions.throwables.shouldThrow
@@ -57,15 +57,15 @@ class BadgeTest : FunSpec({
         BadgeStyles.Default.resolve(theme = theme, variant = variant)
 
     context("styles") {
-        test("are h-5 px-2 rounded-4xl text-xs medium with size-3 icons") {
+        test("take their sizes, radius and text from the theme") {
             val badge = style(BadgeVariant.Default)
 
-            badge.height shouldBe 20.dp
-            badge.horizontalPadding shouldBe 8.dp
-            badge.iconEdgePadding shouldBe 6.dp
+            badge.height shouldBe light.spacing(steps = 5f)
+            badge.horizontalPadding shouldBe light.spacing(steps = 2f)
+            badge.iconEdgePadding shouldBe light.spacing(steps = 1.5f)
             badge.shape shouldBe RoundedCornerShape(light.radii.xl4)
-            badge.textStyle.fontSize shouldBe 12.sp
-            badge.iconSize shouldBe 12.dp
+            badge.textStyle.fontSize shouldBe light.typography.scale.xs.fontSize
+            badge.iconSize shouldBe light.sizes.xs.icon
         }
 
         test("follow the colors of each variant") {
@@ -90,7 +90,7 @@ class BadgeTest : FunSpec({
     }
 
     context("badge") {
-        test("is 20 dp high and no button without onClick") {
+        test("is as high as its style and no button without onClick") {
             runComposeUiTest {
                 setContent {
                     Themed {
@@ -101,7 +101,7 @@ class BadgeTest : FunSpec({
                     }
                 }
 
-                val node = onNodeWithTag(TAG).assertHeightIsEqualTo(20.dp)
+                val node = onNodeWithTag(TAG).assertHeightIsEqualTo(light.spacing(steps = 5f))
                 node.fetchSemanticsNode().config.contains(SemanticsProperties.Role) shouldBe false
             }
         }

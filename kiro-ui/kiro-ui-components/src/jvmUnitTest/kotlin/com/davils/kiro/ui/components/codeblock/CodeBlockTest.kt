@@ -45,6 +45,7 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.File
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.transfer.clipboard.ClipboardFailure
@@ -75,7 +76,7 @@ class CodeBlockTest : FunSpec({
             )
 
             style.border.color shouldBe light.colors.stroke.field
-            style.padding shouldBe 12.dp
+            style.padding shouldBe light.spacing(steps = 3f)
             style.codeStyle.fontFamily shouldBe light.typography.families.mono
             style.copiedDuration shouldBe 2.seconds
         }
@@ -88,7 +89,7 @@ class CodeBlockTest : FunSpec({
             )
 
             destructive.content shouldBe light.colors.status.critical.content
-            destructive.padding shouldBe 10.dp
+            destructive.padding shouldBe light.spacing(steps = 2.5f)
             shouldThrow<IllegalArgumentException> {
                 CodeBlockStyles.Default.resolve(
                     light,

@@ -49,6 +49,7 @@ import com.davils.kiro.ui.components.spinner.Spinner
 import com.davils.kiro.ui.components.spinner.SpinnerStyles
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -59,10 +60,10 @@ class BasicComponentsTest : FunSpec({
     val light = Theme.light()
 
     context("label") {
-        test("is text-sm medium with a line height of one and fades when disabled") {
+        test("takes the small text size with a line height of one and fades when disabled") {
             val style = LabelStyles.Default.resolve(light)
 
-            style.textStyle.fontSize shouldBe 14.sp
+            style.textStyle.fontSize shouldBe light.typography.scale.sm.fontSize
             style.textStyle.lineHeight shouldBe light.typography.leading.none
             style.disabledAlpha shouldBe HALF
         }
@@ -98,11 +99,11 @@ class BasicComponentsTest : FunSpec({
     }
 
     context("kbd") {
-        test("is h-5 min-w-5 rounded-sm in the muted colors") {
+        test("takes its size from the spacing and its colors from the muted ones") {
             val style = KbdStyles.Default.resolve(light)
 
-            style.height shouldBe 20.dp
-            style.minWidth shouldBe 20.dp
+            style.height shouldBe light.spacing(steps = 5f)
+            style.minWidth shouldBe light.spacing(steps = 5f)
             style.container shouldBe light.colors.fill.soft
             style.content shouldBe light.colors.content.subtle
         }
@@ -118,17 +119,17 @@ class BasicComponentsTest : FunSpec({
                     }
                 }
 
-                val node = onNodeWithTag(TAG).assertHeightIsEqualTo(20.dp)
-                node.assertWidthIsEqualTo(20.dp)
+                val node = onNodeWithTag(TAG).assertHeightIsEqualTo(light.spacing(steps = 5f))
+                node.assertWidthIsEqualTo(light.spacing(steps = 5f))
             }
         }
     }
 
     context("separator") {
-        test("is one dp in the border color") {
+        test("is a thin line in the border color") {
             val style = SeparatorStyles.Default.resolve(light)
 
-            style.thickness shouldBe 1.dp
+            style.thickness shouldBe light.borders.thin
             style.color shouldBe light.colors.stroke.default
         }
 
@@ -144,17 +145,17 @@ class BasicComponentsTest : FunSpec({
                 }
 
                 val horizontal = onNodeWithTag(TAG).assertWidthIsEqualTo(40.dp)
-                horizontal.assertHeightIsEqualTo(1.dp)
+                horizontal.assertHeightIsEqualTo(light.borders.thin)
                 onNodeWithTag("vertical").assertHeightIsEqualTo(30.dp)
             }
         }
     }
 
     context("spinner") {
-        test("spins a size-4 loader once a second unless motion is reduced") {
+        test("spins a loader in the size of an icon once a second unless motion is reduced") {
             val style = SpinnerStyles.Default.resolve(light)
 
-            style.size shouldBe 16.dp
+            style.size shouldBe light.sizes.md.icon
             style.isAnimated shouldBe true
             SpinnerStyles.Default.resolve(reducedMotion).isAnimated shouldBe false
         }
@@ -166,8 +167,8 @@ class BasicComponentsTest : FunSpec({
                     Themed(theme = reducedMotion) { Spinner(contentDescription = "Still") }
                 }
 
-                onNodeWithContentDescription("Loading").assertWidthIsEqualTo(16.dp)
-                onNodeWithContentDescription("Still").assertWidthIsEqualTo(16.dp)
+                onNodeWithContentDescription("Loading").assertWidthIsEqualTo(light.sizes.md.icon)
+                onNodeWithContentDescription("Still").assertWidthIsEqualTo(light.sizes.md.icon)
             }
         }
     }

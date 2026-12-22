@@ -55,6 +55,7 @@ class TraceTest : FunSpec({
 
             style.color shouldBe light.colors.content.subtle
             style.errorColor shouldBe light.colors.status.critical.content
+            style.textStyle.fontSize shouldBe light.typography.scale.sm.fontSize
             style.pendingAlpha shouldBe PENDING
         }
     }

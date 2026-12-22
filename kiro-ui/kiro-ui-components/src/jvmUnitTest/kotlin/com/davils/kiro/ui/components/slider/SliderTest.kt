@@ -51,6 +51,7 @@ import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -67,17 +68,18 @@ private val hasProgress = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProg
 
 @OptIn(ExperimentalTestApi::class)
 class SliderTest : FunSpec({
+    val light = Theme.light()
+
     context("styles") {
-        test("are an h-1 muted track with a size-3 white thumb ringed in the ring color") {
-            val light = Theme.light()
+        test("are a muted track with a thumb ringed in the ring color, sized by the spacing") {
             val style = SliderStyles.Default.resolve(light)
 
-            style.trackThickness shouldBe 4.dp
+            style.trackThickness shouldBe light.spacing(steps = 1f)
             style.trackColor shouldBe light.colors.fill.soft
             style.rangeColor shouldBe light.colors.accent.solid
-            style.thumbSize shouldBe 12.dp
+            style.thumbSize shouldBe light.spacing(steps = 3f)
             style.thumbBorder.color shouldBe light.colors.stroke.focus
-            style.minLength shouldBe 160.dp
+            style.minLength shouldBe light.spacing(steps = 40f)
         }
     }
 
@@ -97,7 +99,7 @@ class SliderTest : FunSpec({
                 }
 
                 val node = onNodeWithTag(TAG)
-                node.assertHeightIsEqualTo(12.dp)
+                node.assertHeightIsEqualTo(light.spacing(steps = 3f))
                 node.performMouseInput { click(Offset(x = width / 2f, y = centerY)) }
                 value shouldBe HALF
                 node.performMouseInput {
@@ -150,7 +152,7 @@ class SliderTest : FunSpec({
 
                 val node = onNodeWithTag(TAG)
                 node.assertHeightIsEqualTo(200.dp)
-                node.assertWidthIsEqualTo(12.dp)
+                node.assertWidthIsEqualTo(light.spacing(steps = 3f))
                 node.performMouseInput { click(Offset(x = centerX, y = 6f)) }
                 value shouldBe FULL
             }
@@ -176,8 +178,8 @@ class SliderTest : FunSpec({
                     }
                 }
 
-                onNodeWithTag(TAG).assertWidthIsEqualTo(160.dp)
-                onNodeWithTag(OTHER).assertHeightIsEqualTo(160.dp)
+                onNodeWithTag(TAG).assertWidthIsEqualTo(light.spacing(steps = 40f))
+                onNodeWithTag(OTHER).assertHeightIsEqualTo(light.spacing(steps = 40f))
             }
         }
 

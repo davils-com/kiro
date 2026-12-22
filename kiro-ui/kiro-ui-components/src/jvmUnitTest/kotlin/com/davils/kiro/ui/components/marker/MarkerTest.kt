@@ -20,10 +20,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.Info
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -38,8 +38,9 @@ class MarkerTest : FunSpec({
             val style = MarkerStyles.Default.resolve(light)
 
             style.color shouldBe light.colors.content.subtle
-            style.gap shouldBe 8.dp
+            style.gap shouldBe light.spacing(steps = 2f)
             style.lineColor shouldBe light.colors.stroke.default
+            style.lineThickness shouldBe light.borders.thin
         }
     }
 

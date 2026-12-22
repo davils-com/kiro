@@ -34,10 +34,10 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -49,12 +49,12 @@ class RadioGroupTest : FunSpec({
     val light = Theme.light()
 
     context("styles") {
-        test("are size-4 circles with a size-2 dot and a gap-2 group") {
+        test("take their sizes and gap from the spacing of the theme") {
             val style = RadioStyles.Default.resolve(light)
 
-            style.size shouldBe 16.dp
-            style.dotSize shouldBe 8.dp
-            style.groupGap shouldBe 8.dp
+            style.size shouldBe light.spacing(steps = 4f)
+            style.dotSize shouldBe light.spacing(steps = 2f)
+            style.groupGap shouldBe light.spacing(steps = 2f)
             style.checkedColors.container.default shouldBe light.colors.accent.solid
         }
     }
