@@ -74,6 +74,18 @@ class QrCodeTest : FunSpec({
         style.label(ADDRESS) shouldBe "QR code: https://davils.com"
     }
 
+    test("draws dark modules on a light ground in the dark theme, and the other way round on request") {
+        val dark = Theme.dark()
+        val style = QrCodeStyles.Default.resolve(dark)
+        val themed = QrCodeStyles.Themed.resolve(dark)
+
+        style.container shouldBe dark.colors.content.strong
+        style.moduleColor shouldBe dark.colors.surface.canvas
+        style.centerContainer shouldBe style.container
+        themed.container shouldBe dark.colors.surface.canvas
+        themed.moduleColor shouldBe dark.colors.content.strong
+    }
+
     test("is one picture named by its text") {
         runComposeUiTest {
             setContent { Themed { QrCode(text = ADDRESS, modifier = Modifier.testTag(TAG)) } }

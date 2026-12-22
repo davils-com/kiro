@@ -3290,6 +3290,7 @@ public final class com/davils/kiro/ui/components/floatingpanel/FloatingPanelStat
 	public final fun maximize ()V
 	public final fun minimize ()V
 	public final fun moveBy-YgX7TsA (FF)V
+	public final fun moveTo (Lcom/davils/kiro/ui/components/floating/FloatPlacement;)V
 	public final fun moveTo-jo-Fl9I (J)V
 	public final fun open ()V
 	public final fun resizeBy-YgX7TsA (FF)V
@@ -3304,9 +3305,9 @@ public final class com/davils/kiro/ui/components/floatingpanel/FloatingPanelStat
 
 public final class com/davils/kiro/ui/components/floatingpanel/FloatingPanelStyle {
 	public static final field $stable I
-	public synthetic fun <init> (Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;Landroidx/compose/ui/text/TextStyle;FFFJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/graphics/Shape;FLkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;FFFFJLandroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-_hNht3Q (Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;Landroidx/compose/ui/text/TextStyle;FFFJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/graphics/Shape;FLkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;FFFFJLandroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/components/floatingpanel/FloatingPanelStyle;
-	public static synthetic fun copy-_hNht3Q$default (Lcom/davils/kiro/ui/components/floatingpanel/FloatingPanelStyle;Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;Landroidx/compose/ui/text/TextStyle;FFFJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/graphics/Shape;FLkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;FFFFJLandroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/floatingpanel/FloatingPanelStyle;
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;Landroidx/compose/ui/text/TextStyle;FFFJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/graphics/Shape;FLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;FFFFJLandroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-Z2v-JXE (Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;Landroidx/compose/ui/text/TextStyle;FFFJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/graphics/Shape;FLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;FFFFJLandroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/components/floatingpanel/FloatingPanelStyle;
+	public static synthetic fun copy-Z2v-JXE$default (Lcom/davils/kiro/ui/components/floatingpanel/FloatingPanelStyle;Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;Landroidx/compose/ui/text/TextStyle;FFFJLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/graphics/Shape;FLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;FFFFJLandroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/floatingpanel/FloatingPanelStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCloseIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
 	public final fun getCloseLabel ()Ljava/lang/String;
@@ -3324,14 +3325,17 @@ public final class com/davils/kiro/ui/components/floatingpanel/FloatingPanelStyl
 	public final fun getHeaderHeight-D9Ej5fM ()F
 	public final fun getHeaderPadding-D9Ej5fM ()F
 	public final fun getLargeStep-D9Ej5fM ()F
+	public final fun getLargerLabel ()Ljava/lang/String;
 	public final fun getMaximizeIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
 	public final fun getMaximizeLabel ()Ljava/lang/String;
 	public final fun getMinSize-MYxV2XQ ()J
 	public final fun getMinimizeIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
 	public final fun getMinimizeLabel ()Ljava/lang/String;
+	public final fun getMoveLabel ()Lkotlin/jvm/functions/Function1;
 	public final fun getPanel ()Lcom/davils/kiro/ui/components/primitive/overlay/PanelStyle;
 	public final fun getRestoreIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
 	public final fun getRestoreLabel ()Ljava/lang/String;
+	public final fun getSmallerLabel ()Ljava/lang/String;
 	public final fun getStep-D9Ej5fM ()F
 	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getTitleColor-0d7_KjU ()J
@@ -5781,8 +5785,8 @@ public final class com/davils/kiro/ui/components/rating/RatingStylesKt {
 }
 
 public final class com/davils/kiro/ui/components/relativetime/RelativeTimeKt {
-	public static final fun RelativeTime-SBKQj6I (Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;JLcom/davils/kiro/ui/components/relativetime/RelativeTimeStyle;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
-	public static final fun RelativeTimeRow (Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone;Lkotlinx/datetime/LocalDateTime;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/relativetime/RelativeTimeStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun RelativeTime-SBKQj6I (Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;JLcom/davils/kiro/ui/components/relativetime/RelativeTimeStyle;Lkotlin/jvm/functions/Function5;Landroidx/compose/runtime/Composer;II)V
+	public static final fun RelativeTimeRow (Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone;Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/UtcOffset;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/relativetime/RelativeTimeStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/relativetime/RelativeTimeStyle {
@@ -5824,14 +5828,21 @@ public final class com/davils/kiro/ui/components/relativetime/RelativeTimeStyles
 
 public final class com/davils/kiro/ui/components/relativetime/RelativeTimeZone {
 	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/datetime/TimeZone;)V
 	public fun <init> (Ljava/lang/String;Lkotlinx/datetime/UtcOffset;)V
-	public final fun copy (Ljava/lang/String;Lkotlinx/datetime/UtcOffset;)Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone;Ljava/lang/String;Lkotlinx/datetime/UtcOffset;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone;
+	public final fun copy (Ljava/lang/String;Lkotlinx/datetime/TimeZone;)Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone;Ljava/lang/String;Lkotlinx/datetime/TimeZone;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getLabel ()Ljava/lang/String;
-	public final fun getOffset ()Lkotlinx/datetime/UtcOffset;
+	public final fun getTimeZone ()Lkotlinx/datetime/TimeZone;
 	public fun hashCode ()I
+	public final fun offsetAt (Lkotlin/time/Instant;)Lkotlinx/datetime/UtcOffset;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/relativetime/RelativeTimeZone$Companion {
+	public final fun of (Ljava/lang/String;Ljava/lang/String;Lkotlinx/datetime/UtcOffset;)Lcom/davils/kiro/ui/components/relativetime/RelativeTimeZone;
 }
 
 public final class com/davils/kiro/ui/components/resizable/ResizablePanelGroupKt {

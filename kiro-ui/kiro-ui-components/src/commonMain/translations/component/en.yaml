@@ -191,6 +191,20 @@ floatingPanel:
   restore: Restore
   # The spoken label of the button that closes a floating panel.
   close: Close
+  # The menu entry that moves a floating panel to the top left corner of its container.
+  topLeft: Top left
+  # The menu entry that moves a floating panel to the top right corner of its container.
+  topRight: Top right
+  # The menu entry that moves a floating panel to the center of its container.
+  center: Center
+  # The menu entry that moves a floating panel to the bottom left corner of its container.
+  bottomLeft: Bottom left
+  # The menu entry that moves a floating panel to the bottom right corner of its container.
+  bottomRight: Bottom right
+  # The menu entry that makes a floating panel larger.
+  larger: Larger
+  # The menu entry that makes a floating panel smaller.
+  smaller: Smaller
 
 hint:
   # The spoken text of a hint with a shortcut: its text and the keys of the shortcut.

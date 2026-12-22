@@ -122,6 +122,13 @@ floatingPanel:
   maximize: Maximaliseren
   restore: Herstellen
   close: Sluiten
+  topLeft: Linksboven
+  topRight: Rechtsboven
+  center: Midden
+  bottomLeft: Linksonder
+  bottomRight: Rechtsonder
+  larger: Groter
+  smaller: Kleiner
 
 hint:
   description: '{$text}, sneltoets {$shortcut}'

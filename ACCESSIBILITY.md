@@ -19,6 +19,7 @@ application. It is a statement of the maintainers, not a certificate.
 | 2.3.3 Animation | Reduced motion stops movement in every component |
 | 2.4.3 Focus order | Focus scopes keep the order and return the focus to where it was |
 | 2.4.7 Focus visible | Every control shows its focus from the first key on |
+| 2.5.7 Dragging movements | What can be dragged can also be clicked; the title of a `FloatingPanel` opens a menu that moves and resizes it |
 | 2.5.8 Target size | Small controls can be hit in an area of 24 by 24 dp; a click on a label uses its control |
 | 3.3.1, 3.3.2 Errors and labels | A field says what is wrong, at once and with its name; `isRequired` marks and says that it must be filled in |
 | 4.1.2 Name, role, value | Every control has a role; a choice, a menu and an accordion say whether they are open |

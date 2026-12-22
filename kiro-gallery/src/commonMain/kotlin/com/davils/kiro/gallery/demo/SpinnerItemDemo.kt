@@ -21,12 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.item.Item
+import com.davils.kiro.ui.components.item.ItemActions
 import com.davils.kiro.ui.components.item.ItemContent
 import com.davils.kiro.ui.components.item.ItemDescription
 import com.davils.kiro.ui.components.item.ItemMedia
 import com.davils.kiro.ui.components.item.ItemTitle
 import com.davils.kiro.ui.components.item.ItemVariant
 import com.davils.kiro.ui.components.spinner.Spinner
+import com.davils.kiro.ui.components.text.Text
 
 @Composable
 internal fun SpinnerItemDemo() {
@@ -34,7 +36,8 @@ internal fun SpinnerItemDemo() {
         ItemMedia { Spinner() }
         ItemContent {
             ItemTitle(text = "Processing payment")
-            ItemDescription(text = "100.00 EUR · This takes a few seconds.")
+            ItemDescription(text = "This takes a few seconds.")
         }
+        ItemActions { Text(text = "100.00 EUR") }
     }
 }

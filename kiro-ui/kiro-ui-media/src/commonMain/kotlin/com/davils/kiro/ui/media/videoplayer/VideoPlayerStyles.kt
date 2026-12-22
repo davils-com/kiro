@@ -47,7 +47,7 @@ public fun interface VideoPlayerStyles {
      */
     public companion object {
         /**
-         * The default video player styles: the video on the sunken surface with a hairline border, a raised row of
+         * The default video player styles: the video on the media color with a hairline border, a raised row of
          * ghost buttons and sliders below it, Lucide icons and lengths from the spacing.
          *
          * @since 1.0.0

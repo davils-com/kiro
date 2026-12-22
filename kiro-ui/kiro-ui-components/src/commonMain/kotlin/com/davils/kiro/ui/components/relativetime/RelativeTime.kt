@@ -42,6 +42,7 @@ import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.UtcOffset
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -56,16 +57,16 @@ private val SECOND: Duration = 1.seconds
 /**
  * A small world clock: one row per zone with its label, its date, its offset from UTC and its time, which runs.
  *
- * Every row reads the same clock, once per [tick], so the rows change together. The zones are fixed
- * offsets from UTC, which need no time zone database. A screen reader reads a row as one text when asked for it and
- * is not told when the time changes.
+ * Every row reads the same clock, once per [tick], so the rows change together. A zone follows daylight saving time
+ * when it comes from a time zone, or keeps a fixed offset from UTC, which needs no time zone database. A screen reader
+ * reads a row as one text when asked for it and is not told when the time changes.
  *
  * @param zones the zones, one row each, from top to bottom.
  * @param modifier the modifier of the rows.
  * @param now reads the current instant; by default the clock of [LocalClock], and a fixed instant in a test.
  * @param tick how often the rows read the clock, at the start of every such span; a millisecond or longer.
  * @param style the look and the formats of the rows.
- * @param row one row: the zone and the date and the time that hold there.
+ * @param row one row: the zone, the date and the time that hold there and their offset from UTC.
  * @since 1.0.0
  */
 @Composable
@@ -75,8 +76,8 @@ public fun RelativeTime(
     now: () -> Instant = LocalClock.current::now,
     tick: Duration = SECOND,
     style: RelativeTimeStyle = relativeTimeStyle(),
-    row: @Composable (zone: RelativeTimeZone, time: LocalDateTime) -> Unit = { zone, time ->
-        RelativeTimeRow(zone = zone, time = time, style = style)
+    row: @Composable (zone: RelativeTimeZone, time: LocalDateTime, offset: UtcOffset) -> Unit = { zone, time, offset ->
+        RelativeTimeRow(zone = zone, time = time, offset = offset, style = style)
     },
 ) {
     val clock = remember(tick) { ZoneClock(tick = tick) }
@@ -91,7 +92,8 @@ public fun RelativeTime(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(style.rowGap * 2)) {
         zones.forEachIndexed { index, zone ->
             Box(modifier = Modifier.fillMaxWidth().divided(isDivided = index > 0, style = style)) {
-                row(zone, clock.timeIn(now = instant, offset = zone.offset))
+                val offset = zone.offsetAt(instant)
+                row(zone, clock.timeIn(now = instant, offset = offset), offset)
             }
         }
     }
@@ -102,6 +104,7 @@ public fun RelativeTime(
  *
  * @param zone the zone of the row.
  * @param time the date and the time that hold in the zone.
+ * @param offset the distance of that time from UTC.
  * @param modifier the modifier of the row.
  * @param style the style that writes the date and the time and gives their look.
  * @since 1.0.0
@@ -110,6 +113,7 @@ public fun RelativeTime(
 public fun RelativeTimeRow(
     zone: RelativeTimeZone,
     time: LocalDateTime,
+    offset: UtcOffset,
     modifier: Modifier = Modifier,
     style: RelativeTimeStyle = relativeTimeStyle(),
 ) {
@@ -124,7 +128,7 @@ public fun RelativeTimeRow(
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(style.textGap)) {
             Text(text = style.timeText(time.time), style = style.timeStyle, color = style.timeColor)
-            Text(text = style.offsetText(zone.offset), style = style.dateStyle, color = style.dateColor)
+            Text(text = style.offsetText(offset), style = style.dateStyle, color = style.dateColor)
         }
     }
 }

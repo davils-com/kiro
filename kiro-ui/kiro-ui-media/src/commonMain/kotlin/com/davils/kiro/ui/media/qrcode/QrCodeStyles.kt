@@ -47,12 +47,20 @@ public fun interface QrCodeStyles {
      */
     public companion object {
         /**
-         * The default QR code styles: square modules in the strong content color on the canvas with a quiet zone of
-         * four modules, a hairline border and lengths in steps of the spacing.
+         * The default QR code styles: dark square modules on a light ground in every theme, as every scanner reads
+         * them, with a quiet zone of four modules, a hairline border and lengths in steps of the spacing.
          *
          * @since 1.0.0
          */
         public val Default: QrCodeStyles = QrCodeStyles(::defaultQrCodeStyle)
+
+        /**
+         * The QR code styles that follow the theme: modules in the strong content color on the canvas, so a dark theme
+         * draws light modules on a dark ground, which some scanners refuse.
+         *
+         * @since 1.0.0
+         */
+        public val Themed: QrCodeStyles = QrCodeStyles(::themedQrCodeStyle)
     }
 }
 

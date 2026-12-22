@@ -122,6 +122,13 @@ floatingPanel:
   maximize: Agrandir
   restore: Restaurer
   close: Fermer
+  topLeft: En haut à gauche
+  topRight: En haut à droite
+  center: Au centre
+  bottomLeft: En bas à gauche
+  bottomRight: En bas à droite
+  larger: Agrandir
+  smaller: Réduire
 
 hint:
   description: '{$text}, raccourci {$shortcut}'

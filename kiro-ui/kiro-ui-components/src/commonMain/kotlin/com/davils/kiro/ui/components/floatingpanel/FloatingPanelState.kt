@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
+import com.davils.kiro.ui.components.floating.FloatPlacement
 
 /**
  * Holds the position, the size and the mode of a [FloatingPanel] and changes them.
@@ -117,6 +118,21 @@ public class FloatingPanelState(
         if (mode == FloatingPanelMode.Maximized) return
         val placed = bounds().place(offset = Offset(x = offset.x.value, y = offset.y.value), size = extent())
         frame = Rect(offset = placed.topLeft, size = frame.size)
+    }
+
+    /**
+     * Moves the panel to a [placement] at the edge of its container or to its center.
+     *
+     * A maximized panel stays where it is.
+     *
+     * @param placement the place of the panel in its container.
+     * @since 1.0.0
+     */
+    public fun moveTo(placement: FloatPlacement) {
+        val room = bounds().filled(frame).size
+        val free = Offset(x = room.width - extent().width, y = room.height - extent().height)
+        val share = Offset(x = (placement.horizontal + 1) / 2f, y = (placement.vertical + 1) / 2f)
+        moveTo(DpOffset(x = (free.x * share.x).dp, y = (free.y * share.y).dp))
     }
 
     /**

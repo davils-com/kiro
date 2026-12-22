@@ -122,6 +122,13 @@ floatingPanel:
   maximize: Maximizar
   restore: Restaurar
   close: Cerrar
+  topLeft: Arriba a la izquierda
+  topRight: Arriba a la derecha
+  center: Centro
+  bottomLeft: Abajo a la izquierda
+  bottomRight: Abajo a la derecha
+  larger: Más grande
+  smaller: Más pequeño
 
 hint:
   description: '{$text}, atajo {$shortcut}'

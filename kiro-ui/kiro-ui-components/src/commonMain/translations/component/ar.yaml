@@ -122,6 +122,13 @@ floatingPanel:
   maximize: تكبير
   restore: استعادة
   close: إغلاق
+  topLeft: أعلى اليسار
+  topRight: أعلى اليمين
+  center: الوسط
+  bottomLeft: أسفل اليسار
+  bottomRight: أسفل اليمين
+  larger: أكبر
+  smaller: أصغر
 
 hint:
   description: '{$text}، الاختصار {$shortcut}'

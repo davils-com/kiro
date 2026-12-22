@@ -139,7 +139,7 @@ internal fun defaultVideoPlayerStyle(theme: Theme): VideoPlayerStyle {
     val formats = theme.formats
     return VideoPlayerStyle(
         shape = theme.radii.shape(theme.radii.lg),
-        container = colors.surface.sunken,
+        container = colors.media,
         border = Border(width = theme.borders.thin, color = colors.stroke.default),
         focusRing = Border(width = theme.borders.thick, color = colors.stroke.focus),
         captionsPadding = theme.spacing(steps = 4f),

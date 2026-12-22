@@ -122,6 +122,13 @@ floatingPanel:
   maximize: Ekranı kapla
   restore: Önceki boyut
   close: Kapat
+  topLeft: Sol üst
+  topRight: Sağ üst
+  center: Orta
+  bottomLeft: Sol alt
+  bottomRight: Sağ alt
+  larger: Daha büyük
+  smaller: Daha küçük
 
 hint:
   description: '{$text}, kısayol {$shortcut}'

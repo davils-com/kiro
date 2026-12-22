@@ -35,6 +35,7 @@ import com.davils.kiro.ui.core.accessibility.SystemPalette
  * @property scrim the color laid over the page behind a modal surface, such as a dialog or a sheet.
  * @property shadow the color of every shadow, which the elevation of the theme fades to its strength.
  * @property knob the color of the knob of a control, such as the thumb of a slider.
+ * @property media the color behind a video or a picture that does not fill its frame.
  * @property brand the color of the brand, for marks and logos.
  * @property chart the colors of the series of a chart.
  * @since 1.0.0
@@ -50,6 +51,7 @@ public class Colors(
     public val scrim: Color,
     public val shadow: Color,
     public val knob: Color,
+    public val media: Color,
     public val brand: Color,
     public val chart: ChartColors,
 ) {
@@ -65,6 +67,7 @@ public class Colors(
      * @param scrim the new value of [scrim].
      * @param shadow the new value of [shadow].
      * @param knob the new value of [knob].
+     * @param media the new value of [media].
      * @param brand the new value of [brand].
      * @param chart the new value of [chart].
      * @return the copy.
@@ -80,6 +83,7 @@ public class Colors(
         scrim: Color = this.scrim,
         shadow: Color = this.shadow,
         knob: Color = this.knob,
+        media: Color = this.media,
         brand: Color = this.brand,
         chart: ChartColors = this.chart,
     ): Colors = Colors(
@@ -92,6 +96,7 @@ public class Colors(
         scrim = scrim,
         shadow = shadow,
         knob = knob,
+        media = media,
         brand = brand,
         chart = chart,
     )
@@ -110,6 +115,7 @@ public class Colors(
         "scrim=$scrim, " +
         "shadow=$shadow, " +
         "knob=$knob, " +
+        "media=$media, " +
         "brand=$brand, " +
         "chart=$chart)"
 
@@ -123,6 +129,7 @@ public class Colors(
         scrim,
         shadow,
         knob,
+        media,
         brand,
         chart,
     )

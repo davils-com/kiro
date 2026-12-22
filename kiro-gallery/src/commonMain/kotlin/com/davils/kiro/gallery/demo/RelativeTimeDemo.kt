@@ -25,9 +25,9 @@ import com.davils.kiro.ui.components.relativetime.RelativeTimeZone
 import kotlinx.datetime.UtcOffset
 
 private val offices: List<RelativeTimeZone> = listOf(
-    RelativeTimeZone(label = "San Francisco", offset = UtcOffset(hours = -8)),
-    RelativeTimeZone(label = "Berlin", offset = UtcOffset(hours = 1)),
-    RelativeTimeZone(label = "Tokyo", offset = UtcOffset(hours = 9)),
+    RelativeTimeZone.of(label = "San Francisco", id = "America/Los_Angeles", fallback = UtcOffset(hours = -8)),
+    RelativeTimeZone.of(label = "Berlin", id = "Europe/Berlin", fallback = UtcOffset(hours = 1)),
+    RelativeTimeZone.of(label = "Tokyo", id = "Asia/Tokyo", fallback = UtcOffset(hours = 9)),
 )
 
 @Composable

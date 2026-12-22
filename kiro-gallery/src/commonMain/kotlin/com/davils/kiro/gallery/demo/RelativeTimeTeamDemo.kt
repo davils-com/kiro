@@ -53,15 +53,17 @@ internal fun RelativeTimeTeamDemo() {
             CardDescription(text = "A green dot marks who is at work right now.")
         }
         CardContent {
-            RelativeTime(zones = team) { zone, time -> TeamRow(zone = zone, time = time) }
+            RelativeTime(zones = team) { zone, time, offset ->
+                TeamRow(zone = zone, time = time, offset = offset)
+            }
         }
     }
 }
 
 @Composable
-private fun TeamRow(zone: RelativeTimeZone, time: LocalDateTime) {
+private fun TeamRow(zone: RelativeTimeZone, time: LocalDateTime, offset: UtcOffset) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Status(tone = StatusTone.Success.takeIf { time.hour in WORKDAY } ?: StatusTone.Neutral)
-        RelativeTimeRow(zone = zone, time = time)
+        RelativeTimeRow(zone = zone, time = time, offset = offset)
     }
 }

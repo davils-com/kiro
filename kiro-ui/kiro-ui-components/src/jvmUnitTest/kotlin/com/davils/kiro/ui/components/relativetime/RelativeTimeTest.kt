@@ -93,7 +93,7 @@ class RelativeTimeTest : FunSpec({
             (zone.copy() == zone) shouldBe true
             (zone.copy(label = "Lisbon") == zone) shouldBe false
             zone.hashCode() shouldBe zone.copy().hashCode()
-            zone.toString() shouldBe "RelativeTimeZone(label=London, offset=Z)"
+            zone.toString() shouldBe "RelativeTimeZone(label=London, timeZone=Z)"
         }
     }
 
@@ -139,7 +139,7 @@ class RelativeTimeTest : FunSpec({
                             modifier = Modifier.width(240.dp).testTag(TAG),
                             now = { evening },
                             style = changed,
-                            row = { zone, time -> Text(text = "${zone.label} ${changed.timeText(time.time)}") },
+                            row = { zone, time, _ -> Text(text = "${zone.label} ${changed.timeText(time.time)}") },
                         )
                     }
                 }
@@ -159,6 +159,7 @@ class RelativeTimeTest : FunSpec({
                         RelativeTimeRow(
                             zone = zones.last(),
                             time = LocalDateTime.parse("2026-12-21T08:30:15"),
+                            offset = UtcOffset(hours = TOKYO_HOURS),
                             modifier = Modifier.testTag(TAG),
                             style = relativeTimeStyle().copy(offsetText = { offset -> "Tokyo time $offset" }),
                         )
@@ -177,7 +178,7 @@ class RelativeTimeTest : FunSpec({
                             zones = zones,
                             modifier = Modifier.width(240.dp),
                             now = { evening },
-                            row = { zone, time -> Text(text = "${zone.label} at ${time.hour}") },
+                            row = { zone, time, _ -> Text(text = "${zone.label} at ${time.hour}") },
                         )
                     }
                 }
@@ -186,6 +187,17 @@ class RelativeTimeTest : FunSpec({
                 onNodeWithText("Tokyo at 8").assertExists()
                 onNodeWithText(TODAY).assertDoesNotExist()
             }
+        }
+    }
+
+    context("time zone") {
+        test("follows daylight saving time and falls back where the name is unknown") {
+            val berlin = RelativeTimeZone.of(label = "Berlin", id = "Europe/Berlin", fallback = UtcOffset.ZERO)
+            val unknown = RelativeTimeZone.of(label = "Mars", id = "Mars/Base", fallback = UtcOffset(hours = 1))
+
+            berlin.offsetAt(Instant.parse("2026-01-15T12:00:00Z")) shouldBe UtcOffset(hours = 1)
+            berlin.offsetAt(Instant.parse("2026-07-15T12:00:00Z")) shouldBe UtcOffset(hours = 2)
+            unknown.offsetAt(Instant.parse("2026-07-15T12:00:00Z")) shouldBe UtcOffset(hours = 1)
         }
     }
 })

@@ -105,6 +105,7 @@ internal object ColorPresets {
             scrim = black,
             shadow = black,
             knob = white,
+            media = black,
             brand = brand,
             chart = chart,
         )
@@ -178,6 +179,7 @@ internal object ColorPresets {
             scrim = black,
             shadow = black,
             knob = white,
+            media = black,
             brand = brand,
             chart = chart,
         )

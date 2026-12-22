@@ -122,6 +122,13 @@ floatingPanel:
   maximize: Maximieren
   restore: Wiederherstellen
   close: Schließen
+  topLeft: Oben links
+  topRight: Oben rechts
+  center: Mitte
+  bottomLeft: Unten links
+  bottomRight: Unten rechts
+  larger: Größer
+  smaller: Kleiner
 
 hint:
   description: '{$text}, Tastenkürzel {$shortcut}'

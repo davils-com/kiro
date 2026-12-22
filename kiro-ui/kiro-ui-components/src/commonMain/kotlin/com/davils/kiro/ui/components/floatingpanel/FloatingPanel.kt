@@ -104,8 +104,9 @@ private const val MIN_HEIGHT_STEPS: Float = 24f
  * The panel is not modal: the content behind it stays usable and the panel does not take the focus when it appears.
  * Everything a pointer can do the keyboard can do too. While the header has the focus the arrow keys move the panel by
  * a step, with Shift by a larger step, and with Alt they resize it; the buttons of the header minimize, maximize,
- * restore and close it. The panel never leaves its container, which has to have a limited size, and its position, its
- * size and its mode live in [state].
+ * restore and close it. A click on the title opens a menu that moves the panel to a corner or the center and makes it
+ * larger or smaller, so that nothing needs a drag. The panel never leaves its container, which has to have a limited
+ * size, and its position, its size and its mode live in [state].
  *
  * @param state the position, the size and the mode of the panel.
  * @param title the title in the header, which a screen reader says as the name of the panel.
@@ -249,7 +250,7 @@ private fun Header(
         horizontalArrangement = Arrangement.spacedBy(style.headerGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PanelHandle(state = state, title = title, style = style, modifier = Modifier.weight(1f))
+        PanelMenu(state = state, title = title, style = style, modifier = Modifier.weight(1f))
         controls()
     }
 }
@@ -292,6 +293,9 @@ internal fun defaultFloatingPanelStyle(theme: Theme): FloatingPanelStyle {
         handleShape = RoundedCornerShape(theme.radii.sm),
         handlePadding = theme.spacing(1f),
         handleLabel = FloatingPanelText(theme.formats)::handle,
+        moveLabel = FloatingPanelText(theme.formats)::move,
+        largerLabel = texts.larger.text(theme.formats),
+        smallerLabel = texts.smaller.text(theme.formats),
         controls = buttons.resolve(theme, ButtonVariant.Ghost, ButtonSize.IconSm),
         controlGap = theme.spacing(CONTROL_GAP_STEPS),
         minimizeIcon = Lucide.Minus,

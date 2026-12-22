@@ -54,10 +54,12 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyles
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.fixture.RightToLeft
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.findings
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
+import com.davils.kiro.ui.components.floating.FloatPlacement
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -405,6 +407,57 @@ class FloatingPanelTest : FunSpec({
                 onNode(pane).assertWidthIsEqualTo(300.dp)
                 onNode(pane).assertLeftPositionInRootIsEqualTo(0.dp)
             }
+        }
+    }
+
+    context("menu of the title") {
+        test("moves and resizes the panel without a drag") {
+            val state = newState()
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) { Workspace(state = state) }
+                }
+
+                val handle = onNodeWithContentDescription(HANDLE)
+                handle.performClick()
+                onNodeWithText("Larger").performClick()
+                waitForIdle()
+                state.size shouldBe DpSize(width = 272.dp, height = 192.dp)
+                handle.performClick()
+                onNodeWithText("Smaller").performClick()
+                waitForIdle()
+                state.size shouldBe DpSize(width = 240.dp, height = 160.dp)
+                handle.performClick()
+                onNodeWithText("Top right").performClick()
+                waitForIdle()
+                state.offset shouldBe DpOffset(x = 240.dp, y = 0.dp)
+                handle.performClick()
+                onNodeWithText("Center").performClick()
+                waitForIdle()
+                state.offset.x shouldBe 120.dp
+            }
+        }
+
+        test("names the sides as they are seen from right to left") {
+            val state = newState()
+            runComposeUiTest {
+                setContent {
+                    RightToLeft { Workspace(state = state) }
+                }
+
+                onNodeWithContentDescription(HANDLE).performClick()
+                onNodeWithText("Top left").performClick()
+                waitForIdle()
+                onNode(pane).assertLeftPositionInRootIsEqualTo(0.dp)
+            }
+        }
+
+        test("leaves a maximized panel where it is") {
+            val state = newState()
+            state.maximize()
+            state.moveTo(FloatPlacement.BottomEnd)
+
+            state.offset shouldBe DpOffset(x = 40.dp, y = 40.dp)
         }
     }
 })

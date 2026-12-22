@@ -22,19 +22,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.media.texts.MediaTexts
@@ -48,7 +52,8 @@ private const val CENTER_SIZE: Float = 0.22f
  * holds it.
  *
  * The code is one picture to a screen reader, named by the label of the style with the text it holds. The center slot
- * covers the modules below it; give such a code [QrErrorCorrection.High] so that it can still be read.
+ * covers the modules below it and draws in the color of the modules; give such a code [QrErrorCorrection.High] so
+ * that it can still be read.
  *
  * @param text the text the code holds, encoded as UTF-8.
  * @param modifier the modifier of the code; a size here replaces the size of the style.
@@ -84,7 +89,9 @@ public fun QrCode(
                 .fillMaxSize(style.centerSize)
                 .surface(shape = style.centerShape, color = style.centerContainer)
                 .padding(style.centerPadding)
-            Box(modifier = slot, contentAlignment = Alignment.Center, content = content)
+            CompositionLocalProvider(LocalContentColor provides style.moduleColor) {
+                Box(modifier = slot, contentAlignment = Alignment.Center, content = content)
+            }
         }
     }
 }
@@ -115,6 +122,12 @@ private fun modulesOf(matrix: QrMatrix, style: QrCodeStyle): Modifier = Modifier
 }
 
 internal fun defaultQrCodeStyle(theme: Theme): QrCodeStyle {
+    val themed = themedQrCodeStyle(theme)
+    val tones = listOf(themed.container, themed.moduleColor).sortedBy(Color::luminance)
+    return themed.copy(container = tones.last(), moduleColor = tones.first(), centerContainer = tones.last())
+}
+
+internal fun themedQrCodeStyle(theme: Theme): QrCodeStyle {
     val colors = theme.colors
     return QrCodeStyle(
         size = theme.spacing(steps = 40f),

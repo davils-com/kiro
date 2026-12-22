@@ -563,6 +563,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI components: `ToggleGroupScope.item` takes a `modifier` and a `label`, and `InlineScope.Icon` a
   `contentDescription`, so a toggle with only an icon has a name.
 - UI effects: `MotionHighlightStyle.border` draws a line around the highlight, on by default for a strong contrast.
+- UI components: The title of a `FloatingPanel` opens a menu that moves it to a corner or the center and makes it larger
+  or smaller, and `FloatingPanelState.moveTo` takes a `FloatPlacement` (#28).
+- UI components: `RelativeTimeZone` takes a `TimeZone` and follows daylight saving time, `RelativeTimeZone.of` falls
+  back to a fixed offset where the platform has no time zone database, and a row receives its offset (#31).
+- UI media: `QrCodeStyles.Themed` draws a QR code in the colors of the theme (#34).
+- UI core: `Colors.media`, the color behind a video that does not fill its frame (#35).
 
 ### Changed
 
@@ -597,6 +603,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tray and says with `isShown` whether it is there.
 - UI components: `AlertStyle` has `actionGap` and `contentMinWidth` instead of `actionReserve`; `ProgressStyle` and
   `CollapsibleStyle` have new values for the sliding indicator and for the trigger.
+- UI media: `QrCode` draws dark modules on a light ground in every theme, and the content of its center takes the color
+  of the modules (#34).
+- UI media: The bars around the video of a `VideoPlayer` are black in the light and the dark theme (#35).
 
 ### Fixed
 

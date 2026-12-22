@@ -91,7 +91,7 @@ class VideoPlayerTest : FunSpec({
 
         style.controlsPadding shouldBe 8.dp
         style.volumeWidth shouldBe 80.dp
-        style.container shouldBe light.colors.surface.sunken
+        style.container shouldBe Color.Black
         style.focusRing shouldBe Border(width = light.borders.thick, color = light.colors.stroke.focus)
         style.seekStep shouldBe 5.seconds
         style.timeText("0:30", "2:00") shouldBe "0:30 of 2:00"

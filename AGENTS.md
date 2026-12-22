@@ -126,8 +126,8 @@ These rules are what makes Kiro Kiro. A change that breaks one of them is not me
   `theme.spacing`, borders from `theme.borders`, colors from `theme.colors`. Unitless values that belong to one
   component only, such as a fraction or an alpha, may appear in its default style factory and nowhere else.
 - **Every color comes from a role.** The roles are grouped by what they are for: `surface`, `content`, `accent`,
-  `fill`, `stroke` and `status`. A color that no role covers gets a new role in `Colors`, such as `scrim`, `shadow` and
-  `knob`, never a literal in a component.
+  `fill`, `stroke` and `status`. A color that no role covers gets a new role in `Colors`, such as `scrim`, `shadow`,
+  `knob` and `media`, never a literal in a component.
 - **The sizes of controls come from `theme.sizes`.** A height, a padding, a gap and an icon size of a control are a step
   of `ControlSizes`, which the density scales, never a literal of a default style.
 - **Values that components hand down come from their style.** `LocalContentColor`, `LocalTextStyle` and

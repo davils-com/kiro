@@ -122,6 +122,13 @@ floatingPanel:
   maximize: Maksymalizuj
   restore: Przywróć
   close: Zamknij
+  topLeft: Lewy górny róg
+  topRight: Prawy górny róg
+  center: Środek
+  bottomLeft: Lewy dolny róg
+  bottomRight: Prawy dolny róg
+  larger: Większy
+  smaller: Mniejszy
 
 hint:
   description: '{$text}, skrót {$shortcut}'

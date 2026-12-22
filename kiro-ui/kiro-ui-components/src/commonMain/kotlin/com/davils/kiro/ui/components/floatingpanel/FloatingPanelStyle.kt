@@ -24,6 +24,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import com.davils.kiro.ui.components.button.ButtonStyle
+import com.davils.kiro.ui.components.floating.FloatPlacement
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconGraphic
@@ -44,6 +45,10 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property handleShape the shape of the focus outline of the part of the header that moves the panel.
  * @property handlePadding the space between the focus outline of that part and the title.
  * @property handleLabel the spoken label of the part of the header that moves the panel, from the title.
+ * @property moveLabel the text of the entry of the header menu that moves the panel to a place, where the start is the
+ * left.
+ * @property largerLabel the text of the entry of the header menu that makes the panel larger.
+ * @property smallerLabel the text of the entry of the header menu that makes the panel smaller.
  * @property controls the look of the buttons of the header.
  * @property controlGap the space between two buttons of the header.
  * @property minimizeIcon the icon of the button that reduces the panel to its header.
@@ -77,6 +82,9 @@ public class FloatingPanelStyle(
     public val handleShape: Shape,
     public val handlePadding: Dp,
     public val handleLabel: (title: String) -> String,
+    public val moveLabel: (placement: FloatPlacement) -> String,
+    public val largerLabel: String,
+    public val smallerLabel: String,
     public val controls: ButtonStyle,
     public val controlGap: Dp,
     public val minimizeIcon: IconGraphic,
@@ -112,6 +120,9 @@ public class FloatingPanelStyle(
         handleShape: Shape = this.handleShape,
         handlePadding: Dp = this.handlePadding,
         handleLabel: (title: String) -> String = this.handleLabel,
+        moveLabel: (placement: FloatPlacement) -> String = this.moveLabel,
+        largerLabel: String = this.largerLabel,
+        smallerLabel: String = this.smallerLabel,
         controls: ButtonStyle = this.controls,
         controlGap: Dp = this.controlGap,
         minimizeIcon: IconGraphic = this.minimizeIcon,
@@ -141,6 +152,9 @@ public class FloatingPanelStyle(
         handleShape = handleShape,
         handlePadding = handlePadding,
         handleLabel = handleLabel,
+        moveLabel = moveLabel,
+        largerLabel = largerLabel,
+        smallerLabel = smallerLabel,
         controls = controls,
         controlGap = controlGap,
         minimizeIcon = minimizeIcon,
@@ -176,6 +190,9 @@ public class FloatingPanelStyle(
         "handleShape=$handleShape, " +
         "handlePadding=$handlePadding, " +
         "handleLabel=$handleLabel, " +
+        "moveLabel=$moveLabel, " +
+        "largerLabel=$largerLabel, " +
+        "smallerLabel=$smallerLabel, " +
         "controls=$controls, " +
         "controlGap=$controlGap, " +
         "minimizeIcon=$minimizeIcon, " +
@@ -206,6 +223,9 @@ public class FloatingPanelStyle(
         handleShape,
         handlePadding,
         handleLabel,
+        moveLabel,
+        largerLabel,
+        smallerLabel,
         controls,
         controlGap,
         minimizeIcon,

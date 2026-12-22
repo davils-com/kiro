@@ -47,6 +47,7 @@ internal fun colorsOf(palette: SystemPalette, base: Colors): Colors {
         stroke = StrokeColors(hairline = text, default = text, strong = text, field = text, focus = palette.highlight),
         status = StatusColors(info = status, success = status, warning = status, critical = status),
         knob = text,
+        media = palette.background,
         brand = text,
         chart = ChartColors(first = text, second = text, third = text, fourth = text, fifth = text),
     )

@@ -39,6 +39,7 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
 import com.davils.kiro.ui.components.fixture.findings
 import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
+import com.davils.kiro.ui.components.spinner.Spinner
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -173,6 +174,24 @@ class ItemTest : FunSpec({
                 actions.left shouldBeGreaterThan title.left
                 actions.top shouldBeLessThan title.bottom
                 item.bottom - item.top shouldBe 52.dp
+            }
+        }
+
+        test("keeps its title whole beside a spinner when the text of its actions is long and enlarged") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalDensity provides Density(density = 1f, fontScale = 2f)) {
+                            Item(modifier = Modifier.width(WIDTH.dp), variant = ItemVariant.Muted) {
+                                ItemMedia { Spinner() }
+                                ItemContent { ItemTitle(text = TITLE) }
+                                ItemActions { Text("This takes a few seconds and a bit more") }
+                            }
+                        }
+                    }
+                }
+
+                findings() shouldBe emptyList()
             }
         }
 

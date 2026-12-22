@@ -101,6 +101,8 @@ abstract fun interface com.davils.kiro.ui.media.qrcode/QrCodeStyles { // com.dav
     final object Companion { // com.davils.kiro.ui.media.qrcode/QrCodeStyles.Companion|null[0]
         final val Default // com.davils.kiro.ui.media.qrcode/QrCodeStyles.Companion.Default|{}Default[0]
             final fun <get-Default>(): com.davils.kiro.ui.media.qrcode/QrCodeStyles // com.davils.kiro.ui.media.qrcode/QrCodeStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+        final val Themed // com.davils.kiro.ui.media.qrcode/QrCodeStyles.Companion.Themed|{}Themed[0]
+            final fun <get-Themed>(): com.davils.kiro.ui.media.qrcode/QrCodeStyles // com.davils.kiro.ui.media.qrcode/QrCodeStyles.Companion.Themed.<get-Themed>|<get-Themed>(){}[0]
     }
 }
 

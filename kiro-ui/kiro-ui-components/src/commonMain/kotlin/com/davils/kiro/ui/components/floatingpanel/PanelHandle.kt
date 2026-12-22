@@ -16,7 +16,7 @@
 
 package com.davils.kiro.ui.components.floatingpanel
 
-import androidx.compose.foundation.focusable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -45,6 +45,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -75,7 +76,7 @@ private val alignments: Map<ResizeEdge, Alignment> = mapOf(
 )
 
 @Composable
-internal fun PanelHandle(state: FloatingPanelState, title: String, style: FloatingPanelStyle, modifier: Modifier) {
+internal fun PanelHandle(state: FloatingPanelState, title: String, style: FloatingPanelStyle, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val towardsEnd = towardsEnd()
     val label = style.handleLabel(title)
@@ -86,15 +87,13 @@ internal fun PanelHandle(state: FloatingPanelState, title: String, style: Floati
         arrow != null
     }
     Box(
-        modifier = modifier.then(
-            Modifier
-                .then(keys)
-                .semantics { contentDescription = label }
-                .focusOutline(source = source, shape = style.handleShape)
-                .focusAnchor()
-                .focusable(interactionSource = source)
-                .padding(style.handlePadding),
-        ),
+        modifier = Modifier
+            .then(keys)
+            .semantics { contentDescription = label }
+            .focusOutline(source = source, shape = style.handleShape)
+            .focusAnchor()
+            .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick)
+            .padding(style.handlePadding),
     ) {
         Text(
             text = title,
