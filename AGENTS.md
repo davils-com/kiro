@@ -22,7 +22,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | `kiro-ui/kiro-ui-effects` | `com.davils:kiro-ui-effects` | The animated effects: marquees, the ticker, the moving highlight, the animated tooltip, cursors, the beam, the drawn path, the pixel image, the testimonials and the tilting card, pin and marquee, made of motion and geometry alone: flat colours, no filter, and every clock rests when the motion is reduced or nothing is visible |
 | `kiro-ui/kiro-ui-map` | `com.davils:kiro-ui-map` | The map: a surface that pans and zooms by pointer, touch and keyboard, with markers, popups, routes and controls, in Web Mercator; its tiles come from a seam the caller fills, so the module loads nothing itself and shows a flat grid by default |
 | `kiro-ui/kiro-ui-motion` | `com.davils:kiro-ui-motion` | The motion engine: generative art in layered scenes (`Scene`, `Layer`, `MotionCanvas`), twenty-four arts in tiling, geometry, field, particle, gradient, grid and line families, shader arts with a canvas fallback, palettes, playback, power and quality policies, inputs, masks, export, diagnostics and the typewriter |
-| `kiro-ui/kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The transfer of content: one model for texts, links, images, files and objects of the application, the clipboard, and drag and drop; it knows nothing of the theme |
+| `kiro-ui/kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The transfer of content: one model for texts, links, images, files and objects of the application, the clipboard, drag and drop, and the file dialog, on Linux through the desktop portal; it knows nothing of the theme |
 | `kiro-ui/kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell, on the JVM only: the `ChromeWindow` with its title bar, the tray, the notifications of the operating system, the native application menu and dock, and the splash screens |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kiro.kotlin-library`, `kiro.ui-library` and `kiro.root`, and the Lucide generator |
 | `kiro-gallery` | - | The gallery: every component in a light and a dark theme with its source, as a desktop application and in the browser; never published |
@@ -274,8 +274,8 @@ such as `install(Navigation) { … }` and `install(Process)`. There is no other 
 - **Only `FileSystem` touches a file.** Every other module of Kiro reads and writes through the file system of Katalog
   that the addon hands out, by the schemes `config`, `data`, `cache`, `state`, `logs`, `system` and `policy`; the scheme
   `autostart`, the launch agents or the XDG autostart directory of the user, belongs to the addon Autostart alone. The one
-  exception is `TransferFile` of `kiro-ui-transfer`, which reads, never writes, a file a person dropped or pasted through
-  `katalog-files`, up to a limit the caller names; `kiro-ui` cannot depend on an addon.
+  exception is `TransferFile` of `kiro-ui-transfer`, which reads, never writes, a file a person dropped, pasted or
+  picked through `katalog-files`, up to a limit the caller names; `kiro-ui` cannot depend on an addon.
 - **`FileSystem` is the second exception to "its stop closes".** It closes in the phase `Flush` after the task
   `kiro.<name>.logging`, whose name a test guards, because the logging may write to a file until then, and in its stop
   only when it is unloaded.

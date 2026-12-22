@@ -193,6 +193,52 @@ public final class com/davils/kiro/ui/transfer/drag/TransferAction : java/lang/E
 	public static fun values ()[Lcom/davils/kiro/ui/transfer/drag/TransferAction;
 }
 
+public abstract interface class com/davils/kiro/ui/transfer/picker/FilePicker {
+	public abstract fun pick (Lcom/davils/kiro/ui/transfer/picker/FileRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun pick$default (Lcom/davils/kiro/ui/transfer/picker/FilePicker;Lcom/davils/kiro/ui/transfer/picker/FileRequest;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/ui/transfer/picker/FilePickerFailure : java/lang/Enum {
+	public static final field Busy Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;
+	public static final field Denied Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;
+	public static final field TooLarge Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;
+	public static final field Unavailable Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;
+	public static fun values ()[Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;
+}
+
+public final class com/davils/kiro/ui/transfer/picker/FileRequest {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;ZLjava/util/Set;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExtensions ()Ljava/util/Set;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isMultiple ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/transfer/picker/LocalFilePickerKt {
+	public static final fun getLocalFilePicker ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun systemFilePicker ()Lcom/davils/kiro/ui/transfer/picker/FilePicker;
+}
+
+public final class com/davils/kiro/ui/transfer/testing/FilePickerMock : com/davils/kiro/ui/transfer/picker/FilePicker {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;)V
+	public synthetic fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFailure ()Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getRequests ()Ljava/util/List;
+	public fun pick (Lcom/davils/kiro/ui/transfer/picker/FileRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setFailure (Lcom/davils/kiro/ui/transfer/picker/FilePickerFailure;)V
+	public final fun setFiles (Ljava/util/List;)V
+}
+
 public final class com/davils/kiro/ui/transfer/testing/TransferClipboardMock : com/davils/kiro/ui/transfer/clipboard/TransferClipboard {
 	public static final field $stable I
 	public fun <init> ()V

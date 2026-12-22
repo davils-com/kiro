@@ -53,7 +53,8 @@ import kotlinx.coroutines.delay
  * @param modifier the modifier of the area, which fills the available width.
  * @param state what the area shows; through it the application refuses a content later.
  * @param enabled whether the area takes anything.
- * @param onBrowse called when the person clicks the area, or `null` for an area that cannot be clicked.
+ * @param onBrowse called when the person clicks the area, such as to open the file dialog of
+ * [com.davils.kiro.ui.transfer.picker.LocalFilePicker], or `null` for an area that cannot be clicked.
  * @param style the look of the area with its texts.
  * @param content the parts of the area, a [DropZoneIcon], a [DropZoneTitle] and a [DropZoneDescription] by default.
  * @since 1.0.0

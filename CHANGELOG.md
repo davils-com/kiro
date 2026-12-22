@@ -584,6 +584,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI components: `CodeBlockStyle.areActionsAlwaysShown` keeps the floating actions of a `CodeBlock` in view, and its
   gaps `titleGap`, `actionGap` and `markerInset` belong to the style (#13).
 - UI components: `channels` of `ColorPicker` adds fields for the RGB or the HSL parts of the color (#30).
+- `kiro-ui-transfer`: `LocalFilePicker` and `systemFilePicker` open the file dialog of the system, on Linux through the
+  desktop portal and otherwise through the dialog of the toolkit, or the one of the browser, with `FilePickerMock` for
+  tests; `DropZone.onBrowse` can open it in common code (#21).
 
 ### Changed
 

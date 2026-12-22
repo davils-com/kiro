@@ -233,6 +233,36 @@ public final class com/davils/kiro/platform/foreign/dbus/DbusWriter {
 	public final fun variant (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 }
 
+public final class com/davils/kiro/platform/foreign/dbus/DesktopPortal {
+	public synthetic fun <init> (Lcom/davils/katalog/files/FilePath;Lkotlinx/coroutines/CoroutineDispatcher;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun ask (Lcom/davils/kiro/platform/foreign/dbus/PortalRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/PortalRequest {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)V
+	public final fun getInterfaceName ()Ljava/lang/String;
+	public final fun getMember ()Ljava/lang/String;
+	public final fun getOptions ()Ljava/util/Map;
+	public final fun getSignature ()Ljava/lang/String;
+	public final fun getWrite ()Lkotlin/jvm/functions/Function1;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/PortalResponse {
+	public static final field CANCELLED I
+	public static final field Companion Lcom/davils/kiro/platform/foreign/dbus/PortalResponse$Companion;
+	public static final field GRANTED I
+	public fun <init> (ILjava/util/Map;)V
+	public final fun getCode ()I
+	public final fun getResults ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/dbus/PortalResponse$Companion {
+	public final fun getMissing ()Lcom/davils/kiro/platform/foreign/dbus/PortalResponse;
+}
+
 public final class com/davils/kiro/platform/foreign/dbus/UnixFd : java/lang/AutoCloseable {
 	public fun <init> (ILkotlin/jvm/functions/Function1;)V
 	public fun close ()V

@@ -23,26 +23,42 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.components.dropzone.DropZone
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.transfer.content.TransferFile
 import com.davils.kiro.ui.transfer.content.TransferKind
 import com.davils.kiro.ui.transfer.drag.accepting
+import com.davils.kiro.ui.transfer.picker.FileRequest
+import com.davils.kiro.ui.transfer.picker.LocalFilePicker
+import com.davils.kore.core.outcome.getOrNull
+import kotlinx.coroutines.launch
+
+private const val NOTHING: String = "Nothing picked."
 
 @Composable
 internal fun DropZoneBrowseDemo() {
     var note by remember { mutableStateOf("Drop a file, paste one or click the area.") }
+    val picker = LocalFilePicker.current
+    val scope = rememberCoroutineScope()
+    val show = { files: List<TransferFile> -> note = files.joinToString { file -> file.name }.ifEmpty { NOTHING } }
     Column(modifier = Modifier.width(420.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         DropZone(
             accepts = accepting(TransferKind.Files),
             onTransfer = { content ->
-                note = content.files.joinToString { file -> file.name }
+                show(content.files)
                 true
             },
-            onBrowse = { note = "Open the file dialog of your application in onBrowse." },
+            onBrowse = {
+                scope.launch {
+                    val picked = picker.pick(FileRequest(isMultiple = true))
+                    show(picked.getOrNull().orEmpty())
+                }
+            },
         )
         Text(note, color = theme.colors.content.subtle)
     }

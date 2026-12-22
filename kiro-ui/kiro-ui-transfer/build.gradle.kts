@@ -21,7 +21,7 @@ plugins {
 kreate {
     project {
         description = "The transfer of content between an application and its surroundings: one model for texts, links, " +
-            "images, files and objects of the application, the clipboard, and drag and drop."
+            "images, files and objects of the application, the clipboard, drag and drop, and the file dialog."
     }
 }
 
@@ -29,6 +29,7 @@ dependencies {
     commonMainApi(libs.kore.core)
     commonMainApi(libs.bundles.compose)
     jvmMainImplementation(libs.katalog.files)
+    jvmMainImplementation(project(":kiro-platform:kiro-platform-foreign"))
 
     constraints {
         commonMainApi(libs.kotlinx.atomicfu)

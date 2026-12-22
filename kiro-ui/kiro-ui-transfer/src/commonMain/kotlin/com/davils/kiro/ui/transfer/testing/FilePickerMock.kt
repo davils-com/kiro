@@ -1,0 +1,52 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.ui.transfer.testing
+
+import com.davils.kiro.ui.transfer.content.TransferFile
+import com.davils.kiro.ui.transfer.picker.FilePicker
+import com.davils.kiro.ui.transfer.picker.FilePickerFailure
+import com.davils.kiro.ui.transfer.picker.FileRequest
+import com.davils.kore.core.outcome.Outcome
+
+/**
+ * A [FilePicker] for tests that picks without a dialog.
+ *
+ * Provide it through [com.davils.kiro.ui.transfer.picker.LocalFilePicker]. Not thread-safe.
+ *
+ * @property files what the person picks, or none for a person who cancels.
+ * @property failure what every call answers instead of picking, or `null` for a dialog that works.
+ * @since 1.0.0
+ */
+public class FilePickerMock(
+    public var files: List<TransferFile> = emptyList(),
+    public var failure: FilePickerFailure? = null,
+) : FilePicker {
+    private val asked: MutableList<FileRequest> = mutableListOf()
+
+    /**
+     * What was asked for so far, the oldest first.
+     *
+     * @since 1.0.0
+     */
+    public val requests: List<FileRequest> get() = asked.toList()
+
+    override suspend fun pick(request: FileRequest): Outcome<List<TransferFile>, FilePickerFailure> {
+        asked += request
+        val refused = failure ?: return Outcome.Success(files)
+        return Outcome.Failure(refused)
+    }
+}
