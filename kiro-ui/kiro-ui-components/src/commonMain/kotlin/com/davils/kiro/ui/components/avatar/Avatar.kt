@@ -28,10 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.components.status.StatusSize
+import com.davils.kiro.ui.components.status.StatusTone
+import com.davils.kiro.ui.components.status.statusStyle
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
@@ -52,8 +56,10 @@ internal val LocalAvatarRing = staticCompositionLocalOf<Border?> { null }
  * @param image the image of the avatar, or `null` to show [fallback].
  * @param contentDescription the text that accessibility services read for [image].
  * @param style the style of the avatar.
- * @param badge the content of the badge, or `null` for no badge; the badge is drawn whenever it is given, its content
- * only when the style has a badge icon size.
+ * @param status the tone of the dot that shows a state, such as online, or `null` for none; name the state in
+ * [contentDescription] or beside the avatar too, since the color alone says it to nobody else.
+ * @param badge the content of the badge, or `null` for no badge; with a [status] the badge takes its color. The content
+ * is drawn only when the style has a badge icon size, which the small size has not, since its badge is too small.
  * @param fallback the content shown when there is no image, with the fallback content color and text style.
  * @since 1.0.0
  */
@@ -64,6 +70,7 @@ public fun Avatar(
     image: Painter? = null,
     contentDescription: String? = null,
     style: AvatarStyle = avatarStyle(size),
+    status: StatusTone? = null,
     badge: (@Composable () -> Unit)? = null,
     fallback: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -79,7 +86,10 @@ public fun Avatar(
         ) {
             AvatarContent(image = image, contentDescription = contentDescription, style = style, fallback = fallback)
         }
-        badge?.let { slot -> AvatarBadge(style = style, content = slot) }
+        val tone = status?.let { state -> statusStyle(tone = state, size = StatusSize.Default).color }
+        if (badge != null || tone != null) {
+            AvatarBadge(color = tone ?: style.badgeContainer, style = style, content = badge ?: {})
+        }
     }
 }
 
@@ -108,8 +118,8 @@ private fun AvatarContent(
 }
 
 @Composable
-private fun BoxScope.AvatarBadge(style: AvatarStyle, content: @Composable () -> Unit) {
-    val surface = Modifier.surface(shape = style.shape, color = style.badgeContainer, ring = style.badgeRing)
+private fun BoxScope.AvatarBadge(color: Color, style: AvatarStyle, content: @Composable () -> Unit) {
+    val surface = Modifier.surface(shape = style.shape, color = color, ring = style.badgeRing)
     Box(
         modifier = Modifier
             .align(Alignment.BottomEnd)

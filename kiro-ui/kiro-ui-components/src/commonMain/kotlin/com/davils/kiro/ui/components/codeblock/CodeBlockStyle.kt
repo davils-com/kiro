@@ -42,12 +42,17 @@ import kotlin.time.Duration
  * @property gap the space between the parts of the header and the footer, and around the floating actions.
  * @property gutterMinWidth the minimum width of the line numbers.
  * @property gutterGap the space between the line numbers and the code.
+ * @property titleGap the space between the icon and the text of a [CodeBlockTitle].
+ * @property actionGap the space between the actions of a [CodeBlockActions].
+ * @property markerInset the space before the marker of an added or a removed line.
  * @property added the background color of an added line.
  * @property removed the background color of a removed line.
  * @property removedMarker the color of the marker of a removed line.
  * @property highlighted the background color of a highlighted line.
  * @property actionSurface the background color of the floating actions.
  * @property actionRing the ring around the floating actions.
+ * @property areActionsAlwaysShown whether the floating actions stay in view, such as on a touch screen where nothing
+ * hovers; otherwise they show while the code block is hovered, touched or holds the focus.
  * @property iconSize the size of the icons in the header and the footer.
  * @property copyIcon the icon of a [CodeBlockCopyButton].
  * @property copiedIcon the icon of a [CodeBlockCopyButton] after it copied.
@@ -72,12 +77,16 @@ public class CodeBlockStyle(
     public val gap: Dp,
     public val gutterMinWidth: Dp,
     public val gutterGap: Dp,
+    public val titleGap: Dp,
+    public val actionGap: Dp,
+    public val markerInset: Dp,
     public val added: Color,
     public val removed: Color,
     public val removedMarker: Color,
     public val highlighted: Color,
     public val actionSurface: Color,
     public val actionRing: Border,
+    public val areActionsAlwaysShown: Boolean,
     public val iconSize: Dp,
     public val copyIcon: IconGraphic,
     public val copiedIcon: IconGraphic,
@@ -105,12 +114,16 @@ public class CodeBlockStyle(
         gap: Dp = this.gap,
         gutterMinWidth: Dp = this.gutterMinWidth,
         gutterGap: Dp = this.gutterGap,
+        titleGap: Dp = this.titleGap,
+        actionGap: Dp = this.actionGap,
+        markerInset: Dp = this.markerInset,
         added: Color = this.added,
         removed: Color = this.removed,
         removedMarker: Color = this.removedMarker,
         highlighted: Color = this.highlighted,
         actionSurface: Color = this.actionSurface,
         actionRing: Border = this.actionRing,
+        areActionsAlwaysShown: Boolean = this.areActionsAlwaysShown,
         iconSize: Dp = this.iconSize,
         copyIcon: IconGraphic = this.copyIcon,
         copiedIcon: IconGraphic = this.copiedIcon,
@@ -132,12 +145,16 @@ public class CodeBlockStyle(
         gap = gap,
         gutterMinWidth = gutterMinWidth,
         gutterGap = gutterGap,
+        titleGap = titleGap,
+        actionGap = actionGap,
+        markerInset = markerInset,
         added = added,
         removed = removed,
         removedMarker = removedMarker,
         highlighted = highlighted,
         actionSurface = actionSurface,
         actionRing = actionRing,
+        areActionsAlwaysShown = areActionsAlwaysShown,
         iconSize = iconSize,
         copyIcon = copyIcon,
         copiedIcon = copiedIcon,
@@ -165,12 +182,16 @@ public class CodeBlockStyle(
         "gap=$gap, " +
         "gutterMinWidth=$gutterMinWidth, " +
         "gutterGap=$gutterGap, " +
+        "titleGap=$titleGap, " +
+        "actionGap=$actionGap, " +
+        "markerInset=$markerInset, " +
         "added=$added, " +
         "removed=$removed, " +
         "removedMarker=$removedMarker, " +
         "highlighted=$highlighted, " +
         "actionSurface=$actionSurface, " +
         "actionRing=$actionRing, " +
+        "areActionsAlwaysShown=$areActionsAlwaysShown, " +
         "iconSize=$iconSize, " +
         "copyIcon=$copyIcon, " +
         "copiedIcon=$copiedIcon, " +
@@ -193,12 +214,16 @@ public class CodeBlockStyle(
         gap,
         gutterMinWidth,
         gutterGap,
+        titleGap,
+        actionGap,
+        markerInset,
         added,
         removed,
         removedMarker,
         highlighted,
         actionSurface,
         actionRing,
+        areActionsAlwaysShown,
         iconSize,
         copyIcon,
         copiedIcon,

@@ -47,6 +47,11 @@ colorPicker:
   alpha: Krycie
   hex: Kolor szesnastkowy
   swatch: 'Kolor {$hex}'
+  red: Czerwony
+  green: Zielony
+  blue: Niebieski
+  saturation: Nasycenie
+  lightness: Jasność
 
 combobox:
   empty: Nie znaleziono elementów.

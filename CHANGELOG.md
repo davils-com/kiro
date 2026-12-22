@@ -580,6 +580,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI components: `enabled` and `isInvalid` of `DatePicker`, and `DateRangePicker` for the first and the last day (#18).
 - UI components: `placeholder` of `NativeSelect`, whose `selected` may be `null` (#19).
 - UI components: An addon above or below the control of an `InputGroup` takes an `arrangement` (#20).
+- UI components: `status` of `Avatar` shows a dot in the color of a `StatusTone` without an empty badge (#11).
+- UI components: `CodeBlockStyle.areActionsAlwaysShown` keeps the floating actions of a `CodeBlock` in view, and its
+  gaps `titleGap`, `actionGap` and `markerInset` belong to the style (#13).
+- UI components: `channels` of `ColorPicker` adds fields for the RGB or the HSL parts of the color (#30).
 
 ### Changed
 

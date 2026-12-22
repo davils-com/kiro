@@ -16,11 +16,14 @@
 
 package com.davils.kiro.gallery.demo
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -51,6 +54,20 @@ internal fun ItemMediaDemo() {
             ItemContent {
                 ItemTitle(text = "Security check passed")
                 ItemDescription(text = "No open ports were found on core-01.")
+            }
+        }
+        Item(variant = ItemVariant.Outline) {
+            ItemMedia(variant = ItemMediaVariant.Image) {
+                Image(
+                    painter = rememberSampleLandscape(),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+            ItemContent {
+                ItemTitle(text = "Evening ridge")
+                ItemDescription(text = "Taken on the way down to the valley.")
             }
         }
         Item(variant = ItemVariant.Outline) {

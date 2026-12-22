@@ -40,7 +40,6 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.text.Text
-import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
@@ -136,7 +135,7 @@ public fun CodeBlockTitle(text: String, modifier: Modifier = Modifier, icon: Ico
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(theme.spacing(steps = 1.5f)),
+        horizontalArrangement = Arrangement.spacedBy(currentStyle().titleGap),
     ) {
         icon?.let { glyph -> Icon(icon = glyph, contentDescription = null) }
         Text(text = text, color = color, maxLines = 1.linesScaledWithText())
@@ -154,7 +153,7 @@ public fun CodeBlockTitle(text: String, modifier: Modifier = Modifier, icon: Ico
 public fun RowScope.CodeBlockActions(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = modifier.weight(1f),
-        horizontalArrangement = Arrangement.spacedBy(theme.spacing(steps = 1f), Alignment.End),
+        horizontalArrangement = Arrangement.spacedBy(currentStyle().actionGap, Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
@@ -170,11 +169,7 @@ public fun RowScope.CodeBlockActions(modifier: Modifier = Modifier, content: @Co
  * @since 1.0.0
  */
 @Composable
-public fun CodeBlockCopyButton(
-    value: String,
-    modifier: Modifier = Modifier,
-    style: CodeBlockStyle = defaultCopyStyle(),
-) {
+public fun CodeBlockCopyButton(value: String, modifier: Modifier = Modifier, style: CodeBlockStyle = currentStyle()) {
     val clipboard = LocalTransferClipboard.current
     val scope = rememberCoroutineScope()
     var isCopied by remember { mutableStateOf(false) }
@@ -202,5 +197,5 @@ public fun CodeBlockCopyButton(
 }
 
 @Composable
-private fun defaultCopyStyle(): CodeBlockStyle =
+private fun currentStyle(): CodeBlockStyle =
     LocalCodeBlock.current?.style ?: codeBlockStyle(CodeBlockVariant.Default, CodeBlockSize.Default)

@@ -32,6 +32,7 @@ internal fun AvatarDemo() {
         Avatar(size = AvatarSize.Sm) { Text("SM") }
         Avatar { Text("NJ") }
         Avatar(size = AvatarSize.Lg) { Text("LG") }
+        Avatar(size = AvatarSize.Lg, image = rememberSampleLandscape(), contentDescription = "Lena Berg")
         AvatarGroup {
             Avatar { Text("AB") }
             Avatar { Text("CD") }

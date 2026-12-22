@@ -47,6 +47,11 @@ colorPicker:
   alpha: Deckkraft
   hex: Hex-Farbe
   swatch: 'Farbe {$hex}'
+  red: Rot
+  green: Grün
+  blue: Blau
+  saturation: Sättigung
+  lightness: Helligkeit
 
 combobox:
   empty: Keine Einträge gefunden.

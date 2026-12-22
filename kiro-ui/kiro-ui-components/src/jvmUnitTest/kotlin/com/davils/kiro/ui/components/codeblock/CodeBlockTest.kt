@@ -16,13 +16,19 @@
 
 package com.davils.kiro.ui.components.codeblock
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -48,6 +54,8 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.seconds
+
+private const val ACTION_INSET: Int = 18
 
 private const val PLAIN: String = "plain"
 private const val ACT: String = "Act"
@@ -231,6 +239,30 @@ class CodeBlockTest : FunSpec({
                 waitForIdle()
                 onNodeWithText(ACT).assertExists()
                 onNodeWithText(PLAIN).assertExists()
+            }
+        }
+    }
+
+    context("floating actions") {
+        test("stay in view when the style says so") {
+            listOf(true, false).forEach { isAlwaysShown ->
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            val style = codeBlockStyle(CodeBlockVariant.Default, CodeBlockSize.Default)
+                            CodeBlock(
+                                actions = { Box(modifier = Modifier.size(20.dp).background(Color.Magenta)) },
+                                style = style.copy(areActionsAlwaysShown = isAlwaysShown),
+                                modifier = Modifier.testTag(TAG),
+                            ) { CodeBlockContent(code = CODE) }
+                        }
+                    }
+
+                    val image = onNodeWithTag(TAG).captureToImage()
+                    val pixels = image.toPixelMap()
+                    val isSeen = pixels[pixels.width - ACTION_INSET, ACTION_INSET] == Color.Magenta
+                    isSeen shouldBe isAlwaysShown
+                }
             }
         }
     }

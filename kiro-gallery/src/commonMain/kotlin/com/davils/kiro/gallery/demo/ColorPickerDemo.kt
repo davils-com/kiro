@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import com.davils.kiro.ui.components.colorpicker.ColorChannels
 import com.davils.kiro.ui.components.colorpicker.ColorPicker
 import com.davils.kiro.ui.components.field.Field
 import com.davils.kiro.ui.components.field.FieldLabel
@@ -33,6 +34,6 @@ internal fun ColorPickerDemo() {
     var accent by remember { mutableStateOf(Color(TEAL)) }
     Field {
         FieldLabel(text = "Accent color")
-        ColorPicker(value = accent, onValueChange = { picked -> accent = picked })
+        ColorPicker(value = accent, onValueChange = { picked -> accent = picked }, channels = ColorChannels.Hsl)
     }
 }

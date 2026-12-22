@@ -47,6 +47,11 @@ colorPicker:
   alpha: Opacidad
   hex: Color hexadecimal
   swatch: 'Color {$hex}'
+  red: Rojo
+  green: Verde
+  blue: Azul
+  saturation: Saturación
+  lightness: Luminosidad
 
 combobox:
   empty: No se encontraron elementos.

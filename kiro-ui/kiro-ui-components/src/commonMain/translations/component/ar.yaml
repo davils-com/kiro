@@ -47,6 +47,11 @@ colorPicker:
   alpha: العتامة
   hex: اللون السداسي عشري
   swatch: 'اللون {$hex}'
+  red: أحمر
+  green: أخضر
+  blue: أزرق
+  saturation: التشبع
+  lightness: الإضاءة
 
 combobox:
   empty: لم يتم العثور على عناصر.

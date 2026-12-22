@@ -19,6 +19,7 @@ package com.davils.kiro.ui.components.colorpicker
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.input.InputStyle
 import com.davils.kiro.ui.core.style.Border
@@ -43,6 +44,9 @@ import com.davils.kiro.ui.core.style.Border
  * @property checkerLight the lighter color of the checker pattern.
  * @property checkerDark the darker color of the checker pattern.
  * @property input the look of the field for the hexadecimal digits.
+ * @property channelLabelStyle the text style of the label above the field of a part of the color.
+ * @property channelLabelColor the color of that label.
+ * @property channelGap the space between that label and its field.
  * @property previewSize the size of the square beside the field that shows the color.
  * @property swatchSize the size of a swatch.
  * @property swatchGap the space between two swatches.
@@ -53,6 +57,7 @@ import com.davils.kiro.ui.core.style.Border
  * @property hueLabel the spoken name of the hue slider.
  * @property alphaLabel the spoken name of the opacity slider.
  * @property hexLabel the spoken name of the field for the hexadecimal digits.
+ * @property channelLabel the name of the field of a part of the color.
  * @property areaValue the spoken value of the area for a saturation and a brightness from `0` to `1`.
  * @property hueValue the spoken value of the hue slider for a hue in degrees.
  * @property alphaValue the spoken value of the opacity slider for an opacity from `0` to `1`.
@@ -79,6 +84,9 @@ public class ColorPickerStyle(
     public val checkerLight: Color,
     public val checkerDark: Color,
     public val input: InputStyle,
+    public val channelLabelStyle: TextStyle,
+    public val channelLabelColor: Color,
+    public val channelGap: Dp,
     public val previewSize: Dp,
     public val swatchSize: Dp,
     public val swatchGap: Dp,
@@ -89,6 +97,7 @@ public class ColorPickerStyle(
     public val hueLabel: String,
     public val alphaLabel: String,
     public val hexLabel: String,
+    public val channelLabel: (channel: ColorChannel) -> String,
     public val areaValue: (saturation: Float, brightness: Float) -> String,
     public val hueValue: (hue: Float) -> String,
     public val alphaValue: (alpha: Float) -> String,
@@ -118,6 +127,9 @@ public class ColorPickerStyle(
         checkerLight: Color = this.checkerLight,
         checkerDark: Color = this.checkerDark,
         input: InputStyle = this.input,
+        channelLabelStyle: TextStyle = this.channelLabelStyle,
+        channelLabelColor: Color = this.channelLabelColor,
+        channelGap: Dp = this.channelGap,
         previewSize: Dp = this.previewSize,
         swatchSize: Dp = this.swatchSize,
         swatchGap: Dp = this.swatchGap,
@@ -128,6 +140,7 @@ public class ColorPickerStyle(
         hueLabel: String = this.hueLabel,
         alphaLabel: String = this.alphaLabel,
         hexLabel: String = this.hexLabel,
+        channelLabel: (channel: ColorChannel) -> String = this.channelLabel,
         areaValue: (saturation: Float, brightness: Float) -> String = this.areaValue,
         hueValue: (hue: Float) -> String = this.hueValue,
         alphaValue: (alpha: Float) -> String = this.alphaValue,
@@ -151,6 +164,9 @@ public class ColorPickerStyle(
         checkerLight = checkerLight,
         checkerDark = checkerDark,
         input = input,
+        channelLabelStyle = channelLabelStyle,
+        channelLabelColor = channelLabelColor,
+        channelGap = channelGap,
         previewSize = previewSize,
         swatchSize = swatchSize,
         swatchGap = swatchGap,
@@ -161,6 +177,7 @@ public class ColorPickerStyle(
         hueLabel = hueLabel,
         alphaLabel = alphaLabel,
         hexLabel = hexLabel,
+        channelLabel = channelLabel,
         areaValue = areaValue,
         hueValue = hueValue,
         alphaValue = alphaValue,
@@ -190,6 +207,9 @@ public class ColorPickerStyle(
         "checkerLight=$checkerLight, " +
         "checkerDark=$checkerDark, " +
         "input=$input, " +
+        "channelLabelStyle=$channelLabelStyle, " +
+        "channelLabelColor=$channelLabelColor, " +
+        "channelGap=$channelGap, " +
         "previewSize=$previewSize, " +
         "swatchSize=$swatchSize, " +
         "swatchGap=$swatchGap, " +
@@ -200,6 +220,7 @@ public class ColorPickerStyle(
         "hueLabel=$hueLabel, " +
         "alphaLabel=$alphaLabel, " +
         "hexLabel=$hexLabel, " +
+        "channelLabel=$channelLabel, " +
         "areaValue=$areaValue, " +
         "hueValue=$hueValue, " +
         "alphaValue=$alphaValue, " +
@@ -224,6 +245,9 @@ public class ColorPickerStyle(
         checkerLight,
         checkerDark,
         input,
+        channelLabelStyle,
+        channelLabelColor,
+        channelGap,
         previewSize,
         swatchSize,
         swatchGap,
@@ -234,6 +258,7 @@ public class ColorPickerStyle(
         hueLabel,
         alphaLabel,
         hexLabel,
+        channelLabel,
         areaValue,
         hueValue,
         alphaValue,

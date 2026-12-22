@@ -60,8 +60,8 @@ import com.davils.kore.core.annotation.DavilsInternal
  * @param modifier the modifier of the code block.
  * @param variant the variant of the code block, which picks its default [style].
  * @param size the size of the code block, which picks its default [style].
- * @param actions the actions that float over the top end corner while the code block is hovered or holds the focus,
- * such as a [CodeBlockCopyButton], or `null` for none.
+ * @param actions the actions that float over the top end corner while the code block is hovered, touched or holds the
+ * focus, or always if the style says so, such as a [CodeBlockCopyButton], or `null` for none.
  * @param style the look of the code block and its parts.
  * @param content the parts of the code block.
  * @since 1.0.0
@@ -106,7 +106,7 @@ public fun CodeBlock(
             Column(modifier = Modifier.fillMaxWidth()) { slots.content() }
             actions?.let { slot ->
                 FloatingActions(
-                    isShown = isHovered || hasFocus || touch.isRevealed,
+                    isShown = style.areActionsAlwaysShown || isHovered || hasFocus || touch.isRevealed,
                     style = style,
                     modifier = Modifier.align(Alignment.TopEnd).then(touch.guard()),
                     content = slot,

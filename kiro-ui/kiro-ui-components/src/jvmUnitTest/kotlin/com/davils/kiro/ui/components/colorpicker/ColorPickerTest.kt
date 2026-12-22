@@ -37,6 +37,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -90,6 +91,10 @@ private const val BRIGHTNESS: Float = 0.8f
 private const val BLUE_HUE: Float = 210f
 private const val HALF: Float = 0.5f
 private const val RED_TEXT: String = "#FF0000"
+private const val TURN: Int = 210
+private const val STRENGTH: Int = 44
+private const val LIGHTNESS: Int = 64
+private const val WHOLE: Int = 100
 private const val KEY_COMMITS: Int = 6
 
 private val swatches: List<Color> = listOf(Color.Red, Color.Green, Color.Blue)
@@ -372,6 +377,48 @@ class ColorPickerTest : FunSpec({
             }
 
             committed.last() shouldBe Color.Blue
+        }
+    }
+
+    context("channels") {
+        test("take the parts of a color as numbers and refuse what is out of range") {
+            var picked by mutableStateOf(Color.Red)
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        ColorPicker(value = picked, onValueChange = { picked = it }, channels = ColorChannels.Rgb)
+                    }
+                }
+
+                val green = onNode(hasContentDescription(value = "Green", substring = true).and(hasSetTextAction()))
+                green.requestFocus()
+                green.performTextReplacement("255")
+                waitForIdle()
+                picked shouldBe Color.Yellow
+                green.performTextReplacement("300")
+                waitForIdle()
+                green.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
+                picked shouldBe Color.Yellow
+                green.performKeyInput { pressKey(Key.DirectionDown) }
+                waitForIdle()
+                hexOf(picked) shouldBe "fffffe00"
+            }
+        }
+
+        test("keep the other parts of HSL and come back from black") {
+            val blue = HsvColor(hue = BLUE_HUE, saturation = SATURATION, value = BRIGHTNESS)
+            val dark = blue.with(channel = ColorChannel.Lightness, number = 0)
+            val again = dark.with(channel = ColorChannel.Lightness, number = blue.numberOf(ColorChannel.Lightness))
+
+            blue.numberOf(ColorChannel.Hue) shouldBe TURN
+            blue.numberOf(ColorChannel.Saturation) shouldBe STRENGTH
+            blue.numberOf(ColorChannel.Lightness) shouldBe LIGHTNESS
+            dark.toColor() shouldBe Color.Black
+            again.numberOf(ColorChannel.Hue) shouldBe TURN
+            again.numberOf(ColorChannel.Saturation) shouldBe STRENGTH
+            val vivid = blue.with(channel = ColorChannel.Saturation, number = WHOLE)
+            vivid.numberOf(ColorChannel.Lightness) shouldBe LIGHTNESS
         }
     }
 })

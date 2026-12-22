@@ -43,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -147,7 +146,7 @@ private fun CodeLine(
             DisableSelection {
                 BasicText(
                     text = marker,
-                    modifier = Modifier.padding(start = theme.spacing(steps = 1f)),
+                    modifier = Modifier.padding(start = style.markerInset),
                     style = code.copy(color = markerColorOf(variant = variant, style = style)),
                 )
             }

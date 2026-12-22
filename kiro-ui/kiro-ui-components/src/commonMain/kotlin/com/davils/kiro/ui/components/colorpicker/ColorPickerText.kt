@@ -17,12 +17,22 @@
 package com.davils.kiro.ui.components.colorpicker
 
 import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.translation.core.number.Decimal
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 private const val PERCENT: Float = 100f
+
+private val names: Map<ColorChannel, Message> = mapOf(
+    ColorChannel.Red to ComponentTexts.colorPicker.red,
+    ColorChannel.Green to ComponentTexts.colorPicker.green,
+    ColorChannel.Blue to ComponentTexts.colorPicker.blue,
+    ColorChannel.Hue to ComponentTexts.colorPicker.hue,
+    ColorChannel.Saturation to ComponentTexts.colorPicker.saturation,
+    ColorChannel.Lightness to ComponentTexts.colorPicker.lightness,
+)
 
 internal class ColorPickerText(private val formats: Formats) {
     fun area(saturation: Float, brightness: Float): String {
@@ -44,6 +54,8 @@ internal class ColorPickerText(private val formats: Formats) {
         val message = ComponentTexts.colorPicker.swatch(hex = hex)
         return message.text(formats)
     }
+
+    fun channel(channel: ColorChannel): String = names.getValue(channel).text(formats)
 
     override fun equals(other: Any?): Boolean = other is ColorPickerText && formats == other.formats
 

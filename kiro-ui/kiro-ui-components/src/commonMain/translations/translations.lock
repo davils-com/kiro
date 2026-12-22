@@ -14,8 +14,13 @@ component de codeBlock.copy e21f935f11d7e966
 component de colorPicker.alpha 6062652e10dd84c6
 component de colorPicker.area 5b1d3a046c94531a
 component de colorPicker.areaValue 659a8a29599cf180
+component de colorPicker.blue ec7d56a01607001e
+component de colorPicker.green d486dfbd5fb57834
 component de colorPicker.hex 91f4e4b13e5701e3
 component de colorPicker.hue 4d7056f0e9bef487
+component de colorPicker.lightness d5ce160ad542e4d2
+component de colorPicker.red ba19e9c3d5f49882
+component de colorPicker.saturation 993f024b650eaf0f
 component de colorPicker.swatch 95c26cc981b05991
 component de combobox.empty 32b55cc60c89785d
 component de combobox.placeholder 41a40b1f0fd366dc

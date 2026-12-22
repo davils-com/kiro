@@ -21,10 +21,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.components.avatar.Avatar
 import com.davils.kiro.ui.components.avatar.AvatarSize
-import com.davils.kiro.ui.components.avatar.avatarStyle
+import com.davils.kiro.ui.components.status.StatusTone
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.Check
@@ -33,10 +32,10 @@ import com.davils.kiro.ui.icons.lucide.Plus
 
 @Composable
 internal fun AvatarBadgeDemo() {
-    val online = avatarStyle(AvatarSize.Default).copy(badgeContainer = theme.colors.status.success.solid)
     Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
-        Avatar(badge = {}) { Text("AL") }
-        Avatar(style = online, badge = {}) { Text("GH") }
+        Avatar(status = StatusTone.Neutral) { Text("AL") }
+        Avatar(status = StatusTone.Success) { Text("GH") }
+        Avatar(size = AvatarSize.Sm, status = StatusTone.Warning) { Text("LT") }
         Avatar(badge = { Icon(icon = Lucide.Check, contentDescription = "Verified") }) { Text("AT") }
         Avatar(
             size = AvatarSize.Lg,

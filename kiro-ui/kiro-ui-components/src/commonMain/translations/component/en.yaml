@@ -65,6 +65,16 @@ colorPicker:
   hex: Hex color
   # The spoken name of a swatch of a color picker: the color it gives, as hexadecimal digits.
   swatch: 'Color {$hex}'
+  # The label of the field of a color picker that takes the red part of the color, from 0 to 255.
+  red: Red
+  # The label of the field of a color picker that takes the green part of the color, from 0 to 255.
+  green: Green
+  # The label of the field of a color picker that takes the blue part of the color, from 0 to 255.
+  blue: Blue
+  # The label of the field of a color picker that takes the saturation of the color as a percentage.
+  saturation: Saturation
+  # The label of the field of a color picker that takes the lightness of the color as a percentage.
+  lightness: Lightness
 
 combobox:
   # Shown when no item matches the search.

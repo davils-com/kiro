@@ -128,6 +128,10 @@ internal fun defaultCodeBlockStyle(theme: Theme, variant: CodeBlockVariant, size
         gap = theme.spacing(steps = 2f),
         gutterMinWidth = theme.spacing(steps = 6f),
         gutterGap = theme.spacing(steps = 3f),
+        titleGap = theme.spacing(steps = 1.5f),
+        actionGap = theme.spacing(steps = 1f),
+        markerInset = theme.spacing(steps = 1f),
+        areActionsAlwaysShown = false,
         added = colors.fill.soft,
         removed = colors.status.critical.content
             .copy(alpha = SOFT),

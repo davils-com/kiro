@@ -40,6 +40,7 @@ import com.davils.kiro.ui.components.input.InputStyleKey
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.components.primitive.textStyleOf
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
@@ -76,6 +77,9 @@ private const val SEPARATOR: String = ", "
  * @param modifier the modifier of the picker.
  * @param onValueCommit called with the color once a drag ends, a key changed it, the field took its digits or a
  * swatch was chosen.
+ * @param channels the parts of the color that have a field for their number below the field for the digits, or `null`
+ * for none; a number outside the range of its part marks the field as invalid and is dropped when it loses the focus,
+ * and the arrow keys up and down change it by one, with Shift by the large step of the style.
  * @param swatches the colors offered below the field; none by default.
  * @param isAlphaAllowed whether the opacity can be changed; without it every color is opaque.
  * @param enabled whether the color can be changed.
@@ -88,6 +92,7 @@ public fun ColorPicker(
     onValueChange: (Color) -> Unit,
     modifier: Modifier = Modifier,
     onValueCommit: (Color) -> Unit = {},
+    channels: ColorChannels? = null,
     swatches: List<Color> = emptyList(),
     isAlphaAllowed: Boolean = false,
     enabled: Boolean = true,
@@ -130,8 +135,9 @@ public fun ColorPicker(
             color = color,
             onChange = change,
             onCommit = commit,
-            name = named(style.hexLabel),
             text = hex,
+            channels = channels?.channels.orEmpty(),
+            named = named,
             enabled = enabled,
             style = style,
         )
@@ -190,8 +196,9 @@ private fun ColorDigits(
     color: HsvColor,
     onChange: (HsvColor) -> Unit,
     onCommit: () -> Unit,
-    name: String,
     text: HexColorText,
+    channels: List<ColorChannel>,
+    named: (String) -> String,
     enabled: Boolean,
     style: ColorPickerStyle,
 ) {
@@ -202,7 +209,7 @@ private fun ColorDigits(
                 .colorFill(color = color.toColor(), shape = style.swatchShape, style = style)
                 .surface(shape = style.swatchShape, color = Color.Transparent, border = style.swatchBorder),
         )
-        NamedControl(name = name) {
+        NamedControl(name = named(style.hexLabel)) {
             ColorHexField(
                 color = color.toColor(),
                 onChange = { typed -> onChange(color.followed(typed)) },
@@ -213,6 +220,17 @@ private fun ColorDigits(
                 modifier = Modifier.weight(weight = 1f),
             )
         }
+    }
+    if (channels.isNotEmpty()) {
+        ColorChannelFields(
+            channels = channels,
+            color = color,
+            onChange = onChange,
+            onCommit = onCommit,
+            named = named,
+            enabled = enabled,
+            style = style,
+        )
     }
 }
 
@@ -262,6 +280,9 @@ internal fun defaultColorPickerStyle(theme: Theme): ColorPickerStyle {
         checkerLight = theme.colors.surface.canvas,
         checkerDark = theme.colors.fill.pressed,
         input = inputs.resolve(theme),
+        channelLabelStyle = theme.textStyleOf(size = theme.typography.scale.xs),
+        channelLabelColor = theme.colors.content.subtle,
+        channelGap = theme.spacing(steps = 1f),
         previewSize = theme.sizes.md.height,
         swatchSize = theme.sizes.xs.height,
         swatchGap = theme.spacing(steps = SWATCH_GAP_STEPS),
@@ -272,6 +293,7 @@ internal fun defaultColorPickerStyle(theme: Theme): ColorPickerStyle {
         hueLabel = ComponentTexts.colorPicker.hue.text(theme.formats),
         alphaLabel = ComponentTexts.colorPicker.alpha.text(theme.formats),
         hexLabel = ComponentTexts.colorPicker.hex.text(theme.formats),
+        channelLabel = text::channel,
         areaValue = text::area,
         hueValue = text::hue,
         alphaValue = text::alpha,

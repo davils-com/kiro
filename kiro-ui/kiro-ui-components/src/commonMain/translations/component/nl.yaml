@@ -47,6 +47,11 @@ colorPicker:
   alpha: Dekking
   hex: Hex-kleur
   swatch: 'Kleur {$hex}'
+  red: Rood
+  green: Groen
+  blue: Blauw
+  saturation: Verzadiging
+  lightness: Helderheid
 
 combobox:
   empty: Geen items gevonden.

@@ -32,7 +32,7 @@ public interface AvatarSize {
     public data object Default : AvatarSize
 
     /**
-     * A small avatar, without an icon in its badge.
+     * A small avatar, whose badge is a plain dot: it is too small for an icon that can be told apart.
      *
      * @since 1.0.0
      */

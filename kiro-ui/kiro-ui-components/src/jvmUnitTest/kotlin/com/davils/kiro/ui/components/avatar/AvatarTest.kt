@@ -20,9 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -32,6 +34,9 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
+import com.davils.kiro.ui.components.status.StatusSize
+import com.davils.kiro.ui.components.status.StatusStyles
+import com.davils.kiro.ui.components.status.StatusTone
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -40,6 +45,7 @@ import com.davils.kiro.ui.icons.lucide.Check
 import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 
 private const val SECOND: String = "second"
@@ -115,6 +121,28 @@ class AvatarTest : FunSpec({
                 val second = onNodeWithTag(SECOND).getUnclippedBoundsInRoot()
                 first.right - second.left shouldBe 8.dp
                 onNodeWithText("+3").assertExists()
+            }
+        }
+    }
+
+    context("status") {
+        test("draws a dot in the color of its tone without a badge") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Avatar(modifier = Modifier.testTag(TAG), status = StatusTone.Success)
+                    }
+                }
+
+                val image = onNodeWithTag(TAG).captureToImage()
+                val pixels = image.toPixelMap()
+                val colors = (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y] } }
+                val tone = StatusStyles.Default.resolve(
+                    theme = Theme.light(),
+                    tone = StatusTone.Success,
+                    size = StatusSize.Default,
+                )
+                colors shouldContain tone.color
             }
         }
     }

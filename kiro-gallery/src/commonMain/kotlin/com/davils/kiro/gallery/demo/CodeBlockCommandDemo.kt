@@ -24,15 +24,19 @@ import com.davils.kiro.ui.components.codeblock.CodeBlock
 import com.davils.kiro.ui.components.codeblock.CodeBlockContent
 import com.davils.kiro.ui.components.codeblock.CodeBlockCopyButton
 import com.davils.kiro.ui.components.codeblock.CodeBlockSize
+import com.davils.kiro.ui.components.codeblock.CodeBlockVariant
+import com.davils.kiro.ui.components.codeblock.codeBlockStyle
 
 private const val COMMAND: String = "./gradlew :kiro-gallery:run"
 
 @Composable
 internal fun CodeBlockCommandDemo() {
+    val style = codeBlockStyle(variant = CodeBlockVariant.Default, size = CodeBlockSize.Sm)
     CodeBlock(
         modifier = Modifier.width(360.dp),
         size = CodeBlockSize.Sm,
         actions = { CodeBlockCopyButton(value = COMMAND) },
+        style = style.copy(areActionsAlwaysShown = true),
     ) {
         CodeBlockContent(code = COMMAND)
     }

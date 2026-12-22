@@ -47,6 +47,11 @@ colorPicker:
   alpha: Opaklık
   hex: Onaltılık renk
   swatch: 'Renk {$hex}'
+  red: Kırmızı
+  green: Yeşil
+  blue: Mavi
+  saturation: Doygunluk
+  lightness: Açıklık
 
 combobox:
   empty: Öğe bulunamadı.

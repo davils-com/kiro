@@ -600,7 +600,7 @@ public abstract interface class com/davils/kiro/ui/components/avatar/AvatarGroup
 }
 
 public final class com/davils/kiro/ui/components/avatar/AvatarKt {
-	public static final fun Avatar (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/avatar/AvatarSize;Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Lcom/davils/kiro/ui/components/avatar/AvatarStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Avatar (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/avatar/AvatarSize;Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Lcom/davils/kiro/ui/components/avatar/AvatarStyle;Lcom/davils/kiro/ui/components/status/StatusTone;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public abstract interface class com/davils/kiro/ui/components/avatar/AvatarSize {
@@ -1837,13 +1837,15 @@ public final class com/davils/kiro/ui/components/codeblock/CodeBlockSize$Sm : co
 
 public final class com/davils/kiro/ui/components/codeblock/CodeBlockStyle {
 	public static final field $stable I
-	public synthetic fun <init> (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;JLcom/davils/kiro/ui/core/style/Border;JJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;FFFFFJJJJJLcom/davils/kiro/ui/core/style/Border;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-TnSOClA (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;JLcom/davils/kiro/ui/core/style/Border;JJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;FFFFFJJJJJLcom/davils/kiro/ui/core/style/Border;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;J)Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;
-	public static synthetic fun copy-TnSOClA$default (Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;JLcom/davils/kiro/ui/core/style/Border;JJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;FFFFFJJJJJLcom/davils/kiro/ui/core/style/Border;FLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;JILjava/lang/Object;)Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;
+	public synthetic fun <init> (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;JLcom/davils/kiro/ui/core/style/Border;JJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;FFFFFFFFJJJJJLcom/davils/kiro/ui/core/style/Border;ZFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-N8SAERo (Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;JLcom/davils/kiro/ui/core/style/Border;JJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;FFFFFFFFJJJJJLcom/davils/kiro/ui/core/style/Border;ZFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;J)Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;
+	public static synthetic fun copy-N8SAERo$default (Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;Landroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;JLcom/davils/kiro/ui/core/style/Border;JJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;FFFFFFFFJJJJJLcom/davils/kiro/ui/core/style/Border;ZFLcom/davils/kiro/ui/icons/IconGraphic;Lcom/davils/kiro/ui/icons/IconGraphic;Ljava/lang/String;Ljava/lang/String;JILjava/lang/Object;)Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActionGap-D9Ej5fM ()F
 	public final fun getActionRing ()Lcom/davils/kiro/ui/core/style/Border;
 	public final fun getActionSurface-0d7_KjU ()J
 	public final fun getAdded-0d7_KjU ()J
+	public final fun getAreActionsAlwaysShown ()Z
 	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
 	public final fun getCodeStyle ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getContainer-0d7_KjU ()J
@@ -1859,6 +1861,7 @@ public final class com/davils/kiro/ui/components/codeblock/CodeBlockStyle {
 	public final fun getGutterMinWidth-D9Ej5fM ()F
 	public final fun getHighlighted-0d7_KjU ()J
 	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getMarkerInset-D9Ej5fM ()F
 	public final fun getMuted-0d7_KjU ()J
 	public final fun getPadding-D9Ej5fM ()F
 	public final fun getRemoved-0d7_KjU ()J
@@ -1866,6 +1869,7 @@ public final class com/davils/kiro/ui/components/codeblock/CodeBlockStyle {
 	public final fun getRing ()Lcom/davils/kiro/ui/core/style/Border;
 	public final fun getSectionGap-D9Ej5fM ()F
 	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getTitleGap-D9Ej5fM ()F
 	public final fun getTitleStyle ()Landroidx/compose/ui/text/TextStyle;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1968,15 +1972,37 @@ public final class com/davils/kiro/ui/components/collapsible/CollapsibleStylesKt
 	public static final fun getCollapsibleStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
 }
 
+public final class com/davils/kiro/ui/components/colorpicker/ColorChannel : java/lang/Enum {
+	public static final field Blue Lcom/davils/kiro/ui/components/colorpicker/ColorChannel;
+	public static final field Green Lcom/davils/kiro/ui/components/colorpicker/ColorChannel;
+	public static final field Hue Lcom/davils/kiro/ui/components/colorpicker/ColorChannel;
+	public static final field Lightness Lcom/davils/kiro/ui/components/colorpicker/ColorChannel;
+	public static final field Red Lcom/davils/kiro/ui/components/colorpicker/ColorChannel;
+	public static final field Saturation Lcom/davils/kiro/ui/components/colorpicker/ColorChannel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getHighest ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/components/colorpicker/ColorChannel;
+	public static fun values ()[Lcom/davils/kiro/ui/components/colorpicker/ColorChannel;
+}
+
+public final class com/davils/kiro/ui/components/colorpicker/ColorChannels : java/lang/Enum {
+	public static final field Hsl Lcom/davils/kiro/ui/components/colorpicker/ColorChannels;
+	public static final field Rgb Lcom/davils/kiro/ui/components/colorpicker/ColorChannels;
+	public final fun getChannels ()Ljava/util/List;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/components/colorpicker/ColorChannels;
+	public static fun values ()[Lcom/davils/kiro/ui/components/colorpicker/ColorChannels;
+}
+
 public final class com/davils/kiro/ui/components/colorpicker/ColorPickerKt {
-	public static final fun ColorPicker-pzZJ40c (JLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Ljava/util/List;ZZLcom/davils/kiro/ui/components/colorpicker/ColorPickerStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ColorPicker-AnklqjM (JLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lcom/davils/kiro/ui/components/colorpicker/ColorChannels;Ljava/util/List;ZZLcom/davils/kiro/ui/components/colorpicker/ColorPickerStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/colorpicker/ColorPickerStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;FLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;FFFLcom/davils/kiro/ui/core/style/Border;FJJLcom/davils/kiro/ui/components/input/InputStyle;FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;IFLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-uhcQao0 (FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;FLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;FFFLcom/davils/kiro/ui/core/style/Border;FJJLcom/davils/kiro/ui/components/input/InputStyle;FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;IF)Lcom/davils/kiro/ui/components/colorpicker/ColorPickerStyle;
-	public static synthetic fun copy-uhcQao0$default (Lcom/davils/kiro/ui/components/colorpicker/ColorPickerStyle;FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;FLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;FFFLcom/davils/kiro/ui/core/style/Border;FJJLcom/davils/kiro/ui/components/input/InputStyle;FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;IFILjava/lang/Object;)Lcom/davils/kiro/ui/components/colorpicker/ColorPickerStyle;
+	public synthetic fun <init> (FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;FLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;FFFLcom/davils/kiro/ui/core/style/Border;FJJLcom/davils/kiro/ui/components/input/InputStyle;Landroidx/compose/ui/text/TextStyle;JFFFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;IFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-CPXyrnw (FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;FLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;FFFLcom/davils/kiro/ui/core/style/Border;FJJLcom/davils/kiro/ui/components/input/InputStyle;Landroidx/compose/ui/text/TextStyle;JFFFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;IF)Lcom/davils/kiro/ui/components/colorpicker/ColorPickerStyle;
+	public static synthetic fun copy-CPXyrnw$default (Lcom/davils/kiro/ui/components/colorpicker/ColorPickerStyle;FFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;FLcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;FFFLcom/davils/kiro/ui/core/style/Border;FJJLcom/davils/kiro/ui/components/input/InputStyle;Landroidx/compose/ui/text/TextStyle;JFFFFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;Lcom/davils/kiro/ui/core/style/Border;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;IFIILjava/lang/Object;)Lcom/davils/kiro/ui/components/colorpicker/ColorPickerStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAlphaLabel ()Ljava/lang/String;
 	public final fun getAlphaValue ()Lkotlin/jvm/functions/Function1;
@@ -1985,6 +2011,10 @@ public final class com/davils/kiro/ui/components/colorpicker/ColorPickerStyle {
 	public final fun getAreaLabel ()Ljava/lang/String;
 	public final fun getAreaShape ()Landroidx/compose/ui/graphics/Shape;
 	public final fun getAreaValue ()Lkotlin/jvm/functions/Function2;
+	public final fun getChannelGap-D9Ej5fM ()F
+	public final fun getChannelLabel ()Lkotlin/jvm/functions/Function1;
+	public final fun getChannelLabelColor-0d7_KjU ()J
+	public final fun getChannelLabelStyle ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getCheckerDark-0d7_KjU ()J
 	public final fun getCheckerLight-0d7_KjU ()J
 	public final fun getCheckerSize-D9Ej5fM ()F
