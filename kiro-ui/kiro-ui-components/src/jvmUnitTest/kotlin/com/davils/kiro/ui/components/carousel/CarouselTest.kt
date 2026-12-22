@@ -16,12 +16,16 @@
 
 package com.davils.kiro.ui.components.carousel
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -39,6 +43,7 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -117,6 +122,47 @@ class CarouselTest : FunSpec({
                 onNodeWithTag(TAG).performKeyInput { pressKey(Key.A) }
                 waitForIdle()
                 onNodeWithText("Row 0").assertExists()
+            }
+        }
+
+        test("leaves the arrow keys to an element that uses them") {
+            val state = PagerState { SLIDES }
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        val sized = Modifier.padding(64.dp).size(200.dp)
+                        Carousel(count = SLIDES, modifier = sized, state = state) { index ->
+                            val field = Modifier.testTag("$TAG$index").size(8.dp).onKeyEvent { true }
+                            Box(modifier = field.focusable())
+                        }
+                    }
+                }
+
+                onNodeWithTag("${TAG}0").requestFocus()
+                onNodeWithTag("${TAG}0").performKeyInput { pressKey(Key.DirectionRight) }
+                waitForIdle()
+                state.currentPage shouldBe 0
+            }
+        }
+
+        test("changes the slide at once under reduced motion") {
+            val state = PagerState { SLIDES }
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        val sized = Modifier.padding(64.dp).size(200.dp)
+                        Carousel(count = SLIDES, modifier = sized, state = state) { index ->
+                            Text("Slide $index")
+                        }
+                    }
+                }
+
+                mainClock.autoAdvance = false
+                onNodeWithContentDescription(NEXT).performClick()
+                mainClock.advanceTimeByFrame()
+                mainClock.advanceTimeByFrame()
+                state.currentPage shouldBe 1
+                state.isScrollInProgress shouldBe false
             }
         }
 

@@ -29,6 +29,17 @@ private fun shown(line: String): String = ansiSpansOf(line).joinToString(separat
 }
 
 class AnsiParserTest : FunSpec({
+    test("shows no window titles, links and character sets") {
+        val bell = '\u0007'
+        val start = '\u001B'
+
+        shown("$start]0;title${bell}text") shouldBe "text:-:-:0000"
+        shown("$start]8;;https://kiro.dev$start${'\\'}link") shouldBe "link:-:-:0000"
+        shown("$start(B${ESCAPE}31mred${start}7") shouldBe "red:1:-:0000"
+        shown("open$start]0;title") shouldBe "open:-:-:0000"
+        shown("cut$start]0;title${ESCAPE}31mred") shouldBe "cut:-:-:0000|red:1:-:0000"
+    }
+
     test("keeps a line without escape codes as it is") {
         shown("BUILD SUCCESSFUL") shouldBe "BUILD SUCCESSFUL:-:-:0000"
     }

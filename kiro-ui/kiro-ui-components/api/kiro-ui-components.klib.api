@@ -2639,7 +2639,7 @@ sealed interface com.davils.kiro.ui.components.toast/ToastProgress { // com.davi
 }
 
 final class <#A: kotlin/Any?> com.davils.kiro.ui.components.datatable/DataTableColumn { // com.davils.kiro.ui.components.datatable/DataTableColumn|null[0]
-    constructor <init>(kotlin/String, androidx.compose.ui/Alignment.Horizontal = ..., kotlin/Boolean = ..., kotlin/Comparator<#A>? = ..., kotlin/Function1<#A, kotlin/String>? = ..., kotlin/Function3<#A, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>) // com.davils.kiro.ui.components.datatable/DataTableColumn.<init>|<init>(kotlin.String;androidx.compose.ui.Alignment.Horizontal;kotlin.Boolean;kotlin.Comparator<1:0>?;kotlin.Function1<1:0,kotlin.String>?;kotlin.Function3<1:0,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>){}[0]
+    constructor <init>(kotlin/String, androidx.compose.ui/Alignment.Horizontal = ..., kotlin/Boolean = ..., kotlin/Comparator<#A>? = ..., kotlin/Function1<#A, kotlin/String>? = ..., kotlin/String = ..., kotlin/Function3<#A, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>) // com.davils.kiro.ui.components.datatable/DataTableColumn.<init>|<init>(kotlin.String;androidx.compose.ui.Alignment.Horizontal;kotlin.Boolean;kotlin.Comparator<1:0>?;kotlin.Function1<1:0,kotlin.String>?;kotlin.String;kotlin.Function3<1:0,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>){}[0]
 
     final val alignment // com.davils.kiro.ui.components.datatable/DataTableColumn.alignment|{}alignment[0]
         final fun <get-alignment>(): androidx.compose.ui/Alignment.Horizontal // com.davils.kiro.ui.components.datatable/DataTableColumn.alignment.<get-alignment>|<get-alignment>(){}[0]
@@ -2653,8 +2653,10 @@ final class <#A: kotlin/Any?> com.davils.kiro.ui.components.datatable/DataTableC
         final fun <get-header>(): kotlin/String // com.davils.kiro.ui.components.datatable/DataTableColumn.header.<get-header>|<get-header>(){}[0]
     final val isHideable // com.davils.kiro.ui.components.datatable/DataTableColumn.isHideable|{}isHideable[0]
         final fun <get-isHideable>(): kotlin/Boolean // com.davils.kiro.ui.components.datatable/DataTableColumn.isHideable.<get-isHideable>|<get-isHideable>(){}[0]
+    final val key // com.davils.kiro.ui.components.datatable/DataTableColumn.key|{}key[0]
+        final fun <get-key>(): kotlin/String // com.davils.kiro.ui.components.datatable/DataTableColumn.key.<get-key>|<get-key>(){}[0]
 
-    final fun copy(kotlin/String = ..., androidx.compose.ui/Alignment.Horizontal = ..., kotlin/Boolean = ..., kotlin/Comparator<#A>? = ..., kotlin/Function1<#A, kotlin/String>? = ..., kotlin/Function3<#A, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit> = ...): com.davils.kiro.ui.components.datatable/DataTableColumn<#A> // com.davils.kiro.ui.components.datatable/DataTableColumn.copy|copy(kotlin.String;androidx.compose.ui.Alignment.Horizontal;kotlin.Boolean;kotlin.Comparator<1:0>?;kotlin.Function1<1:0,kotlin.String>?;kotlin.Function3<1:0,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>){}[0]
+    final fun copy(kotlin/String = ..., androidx.compose.ui/Alignment.Horizontal = ..., kotlin/Boolean = ..., kotlin/Comparator<#A>? = ..., kotlin/Function1<#A, kotlin/String>? = ..., kotlin/String = ..., kotlin/Function3<#A, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit> = ...): com.davils.kiro.ui.components.datatable/DataTableColumn<#A> // com.davils.kiro.ui.components.datatable/DataTableColumn.copy|copy(kotlin.String;androidx.compose.ui.Alignment.Horizontal;kotlin.Boolean;kotlin.Comparator<1:0>?;kotlin.Function1<1:0,kotlin.String>?;kotlin.String;kotlin.Function3<1:0,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.datatable/DataTableColumn.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.datatable/DataTableColumn.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.components.datatable/DataTableColumn.toString|toString(){}[0]
@@ -2691,6 +2693,7 @@ final class <#A: kotlin/Any?> com.davils.kiro.ui.components.datatable/DataTableS
         final fun <get-sort>(): com.davils.kiro.ui.components.datatable/DataTableSort<#A>? // com.davils.kiro.ui.components.datatable/DataTableState.sort.<get-sort>|<get-sort>(){}[0]
 
     final fun filterBy(kotlin/String) // com.davils.kiro.ui.components.datatable/DataTableState.filterBy|filterBy(kotlin.String){}[0]
+    final fun isHidden(com.davils.kiro.ui.components.datatable/DataTableColumn<#A>): kotlin/Boolean // com.davils.kiro.ui.components.datatable/DataTableState.isHidden|isHidden(com.davils.kiro.ui.components.datatable.DataTableColumn<1:0>){}[0]
     final fun resize(kotlin/Int) // com.davils.kiro.ui.components.datatable/DataTableState.resize|resize(kotlin.Int){}[0]
     final fun showPage(kotlin/Int) // com.davils.kiro.ui.components.datatable/DataTableState.showPage|showPage(kotlin.Int){}[0]
     final fun sortBy(com.davils.kiro.ui.components.datatable/DataTableColumn<#A>) // com.davils.kiro.ui.components.datatable/DataTableState.sortBy|sortBy(com.davils.kiro.ui.components.datatable.DataTableColumn<1:0>){}[0]

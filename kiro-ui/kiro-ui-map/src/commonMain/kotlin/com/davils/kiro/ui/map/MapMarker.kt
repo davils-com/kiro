@@ -31,14 +31,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.core.focus.focusAnchor
 
 /**
  * A marker on a [Map] at [point]: by default a pin in the accent color whose tip lies on the point.
@@ -66,22 +71,28 @@ public fun MapScope.Marker(
     val style = mapViewStyle()
     var isOpen by remember { mutableStateOf(false) }
     val source = remember { MutableInteractionSource() }
+    val requester = remember { FocusRequester() }
     val isPressable = onClick != null || popup != null
     val clicking = Modifier.clickable(interactionSource = source, indication = null, role = Role.Button) {
         isOpen = !isOpen
         onClick?.invoke()
     }
     val closing = Modifier.onKeyEvent { event ->
-        val isClosing = event.key == Key.Escape && isOpen
+        val isClosing = event.key == Key.Escape && event.type == KeyEventType.KeyDown && isOpen
         if (isClosing) isOpen = false
+        if (isClosing) requester.requestFocus()
         isClosing
     }
-    val press = clicking.focusOutline(source = source, shape = CircleShape).then(closing)
+    val press = Modifier
+        .focusOutline(source = source, shape = CircleShape)
+        .focusRequester(requester)
+        .focusAnchor()
+        .then(clicking)
     val named = Modifier.semantics { this.contentDescription = contentDescription }
     val target = Modifier.sizeIn(minWidth = style.markerTarget, minHeight = style.markerTarget)
     val pressing = press.takeIf { isPressable } ?: Modifier
     Column(
-        modifier = modifier.at(point),
+        modifier = modifier.at(point).then(closing),
         verticalArrangement = Arrangement.spacedBy(style.popupGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

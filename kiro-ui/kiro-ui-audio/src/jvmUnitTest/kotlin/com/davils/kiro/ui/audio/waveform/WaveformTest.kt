@@ -78,6 +78,31 @@ class WaveformTest : FunSpec({
         seeks.shouldNotBeEmpty()
     }
 
+    test("stays within the clip when the arrow keys seek at its ends") {
+        val seeks = mutableListOf<Duration>()
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    Column {
+                        listOf(0f, 1f).forEach { progress ->
+                            Waveform(
+                                peaks = peaks,
+                                modifier = Modifier.testTag("$TAG$progress"),
+                                progress = progress,
+                                onSeek = { at -> seeks += at },
+                            )
+                        }
+                    }
+                }
+            }
+            onNodeWithTag("${TAG}0.0").requestFocus()
+            onNodeWithTag("${TAG}0.0").performKeyInput { pressKey(Key.DirectionLeft) }
+            onNodeWithTag("${TAG}1.0").requestFocus()
+            onNodeWithTag("${TAG}1.0").performKeyInput { pressKey(Key.DirectionRight) }
+        }
+        seeks shouldBe listOf(Duration.ZERO, peaks.duration)
+    }
+
     test("draws every layout and look with the time under the pointer") {
         listOf(Theme.light(), Theme.dark()).forEach { theme ->
             runComposeUiTest {

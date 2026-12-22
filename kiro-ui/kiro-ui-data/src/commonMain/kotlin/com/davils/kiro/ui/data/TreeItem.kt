@@ -41,7 +41,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -63,6 +62,7 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.focus.onOwnKeyEvent
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 
@@ -114,7 +114,7 @@ internal fun TreeItem(
             .onFocusChanged { focus -> if (focus.isFocused) actions.onFocused() }
             .focusRequester(actions.requester)
             .focusProperties { canFocus = actions.canFocus() }
-            .onPreviewKeyEvent(actions.onKey)
+            .onOwnKeyEvent(actions.onKey)
             .then(states)
             .focusAnchor()
             .then(clicking)

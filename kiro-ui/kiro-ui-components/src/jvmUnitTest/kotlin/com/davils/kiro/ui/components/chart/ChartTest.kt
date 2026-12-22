@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
@@ -147,6 +150,24 @@ class ChartTest : FunSpec({
                 hover(fractionX = 0.5f, fractionY = 0.5f)
                 onNodeWithText(FEBRUARY).assertExists()
                 onNodeWithText("305").assertExists()
+            }
+        }
+
+        test("drops the tooltip when its place is gone from the data") {
+            runComposeUiTest {
+                var data by mutableStateOf(months)
+                chart {
+                    BarChart(data = data) {
+                        categoryAxis()
+                        tooltip()
+                        bar(desktop)
+                    }
+                }
+                hover(fractionX = 0.9f, fractionY = 0.5f)
+                onNodeWithText("237").assertExists()
+                data = months.take(1)
+                waitForIdle()
+                onNodeWithText("237").assertDoesNotExist()
             }
         }
 

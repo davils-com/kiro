@@ -71,16 +71,15 @@ internal class KanbanMoves(private val board: KanbanController, private val styl
     }
 
     fun drop() {
-        val id = board.picked
-        val start = board.origin
-        val end = board.target
+        val start = board.picked?.let(::positionOf)
+        val end = start?.let(::targetFrom)
         reset()
-        val card = start?.let(::cardAt)?.takeIf { found -> found.id == id && end != null } ?: return
-        land(card = card, start = start, end = end ?: start)
+        val card = start?.let(::cardAt)
+        if (card != null && end != null) land(card = card, start = start, end = end)
     }
 
     fun cancel(isQuiet: Boolean) {
-        val start = board.origin
+        val start = board.picked?.let(::positionOf)
         val card = start?.let(::cardAt)
         reset()
         val said = card?.let { found -> style.cancelledText(found.title, columns[start.column].title) }
@@ -118,13 +117,18 @@ internal class KanbanMoves(private val board: KanbanController, private val styl
     }
 
     private fun step(key: KanbanKey) {
-        val start = board.origin ?: return
-        val from = board.target ?: start
+        val start = board.picked?.let(::positionOf) ?: return
+        val from = targetFrom(start)
         val next = grid.moveStep(origin = start, from = from, key = key)
         val column = columns[next.column]
         val count = column.cards.size + (1.takeIf { next.column != start.column } ?: 0)
         board.target = next
         board.message = style.positionText(column.title, next.index + 1, count)
+    }
+
+    private fun targetFrom(start: KanbanTarget): KanbanTarget {
+        val target = board.target?.let { at -> grid.settled(origin = start, target = at) }
+        return target ?: start
     }
 
     private fun walk(id: String, key: KanbanKey) {

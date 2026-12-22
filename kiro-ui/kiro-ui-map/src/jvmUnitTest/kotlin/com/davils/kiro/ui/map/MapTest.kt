@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.map
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -240,6 +242,26 @@ class MapTest : FunSpec({
             marker.performKeyInput { pressKey(Key.Escape) }
             mainClock.advanceTimeBy(SETTLE)
             onAllNodesWithText(PIER).fetchSemanticsNodes().size shouldBe 0
+        }
+    }
+
+    test("closes a popup by Escape from an element in it and gives the marker the focus back") {
+        runComposeUiTest {
+            showMap {
+                Marker(
+                    point = middle,
+                    contentDescription = HARBOUR,
+                    popup = { Box(modifier = Modifier.testTag(PIER).size(8.dp).focusable()) },
+                )
+            }
+            val marker = onNodeWithContentDescription(HARBOUR)
+            marker.performClick()
+            mainClock.advanceTimeBy(SETTLE)
+            onNodeWithTag(PIER).requestFocus()
+            onNodeWithTag(PIER).performKeyInput { pressKey(Key.Escape) }
+            mainClock.advanceTimeBy(SETTLE)
+            onNodeWithTag(PIER).assertDoesNotExist()
+            marker.assertIsFocused()
         }
     }
 

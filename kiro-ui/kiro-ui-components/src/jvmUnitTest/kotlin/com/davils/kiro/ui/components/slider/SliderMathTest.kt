@@ -73,6 +73,16 @@ class SliderMathTest : FunSpec({
         }
     }
 
+    context("thumbs in the wrong order or outside the range") {
+        test("move without an error") {
+            val values = listOf(HIGH, HALF, LOW)
+            moved(values = values, index = 1, value = QUARTER, range = range) shouldBe listOf(HIGH, HIGH, LOW)
+            val outside = listOf(-MAX, HALF, MAX * 2)
+            moved(values = outside, index = 1, value = -MAX, range = range)[1] shouldBe 0f
+            moved(values = outside, index = 1, value = MAX * 2, range = range)[1] shouldBe MAX
+        }
+    }
+
     context("keys") {
         test("step, page and jump to the ends") {
             key(Key.DirectionRight) shouldBe VALUE + 1

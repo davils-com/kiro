@@ -19,8 +19,10 @@ package com.davils.kiro.ui.core.focus
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.currentCompositeKeyHashCode
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.KeyEvent
 import com.davils.kiro.ui.core.focus.internal.FocusAnchorElement
 import com.davils.kiro.ui.core.focus.internal.InitialFocusElement
+import com.davils.kiro.ui.core.focus.internal.OwnKeyElement
 
 /**
  * Lets every [focusScope] around this element return the focus to it. Place it before the modifier that makes the
@@ -46,3 +48,14 @@ public fun Modifier.focusAnchor(key: String? = null): Modifier {
  * @since 1.0.0
  */
 public fun Modifier.initialFocus(): Modifier = this.then(InitialFocusElement)
+
+/**
+ * Calls [onKey] for a key only while this element itself has the focus, not while an element in it has it. A field or
+ * a button in a card keeps its keys that way. Place it before the modifier that makes the element focusable; the key
+ * arrives before that modifier sees it.
+ *
+ * @param onKey handles the key and returns whether it is used up.
+ * @return the modifier.
+ * @since 1.0.0
+ */
+public fun Modifier.onOwnKeyEvent(onKey: (event: KeyEvent) -> Boolean): Modifier = this.then(OwnKeyElement(onKey))

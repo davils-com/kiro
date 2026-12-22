@@ -554,6 +554,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Disabled items and separators in the sidebar tree of `kiro-ui-components`.** A disabled item keeps the focus of
   the keyboard, is drawn with the new `disabledAlpha` of `SidebarStyle` and is neither selected nor clicked;
   `separator()` draws a line between the nodes of a tree, of a branch and of the flyouts of the icon tree.
+- UI core: `Modifier.onOwnKeyEvent` takes keys only while the element itself has the focus, not an element inside it.
 
 ### Changed
 
@@ -679,3 +680,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The translation compiler refuses two names that become one in Kotlin wherever they stand**, also a message and a
   group. A group named like a type of the messages, such as `message`, gets the object `MessageTexts`. Numbers such as
   `007` or the smallest `Long` compile.
+- UI components: A chart no longer fails when its data gets shorter while the pointer is over a removed place, and a
+  slider with several thumbs no longer fails when its values are in the wrong order or outside its range.
+- UI components: `NumberInput` keeps the decimals of a very small step and of the start of its range.
+- UI components: A toast keeps its close button while the focus is on that button.
+- UI components: The arrow keys of a `Calendar` move past disabled days, a disabled day is never its stop of the Tab
+  key while the month has another one, and week numbers follow the Thursday of the week, also when it starts on Sunday.
+- UI components: `Carousel` and the shortcut of `SidebarProvider` leave keys to an element inside that uses them.
+- UI components: `Carousel` and `MessageScroller` jump instead of scrolling under reduced motion.
+- UI components: A `DataTable` keeps its order and its hidden columns when the application creates its columns anew.
+  Columns are told apart by the new `DataTableColumn.key`, by default the header; `DataTableState.isHidden` asks by it.
+- UI data: A `Kanban` board no longer fails when it changes while a card is picked up, and its cards and the rows of a
+  tree leave keys to a field or a button in them.
+- UI data: `Gantt` tells a drag to the callback of now instead of the one of its first drag.
+- UI data: Renaming a node of a `TreeView` leaves the focus where the user moved it.
+- UI media: `ImageCropper` no longer fails for a picture smaller than the least size of the selection.
+- UI media: `SignaturePad` takes a tap as a dot, such as the one of an i.
+- UI audio: Fading a clip no longer fails when another clip has fades longer than itself.
+- UI audio: `AudioPlayerState.play` starts the last track again after its end, and going back from the first track goes
+  to its start.
+- UI audio: The arrow keys of `Waveform` stay within the clip, and the wheel over `VolumeControl` no longer scrolls the
+  page around it.
+- UI map: A route over the date line goes the short way and shows on every copy of the world.
+- UI map: Zoom steps in quick succession add up instead of replacing each other.
+- UI map: Escape closes the popup of a marker from an element inside it as well, and the marker takes the focus back.
+- UI AI: The arrow and zoom keys of `NodeCanvas` leave the keys to a field inside a node.
+- UI code: `Terminal` no longer shows window titles, links and character set codes as text.

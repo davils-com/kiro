@@ -86,15 +86,15 @@ public fun <S : CalendarSelection<S>> Calendar(
     val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
     var focused by remember { mutableStateOf<LocalDate?>(null) }
     var requested by remember { mutableStateOf<LocalDate?>(null) }
-    val tabbable = focusTargetOf(month = month, candidates = listOf(focused, firstSelectedOf(selection), today))
+    val tabbable = focusTargetOf(month, listOf(focused, firstSelectedOf(selection), today), settings.isDisabled)
     val move = { date: LocalDate, key: Key ->
-        val next = movedBy(key = key, date = date, firstDayOfWeek = settings.firstDayOfWeek, isReversed = isReversed)
-        next?.let { target ->
-            state.show(target.yearMonth)
-            focused = target
-            requested = target
+        val target = movedBy(key = key, date = date, firstDayOfWeek = settings.firstDayOfWeek, isReversed = isReversed)
+        target?.let { goal -> enabledFrom(start = date, goal = goal, isDisabled = settings.isDisabled) }?.let { day ->
+            state.show(day.yearMonth)
+            focused = day
+            requested = day
         }
-        next != null
+        target != null
     }
     val frame = Modifier.width(IntrinsicSize.Max).background(style.container).padding(style.padding)
     Column(
@@ -108,7 +108,7 @@ public fun <S : CalendarSelection<S>> Calendar(
                 weeksOf(month = month, firstDayOfWeek = settings.firstDayOfWeek).forEach { week ->
                     Row(modifier = Modifier.padding(top = style.weekGap)) {
                         if (settings.isWeekNumberShown) {
-                            WeekNumber(text = settings.formatter.weekNumber(isoWeekOf(week.first())), style = style)
+                            WeekNumber(text = settings.formatter.weekNumber(isoWeekOf(thursdayOf(week))), style = style)
                         }
                         val view = MonthView(month = month, today = today, tabbable = tabbable, requested = requested)
                         cellsOf(

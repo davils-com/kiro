@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -71,6 +72,7 @@ internal fun GanttBar(bar: GanttBarState, chart: GanttChart, focus: GanttFocus) 
     val length = timeline.xOf(shown.end.plus(1, DateTimeUnit.DAY)) - start
     val width = maxOf(a = length.dp, b = style.barHeight)
     val dates = style.datesText(shown.start, shown.end)
+    val onChange by rememberUpdatedState(bar.onChange)
     val dragging = Modifier.pointerInput(feature, timeline, chart.isRtl) {
         var handle = GanttHandle.Body
         var amount = 0f
@@ -81,7 +83,7 @@ internal fun GanttBar(bar: GanttBarState, chart: GanttChart, focus: GanttFocus) 
                 amount = 0f
             },
             onDragEnd = {
-                draft?.takeIf { changed -> changed != feature }?.let(bar.onChange)
+                draft?.takeIf { changed -> changed != feature }?.let(onChange)
                 draft = null
             },
             onDragCancel = { draft = null },

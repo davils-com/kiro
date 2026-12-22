@@ -140,8 +140,18 @@ public class DataTableState<T>(pageSize: Int = DEFAULT_PAGE_SIZE) {
      */
     public fun toggleColumn(column: DataTableColumn<T>) {
         if (!column.isHideable) return
-        hidden = toggledIn(set = hidden, value = column)
+        val others = hidden.filterNot { found -> found.key == column.key }.toSet()
+        hidden = others.takeIf { isHidden(column) } ?: hidden + column
     }
+
+    /**
+     * Whether [column] is hidden. Columns are told apart by their [DataTableColumn.key].
+     *
+     * @param column the column.
+     * @return `true` when the table does not show it.
+     * @since 1.0.0
+     */
+    public fun isHidden(column: DataTableColumn<T>): Boolean = hidden.any { found -> found.key == column.key }
 
     /**
      * Selects a row or clears its selection.
@@ -179,7 +189,7 @@ public fun <T> rememberDataTableState(pageSize: Int = DEFAULT_PAGE_SIZE): DataTa
     remember { DataTableState(pageSize) }
 
 private fun <T> nextSort(current: DataTableSort<T>?, column: DataTableColumn<T>): DataTableSort<T>? {
-    if (current?.column != column) return DataTableSort(column = column, isDescending = false)
+    if (current?.column?.key != column.key) return DataTableSort(column = column, isDescending = false)
     return DataTableSort(column = column, isDescending = true).takeUnless { current.isDescending }
 }
 

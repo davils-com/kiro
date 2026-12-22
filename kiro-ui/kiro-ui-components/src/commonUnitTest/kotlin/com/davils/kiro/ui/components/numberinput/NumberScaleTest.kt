@@ -39,6 +39,15 @@ class NumberScaleTest : FunSpec({
         open.stepped(value = 5.0, count = 10).shouldBe(expected = 15.0)
     }
 
+    test("keeps the decimals of a small step and of the start of the range") {
+        val fine = NumberScale(range = 0.0..1.0, step = 0.00001)
+        val shifted = NumberScale(range = 0.25..9.0, step = 0.5)
+        val coarse = NumberScale(range = 0.0..1.0e9, step = 1.0e8)
+        fine.stepped(value = 0.5, count = 1).shouldBe(expected = 0.50001)
+        shifted.settled(value = 0.7).shouldBe(expected = 0.75)
+        coarse.settled(value = 2.6e8).shouldBe(expected = 3.0e8)
+    }
+
     test("starts from zero, or from the nearest end of the range, when there is no number") {
         open.stepped(value = null, count = 1).shouldBe(expected = 1.0)
         odd.stepped(value = null, count = 1).shouldBe(expected = 3.0)

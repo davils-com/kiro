@@ -16,16 +16,21 @@
 
 package com.davils.kiro.ui.audio.controls
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -40,6 +45,7 @@ import com.davils.kiro.ui.audio.AudioControlsStyles
 import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.RepeatMode
 import com.davils.kiro.ui.audio.fixture.FIRST
+import com.davils.kiro.ui.audio.fixture.TAG
 import com.davils.kiro.ui.audio.fixture.Themed
 import com.davils.kiro.ui.audio.fixture.coverOf
 import com.davils.kiro.ui.audio.fixture.tracks
@@ -168,6 +174,33 @@ class ControlsTest : FunSpec({
             iconOf(level = QUIET, style = style) shouldBe style.icons.quiet
             iconOf(level = MEDIUM, style = style) shouldBe style.icons.medium
             iconOf(level = 1f, style = style) shouldBe style.icons.loud
+        }
+    }
+
+    context("volume in a scrolled page") {
+        test("changes the volume with the wheel and leaves the page where it is") {
+            val actions = mutableListOf<AudioAction>()
+            val page = ScrollState(initial = 0)
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Column(modifier = Modifier.size(100.dp).verticalScroll(page)) {
+                            VolumeControl(
+                                state = AudioPlayerState(queue = tracks),
+                                onAction = { action -> actions += action },
+                                modifier = Modifier.testTag(TAG),
+                            )
+                            Spacer(modifier = Modifier.size(400.dp))
+                        }
+                    }
+                }
+                onNodeWithTag(TAG).performMouseInput { scroll(delta = 1f) }
+                waitForIdle()
+            }
+
+            actions.size shouldBe 1
+            page.value shouldBe 0
         }
     }
 

@@ -16,10 +16,14 @@
 
 package com.davils.kiro.ui.components.sidebar
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
@@ -182,6 +186,26 @@ class SidebarTest : FunSpec({
 
             clicked shouldBe HOME
             state.isOpen shouldBe true
+        }
+
+        test("leaves the shortcut to an element that uses it, such as an editor for bold text") {
+            val state = SidebarState()
+
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        SidebarProvider(state = state) {
+                            val editor = Modifier.testTag(TAG).size(8.dp).onKeyEvent { true }
+                            Box(modifier = editor.focusable())
+                        }
+                    }
+                }
+
+                onNodeWithTag(TAG).requestFocus()
+                onNodeWithTag(TAG).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.B) } }
+                waitForIdle()
+                state.isOpen shouldBe true
+            }
         }
 
         test("collapses to icons with the shortcut and shows tooltips") {

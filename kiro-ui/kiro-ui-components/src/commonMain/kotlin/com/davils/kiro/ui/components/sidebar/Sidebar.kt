@@ -48,7 +48,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -98,7 +98,7 @@ public fun SidebarProvider(
     style: SidebarStyle = sidebarStyle(),
     content: @Composable RowScope.() -> Unit,
 ) {
-    val shortcut = Modifier.onPreviewKeyEvent { event ->
+    val shortcut = Modifier.onKeyEvent { event ->
         val isModified = event.isCtrlPressed || event.isMetaPressed
         val isToggle = isShortcutEnabled && isModified && event.type == KeyEventType.KeyDown && event.key == Key.B
         if (isToggle) state.toggle()

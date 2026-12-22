@@ -28,6 +28,7 @@ import kotlinx.datetime.yearMonth
 
 private const val DAYS_IN_WEEK: Int = 7
 private const val THURSDAY_OFFSET: Int = 3
+private const val MAX_SEARCH: Int = 366
 
 private val dayMoves: Map<Key, (LocalDate, DayOfWeek) -> LocalDate> = mapOf(
     Key.DirectionLeft to { date, _ -> date - DatePeriod(days = 1) },
@@ -59,6 +60,8 @@ internal fun weeksOf(month: YearMonth, firstDayOfWeek: DayOfWeek): List<List<Loc
     return shown.map { week -> List(DAYS_IN_WEEK) { day -> week + DatePeriod(days = day) } }.toList()
 }
 
+internal fun thursdayOf(week: List<LocalDate>): LocalDate = week.first { date -> date.dayOfWeek == DayOfWeek.THURSDAY }
+
 internal fun isoWeekOf(date: LocalDate): Int {
     val thursday = date + DatePeriod(days = THURSDAY_OFFSET - (date.dayOfWeek.isoDayNumber - 1))
     return (thursday.dayOfYear - 1) / DAYS_IN_WEEK + 1
@@ -69,5 +72,21 @@ internal fun movedBy(key: Key, date: LocalDate, firstDayOfWeek: DayOfWeek, isRev
     return dayMoves[effective]?.invoke(date, firstDayOfWeek)
 }
 
-internal fun focusTargetOf(month: YearMonth, candidates: List<LocalDate?>): LocalDate =
-    candidates.firstOrNull { candidate -> candidate?.yearMonth == month } ?: month.firstDay
+internal fun enabledFrom(start: LocalDate, goal: LocalDate, isDisabled: (LocalDate) -> Boolean): LocalDate? {
+    val step = DatePeriod(days = (-1).takeIf { goal < start } ?: 1)
+    val onward = generateSequence(goal) { date -> date + step }.take(MAX_SEARCH)
+    val back = generateSequence(goal) { date -> date - step }.takeWhile { date -> date != start }
+    return onward.firstOrNull { date -> !isDisabled(date) } ?: back.firstOrNull { date -> !isDisabled(date) }
+}
+
+internal fun focusTargetOf(
+    month: YearMonth,
+    candidates: List<LocalDate?>,
+    isDisabled: (LocalDate) -> Boolean,
+): LocalDate {
+    val shown = candidates.filterNotNull().filter { candidate -> candidate.yearMonth == month }
+    val days = generateSequence(month.firstDay) { date -> date + DatePeriod(days = 1) }
+    val enabled = (shown.asSequence() + days.takeWhile { date -> date <= month.lastDay })
+        .firstOrNull { date -> !isDisabled(date) }
+    return enabled ?: shown.firstOrNull() ?: month.firstDay
+}

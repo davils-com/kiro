@@ -30,6 +30,9 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.takeOrElse
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToLong
 
 /**
  * A route on a [Map]: a line through [points] in their order, such as a path or a delivery round.
@@ -53,7 +56,7 @@ public fun MapScope.Route(
     val style = view.style
     val line = color.takeOrElse { style.routeColor }
     val drawn = Modifier.drawWithCache {
-        val xs = DoubleArray(points.size) { index -> worldXOf(points[index].longitude) }
+        val xs = connectedXsOf(points)
         val ys = DoubleArray(points.size) { index -> worldYOf(points[index].latitude) }
         val path = Path()
         val stroke = Stroke(
@@ -63,16 +66,34 @@ public fun MapScope.Route(
         )
         onDrawBehind {
             val camera = view.cameraOf(tileSize = style.tileSize.toPx())
-            path.reset()
-            xs.indices.forEach { index ->
-                val x = camera.screenXOf(worldX = xs[index], width = size.width)
-                val y = camera.screenYOf(worldY = ys[index], height = size.height)
-                if (index == 0) path.moveTo(x = x, y = y)
-                if (index > 0) path.lineTo(x = x, y = y)
+            worldsOf(xs = xs, camera = camera, width = size.width).forEach { world ->
+                path.reset()
+                xs.indices.forEach { index ->
+                    val x = camera.placeXOf(worldX = xs[index] + world, width = size.width)
+                    val y = camera.screenYOf(worldY = ys[index], height = size.height)
+                    if (index == 0) path.moveTo(x = x, y = y)
+                    if (index > 0) path.lineTo(x = x, y = y)
+                }
+                drawPath(path = path, color = line, style = stroke)
             }
-            drawPath(path = path, color = line, style = stroke)
         }
     }
     val hidden = Modifier.clearAndSetSemantics {}
     Spacer(modifier = Modifier.fillMaxSize().then(modifier).then(hidden.then(drawn)))
+}
+
+internal fun connectedXsOf(points: List<GeoPoint>): DoubleArray {
+    val xs = DoubleArray(points.size) { index -> worldXOf(points[index].longitude) }
+    for (index in 1 until xs.size) {
+        val distance = xs[index] - xs[index - 1]
+        xs[index] -= distance.roundToLong()
+    }
+    return xs
+}
+
+private fun worldsOf(xs: DoubleArray, camera: MapCamera, width: Float): IntRange {
+    val left = camera.worldXOf(screenX = 0f, width = width)
+    val right = camera.worldXOf(screenX = width, width = width)
+    val first = floor(left - (xs.maxOrNull() ?: 0.0)).toInt()
+    return first..ceil(right - (xs.minOrNull() ?: 0.0)).toInt()
 }

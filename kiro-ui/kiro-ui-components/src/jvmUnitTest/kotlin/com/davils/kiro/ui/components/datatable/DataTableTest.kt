@@ -71,6 +71,26 @@ class DataTableTest : FunSpec({
             state.sort?.isDescending shouldBe true
         }
 
+        test("keeps the order and the hidden columns when the columns are created anew") {
+            val state = DataTableState<String>()
+            val rows = listOf("a", "b")
+
+            fun column(suffix: String): DataTableColumn<String> {
+                val order = compareBy<String> { value -> value + suffix }
+                return DataTableColumn(header = EMAIL, comparator = order) { value -> Text(value) }
+            }
+
+            state.sortBy(column("1"))
+            state.sortBy(column("2"))
+            state.view(data = rows, columns = listOf(column("3"))).rows shouldBe listOf("b", "a")
+            state.sort?.isDescending shouldBe true
+            state.toggleColumn(column("4"))
+            state.isHidden(column("5")) shouldBe true
+            state.view(data = rows, columns = listOf(column("6"))).columns shouldBe emptyList()
+            state.toggleColumn(column("7"))
+            state.hidden shouldBe emptySet()
+        }
+
         test("shows a message without rows") {
             runComposeUiTest {
                 setContent {

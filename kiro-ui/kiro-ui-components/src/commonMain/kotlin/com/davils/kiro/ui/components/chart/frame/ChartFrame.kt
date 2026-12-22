@@ -84,7 +84,8 @@ internal fun ChartFrame(
     val items = target.legend()
     val source = remember { MutableInteractionSource() }
     val described = chart().description ?: summaryOf(target)
-    HoverAnnouncement(target = target, hover = hover, spec = tooltip)
+    val active = hover?.takeIf { found -> found.index < target.count }
+    HoverAnnouncement(target = target, hover = active, spec = tooltip)
     val pointer = Modifier.hoverInput { position -> hover = position?.let { point -> hoverAt(current, point) } }
     val keys = Modifier.onKeyEvent { event ->
         val step = steps[event.key].takeIf { event.type == KeyEventType.KeyDown && current.count > 0 }
@@ -106,8 +107,7 @@ internal fun ChartFrame(
                 .focusAnchor()
                 .focusable(enabled = tooltip != null, interactionSource = source),
         ) {
-            Canvas(modifier = Modifier.fillMaxSize()) { draw(hover?.index.takeIf { tooltip != null }, progress.value) }
-            val active = hover
+            Canvas(modifier = Modifier.fillMaxSize()) { draw(active?.index.takeIf { tooltip != null }, progress.value) }
             if (tooltip != null && active != null) {
                 TooltipLayer(
                     target = target,

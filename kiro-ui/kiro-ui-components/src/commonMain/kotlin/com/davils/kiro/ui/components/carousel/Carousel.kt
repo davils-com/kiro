@@ -35,7 +35,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +53,7 @@ import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.button.buttonStyle
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
+import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.IconGraphic
 import kotlinx.coroutines.launch
@@ -89,12 +90,11 @@ public fun Carousel(
     item: @Composable (Int) -> Unit,
 ) {
     require(itemsPerView >= 1) { "A carousel shows at least one item at a time, not $itemsPerView." }
-    val scope = rememberCoroutineScope()
     val sign = signOf(
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl && orientation == Orientation.Horizontal,
     )
-    val step: (Int) -> Unit = { delta -> scope.launch { state.animateScrollToPage(state.currentPage + delta) } }
-    val keys = Modifier.onPreviewKeyEvent { event ->
+    val step = stepOf(state)
+    val keys = Modifier.onKeyEvent { event ->
         val delta = keyDeltas[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
         delta?.let { amount -> step(amount * sign) }
         delta != null
@@ -142,6 +142,19 @@ public fun Carousel(
                 style = style,
                 onClick = { step(1) },
             )
+        }
+    }
+}
+
+@Composable
+private fun stepOf(state: PagerState): (Int) -> Unit {
+    val scope = rememberCoroutineScope()
+    val isReduced = theme.motion.isReduced
+    return { delta ->
+        scope.launch {
+            val page = state.targetPage + delta
+            if (isReduced) state.scrollToPage(page)
+            if (!isReduced) state.animateScrollToPage(page)
         }
     }
 }

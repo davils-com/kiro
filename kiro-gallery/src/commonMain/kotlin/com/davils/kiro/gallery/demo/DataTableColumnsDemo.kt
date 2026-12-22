@@ -51,7 +51,7 @@ internal fun DataTableColumnsDemo() {
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             hideable.forEach { column ->
                 LabelledControl(label = column.header) {
-                    Checkbox(checked = column !in state.hidden, onCheckedChange = { _ -> state.toggleColumn(column) })
+                    Checkbox(checked = !state.isHidden(column), onCheckedChange = { _ -> state.toggleColumn(column) })
                 }
             }
         }

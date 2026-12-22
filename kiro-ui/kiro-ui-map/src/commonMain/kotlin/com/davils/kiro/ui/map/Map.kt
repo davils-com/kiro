@@ -47,6 +47,7 @@ import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.lucide.LocateFixed
@@ -119,6 +120,7 @@ public fun Map(
     val tiled = Modifier.clipToBounds().mapTiles(view = view, tiles = tiles)
     val surface = modifier.then(tiled).then(moving)
     val focused = Modifier
+        .focusAnchor()
         .focusable(interactionSource = source)
         .focusOutline(source = source, shape = RectangleShape)
     CompositionLocalProvider(LocalMapView provides view) {

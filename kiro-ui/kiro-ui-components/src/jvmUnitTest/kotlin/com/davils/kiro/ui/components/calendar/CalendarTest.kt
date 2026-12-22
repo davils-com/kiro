@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isFocused
@@ -186,6 +187,27 @@ class CalendarTest : FunSpec({
                 onNode(isFocused()).performKeyInput { pressKey(Key.A) }
                 onNodeWithText("October 2026").assertExists()
                 onNodeWithContentDescription("Monday, October 26, 2026").assertExists()
+            }
+        }
+
+        test("moves the focus past disabled days") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalClock provides FixedClock, LocalTimeZone provides TimeZone.UTC) {
+                            Calendar(
+                                selection = CalendarSelection.Single(LocalDate(year = 2026, month = 11, day = 24)),
+                                onSelectionChange = {},
+                                options = CalendarOptions(isDisabled = { date -> date.day == DISABLED_DAY }),
+                            )
+                        }
+                    }
+                }
+
+                val start = onNodeWithContentDescription("Tuesday, November 24, 2026")
+                start.requestFocus()
+                start.performKeyInput { pressKey(Key.DirectionRight) }
+                onNodeWithContentDescription("Thursday, November 26, 2026").assertIsFocused()
             }
         }
 

@@ -16,7 +16,9 @@
 
 package com.davils.kiro.ui.data.treeview
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
@@ -72,6 +74,7 @@ private const val CARLA: String = "Carla"
 private const val GUEST: String = "Guest"
 private const val ARCHIVE: String = "Archive"
 private const val RENAME: String = "New name"
+private const val OUTSIDE: String = "outside"
 private const val ICON: String = "icon"
 private const val TRAILING: String = "trailing"
 private const val CHECK_X: Float = 34f
@@ -280,6 +283,27 @@ class TreeViewTest : FunSpec({
             }
 
             renamed shouldBe listOf("$TEAM=People")
+        }
+
+        test("leaves the focus where a click put it when that ends a renaming") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Column {
+                            TreeView(nodes = people, state = TreeState(), onRename = { _, _ -> })
+                            Box(modifier = Modifier.testTag(OUTSIDE).size(8.dp).focusable())
+                        }
+                    }
+                }
+
+                onNodeWithText(TEAM).requestFocus()
+                onRoot().performKeyInput { pressKey(Key.F2) }
+                onNodeWithContentDescription(RENAME).assertIsFocused()
+                onNodeWithTag(OUTSIDE).requestFocus()
+                waitForIdle()
+                onNodeWithContentDescription(RENAME).assertDoesNotExist()
+                onNodeWithTag(OUTSIDE).assertIsFocused()
+            }
         }
 
         test("allows no renaming without a callback") {

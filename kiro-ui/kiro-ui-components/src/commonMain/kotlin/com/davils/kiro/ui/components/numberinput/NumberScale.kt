@@ -40,11 +40,7 @@ public class NumberScale(
 ) {
     private val origin: Double get() = range.start.takeIf { start -> start.isFinite() } ?: 0.0
 
-    private val decimals: Int
-        get() {
-            val fraction = step.toString().substringAfter(delimiter = '.', missingDelimiterValue = "")
-            return fraction.trimEnd('0').length.coerceAtMost(maximumValue = MAX_DECIMALS)
-        }
+    private val decimals: Int get() = maxOf(a = decimalsOf(step), b = decimalsOf(origin))
 
     init {
         require(step > 0.0 && step.isFinite()) { "The step of a number scale must be positive and finite." }
@@ -78,4 +74,12 @@ public class NumberScale(
     override fun hashCode(): Int = listOf(range, step).hashCode()
 
     override fun toString(): String = "NumberScale(range=$range, step=$step)"
+
+    private fun decimalsOf(number: Double): Int {
+        val written = number.toString().lowercase()
+        val exponent = written.substringAfter(delimiter = 'e', missingDelimiterValue = "0").toInt()
+        val mantissa = written.substringBefore('e')
+        val fraction = mantissa.substringAfter(delimiter = '.', missingDelimiterValue = "").trimEnd('0')
+        return (fraction.length - exponent).coerceIn(minimumValue = 0, maximumValue = MAX_DECIMALS)
+    }
 }

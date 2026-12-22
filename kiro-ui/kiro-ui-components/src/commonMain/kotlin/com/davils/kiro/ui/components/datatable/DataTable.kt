@@ -171,13 +171,13 @@ private fun <T> TableRowScope.head(column: DataTableColumn<T>, state: DataTableS
 
 @Composable
 private fun <T> orderOf(column: DataTableColumn<T>, sort: DataTableSort<T>?): String? {
-    val active = sort?.takeIf { current -> current.column == column } ?: return null
+    val active = sort?.takeIf { current -> current.column.key == column.key } ?: return null
     val texts = ComponentTexts.dataTable
     return texts.descending.text().takeIf { active.isDescending } ?: texts.ascending.text()
 }
 
 private fun <T> sortIconOf(column: DataTableColumn<T>, sort: DataTableSort<T>?, style: DataTableStyle): IconGraphic {
-    val active = sort?.takeIf { current -> current.column == column }
+    val active = sort?.takeIf { current -> current.column.key == column.key }
     return active?.let { current -> style.descendingIcon.takeIf { current.isDescending } ?: style.ascendingIcon }
         ?: style.unsortedIcon
 }

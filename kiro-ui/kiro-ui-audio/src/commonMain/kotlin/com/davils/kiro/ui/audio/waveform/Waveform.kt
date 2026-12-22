@@ -100,7 +100,10 @@ public fun Waveform(
     }
     val keys = Modifier.onKeyEvent { event ->
         val step = stepKeys[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
-        step?.let { direction -> seek(peaks.duration * played.value.toDouble() + style.seekStep * direction) }
+        step?.let { direction ->
+            val target = peaks.duration * played.value.toDouble() + style.seekStep * direction
+            seek(target.coerceIn(minimumValue = Duration.ZERO, maximumValue = peaks.duration))
+        }
         step != null
     }
     val drawing = drawingOf(peaks = peaks, played = played, hovered = hovered, measurer = measurer, style = style)

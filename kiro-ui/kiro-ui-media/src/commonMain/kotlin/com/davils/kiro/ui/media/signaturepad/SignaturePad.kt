@@ -16,7 +16,9 @@
 
 package com.davils.kiro.ui.media.signaturepad
 
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -238,12 +240,15 @@ internal fun defaultSignaturePadStyle(theme: Theme): SignaturePadStyle {
 }
 
 private suspend fun PointerInputScope.awaitStrokes(builder: StrokeBuilder, onStroke: (SignatureStroke) -> Unit) {
-    detectDragGestures(
-        onDragStart = { offset -> builder.start(point = offset, size = size.toSize()) },
-        onDragEnd = { builder.finish(size = size.toSize())?.let(onStroke) },
-        onDragCancel = { builder.cancel() },
-    ) { pointer, _ ->
-        pointer.consume()
-        builder.add(point = pointer.position, size = size.toSize())
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        down.consume()
+        builder.start(point = down.position, size = size.toSize())
+        val isDone = drag(down.id) { pointer ->
+            pointer.consume()
+            builder.add(point = pointer.position, size = size.toSize())
+        }
+        if (isDone) builder.finish(size = size.toSize())?.let(onStroke)
+        if (!isDone) builder.cancel()
     }
 }

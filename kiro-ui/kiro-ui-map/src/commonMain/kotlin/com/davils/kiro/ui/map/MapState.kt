@@ -18,6 +18,7 @@ package com.davils.kiro.ui.map
 
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animate
+import androidx.compose.foundation.MutatorMutex
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -57,6 +58,10 @@ public class MapState(
     public var zoom: Double by mutableDoubleStateOf(zoom.coerceIn(minimumValue = minZoom, maximumValue = maxZoom))
         private set
 
+    private val zooming: MutatorMutex = MutatorMutex()
+
+    private var aim: Double? = null
+
     /**
      * The place in the middle of the map now.
      *
@@ -76,6 +81,7 @@ public class MapState(
         worldX = worldXOf(center.longitude).mod(1.0)
         worldY = worldYOf(center.latitude)
         this.zoom = zoom.coerceIn(minimumValue = minZoom, maximumValue = maxZoom)
+        aim = null
     }
 
     /**
@@ -86,13 +92,18 @@ public class MapState(
      */
     public fun zoomBy(levels: Double) {
         zoom = (zoom + levels).coerceIn(minimumValue = minZoom, maximumValue = maxZoom)
+        aim = null
     }
 
     internal suspend fun animateZoomBy(levels: Double, spec: AnimationSpec<Float>) {
-        val start = zoom.toFloat()
-        val target = (zoom + levels).coerceIn(minimumValue = minZoom, maximumValue = maxZoom).toFloat()
-        animate(initialValue = start, targetValue = target, animationSpec = spec) { value, _ ->
-            zoom = value.toDouble()
+        val target = ((aim ?: zoom) + levels).coerceIn(minimumValue = minZoom, maximumValue = maxZoom)
+        aim = target
+        zooming.mutate {
+            aim = target
+            animate(initialValue = zoom.toFloat(), targetValue = target.toFloat(), animationSpec = spec) { value, _ ->
+                if (aim == target) zoom = value.toDouble()
+            }
+            if (aim == target) aim = null
         }
     }
 

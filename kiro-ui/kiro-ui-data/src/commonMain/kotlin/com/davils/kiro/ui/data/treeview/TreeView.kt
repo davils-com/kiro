@@ -121,10 +121,10 @@ public fun TreeView(
         val rename = onRename?.takeIf { renaming.editing == row.id }
         if (rename == null) Text(text = row.node.label, modifier = Modifier.weight(weight = 1f, fill = true))
         rename?.let { change ->
-            RenameField(label = row.node.label, style = style) { label ->
+            RenameField(label = row.node.label, style = style) { label, isByKey ->
                 renamed(row = row, label = label, onRename = change)
                 renaming.editing = null
-                focus.move(row.id)
+                if (isByKey) focus.move(row.id)
             }
         }
         trailing(row.node)
@@ -150,19 +150,23 @@ private fun RowCheck(state: ToggleableState, isEnabled: Boolean, style: TreeView
 }
 
 @Composable
-private fun RowScope.RenameField(label: String, style: TreeViewStyle, onDone: (String?) -> Unit) {
+private fun RowScope.RenameField(
+    label: String,
+    style: TreeViewStyle,
+    onDone: (label: String?, isByKey: Boolean) -> Unit,
+) {
     val requester = remember { FocusRequester() }
     val field = rememberTextFieldState(initialText = label, initialSelection = TextRange(start = 0, end = label.length))
     var hasFocus by remember { mutableStateOf(false) }
     var isDone by remember { mutableStateOf(false) }
-    val finish = { text: String? ->
+    val finish = { text: String?, isByKey: Boolean ->
         val isFirst = !isDone
         isDone = true
-        if (isFirst) onDone(text)
+        if (isFirst) onDone(text, isByKey)
     }
     LaunchedEffect(key1 = requester) { requester.requestFocus() }
     val watching = Modifier.onFocusChanged { focus ->
-        if (hasFocus && !focus.isFocused) finish(field.text.toString())
+        if (hasFocus && !focus.isFocused) finish(field.text.toString(), false)
         hasFocus = focus.isFocused
     }
     BasicTextField(
@@ -182,12 +186,12 @@ private fun RowScope.RenameField(label: String, style: TreeViewStyle, onDone: (S
     )
 }
 
-private fun keyOf(event: KeyEvent, value: String, finish: (String?) -> Unit): Boolean {
+private fun keyOf(event: KeyEvent, value: String, finish: (label: String?, isByKey: Boolean) -> Unit): Boolean {
     val isDown = event.type == KeyEventType.KeyDown
     val isCommit = isDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)
     val isCancel = isDown && event.key == Key.Escape
-    if (isCommit) finish(value)
-    if (isCancel) finish(null)
+    if (isCommit) finish(value, true)
+    if (isCancel) finish(null, true)
     return isCommit || isCancel
 }
 

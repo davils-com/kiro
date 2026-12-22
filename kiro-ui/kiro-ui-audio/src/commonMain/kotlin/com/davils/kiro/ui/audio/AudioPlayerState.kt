@@ -144,7 +144,7 @@ public class AudioPlayerState(
      */
     public fun apply(action: AudioAction) {
         when (action) {
-            AudioAction.Play -> isPlaying = track != null
+            AudioAction.Play -> play()
             AudioAction.Pause -> isPlaying = false
             AudioAction.Next -> skip(step = 1)
             AudioAction.Previous -> back()
@@ -198,6 +198,12 @@ public class AudioPlayerState(
         buffered = Duration.ZERO
     }
 
+    private fun play() {
+        val playing = track
+        isPlaying = playing != null
+        if (playing != null && position >= playing.duration) position = Duration.ZERO
+    }
+
     private fun cycleRepeat() {
         val modes = RepeatMode.entries
         repeat = modes[(repeat.ordinal + 1) % modes.size]
@@ -212,7 +218,8 @@ public class AudioPlayerState(
     }
 
     private fun back() {
-        if (position > restartThreshold) {
+        val isFirst = order.indexOf(current) <= 0 && repeat != RepeatMode.All
+        if (position > restartThreshold || isFirst) {
             position = Duration.ZERO
             return
         }

@@ -65,10 +65,10 @@ internal fun nearestIndex(values: List<Float>, value: Float): Int {
 }
 
 internal fun moved(values: List<Float>, index: Int, value: Float, range: ClosedFloatingPointRange<Float>): List<Float> {
-    val lower = values.getOrNull(index - 1) ?: range.start
-    val upper = values.getOrNull(index + 1) ?: range.endInclusive
+    val lower = values.getOrNull(index - 1)?.coerceIn(range) ?: range.start
+    val upper = values.getOrNull(index + 1)?.coerceIn(range) ?: range.endInclusive
     val updated = values.toMutableList()
-    updated[index] = value.coerceIn(minimumValue = lower, maximumValue = upper)
+    updated[index] = value.coerceIn(minimumValue = lower, maximumValue = maxOf(a = lower, b = upper))
     return updated.toList()
 }
 

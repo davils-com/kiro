@@ -28,18 +28,22 @@ package com.davils.kiro.ui.components.datatable
  */
 public fun <T> DataTableState<T>.view(data: List<T>, columns: List<DataTableColumn<T>>): DataTableView<T> {
     val filtered = filtered(data = data, columns = columns, text = filter)
-    val sorted = sorted(rows = filtered, sort = sort)
+    val latest = sort?.let { active -> active.copy(column = columnOf(columns = columns, column = active.column)) }
+    val sorted = sorted(rows = filtered, sort = latest)
     val pageCount = maxOf(a = (sorted.size + pageSize - 1) / pageSize, b = 1)
     val current = page.coerceIn(minimumValue = 0, maximumValue = pageCount - 1)
     val start = current * pageSize
     return DataTableView(
         rows = sorted.subList(fromIndex = start, toIndex = minOf(a = start + pageSize, b = sorted.size)),
-        columns = columns.filterNot { column -> column in hidden },
+        columns = columns.filterNot(::isHidden),
         rowCount = sorted.size,
         page = current,
         pageCount = pageCount,
     )
 }
+
+private fun <T> columnOf(columns: List<DataTableColumn<T>>, column: DataTableColumn<T>): DataTableColumn<T> =
+    columns.firstOrNull { found -> found.key == column.key } ?: column
 
 private fun <T> filtered(data: List<T>, columns: List<DataTableColumn<T>>, text: String): List<T> {
     val texts = columns.mapNotNull { column -> column.filterText }

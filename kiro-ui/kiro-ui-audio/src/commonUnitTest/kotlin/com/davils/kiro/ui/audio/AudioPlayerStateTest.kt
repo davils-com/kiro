@@ -77,6 +77,25 @@ class AudioPlayerStateTest : FunSpec({
             state.repeat shouldBe RepeatMode.Off
         }
 
+        test("plays the last track again after its end") {
+            val state = stateOf()
+            state.apply(AudioAction.Select(TrackId(THIRD)))
+            state.advance(5.minutes)
+            state.isPlaying shouldBe false
+            state.apply(AudioAction.Play)
+            state.position shouldBe Duration.ZERO
+            state.isPlaying shouldBe true
+        }
+
+        test("goes to the start of the first track instead of its end") {
+            val state = stateOf()
+            state.apply(AudioAction.Play)
+            state.advance(1.seconds)
+            state.apply(AudioAction.Previous)
+            state.position shouldBe Duration.ZERO
+            state.isPlaying shouldBe true
+        }
+
         test("restarts a track that already played before going back") {
             val state = stateOf()
             state.apply(AudioAction.Select(TrackId(SECOND)))

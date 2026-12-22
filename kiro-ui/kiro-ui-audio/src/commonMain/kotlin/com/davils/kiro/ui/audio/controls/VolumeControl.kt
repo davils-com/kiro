@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.audio.AudioAction
@@ -71,6 +72,7 @@ public fun VolumeControl(
     Row(
         modifier = modifier.onPointerEvent(PointerEventType.Scroll) { event ->
             onAction(AudioAction.Volume(level - wheelOf(event) * style.volumeWheelStep))
+            event.changes.forEach(PointerInputChange::consume)
         },
         horizontalArrangement = Arrangement.spacedBy(style.gap / 2),
         verticalAlignment = Alignment.CenterVertically,

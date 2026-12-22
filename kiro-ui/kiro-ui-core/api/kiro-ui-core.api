@@ -395,6 +395,7 @@ public final class com/davils/kiro/ui/core/elevation/Shadows$Companion {
 public final class com/davils/kiro/ui/core/focus/FocusAnchorsKt {
 	public static final fun focusAnchor (Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
 	public static final fun initialFocus (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+	public static final fun onOwnKeyEvent (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/davils/kiro/ui/core/focus/FocusRegions {

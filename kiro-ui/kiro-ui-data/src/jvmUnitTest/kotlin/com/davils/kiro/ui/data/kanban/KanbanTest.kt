@@ -16,6 +16,9 @@
 
 package com.davils.kiro.ui.data.kanban
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -25,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -33,6 +37,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -193,6 +198,25 @@ class KanbanTest : FunSpec({
             }
         }
 
+        test("leave the keys to an element in the card that has the focus") {
+            val opened = runLoggingComposeUiTest<String> { log ->
+                setContent {
+                    Themed {
+                        Kanban(columns = start, onMove = {}, onOpen = { card -> log(card.title) }) { card ->
+                            val field = Modifier.testTag(card.title).size(8.dp).onKeyEvent { true }
+                            Box(modifier = field.focusable())
+                        }
+                    }
+                }
+
+                val field = onNodeWithTag(PLAN, useUnmergedTree = true)
+                field.requestFocus()
+                field.performKeyInput { pressKey(Key.Enter) }
+            }
+
+            opened.shouldBeEmpty()
+        }
+
         test("put a picked card back where it was on Escape or when the focus leaves, and drop it in place") {
             val moves = runLoggingComposeUiTest<KanbanMove> { log ->
                 setContent { Themed { Kanban(columns = start, onMove = log) } }
@@ -209,6 +233,24 @@ class KanbanTest : FunSpec({
             }
 
             moves.shouldBeEmpty()
+        }
+
+        test("drop a picked card where it can still go when the board changes meanwhile") {
+            val moves = runLoggingComposeUiTest<KanbanMove> { log ->
+                var columns by mutableStateOf(start)
+                setContent { Themed { Kanban(columns = columns, onMove = log) } }
+
+                onNode(hasStateDescription(FIRST)).requestFocus()
+                onRoot().performKeyInput { pressKey(Key.Spacebar) }
+                onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+                onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+                columns = start.take(1)
+                waitForIdle()
+                onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+                onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            }
+
+            moves shouldBe listOf(KanbanMove(cardId = PLAN, fromColumn = TODO, toColumn = TODO, toIndex = 1))
         }
 
         test("move a card to the end of another column, mirrored in a language read from right to left") {

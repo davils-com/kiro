@@ -34,7 +34,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -47,6 +46,7 @@ import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.focus.onOwnKeyEvent
 import com.davils.kiro.ui.data.pressableCursor
 
 private const val RAISED: Float = 1f
@@ -97,7 +97,7 @@ internal fun KanbanCardBox(
             .onFocusChanged { focus -> watch(board = board, moves = moves, id = id, isFocused = focus.isFocused) }
             .focusRequester(requester)
             .focusProperties { canFocus = board.canFocus(id = id, stop = actions.stop) }
-            .onPreviewKeyEvent { event -> keyOf(event = event, id = id, actions = actions) }
+            .onOwnKeyEvent { event -> keyOf(event = event, id = id, actions = actions) }
             .then(clicking)
             .then(described)
             .padding(all = style.cardPadding),

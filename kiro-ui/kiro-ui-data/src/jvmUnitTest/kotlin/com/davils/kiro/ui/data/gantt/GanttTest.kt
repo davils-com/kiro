@@ -18,6 +18,9 @@ package com.davils.kiro.ui.data.gantt
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
@@ -249,6 +252,41 @@ class GanttTest : FunSpec({
     }
 
     context("the pointer") {
+        test("tells the callback of now about a drag") {
+            val changes = runLoggingComposeUiTest<String> { log ->
+                var name by mutableStateOf("old")
+                setContent {
+                    val current = name
+                    Themed {
+                        CompositionLocalProvider(LocalDensity provides Density(density = 1f)) {
+                            Gantt(
+                                features = plan,
+                                onChange = { _ -> log(current) },
+                                modifier = Modifier.width(WIDE.dp),
+                                range = GanttRange.Daily,
+                            )
+                        }
+                    }
+                }
+
+                fun drag() {
+                    val _ = onNodeWithContentDescription(DESIGN).performMouseInput {
+                        moveTo(center)
+                        press()
+                        moveBy(Offset(x = DAY, y = 0f))
+                        moveBy(Offset(x = DAY, y = 0f))
+                        release()
+                    }
+                }
+                drag()
+                name = "new"
+                waitForIdle()
+                drag()
+            }
+
+            changes shouldBe listOf("old", "new")
+        }
+
         test("drags a bar to other days and drags its end to change its last day") {
             val changes = runLoggingComposeUiTest<GanttFeature> { log ->
                 setContent {

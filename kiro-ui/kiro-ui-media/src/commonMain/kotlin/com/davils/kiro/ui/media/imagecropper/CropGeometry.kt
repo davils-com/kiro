@@ -24,8 +24,8 @@ import kotlin.math.abs
 
 internal class CropGeometry(private val ratio: Float?, private val least: Size) {
     fun fitted(rect: Rect): Rect {
-        val width = rect.width.coerceIn(minimumValue = least.width, maximumValue = 1f)
-        val height = rect.height.coerceIn(minimumValue = least.height, maximumValue = 1f)
+        val width = rect.width.within(least = least.width, most = 1f)
+        val height = rect.height.within(least = least.height, most = 1f)
         val size = ratio?.let { proportion -> inRatio(width = minOf(a = width, b = height * proportion)) }
             ?: Size(width = width, height = height)
         return inside(around(center = rect.center, size = size))
@@ -35,8 +35,8 @@ internal class CropGeometry(private val ratio: Float?, private val least: Size) 
 
     fun scaled(rect: Rect, delta: Float): Rect {
         val start = fitted(rect)
-        val width = (start.width + delta).coerceIn(minimumValue = least.width, maximumValue = 1f)
-        val height = (start.height * width / start.width).coerceIn(minimumValue = least.height, maximumValue = 1f)
+        val width = (start.width + delta).within(least = least.width, most = 1f)
+        val height = (start.height * width / start.width).within(least = least.height, most = 1f)
         val fitting = ratio?.let { proportion -> minOf(a = width, b = height * proportion) }
         val size = fitting?.let { wide -> inRatio(width = wide) } ?: Size(width = width, height = height)
         return inside(around(center = start.center, size = size))
@@ -48,8 +48,8 @@ internal class CropGeometry(private val ratio: Float?, private val least: Size) 
             width = anchor.x.takeIf { corner.isLeft } ?: 1f - anchor.x,
             height = anchor.y.takeIf { corner.isTop } ?: 1f - anchor.y,
         )
-        val width = abs(point.x - anchor.x).coerceIn(minimumValue = least.width, maximumValue = room.width)
-        val height = abs(point.y - anchor.y).coerceIn(minimumValue = least.height, maximumValue = room.height)
+        val width = abs(point.x - anchor.x).within(least = least.width, most = room.width)
+        val height = abs(point.y - anchor.y).within(least = least.height, most = room.height)
         val size = ratio?.let { proportion -> pulled(width = width, height = height, room = room, ratio = proportion) }
             ?: Size(width = width, height = height)
         val left = (anchor.x - size.width).takeIf { corner.isLeft } ?: anchor.x
@@ -82,6 +82,8 @@ internal fun pictureIn(area: Size, intrinsic: Size): Rect {
 
 internal fun fractionRatio(aspectRatio: Float?, picture: Rect): Float? =
     aspectRatio?.takeIf { picture.width > 0f && picture.height > 0f }?.times(picture.height / picture.width)
+
+private fun Float.within(least: Float, most: Float): Float = coerceAtLeast(least).coerceAtMost(most)
 
 private fun around(center: Offset, size: Size): Rect =
     Rect(offset = Offset(x = center.x - size.width / 2f, y = center.y - size.height / 2f), size = size)

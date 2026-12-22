@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
  * @property comparator the order of the rows when the column sorts them, or `null` for a column that cannot sort.
  * @property filterText returns the text of a row that the filter of the table is matched against, or `null` for a
  * column the filter ignores.
+ * @property key tells the column apart from the others, so that a sorted or hidden column stays so when its lambdas are
+ * created anew; by default its [header]. Two columns with the same header need a key each.
  * @property cell draws the cell of a row.
  * @since 1.0.0
  */
@@ -41,6 +43,7 @@ public class DataTableColumn<T>(
     public val isHideable: Boolean = true,
     public val comparator: Comparator<T>? = null,
     public val filterText: ((T) -> String)? = null,
+    public val key: String = header,
     public val cell: @Composable (T) -> Unit,
 ) {
     /**
@@ -54,6 +57,7 @@ public class DataTableColumn<T>(
         isHideable: Boolean = this.isHideable,
         comparator: Comparator<T>? = this.comparator,
         filterText: ((T) -> String)? = this.filterText,
+        key: String = this.key,
         cell: @Composable (T) -> Unit = this.cell,
     ): DataTableColumn<T> = DataTableColumn(
         header = header,
@@ -61,6 +65,7 @@ public class DataTableColumn<T>(
         isHideable = isHideable,
         comparator = comparator,
         filterText = filterText,
+        key = key,
         cell = cell,
     )
 
@@ -74,6 +79,7 @@ public class DataTableColumn<T>(
         "isHideable=$isHideable, " +
         "comparator=${comparator ?: "null"}, " +
         "filterText=${filterText ?: "null"}, " +
+        "key=$key, " +
         "cell=$cell)"
 
     private fun values(): List<Any?> = listOf(
@@ -82,6 +88,7 @@ public class DataTableColumn<T>(
         isHideable,
         comparator,
         filterText,
+        key,
         cell,
     )
 }

@@ -45,6 +45,16 @@ class FocusElementsTest : FunSpec({
         InitialFocusElement.hashCode() shouldNotBe TextInputElement.hashCode()
     }
 
+    test("an element for own keys is equal only for the same handler") {
+        val first = OwnKeyElement { true }
+        val second = OwnKeyElement { false }
+
+        first shouldBe first
+        first shouldNotBe second
+        first.hashCode() shouldBe first.hashCode()
+        namesOf(first) shouldBe emptyList()
+    }
+
     test("the elements show their values to the inspector, but never a key") {
         namesOf(FocusScopeElement(state = state, isEnabled = true, isEntered = false)) shouldBe
             listOf("state", "isEnabled", "isEntered")

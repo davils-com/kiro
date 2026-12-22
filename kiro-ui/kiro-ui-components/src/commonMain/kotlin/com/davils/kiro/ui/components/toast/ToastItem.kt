@@ -29,7 +29,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,10 +44,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -89,7 +90,7 @@ internal fun ToastItem(
     val remaining = rememberTimer(toast = toast, isPaused = isPaused, style = style, onDone = onDismiss)
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
-    val isFocused by source.collectIsFocusedAsState()
+    var hasFocus by remember { mutableStateOf(false) }
     val status = style.statuses[toast.type]
     val face = faceOf(status = status.takeIf { options.isRich }, style = style)
     CompositionLocalProvider(LocalContentColor provides face.content) {
@@ -100,13 +101,14 @@ internal fun ToastItem(
                     .boxShadow(shape = style.shape, shadow = style.shadow)
                     .then(surfaceOf(face = face, style = style))
                     .hoverable(interactionSource = source)
+                    .onFocusChanged { focus -> hasFocus = focus.hasFocus }
                     .focusAnchor()
                     .focusable(interactionSource = source)
                     .announced(text = spokenOf(toast), urgency = urgencyOf(toast.type)),
             ),
         ) {
             ToastBody(toast = toast, status = status, onDismiss = onDismiss, style = style)
-            val isCloseShown = toast.isDismissible && (options.isCloseButtonShown || isHovered || isFocused)
+            val isCloseShown = toast.isDismissible && (options.isCloseButtonShown || isHovered || hasFocus)
             if (isCloseShown) {
                 CloseButton(style = style, modifier = Modifier.align(Alignment.TopEnd), onClick = onDismiss)
             }

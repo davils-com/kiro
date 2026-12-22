@@ -102,6 +102,17 @@ class TimelineStateTest : FunSpec({
         state.duration shouldBe 12.seconds
     }
 
+    test("fades a clip beside one whose fades are longer than itself") {
+        val broken = clipOf(id = "broken").copy(length = 1.seconds, fadeIn = 3.seconds, fadeOut = 3.seconds)
+        val lane = lanesOf().first()
+        val lanes = listOf(lane.copy(clips = listOf(clipOf(id = "a"), broken)))
+        val state = TimelineState(lanes = lanes)
+        state.apply(TimelineAction.Fade(a, ClipEdge.Start, 1.seconds))
+        state.clip(a).fadeIn shouldBe 1.seconds
+        state.apply(TimelineAction.Fade(broken.id, ClipEdge.End, 1.seconds))
+        state.clip(broken.id).fadeOut shouldBe Duration.ZERO
+    }
+
     test("trims the start within the recording and the shortest length") {
         val state = TimelineState(lanes = lanesOf())
         state.apply(TimelineAction.Trim(a, ClipEdge.Start, 3.seconds))

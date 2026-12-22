@@ -186,7 +186,10 @@ public class TimelineState(
     private fun change(id: ClipId, change: (Clip) -> Clip) {
         lanes = lanes.map { lane ->
             lane.copy(
-                clips = lane.clips.map { clip -> change(clip).takeIf { clip.id == id && !clip.isLocked } ?: clip },
+                clips = lane.clips.map { clip ->
+                    val isChanged = clip.id == id && !clip.isLocked
+                    clip.takeUnless { isChanged } ?: change(clip)
+                },
             )
         }
     }
@@ -226,13 +229,13 @@ public class TimelineState(
     private fun faded(clip: Clip, edge: ClipEdge, length: Duration): Clip = when (edge) {
         ClipEdge.Start -> {
             clip.copy(
-                fadeIn = length.coerceIn(minimumValue = Duration.ZERO, maximumValue = clip.length - clip.fadeOut),
+                fadeIn = length.coerceAtMost(clip.length - clip.fadeOut).coerceAtLeast(Duration.ZERO),
             )
         }
 
         ClipEdge.End -> {
             clip.copy(
-                fadeOut = length.coerceIn(minimumValue = Duration.ZERO, maximumValue = clip.length - clip.fadeIn),
+                fadeOut = length.coerceAtMost(clip.length - clip.fadeIn).coerceAtLeast(Duration.ZERO),
             )
         }
     }

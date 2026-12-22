@@ -25,7 +25,13 @@ private const val DIRECT: Int = 2
 private const val DIRECT_LENGTH: Int = 4
 private const val INDEXED_LENGTH: Int = 2
 private const val PALETTE_SIZE: Int = 16
+private const val BELL: Char = '\u0007'
+private const val TERMINATOR: Char = '\\'
+private const val CHARSET_LENGTH: Int = 3
 private val finals: CharRange = '@'..'~'
+private val strings: Set<Char?> = setOf(']', 'P', 'X', '^', '_')
+private val charsets: Set<Char?> = setOf('(', ')', '*', '+', '-', '.', '/', '#', ' ')
+private val singles: Set<Char?> = setOf('7', '8', '=', '>', 'c', 'D', 'E', 'H', 'M', 'N', 'O', 'Z', '\\')
 private val lengths: Map<Int, Int> = mapOf(INDEXED to INDEXED_LENGTH, DIRECT to DIRECT_LENGTH)
 
 internal fun ansiSpansOf(line: String): List<AnsiSpan> {
@@ -56,7 +62,25 @@ internal fun plainTextOf(line: String): String = ansiSpansOf(line).joinToString(
 
 private fun sequenceAt(line: String, index: Int): AnsiSequence? {
     if (line[index] != ESCAPE) return null
-    return controlAt(line = line, index = index) ?: AnsiSequence(end = index + 1, final = ESCAPE, codes = emptyList())
+    return controlAt(line = line, index = index) ?: skippedAt(line = line, index = index)
+}
+
+private fun skippedAt(line: String, index: Int): AnsiSequence {
+    val kind = line.getOrNull(index + 1)
+    val ends = listOf(
+        endOfString(line = line, start = index + 2).takeIf { kind in strings },
+        (index + CHARSET_LENGTH).takeIf { kind in charsets },
+        (index + 2).takeIf { kind in singles },
+    )
+    val end = ends.firstNotNullOfOrNull { found -> found } ?: index + 1
+    return AnsiSequence(end = end.coerceAtMost(line.length), final = ESCAPE, codes = emptyList())
+}
+
+private fun endOfString(line: String, start: Int): Int {
+    val end = (start until line.length).firstOrNull { at -> line[at] == BELL || line[at] == ESCAPE }
+        ?: return line.length
+    val isLong = line[end] == ESCAPE && line.getOrNull(end + 1) == TERMINATOR
+    return end + (2.takeIf { isLong } ?: 1.takeIf { line[end] == BELL } ?: 0)
 }
 
 private fun controlAt(line: String, index: Int): AnsiSequence? {

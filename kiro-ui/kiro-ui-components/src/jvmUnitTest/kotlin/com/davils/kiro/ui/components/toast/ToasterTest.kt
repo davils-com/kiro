@@ -18,9 +18,13 @@ package com.davils.kiro.ui.components.toast
 
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasRequestFocusAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -38,6 +42,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.seconds
 
+private const val CLOSE: String = "Close"
 private const val SAVED: String = "Event has been created"
 private const val WAIT_MILLIS: Long = 4500
 private const val OFFSET: Int = 24
@@ -198,6 +203,21 @@ class ToasterTest : FunSpec({
             }
 
             isUndone shouldBe true
+        }
+
+        test("keeps the close button while the focus is on it") {
+            val toaster = ToasterState()
+            runComposeUiTest {
+                setContent { Themed(theme = reducedMotion) { Toaster(toaster = toaster) } }
+                toaster.show(title = SAVED, duration = null)
+                waitForIdle()
+
+                onAllNodes(hasRequestFocusAction())[0].requestFocus()
+                waitForIdle()
+                onNodeWithContentDescription(CLOSE).requestFocus()
+                waitForIdle()
+                onNodeWithContentDescription(CLOSE).assertIsFocused()
+            }
         }
 
         test("spins the loading icon with motion") {

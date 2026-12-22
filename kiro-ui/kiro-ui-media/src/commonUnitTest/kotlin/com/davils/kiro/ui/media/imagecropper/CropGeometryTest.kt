@@ -83,6 +83,14 @@ class CropGeometryTest : FunSpec({
         free.pulling(corner = CropCorner.BottomLeft, to = "10 50") shouldBe "10 20 40 50"
     }
 
+    test("a picture smaller than the least size is taken as a whole") {
+        val tiny = CropGeometry(ratio = null, least = Size(width = WIDE, height = LEAST))
+
+        tiny.fitted(rect(SMALL)).text() shouldBe "0 20 100 40"
+        tiny.scaled(rect = rect(SMALL), delta = LARGE_STEP).text() shouldBe "0 20 100 40"
+        tiny.pulling(corner = CropCorner.BottomRight, to = "90 80") shouldBe "0 20 100 80"
+    }
+
     test("a corner keeps the aspect ratio and the room of the picture") {
         val square = CropGeometry(ratio = 1f, least = Size(width = LEAST, height = LEAST))
 

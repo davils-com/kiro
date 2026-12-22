@@ -16,6 +16,8 @@
 
 package com.davils.kiro.ui.ai.canvas
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -129,6 +131,33 @@ class NodeCanvasTest : FunSpec({
                 waitForIdle()
                 val step = reducedMotion.spacing(steps = 2f)
                 nodes.first().position shouldBe DpOffset(x = 40.dp + step, y = 60.dp + step)
+            }
+        }
+
+        test("leaves the keys to an element in a node that has the focus") {
+            val state = NodeCanvasState()
+            val moves = mutableListOf<String>()
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        NodeCanvas(
+                            nodes = startNodes(),
+                            edges = link,
+                            onNodeMove = { id, _ -> moves += id },
+                            modifier = Modifier.size(width = WIDTH.dp, height = HEIGHT.dp),
+                            state = state,
+                        ) { node -> Box(modifier = Modifier.testTag(node.label).size(8.dp).focusable()) }
+                    }
+                }
+
+                val field = onNodeWithTag(SOURCE, useUnmergedTree = true)
+                field.requestFocus()
+                field.performKeyInput { pressKey(Key.DirectionRight) }
+                field.performKeyInput { pressKey(Key.Equals) }
+                waitForIdle()
+                moves shouldBe emptyList()
+                state.zoom shouldBe 1f
+                state.pan shouldBe Offset.Zero
             }
         }
 

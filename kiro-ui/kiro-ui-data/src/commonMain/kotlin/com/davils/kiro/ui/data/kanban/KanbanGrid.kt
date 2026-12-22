@@ -47,6 +47,12 @@ internal class KanbanGrid(private val sizes: List<Int>) {
         return KanbanTarget(column = column, index = index.coerceIn(minimumValue = 0, maximumValue = room))
     }
 
+    fun settled(origin: KanbanTarget, target: KanbanTarget): KanbanTarget? {
+        val room = capacity(origin = origin, column = target.column)
+        val index = target.index.coerceIn(minimumValue = 0, maximumValue = room)
+        return target.copy(index = index).takeIf { target.column in sizes.indices }
+    }
+
     private fun capacity(origin: KanbanTarget, column: Int): Int {
         val size = sizes.getOrElse(column) { 0 }
         return (size - 1).takeIf { column == origin.column } ?: size

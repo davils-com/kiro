@@ -36,6 +36,9 @@ import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 private const val LABEL: String = "Scroll to end"
@@ -96,6 +99,17 @@ class MessageScrollerTest : FunSpec({
                 onNodeWithContentDescription(LABEL).performClick()
                 waitForIdle()
                 scroller.isAtEnd shouldBe true
+            }
+        }
+
+        test("jumps instead of scrolling under reduced motion") {
+            runScrollerTest(count = { ITEMS }) { scroller ->
+                waitForIdle()
+                mainClock.autoAdvance = false
+                val jump = CoroutineScope(Dispatchers.Unconfined).launch { scroller.scrollToStart() }
+
+                jump.isCompleted shouldBe true
+                scroller.isAtStart shouldBe true
             }
         }
 

@@ -41,6 +41,8 @@ internal class MapCamera(
         return (nearest * scale + width / 2.0).toFloat()
     }
 
+    fun placeXOf(worldX: Double, width: Float): Float = ((worldX - centerX) * scale + width / 2.0).toFloat()
+
     fun screenYOf(worldY: Double, height: Float): Float = ((worldY - centerY) * scale + height / 2.0).toFloat()
 
     fun worldXOf(screenX: Float, width: Float): Double = centerX + (screenX - width / 2.0) / scale

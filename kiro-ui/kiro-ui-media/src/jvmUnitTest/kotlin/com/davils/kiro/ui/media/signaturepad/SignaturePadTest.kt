@@ -35,6 +35,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -116,6 +117,19 @@ class SignaturePadTest : FunSpec({
         values.map { value -> value.strokes.size }.joinToString(separator = " ") shouldBe "1 2 1 0"
         val points = values.flatMap { value -> value.strokes }.flatMap { stroke -> stroke.points }
         points.all { point -> point.x in 0f..1f && point.y in 0f..1f } shouldBe true
+    }
+
+    test("takes a tap as a dot, such as the one of an i") {
+        val values = runLoggingComposeUiTest<Signature> { log ->
+            setContent {
+                Themed { SignaturePad(value = Signature(), onValueChange = log, modifier = Modifier.width(300.dp)) }
+            }
+
+            onNodeWithContentDescription(PAD).performTouchInput { click(center) }
+        }
+
+        val strokes = values.single().strokes
+        strokes.single().points.size shouldBe 1
     }
 
     test("takes a typed name instead of the strokes and shows it on the line") {

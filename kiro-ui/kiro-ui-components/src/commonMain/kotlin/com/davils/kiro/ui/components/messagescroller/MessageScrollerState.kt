@@ -19,11 +19,13 @@ package com.davils.kiro.ui.components.messagescroller
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.davils.kiro.ui.components.theme
 
 /**
  * The scroll position of a [MessageScroller], which tells whether its start or its end is reached and scrolls to
@@ -34,6 +36,8 @@ import androidx.compose.runtime.setValue
 @Stable
 public class MessageScrollerState internal constructor(internal val scroll: ScrollState) {
     internal var isFollowing: Boolean by mutableStateOf(true)
+
+    internal var isMotionReduced: Boolean = false
 
     internal var isAutoScrolling: Boolean = false
         private set
@@ -60,7 +64,7 @@ public class MessageScrollerState internal constructor(internal val scroll: Scro
      * @since 1.0.0
      */
     public suspend fun scrollToEnd() {
-        scroll.animateScrollTo(scroll.maxValue)
+        moveTo(scroll.maxValue)
     }
 
     /**
@@ -69,16 +73,21 @@ public class MessageScrollerState internal constructor(internal val scroll: Scro
      * @since 1.0.0
      */
     public suspend fun scrollToStart() {
-        scroll.animateScrollTo(0)
+        moveTo(0)
     }
 
     internal suspend fun follow(target: Int) {
         isAutoScrolling = true
         try {
-            scroll.animateScrollTo(target)
+            moveTo(target)
         } finally {
             isAutoScrolling = false
         }
+    }
+
+    private suspend fun moveTo(target: Int) {
+        if (isMotionReduced) scroll.scrollTo(target)
+        if (!isMotionReduced) scroll.animateScrollTo(target)
     }
 }
 
@@ -92,5 +101,8 @@ public class MessageScrollerState internal constructor(internal val scroll: Scro
 @Composable
 public fun rememberMessageScrollerState(): MessageScrollerState {
     val scroll = rememberScrollState()
-    return remember(scroll) { MessageScrollerState(scroll) }
+    val state = remember(scroll) { MessageScrollerState(scroll) }
+    val isReduced = theme.motion.isReduced
+    SideEffect { state.isMotionReduced = isReduced }
+    return state
 }

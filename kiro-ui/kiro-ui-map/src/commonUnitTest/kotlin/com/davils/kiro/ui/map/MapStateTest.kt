@@ -16,11 +16,18 @@
 
 package com.davils.kiro.ui.map
 
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.saveable.SaverScope
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 private const val TILE: Float = 256f
 private const val TOLERANCE: Double = 1e-6
@@ -30,7 +37,14 @@ private const val ZOOM: Double = 10.0
 private const val MIN: Double = 2.0
 private const val MAX: Double = 12.0
 private const val STEP: Float = 100f
+private const val FRAME: Long = 16_000_000L
+private const val FRAMES: Int = 20
+private const val WHOLE_TURN: Double = 360.0
 private const val HALF_TURN: Double = 180.0
+
+private val DATE_LINE: List<Double> = listOf(170.0, -170.0, -100.0, 175.0)
+
+private val SHORT_WAY: List<Int> = listOf(170, 190, 260, 175)
 
 private val berlin: GeoPoint = GeoPoint(latitude = BERLIN_LATITUDE, longitude = BERLIN_LONGITUDE)
 
@@ -79,6 +93,40 @@ class MapStateTest : FunSpec({
         val after = TILE * 2.0.pow(MIN + 1)
         state.worldX + STEP / after shouldBe (under plusOrMinus TOLERANCE)
         state.zoom shouldBe MIN + 1
+    }
+
+    test("adds up the steps of its zoom and lets the application end one") {
+        val state = berlinState()
+        val clock = BroadcastFrameClock()
+        withContext(clock) {
+            val spec = tween<Float>(durationMillis = 100)
+            val steps = List(2) { launch { state.animateZoomBy(levels = 1.0, spec = spec) } }
+            yield()
+            repeat(FRAMES) { frame ->
+                clock.sendFrame(frame * FRAME)
+                yield()
+            }
+            steps.joinAll()
+            state.zoom shouldBe MAX
+            val late = launch { state.animateZoomBy(levels = -1.0, spec = spec) }
+            yield()
+            clock.sendFrame(0L)
+            yield()
+            state.moveTo(center = berlin, zoom = MIN)
+            repeat(FRAMES) { frame ->
+                clock.sendFrame(frame * FRAME)
+                yield()
+            }
+            late.join()
+            state.zoom shouldBe MIN
+        }
+    }
+
+    test("a route over the date line goes the short way") {
+        val points = DATE_LINE.map { longitude -> GeoPoint(latitude = 0.0, longitude) }
+        val turns = connectedXsOf(points).map { x -> (x * WHOLE_TURN - HALF_TURN).roundToInt() }
+        turns shouldBe SHORT_WAY
+        connectedXsOf(emptyList()).size shouldBe 0
     }
 
     test("is saved and restored with its place, its zoom and its limits") {

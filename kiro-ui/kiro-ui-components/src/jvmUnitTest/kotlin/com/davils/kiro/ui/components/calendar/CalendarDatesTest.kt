@@ -27,6 +27,8 @@ import kotlinx.datetime.YearMonth
 private const val FIVE_WEEKS: Int = 5
 private const val SIX_WEEKS: Int = 6
 private const val WEEK_OF_DATE: Int = 46
+private const val FIRST_WEEK: Int = 45
+private const val LAST_WEEK: Int = 49
 private const val LAST_WEEK_OF_2026: Int = 53
 
 class CalendarDatesTest : FunSpec({
@@ -50,6 +52,8 @@ class CalendarDatesTest : FunSpec({
 
         test("number weeks after ISO 8601") {
             isoWeekOf(date) shouldBe WEEK_OF_DATE
+            weeksOf(month = YearMonth(year = 2026, month = 11), firstDayOfWeek = DayOfWeek.SUNDAY)
+                .map { week -> isoWeekOf(thursdayOf(week)) } shouldBe (FIRST_WEEK..LAST_WEEK).toList()
             isoWeekOf(LocalDate(year = 2027, month = 1, day = 1)) shouldBe LAST_WEEK_OF_2026
         }
     }
@@ -81,8 +85,29 @@ class CalendarDatesTest : FunSpec({
             focusTargetOf(
                 month = month,
                 candidates = listOf(null, LocalDate(year = 2026, month = 10, day = 1), date),
+                isDisabled = { false },
             ) shouldBe date
-            focusTargetOf(month = month, candidates = listOf(null)) shouldBe month.firstDay
+            focusTargetOf(month = month, candidates = listOf(null), isDisabled = { false }) shouldBe month.firstDay
+        }
+
+        test("never waits on a disabled day while the month has another") {
+            val month = YearMonth(year = 2026, month = 11)
+            val isBeforeDate = { day: LocalDate -> day < date }
+
+            focusTargetOf(month = month, candidates = listOf(null), isDisabled = isBeforeDate) shouldBe date
+            focusTargetOf(month = month, candidates = listOf(date), isDisabled = { true }) shouldBe date
+            focusTargetOf(month = month, candidates = listOf(null), isDisabled = { true }) shouldBe month.firstDay
+        }
+
+        test("skips disabled days in the direction of the move, or stops at the last one before them") {
+            val next = LocalDate(year = 2026, month = 11, day = 11)
+            val later = LocalDate(year = 2026, month = 11, day = 13)
+            val week = LocalDate(year = 2026, month = 11, day = 17)
+
+            enabledFrom(start = date, goal = next, isDisabled = { day -> day in next..<later }) shouldBe later
+            enabledFrom(start = later, goal = next, isDisabled = { day -> day == next }) shouldBe date
+            enabledFrom(start = date, goal = week, isDisabled = { day -> day > later }) shouldBe later
+            enabledFrom(start = date, goal = next, isDisabled = { day -> day > date }).shouldBeNull()
         }
     }
 })

@@ -51,7 +51,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -81,6 +80,7 @@ import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.focus.onOwnKeyEvent
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.lucide.LocateFixed
@@ -153,7 +153,7 @@ public fun NodeCanvas(
         .drawBehind { drawGrid(state = state, style = style) }
     val input = Modifier
         .focusOutline(source = source, shape = RectangleShape)
-        .onKeyEvent { event -> isViewKey(event = event, state = state, step = panStep) }
+        .onOwnKeyEvent { event -> isViewKey(event = event, state = state, step = panStep) }
         .focusable(interactionSource = source)
         .semantics { contentDescription = style.label }
         .pointerInput(state) { detectDragGestures { change, drag -> if (!change.isConsumed) state.panBy(drag) } }
@@ -229,10 +229,10 @@ private fun NodeFrame(
     val face = Modifier
         .focusOutline(source = source, shape = style.nodeShape)
         .surface(shape = style.nodeShape, color = style.nodeContainer, border = style.nodeBorder)
-    val keys = Modifier.onKeyEvent { event ->
+    val keys = Modifier.onOwnKeyEvent { event ->
         val direction = directionOf(event)
         if (direction != null) move(node.id, shifted(position, direction * step, density))
-        direction != null
+        direction != null || isViewKey(event = event, state = state, step = step)
     }
     val drag = Modifier.pointerInput(node.id) {
         dragNode(focus = focus, position = { position }, density = density) { moved -> move(node.id, moved) }
