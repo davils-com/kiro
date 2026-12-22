@@ -43,6 +43,9 @@ internal class FakePortal {
     var isRefusing: Boolean = false
 
     @Volatile
+    var isMissing: Boolean = false
+
+    @Volatile
     var sender: String? = null
 
     val requests: List<Map<String, Any?>> get() = asked.toList()
@@ -59,7 +62,8 @@ internal class FakePortal {
     override fun toString(): String = "FakePortal(requests=${asked.size})"
 
     private fun requested(bus: DbusMock, call: DbusMessage) {
-        if (isRefusing) return bus.refuse(call)
+        val refusal = "ServiceUnknown".takeIf { isMissing } ?: "Failed".takeIf { isRefusing }
+        if (refusal != null) return bus.refuse(call, "org.freedesktop.DBus.Error.$refusal")
         val reader = call.reader()
         val _ = reader.string()
         val options = reader.variants()

@@ -18,12 +18,17 @@ package com.davils.kiro.application.addon.autostart.internal
 
 import com.davils.katalog.files.Disk
 import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.readText
 import com.davils.kiro.application.addon.autostart.AutostartFailure
 import com.davils.kore.core.failure.attempted
 
 private const val BUNDLE: String = ".app"
 
 private const val DOWNLOADS: String = "Downloads"
+
+private const val USER_DIRECTORIES: String = ".config/user-dirs.dirs"
+
+private const val DOWNLOAD_KEY: String = "XDG_DOWNLOAD_DIR="
 
 private val SharedTemporary: List<String> = listOf("/tmp", "/var/tmp")
 
@@ -60,11 +65,28 @@ internal class DiskInspection(
     }
 
     companion object {
+        fun downloadsOf(text: String, home: FilePath): FilePath? {
+            val lines = text.lines().map(String::trim)
+            val line = lines.lastOrNull { found -> found.startsWith(DOWNLOAD_KEY) } ?: return null
+            val value = line.removePrefix(DOWNLOAD_KEY).removeSurrounding("\"")
+            val path = value.replaceFirst(oldValue = "\$HOME", newValue = "$home")
+            val parsed = FilePath.parseOrNull(path, home.style)
+            return parsed?.takeIf { found -> found.isAbsolute && found.normalized() != home }
+        }
+
+        private suspend fun namedOf(disk: Disk, home: FilePath): FilePath? {
+            val file = disk.file(home.resolve(USER_DIRECTORIES))
+            val text = attempted { file.readText() }.getOrNull()
+            return text?.let { found -> downloadsOf(text = found, home = home) }
+        }
+
         suspend fun untrustedOf(disk: Disk): List<FilePath> {
             val temporary = attempted { disk.temp.path }.getOrNull()
-            val downloads = attempted { disk.home.path.resolve(DOWNLOADS) }.getOrNull()
+            val home = attempted { disk.home.path }.getOrNull()
+            val downloads = home?.resolve(DOWNLOADS)
+            val named = home?.let { found -> namedOf(disk, found) }
             val shared = SharedTemporary.mapNotNull { text -> FilePath.parseOrNull(text, disk.style) }
-            return listOfNotNull(temporary, downloads) + shared.filter { root -> root.isAbsolute }
+            return listOfNotNull(temporary, downloads, named) + shared.filter { root -> root.isAbsolute }
         }
     }
 }

@@ -26,6 +26,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import com.davils.kiro.application.addon.instance.Limits as InstanceLimits
 
 private const val DISABLED_BIT: Int = 1
 
@@ -43,7 +44,7 @@ internal class RunKeyEntry(
         val text = command ?: return Reading.Failed(AutostartFailure.InvalidLauncher)
         return guarded {
             registry.write(RUN, name, RegistryValue.Text(text))
-            Reading.Ours
+            Reading.DisabledByUser.takeIf { isTurnedOff() } ?: Reading.Ours
         }
     }
 
@@ -68,8 +69,9 @@ internal class RunKeyEntry(
     }
 
     private fun readingOf(value: RegistryValue): Reading {
-        if (value != command?.let(RegistryValue::Text)) return Reading.Foreign
-        return Reading.DisabledByUser.takeIf { isTurnedOff() } ?: Reading.Ours
+        val text = (value as? RegistryValue.Text)?.value.orEmpty()
+        if (text.endsWith(" ${InstanceLimits.AUTOSTART_ARGUMENT}") && isTurnedOff()) return Reading.DisabledByUser
+        return Reading.Ours.takeIf { value == command?.let(RegistryValue::Text) } ?: Reading.Foreign
     }
 
     private fun isTurnedOff(): Boolean {

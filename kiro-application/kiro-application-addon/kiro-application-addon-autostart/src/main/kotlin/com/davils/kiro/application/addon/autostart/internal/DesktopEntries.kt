@@ -52,11 +52,10 @@ internal object DesktopEntries {
         ).joinToString("\n")
     }
 
-    fun isTurnedOff(text: String, launcher: String): Boolean {
-        val command = exec(launcher)?.let(::escaped) ?: return false
+    fun isTurnedOff(text: String): Boolean {
         val values = valuesOf(text)
         val isOff = values[HIDDEN] == "true" || values[GNOME_ENABLED] == "false"
-        return values[EXEC] == command && isOff
+        return isOff && values[EXEC].orEmpty().endsWith(" ${InstanceLimits.AUTOSTART_ARGUMENT}")
     }
 
     private fun valuesOf(text: String): Map<String, String> {

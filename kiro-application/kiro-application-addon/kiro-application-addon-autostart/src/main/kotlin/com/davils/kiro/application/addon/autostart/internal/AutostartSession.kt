@@ -26,15 +26,16 @@ import com.davils.kiro.application.addon.autostart.AutostartControl
 import com.davils.kiro.application.addon.autostart.AutostartRefusal
 import com.davils.kiro.application.addon.autostart.AutostartResult
 import com.davils.kiro.application.addon.autostart.AutostartState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -80,10 +81,14 @@ internal class AutostartSession(
     }
 
     suspend fun begin() {
-        reconcile(desires().first())
+        val settling = CompletableDeferred<Unit>(context.scope.coroutineContext[Job])
         val _ = context.scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            desires().collect { desire -> reconcile(desire) }
+            desires().collect { desire ->
+                reconcile(desire)
+                val _ = settling.complete(Unit)
+            }
         }
+        if (entry?.isAsking != true) settling.await()
     }
 
     fun health(): HealthStatus = HealthStatus.Degraded.takeIf { current.value is AutostartState.Broken }
@@ -110,9 +115,13 @@ internal class AutostartSession(
             val found = reconciler
             val known = entry
             if (found == null || known == null || desire == settled) return
+            val isFirst = settled == null
             settled = desire
             val isWanted = desire.resolved(configuration.isEnabledByDefault)
-            val result = found.settle(reading = known.read(), isWanted = isWanted, isForced = desire.isPolicyOn == true)
+            val reading = known.read()
+            val isUnasked = isFirst && !isWanted && desire.isPolicyOn == null
+            if (isUnasked && reading == Reading.Unknown) return show(AutostartState.Disabled)
+            val result = found.settle(reading = reading, isWanted = isWanted, isForced = desire.isPolicyOn == true)
             if (result.isTampered) telemetry.tampered()
             if (result.isChanged && !result.isTampered) telemetry.repaired()
             show(result.state)
@@ -163,7 +172,8 @@ internal class AutostartSession(
         if (result.isTampered) telemetry.tampered()
         show(result.state)
         val isAccepted = result.state in Accepted.getValue(change.isWished)
-        return AutostartRefusal.System.takeUnless { isAccepted }
+        return AutostartRefusal.Unsupported.takeIf { result.state is AutostartState.Unsupported }
+            ?: AutostartRefusal.System.takeUnless { isAccepted }
     }
 
     private suspend fun kept(overlay: AutostartOverlay, isPolicyOn: Boolean?, isWished: Boolean): AutostartRefusal? {

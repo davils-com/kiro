@@ -18,4 +18,8 @@ package com.davils.kiro.application.addon.autostart.internal
 
 internal class PortalAnswer(val response: Int, val isAutostart: Boolean?) {
     override fun toString(): String = "PortalAnswer(response=$response, isAutostart=${isAutostart ?: "unknown"})"
+
+    companion object {
+        val Missing: PortalAnswer = PortalAnswer(response = -1, isAutostart = null)
+    }
 }

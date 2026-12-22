@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.autostart.internal
 
 import com.davils.kiro.application.addon.autostart.AutostartFailure
+import com.davils.kiro.application.addon.autostart.UnsupportedReason
 import com.davils.kiro.application.addon.instance.Limits as InstanceLimits
 
 private const val ANSWERED: Int = 0
@@ -28,6 +29,8 @@ internal class PortalEntry(
     override val launcher: String,
     private val reason: String?,
 ) : Entry {
+    override val isAsking: Boolean get() = true
+
     private val commandline: List<String> = listOf(launcher, InstanceLimits.AUTOSTART_ARGUMENT)
 
     override suspend fun read(): Reading = Reading.Unknown
@@ -40,6 +43,7 @@ internal class PortalEntry(
 
     override suspend fun remove(): Reading {
         val answer = portal.request(isAutostart = false, commandline = commandline, reason = reason)
+        if (answer == PortalAnswer.Missing) return MISSING
         val isRemoved = answer?.response == ANSWERED && answer.isAutostart != true
         return Reading.Absent.takeIf { isRemoved } ?: FAILED
     }
@@ -47,6 +51,7 @@ internal class PortalEntry(
     override fun toString(): String = "PortalEntry"
 
     private fun readingOf(answer: PortalAnswer): Reading {
+        if (answer == PortalAnswer.Missing) return MISSING
         val granted = Reading.Ours.takeIf { answer.isAutostart == true } ?: Reading.DisabledByUser
         return Reading.DisabledByUser.takeIf { answer.response == CANCELLED }
             ?: granted.takeIf { answer.response == ANSWERED }
@@ -54,6 +59,8 @@ internal class PortalEntry(
     }
 
     private companion object {
+        val MISSING: Reading = Reading.Unsupported(UnsupportedReason.NoPortal)
+
         val FAILED: Reading = Reading.Failed(AutostartFailure.Portal)
     }
 }

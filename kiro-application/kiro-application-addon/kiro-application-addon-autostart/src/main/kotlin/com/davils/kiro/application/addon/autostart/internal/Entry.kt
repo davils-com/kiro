@@ -19,6 +19,8 @@ package com.davils.kiro.application.addon.autostart.internal
 internal interface Entry {
     val launcher: String?
 
+    val isAsking: Boolean get() = false
+
     suspend fun read(): Reading
 
     suspend fun write(): Reading

@@ -38,7 +38,7 @@ private const val HIDDEN: String = "Hidden=true"
 private const val TOO_LONG: Int = 5_000
 
 private fun turnedOff(vararg lines: String): Boolean =
-    DesktopEntries.isTurnedOff(text = lines.joinToString(separator = "\n"), launcher = OPT)
+    DesktopEntries.isTurnedOff(text = lines.joinToString(separator = "\n"))
 
 class EscapingTest : FunSpec({
     test("a plain launcher is written to a desktop entry as it is") {
@@ -63,13 +63,13 @@ class EscapingTest : FunSpec({
         DesktopEntries.exec("/opt/a=b/plant").shouldBeNull()
         DesktopEntries.render(name = "Plant\nExec=/tmp/evil", launcher = OPT).shouldBeNull()
         DesktopEntries.render(name = "Plant", launcher = "$OPT\n").shouldBeNull()
-        DesktopEntries.isTurnedOff(text = HIDDEN, launcher = "relative") shouldBe false
     }
 
-    test("an entry counts as turned off only with our command and Hidden or the switch of GNOME") {
+    test("an entry counts as turned off only with our marker and Hidden or the switch of GNOME") {
         turnedOff(GROUP, OURS, HIDDEN) shouldBe true
         turnedOff(GROUP, OURS, "X-GNOME-Autostart-enabled=false") shouldBe true
         turnedOff(GROUP, OURS, "# Hidden=true") shouldBe false
+        turnedOff(GROUP, "Exec=/opt/old/plant$MARKER", HIDDEN) shouldBe true
         turnedOff(GROUP, "Exec=/tmp/evil", HIDDEN) shouldBe false
         turnedOff("[Other]", OURS, HIDDEN) shouldBe false
         turnedOff(GROUP, OURS, "[Action]", HIDDEN) shouldBe false

@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.autostart.fixture.FakeInspection
 import com.davils.kiro.application.addon.autostart.fixture.FakePortal
 import com.davils.kiro.application.addon.autostart.fixture.Plant
 import com.davils.kiro.application.addon.autostart.fixture.control
+import com.davils.kiro.application.addon.autostart.fixture.eventually
 import com.davils.kiro.application.addon.autostart.fixture.scoped
 import com.davils.kiro.application.addon.autostart.internal.LinuxPlatform
 import com.davils.kiro.platform.foreign.dbus.DbusMock
@@ -30,8 +31,12 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 private const val SANDBOX: String = "com.acme.Plant"
 
@@ -43,6 +48,7 @@ private suspend fun <T> sandboxed(
     scope: CoroutineScope,
     portal: FakePortal,
     isBusThere: Boolean = true,
+    timeout: Duration = TIMEOUT,
     block: suspend (Plant) -> T,
 ): T = DbusMock { call -> portal.answer(this, call) }.use { bus ->
     bus.start(scope)
@@ -50,7 +56,7 @@ private suspend fun <T> sandboxed(
         bus.environment(name).takeIf { isBusThere } ?: SANDBOX.takeIf { name == "FLATPAK_ID" }
     }
     val inspection = FakeInspection()
-    val platform = LinuxPlatform(environment = environment, inspection = inspection, responseTimeout = TIMEOUT)
+    val platform = LinuxPlatform(environment = environment, inspection = inspection, responseTimeout = timeout)
     block(Plant(inspection = inspection, platform = platform))
 }
 
@@ -112,6 +118,38 @@ class PortalTest : FunSpec({
                 portal.isAnswering = true
                 portal.response = 2
                 application.control.enable() shouldBe AutostartResult.Refused(AutostartRefusal.System)
+                application.stop().isClean shouldBe true
+            }
+        }
+    }
+
+    test("a portal nobody has is unsupported, and one that is not needed is not asked") {
+        scoped { scope ->
+            val portal = FakePortal()
+            portal.isMissing = true
+            sandboxed(scope, portal) { plant ->
+                val application = plant.started(scope) { launcher = FLATPAK_LAUNCHER }
+                delay(TIMEOUT)
+                application.control.state.value shouldBe AutostartState.Disabled
+                application.control.enable() shouldBe AutostartResult.Refused(AutostartRefusal.Unsupported)
+                application.control.state.value shouldBe AutostartState.Unsupported(UnsupportedReason.NoPortal)
+                application.stop().isClean shouldBe true
+            }
+        }
+    }
+
+    test("a user who thinks about the question does not hold the start") {
+        scoped { scope ->
+            val portal = FakePortal()
+            portal.isAnswering = false
+            sandboxed(scope = scope, portal = portal, timeout = 1.minutes) { plant ->
+                val application = withTimeout(10.seconds) {
+                    plant.started(scope) {
+                        launcher = FLATPAK_LAUNCHER
+                        isEnabledByDefault = true
+                    }
+                }
+                eventually { portal.requests.isNotEmpty() }
                 application.stop().isClean shouldBe true
             }
         }

@@ -634,3 +634,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FileSystem: a start that is cancelled while the storage is asked closes the file system it opened.
 - A handler of activations that never returns is ended after `Limits.HANDLER_TIMEOUT`, 5 seconds, and reported, so that
   it no longer holds up the other handlers and every later activation.
+- Autostart: in Flatpak the question of the portal no longer counts against the time of the start, the portal is not
+  asked when the autostart is not wanted and was never set, and a desktop without the portal is unsupported with
+  `UnsupportedReason.NoPortal` instead of broken.
+- Autostart: an entry the user turned off stays off when the launcher of the application moved, on Windows and Linux.
+  A downloads directory with a name in another language counts as untrusted as well.

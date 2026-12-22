@@ -73,6 +73,17 @@ class DiskInspectionTest : FunSpec({
         }
     }
 
+    test("the downloads of a desktop in another language are read from its list of directories") {
+        val home = disk().home.path
+        val desktop = $$"""XDG_DESKTOP_DIR="$HOME/Bureau""""
+        val downloads = $$"""XDG_DOWNLOAD_DIR="$HOME/Réception""""
+        val text = listOf("# comment", desktop, downloads).joinToString(separator = "\n")
+        DiskInspection.downloadsOf(text = text, home = home) shouldBe home.resolve("Réception")
+        DiskInspection.downloadsOf(text = $$"""XDG_DOWNLOAD_DIR="$HOME"""", home = home) shouldBe null
+        DiskInspection.downloadsOf(text = """XDG_DOWNLOAD_DIR="Downloads"""", home = home) shouldBe null
+        DiskInspection.downloadsOf(text = "", home = home) shouldBe null
+    }
+
     test("the temporary directory and the downloads of the user are untrusted by default") {
         val disk = disk()
         DiskInspection.untrustedOf(disk) shouldContain disk.temp.path

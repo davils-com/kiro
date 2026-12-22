@@ -55,7 +55,7 @@ internal class LinuxPlatform(
             name = "${placement.appId}$EXTENSION",
             launcher = launcher,
             content = DesktopEntries.render(name = placement.name, launcher = launcher),
-            isTurnedOff = { text -> DesktopEntries.isTurnedOff(text = text, launcher = launcher) },
+            isTurnedOff = DesktopEntries::isTurnedOff,
         )
     }
 

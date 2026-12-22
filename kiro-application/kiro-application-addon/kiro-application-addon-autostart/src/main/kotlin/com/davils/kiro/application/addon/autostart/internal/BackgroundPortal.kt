@@ -50,6 +50,13 @@ private const val INBOX: Int = 16
 
 private const val MATCH: String = "type='signal',sender='$PORTAL',interface='$REQUEST',member='$RESPONSE'"
 
+private val absences: Set<String> = setOf(
+    "org.freedesktop.DBus.Error.ServiceUnknown",
+    "org.freedesktop.DBus.Error.NameHasNoOwner",
+    "org.freedesktop.DBus.Error.UnknownInterface",
+    "org.freedesktop.DBus.Error.UnknownMethod",
+)
+
 internal class BackgroundPortal(
     private val bus: FilePath,
     private val dispatcher: CoroutineDispatcher,
@@ -87,8 +94,10 @@ internal class BackgroundPortal(
         val token = "kiro_autostart_${tokens.incrementAndGet()}"
         val expected = "$PORTAL_PATH/request/${unique.removePrefix(":").replace(oldChar = '.', newChar = '_')}/$token"
         val matched = connection.call(bus(member = "AddMatch", signature = "s") { string(MATCH) })
-        val reply = matched?.let { _ -> connection.call(requesting(request, token)) }
-        return reply?.let { found -> answered(signals = signals, reply = found, expected = expected) }
+        val reply = matched?.let { _ -> connection.answer(requesting(request, token)) }
+        val accepted = reply?.takeIf { found -> found.type == DbusMessage.REPLY }
+        val answer = accepted?.let { found -> answered(signals = signals, reply = found, expected = expected) }
+        return PortalAnswer.Missing.takeIf { reply?.errorName in absences } ?: answer
     }
 
     private suspend fun answered(signals: Channel<DbusMessage>, reply: DbusMessage, expected: String): PortalAnswer? {

@@ -64,4 +64,11 @@ public enum class UnsupportedReason {
      * @since 1.0.0
      */
     NoSessionBus,
+
+    /**
+     * The application runs in Flatpak and the desktop has no portal for work in the background.
+     *
+     * @since 1.0.0
+     */
+    NoPortal,
 }

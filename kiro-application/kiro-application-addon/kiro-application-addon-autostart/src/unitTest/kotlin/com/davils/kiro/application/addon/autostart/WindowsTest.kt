@@ -104,6 +104,22 @@ class WindowsTest : FunSpec({
         }
     }
 
+    test("an entry the user turned off stays off when the launcher moved") {
+        scoped { scope ->
+            val registry = FakeRegistry()
+            registry.user(key = RunKeyEntry.RUN, value = RegistryValue.Text("""C:\Old\plant.exe --kiro-autostart"""))
+            registry.user(key = RunKeyEntry.APPROVED, value = TurnedOff)
+            val application = plantOn(registry).started(scope) {
+                launcher = WINDOWS_LAUNCHER
+                appId = NAME
+                isEnabledByDefault = true
+            }
+            application.control.state.value shouldBe AutostartState.DisabledByUser
+            registry.approval() shouldBe TurnedOff
+            application.stop().isClean shouldBe true
+        }
+    }
+
     test("an approval with an even first byte is enabled") {
         scoped { scope ->
             val registry = FakeRegistry()
