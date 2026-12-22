@@ -645,3 +645,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The key Enter on the cancel button of the passphrase dialog cancels instead of sending the passphrase, and a question
   that comes while the dialog leaves is cancelled instead of waiting without an end.
 - Secrets: a start that gives up no longer waits for the passphrase at the console; what is entered later is wiped.
+- `RunLoopThread` signals no source that was already released, and a message window of Windows that opened too late ends
+  its thread.

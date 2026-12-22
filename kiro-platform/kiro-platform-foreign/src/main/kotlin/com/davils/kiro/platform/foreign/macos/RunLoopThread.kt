@@ -51,6 +51,7 @@ private const val MAX_TASKS: Int = 256
 @DavilsInternal
 @DavilsPlatformBinding
 public class RunLoopThread private constructor(private val timeout: Duration) : AutoCloseable {
+    private val gate: Any = Any()
     private val id: Long = ids.incrementAndGet()
     private val started: CompletableFuture<MemorySegment> = CompletableFuture()
     private val tasks: LinkedBlockingQueue<FutureTask<*>> = LinkedBlockingQueue(MAX_TASKS)
@@ -85,8 +86,8 @@ public class RunLoopThread private constructor(private val timeout: Duration) : 
      * @throws IllegalStateException if the loop ended.
      * @since 1.0.0
      */
-    public fun add(source: MemorySegment) {
-        check(isOpen) { "The run loop ended" }
+    public fun add(source: MemorySegment): Unit = synchronized(gate) {
+        check(isOpen && !ObjectiveC.isNil(loop)) { "The run loop ended" }
         Foreign.run(CoreFoundation.symbol("CFRunLoopAddSource"), listOf(loop, source, CoreFoundation.defaultMode))
     }
 
@@ -96,7 +97,8 @@ public class RunLoopThread private constructor(private val timeout: Duration) : 
      * @param source the source.
      * @since 1.0.0
      */
-    public fun remove(source: MemorySegment) {
+    public fun remove(source: MemorySegment): Unit = synchronized(gate) {
+        if (ObjectiveC.isNil(loop)) return
         Foreign.run(CoreFoundation.symbol("CFRunLoopRemoveSource"), listOf(loop, source, CoreFoundation.defaultMode))
     }
 
@@ -145,7 +147,7 @@ public class RunLoopThread private constructor(private val timeout: Duration) : 
      */
     override fun toString(): String = "RunLoopThread(isOpen=$isOpen)"
 
-    private fun signal() {
+    private fun signal(): Unit = synchronized(gate) {
         if (ObjectiveC.isNil(source)) return
         Foreign.run(CoreFoundation.symbol("CFRunLoopSourceSignal"), listOf(source))
         Foreign.run(CoreFoundation.symbol("CFRunLoopWakeUp"), listOf(loop))
@@ -179,6 +181,10 @@ public class RunLoopThread private constructor(private val timeout: Duration) : 
         val _ = started.complete(current)
         while (isRunning) Foreign.run(CoreFoundation.symbol("CFRunLoopRun"), emptyList())
         remove(created)
+        synchronized(gate) {
+            source = MemorySegment.NULL
+            loop = MemorySegment.NULL
+        }
         Foreign.run(CoreFoundation.symbol("CFRunLoopSourceInvalidate"), listOf(created))
         CoreFoundation.release(created)
         loops.remove(id)

@@ -132,7 +132,7 @@ internal class Win32MessageWindow private constructor(
             threadId = Foreign.integer(kernel("GetCurrentThreadId"), emptyList())
             window = created
             val _ = started.complete(created)
-            pump(arena)
+            if (!closing.get()) pump(arena)
             val _ = Foreign.integer(user("DestroyWindow"), listOf(created))
             windows.remove(created.address())
             val _ = Foreign.integer(user("UnregisterClassW"), listOf(wideClass, module))
