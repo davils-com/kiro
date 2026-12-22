@@ -44,13 +44,21 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+private val WITHDRAWAL: Duration = 2.seconds
 
 internal class NotificationCenter(
     private val context: AddonContext,
@@ -84,8 +92,13 @@ internal class NotificationCenter(
 
     suspend fun close() {
         val host = opening.await() ?: return
-        clicks.actionable().forEach { id -> host.withdraw(id) }
-        host.close()
+        try {
+            val _ = withTimeoutOrNull(WITHDRAWAL) {
+                coroutineScope { clicks.actionable().forEach { id -> launch { host.withdraw(id) } } }
+            }
+        } finally {
+            withContext(NonCancellable) { host.close() }
+        }
     }
 
     override suspend fun requestPermission(): NotificationPermission {
