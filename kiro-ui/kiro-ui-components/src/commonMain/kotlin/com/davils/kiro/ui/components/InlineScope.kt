@@ -36,8 +36,10 @@ public interface InlineScope : RowScope {
      *
      * @param icon the icon to draw.
      * @param placement where the icon sits in the row.
+     * @param contentDescription what the icon says to assistive technology, or `null` for an icon that only decorates
+     * a text beside it.
      * @since 1.0.0
      */
     @Composable
-    public fun Icon(icon: IconGraphic, placement: IconPlacement)
+    public fun Icon(icon: IconGraphic, placement: IconPlacement, contentDescription: String? = null)
 }

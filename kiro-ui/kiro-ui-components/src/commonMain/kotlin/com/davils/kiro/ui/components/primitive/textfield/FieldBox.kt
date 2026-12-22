@@ -24,8 +24,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.input.InputStyle
 import com.davils.kiro.ui.components.primitive.interaction.animate
@@ -45,7 +49,8 @@ internal fun FieldBox(
     style: InputStyle,
 ) {
     val source = remember { MutableInteractionSource() }
-    val state = source.collectFieldState(isDisabled = !enabled, isInvalid = isInvalid)
+    val isWrong = isWrongInField(isInvalid)
+    val state = source.collectFieldState(isDisabled = !enabled, isInvalid = isWrong)
     val colors = style.colors.animate(state = state, animation = style.colorAnimation)
     val alpha = disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha)
     val surface = Modifier.surface(
@@ -74,6 +79,11 @@ internal fun FieldBox(
             interactionSource = source,
         )
     }
+}
+
+internal fun Modifier.faded(isDisabled: Boolean, alpha: Float): Modifier {
+    if (!isDisabled) return this
+    return graphicsLayer { this.alpha = alpha }.semantics { disabled() }
 }
 
 internal fun disabledAlphaOf(isDisabled: Boolean, alpha: Float): Float {

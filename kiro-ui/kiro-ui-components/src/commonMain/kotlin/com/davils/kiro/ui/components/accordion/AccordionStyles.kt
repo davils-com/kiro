@@ -16,8 +16,6 @@
 
 package com.davils.kiro.ui.components.accordion
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,6 +26,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.collapsible.CollapsibleStyle
+import com.davils.kiro.ui.components.collapsible.defaultCollapsibleStyle
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.motion.fadeTransition
@@ -108,8 +107,9 @@ internal fun defaultAccordionStyle(theme: Theme): AccordionStyle {
 }
 
 private fun accordionMotion(theme: Theme): CollapsibleStyle {
-    if (theme.motion.isReduced) return CollapsibleStyle(enter = EnterTransition.None, exit = ExitTransition.None)
-    return CollapsibleStyle(
+    val style = defaultCollapsibleStyle(theme)
+    if (theme.motion.isReduced) return style
+    return style.copy(
         enter = expandVertically(
             animationSpec = theme.sizeTransition(),
             expandFrom = Alignment.Top,

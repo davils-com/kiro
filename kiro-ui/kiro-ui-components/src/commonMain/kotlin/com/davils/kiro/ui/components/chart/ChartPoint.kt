@@ -21,29 +21,39 @@ import androidx.compose.runtime.Immutable
 /**
  * One category of a chart, such as a month, with the value of each series in it.
  *
- * A [PieChart] and a [RadialBarChart] with a single series also use the label as the key of the [ChartSeries] that
- * names and colors the slice or ring of the point.
+ * A [PieChart] and a [RadialBarChart] with a single series draw a slice or ring for each point and look its name, color
+ * and icon up in the [ChartSeries] with the [key] of the point. A series without a color takes the one of its place in
+ * the [ChartConfig], so a category keeps its color in every chart of the configuration, whatever the order of the data.
  *
  * @property label the label of the category.
  * @property values the value of each series, by its key; a missing key counts as zero.
+ * @property key the key of the category, by default its label. Set it when the label is shown to people and can change,
+ * such as with the language.
  * @since 1.0.0
  */
 @Immutable
 public class ChartPoint(
     public val label: String,
     public val values: Map<ChartKey, Double>,
+    public val key: ChartKey = ChartKey(label),
 ) {
     /**
      * Returns a copy of this [ChartPoint] with the given values replaced and every other value kept.
      *
      * @param label the new value of [label].
      * @param values the new value of [values].
+     * @param key the new value of [key], which stays when only the label changes.
      * @return the copy.
      * @since 1.0.0
      */
-    public fun copy(label: String = this.label, values: Map<ChartKey, Double> = this.values): ChartPoint = ChartPoint(
+    public fun copy(
+        label: String = this.label,
+        values: Map<ChartKey, Double> = this.values,
+        key: ChartKey = this.key,
+    ): ChartPoint = ChartPoint(
         label = label,
         values = values,
+        key = key,
     )
 
     override fun equals(other: Any?): Boolean = other is ChartPoint && values() == other.values()
@@ -52,11 +62,13 @@ public class ChartPoint(
 
     override fun toString(): String = "ChartPoint(" +
         "label=$label, " +
-        "values=$values)"
+        "values=$values, " +
+        "key=${key.value})"
 
     private fun values(): List<Any?> = listOf(
         label,
         values,
+        key,
     )
 }
 

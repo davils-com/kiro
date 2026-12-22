@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -40,6 +41,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.chart.frame.ChartPalette
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
@@ -61,12 +63,13 @@ private const val ASPECT: Float = 16f / 9f
 private val desktop = ChartKey("desktop")
 private val mobile = ChartKey("mobile")
 private val chrome = ChartKey("chrome")
+private const val CHROME: String = "Chrome"
 
 private val config = ChartConfig(
     listOf(
         ChartSeries(desktop, "Desktop", icon = Lucide.Monitor),
         ChartSeries(mobile, "Mobile"),
-        ChartSeries(chrome, "Chrome"),
+        ChartSeries(chrome, CHROME),
     ),
 )
 
@@ -272,6 +275,38 @@ class ChartTest : FunSpec({
                 waitForIdle()
                 onNodeWithText("200").assertExists()
             }
+        }
+
+        test("keep the color of a category whatever the order and the language of the data") {
+            val named = ChartConfig(
+                listOf(
+                    ChartSeries(ChartKey(SAFARI), "Safari"),
+                    ChartSeries(chrome, CHROME),
+                ),
+            )
+            val palette = ChartPalette(config = named, colors = listOf(Color.Red, Color.Blue))
+            val visits = mapOf(chrome to 1.0)
+            val slices = listOf(
+                ChartPoint(label = "Navigateur C", values = visits, key = chrome),
+                ChartPoint(label = "Navigateur S", values = visits, key = ChartKey(SAFARI)),
+                ChartPoint(label = "Autre", values = visits),
+            )
+
+            listOf(slices, slices.reversed()).forEach { data ->
+                runComposeUiTest {
+                    setContent {
+                        Themed(theme = reducedMotion) {
+                            Box(modifier = Modifier.size(width = 480.dp, height = 320.dp)) {
+                                ChartContainer(config = named) { PieChart(data = data, key = chrome) { legend() } }
+                            }
+                        }
+                    }
+
+                    listOf(CHROME, "Safari", "Autre").forEach { name -> onNodeWithText(name).assertExists() }
+                }
+            }
+            slices.map { slice -> palette.colorOf(slice.key, fallback = 0) } shouldBe
+                listOf(Color.Blue, Color.Red, Color.Red)
         }
 
         test("walk around a radar with the arrow keys") {

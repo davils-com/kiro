@@ -27,7 +27,8 @@ import com.davils.kiro.ui.icons.Icon as DrawIcon
 
 internal class InlineScopeImpl(rowScope: RowScope, private val edgeInset: Dp) : InlineScope, RowScope by rowScope {
     @Composable
-    override fun Icon(icon: IconGraphic, placement: IconPlacement) {
-        DrawIcon(icon = icon, contentDescription = null, modifier = Modifier.edgeInset(placement, edgeInset))
+    override fun Icon(icon: IconGraphic, placement: IconPlacement, contentDescription: String?) {
+        val inset = Modifier.edgeInset(placement, edgeInset)
+        DrawIcon(icon = icon, contentDescription = contentDescription, modifier = inset)
     }
 }

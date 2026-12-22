@@ -76,6 +76,7 @@ internal fun defaultAlertStyle(theme: Theme, variant: AlertVariant): AlertStyle 
         descriptionStyle = theme.textStyleOf(size = text),
         descriptionColor = colors.description,
         actionInset = inset,
-        actionReserve = theme.spacing(steps = 18f),
+        actionGap = inset,
+        contentMinWidth = theme.spacing(steps = 40f),
     )
 }

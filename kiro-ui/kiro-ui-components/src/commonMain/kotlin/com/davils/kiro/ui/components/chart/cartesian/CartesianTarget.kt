@@ -51,7 +51,7 @@ internal class CartesianTarget(
                 icon = palette.iconOf(key),
             )
         }
-        return TooltipModel(label = palette.labelOf(ChartKey(point.label)), rows = rows)
+        return TooltipModel(label = palette.labelOf(point), rows = rows)
     }
 
     override fun legend(): List<LegendItem> = keys.mapIndexed { mark, key ->

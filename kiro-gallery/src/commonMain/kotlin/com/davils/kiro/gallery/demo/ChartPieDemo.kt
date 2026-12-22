@@ -40,10 +40,10 @@ private val config = ChartConfig(
 )
 
 private val browsers: List<ChartPoint> = listOf(
-    ChartPoint(label = "chrome", values = mapOf(visitors to 275.0)),
-    ChartPoint(label = "safari", values = mapOf(visitors to 200.0)),
-    ChartPoint(label = "firefox", values = mapOf(visitors to 187.0)),
-    ChartPoint(label = "edge", values = mapOf(visitors to 173.0)),
+    ChartPoint(label = "Chrome", values = mapOf(visitors to 275.0), key = ChartKey("chrome")),
+    ChartPoint(label = "Safari", values = mapOf(visitors to 200.0), key = ChartKey("safari")),
+    ChartPoint(label = "Firefox", values = mapOf(visitors to 187.0), key = ChartKey("firefox")),
+    ChartPoint(label = "Edge", values = mapOf(visitors to 173.0), key = ChartKey("edge")),
 )
 
 @Composable

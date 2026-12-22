@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import kotlin.time.Duration
 
 /**
  * The look of a [Progress].
@@ -35,6 +36,9 @@ import androidx.compose.ui.unit.Dp
  * @property valueStyle the text style of the percentage.
  * @property valueColor the color of the percentage.
  * @property animation the animation of the indicator from one value to the next.
+ * @property slideWidth the part of the track the indicator covers while the progress is unknown, from `0` to `1`.
+ * @property slideDuration how long the indicator takes to slide through the track once while the progress is unknown.
+ * @property isAnimated whether the indicator slides while the progress is unknown; otherwise it rests in the middle.
  * @since 1.0.0
  */
 @Immutable
@@ -48,6 +52,9 @@ public class ProgressStyle(
     public val valueStyle: TextStyle,
     public val valueColor: Color,
     public val animation: AnimationSpec<Float>,
+    public val slideWidth: Float,
+    public val slideDuration: Duration,
+    public val isAnimated: Boolean,
 ) {
     /**
      * Returns a copy of this [ProgressStyle] with the given values replaced and every other value kept.
@@ -64,6 +71,9 @@ public class ProgressStyle(
         valueStyle: TextStyle = this.valueStyle,
         valueColor: Color = this.valueColor,
         animation: AnimationSpec<Float> = this.animation,
+        slideWidth: Float = this.slideWidth,
+        slideDuration: Duration = this.slideDuration,
+        isAnimated: Boolean = this.isAnimated,
     ): ProgressStyle = ProgressStyle(
         gap = gap,
         trackHeight = trackHeight,
@@ -74,6 +84,9 @@ public class ProgressStyle(
         valueStyle = valueStyle,
         valueColor = valueColor,
         animation = animation,
+        slideWidth = slideWidth,
+        slideDuration = slideDuration,
+        isAnimated = isAnimated,
     )
 
     override fun equals(other: Any?): Boolean = other is ProgressStyle && values() == other.values()
@@ -89,7 +102,10 @@ public class ProgressStyle(
         "labelStyle=$labelStyle, " +
         "valueStyle=$valueStyle, " +
         "valueColor=$valueColor, " +
-        "animation=$animation)"
+        "animation=$animation, " +
+        "slideWidth=$slideWidth, " +
+        "slideDuration=$slideDuration, " +
+        "isAnimated=$isAnimated)"
 
     private fun values(): List<Any?> = listOf(
         gap,
@@ -101,5 +117,8 @@ public class ProgressStyle(
         valueStyle,
         valueColor,
         animation,
+        slideWidth,
+        slideDuration,
+        isAnimated,
     )
 }

@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.components.togglegroup
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.components.InlineScope
 
 /**
@@ -30,9 +31,18 @@ public interface ToggleGroupScope<T> {
      * Declares a toggle of the group, in the order of the calls.
      *
      * @param value the value that identifies the toggle in the selected set of the group.
+     * @param modifier the modifier of the toggle.
+     * @param label what the toggle says to assistive technology instead of its content, or `null` to read the content;
+     * a toggle that shows only an icon needs one.
      * @param enabled whether the toggle can be pressed and focused.
      * @param content the content of the toggle.
      * @since 1.0.0
      */
-    public fun item(value: T, enabled: Boolean = true, content: @Composable InlineScope.() -> Unit)
+    public fun item(
+        value: T,
+        modifier: Modifier = Modifier,
+        label: String? = null,
+        enabled: Boolean = true,
+        content: @Composable InlineScope.() -> Unit,
+    )
 }

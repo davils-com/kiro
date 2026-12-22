@@ -49,6 +49,7 @@ import com.davils.kiro.ui.components.calendar.LocalClock
 import com.davils.kiro.ui.components.calendar.LocalTimeZone
 import com.davils.kiro.ui.components.field.LocalField
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.collectFieldState
@@ -157,7 +158,7 @@ public fun DateTimeInput(
     entry.bind(value = value, frame = frame)
     val focus = remember(layout) { SegmentFocus(layout.segments) }
     val source = remember { MutableInteractionSource() }
-    val isWrong = isInvalid || entry.isRefused
+    val isWrong = isWrongInField(isInvalid) || entry.isRefused
     val state = source.collectFieldState(isDisabled = !enabled, isInvalid = isWrong)
     val colors = style.colors.animate(state = state, animation = style.colorAnimation)
     val alpha = disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha)

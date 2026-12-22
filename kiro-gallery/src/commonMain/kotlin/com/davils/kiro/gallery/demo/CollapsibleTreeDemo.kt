@@ -59,7 +59,7 @@ internal fun CollapsibleTreeDemo() {
 private fun Directory(name: String, content: @Composable () -> Unit) {
     var isOpen by remember { mutableStateOf(true) }
     Collapsible(expanded = isOpen, onExpandedChange = { open -> isOpen = open }) {
-        CollapsibleTrigger(modifier = Modifier.fillMaxWidth()) {
+        CollapsibleTrigger(modifier = Modifier.fillMaxWidth(), indicator = {}) {
             Entry(icon = Lucide.FolderOpen.takeIf { isOpen } ?: Lucide.Folder, name = name)
         }
         CollapsibleContent(modifier = Modifier.padding(start = 24.dp)) { content() }

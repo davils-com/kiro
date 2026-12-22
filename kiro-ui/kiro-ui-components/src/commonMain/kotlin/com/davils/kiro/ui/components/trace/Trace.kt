@@ -245,12 +245,12 @@ public fun CollapsibleScope.TraceCollapsibleTrigger(
     content: @Composable RowScope.() -> Unit,
 ) {
     val turn = animateFloatAsState(QUARTER_TURN.takeIf { isExpanded } ?: 0f, animationSpec = theme.sizeTransition())
-    CollapsibleTrigger(modifier = modifier) {
-        content()
+    val chevron: @Composable () -> Unit = {
         TraceIcon(
             style = style,
         ) { Icon(icon = style.chevron, contentDescription = null, modifier = Modifier.turnBy(turn)) }
     }
+    CollapsibleTrigger(modifier = modifier, indicator = chevron, content = content)
 }
 
 /**

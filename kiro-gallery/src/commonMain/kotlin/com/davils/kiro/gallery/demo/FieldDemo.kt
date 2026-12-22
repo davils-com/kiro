@@ -47,7 +47,7 @@ internal fun FieldDemo() {
             }
             Field(isInvalid = true) {
                 FieldLabel(text = "Username")
-                Input(value = username, onValueChange = { typed -> username = typed }, isInvalid = true)
+                Input(value = username, onValueChange = { typed -> username = typed })
                 FieldError(messages = listOf("This username is already taken."))
             }
         }

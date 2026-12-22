@@ -51,6 +51,7 @@ import com.davils.kiro.ui.components.buttongroup.LocalGroupItem
 import com.davils.kiro.ui.components.buttongroup.joinedTo
 import com.davils.kiro.ui.components.buttongroup.shapeOr
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.motion.fadeBy
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -105,7 +106,7 @@ public fun InputOtp(
     val source = remember { MutableInteractionSource() }
     val isFocused by source.collectIsFocusedAsState()
     val active = minOf(a = value.length, b = length - 1).takeIf { isFocused }
-    val slots = OtpSlots(value = value, active = active, isInvalid = isInvalid)
+    val slots = OtpSlots(value = value, active = active, isInvalid = isWrongInField(isInvalid))
     val field = rememberValueField(value = value, onValueChange = onValueChange, maxLength = length)
     val decorator = TextFieldDecorator { innerTextField ->
         Row(horizontalArrangement = Arrangement.spacedBy(style.gap), verticalAlignment = Alignment.CenterVertically) {

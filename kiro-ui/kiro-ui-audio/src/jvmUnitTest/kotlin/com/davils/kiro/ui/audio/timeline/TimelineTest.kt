@@ -162,8 +162,8 @@ class TimelineTest : FunSpec({
                 onRoot().captureToImage()
             }
             onNodeWithTag(TAG).performMouseInput { exit() }
-            val name = onNodeWithText("muted").fetchSemanticsNode().boundsInRoot
-            name.center.y shouldBe (with(density) { 16.dp.toPx() } plusOrMinus 2f)
+            val badge = onNodeWithContentDescription("Muted").fetchSemanticsNode().boundsInRoot
+            badge.center.y shouldBe (with(density) { 16.dp.toPx() } plusOrMinus 2f)
         }
         actions shouldContain TimelineAction.Select(muted.id)
     }

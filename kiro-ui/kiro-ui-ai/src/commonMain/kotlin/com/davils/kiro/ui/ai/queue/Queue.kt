@@ -23,6 +23,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -143,8 +144,9 @@ public fun QueueSection(
                 .fillMaxWidth()
                 .heightIn(min = style.headerHeight.scaledWithText())
                 .surface(shape = style.itemShape, color = Color.Transparent, ring = ring)
-                .onFocusChanged { focus -> hasFocus = focus.hasFocus }
-                .padding(horizontal = style.itemPadding),
+                .onFocusChanged { focus -> hasFocus = focus.hasFocus },
+            contentPadding = PaddingValues(horizontal = style.itemPadding),
+            indicator = {},
         ) {
             val icon = style.expandedIcon.takeIf { isExpanded } ?: collapsed
             Row(

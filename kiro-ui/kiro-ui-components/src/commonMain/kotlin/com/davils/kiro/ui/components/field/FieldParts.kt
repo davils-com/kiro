@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,11 +37,12 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
+import com.davils.kiro.ui.components.primitive.textfield.faded
 import com.davils.kiro.ui.components.separator.Separator
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.accessibility.Urgency
 import com.davils.kiro.ui.core.accessibility.announced
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 
@@ -188,7 +190,7 @@ public fun FieldSeparator(
             Modifier
                 .overlapping(style.separatorOverlap)
                 .fillMaxWidth()
-                .height(style.separatorHeight),
+                .heightIn(min = style.separatorHeight.scaledWithText()),
         ),
         contentAlignment = Alignment.Center,
     ) {
@@ -219,7 +221,7 @@ private fun Bound(text: String, bind: (FieldBond, String?) -> Unit) {
 @Composable
 private fun disabledOf(style: FieldStyle): Modifier {
     val isDisabled = LocalField.current.isDisabled
-    return Modifier.alpha(disabledAlphaOf(isDisabled = isDisabled, alpha = style.disabledAlpha))
+    return Modifier.faded(isDisabled = isDisabled, alpha = style.disabledAlpha)
 }
 
 private fun Modifier.overlapping(overlap: Dp): Modifier = layout { measurable, constraints ->

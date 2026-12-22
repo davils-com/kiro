@@ -36,14 +36,14 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 
-private val Smallest: Dp = 24.dp
+internal val SmallestTarget: Dp = 24.dp
 
 @Composable
 internal fun Target(drawn: DpSize, enabled: Boolean, onClick: () -> Unit) {
     if (!enabled) return
     val click by rememberUpdatedState(onClick)
-    val width = maxOf(a = drawn.width, b = Smallest)
-    val height = maxOf(a = drawn.height, b = Smallest)
+    val width = maxOf(a = drawn.width, b = SmallestTarget)
+    val height = maxOf(a = drawn.height, b = SmallestTarget)
     val taps = Modifier.pointerInput(drawn) {
         awaitEachGesture {
             val down = awaitFirstDown()

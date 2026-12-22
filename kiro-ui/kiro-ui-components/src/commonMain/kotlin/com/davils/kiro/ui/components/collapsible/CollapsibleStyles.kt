@@ -28,8 +28,13 @@ import com.davils.kiro.ui.components.primitive.motion.fadeTransition
 import com.davils.kiro.ui.components.primitive.motion.sizeTransition
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
+import com.davils.kiro.ui.icons.lucide.ChevronDown
+import com.davils.kiro.ui.icons.lucide.Lucide
+
+private const val HALF_TURN: Float = 180f
 
 /**
  * Resolves the [CollapsibleStyle] of a [Collapsible] for a theme.
@@ -76,8 +81,19 @@ public fun interface CollapsibleStyles {
 public fun collapsibleStyle(): CollapsibleStyle = CollapsibleStyleKey.current.resolve(theme)
 
 internal fun defaultCollapsibleStyle(theme: Theme): CollapsibleStyle {
-    if (theme.motion.isReduced) return CollapsibleStyle(enter = EnterTransition.None, exit = ExitTransition.None)
-    return CollapsibleStyle(
+    val still = CollapsibleStyle(
+        enter = EnterTransition.None,
+        exit = ExitTransition.None,
+        triggerMinHeight = theme.sizes.xs.height,
+        triggerGap = theme.spacing(steps = 1f),
+        chevron = Lucide.ChevronDown,
+        chevronSize = theme.sizes.md.icon,
+        chevronColor = theme.colors.content.subtle,
+        chevronTurn = HALF_TURN,
+        chevronAnimation = theme.sizeTransition(),
+    )
+    if (theme.motion.isReduced) return still
+    return still.copy(
         enter = expandVertically(
             animationSpec = theme.sizeTransition(),
         ) +

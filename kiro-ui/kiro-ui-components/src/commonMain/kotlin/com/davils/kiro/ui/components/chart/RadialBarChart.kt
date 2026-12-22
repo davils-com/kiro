@@ -191,6 +191,6 @@ private fun targetOf(
 }
 
 private fun colorsOf(data: List<ChartPoint>, keys: List<ChartKey>, palette: ChartPalette): List<Color> {
-    if (keys.size == 1) return data.mapIndexed { index, point -> palette.colorOf(ChartKey(point.label), index) }
+    if (keys.size == 1) return data.mapIndexed { index, point -> palette.colorOf(point.key, index) }
     return keys.mapIndexed { index, key -> palette.colorOf(key, index) }
 }

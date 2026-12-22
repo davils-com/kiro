@@ -37,6 +37,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import com.davils.kiro.ui.components.field.OutsideField
 import com.davils.kiro.ui.core.accessibility.pane
 import com.davils.kiro.ui.core.focus.layerInput
 
@@ -88,7 +89,9 @@ internal fun ModalLayer(
                 val panel = Modifier
                     .pointerInput(Unit) { detectTapGestures {} }
                     .pane(title = bond.title, description = bond.description, isModal = true)
-                CompositionLocalProvider(LocalPane provides bond) { Box(modifier = panel) { content() } }
+                CompositionLocalProvider(LocalPane provides bond) {
+                    Box(modifier = panel) { OutsideField(content) }
+                }
             }
         }
     }

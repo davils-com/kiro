@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import com.davils.kiro.ui.components.chart.ChartConfig
 import com.davils.kiro.ui.components.chart.ChartKey
+import com.davils.kiro.ui.components.chart.ChartPoint
 import com.davils.kiro.ui.components.chart.ChartSeries
 import com.davils.kiro.ui.icons.IconGraphic
 
@@ -36,6 +37,8 @@ internal class ChartPalette(private val config: ChartConfig, private val colors:
     }
 
     fun labelOf(key: ChartKey): String = seriesOf(key)?.label ?: key.value
+
+    fun labelOf(point: ChartPoint): String = seriesOf(point.key)?.label ?: point.label
 
     fun iconOf(key: ChartKey): IconGraphic? = seriesOf(key)?.icon
 

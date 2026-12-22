@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.menu.HighlightAnnouncement
 import com.davils.kiro.ui.components.primitive.interaction.animate
@@ -116,7 +117,8 @@ public fun TagsInput(
     session.bind(tags = tags, editor = editor, style = style, onTagsChange = onTagsChange)
     val focus = remember { FocusRequester() }
     val source = remember { MutableInteractionSource() }
-    val state = source.collectFieldState(isDisabled = !enabled, isInvalid = isInvalid)
+    val isWrong = isWrongInField(isInvalid)
+    val state = source.collectFieldState(isDisabled = !enabled, isInvalid = isWrong)
     val colors = style.colors.animate(state = state, animation = style.colorAnimation)
     val alpha = disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha)
     val surface = Modifier.surface(

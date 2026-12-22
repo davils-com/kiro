@@ -67,6 +67,7 @@ internal val demos: List<GalleryDemo> = listOf(
         sections = listOf(
             DemoSection(name = "Alert") { AlertDemo() },
             DemoSection(name = "Alert Action", title = "With action") { AlertActionDemo() },
+            DemoSection(name = "Alert Wide Action", title = "With a wide action") { AlertWideActionDemo() },
             DemoSection(name = "Alert Minimal", title = "Title or description only") { AlertMinimalDemo() },
         ),
     ),
@@ -512,6 +513,8 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Field Required", title = "Field · Required") { FieldRequiredDemo() },
             DemoSection(name = "Field Errors", title = "Field · Several errors") { FieldErrorsDemo() },
             DemoSection(name = "Field Separator", title = "Field · Separator") { FieldSeparatorDemo() },
+            DemoSection(name = "Field Disabled", title = "Field · Disabled") { FieldDisabledDemo() },
+            DemoSection(name = "Field Row", title = "Field · Side by side") { FieldRowDemo() },
             DemoSection(name = "Field Responsive", title = "Field · Responsive") { FieldResponsiveDemo() },
             DemoSection(name = "Label") { LabelDemo() },
             DemoSection(name = "Label Input", title = "Label · With input") { LabelInputDemo() },
@@ -1459,6 +1462,7 @@ internal val demos: List<GalleryDemo> = listOf(
                 name = "Toggle Group Joined",
                 title = "Toggle Group · Joined outline",
             ) { ToggleGroupJoinedDemo() },
+            DemoSection(name = "Toggle Group Icons", title = "Toggle Group · Icons only") { ToggleGroupIconsDemo() },
             DemoSection(name = "Toggle Group Sizes", title = "Toggle Group · Sizes") { ToggleGroupSizesDemo() },
             DemoSection(
                 name = "Toggle Group Vertical",

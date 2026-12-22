@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -37,13 +38,17 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.findings
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.toggle.ToggleSize
 import com.davils.kiro.ui.components.toggle.ToggleVariant
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.icons.lucide.Check
+import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -83,6 +88,31 @@ class ToggleGroupTest : FunSpec({
                 onNodeWithTag(ITALIC, useUnmergedTree = true).assertExists()
                 onNodeWithText("I").assertIsOn()
                 onNodeWithText("B").assertIsOff()
+            }
+        }
+
+        test("names an item that shows only an icon") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        ToggleGroup(selected = emptySet(), onSelectedChange = {}) {
+                            item(value = BOLD, modifier = Modifier.testTag(BOLD), label = "Bold") {
+                                Icon(icon = Lucide.Check, placement = IconPlacement.Inline)
+                            }
+                            item(value = ITALIC, modifier = Modifier.testTag(ITALIC)) {
+                                Icon(
+                                    icon = Lucide.Check,
+                                    placement = IconPlacement.Inline,
+                                    contentDescription = "Italic",
+                                )
+                            }
+                        }
+                    }
+                }
+
+                onNodeWithTag(BOLD).assertContentDescriptionEquals("Bold")
+                onNodeWithTag(ITALIC).assertContentDescriptionEquals("Italic")
+                findings() shouldBe emptyList()
             }
         }
 

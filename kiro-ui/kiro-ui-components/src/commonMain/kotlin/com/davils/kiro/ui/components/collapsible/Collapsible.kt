@@ -17,11 +17,16 @@
 package com.davils.kiro.ui.components.collapsible
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +35,11 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
+import com.davils.kiro.ui.components.primitive.motion.turnBy
+import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.icons.Icon
+import com.davils.kiro.ui.icons.IconStyle
 
 /**
  * A region that shows or hides its content when its trigger is clicked.
@@ -68,13 +77,21 @@ public fun Collapsible(
  * The row of a [Collapsible] that shows or hides its content when it is clicked, announced as a button that can be
  * expanded or collapsed.
  *
+ * The row is at least as high as the style asks for. A padding of the [modifier] lies outside the row; use
+ * [contentPadding] for a larger area to click.
+ *
  * @param modifier the modifier of the row.
+ * @param contentPadding the padding between the edges of the area to click and the content.
+ * @param indicator what shows the state after the content, by default the [CollapsibleChevron]; leave it empty when the
+ * content shows the state itself.
  * @param content the content of the row, such as a label and an icon.
  * @since 1.0.0
  */
 @Composable
 public fun CollapsibleScope.CollapsibleTrigger(
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    indicator: @Composable () -> Unit = { CollapsibleChevron() },
     content: @Composable RowScope.() -> Unit,
 ) {
     val scope = this as CollapsibleScopeImpl
@@ -92,10 +109,37 @@ public fun CollapsibleScope.CollapsibleTrigger(
                 .then(states)
                 .pressableCursor(enabled = scope.isEnabled)
                 .focusAnchor()
-                .clickable(enabled = scope.isEnabled, role = Role.Button, onClick = scope::toggle),
+                .clickable(enabled = scope.isEnabled, role = Role.Button, onClick = scope::toggle)
+                .heightIn(min = scope.style.triggerMinHeight.scaledWithText())
+                .padding(contentPadding),
         ),
+        horizontalArrangement = Arrangement.spacedBy(scope.style.triggerGap),
         verticalAlignment = Alignment.CenterVertically,
-        content = content,
+    ) {
+        content()
+        indicator()
+    }
+}
+
+/**
+ * The chevron of a [CollapsibleTrigger], which turns while the content is shown. It is decoration: the trigger itself
+ * tells assistive technology whether it is expanded.
+ *
+ * @param modifier the modifier of the chevron.
+ * @since 1.0.0
+ */
+@Composable
+public fun CollapsibleScope.CollapsibleChevron(modifier: Modifier = Modifier) {
+    val style = (this as CollapsibleScopeImpl).style
+    val turn = animateFloatAsState(
+        targetValue = style.chevronTurn.takeIf { isExpanded } ?: 0f,
+        animationSpec = style.chevronAnimation,
+    )
+    Icon(
+        icon = style.chevron,
+        contentDescription = null,
+        modifier = modifier.turnBy(turn),
+        style = IconStyle(size = style.chevronSize, color = style.chevronColor),
     )
 }
 

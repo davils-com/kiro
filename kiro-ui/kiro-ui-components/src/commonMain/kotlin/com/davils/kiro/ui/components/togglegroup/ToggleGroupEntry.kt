@@ -18,11 +18,13 @@ package com.davils.kiro.ui.components.togglegroup
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.components.InlineScope
 
 @Immutable
 internal data class ToggleGroupEntry<T>(
     val value: T,
+    val modifier: Modifier,
     val isEnabled: Boolean,
     val content: @Composable InlineScope.() -> Unit,
 )

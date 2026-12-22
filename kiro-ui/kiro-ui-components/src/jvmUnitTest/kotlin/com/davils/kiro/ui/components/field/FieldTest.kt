@@ -17,31 +17,52 @@
 package com.davils.kiro.ui.components.field
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.davils.kiro.ui.components.checkbox.Checkbox
+import com.davils.kiro.ui.components.dialog.Dialog
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.pixelsOf
+import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.input.Input
+import com.davils.kiro.ui.components.inputgroup.InputGroup
+import com.davils.kiro.ui.components.inputgroup.InputGroupText
+import com.davils.kiro.ui.components.label.Label
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 
 private const val NAME: String = "Name"
+private const val INNER: String = "inner"
+private const val MARKED: String = "marked"
+private const val SINGLE: Int = 20
 private const val TERMS: String = "terms"
 
 @OptIn(ExperimentalTestApi::class)
@@ -95,6 +116,96 @@ class FieldTest : FunSpec({
                 onNodeWithTag(
                     TAG,
                 ).assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Assertive))
+            }
+        }
+
+        test("hands its problem to the look of the control, but not into a popup") {
+            runComposeUiTest {
+                var isInvalid by mutableStateOf(false)
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Column {
+                            Field(isInvalid = isInvalid) {
+                                Input(value = "", onValueChange = {}, modifier = Modifier.testTag(TAG))
+                                Dialog(open = true, onOpenChange = {}) {
+                                    Input(value = "", onValueChange = {}, modifier = Modifier.testTag(INNER))
+                                }
+                            }
+                            Input(value = "", onValueChange = {}, modifier = Modifier.testTag(MARKED), isInvalid = true)
+                        }
+                    }
+                }
+
+                fun edgeOf(tag: String): Color {
+                    val pixels = pixelsOf(tag)
+                    return pixels[pixels.width / 2, 0]
+                }
+                val plain = edgeOf(TAG)
+                val inner = edgeOf(INNER)
+                edgeOf(MARKED) shouldNotBe plain
+                isInvalid = true
+                waitForIdle()
+                edgeOf(TAG) shouldBe edgeOf(MARKED)
+                edgeOf(INNER) shouldBe inner
+            }
+        }
+
+        test("shares a row by weight and keeps a width of its own") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Row(modifier = Modifier.width(400.dp)) {
+                            Field(modifier = Modifier.width(100.dp).testTag(TAG)) { FieldLabel(text = NAME) }
+                            Field(modifier = Modifier.weight(1f).testTag(INNER)) { FieldLabel(text = NAME) }
+                            Field(modifier = Modifier.weight(1f).testTag(MARKED)) { FieldLabel(text = NAME) }
+                        }
+                    }
+                }
+
+                onNodeWithTag(TAG).assertWidthIsEqualTo(100.dp)
+                onNodeWithTag(INNER).assertWidthIsEqualTo(150.dp)
+                onNodeWithTag(MARKED).assertWidthIsEqualTo(150.dp)
+            }
+        }
+
+        test("marks what it fades as disabled") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Column {
+                            Field(isDisabled = true) { FieldLabel(text = NAME) }
+                            Label(text = "Label", isDisabled = true)
+                            LabelledControl(label = "Control", isDisabled = true) {
+                                Checkbox(checked = true, onCheckedChange = {}, enabled = false)
+                            }
+                            InputGroup(enabled = false) {
+                                addon { InputGroupText { Text("Unit") } }
+                                input(value = "", onValueChange = {}, placeholder = "")
+                            }
+                        }
+                    }
+                }
+
+                val isDisabled = SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled)
+                listOf(NAME, "Label", "Control").forEach { text -> onNodeWithText(text).assert(isDisabled) }
+                onNodeWithText("Unit").assert(hasAnyAncestor(isDisabled))
+            }
+        }
+
+        test("lets the label of a separator grow with the text") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalDensity provides Density(density = 1f, fontScale = 2f)) {
+                            FieldSeparator(modifier = Modifier.testTag(TAG)) { Text("or") }
+                        }
+                    }
+                }
+
+                val text = onNodeWithText("or").getUnclippedBoundsInRoot()
+                text.height shouldBeGreaterThan 24.dp
+                val space = onNodeWithTag(TAG).fetchSemanticsNode().layoutInfo.height
+                space shouldBeGreaterThan SINGLE
             }
         }
 

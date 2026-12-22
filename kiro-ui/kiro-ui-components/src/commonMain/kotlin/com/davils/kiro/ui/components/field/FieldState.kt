@@ -16,7 +16,9 @@
 
 package com.davils.kiro.ui.components.field
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 
 internal val LocalField = staticCompositionLocalOf { FieldState() }
@@ -28,3 +30,7 @@ internal data class FieldState(
     val isRequired: Boolean = false,
     val bond: FieldBond? = null,
 )
+
+@Composable
+@ReadOnlyComposable
+internal fun isWrongInField(isInvalid: Boolean): Boolean = isInvalid || LocalField.current.isInvalid

@@ -106,10 +106,11 @@ public fun FieldGroup(
  * One field of a form: a control together with its [FieldLabel], [FieldDescription] and [FieldError], which a screen
  * reader says with the control.
  *
- * The field fills the available width, and assistive technologies traverse it as one group. While it is invalid, its
- * content takes the [FieldStyle.invalidColor] as the content color; while it is disabled, its label and title are
- * faded. In a horizontal layout, every child that is not a [FieldLabel] or a [FieldContent] counts as a control: it
- * keeps its own width, and the labels and the content share the rest.
+ * The field fills the available width, so fields that share a row each need a weight or a width in their [modifier].
+ * Assistive technologies traverse it as one group. While it is invalid, its content takes the
+ * [FieldStyle.invalidColor] as the content color and its control looks invalid too; while it is disabled, its label
+ * and title are faded. In a horizontal layout, every child that is not a [FieldLabel] or a
+ * [FieldContent] counts as a control: it keeps its own width, and the labels and the content share the rest.
  *
  * @param modifier the modifier of the field.
  * @param orientation how the field lays out its children.

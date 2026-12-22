@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import com.davils.kiro.ui.components.field.OutsideField
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.layerInput
 
@@ -85,7 +86,7 @@ internal fun OverlayPopup(
                 visibleState = presence,
                 enter = transitions.enter,
                 exit = transitions.exit,
-            ) { key(openings.intValue) { content() } }
+            ) { key(openings.intValue) { OutsideField(content) } }
         }
     }
 }

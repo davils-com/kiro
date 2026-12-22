@@ -76,7 +76,7 @@ public fun PieChart(
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val colors = data.mapIndexed { index, point -> context.palette.colorOf(ChartKey(point.label), index) }
+    val colors = data.mapIndexed { index, point -> context.palette.colorOf(point.key, index) }
     val labelSpace = style.labelOffset.takeIf { isLabelShown } ?: 0.dp
     val geometry = with(density) {
         PieGeometry.of(

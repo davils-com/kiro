@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import com.davils.kiro.ui.components.InlineScope
+import com.davils.kiro.ui.components.primitive.interaction.SmallestTarget
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
@@ -50,8 +53,9 @@ import com.davils.kiro.ui.icons.LocalIconStyle
  * Shows a small label, such as a status or a count, in a rounded container whose colors follow its interaction
  * state.
  *
- * With an [onClick] the badge is hoverable and clickable with the role of a button; without one it only displays its
- * content.
+ * With an [onClick] the badge is hoverable and clickable with the role of a button, and takes up at least the space of
+ * the smallest target people can hit, while its container keeps the height of the style; without one it only displays
+ * its content.
  *
  * @param modifier the modifier of the badge.
  * @param variant the variant whose default style the badge uses.
@@ -82,9 +86,9 @@ public fun Badge(
     Row(
         modifier = modifier.then(
             Modifier
+                .interactive(source = source, onClick = onClick)
                 .heightIn(min = style.height.scaledWithText())
                 .then(surface)
-                .interactive(source = source, onClick = onClick)
                 .padding(horizontal = style.horizontalPadding),
         ),
         horizontalArrangement = Arrangement.spacedBy(style.gap, Alignment.CenterHorizontally),
@@ -105,12 +109,14 @@ private fun Modifier.interactive(source: MutableInteractionSource, onClick: (() 
     if (onClick == null) return this
     val hovering = hoverable(interactionSource = source)
     val anchored = hovering.pressableCursor().focusAnchor()
-    return anchored.clickable(
+    val target = anchored.sizeIn(minWidth = SmallestTarget, minHeight = SmallestTarget)
+    val clickable = target.clickable(
         interactionSource = source,
         indication = null,
         role = Role.Button,
         onClick = onClick,
     )
+    return clickable.wrapContentHeight()
 }
 
 private fun textStyleOf(state: InteractionState, style: BadgeStyle): TextStyle {

@@ -42,7 +42,9 @@ import com.davils.kiro.ui.core.style.Border
  * @property descriptionStyle the text style of an [AlertDescription].
  * @property descriptionColor the color of an [AlertDescription].
  * @property actionInset the distance of the action from the top and the end of the alert.
- * @property actionReserve the space kept free for the action at the end of the content, padding included.
+ * @property actionGap the smallest gap between the content and the action beside it.
+ * @property contentMinWidth the width the content keeps beside the action; with less room the action moves below the
+ * content.
  * @since 1.0.0
  */
 @Immutable
@@ -62,7 +64,8 @@ public class AlertStyle(
     public val descriptionStyle: TextStyle,
     public val descriptionColor: Color,
     public val actionInset: Dp,
-    public val actionReserve: Dp,
+    public val actionGap: Dp,
+    public val contentMinWidth: Dp,
 ) {
     /**
      * Returns a copy of this [AlertStyle] with the given values replaced and every other value kept.
@@ -82,7 +85,8 @@ public class AlertStyle(
      * @param descriptionStyle the new value of [descriptionStyle].
      * @param descriptionColor the new value of [descriptionColor].
      * @param actionInset the new value of [actionInset].
-     * @param actionReserve the new value of [actionReserve].
+     * @param actionGap the new value of [actionGap].
+     * @param contentMinWidth the new value of [contentMinWidth].
      * @return the copy.
      * @since 1.0.0
      */
@@ -102,7 +106,8 @@ public class AlertStyle(
         descriptionStyle: TextStyle = this.descriptionStyle,
         descriptionColor: Color = this.descriptionColor,
         actionInset: Dp = this.actionInset,
-        actionReserve: Dp = this.actionReserve,
+        actionGap: Dp = this.actionGap,
+        contentMinWidth: Dp = this.contentMinWidth,
     ): AlertStyle = AlertStyle(
         shape = shape,
         container = container,
@@ -119,7 +124,8 @@ public class AlertStyle(
         descriptionStyle = descriptionStyle,
         descriptionColor = descriptionColor,
         actionInset = actionInset,
-        actionReserve = actionReserve,
+        actionGap = actionGap,
+        contentMinWidth = contentMinWidth,
     )
 
     override fun equals(other: Any?): Boolean = other is AlertStyle && values() == other.values()
@@ -142,7 +148,8 @@ public class AlertStyle(
         "descriptionStyle=$descriptionStyle, " +
         "descriptionColor=$descriptionColor, " +
         "actionInset=$actionInset, " +
-        "actionReserve=$actionReserve)"
+        "actionGap=$actionGap, " +
+        "contentMinWidth=$contentMinWidth)"
 
     private fun values(): List<Any?> = listOf(
         shape,
@@ -160,6 +167,7 @@ public class AlertStyle(
         descriptionStyle,
         descriptionColor,
         actionInset,
-        actionReserve,
+        actionGap,
+        contentMinWidth,
     )
 }

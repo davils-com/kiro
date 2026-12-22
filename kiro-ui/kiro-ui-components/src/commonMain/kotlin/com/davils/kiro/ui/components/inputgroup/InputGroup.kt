@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
@@ -42,11 +41,12 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.TextFieldCore
 import com.davils.kiro.ui.components.primitive.textfield.collectFieldState
-import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
+import com.davils.kiro.ui.components.primitive.textfield.faded
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
@@ -101,9 +101,9 @@ internal fun InputGroupLayout(
     val addons = scope.addons
     val control = scope.control
     val source = remember { MutableInteractionSource() }
-    val state = source.collectFieldState(isDisabled = !enabled, isInvalid = isInvalid)
+    val isWrong = isWrongInField(isInvalid)
+    val state = source.collectFieldState(isDisabled = !enabled, isInvalid = isWrong)
     val colors = style.colors.animate(state = state, animation = style.colorAnimation)
-    val alpha = disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha)
     val surface = Modifier.surface(
         shape = style.shape,
         color = colors.container,
@@ -114,7 +114,7 @@ internal fun InputGroupLayout(
     Column(
         modifier = modifier.then(
             Modifier
-                .graphicsLayer { this.alpha = alpha }
+                .faded(isDisabled = !enabled, alpha = style.disabledAlpha)
                 .fillMaxWidth()
                 .groupHeight(isFixed = isFixed, height = style.minHeight.scaledWithText())
                 .then(surface)

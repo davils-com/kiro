@@ -16,17 +16,28 @@
 
 package com.davils.kiro.ui.components.alert
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
@@ -37,6 +48,7 @@ import com.davils.kiro.ui.icons.lucide.CircleExclamationPoint
 import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 
 private const val HORIZONTAL: Float = 2.5f
@@ -91,6 +103,35 @@ class AlertTest : FunSpec({
                 val node = onNodeWithTag(TAG)
                 node.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Assertive))
                 onNodeWithText("Undo").assertExists()
+            }
+        }
+
+        listOf(LayoutDirection.Ltr, LayoutDirection.Rtl).forEach { direction ->
+            test("keeps its text clear of a wide action, $direction") {
+                runComposeUiTest {
+                    var width by mutableStateOf(400.dp)
+                    setContent {
+                        Themed {
+                            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                                val wide = Modifier.testTag(TAG).size(width = 150.dp, height = 28.dp)
+                                Alert(
+                                    modifier = Modifier.width(width),
+                                    action = { Box(modifier = wide) },
+                                ) { Text("The certificate of core-01 expires in twelve days.") }
+                            }
+                        }
+                    }
+
+                    val text = onNodeWithText("The certificate", substring = true)
+                    val beside = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
+                    val body = text.getUnclippedBoundsInRoot()
+                    beside.top shouldBe 8.dp
+                    (beside.left >= body.right || beside.right <= body.left) shouldBe true
+                    width = 280.dp
+                    waitForIdle()
+                    val below = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
+                    below.top shouldBeGreaterThan text.getUnclippedBoundsInRoot().bottom
+                }
             }
         }
 

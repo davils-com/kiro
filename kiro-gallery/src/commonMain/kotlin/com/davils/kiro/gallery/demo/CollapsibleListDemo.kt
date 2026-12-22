@@ -45,7 +45,7 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 internal fun CollapsibleListDemo() {
     var isOpen by remember { mutableStateOf(false) }
     Collapsible(expanded = isOpen, onExpandedChange = { open -> isOpen = open }, modifier = Modifier.width(320.dp)) {
-        CollapsibleTrigger(modifier = Modifier.fillMaxWidth()) {
+        CollapsibleTrigger(modifier = Modifier.fillMaxWidth(), indicator = {}) {
             Text("Ada starred 3 repositories", modifier = Modifier.weight(1f).padding(vertical = 8.dp))
             Icon(icon = Lucide.ChevronsUpDown, contentDescription = null)
         }

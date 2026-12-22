@@ -17,6 +17,9 @@
 package com.davils.kiro.ui.components.togglegroup
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.InlineScope
 
 internal class ToggleGroupScopeImpl<T> : ToggleGroupScope<T> {
@@ -24,7 +27,14 @@ internal class ToggleGroupScopeImpl<T> : ToggleGroupScope<T> {
 
     val entries: List<ToggleGroupEntry<T>> get() = collected.toList()
 
-    override fun item(value: T, enabled: Boolean, content: @Composable InlineScope.() -> Unit) {
-        collected += ToggleGroupEntry(value = value, isEnabled = enabled, content = content)
+    override fun item(
+        value: T,
+        modifier: Modifier,
+        label: String?,
+        enabled: Boolean,
+        content: @Composable InlineScope.() -> Unit,
+    ) {
+        val named = label?.let { text -> modifier.semantics { contentDescription = text } } ?: modifier
+        collected += ToggleGroupEntry(value = value, modifier = named, isEnabled = enabled, content = content)
     }
 }

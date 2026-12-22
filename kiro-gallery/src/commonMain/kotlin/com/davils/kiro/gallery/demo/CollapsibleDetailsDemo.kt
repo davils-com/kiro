@@ -50,7 +50,7 @@ internal fun CollapsibleDetailsDemo() {
     var isOpen by remember { mutableStateOf(false) }
     Collapsible(expanded = isOpen, onExpandedChange = { open -> isOpen = open }, modifier = Modifier.width(420.dp)) {
         Text("The deployment failed on 2 of 24 switches.")
-        CollapsibleTrigger {
+        CollapsibleTrigger(indicator = {}) {
             Row(
                 modifier = Modifier.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),

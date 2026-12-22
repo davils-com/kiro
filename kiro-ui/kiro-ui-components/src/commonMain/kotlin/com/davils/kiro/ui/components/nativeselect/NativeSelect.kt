@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.expandable
@@ -94,7 +95,8 @@ public fun <T> NativeSelect(
     var isOpen by remember { mutableStateOf(false) }
     var anchorWidth by remember { mutableIntStateOf(0) }
     val source = remember { MutableInteractionSource() }
-    val state = source.collectInteractionState(isDisabled = !enabled, isExpanded = isOpen, isInvalid = isInvalid)
+    val isWrong = isWrongInField(isInvalid)
+    val state = source.collectInteractionState(isDisabled = !enabled, isExpanded = isOpen, isInvalid = isWrong)
     val colors = style.colors.animate(state = state, animation = style.colorAnimation)
     val surface = Modifier.surface(
         shape = style.shape,

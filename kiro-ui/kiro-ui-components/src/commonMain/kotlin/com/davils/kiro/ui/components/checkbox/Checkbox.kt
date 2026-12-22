@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.DpSize
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.checkColors
 import com.davils.kiro.ui.components.primitive.checkedColors
 import com.davils.kiro.ui.components.primitive.colorTransition
@@ -84,7 +85,8 @@ public fun Checkbox(
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val isMarked = checked || isIndeterminate
-    val state = source.collectInteractionState(isDisabled = !enabled, isInvalid = isInvalid)
+    val isWrong = isWrongInField(isInvalid)
+    val state = source.collectInteractionState(isDisabled = !enabled, isInvalid = isWrong)
     val palette = paletteOf(isMarked = isMarked, style = style)
     val colors = palette.animate(state = state, animation = style.colorAnimation)
     val surface = Modifier.surface(

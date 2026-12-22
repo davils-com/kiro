@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.audio.timeline
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -152,7 +154,7 @@ private fun ClipHeader(name: String, color: Color, style: AudioClipStyle, badges
     ) {
         BasicText(
             text = name,
-            modifier = Modifier.weight(weight = 1f, fill = true),
+            modifier = Modifier.weight(weight = 1f, fill = true).clearAndSetSemantics {},
             style = style.nameStyle.copy(color = color),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

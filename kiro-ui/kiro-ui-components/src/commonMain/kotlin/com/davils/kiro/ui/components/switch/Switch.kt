@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.interaction.Target
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
@@ -74,7 +75,8 @@ public fun Switch(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
-    val state = source.collectInteractionState(isDisabled = !enabled, isInvalid = isInvalid)
+    val isWrong = isWrongInField(isInvalid)
+    val state = source.collectInteractionState(isDisabled = !enabled, isInvalid = isWrong)
     val colors = paletteOf(checked = checked, style = style).animate(state = state, animation = style.colorAnimation)
     val width = style.width.scaledWithText()
     val thumb = style.thumb.size.scaledWithText()

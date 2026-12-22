@@ -44,18 +44,16 @@ internal class PieTarget(
 
     override fun tooltipOf(index: Int): TooltipModel {
         val point = data[index]
-        val slice = ChartKey(point.label)
         val row = TooltipRow(
             color = colors[index],
-            name = palette.labelOf(slice),
+            name = palette.labelOf(point),
             value = point.valueOf(key),
-            icon = palette.iconOf(slice),
+            icon = palette.iconOf(point.key),
         )
         return TooltipModel(label = palette.labelOf(key), rows = listOf(row))
     }
 
     override fun legend(): List<LegendItem> = data.mapIndexed { index, point ->
-        val slice = ChartKey(point.label)
-        LegendItem(color = colors[index], label = palette.labelOf(slice), icon = palette.iconOf(slice))
+        LegendItem(color = colors[index], label = palette.labelOf(point), icon = palette.iconOf(point.key))
     }
 }

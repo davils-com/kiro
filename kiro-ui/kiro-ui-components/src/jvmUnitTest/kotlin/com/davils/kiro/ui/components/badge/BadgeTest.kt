@@ -33,6 +33,8 @@ import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
+import com.davils.kiro.ui.components.fixture.findings
+import com.davils.kiro.ui.components.fixture.pixelsOf
 import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -41,7 +43,9 @@ import com.davils.kiro.ui.icons.lucide.Lucide
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 
+private const val INSIDE: Int = 3
 private const val LABEL: String = "New"
 
 @OptIn(ExperimentalTestApi::class)
@@ -99,6 +103,23 @@ class BadgeTest : FunSpec({
 
                 val node = onNodeWithTag(TAG).assertHeightIsEqualTo(20.dp)
                 node.fetchSemanticsNode().config.contains(SemanticsProperties.Role) shouldBe false
+            }
+        }
+
+        test("is a large enough target with onClick while its container keeps its height") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Badge(modifier = Modifier.testTag(TAG), onClick = {}) { Text("1") }
+                    }
+                }
+
+                onNodeWithTag(TAG).assertHeightIsEqualTo(24.dp)
+                findings() shouldBe emptyList()
+                val pixels = pixelsOf(TAG)
+                val middle = pixels.width / 2
+                pixels[middle, 1] shouldNotBe light.colors.accent.solid
+                pixels[middle, INSIDE] shouldBe light.colors.accent.solid
             }
         }
 

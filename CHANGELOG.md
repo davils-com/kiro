@@ -557,6 +557,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI core: `Modifier.onOwnKeyEvent` takes keys only while the element itself has the focus, not an element inside it.
 - UI core: `Modifier.layerInput` tells `LocalInputModality` about the input in a popup of the application, and
   `FocusScopeState.release` gives the focus of a scope away.
+- UI components: `CollapsibleTrigger` shows a chevron that turns with the state, and takes another `indicator`.
+- UI components: `ChartPoint.key` names the category of a slice apart from its label, so its color stays the same in
+  every order and language.
+- UI components: `ToggleGroupScope.item` takes a `modifier` and a `label`, and `InlineScope.Icon` a
+  `contentDescription`, so a toggle with only an icon has a name.
 
 ### Changed
 
@@ -589,6 +594,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no Wayland desktop shows. It registers again after its shell started again, and `unsupported { }` and `trayVisibility`
   follow whether a shell really shows it. macOS and Windows keep the tray of the JDK. `TrayState` takes the id of the
   tray and says with `isShown` whether it is there.
+- UI components: `AlertStyle` has `actionGap` and `contentMinWidth` instead of `actionReserve`; `ProgressStyle` and
+  `CollapsibleStyle` have new values for the sliding indicator and for the trigger.
 
 ### Fixed
 
@@ -718,3 +725,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ImageZoom` as soon as someone uses the keyboard there, also when the mouse opened them.
 - UI components: The keyboard reaches the buttons of a toast. The stack of a `Toaster` is a focus region, by default
   behind F6, and Escape gives the focus back; the timers no longer stop because a button was clicked.
+- UI components: A `CollapsibleTrigger` is at least as high as the smallest control, and its `contentPadding` enlarges
+  the area to click.
+- UI components: The content of an `Alert` no longer runs under a wide action; the action moves below the content when
+  there is no room beside it.
+- UI components: A clickable `Badge` takes up a target of 24 dp while its container keeps its height.
+- UI components: `Progress` slides its indicator through the track while the progress is unknown, instead of looking
+  like 0 %.
+- UI components: Disabled labels, fields and input groups tell assistive technology that they are disabled.
+- UI components: An invalid `Field` hands its state to the look of its control, the content of a popup no longer belongs
+  to the field around it, and a `FieldSeparator` grows with the text.

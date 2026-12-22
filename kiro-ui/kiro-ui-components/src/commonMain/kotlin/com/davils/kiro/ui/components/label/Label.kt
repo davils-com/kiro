@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.primitive.disabledAlpha
 import com.davils.kiro.ui.components.primitive.layout.lineBox
 import com.davils.kiro.ui.components.primitive.textStyleOf
+import com.davils.kiro.ui.components.primitive.textfield.faded
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
@@ -45,10 +46,9 @@ public fun Label(
     isDisabled: Boolean = false,
     style: LabelStyle = labelStyle(),
 ) {
-    val alpha = alphaOf(isDisabled = isDisabled, style = style)
     Text(
         text = text,
-        modifier = modifier.alpha(alpha).lineBox(style.textStyle),
+        modifier = modifier.lineBox(style.textStyle).faded(isDisabled = isDisabled, alpha = style.disabledAlpha),
         style = style.textStyle,
         maxLines = 1.linesScaledWithText(),
     )
@@ -63,8 +63,3 @@ internal fun defaultLabelStyle(theme: Theme): LabelStyle = LabelStyle(
     disabledAlpha = theme.disabledAlpha,
     gap = theme.spacing(steps = 2f),
 )
-
-private fun alphaOf(isDisabled: Boolean, style: LabelStyle): Float {
-    if (!isDisabled) return 1f
-    return style.disabledAlpha
-}

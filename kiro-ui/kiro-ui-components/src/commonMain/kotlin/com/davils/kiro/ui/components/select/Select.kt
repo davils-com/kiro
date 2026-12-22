@@ -46,6 +46,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuPanel
@@ -104,7 +105,8 @@ public fun <T> Select(
     var isOpen by remember { mutableStateOf(false) }
     var anchorWidth by remember { mutableIntStateOf(0) }
     val source = remember { MutableInteractionSource() }
-    val state = source.collectInteractionState(isDisabled = !enabled, isExpanded = isOpen, isInvalid = isInvalid)
+    val isWrong = isWrongInField(isInvalid)
+    val state = source.collectInteractionState(isDisabled = !enabled, isExpanded = isOpen, isInvalid = isWrong)
     val colors = style.colors.animate(state = state, animation = style.colorAnimation)
     val face = Modifier.surface(
         shape = style.shape,

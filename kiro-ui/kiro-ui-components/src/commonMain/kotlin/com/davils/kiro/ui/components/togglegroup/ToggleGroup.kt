@@ -99,6 +99,9 @@ public fun <T> ToggleGroup(
                 radius = style.radius,
             )
             CompositionLocalProvider(LocalGroupItem provides position.takeIf { isJoined }) {
+                val roving = stretch
+                    .focusRequester(requesters[index])
+                    .onFocusChanged { focus -> if (focus.isFocused) focused = index }
                 Toggle(
                     pressed = entry.value in selected,
                     onPressedChange = {
@@ -106,9 +109,7 @@ public fun <T> ToggleGroup(
                             toggledIn(selected = selected, value = entry.value, isMultiple = isMultiple),
                         )
                     },
-                    modifier = stretch
-                        .focusRequester(requesters[index])
-                        .onFocusChanged { focus -> if (focus.isFocused) focused = index },
+                    modifier = entry.modifier.then(roving),
                     enabled = entry.isEnabled,
                     style = itemStyle,
                     content = entry.content,

@@ -45,6 +45,7 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.field.FieldState
 import com.davils.kiro.ui.components.field.LocalField
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.checkColors
 import com.davils.kiro.ui.components.primitive.checkedColors
 import com.davils.kiro.ui.components.primitive.colorTransition
@@ -96,7 +97,7 @@ public fun <T> RadioGroup(
         selected = selected,
         onSelect = onSelectedChange,
         isEnabled = enabled,
-        isInvalid = isInvalid,
+        isInvalid = isWrongInField(isInvalid),
         registry = registry,
     )
     val keys = Modifier.rovingKeys(
