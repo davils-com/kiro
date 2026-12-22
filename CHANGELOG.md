@@ -587,6 +587,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `kiro-ui-transfer`: `LocalFilePicker` and `systemFilePicker` open the file dialog of the system, on Linux through the
   desktop portal and otherwise through the dialog of the toolkit, or the one of the browser, with `FilePickerMock` for
   tests; `DropZone.onBrowse` can open it in common code (#21).
+- UI components: `isContentKept` of `Tabs` keeps the content of a tab that was shown, hidden from sight, from the focus
+  and from a screen reader (#6).
+- UI core: `Colors.scrimAlpha`, how dark every modal surface makes the page (#25).
 
 ### Changed
 
@@ -624,6 +627,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI media: `QrCode` draws dark modules on a light ground in every theme, and the content of its center takes the color
   of the modules (#34).
 - UI media: The bars around the video of a `VideoPlayer` are black in the light and the dark theme (#35).
+- UI components: `ToasterState.task` returns an `Outcome` instead of throwing the exception of its block again (#4).
+- UI components: `Dialog`, `Sheet`, `Drawer`, `Command` and `Tour` darken the page alike, by `Colors.scrimAlpha` (#25).
+- UI components: `List.moved` of `SortableList` is no longer public (#33).
 
 ### Fixed
 

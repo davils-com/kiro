@@ -109,7 +109,7 @@ private fun showVariant(toaster: ToasterState, label: String, type: ToastType) {
 }
 
 private suspend fun upload(toaster: ToasterState) {
-    toaster.task(
+    val _ = toaster.task(
         loading = "Uploading core-01.cfg",
         success = { size: Int -> "Uploaded $size KB" },
         error = { "Upload failed" },

@@ -60,7 +60,7 @@ class DialogTest : FunSpec({
             style.panel.padding shouldBe light.spacing(steps = 4f)
             style.maxWidth shouldBe light.spacing(steps = 96f)
             style.radius shouldBe light.radii.xl
-            style.scrim shouldBe light.colors.scrim.copy(alpha = 0.1f)
+            style.scrim shouldBe light.colors.scrim.copy(alpha = light.colors.scrimAlpha)
             style.footerContainer shouldBe light.colors.fill.soft
                 .copy(alpha = 0.5f)
         }

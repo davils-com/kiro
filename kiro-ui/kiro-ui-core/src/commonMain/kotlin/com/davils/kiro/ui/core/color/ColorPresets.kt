@@ -19,6 +19,7 @@ package com.davils.kiro.ui.core.color
 import androidx.compose.ui.graphics.Color
 
 private const val HAIRLINE_ALPHA: Float = 0.14f
+private const val SCRIM_ALPHA: Float = 0.5f
 
 internal object ColorPresets {
     private val brand = oklch(lightness = 0.539128, chroma = 0.287217, hue = 294.099)
@@ -103,6 +104,7 @@ internal object ColorPresets {
                 ),
             ),
             scrim = black,
+            scrimAlpha = SCRIM_ALPHA,
             shadow = black,
             knob = white,
             media = black,
@@ -177,6 +179,7 @@ internal object ColorPresets {
                 ),
             ),
             scrim = black,
+            scrimAlpha = SCRIM_ALPHA,
             shadow = black,
             knob = white,
             media = black,

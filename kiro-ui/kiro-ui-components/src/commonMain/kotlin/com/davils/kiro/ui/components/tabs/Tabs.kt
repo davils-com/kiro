@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,7 +42,6 @@ import com.davils.kiro.ui.components.primitive.roving.rovingMoveOf
 import com.davils.kiro.ui.components.primitive.roving.rovingTarget
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.accessibility.scaledWithText
-import com.davils.kiro.ui.core.content.LocalTextStyle
 
 /**
  * Shows a list of tabs and the content of the selected tab.
@@ -60,6 +58,9 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
  * @param listModifier the modifier of the list of tabs.
  * @param orientation whether the tabs are listed in a row or in a column.
  * @param variant the variant of the tabs, which sets their default style.
+ * @param isContentKept whether the content of a tab stays in the composition once it was shown, hidden from sight, from
+ * the focus and from a screen reader while another tab is selected, so its state, such as a scroll position or a typed
+ * text, lasts; otherwise it leaves, and only what is held outside of it or with `rememberSaveable` around it does.
  * @param style the style of the tabs.
  * @param content adds the tabs through [TabsScope.tab].
  * @since 1.0.0
@@ -72,6 +73,7 @@ public fun <T> Tabs(
     listModifier: Modifier = Modifier,
     orientation: Orientation = Orientation.Horizontal,
     variant: TabsVariant = TabsVariant.Default,
+    isContentKept: Boolean = false,
     style: TabsStyle = tabsStyle(variant),
     content: TabsScope<T>.() -> Unit,
 ) {
@@ -80,16 +82,9 @@ public fun <T> Tabs(
     var requested by remember { mutableStateOf<Int?>(null) }
     val current = entries.indexOfFirst { entry -> entry.value == selected }
     val start = maxOf(a = current, b = 0)
-    val enabled = entries.map { entry -> entry.isEnabled }
-    val keys = Modifier.onKeyEvent { event ->
-        val move = rovingMoveOf(key = event.key, orientation = orientation, isReversed = isReversed)
-            ?.takeIf { event.type == KeyEventType.KeyDown }
-        val target = move?.let { step -> rovingTarget(move = step, current = start, isEnabled = enabled) }
-        target?.let { index ->
-            requested = index
-            onSelectedChange(entries[index].value)
-        }
-        target != null
+    val keys = keysOf(entries = entries, start = start, orientation = orientation, isReversed = isReversed) { index ->
+        requested = index
+        onSelectedChange(entries[index].value)
     }
     val list = Modifier
         .then(listModifier)
@@ -98,6 +93,13 @@ public fun <T> Tabs(
         .padding(style.listPadding)
         .selectableGroup()
         .then(keys)
+    val panels = panelsOf(
+        entries = entries,
+        current = current,
+        orientation = orientation,
+        style = style,
+        isContentKept = isContentKept,
+    )
     val triggers: @Composable (Modifier) -> Unit = { each ->
         entries.forEachIndexed { index, entry ->
             TabTrigger(
@@ -120,7 +122,7 @@ public fun <T> Tabs(
                 Row(modifier = list, horizontalArrangement = Arrangement.spacedBy(style.listGap)) {
                     triggers(Modifier.weight(1f))
                 }
-                TabPanel(entry = entries.getOrNull(current), style = style)
+                panels()
             }
         }
 
@@ -129,16 +131,27 @@ public fun <T> Tabs(
                 Column(modifier = list, verticalArrangement = Arrangement.spacedBy(style.listGap)) {
                     triggers(Modifier.fillMaxWidth())
                 }
-                TabPanel(entry = entries.getOrNull(current), style = style)
+                panels()
             }
         }
     }
 }
 
-@Composable
-private fun <T> TabPanel(entry: TabEntry<T>?, style: TabsStyle) {
-    val content = entry?.content ?: return
-    CompositionLocalProvider(LocalTextStyle provides style.contentTextStyle, content = content)
+private fun <T> keysOf(
+    entries: List<TabEntry<T>>,
+    start: Int,
+    orientation: Orientation,
+    isReversed: Boolean,
+    onMove: (Int) -> Unit,
+): Modifier {
+    val enabled = entries.map { entry -> entry.isEnabled }
+    return Modifier.onKeyEvent { event ->
+        val move = rovingMoveOf(key = event.key, orientation = orientation, isReversed = isReversed)
+            ?.takeIf { event.type == KeyEventType.KeyDown }
+        val target = move?.let { step -> rovingTarget(move = step, current = start, isEnabled = enabled) }
+        target?.let(onMove)
+        target != null
+    }
 }
 
 @Composable

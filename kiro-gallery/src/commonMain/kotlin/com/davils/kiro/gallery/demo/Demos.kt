@@ -1386,6 +1386,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Tabs Vertical", title = "Tabs · Vertical") { TabsVerticalDemo() },
             DemoSection(name = "Tabs Icons", title = "Tabs · Icons and a disabled tab") { TabsIconsDemo() },
             DemoSection(name = "Tabs Form", title = "Tabs · With forms") { TabsFormDemo() },
+            DemoSection(name = "Tabs Kept", title = "Tabs · Kept content") { TabsKeptDemo() },
             DemoSection(name = "Section Tabs") { SectionTabsDemo() },
         ),
     ),

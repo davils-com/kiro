@@ -36,7 +36,6 @@ import com.davils.kiro.ui.icons.lucide.X
 
 private const val RING_ALPHA: Float = 0.1f
 private const val FOOTER_ALPHA: Float = 0.5f
-private const val SCRIM_ALPHA: Float = 0.1f
 
 /**
  * Resolves the [DialogStyle] of a [Dialog] for a theme.
@@ -114,7 +113,7 @@ internal fun defaultDialogStyle(theme: Theme): DialogStyle {
         closeIcon = Lucide.X,
         closeOffset = theme.spacing(steps = 2f),
         closeLabel = ComponentTexts.dialog.close.text(theme.formats),
-        scrim = colors.scrim.copy(alpha = SCRIM_ALPHA),
+        scrim = colors.scrim.copy(alpha = colors.scrimAlpha),
     )
 }
 

@@ -59,7 +59,7 @@ class CommandTest : FunSpec({
             style.dialogPanel.shadow shouldBe light.shadows.lg
             style.item.highlight shouldBe light.colors.fill.soft
             style.listMaxHeight shouldBe light.spacing(steps = 72f)
-            style.scrim shouldBe light.colors.scrim.copy(alpha = 0.5f)
+            style.scrim shouldBe light.colors.scrim.copy(alpha = light.colors.scrimAlpha)
         }
     }
 

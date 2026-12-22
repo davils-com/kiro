@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.sortablelist.SortableList
-import com.davils.kiro.ui.components.sortablelist.moved
 import com.davils.kiro.ui.components.text.Text
 
 @Composable

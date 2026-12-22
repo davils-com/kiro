@@ -42,7 +42,6 @@ import com.davils.kiro.ui.icons.lucide.Search
 
 private const val SOFT: Float = 0.3f
 private const val HALF: Float = 0.5f
-private const val SCRIM: Float = 0.5f
 
 /**
  * Resolves the style of a [Command] menu for a theme.
@@ -131,7 +130,7 @@ internal fun defaultCommandStyle(theme: Theme): CommandStyle {
         tabs = defaultTabsStyle(theme = theme, variant = TabsVariant.Line),
         pathStyle = theme.textStyleOf(size = theme.typography.scale.sm, weight = FontWeight.Medium),
         pathColor = colors.content.subtle,
-        scrim = colors.scrim.copy(alpha = SCRIM),
+        scrim = colors.scrim.copy(alpha = colors.scrimAlpha),
         dialogPanel = panel.copy(
             ring = Border(width = theme.borders.thin, color = colors.stroke.default),
             shadow = theme.shadows.lg,

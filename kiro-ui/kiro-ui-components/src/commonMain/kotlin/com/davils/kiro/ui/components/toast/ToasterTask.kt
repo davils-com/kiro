@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.toast
 
+import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -23,15 +24,16 @@ import kotlinx.coroutines.CancellationException
  *
  * The toast starts with an indeterminate progress bar; each report of [block] makes it determinate. When [block]
  * returns, the toast shows [success] with the default duration; when it throws an exception, the toast shows [error]
- * and the exception is thrown again. When the coroutine is cancelled, the toast is dismissed.
+ * and the exception is the failure of the outcome, so a click can launch the work without catching anything. When the
+ * coroutine is cancelled, the toast is dismissed and the cancellation goes on.
  *
  * @param T the type of the result of [block].
  * @param loading the title of the toast while [block] runs.
  * @param success returns the title of the toast from the result of [block].
  * @param error returns the title of the toast from the exception of [block].
  * @param block the work, which may report its progress as a fraction from `0` to `1`; values outside are clamped.
- * @return the result of [block].
- * @throws Exception the exception that [block] threw.
+ * @return the result of [block], or the exception that it threw.
+ * @throws CancellationException if the coroutine is cancelled.
  * @since 1.0.0
  */
 public suspend fun <T> ToasterState.task(
@@ -39,7 +41,7 @@ public suspend fun <T> ToasterState.task(
     success: (T) -> String,
     error: (Throwable) -> String,
     block: suspend (report: (Float) -> Unit) -> T,
-): T {
+): Outcome<T, Exception> {
     val id = show(title = loading, type = ToastType.Loading, progress = ToastProgress.Indeterminate)
     val report = { value: Float ->
         update(
@@ -51,13 +53,13 @@ public suspend fun <T> ToasterState.task(
         val result = block(report)
         finish(id = id, title = success(result), type = ToastType.Success)
         isSettled = true
-        return result
+        return Outcome.Success(result)
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (expected: Exception) {
         finish(id = id, title = error(expected), type = ToastType.Error)
         isSettled = true
-        throw expected
+        return Outcome.Failure(expected)
     } finally {
         if (!isSettled) dismiss(id)
     }

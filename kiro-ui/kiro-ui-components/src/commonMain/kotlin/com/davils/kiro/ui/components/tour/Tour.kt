@@ -77,7 +77,6 @@ import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.X
 
-private const val SCRIM_ALPHA: Float = 0.5f
 private const val CUTOUT_STEPS: Float = 1.5f
 private const val PADDING_STEPS: Float = 4f
 private const val WIDTH_STEPS: Float = 80f
@@ -262,7 +261,7 @@ internal fun defaultTourStyle(theme: Theme): TourStyle {
     val body = theme.textStyleOf(size = typography.scale.sm)
     val panel = theme.popoverPanel(padding = theme.spacing(PADDING_STEPS), radius = theme.radii.xl)
     return TourStyle(
-        scrim = colors.scrim.copy(alpha = SCRIM_ALPHA),
+        scrim = colors.scrim.copy(alpha = colors.scrimAlpha),
         cutoutPadding = theme.spacing(CUTOUT_STEPS),
         cutoutRadius = theme.radii.md,
         cutoutBorder = Border(width = theme.borders.thick, color = colors.accent.solid),

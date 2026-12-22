@@ -41,7 +41,7 @@ internal fun ToastTaskDemo() {
 }
 
 private suspend fun export(toaster: ToasterState) {
-    toaster.task(
+    val _ = toaster.task(
         loading = "Exporting report",
         success = { file: String -> "Exported $file" },
         error = { "Export failed" },

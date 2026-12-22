@@ -123,7 +123,7 @@ class TourTest : FunSpec({
             val light = Theme.light()
             val style = TourStyles.Default.resolve(light)
 
-            style.scrim shouldBe light.colors.scrim.copy(alpha = 0.5f)
+            style.scrim shouldBe light.colors.scrim.copy(alpha = light.colors.scrimAlpha)
             style.cutoutPadding shouldBe 6.dp
             style.cutoutRadius shouldBe light.radii.md
             style.cutoutBorder.color shouldBe light.colors.accent.solid

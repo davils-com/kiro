@@ -16,16 +16,7 @@
 
 package com.davils.kiro.ui.components.sortablelist
 
-/**
- * Returns this list with the element at one place moved to another, as a [SortableList] reports a move.
- *
- * @param T the type of the elements.
- * @param from the place of the element before the move.
- * @param to the place of the element after the move.
- * @return a new list with the element moved; this list when a place lies outside of it.
- * @since 1.0.0
- */
-public fun <T> List<T>.moved(from: Int, to: Int): List<T> {
+internal fun <T> List<T>.moved(from: Int, to: Int): List<T> {
     if (from !in indices || to !in indices) return this
     val rest = toMutableList()
     rest.add(index = to, element = rest.removeAt(from))

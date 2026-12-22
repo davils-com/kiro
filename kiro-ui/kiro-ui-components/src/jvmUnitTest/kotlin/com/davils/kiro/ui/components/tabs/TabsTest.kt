@@ -17,18 +17,22 @@
 package com.davils.kiro.ui.components.tabs
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
@@ -38,6 +42,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
@@ -171,4 +176,42 @@ class TabsTest : FunSpec({
             selected shouldBe PASSWORD
         }
     }
+
+    context("kept content") {
+        test("keeps its state while another tab is shown and leaves the semantics and the focus") {
+            listOf(true, false).forEach { isKept ->
+                var tab by mutableStateOf(ACCOUNT)
+
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            Tabs(selected = tab, onSelectedChange = { tab = it }, isContentKept = isKept) {
+                                tab(value = ACCOUNT, content = { Counter() }) { Text(ACCOUNT) }
+                                tab(value = PASSWORD, content = { Text("Secret") }) { Text(PASSWORD) }
+                            }
+                        }
+                    }
+
+                    onNodeWithText("Count 0").performClick()
+                    onNodeWithText("Count 1").requestFocus()
+                    tab = PASSWORD
+                    waitForIdle()
+                    onNodeWithText("Secret").assertIsDisplayed()
+                    onNodeWithText("Count 1").assertDoesNotExist()
+                    onRoot().performKeyInput { pressKey(Key.Enter) }
+                    waitForIdle()
+                    tab = ACCOUNT
+                    waitForIdle()
+                    val count = 1.takeIf { isKept } ?: 0
+                    onNodeWithText("Count $count").assertIsDisplayed()
+                }
+            }
+        }
+    }
 })
+
+@Composable
+private fun Counter() {
+    var count by remember { mutableStateOf(0) }
+    Button(onClick = { count++ }) { Text("Count $count") }
+}

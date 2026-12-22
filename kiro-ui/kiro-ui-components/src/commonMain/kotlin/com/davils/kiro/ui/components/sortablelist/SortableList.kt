@@ -74,12 +74,12 @@ private const val ROW_GAP_STEPS: Float = 2f
 /**
  * A list whose rows are brought into a new order, by dragging the handle of a row or with the keyboard.
  *
- * The list holds no data: it reports every move with [onMove], and the caller moves the entry, such as with
- * [moved], and declares the rows anew. Space or Enter on a handle picks its row up, the arrow keys up and down move
- * it by one place, Space drops it and Escape puts it back where it was picked up. A row that is picked up can also be
- * placed with the handle of another row, which works with a click as well, so dragging is never the only way. Every
- * pick-up, move and drop is said to a screen reader with the name of the row and its place. A row glides to its new
- * place, and jumps when the motion is reduced. Rows in a group move within their group.
+ * The list holds no data: it reports every move with [onMove], and the caller takes the entry out of its first place,
+ * puts it in at the second and declares the rows anew. Space or Enter on a handle picks its row up, the arrow keys up
+ * and down move it by one place, Space drops it and Escape puts it back where it was picked up. A row that is picked up
+ * can also be placed with the handle of another row, which works with a click as well, so dragging is never the only
+ * way. Every pick-up, move and drop is said to a screen reader with the name of the row and its place. A row glides to
+ * its new place, and jumps when the motion is reduced. Rows in a group move within their group.
  *
  * @param onMove called with the place of a row among all rows before and after a move, counted from zero.
  * @param modifier the modifier of the list.

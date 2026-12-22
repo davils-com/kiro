@@ -33,6 +33,7 @@ import com.davils.kiro.ui.core.accessibility.SystemPalette
  * @property stroke the colors of borders, separators, fine lines and the focus ring.
  * @property status the colors of the status of a message, an action or a value.
  * @property scrim the color laid over the page behind a modal surface, such as a dialog or a sheet.
+ * @property scrimAlpha how opaque [scrim] lies over the page, from `0` to `1`, the same for every modal surface.
  * @property shadow the color of every shadow, which the elevation of the theme fades to its strength.
  * @property knob the color of the knob of a control, such as the thumb of a slider.
  * @property media the color behind a video or a picture that does not fill its frame.
@@ -49,6 +50,7 @@ public class Colors(
     public val stroke: StrokeColors,
     public val status: StatusColors,
     public val scrim: Color,
+    public val scrimAlpha: Float,
     public val shadow: Color,
     public val knob: Color,
     public val media: Color,
@@ -65,6 +67,7 @@ public class Colors(
      * @param stroke the new value of [stroke].
      * @param status the new value of [status].
      * @param scrim the new value of [scrim].
+     * @param scrimAlpha the new value of [scrimAlpha].
      * @param shadow the new value of [shadow].
      * @param knob the new value of [knob].
      * @param media the new value of [media].
@@ -81,6 +84,7 @@ public class Colors(
         stroke: StrokeColors = this.stroke,
         status: StatusColors = this.status,
         scrim: Color = this.scrim,
+        scrimAlpha: Float = this.scrimAlpha,
         shadow: Color = this.shadow,
         knob: Color = this.knob,
         media: Color = this.media,
@@ -94,6 +98,7 @@ public class Colors(
         stroke = stroke,
         status = status,
         scrim = scrim,
+        scrimAlpha = scrimAlpha,
         shadow = shadow,
         knob = knob,
         media = media,
@@ -113,6 +118,7 @@ public class Colors(
         "stroke=$stroke, " +
         "status=$status, " +
         "scrim=$scrim, " +
+        "scrimAlpha=$scrimAlpha, " +
         "shadow=$shadow, " +
         "knob=$knob, " +
         "media=$media, " +
@@ -127,6 +133,7 @@ public class Colors(
         stroke,
         status,
         scrim,
+        scrimAlpha,
         shadow,
         knob,
         media,

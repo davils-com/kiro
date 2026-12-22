@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.toast
 
+import com.davils.kore.core.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -43,7 +44,7 @@ class ToasterTaskTest : FunSpec({
                     RESULT
                 }
 
-                result shouldBe RESULT
+                result shouldBe Outcome.Success(RESULT)
             }
 
             val toast = toaster.toasts.single()
@@ -53,19 +54,17 @@ class ToasterTaskTest : FunSpec({
             toast.isDismissible shouldBe true
         }
 
-        test("turns into an error and rethrows the failure") {
+        test("turns into an error and hands the failure back") {
             val toaster = ToasterState()
 
             runTest {
-                shouldThrow<IllegalStateException> {
-                    toaster.task<Int>(
-                        loading = UPLOADING,
-                        success = { DONE },
-                        error = { failure -> failure.message.orEmpty() },
-                    ) {
-                        error("Disk full")
-                    }
-                }
+                val full = IllegalStateException("Disk full")
+                val result = toaster.task<Int>(
+                    loading = UPLOADING,
+                    success = { DONE },
+                    error = { failure -> failure.message.orEmpty() },
+                ) { throw full }
+                result shouldBe Outcome.Failure(full)
             }
 
             toaster.toasts.single().title shouldBe "Disk full"

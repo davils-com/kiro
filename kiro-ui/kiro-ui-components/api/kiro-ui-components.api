@@ -6668,10 +6668,6 @@ public final class com/davils/kiro/ui/components/sortablelist/SortableListStyles
 	public static final fun sortableListStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/sortablelist/SortableListStyle;
 }
 
-public final class com/davils/kiro/ui/components/sortablelist/SortableMovesKt {
-	public static final fun moved (Ljava/util/List;II)Ljava/util/List;
-}
-
 public final class com/davils/kiro/ui/components/spinner/SpinnerKt {
 	public static final fun Spinner (Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/ui/components/spinner/SpinnerStyle;Landroidx/compose/runtime/Composer;II)V
 }
@@ -7124,7 +7120,7 @@ public final class com/davils/kiro/ui/components/tabs/TabsIndicator {
 }
 
 public final class com/davils/kiro/ui/components/tabs/TabsKt {
-	public static final fun Tabs (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/Orientation;Lcom/davils/kiro/ui/components/tabs/TabsVariant;Lcom/davils/kiro/ui/components/tabs/TabsStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Tabs (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/Orientation;Lcom/davils/kiro/ui/components/tabs/TabsVariant;ZLcom/davils/kiro/ui/components/tabs/TabsStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public abstract interface class com/davils/kiro/ui/components/tabs/TabsScope {
