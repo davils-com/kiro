@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
@@ -58,6 +59,7 @@ import com.davils.kiro.ui.components.command.search.SearchLook
 import com.davils.kiro.ui.components.command.search.SearchSection
 import com.davils.kiro.ui.components.command.search.ranked
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.menu.HighlightKeeping
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
@@ -71,6 +73,8 @@ import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
+import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
@@ -89,6 +93,7 @@ private val openKeys: Set<Key> = setOf(Key.DirectionDown, Key.DirectionUp, Key.E
  * A field that picks one of [items] from a menu with a search field, which ranks the items by how well their labels
  * match the typed query.
  *
+ * The trigger is as wide as its text, at least the minimum width of the style, or as wide as [modifier] makes it.
  * Clicking the trigger, or pressing the arrow keys, Enter or Space on it, opens the menu below it. The menu is at
  * least as wide as the trigger and closes when an item is picked or when it is dismissed.
  *
@@ -100,6 +105,9 @@ private val openKeys: Set<Key> = setOf(Key.DirectionDown, Key.DirectionUp, Key.E
  * @param modifier the modifier of the combobox.
  * @param placeholder the text of the trigger while no item is picked.
  * @param emptyText the text of the menu when no item matches the query.
+ * @param size the size of the trigger, which chooses its default style.
+ * @param enabled whether the combobox can be opened and focused.
+ * @param isInvalid whether the trigger shows the invalid state.
  * @param style the style of the combobox, by default the style of the theme.
  * @since 1.0.0
  */
@@ -112,20 +120,28 @@ public fun <T> Combobox(
     modifier: Modifier = Modifier,
     placeholder: String = ComponentTexts.combobox.placeholder.text(),
     emptyText: String = ComponentTexts.combobox.empty.text(),
-    style: ComboboxStyle = comboboxStyle(),
+    size: SelectSize = SelectSize.Default,
+    enabled: Boolean = true,
+    isInvalid: Boolean = false,
+    style: ComboboxStyle = comboboxStyle(size),
 ) {
     var isOpen by remember { mutableStateOf(false) }
     var anchorWidth by remember { mutableIntStateOf(0) }
     val keys = Modifier.onKeyEvent { event ->
-        val isOpening = !isOpen && event.type == KeyEventType.KeyDown && event.key in openKeys
+        val isOpening = enabled && !isOpen && event.type == KeyEventType.KeyDown && event.key in openKeys
         if (isOpening) isOpen = true
         isOpening
     }
-    Box(modifier = modifier.onSizeChanged { size -> anchorWidth = size.width }) {
+    Box(
+        modifier = modifier.onSizeChanged { measured -> anchorWidth = measured.width },
+        propagateMinConstraints = true,
+    ) {
         ComboboxTrigger(
             text = selected?.let(label),
             placeholder = placeholder,
             isOpen = isOpen,
+            enabled = enabled,
+            isInvalid = isInvalid,
             style = style,
             modifier = keys,
         ) { isOpen = !isOpen }
@@ -153,13 +169,19 @@ private fun ComboboxTrigger(
     text: String?,
     placeholder: String,
     isOpen: Boolean,
+    enabled: Boolean,
+    isInvalid: Boolean,
     style: ComboboxStyle,
     modifier: Modifier,
     onToggle: () -> Unit,
 ) {
     val trigger = style.trigger
     val source = remember { MutableInteractionSource() }
-    val state = source.collectInteractionState(isDisabled = false, isExpanded = isOpen)
+    val state = source.collectInteractionState(
+        isDisabled = !enabled,
+        isExpanded = isOpen,
+        isInvalid = isWrongInField(isInvalid),
+    )
     val colors = trigger.colors.animate(state = state, animation = trigger.colorAnimation)
     val face = Modifier.surface(
         shape = trigger.shape,
@@ -167,18 +189,22 @@ private fun ComboboxTrigger(
         border = Border(width = trigger.borderWidth, color = colors.border),
         ring = Border(width = trigger.ringWidth, color = colors.ring),
     )
-    val press = Modifier
-        .pressableCursor()
-        .focusAnchor()
-        .clickable(interactionSource = source, indication = null, role = Role.DropdownList, onClick = onToggle)
+    val press = Modifier.pressableCursor(enabled = enabled).focusAnchor().clickable(
+        interactionSource = source,
+        indication = null,
+        enabled = enabled,
+        role = Role.DropdownList,
+        onClick = onToggle,
+    )
     Row(
         modifier = Modifier
+            .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = trigger.disabledAlpha))
             .widthIn(min = style.minWidth.scaledWithText())
             .heightIn(min = trigger.height.scaledWithText())
             .then(face)
-            .hoverable(interactionSource = source)
-            .fieldControl(value = text ?: placeholder)
-            .expandable(isExpanded = isOpen) { onToggle() }
+            .hoverable(interactionSource = source, enabled = enabled)
+            .fieldControl(value = text ?: placeholder, isInvalid = isInvalid)
+            .expandable(isExpanded = isOpen, enabled = enabled) { onToggle() }
             .then(press)
             .then(modifier)
             .padding(start = trigger.startPadding, end = trigger.endPadding),

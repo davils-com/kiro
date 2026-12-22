@@ -16,6 +16,7 @@
 
 package com.davils.kiro.gallery.demo
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import com.davils.kiro.ui.components.combobox.Combobox
 import com.davils.kiro.ui.components.field.Field
 import com.davils.kiro.ui.components.field.FieldDescription
 import com.davils.kiro.ui.components.field.FieldLabel
+import com.davils.kiro.ui.components.select.SelectSize
 
 private val members: List<String> = listOf("Ada Lovelace", "Alan Turing", "Grace Hopper", "Linus Torvalds")
 
@@ -41,8 +43,21 @@ internal fun ComboboxLabelDemo() {
             selected = assignee,
             onSelectedChange = { chosen -> assignee = chosen },
             label = { name -> name },
+            modifier = Modifier.fillMaxWidth(),
             placeholder = "Select a member",
         )
         FieldDescription(text = "The assignee is notified by email.")
+    }
+    Field(modifier = Modifier.width(280.dp)) {
+        FieldLabel(text = "Reviewer")
+        Combobox(
+            items = members,
+            selected = members.first(),
+            onSelectedChange = {},
+            label = { name -> name },
+            modifier = Modifier.fillMaxWidth(),
+            size = SelectSize.Sm,
+            enabled = false,
+        )
     }
 }

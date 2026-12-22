@@ -51,6 +51,8 @@ component de dateInput.monthPlaceholder 8fa1dddd53606ceb
 component de dateInput.year 89f6832560dec0b7
 component de dateInput.yearPlaceholder 2c99e051cc1bc435
 component de datePicker.placeholder 29241ab2d244f21e
+component de datePicker.range 2012ff91fc564262
+component de datePicker.rangePlaceholder fceaa2d70591e41e
 component de dialog.close 7d9eb7acb13e2462
 component de dropZone.browse 23ac2b93f07b6c09
 component de dropZone.description 08536c992301eafe
@@ -81,6 +83,7 @@ component de messageScroller.scrollToEnd b634df9b233c1ccd
 component de miniCalendar.next f05ffe0f7fa561cb
 component de miniCalendar.previous 5bae7ce1f4026830
 component de miniCalendar.today 2b065c7c9ce466e5
+component de nativeSelect.placeholder fb1cbc38fb4060f4
 component de numberInput.decrement 991e5ab396c965a1
 component de numberInput.increment 0c2d3b8713b00333
 component de pagination.next 1ff57a29d7c9d11b

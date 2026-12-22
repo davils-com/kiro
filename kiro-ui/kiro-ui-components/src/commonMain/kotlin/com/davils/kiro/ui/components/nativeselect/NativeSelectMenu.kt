@@ -67,7 +67,7 @@ import com.davils.kiro.ui.icons.LocalIconStyle
 @Composable
 internal fun <T> NativeSelectMenu(
     entries: List<NativeSelectEntry<T>>,
-    selected: T,
+    selected: T?,
     minWidth: Dp,
     style: NativeSelectMenuStyle,
     onSelect: (T) -> Unit,

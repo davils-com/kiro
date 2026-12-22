@@ -38,6 +38,7 @@ import com.davils.kiro.ui.components.fixture.formatsOf
 import com.davils.kiro.ui.components.messagescroller.defaultMessageScrollerStyle
 import com.davils.kiro.ui.components.questionnaire.defaultQuestionnaireStyle
 import com.davils.kiro.ui.components.resizable.defaultResizableStyle
+import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.components.sidebar.defaultSidebarStyle
 import com.davils.kiro.ui.components.spinner.Spinner
 import com.davils.kiro.ui.components.toast.defaultToastStyle
@@ -66,7 +67,7 @@ private fun textsOf(formats: Formats): List<String> {
         carousel.nextLabel,
         code.copyLabel,
         code.copiedLabel,
-        defaultComboboxStyle(theme).searchPlaceholder,
+        defaultComboboxStyle(theme = theme, size = SelectSize.Default).searchPlaceholder,
         defaultDialogStyle(theme).closeLabel,
         defaultMessageScrollerStyle(theme).label,
         defaultResizableStyle(theme).junctionLabel,

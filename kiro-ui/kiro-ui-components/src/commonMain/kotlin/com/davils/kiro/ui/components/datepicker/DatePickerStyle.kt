@@ -31,6 +31,8 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property triggerWidth the width of the button.
  * @property icon the icon at the start of the button.
  * @property placeholderColor the color of the placeholder while no date is chosen.
+ * @property invalidBorder the color of the border of the trigger while the date is invalid.
+ * @property invalidRing the color of the ring around the trigger while the date is invalid.
  * @property popover the style of the popover around the calendar.
  * @property calendar the style of the calendar.
  * @since 1.0.0
@@ -41,6 +43,8 @@ public class DatePickerStyle(
     public val triggerWidth: Dp,
     public val icon: IconGraphic,
     public val placeholderColor: Color,
+    public val invalidBorder: Color,
+    public val invalidRing: Color,
     public val popover: PopoverStyle,
     public val calendar: CalendarStyle,
 ) {
@@ -54,6 +58,8 @@ public class DatePickerStyle(
         triggerWidth: Dp = this.triggerWidth,
         icon: IconGraphic = this.icon,
         placeholderColor: Color = this.placeholderColor,
+        invalidBorder: Color = this.invalidBorder,
+        invalidRing: Color = this.invalidRing,
         popover: PopoverStyle = this.popover,
         calendar: CalendarStyle = this.calendar,
     ): DatePickerStyle = DatePickerStyle(
@@ -61,6 +67,8 @@ public class DatePickerStyle(
         triggerWidth = triggerWidth,
         icon = icon,
         placeholderColor = placeholderColor,
+        invalidBorder = invalidBorder,
+        invalidRing = invalidRing,
         popover = popover,
         calendar = calendar,
     )
@@ -74,6 +82,8 @@ public class DatePickerStyle(
         "triggerWidth=$triggerWidth, " +
         "icon=$icon, " +
         "placeholderColor=$placeholderColor, " +
+        "invalidBorder=$invalidBorder, " +
+        "invalidRing=$invalidRing, " +
         "popover=$popover, " +
         "calendar=$calendar)"
 
@@ -82,6 +92,8 @@ public class DatePickerStyle(
         triggerWidth,
         icon,
         placeholderColor,
+        invalidBorder,
+        invalidRing,
         popover,
         calendar,
     )

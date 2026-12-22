@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.inputgroup
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.primitive.textfield.FieldText
@@ -28,8 +29,8 @@ internal class InputGroupScopeImpl : InputGroupScope {
 
     val control: GroupControl get() = requireNotNull(placed) { "An input group needs an input or a textarea." }
 
-    override fun addon(align: InputGroupAlign, content: @Composable () -> Unit) {
-        collected += GroupAddon(align = align, content = content)
+    override fun addon(align: InputGroupAlign, arrangement: Arrangement.Horizontal, content: @Composable () -> Unit) {
+        collected += GroupAddon(align = align, arrangement = arrangement, content = content)
     }
 
     override fun input(value: String, onValueChange: (String) -> Unit, placeholder: String?, options: InputOptions) {

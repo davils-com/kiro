@@ -147,6 +147,10 @@ dateInput:
 datePicker:
   # Shown while no date is chosen.
   placeholder: Pick a date
+  # Shown in the field once a range of dates is chosen: its first and its last day.
+  range: '{$start} – {$end}'
+  # Shown while no range of dates is chosen.
+  rangePlaceholder: Pick a date range
 
 dialog:
   # The spoken label of the button that closes a dialog.
@@ -225,6 +229,10 @@ miniCalendar:
   next: Show later days
   # The spoken mark of the current day of a mini calendar.
   today: Today
+
+nativeSelect:
+  # Shown while no option is chosen.
+  placeholder: Select an option
 
 numberInput:
   # The spoken label of the button that lowers the number of a number input.

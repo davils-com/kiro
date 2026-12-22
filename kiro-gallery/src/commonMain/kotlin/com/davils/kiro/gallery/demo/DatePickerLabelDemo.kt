@@ -16,6 +16,7 @@
 
 package com.davils.kiro.gallery.demo
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,7 +36,7 @@ internal fun DatePickerLabelDemo() {
     var birthday by remember { mutableStateOf<LocalDate?>(null) }
     Field(modifier = Modifier.width(280.dp)) {
         FieldLabel(text = "Date of birth")
-        DatePicker(date = birthday, onDateChange = { chosen -> birthday = chosen })
+        DatePicker(date = birthday, onDateChange = { chosen -> birthday = chosen }, modifier = Modifier.fillMaxWidth())
         FieldDescription(text = "We use it to verify your age.")
     }
 }

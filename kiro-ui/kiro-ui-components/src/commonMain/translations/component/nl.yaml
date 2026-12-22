@@ -95,6 +95,8 @@ dateInput:
 
 datePicker:
   placeholder: Kies een datum
+  range: '{$start} – {$end}'
+  rangePlaceholder: Kies een periode
 
 dialog:
   close: Sluiten
@@ -143,6 +145,9 @@ miniCalendar:
   previous: Eerdere dagen tonen
   next: Latere dagen tonen
   today: Vandaag
+
+nativeSelect:
+  placeholder: Selecteer een optie
 
 numberInput:
   decrement: Verlagen

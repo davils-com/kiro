@@ -35,6 +35,7 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyles
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.combobox.ComboboxStyles
+import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.Border
 import io.kotest.core.spec.style.FunSpec
@@ -55,7 +56,7 @@ class MicSelectorTest : FunSpec({
         test("take their measures and colors from the theme") {
             val style = MicSelectorStyles.Default.resolve(light)
 
-            style.combobox shouldBe ComboboxStyles.Default.resolve(light)
+            style.combobox shouldBe ComboboxStyles.Default.resolve(theme = light, size = SelectSize.Default)
             style.permissionGap shouldBe light.sizes.md.gap
             style.permissionPadding shouldBe light.sizes.md.padding
             style.permissionShape shouldBe light.radii.shape(light.radii.md)

@@ -16,6 +16,7 @@
 
 package com.davils.kiro.gallery.demo
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +42,7 @@ internal fun InputGroupTextareaDemo() {
     var message by remember { mutableStateOf("") }
     InputGroup(modifier = Modifier.width(400.dp)) {
         textarea(value = message, onValueChange = { typed -> message = typed }, placeholder = "Write a reply")
-        addon(align = InputGroupAlign.BlockEnd) {
+        addon(align = InputGroupAlign.BlockEnd, arrangement = Arrangement.SpaceBetween) {
             InputGroupButton(
                 onClick = {},
                 modifier = Modifier.semantics { contentDescription = "Attach a file" },

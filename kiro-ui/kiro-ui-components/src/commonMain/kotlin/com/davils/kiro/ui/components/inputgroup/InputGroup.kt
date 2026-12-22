@@ -174,7 +174,12 @@ private fun Addon(addon: GroupAddon, style: InputGroupAddonStyle, focus: FocusRe
             align = addon.align,
             style = style,
         ).then(Modifier.pointerHoverIcon(PointerIcon.Text).then(tap)),
-        measurePolicy = AddonMeasurePolicy(gap = style.gap, buttonOffset = style.buttonOffset, align = addon.align),
+        measurePolicy = AddonMeasurePolicy(
+            gap = style.gap,
+            buttonOffset = style.buttonOffset,
+            align = addon.align,
+            arrangement = addon.arrangement,
+        ),
     )
 }
 

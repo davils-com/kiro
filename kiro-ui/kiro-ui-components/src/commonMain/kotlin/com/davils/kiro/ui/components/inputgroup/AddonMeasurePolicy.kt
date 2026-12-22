@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.inputgroup
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
@@ -23,6 +24,7 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 
@@ -30,6 +32,7 @@ internal class AddonMeasurePolicy(
     private val gap: Dp,
     private val buttonOffset: Dp,
     private val align: InputGroupAlign,
+    private val arrangement: Arrangement.Horizontal,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
@@ -40,10 +43,13 @@ internal class AddonMeasurePolicy(
         val content = placeables.sumOf { placeable -> placeable.width } + gaps
         val width = constraints.constrainWidth(content - shift)
         val height = constraints.constrainHeight(placeables.maxOfOrNull { placeable -> placeable.height } ?: 0)
-        val positions = placeables.runningFold(startOf(shift)) { x, placeable -> x + placeable.width + spacing }
+        val slots = IntArray(placeables.size) { index -> placeables[index].width + spacing }
+        val positions = IntArray(slots.size)
+        val room = width + shift + spacing
+        with(arrangement) { arrange(room, slots, LayoutDirection.Ltr, positions) }
         return layout(width, height) {
             placeables.forEachIndexed { index, placeable ->
-                placeable.placeRelative(x = positions[index], y = (height - placeable.height) / 2)
+                placeable.placeRelative(x = positions[index] + startOf(shift), y = (height - placeable.height) / 2)
             }
         }
     }

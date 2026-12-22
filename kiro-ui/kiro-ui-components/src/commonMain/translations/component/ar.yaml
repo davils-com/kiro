@@ -95,6 +95,8 @@ dateInput:
 
 datePicker:
   placeholder: اختر تاريخًا
+  range: '{$start} – {$end}'
+  rangePlaceholder: اختر نطاقًا زمنيًا
 
 dialog:
   close: إغلاق
@@ -143,6 +145,9 @@ miniCalendar:
   previous: عرض الأيام السابقة
   next: عرض الأيام التالية
   today: اليوم
+
+nativeSelect:
+  placeholder: اختر خيارًا
 
 numberInput:
   decrement: إنقاص

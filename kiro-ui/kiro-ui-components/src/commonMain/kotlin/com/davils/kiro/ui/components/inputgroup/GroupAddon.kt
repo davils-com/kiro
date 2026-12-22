@@ -16,8 +16,13 @@
 
 package com.davils.kiro.ui.components.inputgroup
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 
 @Immutable
-internal data class GroupAddon(val align: InputGroupAlign, val content: @Composable () -> Unit)
+internal data class GroupAddon(
+    val align: InputGroupAlign,
+    val arrangement: Arrangement.Horizontal,
+    val content: @Composable () -> Unit,
+)

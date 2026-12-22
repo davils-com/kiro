@@ -176,7 +176,7 @@ private fun Pickers(label: String, isOdd: Boolean, tick: Int) {
         modifier = Modifier,
         placeholder = label,
         emptyText = label,
-        style = comboboxStyle(),
+        style = comboboxStyle(SelectSize.Default),
     )
     Command(modifier = Modifier, placeholder = label, emptyText = label, style = commandStyle()) {
         group(heading = label) { item(label = label, onSelect = {}) }

@@ -26,5 +26,5 @@ internal fun <T> stepFrom(options: List<NativeSelectEntry.Option<T>>, index: Int
     return inside.firstOrNull { next -> options[next].isEnabled }
 }
 
-internal fun <T> indexOf(options: List<NativeSelectEntry.Option<T>>, value: T): Int =
+internal fun <T> indexOf(options: List<NativeSelectEntry.Option<T>>, value: T?): Int =
     options.indexOfFirst { option -> option.value == value }

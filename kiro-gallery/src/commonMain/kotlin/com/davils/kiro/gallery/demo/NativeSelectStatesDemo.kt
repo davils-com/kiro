@@ -33,13 +33,17 @@ import com.davils.kiro.ui.components.nativeselect.NativeSelect
 
 @Composable
 internal fun NativeSelectStatesDemo() {
-    var country by remember { mutableStateOf("") }
-    val isMissing = country.isEmpty()
+    var country by remember { mutableStateOf<String?>(null) }
+    val isMissing = country == null
     Column(modifier = Modifier.width(280.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Field(isInvalid = isMissing) {
             FieldLabel(text = "Country")
-            NativeSelect(selected = country, onSelectedChange = { chosen -> country = chosen }, isInvalid = isMissing) {
-                option(value = "", label = "Select a country")
+            NativeSelect(
+                selected = country,
+                onSelectedChange = { chosen -> country = chosen },
+                placeholder = "Select a country",
+                isInvalid = isMissing,
+            ) {
                 option(value = "de", label = "Germany")
                 option(value = "at", label = "Austria")
             }

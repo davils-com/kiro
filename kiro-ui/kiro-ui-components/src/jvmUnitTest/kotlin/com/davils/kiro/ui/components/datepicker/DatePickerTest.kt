@@ -16,13 +16,19 @@
 
 package com.davils.kiro.ui.components.datepicker
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -30,6 +36,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.calendar.CalendarSelection
 import com.davils.kiro.ui.components.calendar.LocalClock
 import com.davils.kiro.ui.components.calendar.LocalTimeZone
 import com.davils.kiro.ui.components.calendar.fixture.FixedClock
@@ -100,6 +107,57 @@ class DatePickerTest : FunSpec({
             }
 
             date shouldBe LocalDate(year = 2026, month = 11, day = 20)
+        }
+    }
+
+    context("states and width") {
+        test("does not open while it is disabled and fills a given width") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        DatePicker(
+                            date = null,
+                            onDateChange = {},
+                            modifier = Modifier.testTag(TAG).width(400.dp),
+                            enabled = false,
+                            isInvalid = true,
+                        )
+                    }
+                }
+
+                val trigger = onNodeWithTag(TAG)
+                trigger.assertWidthIsEqualTo(400.dp)
+                trigger.assertIsNotEnabled()
+                trigger.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
+            }
+        }
+    }
+
+    context("range") {
+        test("is chosen with two clicks, closes and shows both days") {
+            var range by mutableStateOf(CalendarSelection.Range(start = null, end = null))
+
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        CompositionLocalProvider(LocalClock provides FixedClock, LocalTimeZone provides TimeZone.UTC) {
+                            DateRangePicker(range = range, onRangeChange = { range = it })
+                        }
+                    }
+                }
+
+                onNodeWithText("Pick a date range").performClick()
+                waitForIdle()
+                onNodeWithContentDescription("Friday, November 20, 2026").performClick()
+                waitForIdle()
+                onNodeWithText("November 20, 2026").assertExists()
+                onNodeWithContentDescription("Sunday, November 22, 2026").performClick()
+                waitForIdle()
+                onNodeWithText("November 2026").assertDoesNotExist()
+                onNodeWithText("November 20, 2026 – November 22, 2026").assertExists()
+            }
+
+            range.end shouldBe LocalDate(year = 2026, month = 11, day = 22)
         }
     }
 })

@@ -32,6 +32,7 @@ import com.davils.kiro.ui.components.combobox.Combobox
 import com.davils.kiro.ui.components.combobox.ComboboxStyles
 import com.davils.kiro.ui.components.field.NamedControl
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.Border
@@ -117,7 +118,7 @@ private fun PermissionRequest(modifier: Modifier, onRequestPermission: (() -> Un
 internal fun defaultMicSelectorStyle(theme: Theme): MicSelectorStyle {
     val colors = theme.colors
     return MicSelectorStyle(
-        combobox = ComboboxStyles.Default.resolve(theme),
+        combobox = ComboboxStyles.Default.resolve(theme = theme, size = SelectSize.Default),
         permissionGap = theme.sizes.md.gap,
         permissionPadding = theme.sizes.md.padding,
         permissionShape = theme.radii.shape(theme.radii.md),

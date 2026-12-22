@@ -95,6 +95,8 @@ dateInput:
 
 datePicker:
   placeholder: Wybierz datę
+  range: '{$start} – {$end}'
+  rangePlaceholder: Wybierz zakres dat
 
 dialog:
   close: Zamknij
@@ -143,6 +145,9 @@ miniCalendar:
   previous: Pokaż wcześniejsze dni
   next: Pokaż późniejsze dni
   today: Dzisiaj
+
+nativeSelect:
+  placeholder: Wybierz opcję
 
 numberInput:
   decrement: Zmniejsz

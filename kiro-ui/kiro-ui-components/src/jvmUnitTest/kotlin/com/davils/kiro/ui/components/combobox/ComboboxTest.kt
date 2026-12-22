@@ -16,13 +16,22 @@
 
 package com.davils.kiro.ui.components.combobox
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -37,9 +46,12 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
+import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.ChevronsUpDown
@@ -71,7 +83,7 @@ class ComboboxTest : FunSpec({
     context("styles") {
         test("open a step and a half below a select-like trigger with an up and down chevron") {
             val light = Theme.light()
-            val style = ComboboxStyles.Default.resolve(light)
+            val style = ComboboxStyles.Default.resolve(theme = light, size = SelectSize.Default)
 
             style.sideOffset shouldBe light.spacing(steps = 1.5f)
             style.triggerIcon shouldBe Lucide.ChevronsUpDown
@@ -223,6 +235,38 @@ class ComboboxTest : FunSpec({
             }
 
             chosen shouldBe listOf(ASTRO)
+        }
+    }
+
+    context("states and width") {
+        test("does not open while it is disabled, takes the small size and fills a given width") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Combobox(
+                            items = frameworks,
+                            selected = null,
+                            onSelectedChange = {},
+                            label = { name -> name },
+                            modifier = Modifier.testTag(TAG).width(400.dp),
+                            placeholder = PLACEHOLDER,
+                            size = SelectSize.Sm,
+                            enabled = false,
+                            isInvalid = true,
+                        )
+                    }
+                }
+
+                val trigger = onNodeWithText(PLACEHOLDER)
+                trigger.assertWidthIsEqualTo(400.dp)
+                val small = Theme.light().sizes.sm
+                trigger.assertHeightIsEqualTo(small.height)
+                trigger.assertIsNotEnabled()
+                trigger.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
+                trigger.performClick()
+                waitForIdle()
+                onNodeWithText(NUXT).assertDoesNotExist()
+            }
         }
     }
 })

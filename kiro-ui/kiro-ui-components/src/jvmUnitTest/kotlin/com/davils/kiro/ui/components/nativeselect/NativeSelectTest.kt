@@ -272,4 +272,33 @@ class NativeSelectTest : FunSpec({
             }
         }
     }
+
+    context("placeholder") {
+        test("shows until an option is picked, and the arrow key picks the first one") {
+            var picked by mutableStateOf<String?>(null)
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        NativeSelect(
+                            selected = picked,
+                            onSelectedChange = { picked = it },
+                            modifier = Modifier.testTag(TAG),
+                        ) {
+                            option(value = TODO, label = TODO)
+                            option(value = DONE, label = DONE)
+                        }
+                    }
+                }
+
+                onNodeWithText("Select an option").assertExists()
+                onNodeWithTag(TAG).requestFocus()
+                onNodeWithTag(TAG).performKeyInput { pressKey(Key.DirectionDown) }
+                waitForIdle()
+                onNodeWithText("Select an option").assertDoesNotExist()
+            }
+
+            picked shouldBe TODO
+        }
+    }
 })

@@ -32,6 +32,7 @@ import com.davils.kiro.ui.core.style.StateColors
  * @property shape the shape of the field, its border and its focus ring.
  * @property padding the padding around the text of the field, which leaves room for the chevron at the end.
  * @property textStyle the style of the text of the field.
+ * @property placeholderColor the color of the placeholder.
  * @property colors the colors of the container, the content, the border and the focus ring in each interaction state.
  * @property borderWidth the width of the border.
  * @property ringWidth the width of the focus ring.
@@ -47,6 +48,7 @@ public class NativeSelectStyle(
     public val shape: Shape,
     public val padding: PaddingValues,
     public val textStyle: TextStyle,
+    public val placeholderColor: Color,
     public val colors: StateColors,
     public val borderWidth: Dp,
     public val ringWidth: Dp,
@@ -62,6 +64,7 @@ public class NativeSelectStyle(
      * @param shape the new value of [shape].
      * @param padding the new value of [padding].
      * @param textStyle the new value of [textStyle].
+     * @param placeholderColor the new value of [placeholderColor].
      * @param colors the new value of [colors].
      * @param borderWidth the new value of [borderWidth].
      * @param ringWidth the new value of [ringWidth].
@@ -77,6 +80,7 @@ public class NativeSelectStyle(
         shape: Shape = this.shape,
         padding: PaddingValues = this.padding,
         textStyle: TextStyle = this.textStyle,
+        placeholderColor: Color = this.placeholderColor,
         colors: StateColors = this.colors,
         borderWidth: Dp = this.borderWidth,
         ringWidth: Dp = this.ringWidth,
@@ -89,6 +93,7 @@ public class NativeSelectStyle(
         shape = shape,
         padding = padding,
         textStyle = textStyle,
+        placeholderColor = placeholderColor,
         colors = colors,
         borderWidth = borderWidth,
         ringWidth = ringWidth,
@@ -107,6 +112,7 @@ public class NativeSelectStyle(
         "shape=$shape, " +
         "padding=$padding, " +
         "textStyle=$textStyle, " +
+        "placeholderColor=$placeholderColor, " +
         "colors=$colors, " +
         "borderWidth=$borderWidth, " +
         "ringWidth=$ringWidth, " +
@@ -120,6 +126,7 @@ public class NativeSelectStyle(
         shape,
         padding,
         textStyle,
+        placeholderColor,
         colors,
         borderWidth,
         ringWidth,

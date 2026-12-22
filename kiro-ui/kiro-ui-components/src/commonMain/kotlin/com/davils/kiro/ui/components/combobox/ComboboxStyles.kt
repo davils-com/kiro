@@ -51,10 +51,11 @@ public fun interface ComboboxStyles {
      * Returns the style of a combobox.
      *
      * @param theme the theme whose tokens the style follows.
+     * @param size the size of the trigger.
      * @return the style of the combobox.
      * @since 1.0.0
      */
-    public fun resolve(theme: Theme): ComboboxStyle
+    public fun resolve(theme: Theme, size: SelectSize): ComboboxStyle
 
     /**
      * Holds the default styles of a combobox.
@@ -75,18 +76,19 @@ public fun interface ComboboxStyles {
 /**
  * Returns the style of a [Combobox], as the [ComboboxStyles] of the current theme resolve it.
  *
+ * @param size the size of the trigger.
  * @return the style of the combobox.
  * @since 1.0.0
  */
 @Composable
 @ReadOnlyComposable
-public fun comboboxStyle(): ComboboxStyle = ComboboxStyleKey.current.resolve(theme)
+public fun comboboxStyle(size: SelectSize): ComboboxStyle = ComboboxStyleKey.current.resolve(theme, size)
 
-internal fun defaultComboboxStyle(theme: Theme): ComboboxStyle {
+internal fun defaultComboboxStyle(theme: Theme, size: SelectSize): ComboboxStyle {
     val search = defaultInputGroupStyle(theme)
     val soft = theme.inputTint(SOFT)
     return ComboboxStyle(
-        trigger = defaultSelectStyle(theme = theme, size = SelectSize.Default),
+        trigger = defaultSelectStyle(theme = theme, size = size),
         triggerIcon = Lucide.ChevronsUpDown,
         minWidth = theme.spacing(steps = 50f),
         menu = defaultMenuStyle(theme).copy(gap = theme.spacing(steps = 2f)),

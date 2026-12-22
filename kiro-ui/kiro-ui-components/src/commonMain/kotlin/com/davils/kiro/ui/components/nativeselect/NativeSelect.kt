@@ -49,11 +49,13 @@ import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
@@ -62,14 +64,16 @@ import com.davils.kiro.ui.icons.LocalIconStyle
  * A field that picks one value from a list of options, drawn by Kiro in the manner of the select element of a web
  * page.
  *
- * The field is as wide as its longest option. Clicking it opens a menu below it, at least as wide as the field, in
- * which the arrow keys move the highlight and Enter or Space pick the highlighted option. The arrow keys on the
- * focused field step to the previous or next enabled option without opening the menu.
+ * The field is as wide as its longest option, or as its [placeholder] while that is shown. Clicking it opens a menu
+ * below it, at least as wide as the field, in which the arrow keys move the highlight and Enter or Space pick the
+ * highlighted option. The arrow keys on the focused field step to the previous or next enabled option without opening
+ * the menu.
  *
  * @param T the type of the values.
- * @param selected the value of the picked option.
+ * @param selected the value of the picked option, or `null` while none is picked.
  * @param onSelectedChange called with the value of the option the user picks.
  * @param modifier the modifier of the field.
+ * @param placeholder the text of the field while [selected] is the value of no option.
  * @param size the size of the field.
  * @param enabled whether the field can be opened and changed; a disabled field is drawn with the disabled alpha of
  * its style.
@@ -80,9 +84,10 @@ import com.davils.kiro.ui.icons.LocalIconStyle
  */
 @Composable
 public fun <T> NativeSelect(
-    selected: T,
+    selected: T?,
     onSelectedChange: (T) -> Unit,
     modifier: Modifier = Modifier,
+    placeholder: String = ComponentTexts.nativeSelect.placeholder.text(),
     size: NativeSelectSize = NativeSelectSize.Default,
     enabled: Boolean = true,
     isInvalid: Boolean = false,
@@ -120,7 +125,7 @@ public fun <T> NativeSelect(
                 .onSizeChanged { measured -> anchorWidth = measured.width }
                 .then(surface)
                 .hoverable(interactionSource = source, enabled = enabled)
-                .fieldControl(value = chosen?.label, isInvalid = isInvalid)
+                .fieldControl(value = chosen?.label ?: placeholder, isInvalid = isInvalid)
                 .expandable(isExpanded = isOpen, enabled = enabled) { expanded -> isOpen = expanded }
                 .then(open.then(keys)),
         ),
@@ -128,7 +133,8 @@ public fun <T> NativeSelect(
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.content, LocalTextStyle provides style.textStyle) {
             Box(modifier = Modifier.padding(style.padding)) {
-                options.forEach { option -> SizingLabel(label = option.label, isShown = option.value == selected) }
+                options.forEach { option -> SizingLabel(label = option.label, isShown = option == chosen) }
+                if (chosen == null) Text(text = placeholder, color = style.placeholderColor, maxLines = 1)
             }
         }
         Chevron(icon = style.icon, modifier = Modifier.align(Alignment.CenterEnd))
@@ -150,7 +156,7 @@ public fun <T> NativeSelect(
 
 private fun <T> steppingKeys(
     options: List<NativeSelectEntry.Option<T>>,
-    selected: T,
+    selected: T?,
     onSelectedChange: (T) -> Unit,
 ): Modifier = Modifier.onKeyEvent { event ->
     val step = arrowSteps[event.key]?.takeIf { event.type == KeyEventType.KeyDown }

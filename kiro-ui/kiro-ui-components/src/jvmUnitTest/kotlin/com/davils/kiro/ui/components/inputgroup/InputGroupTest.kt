@@ -16,6 +16,8 @@
 
 package com.davils.kiro.ui.components.inputgroup
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +52,8 @@ import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 
+private const val FIRST_PART: String = "Attach"
+private const val LAST_PART: String = "Send now"
 private const val ADDON: String = "addon"
 private const val COPY: String = "copy"
 private const val HEADER: String = "Header"
@@ -209,6 +213,34 @@ class InputGroupTest : FunSpec({
                 }
 
                 onNodeWithText(FOOTER).assertExists()
+            }
+        }
+    }
+
+    context("arrangement") {
+        test("places the content of an addon below the control at the end or spread over the width") {
+            mapOf(Arrangement.Start to 0, Arrangement.End to 1, Arrangement.SpaceBetween to 2).forEach { [how, kind] ->
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            InputGroup(modifier = Modifier.width(300.dp).testTag(TAG)) {
+                                input(value = "", onValueChange = {})
+                                addon(align = InputGroupAlign.BlockEnd, arrangement = how) {
+                                    Text(FIRST_PART)
+                                    Text(LAST_PART)
+                                }
+                            }
+                        }
+                    }
+
+                    val group = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
+                    val first = onNodeWithText(FIRST_PART).getUnclippedBoundsInRoot()
+                    val last = onNodeWithText(LAST_PART).getUnclippedBoundsInRoot()
+                    val isAtStart = first.left - group.left < 20.dp
+                    val isAtEnd = group.right - last.right < 20.dp
+                    isAtStart shouldBe (kind != 1)
+                    isAtEnd shouldBe (kind != 0)
+                }
             }
         }
     }

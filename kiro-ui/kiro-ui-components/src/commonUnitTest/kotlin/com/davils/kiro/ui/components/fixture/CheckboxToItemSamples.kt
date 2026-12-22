@@ -43,6 +43,7 @@ import com.davils.kiro.ui.components.inputotp.defaultInputOtpStyle
 import com.davils.kiro.ui.components.item.ItemSize
 import com.davils.kiro.ui.components.item.ItemVariant
 import com.davils.kiro.ui.components.item.defaultItemStyle
+import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.core.Theme
 
 private val light: Theme = Theme.light()
@@ -210,7 +211,7 @@ private fun inputGroupSamples(): List<ValueSample> {
 }
 
 private fun overlaySamples(): List<ValueSample> {
-    val combobox = defaultComboboxStyle(light)
+    val combobox = defaultComboboxStyle(theme = light, size = SelectSize.Default)
     val command = defaultCommandStyle(light)
     val datePicker = defaultDatePickerStyle(light)
     val dialog = defaultDialogStyle(light)

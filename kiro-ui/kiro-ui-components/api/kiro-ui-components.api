@@ -2029,7 +2029,7 @@ public final class com/davils/kiro/ui/components/colorpicker/ColorPickerStylesKt
 }
 
 public final class com/davils/kiro/ui/components/combobox/ComboboxKt {
-	public static final fun Combobox (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/combobox/ComboboxStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Combobox (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/components/select/SelectSize;ZZLcom/davils/kiro/ui/components/combobox/ComboboxStyle;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/davils/kiro/ui/components/combobox/ComboboxStyle {
@@ -2058,7 +2058,7 @@ public final class com/davils/kiro/ui/components/combobox/ComboboxStyle {
 
 public abstract interface class com/davils/kiro/ui/components/combobox/ComboboxStyles {
 	public static final field Companion Lcom/davils/kiro/ui/components/combobox/ComboboxStyles$Companion;
-	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/components/combobox/ComboboxStyle;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/components/select/SelectSize;)Lcom/davils/kiro/ui/components/combobox/ComboboxStyle;
 }
 
 public final class com/davils/kiro/ui/components/combobox/ComboboxStyles$Companion {
@@ -2066,7 +2066,7 @@ public final class com/davils/kiro/ui/components/combobox/ComboboxStyles$Compani
 }
 
 public final class com/davils/kiro/ui/components/combobox/ComboboxStylesKt {
-	public static final fun comboboxStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/combobox/ComboboxStyle;
+	public static final fun comboboxStyle (Lcom/davils/kiro/ui/components/select/SelectSize;Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/combobox/ComboboxStyle;
 	public static final fun getComboboxStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
 }
 
@@ -2520,17 +2520,19 @@ public final class com/davils/kiro/ui/components/dateinput/DateTimeInputOptions 
 }
 
 public final class com/davils/kiro/ui/components/datepicker/DatePickerKt {
-	public static final fun DatePicker (Lkotlinx/datetime/LocalDate;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/ui/components/calendar/CalendarOptions;Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun DatePicker (Lkotlinx/datetime/LocalDate;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZZLcom/davils/kiro/ui/components/calendar/CalendarOptions;Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/datepicker/DatePickerStyle {
 	public static final field $stable I
-	public synthetic fun <init> (Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;JLcom/davils/kiro/ui/components/popover/PopoverStyle;Lcom/davils/kiro/ui/components/calendar/CalendarStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-jHzyhOc (Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;JLcom/davils/kiro/ui/components/popover/PopoverStyle;Lcom/davils/kiro/ui/components/calendar/CalendarStyle;)Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;
-	public static synthetic fun copy-jHzyhOc$default (Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;JLcom/davils/kiro/ui/components/popover/PopoverStyle;Lcom/davils/kiro/ui/components/calendar/CalendarStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;JJJLcom/davils/kiro/ui/components/popover/PopoverStyle;Lcom/davils/kiro/ui/components/calendar/CalendarStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-I_R73PY (Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;JJJLcom/davils/kiro/ui/components/popover/PopoverStyle;Lcom/davils/kiro/ui/components/calendar/CalendarStyle;)Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;
+	public static synthetic fun copy-I_R73PY$default (Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;Lcom/davils/kiro/ui/components/button/ButtonStyle;FLcom/davils/kiro/ui/icons/IconGraphic;JJJLcom/davils/kiro/ui/components/popover/PopoverStyle;Lcom/davils/kiro/ui/components/calendar/CalendarStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCalendar ()Lcom/davils/kiro/ui/components/calendar/CalendarStyle;
 	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getInvalidBorder-0d7_KjU ()J
+	public final fun getInvalidRing-0d7_KjU ()J
 	public final fun getPlaceholderColor-0d7_KjU ()J
 	public final fun getPopover ()Lcom/davils/kiro/ui/components/popover/PopoverStyle;
 	public final fun getTrigger ()Lcom/davils/kiro/ui/components/button/ButtonStyle;
@@ -2551,6 +2553,10 @@ public final class com/davils/kiro/ui/components/datepicker/DatePickerStyles$Com
 public final class com/davils/kiro/ui/components/datepicker/DatePickerStylesKt {
 	public static final fun datePickerStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;
 	public static final fun getDatePickerStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/components/datepicker/DateRangePickerKt {
+	public static final fun DateRangePicker (Lcom/davils/kiro/ui/components/calendar/CalendarSelection$Range;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZZLcom/davils/kiro/ui/components/calendar/CalendarOptions;Lcom/davils/kiro/ui/components/datepicker/DatePickerStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/dial/AngleSliderKt {
@@ -3668,8 +3674,8 @@ public final class com/davils/kiro/ui/components/inputgroup/InputGroupPartsKt {
 }
 
 public abstract interface class com/davils/kiro/ui/components/inputgroup/InputGroupScope {
-	public abstract fun addon (Lcom/davils/kiro/ui/components/inputgroup/InputGroupAlign;Lkotlin/jvm/functions/Function2;)V
-	public static synthetic fun addon$default (Lcom/davils/kiro/ui/components/inputgroup/InputGroupScope;Lcom/davils/kiro/ui/components/inputgroup/InputGroupAlign;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public abstract fun addon (Lcom/davils/kiro/ui/components/inputgroup/InputGroupAlign;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun addon$default (Lcom/davils/kiro/ui/components/inputgroup/InputGroupScope;Lcom/davils/kiro/ui/components/inputgroup/InputGroupAlign;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 	public abstract fun input (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/davils/kiro/ui/components/input/InputOptions;)V
 	public static synthetic fun input$default (Lcom/davils/kiro/ui/components/inputgroup/InputGroupScope;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/davils/kiro/ui/components/input/InputOptions;ILjava/lang/Object;)V
 	public abstract fun textarea (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/davils/kiro/ui/components/input/InputOptions;)V
@@ -4687,7 +4693,7 @@ public final class com/davils/kiro/ui/components/nativeselect/NativeSelectIcon {
 }
 
 public final class com/davils/kiro/ui/components/nativeselect/NativeSelectKt {
-	public static final fun NativeSelect (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/nativeselect/NativeSelectSize;ZZLcom/davils/kiro/ui/components/nativeselect/NativeSelectStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun NativeSelect (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/ui/components/nativeselect/NativeSelectSize;ZZLcom/davils/kiro/ui/components/nativeselect/NativeSelectStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/nativeselect/NativeSelectMenuStyle {
@@ -4744,9 +4750,9 @@ public final class com/davils/kiro/ui/components/nativeselect/NativeSelectSize$S
 
 public final class com/davils/kiro/ui/components/nativeselect/NativeSelectStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/StateColors;FFLcom/davils/kiro/ui/components/nativeselect/NativeSelectIcon;Lcom/davils/kiro/ui/components/nativeselect/NativeSelectMenuStyle;FLandroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-c0LCRKw (FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/StateColors;FFLcom/davils/kiro/ui/components/nativeselect/NativeSelectIcon;Lcom/davils/kiro/ui/components/nativeselect/NativeSelectMenuStyle;FLandroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/components/nativeselect/NativeSelectStyle;
-	public static synthetic fun copy-c0LCRKw$default (Lcom/davils/kiro/ui/components/nativeselect/NativeSelectStyle;FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/StateColors;FFLcom/davils/kiro/ui/components/nativeselect/NativeSelectIcon;Lcom/davils/kiro/ui/components/nativeselect/NativeSelectMenuStyle;FLandroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/nativeselect/NativeSelectStyle;
+	public synthetic fun <init> (FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/core/style/StateColors;FFLcom/davils/kiro/ui/components/nativeselect/NativeSelectIcon;Lcom/davils/kiro/ui/components/nativeselect/NativeSelectMenuStyle;FLandroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-wifd3r4 (FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/core/style/StateColors;FFLcom/davils/kiro/ui/components/nativeselect/NativeSelectIcon;Lcom/davils/kiro/ui/components/nativeselect/NativeSelectMenuStyle;FLandroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/components/nativeselect/NativeSelectStyle;
+	public static synthetic fun copy-wifd3r4$default (Lcom/davils/kiro/ui/components/nativeselect/NativeSelectStyle;FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;JLcom/davils/kiro/ui/core/style/StateColors;FFLcom/davils/kiro/ui/components/nativeselect/NativeSelectIcon;Lcom/davils/kiro/ui/components/nativeselect/NativeSelectMenuStyle;FLandroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/nativeselect/NativeSelectStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBorderWidth-D9Ej5fM ()F
 	public final fun getColorAnimation ()Landroidx/compose/animation/core/AnimationSpec;
@@ -4756,6 +4762,7 @@ public final class com/davils/kiro/ui/components/nativeselect/NativeSelectStyle 
 	public final fun getIcon ()Lcom/davils/kiro/ui/components/nativeselect/NativeSelectIcon;
 	public final fun getMenu ()Lcom/davils/kiro/ui/components/nativeselect/NativeSelectMenuStyle;
 	public final fun getPadding ()Landroidx/compose/foundation/layout/PaddingValues;
+	public final fun getPlaceholderColor-0d7_KjU ()J
 	public final fun getRingWidth-D9Ej5fM ()F
 	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
 	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;

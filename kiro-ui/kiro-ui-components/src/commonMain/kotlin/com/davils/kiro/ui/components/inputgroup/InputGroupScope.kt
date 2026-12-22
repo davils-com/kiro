@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.inputgroup
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import com.davils.kiro.ui.components.input.InputOptions
 
@@ -30,10 +31,16 @@ public interface InputGroupScope {
      * shown in the order they are declared.
      *
      * @param align where the addon sits relative to the control.
+     * @param arrangement how an addon above or below the control places its content in the width of the group, such as
+     * at the end or spread over it; an addon beside the control is as wide as its content.
      * @param content the content of the addon, laid out in a row.
      * @since 1.0.0
      */
-    public fun addon(align: InputGroupAlign = InputGroupAlign.InlineStart, content: @Composable () -> Unit)
+    public fun addon(
+        align: InputGroupAlign = InputGroupAlign.InlineStart,
+        arrangement: Arrangement.Horizontal = Arrangement.Start,
+        content: @Composable () -> Unit,
+    )
 
     /**
      * Places a single-line input as the control of the group.

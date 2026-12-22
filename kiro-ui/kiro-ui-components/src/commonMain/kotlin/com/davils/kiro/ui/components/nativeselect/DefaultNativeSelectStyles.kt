@@ -53,6 +53,7 @@ internal fun defaultNativeSelectStyle(theme: Theme, size: NativeSelectSize): Nat
         shape = RoundedCornerShape(radius),
         padding = PaddingValues(start = control.padding, top = vertical, end = iconRoomOf(theme), bottom = vertical),
         textStyle = theme.textStyleOf(size = theme.typography.scale.sm),
+        placeholderColor = theme.colors.content.subtle,
         colors = selectColorsOf(theme),
         borderWidth = theme.borders.thin,
         ringWidth = theme.focusRing.width,

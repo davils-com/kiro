@@ -575,6 +575,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI components: `width` of `Popover`, `HoverCard` and the items of a `NavigationMenu`, whose panels have a width from
   the style, and `HoverCardStyle.placement` (#3).
 - UI components: Checkboxes and radio items of a menu take an icon, radio items a shortcut and submenus a variant (#5).
+- UI components: `size`, `enabled` and `isInvalid` of `Combobox`, whose trigger fills the width it is given;
+  `ComboboxStyles.resolve` and `comboboxStyle` take the size (#17).
+- UI components: `enabled` and `isInvalid` of `DatePicker`, and `DateRangePicker` for the first and the last day (#18).
+- UI components: `placeholder` of `NativeSelect`, whose `selected` may be `null` (#19).
+- UI components: An addon above or below the control of an `InputGroup` takes an `arrangement` (#20).
 
 ### Changed
 

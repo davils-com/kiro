@@ -18,6 +18,7 @@ package com.davils.kiro.ui.components.datepicker
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,7 @@ import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.button.defaultButtonStyle
 import com.davils.kiro.ui.components.calendar.defaultCalendarStyle
 import com.davils.kiro.ui.components.popover.defaultPopoverStyle
+import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -80,11 +82,14 @@ public fun datePickerStyle(): DatePickerStyle = DatePickerStyleKey.current.resol
 internal fun defaultDatePickerStyle(theme: Theme): DatePickerStyle {
     val button = defaultButtonStyle(theme = theme, variant = ButtonVariant.Outline, size = ButtonSize.Default)
     val popover = defaultPopoverStyle(theme)
+    val wrong = theme.controlColors(container = button.colors.container, content = button.colors.content)
     return DatePickerStyle(
         trigger = button.copy(textStyle = button.textStyle.copy(fontWeight = FontWeight.Normal)),
         triggerWidth = theme.spacing(steps = 60f),
         icon = Lucide.Calendar,
         placeholderColor = theme.colors.content.subtle,
+        invalidBorder = wrong.border.invalid ?: theme.colors.status.critical.content,
+        invalidRing = wrong.ring.invalid ?: Color.Transparent,
         popover = popover.copy(width = Dp.Unspecified, panel = popover.panel.copy(padding = 0.dp)),
         calendar = defaultCalendarStyle(theme),
     )
