@@ -29,6 +29,12 @@ import com.davils.kiro.ui.motion.art.ArtRenderer
  */
 @Immutable
 public class BokehArt(public val style: BokehArtStyle? = null) : Art {
+    override val isStatic: Boolean
+        get() {
+            val current = style ?: return false
+            return current.period.isInfinite() && current.breathePeriod.isInfinite()
+        }
+
     /**
      * Returns a copy of this [BokehArt] with the given values replaced and every other value kept.
      *

@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.motion.typewriter
 
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.core.Theme
 import kotlin.time.Duration.Companion.milliseconds
@@ -35,6 +36,7 @@ internal class Typed(
     val theme: Theme = Theme.light(),
     val script: TypewriterScript = typedScript,
     val style: TypewriterStyle = typedStyle,
+    val modifier: Modifier = Modifier,
     val direction: LayoutDirection = LayoutDirection.Ltr,
     val onFinished: () -> Unit = {},
 )

@@ -47,7 +47,7 @@ private const val SALT_BREATH: Int = 10
 internal class BokehRenderer(private val style: BokehArtStyle) : ArtRenderer {
     override fun DrawScope.drawFrame(frame: ArtFrame) {
         val colors = frame.palette.colorsOr(style.colors)
-        val count = (style.count * frame.quality.density).roundToInt().coerceAtLeast(minimumValue = 1)
+        val count = (style.count * frame.quality.density).roundToInt().coerceAtLeast(minOf(a = style.count, b = 1))
         val wander = frame.time.phase(style.period)
         val breath = frame.time.phase(style.breathePeriod)
         for (index in 0 until count) {

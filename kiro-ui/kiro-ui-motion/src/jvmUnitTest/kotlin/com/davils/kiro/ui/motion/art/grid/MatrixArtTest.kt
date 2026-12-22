@@ -18,6 +18,7 @@ package com.davils.kiro.ui.motion.art.grid
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,7 @@ import com.davils.kiro.ui.motion.fixture.drawEmpty
 import com.davils.kiro.ui.motion.fixture.extremeChecks
 import com.davils.kiro.ui.motion.fixture.fingerprint
 import com.davils.kiro.ui.motion.fixture.print
+import com.davils.kiro.ui.motion.fixture.render
 import com.davils.kiro.ui.motion.fixture.resolvedIn
 import com.davils.kiro.ui.motion.fixture.save
 import com.davils.kiro.ui.motion.fixture.textMeasurer
@@ -128,6 +130,14 @@ class MatrixArtTest : FunSpec({
         MatrixArt(still).isStatic shouldBe true
         MatrixArt(still.copy(changePeriod = style.changePeriod)).isStatic shouldBe false
         MatrixArt().isStatic shouldBe false
+    }
+
+    test("draws a glyph of several characters as one") {
+        val texts = Render(textMeasurer = resolvedIn(theme = theme) { rememberTextMeasurer() })
+        val whole = MatrixArt(style.copy(glyphs = "\uD83D\uDE00")).render(texts)
+        val half = MatrixArt(style.copy(glyphs = "\uD83D")).render(texts)
+
+        whole.fingerprint() shouldNotBe half.fingerprint()
     }
 
     test("takes its style from the components of the theme") {

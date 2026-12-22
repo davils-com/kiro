@@ -21,6 +21,7 @@ import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val MILLISECOND: Long = 1_000_000L
 private const val FAST: Long = 2L
@@ -32,6 +33,7 @@ private const val SLOW: Long = 40L
 private const val PATIENCE: Int = 3
 private const val MANY: Int = 9
 private const val STEADY: Int = 20
+private const val TRIAL: Int = 8
 
 private val policy: QualityPolicy.Adaptive = QualityPolicy.Adaptive(
     budget = 16.milliseconds,
@@ -78,6 +80,24 @@ class FrameBudgetTest : FunSpec({
         val budget = FrameBudget(policy = policy.copy(initial = QualityLevel.Balanced))
 
         budget.recordAll(millis = WITHIN, count = STEADY) shouldBe QualityLevel.Balanced
+    }
+
+    test("keeps the level on a display whose frames take a little longer than the budget") {
+        val budget = FrameBudget(policy = policy.copy(budget = 1.seconds / 60, headroom = 0.6f))
+
+        repeat(MANY * STEADY) { budget.record(frameNanos = 16_683_350L) }
+        budget.level shouldBe QualityLevel.High
+    }
+
+    test("tries the next level after steady frames and waits longer after each trial that failed") {
+        val budget = FrameBudget(policy = policy)
+        val trial = PATIENCE * TRIAL
+
+        budget.recordAll(millis = SLOW, count = PATIENCE) shouldBe QualityLevel.Balanced
+        budget.recordAll(millis = WITHIN, count = trial + PATIENCE) shouldBe QualityLevel.High
+        budget.recordAll(millis = SLOW, count = PATIENCE + 1) shouldBe QualityLevel.Balanced
+        budget.recordAll(millis = WITHIN, count = trial + PATIENCE) shouldBe QualityLevel.Balanced
+        budget.recordAll(millis = WITHIN, count = trial) shouldBe QualityLevel.High
     }
 
     test("starts within the bounds, even when they are swapped") {

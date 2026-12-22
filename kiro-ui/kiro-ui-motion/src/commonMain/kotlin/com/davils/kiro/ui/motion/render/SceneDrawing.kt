@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -32,9 +33,12 @@ import com.davils.kiro.ui.motion.time.ArtTime
 internal fun DrawScope.drawScene(scene: PreparedScene, time: ArtTime, inputs: ArtInputs, statics: StaticDrawer) {
     if (size.width <= 0f || size.height <= 0f) return
     val mask = scene.maskBrush(size)
-    if (mask == null) return drawContents(scene = scene, time = time, inputs = inputs, statics = statics)
-    composited(paint = scene.paint, mask = mask) {
+    val draw: DrawScope.() -> Unit = {
         drawContents(scene = scene, time = time, inputs = inputs, statics = statics)
+    }
+    clipRect {
+        if (mask == null) draw()
+        if (mask != null) composited(paint = scene.paint, mask = mask, draw = draw)
     }
 }
 
@@ -65,9 +69,11 @@ private fun DrawScope.drawMoved(layer: PreparedLayer, frame: ArtFrame, statics: 
     val translation = translationOf(transform = transform, size = size, inputs = frame.inputs)
     if (!isMoved(transform = transform, translation = translation)) return drawArt(layer, frame, statics)
     val pivot = anchorOf(transform = transform, size = size)
+    val space = LayerSpace(transform = transform, translation = translation, pivot = pivot)
+    val placed = frame.within(space)
     translate(left = translation.x, top = translation.y) {
         rotate(degrees = transform.rotation, pivot = pivot) {
-            scale(scale = transform.scale, pivot = pivot) { drawArt(layer = layer, frame = frame, statics = statics) }
+            scale(scale = transform.scale, pivot = pivot) { drawArt(layer = layer, frame = placed, statics = statics) }
         }
     }
 }
@@ -75,4 +81,10 @@ private fun DrawScope.drawMoved(layer: PreparedLayer, frame: ArtFrame, statics: 
 private fun DrawScope.drawArt(layer: PreparedLayer, frame: ArtFrame, statics: StaticDrawer) {
     if (layer.renderer.hasStatic) statics.draw(scope = this, layer = layer)
     with(layer.renderer) { drawFrame(frame) }
+}
+
+private fun ArtFrame.within(space: LayerSpace): ArtFrame {
+    val pointer = inputs.pointer ?: return this
+    val moved = inputs.copy(pointer = space.inside(pointer), velocity = space.turned(inputs.velocity))
+    return ArtFrame(time = time, inputs = moved, palette = palette, quality = quality, seed = seed)
 }

@@ -735,3 +735,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI components: Disabled labels, fields and input groups tell assistive technology that they are disabled.
 - UI components: An invalid `Field` hands its state to the look of its control, the content of a popup no longer belongs
   to the field around it, and a `FieldSeparator` grows with the text.
+- UI motion: A scene no longer paints outside its canvas, and a layer that is moved, scaled or turned gets the pointer
+  in its own space.
+- UI motion: The adaptive quality no longer falls on displays that run a little below 60 Hz, and tries a higher level
+  again after a while; a frame rate cap that does not divide the rate of the display is met.
+- UI motion: `TypewriterText` stops asking for frames when nothing changes any more or while it is out of sight, keeps
+  its place when only its look changes, and calls `onFinished` once.
+- UI motion: `TypewriterText` and `MatrixArt` treat emoji, flags and accents as one character, a pause may be infinite,
+  and the caret stands beside text that runs against the layout.
+- UI motion: The pointer of a scene goes away when a finger is lifted.
+- UI motion: Arts whose periods are all infinite are static, and a `count` of 0 draws no meteor and no light.

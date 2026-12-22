@@ -30,6 +30,12 @@ import com.davils.kiro.ui.motion.art.ArtRenderer
  */
 @Immutable
 public class FlowFieldArt(public val style: FlowFieldArtStyle? = null) : Art {
+    override val isStatic: Boolean
+        get() {
+            val current = style ?: return false
+            return current.evolution.isInfinite() && current.life.isInfinite()
+        }
+
     /**
      * Returns a copy of this [FlowFieldArt] with the given values replaced and every other value kept.
      *

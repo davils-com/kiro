@@ -18,10 +18,15 @@
 
 package com.davils.kiro.ui.motion.typewriter
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -34,6 +39,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.motion.fixture.TAG
 import com.davils.kiro.ui.motion.fixture.Themed
@@ -46,8 +52,11 @@ import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldStartWith
 import kotlin.time.Duration.Companion.milliseconds
 
+private const val HALF: Float = 0.5f
+
 private val style: TypewriterStyle = typedStyle
 private val script: TypewriterScript = typedScript
+private val away: Modifier = Modifier.offset(x = 9000.dp)
 
 private fun typed(setup: Typed = Typed(), check: ComposeUiTest.() -> Unit) = runComposeUiTest {
     mainClock.autoAdvance = false
@@ -56,7 +65,7 @@ private fun typed(setup: Typed = Typed(), check: ComposeUiTest.() -> Unit) = run
             CompositionLocalProvider(LocalLayoutDirection provides setup.direction) {
                 TypewriterText(
                     script = setup.script,
-                    modifier = Modifier.testTag(TAG),
+                    modifier = setup.modifier.testTag(TAG),
                     style = setup.style,
                     seed = 3,
                     onFinished = setup.onFinished,
@@ -113,6 +122,10 @@ private fun typedCounting(setup: (onFinished: () -> Unit) -> Typed, check: Compo
     typed(setup = setup { calls += 1 }) { check { calls } }
 }
 
+private fun Color.isRed(): Boolean = red > HALF && green < HALF
+
+private fun Color.isInk(): Boolean = alpha > HALF && red < HALF
+
 class TypewriterTextTest : FunSpec({
     test("types character by character while it announces the whole phrase once") {
         typed {
@@ -152,6 +165,56 @@ class TypewriterTextTest : FunSpec({
         typedCounting(setup = { onFinished -> Typed(script = cycle, onFinished = onFinished) }) { cycled ->
             advance(milliseconds = 5000)
             cycled() shouldBe 0
+        }
+    }
+
+    test("keeps its place and its call when only the look changes") {
+        val calls = mutableListOf<Unit>()
+        val current = mutableStateOf(style.copy(hasCaret = false))
+        runComposeUiTest {
+            mainClock.autoAdvance = false
+            setContent {
+                Themed(theme = Theme.light()) {
+                    TypewriterText(
+                        script = script,
+                        modifier = Modifier.testTag(TAG),
+                        style = current.value,
+                        onFinished = { calls += Unit },
+                    )
+                }
+            }
+            advance(milliseconds = 2000)
+            val before = print()
+            current.value = current.value.copy(color = Color.Red)
+            advance(milliseconds = 32)
+            val recolored = print()
+            advance(milliseconds = 2000)
+
+            recolored shouldNotBe before
+            print() shouldBe recolored
+            calls.size shouldBe 1
+        }
+    }
+
+    test("holds while it is outside the window") {
+        typedCounting(setup = { onFinished -> Typed(modifier = away, onFinished = onFinished) }) { calls ->
+            advance(milliseconds = 5000)
+            calls() shouldBe 0
+        }
+    }
+
+    test("puts the caret after text that runs against the layout") {
+        val narrow = style.copy(caretWidth = 4.dp, caretColor = Color.Red, isSpaceReserved = false)
+        val rtl = LayoutDirection.Rtl
+        typed(setup = Typed(style = narrow, direction = rtl)) {
+            advance(milliseconds = 1140)
+            val image = onNodeWithTag(TAG).captureToImage()
+            val pixels = image.toPixelMap()
+            val reds = (0 until pixels.width).filter { x -> pixels[x, pixels.height / 2].isRed() }
+            val inks = (0 until pixels.width).filter { x ->
+                (0 until pixels.height).any { y -> pixels[x, y].isInk() }
+            }
+            reds.first() shouldBeGreaterThan inks.last()
         }
     }
 

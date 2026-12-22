@@ -19,6 +19,8 @@ package com.davils.kiro.ui.motion.input
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 
 internal fun Modifier.trackPointer(tracker: PointerTracker, isEnabled: Boolean): Modifier {
@@ -33,4 +35,10 @@ internal fun Modifier.trackPointer(tracker: PointerTracker, isEnabled: Boolean):
 private fun PointerTracker.follow(event: PointerEvent) {
     if (event.type == PointerEventType.Exit) return exit()
     event.changes.forEach { change -> move(position = change.position, isPressed = change.pressed) }
+    if (event.changes.all { change -> change.isLifted() }) exit()
+}
+
+private fun PointerInputChange.isLifted(): Boolean {
+    val isHovering = type == PointerType.Mouse || type == PointerType.Stylus || type == PointerType.Eraser
+    return !isHovering && !pressed
 }

@@ -16,6 +16,8 @@
 
 package com.davils.kiro.ui.motion.typewriter
 
+import com.davils.kiro.ui.motion.glyphLength
+import com.davils.kiro.ui.motion.glyphsOf
 import com.davils.kiro.ui.motion.noise.rangeOf
 import kotlin.time.Duration
 
@@ -37,7 +39,7 @@ internal class TimelineWriter(private val style: TypewriterStyle, private val se
     fun play(step: TypewriterStep) {
         when (step) {
             is TypeStep -> type(step.text)
-            is PauseStep -> elapsed += millisOf(step.duration ?: style.hold)
+            is PauseStep -> advance(millisOf(step.duration ?: style.hold))
             is DeleteStep -> repeat(times = step.count ?: text.length) { delete() }
         }
     }
@@ -48,7 +50,7 @@ internal class TimelineWriter(private val style: TypewriterStyle, private val se
         while (index < phrase.length) {
             val length = glyphLength(text = phrase, index = index)
             text.append(phrase, index, index + length)
-            elapsed += delayOf(previous = previous)
+            advance(delayOf(previous = previous))
             previous = phrase[index + length - 1]
             keystrokes += 1
             note()
@@ -56,12 +58,16 @@ internal class TimelineWriter(private val style: TypewriterStyle, private val se
         }
     }
 
+    private fun advance(millis: Long) {
+        elapsed += minOf(a = millis, b = Long.MAX_VALUE - elapsed)
+    }
+
     private fun delete() {
         if (text.isEmpty()) return
-        val length = lastGlyphLength(text = text)
+        val length = glyphsOf(text).last().length
         text.setLength(text.length - length)
         previous = null
-        elapsed += millisOf(style.deleteDelay)
+        advance(millisOf(style.deleteDelay))
         note()
     }
 
@@ -79,16 +85,3 @@ internal class TimelineWriter(private val style: TypewriterStyle, private val se
 }
 
 private fun millisOf(duration: Duration): Long = duration.inWholeMilliseconds.coerceAtLeast(minimumValue = 0L)
-
-internal fun glyphLength(text: CharSequence, index: Int): Int {
-    val isPair = text[index].isHighSurrogate() && index + 1 < text.length && text[index + 1].isLowSurrogate()
-    if (isPair) return 2
-    return 1
-}
-
-internal fun lastGlyphLength(text: CharSequence): Int {
-    val last = text.length - 1
-    val isPair = text[last].isLowSurrogate() && last > 0 && text[last - 1].isHighSurrogate()
-    if (isPair) return 2
-    return 1
-}

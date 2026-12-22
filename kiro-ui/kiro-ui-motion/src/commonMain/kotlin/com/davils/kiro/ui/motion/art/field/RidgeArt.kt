@@ -31,6 +31,12 @@ import com.davils.kiro.ui.motion.art.ArtRenderer
  */
 @Immutable
 public class RidgeArt(public val style: RidgeArtStyle? = null) : Art {
+    override val isStatic: Boolean
+        get() {
+            val current = style ?: return false
+            return current.period.isInfinite() && current.evolution.isInfinite()
+        }
+
     /**
      * Returns a copy of this [RidgeArt] with the given values replaced and every other value kept.
      *

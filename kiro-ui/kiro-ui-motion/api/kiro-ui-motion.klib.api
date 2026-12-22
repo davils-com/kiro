@@ -642,6 +642,8 @@ final class <#A: kotlin/Any?> com.davils.kiro.ui.motion.time/Keyframes { // com.
 final class com.davils.kiro.ui.motion.art.field/ContourArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.field/ContourArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.field/ContourArtStyle? = ...) // com.davils.kiro.ui.motion.art.field/ContourArt.<init>|<init>(com.davils.kiro.ui.motion.art.field.ContourArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.field/ContourArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.field/ContourArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.field/ContourArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.field/ContourArtStyle? // com.davils.kiro.ui.motion.art.field/ContourArt.style.<get-style>|<get-style>(){}[0]
 
@@ -699,6 +701,8 @@ final class com.davils.kiro.ui.motion.art.field/ContourArtStyle { // com.davils.
 final class com.davils.kiro.ui.motion.art.field/HalftoneArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.field/HalftoneArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.field/HalftoneArtStyle? = ...) // com.davils.kiro.ui.motion.art.field/HalftoneArt.<init>|<init>(com.davils.kiro.ui.motion.art.field.HalftoneArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.field/HalftoneArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.field/HalftoneArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.field/HalftoneArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.field/HalftoneArtStyle? // com.davils.kiro.ui.motion.art.field/HalftoneArt.style.<get-style>|<get-style>(){}[0]
 
@@ -758,6 +762,8 @@ final class com.davils.kiro.ui.motion.art.field/HalftoneArtStyle { // com.davils
 final class com.davils.kiro.ui.motion.art.field/LowPolyArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.field/LowPolyArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.field/LowPolyArtStyle? = ...) // com.davils.kiro.ui.motion.art.field/LowPolyArt.<init>|<init>(com.davils.kiro.ui.motion.art.field.LowPolyArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.field/LowPolyArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.field/LowPolyArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.field/LowPolyArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.field/LowPolyArtStyle? // com.davils.kiro.ui.motion.art.field/LowPolyArt.style.<get-style>|<get-style>(){}[0]
 
@@ -811,6 +817,8 @@ final class com.davils.kiro.ui.motion.art.field/LowPolyArtStyle { // com.davils.
 final class com.davils.kiro.ui.motion.art.field/RidgeArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.field/RidgeArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.field/RidgeArtStyle? = ...) // com.davils.kiro.ui.motion.art.field/RidgeArt.<init>|<init>(com.davils.kiro.ui.motion.art.field.RidgeArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.field/RidgeArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.field/RidgeArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.field/RidgeArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.field/RidgeArtStyle? // com.davils.kiro.ui.motion.art.field/RidgeArt.style.<get-style>|<get-style>(){}[0]
 
@@ -872,6 +880,8 @@ final class com.davils.kiro.ui.motion.art.field/RidgeArtStyle { // com.davils.ki
 final class com.davils.kiro.ui.motion.art.field/VoronoiArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.field/VoronoiArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.field/VoronoiArtStyle? = ...) // com.davils.kiro.ui.motion.art.field/VoronoiArt.<init>|<init>(com.davils.kiro.ui.motion.art.field.VoronoiArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.field/VoronoiArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.field/VoronoiArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.field/VoronoiArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.field/VoronoiArtStyle? // com.davils.kiro.ui.motion.art.field/VoronoiArt.style.<get-style>|<get-style>(){}[0]
 
@@ -1162,6 +1172,8 @@ final class com.davils.kiro.ui.motion.art.geometry/WireframeArtStyle { // com.da
 final class com.davils.kiro.ui.motion.art.gradient/GradientArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.gradient/GradientArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.gradient/GradientArtStyle? = ...) // com.davils.kiro.ui.motion.art.gradient/GradientArt.<init>|<init>(com.davils.kiro.ui.motion.art.gradient.GradientArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.gradient/GradientArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.gradient/GradientArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.gradient/GradientArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.gradient/GradientArtStyle? // com.davils.kiro.ui.motion.art.gradient/GradientArt.style.<get-style>|<get-style>(){}[0]
 
@@ -1504,6 +1516,8 @@ final class com.davils.kiro.ui.motion.art.line/BeamsArtStyle { // com.davils.kir
 final class com.davils.kiro.ui.motion.art.particle/BokehArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.particle/BokehArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.particle/BokehArtStyle? = ...) // com.davils.kiro.ui.motion.art.particle/BokehArt.<init>|<init>(com.davils.kiro.ui.motion.art.particle.BokehArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.particle/BokehArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.particle/BokehArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.particle/BokehArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.particle/BokehArtStyle? // com.davils.kiro.ui.motion.art.particle/BokehArt.style.<get-style>|<get-style>(){}[0]
 
@@ -1553,6 +1567,8 @@ final class com.davils.kiro.ui.motion.art.particle/BokehArtStyle { // com.davils
 final class com.davils.kiro.ui.motion.art.particle/FlowFieldArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.particle/FlowFieldArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.particle/FlowFieldArtStyle? = ...) // com.davils.kiro.ui.motion.art.particle/FlowFieldArt.<init>|<init>(com.davils.kiro.ui.motion.art.particle.FlowFieldArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.particle/FlowFieldArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.particle/FlowFieldArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.particle/FlowFieldArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.particle/FlowFieldArtStyle? // com.davils.kiro.ui.motion.art.particle/FlowFieldArt.style.<get-style>|<get-style>(){}[0]
 
@@ -1610,6 +1626,8 @@ final class com.davils.kiro.ui.motion.art.particle/FlowFieldArtStyle { // com.da
 final class com.davils.kiro.ui.motion.art.particle/MeteorsArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.particle/MeteorsArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.particle/MeteorsArtStyle? = ...) // com.davils.kiro.ui.motion.art.particle/MeteorsArt.<init>|<init>(com.davils.kiro.ui.motion.art.particle.MeteorsArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.particle/MeteorsArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.particle/MeteorsArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.particle/MeteorsArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.particle/MeteorsArtStyle? // com.davils.kiro.ui.motion.art.particle/MeteorsArt.style.<get-style>|<get-style>(){}[0]
 
@@ -1663,6 +1681,8 @@ final class com.davils.kiro.ui.motion.art.particle/MeteorsArtStyle { // com.davi
 final class com.davils.kiro.ui.motion.art.particle/ParticlesArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.particle/ParticlesArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.particle/ParticlesArtStyle? = ...) // com.davils.kiro.ui.motion.art.particle/ParticlesArt.<init>|<init>(com.davils.kiro.ui.motion.art.particle.ParticlesArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.particle/ParticlesArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.particle/ParticlesArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.particle/ParticlesArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.particle/ParticlesArtStyle? // com.davils.kiro.ui.motion.art.particle/ParticlesArt.style.<get-style>|<get-style>(){}[0]
 
@@ -1720,6 +1740,8 @@ final class com.davils.kiro.ui.motion.art.particle/ParticlesArtStyle { // com.da
 final class com.davils.kiro.ui.motion.art.particle/StarfieldArt : com.davils.kiro.ui.motion.art/Art { // com.davils.kiro.ui.motion.art.particle/StarfieldArt|null[0]
     constructor <init>(com.davils.kiro.ui.motion.art.particle/StarfieldArtStyle? = ...) // com.davils.kiro.ui.motion.art.particle/StarfieldArt.<init>|<init>(com.davils.kiro.ui.motion.art.particle.StarfieldArtStyle?){}[0]
 
+    final val isStatic // com.davils.kiro.ui.motion.art.particle/StarfieldArt.isStatic|{}isStatic[0]
+        final fun <get-isStatic>(): kotlin/Boolean // com.davils.kiro.ui.motion.art.particle/StarfieldArt.isStatic.<get-isStatic>|<get-isStatic>(){}[0]
     final val style // com.davils.kiro.ui.motion.art.particle/StarfieldArt.style|{}style[0]
         final fun <get-style>(): com.davils.kiro.ui.motion.art.particle/StarfieldArtStyle? // com.davils.kiro.ui.motion.art.particle/StarfieldArt.style.<get-style>|<get-style>(){}[0]
 

@@ -30,6 +30,12 @@ import com.davils.kiro.ui.motion.art.ArtRenderer
  */
 @Immutable
 public class StarfieldArt(public val style: StarfieldArtStyle? = null) : Art {
+    override val isStatic: Boolean
+        get() {
+            val current = style ?: return false
+            return current.period.isInfinite()
+        }
+
     /**
      * Returns a copy of this [StarfieldArt] with the given values replaced and every other value kept.
      *

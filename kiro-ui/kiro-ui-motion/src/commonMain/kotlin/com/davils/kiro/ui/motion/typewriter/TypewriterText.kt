@@ -16,20 +16,18 @@
 
 package com.davils.kiro.ui.motion.typewriter
 
-import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableLongState
-import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
@@ -37,14 +35,24 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.motion.host.isShown
 
-private const val NANOS_PER_MILLI: Double = 1_000_000.0
+private val rtlLetters: List<CharRange> = listOf(
+    '\u0590'..'\u08FF',
+    '\uFB1D'..'\uFDFF',
+    '\uFE70'..'\uFEFF',
+)
 
 /**
  * Types a [script] character by character, with a blinking caret, pauses and deletions, such as the phrases of a
@@ -74,18 +82,16 @@ public fun TypewriterText(
     seed: Int = 0,
     onFinished: () -> Unit = {},
 ) {
-    val timeline = remember(script, style, seed) { timelineOf(script = script, style = style, seed = seed) }
+    val timeline = remember(script, seed, style.timing) { timelineOf(script = script, style = style, seed = seed) }
     val isAnimated = style.isAnimated && !Theme.current.motion.isReduced
     val elapsed = remember(timeline) { mutableLongStateOf(0L) }
     val finished = rememberUpdatedState(onFinished)
-    LaunchedEffect(timeline, isAnimated, style.speed) {
-        play(
-            timeline = timeline,
-            isAnimated = isAnimated,
-            speed = style.speed,
-            elapsed = elapsed,
-            onFinished = finished,
-        )
+    val run = remember(timeline) { TypewriterRun(timeline = timeline, elapsed = elapsed) { finished.value() } }
+    val window = LocalWindowInfo.current
+    var isVisible by remember { mutableStateOf(true) }
+    LaunchedEffect(run, isAnimated, isVisible, style.speed, style.hasCaret) {
+        if (!isAnimated) run.report()
+        if (isAnimated && isVisible) run.play(speed = style.speed, isEndless = style.hasCaret)
     }
     val mark by remember(timeline, isAnimated) {
         derivedStateOf { markOf(timeline = timeline, isAnimated = isAnimated, elapsed = elapsed.longValue) }
@@ -93,12 +99,17 @@ public fun TypewriterText(
     val layout = remember { mutableStateOf<TextLayoutResult?>(null) }
     val textStyle = style.textStyle.copy(color = style.color)
     val reserve = style.caretGap + style.caretWidth
-    Box(modifier = modifier.clearAndSetSemantics { text = AnnotatedString(mark.target) }) {
+    val isRtl = isRtl(text = mark.target, fallback = LocalLayoutDirection.current)
+    val room = roomOf(reserve = reserve, isRtl = isRtl)
+    val placed = Modifier.onGloballyPositioned { coordinates ->
+        isVisible = isShown(bounds = coordinates.boundsInWindow(), window = window.containerSize)
+    }
+    Box(modifier = modifier.then(placed).clearAndSetSemantics { text = AnnotatedString(mark.target) }) {
         if (style.isSpaceReserved) {
             BasicText(
                 text = mark.target,
                 modifier = Modifier
-                    .padding(end = reserve)
+                    .then(room)
                     .drawWithContent {},
                 style = textStyle,
             )
@@ -106,7 +117,7 @@ public fun TypewriterText(
         BasicText(
             text = mark.text,
             modifier = Modifier
-                .padding(end = reserve)
+                .then(room)
                 .drawWithContent {
                     drawContent()
                     val alpha = caretAlpha(
@@ -116,7 +127,13 @@ public fun TypewriterText(
                         isAnimated = isAnimated,
                         elapsed = elapsed.longValue,
                     )
-                    drawCaret(style = style, layout = layout.value, offset = mark.text.length, alpha = alpha)
+                    drawCaret(
+                        style = style,
+                        layout = layout.value,
+                        offset = mark.text.length,
+                        alpha = alpha,
+                        isRtl = isRtl,
+                    )
                 },
             style = textStyle,
             onTextLayout = { result -> layout.value = result },
@@ -124,33 +141,8 @@ public fun TypewriterText(
     }
 }
 
-private suspend fun play(
-    timeline: TypewriterTimeline,
-    isAnimated: Boolean,
-    speed: Float,
-    elapsed: MutableLongState,
-    onFinished: State<() -> Unit>,
-) {
-    var isReported = timeline.isRepeating
-    if (!isAnimated) return reportOnce(isReported = isReported, onFinished = onFinished)
-    var last = -1L
-    var played = elapsed.longValue * NANOS_PER_MILLI
-    while (true) {
-        withInfiniteAnimationFrameNanos { nanos ->
-            if (last >= 0L) played += (nanos - last) * speed.toDouble()
-            last = nanos
-            elapsed.longValue = (played / NANOS_PER_MILLI).toLong()
-        }
-        if (!isReported && timeline.isFinished(elapsed.longValue)) {
-            isReported = true
-            onFinished.value()
-        }
-    }
-}
-
-private fun reportOnce(isReported: Boolean, onFinished: State<() -> Unit>) {
-    if (!isReported) onFinished.value()
-}
+private val TypewriterStyle.timing: List<Any>
+    get() = listOf(typeDelay, deleteDelay, jitter, hold, punctuation, punctuationDelay)
 
 private fun markOf(timeline: TypewriterTimeline, isAnimated: Boolean, elapsed: Long): TypewriterMark {
     if (!isAnimated) return TypewriterMark(at = 0L, text = timeline.resting, target = timeline.resting)
@@ -184,19 +176,35 @@ private fun blinkingAlpha(
     )
 }
 
-private fun ContentDrawScope.drawCaret(style: TypewriterStyle, layout: TextLayoutResult?, offset: Int, alpha: Float) {
+private fun ContentDrawScope.drawCaret(
+    style: TypewriterStyle,
+    layout: TextLayoutResult?,
+    offset: Int,
+    alpha: Float,
+    isRtl: Boolean,
+) {
     if (layout == null || alpha <= 0f) return
     val cursor = layout.getCursorRect(offset.coerceAtMost(maximumValue = layout.layoutInput.text.length))
     val width = style.caretWidth.toPx()
     val height = cursor.height * style.caretHeight
-    val left = caretLeftOf(cursor = cursor, gap = style.caretGap.toPx(), width = width, direction = layoutDirection)
+    val left = caretLeftOf(cursor = cursor, gap = style.caretGap.toPx(), width = width, isRtl = isRtl)
     val outline = style.caretShape.createOutline(size = Size(width = width, height = height), layoutDirection, this)
     translate(left = left, top = cursor.top + (cursor.height - height) / 2f) {
         drawOutline(outline = outline, color = style.caretColor, alpha = alpha)
     }
 }
 
-private fun caretLeftOf(cursor: Rect, gap: Float, width: Float, direction: LayoutDirection): Float {
-    if (direction == LayoutDirection.Rtl) return cursor.left - gap - width
+private fun roomOf(reserve: Dp, isRtl: Boolean): Modifier {
+    if (isRtl) return Modifier.absolutePadding(left = reserve)
+    return Modifier.absolutePadding(right = reserve)
+}
+
+private fun isRtl(text: String, fallback: LayoutDirection): Boolean {
+    val last = text.lastOrNull(Char::isLetter) ?: return fallback == LayoutDirection.Rtl
+    return rtlLetters.any { range -> last in range }
+}
+
+private fun caretLeftOf(cursor: Rect, gap: Float, width: Float, isRtl: Boolean): Float {
+    if (isRtl) return cursor.left - gap - width
     return cursor.left + gap
 }

@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.motion.power
 
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -27,6 +28,10 @@ private const val FRAMES: Int = 7
 private const val CAP: Int = 30
 private const val LATER: Long = 10L
 private const val EARLIER: Long = 5L
+private const val SECONDS: Int = 10
+private const val NANOS: Long = 1_000_000_000L
+
+private val rates: List<Pair<Int, Int>> = listOf(144 to 60, 60 to 24, 60 to 60, 144 to 50)
 
 private fun FrameGate.admitted(frames: Int): List<Long> {
     val deltas = (1..frames).map { frame -> admit(nanos = frame * FRAME * MILLISECOND) }
@@ -46,6 +51,15 @@ class FrameGateTest : FunSpec({
         val twoFrames = 2 * FRAME * MILLISECOND
 
         gate.admitted(frames = FRAMES) shouldBe listOf(0L, twoFrames, twoFrames, twoFrames)
+    }
+
+    test("keeps the rate of a cap that does not divide the rate of the display") {
+        rates.forEach { [display, cap] ->
+            val gate = FrameGate(maxFrameRate = cap)
+            val deltas = (0 until display * SECONDS).map { frame -> gate.admit(nanos = frame * NANOS / display) }
+
+            deltas.count { delta -> delta != SKIPPED_FRAME } / SECONDS shouldBeInRange cap - 1..cap + 1
+        }
     }
 
     test("measures the interval of a cap") {

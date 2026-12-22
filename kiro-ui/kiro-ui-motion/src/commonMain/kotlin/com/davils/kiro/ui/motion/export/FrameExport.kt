@@ -36,7 +36,8 @@ import kotlin.time.Duration
 
 /**
  * Draws one frame of a [Scene] into an image, exactly as a [com.davils.kiro.ui.motion.host.MotionCanvas] of that size
- * draws it at that time, such as for a poster, a thumbnail or a test.
+ * draws it at that time, such as for a poster, a thumbnail or a test. Call it on the thread that draws the user
+ * interface, because both share the compiled shaders.
  *
  * ```kotlin
  * val poster = renderFrame(scene = sky, size = IntSize(1200, 630), time = 4.seconds, theme = Theme.dark())
@@ -66,7 +67,8 @@ public fun renderFrame(
 
 /**
  * Draws the frames of a [Scene] between two points in time at an even frame rate, such as for a video or an animated
- * image. The layers are prepared once and every frame is drawn when the sequence reaches it.
+ * image. The layers are prepared once and every frame is drawn when the sequence reaches it. Take
+ * the images on the thread that draws the user interface, because both share the compiled shaders.
  *
  * @param scene the scene to draw.
  * @param size the size of every image, in pixels.

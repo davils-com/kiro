@@ -30,6 +30,12 @@ import com.davils.kiro.ui.motion.art.ArtRenderer
  */
 @Immutable
 public class LowPolyArt(public val style: LowPolyArtStyle? = null) : Art {
+    override val isStatic: Boolean
+        get() {
+            val current = style ?: return false
+            return current.driftPeriod.isInfinite() && current.lightPeriod.isInfinite()
+        }
+
     /**
      * Returns a copy of this [LowPolyArt] with the given values replaced and every other value kept.
      *

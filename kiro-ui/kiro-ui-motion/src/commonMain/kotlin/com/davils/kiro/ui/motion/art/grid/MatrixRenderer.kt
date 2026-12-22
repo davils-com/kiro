@@ -27,6 +27,7 @@ import com.davils.kiro.ui.motion.art.ArtFrame
 import com.davils.kiro.ui.motion.art.ArtRenderer
 import com.davils.kiro.ui.motion.color.ColorGradient
 import com.davils.kiro.ui.motion.color.colorsOr
+import com.davils.kiro.ui.motion.glyphsOf
 import com.davils.kiro.ui.motion.noise.hashOf
 import com.davils.kiro.ui.motion.noise.pickOf
 import com.davils.kiro.ui.motion.noise.unitOf
@@ -52,7 +53,8 @@ private val barStarts: FloatArray = floatArrayOf(0f, 0f, BAR_SHIFT, BAR_CENTER)
 private val barLengths: FloatArray = floatArrayOf(1f, BAR_SHORT, BAR_SHORT, BAR_SHORT)
 
 internal class MatrixRenderer(private val style: MatrixArtStyle, private val measurer: TextMeasurer?) : ArtRenderer {
-    private val cache = GlyphCache(capacity = style.glyphs.length.coerceAtMost(maximumValue = MAX_GLYPHS))
+    private val glyphs: List<String> = glyphsOf(style.glyphs)
+    private val cache = GlyphCache(capacity = glyphs.size.coerceAtMost(maximumValue = MAX_GLYPHS))
     private val gradient = ColorGradient()
 
     override val hasStatic: Boolean
@@ -120,7 +122,7 @@ internal class MatrixRenderer(private val style: MatrixArtStyle, private val mea
     }
 
     private fun DrawScope.measure(measurer: TextMeasurer, index: Int): TextLayoutResult =
-        measurer.measure(text = style.glyphs[index].toString(), style = style.textStyle, density = this)
+        measurer.measure(text = glyphs[index], style = style.textStyle, density = this)
 
     private fun DrawScope.drawBars(glyph: Int, topLeft: Offset, cell: Float, color: Color, alpha: Float) {
         val width = cell * style.glyphWidth

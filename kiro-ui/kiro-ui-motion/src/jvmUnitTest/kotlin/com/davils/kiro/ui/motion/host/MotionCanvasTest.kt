@@ -35,6 +35,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -70,6 +71,7 @@ import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -135,6 +137,19 @@ class MotionCanvasTest : FunSpec({
             mainClock.advanceTimeBy(SECOND)
             playback.elapsed shouldBeGreaterThan held
             onNodeWithText(ON_TOP).assertExists()
+        }
+    }
+
+    test("lets the pointer go when a finger is lifted") {
+        val probe = Probe()
+
+        hosted(scene = scene { layer(ProbeArt(probe = probe)) }, playback = ArtPlayback()) {
+            onNodeWithTag(TAG).performTouchInput { down(Offset(x = NEAR, y = CORNER)) }
+            mainClock.advanceTimeBy(SHORT)
+            probe.last.inputs.pointer shouldNotBe null
+            onNodeWithTag(TAG).performTouchInput { up() }
+            mainClock.advanceTimeBy(SHORT)
+            probe.last.inputs.pointer shouldBe null
         }
     }
 

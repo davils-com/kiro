@@ -53,7 +53,7 @@ internal class MeteorsRenderer(private val style: MeteorsArtStyle) : ArtRenderer
         colors = gradient.of(colors = frame.palette.colorsOr(style.colors), steps = GRADIENT_STEPS)
         val radians = style.angle / DEGREES * PI.toFloat()
         val direction = Offset(x = cos(radians), y = sin(radians))
-        val count = (style.count * frame.quality.density).roundToInt().coerceAtLeast(minimumValue = 1)
+        val count = (style.count * frame.quality.density).roundToInt().coerceAtLeast(minOf(a = style.count, b = 1))
         val phase = frame.time.phase(style.period)
         for (lane in 0 until count) {
             val pace = HALF + unitOf(x = lane, y = SALT_PACE, seed = frame.seed.value)

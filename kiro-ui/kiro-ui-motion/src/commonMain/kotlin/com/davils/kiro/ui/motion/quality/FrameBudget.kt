@@ -21,6 +21,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.time.Duration
 
+private const val TOLERANCE: Double = 1.2
+
+private const val TRIAL: Int = 8
+
+private const val MAX_TRIAL: Int = 512
+
 internal class FrameBudget(private val policy: QualityPolicy.Adaptive, floor: Duration = Duration.ZERO) {
     private val lowest: QualityLevel = minOf(a = policy.minimum, b = policy.maximum)
     private val highest: QualityLevel = maxOf(a = policy.minimum, b = policy.maximum)
@@ -30,6 +36,9 @@ internal class FrameBudget(private val policy: QualityPolicy.Adaptive, floor: Du
     private var average: Double = Double.NaN
     private var over: Int = 0
     private var under: Int = 0
+    private var steady: Int = 0
+    private var trial: Int = TRIAL
+    private var isTrying: Boolean = false
 
     var level: QualityLevel by mutableStateOf(policy.initial.coerceIn(minimumValue = lowest, maximumValue = highest))
         private set
@@ -39,11 +48,27 @@ internal class FrameBudget(private val policy: QualityPolicy.Adaptive, floor: Du
 
     fun record(frameNanos: Long): QualityLevel {
         average = averageOf(sample = frameNanos.toDouble())
-        over = countOf(isHit = average > budget, count = over)
+        val isOver = average > budget * TOLERANCE
+        over = countOf(isHit = isOver, count = over)
         under = countOf(isHit = average < budget * policy.headroom, count = under)
-        if (over >= patience) step(by = -1)
-        if (under >= patience) step(by = 1)
+        steady = countOf(isHit = !isOver, count = steady)
+        when {
+            over >= patience -> drop()
+            under >= patience -> raise(isTrial = false)
+            steady >= patience * trial -> raise(isTrial = true)
+        }
         return level
+    }
+
+    private fun drop() {
+        if (isTrying) trial = (trial * 2).coerceAtMost(maximumValue = MAX_TRIAL)
+        isTrying = false
+        step(by = -1)
+    }
+
+    private fun raise(isTrial: Boolean) {
+        isTrying = isTrial && level < highest
+        step(by = 1)
     }
 
     private fun averageOf(sample: Double): Double {
@@ -54,6 +79,7 @@ internal class FrameBudget(private val policy: QualityPolicy.Adaptive, floor: Du
     private fun step(by: Int) {
         over = 0
         under = 0
+        steady = 0
         val levels = QualityLevel.entries
         val index = (level.ordinal + by).coerceIn(minimumValue = 0, maximumValue = levels.lastIndex)
         level = levels[index].coerceIn(minimumValue = lowest, maximumValue = highest)

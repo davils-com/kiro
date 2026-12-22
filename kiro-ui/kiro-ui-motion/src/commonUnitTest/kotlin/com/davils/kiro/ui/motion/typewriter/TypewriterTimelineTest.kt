@@ -18,11 +18,14 @@ package com.davils.kiro.ui.motion.typewriter
 
 import androidx.compose.animation.core.LinearEasing
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.motion.glyphLength
+import com.davils.kiro.ui.motion.glyphsOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val TYPE: Long = 100L
@@ -35,6 +38,8 @@ private const val HALF: Float = 0.5f
 private const val TOLERANCE: Float = 0.01f
 private const val HEY: String = "Hey"
 private const val HELP: String = "Help!"
+private const val FAMILY: String = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67"
+private const val FLAGS: String = "\uD83C\uDDE9\uD83C\uDDEA\uD83C\uDDEB\uD83C\uDDF7"
 private const val SMILE: String = "a😀"
 
 private val steady: TypewriterStyle = defaultTypewriterStyle(Theme.light()).copy(
@@ -101,6 +106,33 @@ class TypewriterTimelineTest : FunSpec({
         timeline.resting shouldBe HEY
     }
 
+    test("types and deletes what people see as one character at once") {
+        val whole = listOf(FAMILY, FLAGS.take(4), FLAGS.drop(4), "e\u0301", "\uD83D\uDC4D\uD83C\uDFFD", "\u2764\uFE0F")
+        val text = whole.joinToString(separator = "")
+        val script = typewriter {
+            type(text)
+            delete(count = 1)
+        }
+        val typed = whole.indices.map { index -> whole.take(index + 1).joinToString(separator = "") }
+
+        glyphsOf(text) shouldContainExactly whole
+        timelineOf(script = script, style = steady, seed = 1).texts() shouldContainExactly
+            listOf("") + typed + typed[whole.lastIndex - 1]
+    }
+
+    test("waits forever without running over") {
+        val script = typewriter {
+            type(HEY)
+            pause(duration = Duration.INFINITE)
+            type(HELP)
+        }
+        val timeline = timelineOf(script = script, style = steady, seed = 1)
+
+        timeline.duration shouldBe Long.MAX_VALUE
+        timeline.isFinished(elapsed = HOLD * HOLD) shouldBe false
+        timeline.textAt(elapsed = HOLD * HOLD) shouldBe HEY
+    }
+
     test("aims every mark at the phrase it types") {
         val script = typewriter {
             type("Hello")
@@ -142,8 +174,6 @@ class TypewriterTimelineTest : FunSpec({
         timeline.texts() shouldContainExactly listOf("", "a", SMILE, "${SMILE}b", SMILE, "a")
         glyphLength(text = "\uD83D", index = 0) shouldBe 1
         glyphLength(text = "\uD83Dx", index = 0) shouldBe 1
-        lastGlyphLength(text = "\uDE00") shouldBe 1
-        lastGlyphLength(text = "x\uDE00") shouldBe 1
     }
 
     test("ignores deletions of an empty text and rests on what it shows") {

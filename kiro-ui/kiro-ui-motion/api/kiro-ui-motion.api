@@ -65,6 +65,7 @@ public final class com/davils/kiro/ui/motion/art/field/ContourArt : com/davils/k
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/field/ContourArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -120,6 +121,7 @@ public final class com/davils/kiro/ui/motion/art/field/HalftoneArt : com/davils/
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/field/HalftoneArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -193,6 +195,7 @@ public final class com/davils/kiro/ui/motion/art/field/LowPolyArt : com/davils/k
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/field/LowPolyArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -246,6 +249,7 @@ public final class com/davils/kiro/ui/motion/art/field/RidgeArt : com/davils/kir
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/field/RidgeArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -312,6 +316,7 @@ public final class com/davils/kiro/ui/motion/art/field/VoronoiArt : com/davils/k
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/field/VoronoiArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -573,6 +578,7 @@ public final class com/davils/kiro/ui/motion/art/gradient/GradientArt : com/davi
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/gradient/GradientArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -921,6 +927,7 @@ public final class com/davils/kiro/ui/motion/art/particle/BokehArt : com/davils/
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -981,6 +988,7 @@ public final class com/davils/kiro/ui/motion/art/particle/FlowFieldArt : com/dav
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/particle/FlowFieldArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -1044,6 +1052,7 @@ public final class com/davils/kiro/ui/motion/art/particle/MeteorsArt : com/davil
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/particle/MeteorsArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -1097,6 +1106,7 @@ public final class com/davils/kiro/ui/motion/art/particle/ParticlesArt : com/dav
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/particle/ParticlesArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }
@@ -1152,6 +1162,7 @@ public final class com/davils/kiro/ui/motion/art/particle/StarfieldArt : com/dav
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/particle/StarfieldArtStyle;
 	public fun hashCode ()I
+	public fun isStatic ()Z
 	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
 	public fun toString ()Ljava/lang/String;
 }

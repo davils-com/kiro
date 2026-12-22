@@ -30,6 +30,12 @@ import com.davils.kiro.ui.motion.art.ArtRenderer
  */
 @Immutable
 public class ParticlesArt(public val style: ParticlesArtStyle? = null) : Art {
+    override val isStatic: Boolean
+        get() {
+            val current = style ?: return false
+            return current.period.isInfinite() && current.twinklePeriod.isInfinite()
+        }
+
     /**
      * Returns a copy of this [ParticlesArt] with the given values replaced and every other value kept.
      *

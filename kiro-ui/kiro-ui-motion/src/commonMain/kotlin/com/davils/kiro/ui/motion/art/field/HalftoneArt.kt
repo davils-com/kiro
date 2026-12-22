@@ -30,6 +30,12 @@ import com.davils.kiro.ui.motion.art.ArtRenderer
  */
 @Immutable
 public class HalftoneArt(public val style: HalftoneArtStyle? = null) : Art {
+    override val isStatic: Boolean
+        get() {
+            val current = style ?: return false
+            return current.period.isInfinite() && current.wanderPeriod.isInfinite()
+        }
+
     /**
      * Returns a copy of this [HalftoneArt] with the given values replaced and every other value kept.
      *

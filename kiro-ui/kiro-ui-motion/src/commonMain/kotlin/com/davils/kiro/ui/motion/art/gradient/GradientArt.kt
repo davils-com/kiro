@@ -30,6 +30,12 @@ import com.davils.kiro.ui.motion.art.ArtRenderer
  */
 @Immutable
 public class GradientArt(public val style: GradientArtStyle? = null) : Art {
+    override val isStatic: Boolean
+        get() {
+            val current = style ?: return false
+            return current.rotation.isInfinite() && current.orbitPeriod.isInfinite()
+        }
+
     /**
      * Returns a copy of this [GradientArt] with the given values replaced and every other value kept.
      *

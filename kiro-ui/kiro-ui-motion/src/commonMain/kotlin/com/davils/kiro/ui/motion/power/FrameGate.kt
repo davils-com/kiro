@@ -25,13 +25,17 @@ private const val UNSET: Long = Long.MIN_VALUE
 internal const val SKIPPED_FRAME: Long = -1L
 
 internal class FrameGate(maxFrameRate: Int?) {
-    private val interval: Long = (frameIntervalOf(maxFrameRate).inWholeNanoseconds * (1.0 - TOLERANCE)).toLong()
+    private val interval: Long = frameIntervalOf(maxFrameRate).inWholeNanoseconds
+    private val slack: Long = (interval * TOLERANCE).toLong()
     private var last: Long = UNSET
+    private var due: Long = UNSET
 
     fun admit(nanos: Long): Long {
         val previous = last
-        if (previous != UNSET && nanos - previous < interval) return SKIPPED_FRAME
+        if (previous == UNSET) due = nanos
+        if (nanos < maxOf(a = due - slack, b = previous)) return SKIPPED_FRAME
         last = nanos
+        due = maxOf(a = due + interval, b = nanos + interval / 2)
         return deltaOf(previous = previous, nanos = nanos)
     }
 }

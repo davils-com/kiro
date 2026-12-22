@@ -30,6 +30,12 @@ import com.davils.kiro.ui.motion.art.ArtRenderer
  */
 @Immutable
 public class ContourArt(public val style: ContourArtStyle? = null) : Art {
+    override val isStatic: Boolean
+        get() {
+            val current = style ?: return false
+            return current.period.isInfinite()
+        }
+
     /**
      * Returns a copy of this [ContourArt] with the given values replaced and every other value kept.
      *
