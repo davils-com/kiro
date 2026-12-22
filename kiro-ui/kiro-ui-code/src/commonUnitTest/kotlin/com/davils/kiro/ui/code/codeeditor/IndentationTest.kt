@@ -20,6 +20,7 @@ import androidx.compose.ui.text.TextRange
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val INDENTED: String = "  a\n  b"
 private const val UNIT: String = "  "
 private const val TWO_LINES: String = "a\nb"
 private const val THIRD: Int = 3
@@ -47,8 +48,17 @@ class IndentationTest : FunSpec({
         indentation.outdented(text = "b", selection = TextRange(index = 1)).shown() shouldBe "b|1-1"
     }
 
+    test("keeps the direction and the lines of a selection") {
+        indentation.indented(text = TWO_LINES, selection = TextRange(start = THIRD, end = 0)).shown() shouldBe
+            "  a\n  b|7-2"
+        indentation.outdented(text = INDENTED, selection = TextRange(start = 7, end = THIRD)).shown() shouldBe
+            "a\nb|3-1"
+        indentation.outdented(text = INDENTED, selection = TextRange(start = 2, end = 5)).shown() shouldBe
+            "a\nb|0-2"
+    }
+
     test("takes the indent away from every selected line") {
-        indentation.outdented(text = "  a\n  b", selection = TextRange(start = THIRD, end = 7)).shown() shouldBe
+        indentation.outdented(text = INDENTED, selection = TextRange(start = THIRD, end = 7)).shown() shouldBe
             "a\nb|1-3"
     }
 })

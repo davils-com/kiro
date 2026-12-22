@@ -20,6 +20,10 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
 class InitialsTest : FunSpec({
+    test("keep a character of two code units whole") {
+        initialsOf(name = "\uD83D\uDE00 Ada") shouldBe "\uD83D\uDE00A"
+    }
+
     test("takes the first letters of the first two words in capitals") {
         initialsOf("Nils Jäkel") shouldBe "NJ"
         initialsOf("ada lovelace king") shouldBe "AL"

@@ -80,6 +80,8 @@ internal fun PickerDialog(
         DialogHeader(style = look.dialog) { DialogTitle(text = look.title, style = look.dialog) }
         val groups = groupsOf(entries = entries, query = state.query)
         val shown = groups.flatMap { group -> group.entries }
+        val listed = shown.map(PickerEntry::key)
+        remember(listed) { state.follow(listed) }
         val choose = { key: String ->
             onSelect(key)
             onOpenChange(false)

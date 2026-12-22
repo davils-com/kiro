@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.components.announcement
 
 import androidx.compose.foundation.clickable
@@ -54,6 +56,7 @@ import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
 import com.davils.kiro.ui.icons.lucide.ChevronRight
 import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kore.core.annotation.DavilsInternal
 
 private val colorsByVariant: Map<AnnouncementVariant, (Theme) -> StateColors> = mapOf(
     AnnouncementVariant.Default to ::filledColors,

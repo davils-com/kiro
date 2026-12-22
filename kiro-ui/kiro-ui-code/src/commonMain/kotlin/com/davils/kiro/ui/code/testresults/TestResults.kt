@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.code.testresults
 
 import androidx.compose.foundation.layout.Arrangement
@@ -44,9 +46,9 @@ import com.davils.kiro.ui.code.disclosure.DisclosureStyleKey
 import com.davils.kiro.ui.code.disclosure.rememberDisclosureKeys
 import com.davils.kiro.ui.code.primitive.codeStyleOf
 import com.davils.kiro.ui.code.primitive.durationTextOf
-import com.davils.kiro.ui.code.primitive.mirroredInRtl
 import com.davils.kiro.ui.code.primitive.textStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
+import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -59,6 +61,7 @@ import com.davils.kiro.ui.icons.lucide.CircleCheck
 import com.davils.kiro.ui.icons.lucide.CircleMinus
 import com.davils.kiro.ui.icons.lucide.CircleX
 import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.time.Duration
 
 /**

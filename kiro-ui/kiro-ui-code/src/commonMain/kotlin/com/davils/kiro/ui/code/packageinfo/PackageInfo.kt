@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.code.packageinfo
 
 import androidx.compose.foundation.layout.Arrangement
@@ -32,12 +34,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.code.primitive.ToneBadge
 import com.davils.kiro.ui.code.primitive.codeStyleOf
-import com.davils.kiro.ui.code.primitive.mirroredInRtl
 import com.davils.kiro.ui.code.primitive.neutralTone
 import com.davils.kiro.ui.code.primitive.textStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.badge.BadgeStyleKey
 import com.davils.kiro.ui.components.badge.BadgeVariant
+import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -50,6 +52,7 @@ import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.ArrowRight
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Package
+import com.davils.kore.core.annotation.DavilsInternal
 
 /**
  * A card for one package: its name, the change from the current to the new version with a badge that names the

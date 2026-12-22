@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.components.pagination
 
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +47,7 @@ import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
+import com.davils.kore.core.annotation.DavilsInternal
 
 /**
  * Lays out the links of a pagination in a row that fills the width of its parent and centers them, with the gap of the

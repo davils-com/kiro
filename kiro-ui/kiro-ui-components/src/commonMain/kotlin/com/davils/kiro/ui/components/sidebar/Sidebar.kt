@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.components.sidebar
 
 import androidx.compose.animation.core.animateDpAsState
@@ -74,6 +76,7 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.state.InteractionState
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kore.core.annotation.DavilsInternal
 
 /**
  * Lays out a [Sidebar] and a [SidebarInset] in a row that fills its space and shares a [SidebarState] and a

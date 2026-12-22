@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.ai.queue
 
 import androidx.compose.animation.AnimatedVisibility
@@ -60,6 +62,7 @@ import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.collapsible.Collapsible
 import com.davils.kiro.ui.components.collapsible.CollapsibleStyleKey
 import com.davils.kiro.ui.components.collapsible.CollapsibleTrigger
+import com.davils.kiro.ui.components.primitive.interaction.rememberTouchReveal
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -76,6 +79,7 @@ import com.davils.kiro.ui.icons.lucide.Circle
 import com.davils.kiro.ui.icons.lucide.CircleCheck
 import com.davils.kiro.ui.icons.lucide.CircleDot
 import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kore.core.annotation.DavilsInternal
 
 private const val MIRRORED: Float = -1f
 
@@ -192,6 +196,8 @@ public fun QueueItem(
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
     var hasFocus by remember { mutableStateOf(false) }
+    val touch = rememberTouchReveal()
+    val isShown = isHovered || hasFocus || touch.isRevealed
     val isDone = state == QueueItemState.Done
     val spoken = labelOf(state = state, style = style)
     val textStyle = style.textStyle.copy(textDecoration = style.doneDecoration).takeIf { isDone } ?: style.textStyle
@@ -201,6 +207,7 @@ public fun QueueItem(
                 .fillMaxWidth()
                 .surface(shape = style.itemShape, color = style.itemHover.takeIf { isHovered } ?: Color.Transparent)
                 .hoverable(interactionSource = source)
+                .then(touch.area)
                 .onFocusChanged { focus -> hasFocus = focus.hasFocus }
                 .padding(style.itemPadding),
         ),
@@ -223,7 +230,7 @@ public fun QueueItem(
             }
         }
         Row(
-            modifier = Modifier.graphicsLayer { alpha = 1f.takeIf { isHovered || hasFocus } ?: 0f },
+            modifier = touch.guard().graphicsLayer { alpha = 1f.takeIf { isShown } ?: 0f },
             horizontalArrangement = Arrangement.spacedBy(style.headerGap),
             verticalAlignment = Alignment.CenterVertically,
             content = actions,

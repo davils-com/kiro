@@ -35,11 +35,20 @@ internal class PickerState {
     var isMoved: Boolean by mutableStateOf(false)
         private set
 
+    private var keys: List<String> = emptyList()
+
     fun type(text: String) {
         query = text
+        keys = emptyList()
         highlighted = 0
         isPointed = false
         isMoved = false
+    }
+
+    fun follow(keys: List<String>) {
+        val kept = keys.indexOf(this.keys.getOrNull(highlighted))
+        this.keys = keys
+        highlighted = kept.takeIf { index -> index >= 0 } ?: highlighted.coerceIn(0, maxOf(a = 0, b = keys.lastIndex))
     }
 
     fun move(delta: Int, size: Int) {

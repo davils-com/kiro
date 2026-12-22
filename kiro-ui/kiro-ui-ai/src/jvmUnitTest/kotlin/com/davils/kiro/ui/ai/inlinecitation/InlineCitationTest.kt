@@ -32,6 +32,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.ai.fixture.TAG
 import com.davils.kiro.ui.ai.fixture.Themed
@@ -161,6 +162,25 @@ class InlineCitationTest : FunSpec({
             }
 
             picked shouldBe listOf(sources[1])
+        }
+
+        test("leaves arrow keys with a modifier to others") {
+            val said = runRecordingComposeUiTest(initial = "") { record ->
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalAnnouncer provides Announcer { text, _ -> record(text) }) {
+                            InlineCitation(sources = sources)
+                        }
+                    }
+                }
+
+                val pill = onNodeWithText(PILL)
+                pill.requestFocus()
+                pill.performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.DirectionRight) } }
+                waitForIdle()
+            }
+
+            said shouldBe "Source 1 of 3: $FIRST"
         }
 
         test("pages with the buttons of the card") {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.code.webpreview
 
 import androidx.compose.foundation.background
@@ -45,7 +47,6 @@ import com.davils.kiro.ui.code.disclosure.DisclosureStyleKey
 import com.davils.kiro.ui.code.disclosure.rememberDisclosureState
 import com.davils.kiro.ui.code.primitive.edgeLine
 import com.davils.kiro.ui.code.primitive.isSubmitted
-import com.davils.kiro.ui.code.primitive.mirroredInRtl
 import com.davils.kiro.ui.code.primitive.textStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.IconPlacement
@@ -55,6 +56,7 @@ import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.input.InputStyleKey
+import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -66,6 +68,7 @@ import com.davils.kiro.ui.icons.lucide.ArrowLeft
 import com.davils.kiro.ui.icons.lucide.ArrowRight
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.RotateCw
+import com.davils.kore.core.annotation.DavilsInternal
 
 /**
  * A frame like that of a browser around a page the caller shows: buttons that go back, go forward and reload, an

@@ -32,7 +32,9 @@ internal class Indentation(private val unit: String) {
         val starts = lineStartsOf(text = text, selection = selection)
         val builder = StringBuilder(text)
         starts.asReversed().forEach { start -> builder.insert(start, unit) }
-        val moved = TextRange(start = selection.min + unit.length, end = selection.max + unit.length * starts.size)
+        val from = selection.min + unit.length
+        val to = selection.max + unit.length * starts.size
+        val moved = TextRange(start = from, end = to).takeUnless { selection.reversed } ?: TextRange(to, from)
         return IndentEdit(text = builder.toString(), selection = moved)
     }
 
@@ -44,10 +46,9 @@ internal class Indentation(private val unit: String) {
         pairs.asReversed().forEach { (start, count) ->
             builder.deleteRange(startIndex = start, endIndex = start + count)
         }
-        val first = minOf(a = removed.first(), b = selection.min - starts.first())
-        val start = selection.min - first
-        val end = maxOf(a = start, b = selection.max - removed.sum())
-        return IndentEdit(text = builder.toString(), selection = TextRange(start = start, end = end))
+        val shift = { at: Int -> at - pairs.sumOf { (start, count) -> (at - start).coerceIn(0, count) } }
+        val moved = TextRange(start = shift(selection.start), end = shift(selection.end))
+        return IndentEdit(text = builder.toString(), selection = moved)
     }
 
     private fun leadingOf(text: String, start: Int): Int {

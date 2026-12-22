@@ -23,8 +23,8 @@ import com.davils.kiro.ui.core.accessibility.internal.AnnouncementElement
  * Lets a screen reader say the text of this element when it appears and whenever it changes, without moving the focus,
  * such as for the message below a field or for a toast.
  *
- * It is a live region in a browser. Compose does not hand live regions to the screen readers of a desktop, so there
- * the text goes through the [LocalAnnouncer].
+ * The text goes through the [LocalAnnouncer]. Compose hands live regions to a browser only, and a browser says the
+ * text an element shows, which need not be [text].
  *
  * @param text the text that is said; a blank one is not.
  * @param urgency whether the text interrupts what is being said.

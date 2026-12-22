@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.ai.inlinecitation
 
 import androidx.compose.foundation.background
@@ -37,7 +39,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -53,6 +60,7 @@ import com.davils.kiro.ui.ai.disclosure.announcedOnChange
 import com.davils.kiro.ui.ai.sources.Source
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.tooltip.Tooltip
 import com.davils.kiro.ui.components.tooltip.TooltipStyles
@@ -65,6 +73,7 @@ import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.ChevronLeft
 import com.davils.kiro.ui.icons.lucide.ChevronRight
 import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kore.core.annotation.DavilsInternal
 
 private const val PILL_PERCENT: Int = 50
 private const val CARD_STEPS: Float = 72f
@@ -129,7 +138,7 @@ private fun Pill(
     val steps = mapOf(previous to -1, next to 1)
     val keys = Modifier.onPreviewKeyEvent { event ->
         val step = steps[event.key] ?: 0
-        val isPaging = event.type == KeyEventType.KeyDown && step != 0 && sources.size > 1
+        val isPaging = event.type == KeyEventType.KeyDown && isPlain(event) && step != 0 && sources.size > 1
         if (isPaging) onPage(step)
         isPaging
     }
@@ -155,6 +164,9 @@ private fun Pill(
         maxLines = 1,
     )
 }
+
+private fun isPlain(event: KeyEvent): Boolean =
+    !event.isAltPressed && !event.isCtrlPressed && !event.isMetaPressed && !event.isShiftPressed
 
 @Composable
 private fun SourceCard(source: Source, index: Int, count: Int, onPage: (Int) -> Unit, style: InlineCitationStyle) {
@@ -186,7 +198,8 @@ private fun PagerButton(icon: IconGraphic, label: String, style: InlineCitationS
         contentDescription = label,
         modifier = Modifier
             .pointerHoverIcon(PointerIcon.Hand)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .mirroredInRtl(),
         style = IconStyle(size = style.pagerIconSize.scaledWithText()),
     )
 }

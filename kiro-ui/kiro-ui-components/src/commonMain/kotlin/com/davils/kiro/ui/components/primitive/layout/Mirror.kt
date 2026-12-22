@@ -21,9 +21,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import com.davils.kore.core.annotation.DavilsInternal
 
+/**
+ * Mirrors what it draws from right to left, such as for an arrow that points to the start or the end.
+ *
+ * @return the modifier.
+ * @since 1.0.0
+ */
+@DavilsInternal
 @Composable
-internal fun Modifier.mirroredInRtl(): Modifier {
+public fun Modifier.mirroredInRtl(): Modifier {
     if (LocalLayoutDirection.current != LayoutDirection.Rtl) return this
     return graphicsLayer { scaleX = -1f }
 }

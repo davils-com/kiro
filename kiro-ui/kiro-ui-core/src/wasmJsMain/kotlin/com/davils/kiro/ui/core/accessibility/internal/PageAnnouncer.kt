@@ -45,8 +45,13 @@ private fun modeOf(urgency: Urgency): String = when (urgency) {
                 'clip-path:inset(50%);white-space:nowrap;pointer-events:none';
             document.body.appendChild(region);
         }
+        region.kiroPending = [...(region.kiroPending ?? []), text];
+        if (region.kiroPending.length > 1) return;
         region.textContent = '';
-        setTimeout(() => { region.textContent = text; }, 50);
+        setTimeout(() => {
+            region.textContent = region.kiroPending.join('. ');
+            region.kiroPending = [];
+        }, 50);
     }""",
 )
 private external fun say(mode: String, text: String)

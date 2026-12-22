@@ -18,6 +18,7 @@ package com.davils.kiro.ui.code.commit
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -112,7 +113,7 @@ private fun Summary(hash: String, message: String, author: CommitAuthor?, time: 
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(text = message, style = style.messageStyle, color = style.messageColor)
-            Row(horizontalArrangement = Arrangement.spacedBy(style.metaGap)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(style.metaGap)) {
                 author?.let { person -> Text(text = person.name, style = style.metaStyle, color = style.authorColor) }
                 time?.let { text -> Text(text = text, style = style.metaStyle, color = style.timeColor) }
             }

@@ -296,7 +296,7 @@ private fun wheelZoom(state: NodeCanvasState): Modifier = Modifier.pointerInput(
         while (true) {
             val event = awaitPointerEvent()
             val change = event.changes.firstOrNull()
-            if (event.type == PointerEventType.Scroll && change != null) {
+            if (event.type == PointerEventType.Scroll && change?.isConsumed == false) {
                 state.zoomBy(factor = state.zoomStep.pow(-change.scrollDelta.y), focus = change.position)
                 change.consume()
             }

@@ -19,17 +19,21 @@ package com.davils.kiro.ui.components.codeblock
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
@@ -45,6 +49,8 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.seconds
 
+private const val PLAIN: String = "plain"
+private const val ACT: String = "Act"
 private const val CODE: String = "val kide = true\nprintln(kide)\n"
 private const val WAIT_MILLIS: Long = 2500
 
@@ -156,6 +162,49 @@ class CodeBlockTest : FunSpec({
             }
         }
 
+        test("highlights a line once as long as its code stays") {
+            val lines = mutableListOf<String>()
+            val counting = CodeHighlighter { line ->
+                lines += line
+                AnnotatedString(line)
+            }
+            val variants = mutableStateOf(mapOf(1 to CodeLineVariant.Added))
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CodeBlock {
+                            CodeBlockContent(code = "a\nb", lineVariants = variants.value, highlighter = counting)
+                        }
+                    }
+                }
+
+                waitForIdle()
+                variants.value = mapOf(2 to CodeLineVariant.Removed)
+                waitForIdle()
+            }
+
+            lines shouldBe listOf("a", "b")
+        }
+
+        test("reveals its actions to the first touch and runs one with the next") {
+            val runs = mutableListOf<Unit>()
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CodeBlock(actions = { Button(onClick = { runs += Unit }) { Text(ACT) } }) {
+                            CodeBlockContent(code = PLAIN)
+                        }
+                    }
+                }
+
+                onNodeWithText(ACT).performTouchInput { click() }
+                waitForIdle()
+                onNodeWithText(ACT).performTouchInput { click() }
+            }
+
+            runs.size shouldBe 1
+        }
+
         test("wraps long lines, floats its actions and shows focus") {
             runComposeUiTest {
                 setContent {
@@ -165,7 +214,7 @@ class CodeBlockTest : FunSpec({
                                 modifier = Modifier.width(200.dp).testTag(TAG),
                                 variant = CodeBlockVariant.Destructive,
                                 size = CodeBlockSize.Sm,
-                                actions = { Text("Act") },
+                                actions = { Text(ACT) },
                             ) {
                                 CodeBlockContent(
                                     code = "error: something went wrong while compiling the module",
@@ -173,15 +222,15 @@ class CodeBlockTest : FunSpec({
                                     lineVariants = mapOf(1 to CodeLineVariant.Highlighted),
                                 )
                             }
-                            CodeBlock { CodeBlockContent(code = "plain") }
+                            CodeBlock { CodeBlockContent(code = PLAIN) }
                         }
                     }
                 }
 
                 onNodeWithTag(TAG).performMouseInput { moveTo(center) }
                 waitForIdle()
-                onNodeWithText("Act").assertExists()
-                onNodeWithText("plain").assertExists()
+                onNodeWithText(ACT).assertExists()
+                onNodeWithText(PLAIN).assertExists()
             }
         }
     }

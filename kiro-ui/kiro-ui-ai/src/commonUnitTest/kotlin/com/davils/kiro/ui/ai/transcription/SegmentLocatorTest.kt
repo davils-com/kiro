@@ -45,6 +45,21 @@ class SegmentLocatorTest : FunSpec({
         locator.indexAt(20.seconds) shouldBe -1
     }
 
+    test("find the longer of two segments that overlap once the shorter has ended") {
+        val overlapping = SegmentLocator(
+            listOf(
+                TranscriptSegment(start = 0.seconds, end = 20.seconds, text = "Speech"),
+                TranscriptSegment(start = 4.seconds, end = 9.seconds, text = "Question"),
+                TranscriptSegment(start = 10.seconds, end = 12.seconds, text = "Answer"),
+            ),
+        )
+
+        overlapping.indexAt(5.seconds) shouldBe 1
+        overlapping.indexAt(9.seconds) shouldBe 0
+        overlapping.indexAt(15.seconds) shouldBe 0
+        overlapping.indexAt(20.seconds) shouldBe -1
+    }
+
     test("find none in an empty transcript") {
         SegmentLocator(emptyList()).indexAt(1.seconds) shouldBe -1
     }

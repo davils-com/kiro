@@ -166,6 +166,9 @@ class PromptInputTest : FunSpec({
                 field.performKeyInput { withKeyDown(Key.MetaLeft) { pressKey(Key.V) } }
                 field.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Insert) } }
                 field.performKeyInput { pressKey(Key.V) }
+                field.performKeyInput {
+                    withKeyDown(Key.CtrlLeft) { withKeyDown(Key.AltLeft) { pressKey(Key.V) } }
+                }
                 field.performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.C) } }
             }
 

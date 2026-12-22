@@ -19,6 +19,7 @@ package com.davils.kiro.ui.ai.inlinecitation
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val EVIL: String = "evil.example"
 private const val KOTLIN: String = "kotlinlang.org"
 
 class HostTest : FunSpec({
@@ -32,6 +33,12 @@ class HostTest : FunSpec({
     test("leaves out the user and the port and keeps an address in brackets") {
         hostOf(address = "ftp://anna@files.example.com:2121/a") shouldBe "files.example.com"
         hostOf(address = "http://[::1]:8080/") shouldBe "::1"
+    }
+
+    test("names the host a browser opens, not one an address pretends to have") {
+        hostOf(address = "https://evil.example\\@bank.example/") shouldBe EVIL
+        hostOf(address = "https:\\\\evil.example") shouldBe EVIL
+        hostOf(address = "evil.example/?next=https://bank.example") shouldBe EVIL
     }
 
     test("is empty for an address without a host") {

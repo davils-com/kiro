@@ -745,3 +745,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the caret stands beside text that runs against the layout.
 - UI motion: The pointer of a scene goes away when a finger is lifted.
 - UI motion: Arts whose periods are all infinite are static, and a `count` of 0 draws no meteor and no light.
+- UI AI: `InlineCitation` names the host a browser really opens, mirrors its arrows from right to left and leaves arrow
+  keys with a modifier to others.
+- UI AI: The actions of a `QueueItem` and of a `CodeBlock` show on the first touch instead of being pressed unseen.
+- UI AI: `Reasoning` stays closed when it scrolls back into view, the pickers keep the highlight on its entry when the
+  entries change, `Transcription` finds the longer of two overlapping segments, the wheel over a scrolling node no
+  longer zooms the canvas, and AltGr with V is no paste.
+- UI code: Shift and Tab keep the lines and the direction of the selection, long names in a `SchemaDisplay` and a
+  `Commit` wrap instead of squeezing what follows, and initials keep emoji whole.
+- UI components, UI code: Code is highlighted again only where it changed.
+- UI core: In a browser `announced` says its text even where the element does not show it.

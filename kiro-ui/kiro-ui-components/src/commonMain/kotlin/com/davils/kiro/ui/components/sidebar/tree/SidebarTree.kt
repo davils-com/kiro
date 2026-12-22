@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.components.sidebar.tree
 
 import androidx.compose.animation.AnimatedVisibility
@@ -63,6 +65,7 @@ import com.davils.kiro.ui.components.sidebar.startLine
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.icons.Icon
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.delay
 
 private const val QUARTER_TURN: Float = 90f

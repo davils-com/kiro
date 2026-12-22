@@ -19,6 +19,10 @@ package com.davils.kiro.ui.ai.transcription
 import kotlin.time.Duration
 
 internal class SegmentLocator(private val segments: List<TranscriptSegment>) {
+    private val reach: List<Duration> = segments.runningFold(Duration.ZERO) { reach, segment ->
+        maxOf(a = reach, b = segment.end)
+    }
+
     fun indexAt(time: Duration): Int {
         var low = 0
         var high = segments.lastIndex
@@ -31,6 +35,7 @@ internal class SegmentLocator(private val segments: List<TranscriptSegment>) {
             if (isAfter) low = middle + 1
             if (!isAfter) high = middle - 1
         }
-        return found.takeIf { index -> index >= 0 && time < segments[index].end } ?: -1
+        while (found >= 0 && time >= segments[found].end) found = (found - 1).takeIf { time < reach[found] } ?: -1
+        return found
     }
 }

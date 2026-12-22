@@ -21,8 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -74,10 +74,10 @@ public fun Reasoning(
     style: ReasoningStyle = reasoningStyle(),
 ) {
     val change by rememberUpdatedState(onExpandedChange)
-    var hasStreamed by remember { mutableStateOf(false) }
+    var wasStreaming by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isStreaming) {
-        if (isStreaming) hasStreamed = true
-        if (isStreaming || hasStreamed) change(isStreaming)
+        if (isStreaming != wasStreaming) change(isStreaming)
+        wasStreaming = isStreaming
     }
     val label = labelOf(isStreaming = isStreaming, duration = duration, style = style)
     Disclosure(

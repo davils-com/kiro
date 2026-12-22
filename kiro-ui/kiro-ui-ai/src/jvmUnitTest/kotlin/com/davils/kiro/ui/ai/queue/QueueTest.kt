@@ -27,11 +27,13 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
@@ -54,6 +56,7 @@ import com.davils.kiro.ui.icons.lucide.X
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val REMOVE: String = "Remove"
 private const val SECTION: String = "Queued messages"
 private const val FIRST: String = "Check the backup of db-02"
 private const val SECOND: String = "Rotate the API keys"
@@ -163,7 +166,7 @@ class QueueTest : FunSpec({
                     Themed {
                         val style = queueStyle().copy(itemHover = Color.Red)
                         QueueItem(text = FIRST, modifier = Modifier.testTag(TAG), style = style) {
-                            QueueItemAction(onClick = count, icon = Lucide.X, label = "Remove", style = style)
+                            QueueItemAction(onClick = count, icon = Lucide.X, label = REMOVE, style = style)
                         }
                     }
                 }
@@ -173,7 +176,26 @@ class QueueTest : FunSpec({
                 val image = onNodeWithTag(TAG).captureToImage()
                 val pixels = image.toPixelMap()
                 pixels[EDGE, pixels.height / 2] shouldBe Color.Red
-                onNodeWithContentDescription("Remove").performClick()
+                onNodeWithContentDescription(REMOVE).performClick()
+            }
+
+            removed shouldBe 1
+        }
+
+        test("reveals its actions to the first touch and runs one with the next") {
+            val removed = runCountingComposeUiTest { count ->
+                setContent {
+                    Themed {
+                        QueueItem(text = FIRST, modifier = Modifier.testTag(TAG)) {
+                            QueueItemAction(onClick = count, icon = Lucide.X, label = REMOVE)
+                        }
+                    }
+                }
+
+                val action = onNodeWithContentDescription(REMOVE)
+                action.performTouchInput { click() }
+                waitForIdle()
+                action.performTouchInput { click() }
             }
 
             removed shouldBe 1

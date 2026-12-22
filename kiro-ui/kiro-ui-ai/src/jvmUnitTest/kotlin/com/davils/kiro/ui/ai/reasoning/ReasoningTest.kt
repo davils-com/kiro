@@ -19,6 +19,7 @@ package com.davils.kiro.ui.ai.reasoning
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
@@ -109,6 +110,38 @@ class ReasoningTest : FunSpec({
             }
 
             said shouldBe DONE
+        }
+
+        test("stays closed when it comes back into view while the assistant still thinks") {
+            var isShown by mutableStateOf(true)
+            var isExpanded by mutableStateOf(false)
+            runComposeUiTest {
+                setContent {
+                    val holder = rememberSaveableStateHolder()
+                    Themed {
+                        if (isShown) {
+                            holder.SaveableStateProvider(THOUGHT) {
+                                Reasoning(
+                                    text = THOUGHT,
+                                    isStreaming = true,
+                                    expanded = isExpanded,
+                                    onExpandedChange = { open -> isExpanded = open },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                waitForIdle()
+                isExpanded shouldBe true
+                isExpanded = false
+                isShown = false
+                waitForIdle()
+                isShown = true
+                waitForIdle()
+            }
+
+            isExpanded shouldBe false
         }
 
         test("shows a changed text and opens from its header") {

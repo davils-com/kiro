@@ -82,8 +82,8 @@ public fun CodeBlockScope.CodeBlockContent(
     val style = slots.style
     val source = remember { MutableInteractionSource() }
     val isFocusVisible by source.collectIsFocusVisibleAsState()
-    LaunchedEffect(isFocusVisible) { slots.isFocusVisible = isFocusVisible }
-    val lines = code.removeSuffix("\n").split("\n")
+    LaunchedEffect(slots, isFocusVisible) { slots.isFocusVisible = isFocusVisible }
+    val lines = remember(code, highlighter) { linesOf(code).map(highlighter::highlight) }
     val top = style.sectionGap.takeIf { slots.hasHeader } ?: style.padding
     val bottom = style.sectionGap.takeIf { slots.hasFooter } ?: style.padding
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
@@ -107,7 +107,7 @@ public fun CodeBlockScope.CodeBlockContent(
                     val number = startLine + index
                     CodeLine(
                         number = number.takeIf { isLineNumbered },
-                        text = highlighter.highlight(line),
+                        text = line,
                         variant = lineVariants[number] ?: CodeLineVariant.Default,
                         isWrapped = isWrapped,
                         style = style,
@@ -154,6 +154,8 @@ private fun CodeLine(
         }
     }
 }
+
+private fun linesOf(code: String): List<String> = code.removeSuffix("\n").split("\n")
 
 private fun backgroundOf(variant: CodeLineVariant, style: CodeBlockStyle): Color = when (variant) {
     CodeLineVariant.Default -> Color.Transparent

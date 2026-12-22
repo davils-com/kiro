@@ -16,9 +16,13 @@
 
 package com.davils.kiro.ui.ai.inlinecitation
 
+private const val DELIMITERS: String = "/\\?#"
+
+private val scheme: Regex = Regex("^[A-Za-z][A-Za-z0-9+.-]*:[/\\\\]{2}")
+
 internal fun hostOf(address: String): String {
-    val rest = address.substringAfter(delimiter = "://")
-    val authority = rest.takeWhile { char -> char != '/' && char != '?' && char != '#' }
+    val rest = scheme.replaceFirst(input = address.trim(), replacement = "")
+    val authority = rest.takeWhile { char -> char !in DELIMITERS }
     val server = authority.substringAfterLast(delimiter = '@')
     val bracketed = server.substringBefore(delimiter = ']').removePrefix(prefix = "[")
     val named = server.substringBefore(delimiter = ':').removePrefix(prefix = "www.")

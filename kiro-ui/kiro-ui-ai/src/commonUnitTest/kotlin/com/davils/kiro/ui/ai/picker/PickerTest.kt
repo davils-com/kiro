@@ -70,6 +70,23 @@ class PickerTest : FunSpec({
             state.isMoved shouldBe false
         }
 
+        test("keeps the highlight on its entry when the entries change") {
+            val state = PickerState()
+
+            state.follow(listOf("a", "b", "c"))
+            state.move(delta = 1, size = 3)
+            state.follow(listOf("x", "a", "b"))
+            state.highlighted shouldBe 2
+            state.follow(listOf("x"))
+            state.highlighted shouldBe 0
+            state.move(delta = 1, size = 1)
+            state.type(text = "x")
+            state.follow(listOf("a", "x"))
+            state.highlighted shouldBe 0
+            state.follow(emptyList())
+            state.highlighted shouldBe 0
+        }
+
         test("remembers that the pointer moved the highlight and forgets the query on a reset") {
             val state = PickerState()
 

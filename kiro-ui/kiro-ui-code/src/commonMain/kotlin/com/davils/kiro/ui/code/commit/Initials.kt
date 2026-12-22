@@ -20,6 +20,11 @@ private const val MOST: Int = 2
 
 internal fun initialsOf(name: String): String {
     val words = name.split(' ', '-', '_', '.').filter(String::isNotBlank)
-    val letters = words.take(MOST).map { word -> word.first().uppercase() }
+    val letters = words.take(MOST).map { word -> firstOf(word).uppercase() }
     return letters.joinToString(separator = "")
+}
+
+private fun firstOf(word: String): String {
+    val isPair = word.length > 1 && word[0].isHighSurrogate() && word[1].isLowSurrogate()
+    return word.take(2).takeIf { isPair } ?: word.take(1)
 }

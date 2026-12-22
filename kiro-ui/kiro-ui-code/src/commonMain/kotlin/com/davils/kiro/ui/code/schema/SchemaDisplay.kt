@@ -19,6 +19,7 @@ package com.davils.kiro.ui.code.schema
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -228,9 +229,9 @@ private fun Field(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(style.rowGap),
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(text = name, style = style.nameStyle, color = style.nameColor)
             Text(text = type, style = style.typeStyle, color = style.typeColor)

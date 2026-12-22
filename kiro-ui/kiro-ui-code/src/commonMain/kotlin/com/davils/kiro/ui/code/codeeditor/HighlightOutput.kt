@@ -18,19 +18,24 @@ package com.davils.kiro.ui.code.codeeditor
 
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.ui.text.AnnotatedString
 import com.davils.kiro.ui.components.codeblock.CodeHighlighter
 
 private const val NEWLINE: Char = '\n'
 
 internal class HighlightOutput(private val highlighter: CodeHighlighter) : OutputTransformation {
+    private var known: Map<String, AnnotatedString> = emptyMap()
+
     override fun TextFieldBuffer.transformOutput() {
         val lines = asCharSequence().split(NEWLINE)
         val offsets = lines.runningFold(initial = 0) { offset, line -> offset + line.length + 1 }
-        lines.forEachIndexed { index, line -> addStyles(line = line, offset = offsets[index]) }
+        known = lines.toSet().associateWith { line -> known[line] ?: highlighter.highlight(line) }
+        lines.forEachIndexed { index, line ->
+            addStyles(line = line, styled = known.getValue(line), offset = offsets[index])
+        }
     }
 
-    private fun TextFieldBuffer.addStyles(line: String, offset: Int) {
-        val styled = highlighter.highlight(line)
+    private fun TextFieldBuffer.addStyles(line: String, styled: AnnotatedString, offset: Int) {
         styled.spanStyles.forEach { range ->
             val start = offset + range.start.coerceAtMost(maximumValue = line.length)
             val end = offset + range.end.coerceAtMost(maximumValue = line.length)

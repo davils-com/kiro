@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.components.carousel
 
 import androidx.compose.foundation.focusable
@@ -56,6 +58,7 @@ import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.IconGraphic
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.launch
 
 private const val QUARTER_TURN: Float = 90f

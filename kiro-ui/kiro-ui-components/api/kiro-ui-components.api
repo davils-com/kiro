@@ -5120,12 +5120,29 @@ public final class com/davils/kiro/ui/components/primitive/interaction/ResolvedC
 	public static final fun animate (Lcom/davils/kiro/ui/core/style/StateColors;Lcom/davils/kiro/ui/core/state/InteractionState;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/primitive/interaction/ResolvedColors;
 }
 
+public final class com/davils/kiro/ui/components/primitive/interaction/TouchReveal {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun getArea ()Landroidx/compose/ui/Modifier;
+	public final fun guard ()Landroidx/compose/ui/Modifier;
+	public final fun isRevealed ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/primitive/interaction/TouchRevealKt {
+	public static final fun rememberTouchReveal (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/primitive/interaction/TouchReveal;
+}
+
 public final class com/davils/kiro/ui/components/primitive/layout/EdgeInsetKt {
 	public static final fun edgeInset-wH6b6FI (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/IconPlacement;F)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/davils/kiro/ui/components/primitive/layout/LineBoxKt {
 	public static final fun lineBox (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;)Landroidx/compose/ui/Modifier;
+}
+
+public final class com/davils/kiro/ui/components/primitive/layout/MirrorKt {
+	public static final fun mirroredInRtl (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/davils/kiro/ui/components/primitive/overlay/Align : java/lang/Enum {

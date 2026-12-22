@@ -16,16 +16,19 @@
 
 package com.davils.kiro.ui.code.schema
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import com.davils.kiro.ui.code.disclosure.DisclosureKeys
 import com.davils.kiro.ui.code.fixture.TAG
 import com.davils.kiro.ui.code.fixture.Themed
@@ -35,8 +38,10 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 
+private const val INTEGER: String = "integer"
 private const val PATH: String = "/orders/{id}"
 private const val ITEMS: String = "items"
 private const val SKU: String = "sku"
@@ -60,7 +65,7 @@ private val endpoint: SchemaEndpoint = SchemaEndpoint(
             properties = listOf(SchemaProperty(name = SKU, type = "string", description = "The stock number.")),
         ),
     ),
-    responseBody = listOf(SchemaProperty(name = "total", type = "integer")),
+    responseBody = listOf(SchemaProperty(name = "total", type = INTEGER)),
 )
 
 @OptIn(ExperimentalTestApi::class)
@@ -143,6 +148,24 @@ class SchemaDisplayTest : FunSpec({
                 }
 
                 SchemaMethod.entries.forEach { method -> onNodeWithText(method.name.uppercase()).assertExists() }
+            }
+        }
+
+        test("keeps the type and the mark of a long name") {
+            val name = "a_property_with_a_name_that_is_much_longer_than_the_card"
+            val body = listOf(SchemaProperty(name = name, type = INTEGER, isRequired = true))
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        SchemaDisplay(
+                            endpoint = SchemaEndpoint(method = SchemaMethod.Get, path = "/", responseBody = body),
+                            modifier = Modifier.width(240.dp),
+                        )
+                    }
+                }
+
+                val type = onNodeWithText(INTEGER, useUnmergedTree = true)
+                type.getUnclippedBoundsInRoot().width shouldBeGreaterThan 20.dp
             }
         }
 

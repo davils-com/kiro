@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.components.codeblock
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -40,12 +42,14 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.interaction.rememberTouchReveal
 import com.davils.kiro.ui.components.primitive.motion.fadeBy
 import com.davils.kiro.ui.components.primitive.motion.fadeTransition
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kore.core.annotation.DavilsInternal
 
 /**
  * A bordered block for code, made of an optional [CodeBlockHeader], a [CodeBlockContent] and an optional
@@ -75,6 +79,7 @@ public fun CodeBlock(
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
     var hasFocus by remember { mutableStateOf(false) }
+    val touch = rememberTouchReveal()
     val transition = theme.colorTransition()
     val border by animateColor(
         style.focusBorder.takeIf { slots.isFocusVisible } ?: style.border.color,
@@ -94,15 +99,16 @@ public fun CodeBlock(
                     .fillMaxWidth()
                     .then(surface)
                     .hoverable(interactionSource = source)
+                    .then(touch.area)
                     .onFocusChanged { focus -> hasFocus = focus.hasFocus },
             ),
         ) {
             Column(modifier = Modifier.fillMaxWidth()) { slots.content() }
             actions?.let { slot ->
                 FloatingActions(
-                    isShown = isHovered || hasFocus,
+                    isShown = isHovered || hasFocus || touch.isRevealed,
                     style = style,
-                    modifier = Modifier.align(Alignment.TopEnd),
+                    modifier = Modifier.align(Alignment.TopEnd).then(touch.guard()),
                     content = slot,
                 )
             }

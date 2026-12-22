@@ -36,7 +36,7 @@ internal class AnnouncementNode(private var text: String, private var urgency: U
     }
 
     override fun SemanticsPropertyReceiver.applySemantics() {
-        liveRegion = modeOf(urgency)
+        if (!isLiveRegionSpoken) liveRegion = modeOf(urgency)
     }
 
     fun follow(text: String, urgency: Urgency) {
@@ -48,7 +48,7 @@ internal class AnnouncementNode(private var text: String, private var urgency: U
     }
 
     private fun announce() {
-        if (isLiveRegionSpoken || text.isBlank()) return
+        if (text.isBlank()) return
         currentValueOf(LocalAnnouncer).announce(text = text, urgency = urgency)
     }
 }

@@ -19,6 +19,7 @@ package com.davils.kiro.ui.ai.promptinput
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
@@ -46,7 +47,7 @@ internal class PromptKeys(
 
     private fun isPaste(event: KeyEvent): Boolean {
         val letter = characterOf(event)?.lowercaseChar() ?: PASTE_LETTER.takeIf { event.key == Key.V }
-        val isShortcut = (event.isCtrlPressed || event.isMetaPressed) && letter == PASTE_LETTER
+        val isShortcut = (event.isCtrlPressed || event.isMetaPressed) && !event.isAltPressed && letter == PASTE_LETTER
         val isInsert = event.isShiftPressed && event.key == Key.Insert
         return isShortcut || isInsert
     }

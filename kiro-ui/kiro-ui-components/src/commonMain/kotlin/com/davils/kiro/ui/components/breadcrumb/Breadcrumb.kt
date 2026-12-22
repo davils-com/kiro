@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.components.breadcrumb
 
 import androidx.compose.foundation.clickable
@@ -61,6 +63,7 @@ import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
+import com.davils.kore.core.annotation.DavilsInternal
 
 /**
  * Shows the path to the current page as a row of items that wraps onto further lines when it does not fit.
