@@ -62,7 +62,7 @@ public fun AudioVisualizer(
         val slot = size.width / (bars + (bars - 1) * style.visualizerGap)
         for (index in 0 until bars) {
             val phase = time.value * style.visualizerSpeed * (1f + index * style.visualizerWave)
-            val wave = abs(sin(phase + index * style.visualizerSpread))
+            val wave = abs(sin(phase + index * style.visualizerSpread)).toFloat()
             val level = style.visualizerRest + (1f - style.visualizerRest) * wave * amplitude.value
             val height = size.height * level
             drawRoundRect(
@@ -76,8 +76,8 @@ public fun AudioVisualizer(
 }
 
 @Composable
-private fun timeOf(isRunning: Boolean): State<Float> = produceState(initialValue = 0f, isRunning) {
+private fun timeOf(isRunning: Boolean): State<Double> = produceState(initialValue = 0.0, isRunning) {
     while (isRunning) {
-        withInfiniteAnimationFrameMillis { millis -> value = millis.toFloat() }
+        withInfiniteAnimationFrameMillis { millis -> value = millis.toDouble() }
     }
 }

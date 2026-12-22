@@ -16,8 +16,10 @@
 
 package com.davils.kiro.ui.effects.pixelimage
 
-internal class PixelSequence(val columns: Int, val rows: Int, order: PixelOrder, seed: Int) {
-    val size: Int = columns.coerceAtLeast(minimumValue = 1) * rows.coerceAtLeast(minimumValue = 1)
+internal class PixelSequence(columns: Int, rows: Int, order: PixelOrder, seed: Int) {
+    val columns: Int = columns.coerceAtLeast(minimumValue = 1)
+    val rows: Int = rows.coerceAtLeast(minimumValue = 1)
+    val size: Int = this.columns * this.rows
 
     private val blocks: IntArray = blocksOf(order = order, seed = seed)
 

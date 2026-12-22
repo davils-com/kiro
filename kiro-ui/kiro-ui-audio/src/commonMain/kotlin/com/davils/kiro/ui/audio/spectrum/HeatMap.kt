@@ -29,11 +29,13 @@ internal class HeatMap(private val state: SpectrogramState, private val style: S
     private val paint = Paint()
     private var image: ImageBitmap? = null
     private var painted: Long = 0L
+    private var generation: Int = state.generation
 
     fun update(count: Long): ImageBitmap? {
         val newest = (count - 1L).takeIf { latest -> latest >= 0L }?.let(state::columnAt) ?: return null
         val bands = newest.size.coerceAtLeast(minimumValue = 1)
-        val current = image?.takeIf { it.height == bands && painted <= count } ?: fresh(bands = bands, count = count)
+        val isCurrent = generation == state.generation && painted <= count
+        val current = image?.takeIf { it.height == bands && isCurrent } ?: fresh(bands = bands, count = count)
         val canvas = Canvas(current)
         for (index in max(a = painted, b = count - state.capacity) until count) {
             val column = state.columnAt(index) ?: continue
@@ -50,6 +52,7 @@ internal class HeatMap(private val state: SpectrogramState, private val style: S
             created,
         ).drawRect(left = 0f, top = 0f, right = state.capacity.toFloat(), bottom = bands.toFloat(), paint = paint)
         image = created
+        generation = state.generation
         painted = max(a = 0L, b = count - state.capacity)
         return created
     }
@@ -57,11 +60,15 @@ internal class HeatMap(private val state: SpectrogramState, private val style: S
     private fun paintColumn(canvas: Canvas, column: Samples, x: Int, bands: Int) {
         val left = x.toFloat()
         for (row in 0 until bands) {
-            val band = (bands - 1 - row) * column.size / bands
-            val level = column[band.coerceIn(minimumValue = 0, maximumValue = column.size - 1)]
-            paint.color = rampAt(fraction = style.range.fractionOf(level = level), ramp = style.ramp)
+            paint.color = colorOf(column = column, band = (bands - 1 - row) * column.size / bands)
             canvas.drawRect(left = left, top = row.toFloat(), right = left + 1f, bottom = row + 1f, paint = paint)
         }
+    }
+
+    private fun colorOf(column: Samples, band: Int): Color {
+        if (column.isEmpty()) return style.ramp.first()
+        val level = column[band.coerceIn(minimumValue = 0, maximumValue = column.size - 1)]
+        return rampAt(fraction = style.range.fractionOf(level = level), ramp = style.ramp)
     }
 }
 

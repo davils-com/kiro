@@ -19,12 +19,13 @@ package com.davils.kiro.ui.window.splash
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.core.style.Border
 
 internal fun Modifier.endDivider(border: Border): Modifier = drawWithContent {
     drawContent()
     val stroke = border.width.toPx()
-    val edge = size.width - stroke / 2
+    val edge = (size.width - stroke / 2).takeIf { layoutDirection == LayoutDirection.Ltr } ?: stroke / 2
     drawLine(
         color = border.color,
         start = Offset(x = edge, y = 0f),

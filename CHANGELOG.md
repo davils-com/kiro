@@ -562,6 +562,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every order and language.
 - UI components: `ToggleGroupScope.item` takes a `modifier` and a `label`, and `InlineScope.Icon` a
   `contentDescription`, so a toggle with only an icon has a name.
+- UI effects: `MotionHighlightStyle.border` draws a line around the highlight, on by default for a strong contrast.
 
 ### Changed
 
@@ -755,3 +756,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Commit` wrap instead of squeezing what follows, and initials keep emoji whole.
 - UI components, UI code: Code is highlighted again only where it changed.
 - UI core: In a browser `announced` says its text even where the element does not show it.
+- UI audio: An empty spectrum no longer crashes a `Spectrogram`, a cleared one forgets its picture, the reflection of
+  `SpectrumBars` fades and stays inside, and `AudioVisualizer` runs smoothly after days without a restart.
+- UI effects: `HelloEffect` and `PixelImage` draw a new drawing or picture from the start, stay complete when the motion
+  is no longer reduced, and `onFinish` runs once.
+- UI effects: `TiltCard`, `Cursor` and `SpectrumAnalyzer` let go when a finger is lifted; `MotionHighlight` and
+  `AnimatedTooltip` forget an item that is removed.
+- UI effects: `Cursor`, `AnimatedCursor`, `PixelImage` and `AnimatedTestimonials` follow the layout direction.
+- UI window: A window inside another one keeps its own focus regions and tells its own keyboard from its own pointer,
+  and the line of a splash panel is at its end from right to left.

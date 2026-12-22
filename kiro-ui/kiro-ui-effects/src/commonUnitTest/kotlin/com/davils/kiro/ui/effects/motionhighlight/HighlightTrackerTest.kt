@@ -51,6 +51,20 @@ class HighlightTrackerTest : FunSpec({
         tracker.focused shouldBe THIRD
     }
 
+    test("an item that is gone gives the highlight back") {
+        val tracker = HighlightTracker()
+        tracker.enter(index = 1)
+        tracker.enter(index = 1)
+        tracker.place(index = 1, rect = first)
+        tracker.hover(index = 1, isOver = true)
+        tracker.leave(index = 1)
+        tracker.current shouldBe 1
+        tracker.leave(index = 1)
+        tracker.current shouldBe null
+        tracker.selected = 1
+        tracker.target shouldBe null
+    }
+
     test("the target is the bounds of the current item relative to the area") {
         val tracker = HighlightTracker()
         tracker.place(index = 0, rect = first)

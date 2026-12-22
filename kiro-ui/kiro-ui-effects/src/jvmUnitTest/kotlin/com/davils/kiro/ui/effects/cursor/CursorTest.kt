@@ -20,9 +20,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -30,7 +32,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.effects.fixture.TAG
@@ -55,20 +59,23 @@ private val tokens: Theme = Theme.light()
 private fun ComposeUiTest.showCursor(
     isReplacing: Boolean = true,
     message: String? = MESSAGE,
+    direction: LayoutDirection = LayoutDirection.Ltr,
     onClick: () -> Unit = {},
 ) {
     setContent {
         Themed {
             val looks = cursorStyle().copy(labelColor = Color.Blue, messageColor = Color.Green)
-            Cursor(
-                modifier = Modifier.size(200.dp).testTag(TAG),
-                name = NAME,
-                message = message,
-                isReplacing = isReplacing,
-                style = looks,
-                pointer = { Box(modifier = Modifier.size(10.dp).background(Color.Red)) },
-            ) {
-                Box(modifier = Modifier.clickable(onClick = onClick).testTag(CONTENT))
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                Cursor(
+                    modifier = Modifier.size(200.dp).testTag(TAG),
+                    name = NAME,
+                    message = message,
+                    isReplacing = isReplacing,
+                    style = looks,
+                    pointer = { Box(modifier = Modifier.size(10.dp).background(Color.Red)) },
+                ) {
+                    Box(modifier = Modifier.clickable(onClick = onClick).testTag(CONTENT))
+                }
             }
         }
     }
@@ -101,6 +108,18 @@ class CursorTest : FunSpec({
             onNodeWithTag(TAG).countOf(Color.Blue) shouldBeGreaterThan 0
             onNodeWithTag(TAG).countOf(Color.Green) shouldBeGreaterThan 0
             onNodeWithTag(TAG).performMouseInput { exit() }
+            waitForIdle()
+            onNodeWithTag(TAG).countOf(Color.Red) shouldBe 0
+        }
+    }
+
+    test("hides the pointer when a finger is lifted and follows it from right to left") {
+        runComposeUiTest {
+            showCursor(direction = LayoutDirection.Rtl)
+            onNodeWithTag(TAG).performTouchInput { down(Offset(x = PLACE, y = PLACE)) }
+            waitForIdle()
+            onNodeWithTag(TAG).colorAt(x = TIP, y = TIP) shouldBe Color.Red
+            onNodeWithTag(TAG).performTouchInput { up() }
             waitForIdle()
             onNodeWithTag(TAG).countOf(Color.Red) shouldBe 0
         }

@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -109,10 +110,12 @@ private fun DrawScope.drawReflection(
     val fade = Brush.verticalGradient(
         colors = listOf(style.colors.first().copy(alpha = style.reflectionAlpha), Color.Transparent),
         startY = base,
-        endY = base + reflection,
+        endY = base - reflection,
     )
-    scale(scaleX = 1f, scaleY = -1f, pivot = Offset(x = 0f, y = base)) {
-        drawBars(spectrum = spectrum, base = base, reach = base, brush = fade, style = style, withCaps = false)
+    clipRect(top = base) {
+        scale(scaleX = 1f, scaleY = -1f, pivot = Offset(x = 0f, y = base)) {
+            drawBars(spectrum = spectrum, base = base, reach = base, brush = fade, style = style, withCaps = false)
+        }
     }
 }
 

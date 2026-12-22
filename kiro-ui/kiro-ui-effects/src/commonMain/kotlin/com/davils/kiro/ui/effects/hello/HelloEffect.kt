@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,10 +96,14 @@ public fun HelloEffect(
     val clock = rememberEffectClock(isRunning = isAwake && !isFinished)
     val finish by rememberUpdatedState(onFinish)
     val duration = style.duration.inWholeNanoseconds
-    LaunchedEffect(key1 = paths, key2 = isReduced) {
-        if (!isReduced) snapshotFlow { clock.nanos >= duration }.first { isDone -> isDone }
+    DisposableEffect(paths) {
+        clock.restart()
+        onDispose {}
+    }
+    LaunchedEffect(paths, isReduced, duration) {
+        if (!isReduced && !isFinished) snapshotFlow { clock.nanos >= duration }.first { isDone -> isDone }
+        if (!isFinished) finish()
         isFinished = true
-        finish()
     }
     val ratio = drawing.width / drawing.height
     val described = Modifier.clearAndSetSemantics {
@@ -106,7 +111,7 @@ public fun HelloEffect(
         role = Role.Image
     }
     val pen = Modifier.drawWithCache {
-        drawPen(paths = paths, drawing = drawing, clock = clock, style = style, isDone = isReduced)
+        drawPen(paths = paths, drawing = drawing, clock = clock, style = style, isDone = isReduced || isFinished)
     }
     val sized = Modifier
         .height(style.height.scaledWithText())

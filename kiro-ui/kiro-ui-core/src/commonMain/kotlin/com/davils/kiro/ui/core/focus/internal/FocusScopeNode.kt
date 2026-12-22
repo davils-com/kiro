@@ -67,8 +67,7 @@ internal class FocusScopeNode(
     }
 
     override fun onDetach() {
-        if (state.node === this) state.node = null
-        state.hasFocus = false
+        forget()
         settling = null
         anchors.clear()
         initials.clear()
@@ -80,12 +79,18 @@ internal class FocusScopeNode(
 
     fun update(state: FocusScopeState, isEnabled: Boolean) {
         if (this.state !== state) {
-            if (this.state.node === this) this.state.node = null
+            forget()
             this.state = state
             state.node = this
             state.hasFocus = hasFocus
         }
         this.isEnabled = isEnabled
+    }
+
+    private fun forget() {
+        if (state.node !== this) return
+        state.node = null
+        state.hasFocus = false
     }
 
     fun enter(): Boolean {
@@ -164,7 +169,7 @@ internal class FocusScopeNode(
     }
 
     private fun changed(previous: FocusState, current: FocusState) {
-        state.hasFocus = current.hasFocus
+        if (state.node === this) state.hasFocus = current.hasFocus
         if (previous.isFocused != current.isFocused) invalidateSemantics()
         if (!current.isFocused) target.focusability = Focusability.Never
         val isElementLost = previous.hasFocus && !previous.isFocused && !current.hasFocus

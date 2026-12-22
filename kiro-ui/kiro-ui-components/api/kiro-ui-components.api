@@ -5102,6 +5102,10 @@ public final class com/davils/kiro/ui/components/primitive/interaction/Interacti
 	public static final fun collectInteractionState (Landroidx/compose/foundation/interaction/InteractionSource;ZZZZLandroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/core/state/InteractionState;
 }
 
+public final class com/davils/kiro/ui/components/primitive/interaction/PointerLeavingKt {
+	public static final fun isLeaving (Landroidx/compose/ui/input/pointer/PointerEvent;)Z
+}
+
 public final class com/davils/kiro/ui/components/primitive/interaction/ResolvedColors {
 	public static final field $stable I
 	public synthetic fun <init> (JJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V

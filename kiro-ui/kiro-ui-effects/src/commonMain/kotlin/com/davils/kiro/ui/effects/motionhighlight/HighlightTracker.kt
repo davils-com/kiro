@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Rect
 @Stable
 internal class HighlightTracker {
     private val bounds: SnapshotStateMap<Int, Rect> = mutableStateMapOf()
+    private val holders: MutableMap<Int, Int> = mutableMapOf()
 
     var hovered: Int? by mutableStateOf(null)
         private set
@@ -54,6 +55,20 @@ internal class HighlightTracker {
 
     fun place(index: Int, rect: Rect) {
         if (bounds[index] != rect) bounds[index] = rect
+    }
+
+    fun enter(index: Int) {
+        holders[index] = (holders[index] ?: 0) + 1
+    }
+
+    fun leave(index: Int) {
+        val left = (holders[index] ?: 1) - 1
+        holders[index] = left
+        if (left > 0) return
+        holders.remove(index)
+        bounds.remove(index)
+        hover(index = index, isOver = false)
+        focus(index = index, hasFocus = false)
     }
 
     fun hover(index: Int, isOver: Boolean) {

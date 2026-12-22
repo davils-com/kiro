@@ -19,6 +19,7 @@ package com.davils.kiro.ui.audio.spectrum
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
@@ -35,6 +36,10 @@ import com.davils.kiro.ui.audio.signal.AudioSpectrum
 import com.davils.kiro.ui.audio.signal.Samples
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
+
+private const val SILENCE: Float = -200f
 
 @OptIn(ExperimentalTestApi::class)
 class SpectrumTest : FunSpec({
@@ -80,6 +85,24 @@ class SpectrumTest : FunSpec({
             state.push(spectrumOf())
             onRoot().captureToImage()
         }
+    }
+
+    test("forgets what it drew when the spectrogram is cleared and takes an empty spectrum") {
+        val state = SpectrogramState(capacity = 4)
+        val hot = AudioSpectrum(magnitudes = Samples(FloatArray(size = 2)), range = spectrumOf().range)
+        val quiet = AudioSpectrum(magnitudes = Samples(FloatArray(2) { SILENCE }), range = spectrumOf().range)
+        val style = SpectrogramStyles.Default.resolve(Theme.light())
+        val map = HeatMap(state = state, style = style)
+
+        repeat(times = 2) { state.push(hot) }
+        map.update(count = state.count)
+        state.clear()
+        repeat(times = 3) { state.push(quiet) }
+        val image = checkNotNull(map.update(count = state.count))
+        val pixels = image.toPixelMap()
+        (0 until image.width).map { x -> pixels[x, 0] }.toSet() shouldBe setOf(style.ramp.first())
+        state.push(AudioSpectrum(magnitudes = Samples.Empty, range = quiet.range))
+        map.update(count = state.count) shouldNotBe null
     }
 
     test("draws the frequency marks of a spectrogram lower than its labels") {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.effects.testimonials
 
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +39,7 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.announced
@@ -54,6 +57,7 @@ import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.ArrowLeft
 import com.davils.kiro.ui.icons.lucide.ArrowRight
 import com.davils.kiro.ui.icons.lucide.Lucide
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.flow.first
 
 private const val GAP_STEPS: Float = 10f
@@ -96,7 +100,7 @@ public fun AnimatedTestimonials(
     val activity = rememberEffectActivity()
     val clock = rememberEffectClock(isRunning = activity.isRunning(playback = playback, isRestedWhenEngaged = true))
     val interval = style.interval.inWholeNanoseconds
-    LaunchedEffect(key1 = shown, key2 = interval) {
+    LaunchedEffect(shown, interval, testimonials.size) {
         clock.restart()
         snapshotFlow { clock.nanos >= interval }.first { isDue -> isDue }
         current = stepOf(current = shown, by = 1, total = testimonials.size)
@@ -127,11 +131,12 @@ private fun TestimonialText(testimonial: Testimonial, style: AnimatedTestimonial
         Text(text = testimonial.role, style = style.roleStyle, color = style.roleColor)
         RevealedQuote(quote = testimonial.quote, style = style)
         Row(horizontalArrangement = Arrangement.spacedBy(style.textGap)) {
+            val mirrored = Modifier.mirroredInRtl()
             Button(onClick = { onMove(-1) }, style = style.button) {
-                Icon(icon = style.previousIcon, contentDescription = style.previousLabel)
+                Icon(icon = style.previousIcon, modifier = mirrored, contentDescription = style.previousLabel)
             }
             Button(onClick = { onMove(1) }, style = style.button) {
-                Icon(icon = style.nextIcon, contentDescription = style.nextLabel)
+                Icon(icon = style.nextIcon, modifier = mirrored, contentDescription = style.nextLabel)
             }
         }
     }

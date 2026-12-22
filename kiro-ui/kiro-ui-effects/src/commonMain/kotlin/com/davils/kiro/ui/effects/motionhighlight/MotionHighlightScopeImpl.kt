@@ -35,6 +35,7 @@ internal class MotionHighlightScopeImpl(private val tracker: HighlightTracker) :
             tracker.place(index = index, rect = bounds)
         }
         val item = Modifier
+            .then(HighlightItemElement(tracker = tracker, index = index))
             .onGloballyPositioned(onGloballyPositioned = placed)
             .onFocusEvent { state -> tracker.focus(index = index, hasFocus = state.hasFocus) }
             .pointerInput(index) { watchPointer(index) }

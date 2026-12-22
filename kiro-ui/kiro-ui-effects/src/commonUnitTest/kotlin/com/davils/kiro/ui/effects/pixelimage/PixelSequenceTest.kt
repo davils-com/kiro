@@ -51,6 +51,7 @@ class PixelSequenceTest : FunSpec({
         sequence.countAt(fraction = 0f) shouldBe 0
         sequence.countAt(fraction = HALF) shouldBe COLUMNS
         sequence.countAt(fraction = 1f + HALF) shouldBe COLUMNS * ROWS
-        PixelSequence(columns = 0, rows = 0, order = PixelOrder.Rows, seed = SEED).size shouldBe 1
+        PixelSequence(columns = 0, rows = 0, order = PixelOrder.Rows, seed = SEED).cells() shouldBe "00"
+        PixelSequence(columns = 0, rows = 0, order = PixelOrder.Columns, seed = SEED).cells() shouldBe "00"
     }
 })

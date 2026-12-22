@@ -21,6 +21,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -91,6 +92,12 @@ public fun AnimatedTooltip(
             val isActive = active == index
             val onHover: (Boolean) -> Unit = { isOn -> hovered = hovered.after(index = index, isOn = isOn) }
             val onFocus: (Boolean) -> Unit = { isOn -> focused = focused.after(index = index, isOn = isOn) }
+            DisposableEffect(index) {
+                onDispose {
+                    onHover(false)
+                    onFocus(false)
+                }
+            }
             val item = Modifier
                 .zIndex(RAISED.takeIf { isActive } ?: 0f)
                 .pointerInput(index) { watchPointer(tilt = tilt, onHover = onHover) }

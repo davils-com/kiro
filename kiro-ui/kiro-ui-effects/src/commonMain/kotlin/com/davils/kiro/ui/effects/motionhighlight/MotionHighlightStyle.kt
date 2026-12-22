@@ -21,12 +21,15 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import com.davils.kiro.ui.core.style.Border
 
 /**
  * The look and the motion of a [MotionHighlight].
  *
  * @property color the color of the highlight.
  * @property radius the corner radius of the highlight.
+ * @property border the line around the highlight, drawn when it is wider than zero, such as where a strong
+ * contrast leaves no visible fill
  * @property ringColor the color of the ring around the highlight while the keyboard is on its item.
  * @property ringWidth the width of that ring.
  * @property movement the animation of the highlight from one item to the next.
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.Dp
 public class MotionHighlightStyle(
     public val color: Color,
     public val radius: Dp,
+    public val border: Border,
     public val ringColor: Color,
     public val ringWidth: Dp,
     public val movement: AnimationSpec<Rect>,
@@ -48,12 +52,14 @@ public class MotionHighlightStyle(
     public fun copy(
         color: Color = this.color,
         radius: Dp = this.radius,
+        border: Border = this.border,
         ringColor: Color = this.ringColor,
         ringWidth: Dp = this.ringWidth,
         movement: AnimationSpec<Rect> = this.movement,
     ): MotionHighlightStyle = MotionHighlightStyle(
         color = color,
         radius = radius,
+        border = border,
         ringColor = ringColor,
         ringWidth = ringWidth,
         movement = movement,
@@ -66,6 +72,7 @@ public class MotionHighlightStyle(
     override fun toString(): String = "MotionHighlightStyle(" +
         "color=$color, " +
         "radius=$radius, " +
+        "border=$border, " +
         "ringColor=$ringColor, " +
         "ringWidth=$ringWidth, " +
         "movement=$movement)"
@@ -73,6 +80,7 @@ public class MotionHighlightStyle(
     private fun values(): List<Any?> = listOf(
         color,
         radius,
+        border,
         ringColor,
         ringWidth,
         movement,

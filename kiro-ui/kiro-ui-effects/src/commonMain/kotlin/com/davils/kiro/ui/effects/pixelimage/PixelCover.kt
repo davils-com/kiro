@@ -20,13 +20,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.roundToInt
 
 internal fun DrawScope.drawCover(sequence: PixelSequence, shown: Int, color: Color) {
     val width = size.width / sequence.columns
     val height = size.height / sequence.rows
+    val isRtl = layoutDirection == LayoutDirection.Rtl
     for (step in shown until sequence.size) {
-        val column = sequence.columnOf(step)
+        val place = sequence.columnOf(step)
+        val column = place.takeUnless { isRtl } ?: sequence.columns - 1 - place
         val row = sequence.rowOf(step)
         val left = (column * width).roundToInt().toFloat()
         val top = (row * height).roundToInt().toFloat()

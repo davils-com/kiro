@@ -17,9 +17,13 @@
 package com.davils.kiro.ui.effects.pixelimage
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -30,6 +34,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.effects.EffectPlayback
@@ -60,6 +65,8 @@ private fun ComposeUiTest.showPixels(
     theme: Theme = animated,
     playback: EffectPlayback = EffectPlayback(),
     order: PixelOrder = PixelOrder.Random,
+    painter: () -> Painter = { ColorPainter(Color.Red) },
+    direction: LayoutDirection = LayoutDirection.Ltr,
 ) {
     mainClock.autoAdvance = false
     setContent {
@@ -70,13 +77,15 @@ private fun ComposeUiTest.showPixels(
                 order = order,
                 easing = { fraction -> fraction },
             )
-            PixelImage(
-                painter = ColorPainter(Color.Red),
-                contentDescription = PORTRAIT,
-                modifier = Modifier.testTag(TAG).size(SIDE.dp),
-                playback = playback,
-                style = style,
-            )
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                PixelImage(
+                    painter = painter(),
+                    contentDescription = PORTRAIT,
+                    modifier = Modifier.testTag(TAG).size(SIDE.dp),
+                    playback = playback,
+                    style = style,
+                )
+            }
         }
     }
     mainClock.advanceTimeBy(DURATION / COLUMNS)
@@ -118,6 +127,29 @@ class PixelImageTest : FunSpec({
             val node = onNodeWithTag(TAG)
             node.colorAt(x = SIDE / 2, y = EDGE) shouldBe Color.Red
             node.colorAt(x = SIDE / 2, y = SIDE - EDGE) shouldBe Color.Blue
+        }
+    }
+
+    test("lets another picture appear block by block again") {
+        runComposeUiTest {
+            val painter = mutableStateOf(ColorPainter(Color.Red))
+            showPixels(painter = painter::value)
+            mainClock.advanceTimeBy(DURATION * 2)
+            painter.value = ColorPainter(Color.Green)
+            mainClock.advanceTimeBy(DURATION / COLUMNS)
+
+            onNodeWithTag(TAG).countOf(Color.Blue) shouldBeGreaterThan 0
+        }
+    }
+
+    test("appears from the start, also from right to left") {
+        runComposeUiTest {
+            showPixels(order = PixelOrder.Columns, direction = LayoutDirection.Rtl)
+            mainClock.advanceTimeBy(DURATION / 2)
+
+            val node = onNodeWithTag(TAG)
+            node.colorAt(x = SIDE - EDGE, y = SIDE / 2) shouldBe Color.Red
+            node.colorAt(x = EDGE, y = SIDE / 2) shouldBe Color.Blue
         }
     }
 

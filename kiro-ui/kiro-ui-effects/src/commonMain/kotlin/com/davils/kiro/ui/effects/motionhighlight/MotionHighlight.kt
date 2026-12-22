@@ -28,12 +28,16 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.focus.LocalInputModality
+import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.effects.springOf
 import kotlinx.coroutines.flow.collectLatest
 
@@ -85,20 +89,29 @@ private fun DrawScope.drawHighlight(rect: Rect, style: MotionHighlightStyle, rin
     val radius = style.radius.toPx()
     val corner = CornerRadius(x = radius, y = radius)
     drawRoundRect(color = style.color, topLeft = rect.topLeft, size = rect.size, cornerRadius = corner)
-    if (ring == null) return
-    val inset = ring.width / 2f
+    val border = Stroke(width = style.border.width.toPx())
+    if (border.width > 0f) drawOutline(rect = rect, radius = radius, color = style.border.color, stroke = border)
+    if (ring != null) drawOutline(rect = rect, radius = radius, color = style.ringColor, stroke = ring)
+}
+
+private fun DrawScope.drawOutline(rect: Rect, radius: Float, color: Color, stroke: Stroke) {
+    val inset = stroke.width / 2f
     drawRoundRect(
-        color = style.ringColor,
+        color = color,
         topLeft = rect.topLeft + Offset(x = inset, y = inset),
-        size = Size(width = rect.width - ring.width, height = rect.height - ring.width),
+        size = Size(width = rect.width - stroke.width, height = rect.height - stroke.width),
         cornerRadius = CornerRadius(x = radius - inset, y = radius - inset),
-        style = ring,
+        style = stroke,
     )
 }
 
 internal fun defaultMotionHighlightStyle(theme: Theme): MotionHighlightStyle = MotionHighlightStyle(
     color = theme.colors.fill.hover,
     radius = theme.radii.md,
+    border = Border(
+        width = theme.borders.thin.takeIf { theme.contrast == Contrast.High } ?: 0.dp,
+        color = theme.colors.stroke.strong,
+    ),
     ringColor = theme.colors.stroke.focus,
     ringWidth = theme.borders.thick,
     movement = theme.motion.springOf(theme.motion.indicator.leading),

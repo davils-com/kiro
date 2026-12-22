@@ -26,9 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.FrameWindowScope
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.core.translation.FormatsProvider
 import com.davils.kiro.ui.core.translation.LocalFormats
+import com.davils.kiro.ui.window.WindowTheme
 import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
 import com.davils.kore.core.annotation.DavilsInternal
 
@@ -56,7 +56,7 @@ internal fun FrameWindowScope.ChromeContent(
     LaunchedEffect(frame, isFocused) { frame.reportFocus(isFocused) }
     DisposableEffect(frame) { onDispose { frame.reportFocus(isFocused = false) } }
     FormatsProvider(formats = LocalFormats.current) {
-        ThemeProvider(theme = setup.theme) {
+        WindowTheme(theme = setup.theme) {
             ChromeFrameLayout(
                 frame = frame,
                 style = setup.style,

@@ -61,6 +61,9 @@ public class SpectrogramState(public val capacity: Int = DEFAULT_CAPACITY) {
     public var range: FrequencyRange? by mutableStateOf(null)
         private set
 
+    internal var generation: Int = 0
+        private set
+
     /**
      * Adds a spectrum as the newest column and drops the oldest one when the history is full.
      *
@@ -82,6 +85,7 @@ public class SpectrogramState(public val capacity: Int = DEFAULT_CAPACITY) {
         columns.fill(element = null)
         range = null
         count = 0L
+        generation += 1
     }
 
     internal fun columnAt(index: Long): Samples? = columns[slotOf(index)]

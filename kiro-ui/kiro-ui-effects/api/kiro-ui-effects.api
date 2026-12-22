@@ -308,10 +308,11 @@ public abstract interface class com/davils/kiro/ui/effects/motionhighlight/Motio
 
 public final class com/davils/kiro/ui/effects/motionhighlight/MotionHighlightStyle {
 	public static final field $stable I
-	public synthetic fun <init> (JFJFLandroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-plhRux0 (JFJFLandroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/effects/motionhighlight/MotionHighlightStyle;
-	public static synthetic fun copy-plhRux0$default (Lcom/davils/kiro/ui/effects/motionhighlight/MotionHighlightStyle;JFJFLandroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/effects/motionhighlight/MotionHighlightStyle;
+	public synthetic fun <init> (JFLcom/davils/kiro/ui/core/style/Border;JFLandroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-clqq8s8 (JFLcom/davils/kiro/ui/core/style/Border;JFLandroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/effects/motionhighlight/MotionHighlightStyle;
+	public static synthetic fun copy-clqq8s8$default (Lcom/davils/kiro/ui/effects/motionhighlight/MotionHighlightStyle;JFLcom/davils/kiro/ui/core/style/Border;JFLandroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/effects/motionhighlight/MotionHighlightStyle;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
 	public final fun getColor-0d7_KjU ()J
 	public final fun getMovement ()Landroidx/compose/animation/core/AnimationSpec;
 	public final fun getRadius-D9Ej5fM ()F

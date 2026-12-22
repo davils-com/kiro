@@ -14,16 +14,20 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.effects.cursor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -34,6 +38,7 @@ import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import com.davils.kiro.ui.components.primitive.interaction.isLeaving
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -41,6 +46,7 @@ import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.effects.animatedcursor.CursorArrow
 import com.davils.kiro.ui.effects.textStyleOf
+import com.davils.kore.core.annotation.DavilsInternal
 
 private const val LABEL_PADDING_STEPS: Float = 2f
 private const val LABEL_PADDING_VERTICAL_STEPS: Float = 0.5f
@@ -96,7 +102,7 @@ public fun Cursor(
         if (track.isInside) {
             Layout(
                 content = figure,
-                modifier = Modifier.clearAndSetSemantics {},
+                modifier = Modifier.matchParentSize().clearAndSetSemantics {},
                 measurePolicy = remember(track) { followingPolicy(track) },
             )
         }
@@ -108,7 +114,7 @@ private suspend fun PointerInputScope.watchPointer(track: PointerTrack) {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             val change = event.changes.firstOrNull() ?: continue
-            track.follow(type = event.type, position = change.position)
+            track.follow(position = change.position, isLeaving = event.isLeaving())
         }
     }
 }
@@ -121,10 +127,10 @@ private fun CursorFigure(
     style: CursorStyle,
     pointer: @Composable () -> Unit,
 ) {
-    Box {
+    Box(contentAlignment = AbsoluteAlignment.TopLeft) {
         if (isReplacing) pointer()
         Column(
-            modifier = Modifier.padding(start = style.pointerSize, top = style.pointerSize),
+            modifier = Modifier.absolutePadding(left = style.pointerSize, top = style.pointerSize),
             verticalArrangement = Arrangement.spacedBy(style.gap),
         ) {
             if (name != null) CursorTag(text = name, style = style)

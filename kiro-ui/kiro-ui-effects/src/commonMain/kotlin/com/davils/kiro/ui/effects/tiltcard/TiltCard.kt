@@ -14,22 +14,27 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.effects.tiltcard
 
+import androidx.compose.animation.core.snap
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import com.davils.kiro.ui.components.card.Card
 import com.davils.kiro.ui.components.card.CardSize
 import com.davils.kiro.ui.components.card.CardStyleKey
+import com.davils.kiro.ui.components.primitive.interaction.isLeaving
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.effects.springOf
 import com.davils.kiro.ui.effects.theme
+import com.davils.kore.core.annotation.DavilsInternal
 
 private const val TILT: Float = 10f
 private const val PERSPECTIVE: Float = 12f
@@ -58,6 +63,7 @@ public fun TiltCard(
     val following = Modifier.pointerInput(motion, isReduced, style.settle) {
         if (!isReduced) followPointer(motion = motion, style = style)
     }
+    LaunchedEffect(motion, isReduced) { if (isReduced) motion.settle(spec = snap()) }
     val tilted = Modifier.graphicsLayer {
         cameraDistance = style.perspective * density
         rotationX = -motion.y.value * style.tilt
@@ -73,8 +79,8 @@ private suspend fun PointerInputScope.followPointer(motion: TiltMotion, style: T
         while (true) {
             val event = awaitPointerEvent()
             val change = event.changes.firstOrNull() ?: continue
-            if (event.type == PointerEventType.Exit) motion.settle(spec = style.settle)
-            if (event.type != PointerEventType.Exit) motion.follow(position = change.position, size = size)
+            if (event.isLeaving()) motion.settle(spec = style.settle)
+            if (!event.isLeaving()) motion.follow(position = change.position, size = size)
         }
     }
 }

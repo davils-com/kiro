@@ -16,9 +16,13 @@
 
 package com.davils.kiro.ui.audio.ambient
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
@@ -35,8 +39,14 @@ import com.davils.kiro.ui.audio.signal.AudioSpectrum
 import com.davils.kiro.ui.audio.signal.Samples
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.shouldBe
 
 private const val CENTER: String = "center"
+private const val DIM: Float = 0.3f
+private const val BRIGHT: Float = 0.7f
+private val depths: List<Int> = listOf(72, 85, 98, 110)
 
 @OptIn(ExperimentalTestApi::class)
 class AmbientTest : FunSpec({
@@ -68,6 +78,35 @@ class AmbientTest : FunSpec({
                 }
                 onRoot().captureToImage()
             }
+        }
+    }
+
+    test("fades the reflection away from the bars and keeps it inside the canvas") {
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    val style = spectrumBarsStyle().copy(
+                        colors = listOf(Color.Red),
+                        height = 100.dp,
+                        reflection = 0.3f,
+                        reflectionAlpha = 1f,
+                        rest = 1f,
+                        gap = 0f,
+                        radius = 0.dp,
+                    )
+                    Box(modifier = Modifier.testTag(TAG).background(Color.White).padding(bottom = 60.dp)) {
+                        SpectrumBars(spectrum = spectrumOf(withHolds = false), style = style)
+                    }
+                }
+            }
+
+            val image = onNodeWithTag(TAG).captureToImage()
+            val pixels = image.toPixelMap()
+            val greens = depths.map { y -> pixels[pixels.width / 2, y].green }
+            greens shouldBe greens.sorted()
+            greens.first() shouldBeLessThan DIM
+            greens[2] shouldBeGreaterThan BRIGHT
+            greens.last() shouldBe 1f
         }
     }
 

@@ -18,11 +18,14 @@ package com.davils.kiro.ui.effects.animatedcursor
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -95,6 +98,10 @@ public fun AnimatedCursor(
             easing = style.easing,
         )
     }
+    DisposableEffect(stops) {
+        clock.restart()
+        onDispose {}
+    }
     val index by remember(script) { derivedStateOf { script.indexAt(clock.nanos) } }
     val label = stops.getOrNull(index)?.label
     Layout(
@@ -121,7 +128,7 @@ private fun CursorFigure(
             if (grown > 0f) drawCircle(color = style.clickColor, radius = grown, center = Offset.Zero, style = stroke)
         }
     }
-    Box(modifier = ring) {
+    Box(modifier = ring, contentAlignment = AbsoluteAlignment.TopLeft) {
         pointer()
         if (label != null) CursorLabel(label = label, style = style)
     }
@@ -130,7 +137,7 @@ private fun CursorFigure(
 @Composable
 private fun CursorLabel(label: String, style: AnimatedCursorStyle) {
     val pill = Modifier
-        .padding(start = style.pointerSize, top = style.pointerSize)
+        .absolutePadding(left = style.pointerSize, top = style.pointerSize)
         .surface(shape = style.labelShape, color = style.labelColor)
         .padding(style.labelPadding)
     Box(modifier = pill) { Text(text = label, style = style.labelTextStyle, color = style.labelContentColor) }

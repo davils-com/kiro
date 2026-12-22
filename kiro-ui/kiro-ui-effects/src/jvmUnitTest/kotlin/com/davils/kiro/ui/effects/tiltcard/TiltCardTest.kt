@@ -19,6 +19,7 @@ package com.davils.kiro.ui.effects.tiltcard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.card.CardSize
@@ -56,10 +58,10 @@ private const val TITLE: String = "Quarterly report"
 private val tokens: Theme = Theme.light()
 
 @OptIn(ExperimentalTestApi::class)
-private fun ComposeUiTest.showCard(theme: Theme = animated) {
+private fun ComposeUiTest.showCard(theme: () -> Theme = { animated }) {
     mainClock.autoAdvance = false
     setContent {
-        Themed(theme = theme) {
+        Themed(theme = theme()) {
             Box(modifier = Modifier.testTag(TAG)) {
                 TiltCard(modifier = Modifier.size(SIDE.dp)) {
                     Text(TITLE)
@@ -108,9 +110,35 @@ class TiltCardTest : FunSpec({
         }
     }
 
+    test("lays flat again when a finger is lifted or the motion is reduced") {
+        runComposeUiTest {
+            showCard()
+            val flat = picture()
+            onNodeWithTag(TAG).performTouchInput { down(Offset(x = width - EDGE, y = EDGE)) }
+            mainClock.advanceTimeBy(1L)
+            picture().differencesTo(flat) shouldBeGreaterThan 0
+            onNodeWithTag(TAG).performTouchInput { up() }
+            mainClock.advanceTimeBy(SETTLE)
+            picture().differencesTo(flat) shouldBe 0
+        }
+        runComposeUiTest {
+            val theme = mutableStateOf(animated)
+            showCard(theme = theme::value)
+            hoverCorner()
+            theme.value = reducedMotion
+            mainClock.advanceTimeBy(SETTLE)
+            val flat = picture()
+            onNodeWithTag(TAG).performMouseInput { exit() }
+            mainClock.advanceTimeBy(SETTLE)
+            theme.value = animated
+            mainClock.advanceTimeBy(SETTLE)
+            picture().differencesTo(flat) shouldBe 0
+        }
+    }
+
     test("stays flat while the motion is reduced") {
         runComposeUiTest {
-            showCard(theme = reducedMotion)
+            showCard(theme = { reducedMotion })
             val flat = picture()
             hoverCorner()
             picture().differencesTo(flat) shouldBe 0

@@ -35,12 +35,12 @@ import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import com.davils.kiro.ui.core.translation.FormatsProvider
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.window.WindowOptions
+import com.davils.kiro.ui.window.WindowTheme
 import com.davils.kiro.ui.window.host.LocalWindowHost
 import com.davils.kiro.ui.window.host.WindowSpec
 import com.davils.kiro.ui.window.theme
@@ -102,7 +102,7 @@ public fun SplashWindow(
             native.close()
         }
         FormatsProvider(formats = LocalFormats.current) {
-            ThemeProvider(theme = current) {
+            WindowTheme(theme = current) {
                 SplashFrame(style = shown) { ZoomedWithText(maximum = MAX_ZOOM) { scope.content() } }
             }
         }

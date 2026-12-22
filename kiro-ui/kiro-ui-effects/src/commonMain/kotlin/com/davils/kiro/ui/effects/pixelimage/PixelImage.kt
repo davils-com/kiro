@@ -18,6 +18,7 @@ package com.davils.kiro.ui.effects.pixelimage
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,7 +83,11 @@ public fun PixelImage(
     val isAwake = activity.isRunning(playback = playback, isRestedWhenEngaged = false)
     val clock = rememberEffectClock(isRunning = isAwake && !isWhole)
     val duration = style.duration.inWholeNanoseconds.coerceAtLeast(minimumValue = 1L)
-    LaunchedEffect(key1 = painter, key2 = isReduced) {
+    DisposableEffect(painter) {
+        clock.restart()
+        onDispose {}
+    }
+    LaunchedEffect(painter, isReduced, duration) {
         if (!isReduced) snapshotFlow { clock.nanos >= duration }.first { isDone -> isDone }
         isWhole = true
     }

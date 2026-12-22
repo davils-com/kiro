@@ -22,7 +22,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 
 @Stable
 internal class PointerTrack {
@@ -35,8 +34,8 @@ internal class PointerTrack {
     var isInside: Boolean by mutableStateOf(false)
         private set
 
-    fun follow(type: PointerEventType, position: Offset) {
-        if (type == PointerEventType.Exit) {
+    fun follow(position: Offset, isLeaving: Boolean) {
+        if (isLeaving) {
             isInside = false
             return
         }

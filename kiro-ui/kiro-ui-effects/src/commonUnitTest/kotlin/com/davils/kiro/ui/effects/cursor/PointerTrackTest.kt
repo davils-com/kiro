@@ -17,7 +17,6 @@
 package com.davils.kiro.ui.effects.cursor
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -25,10 +24,10 @@ class PointerTrackTest : FunSpec({
     test("the track follows the pointer from its entry to its exit and keeps the last place") {
         val track = PointerTrack()
         track.isInside shouldBe false
-        track.follow(type = PointerEventType.Enter, position = Offset(x = 10f, y = 20f))
-        track.follow(type = PointerEventType.Move, position = Offset(x = 30f, y = 40f))
+        track.follow(position = Offset(x = 10f, y = 20f), isLeaving = false)
+        track.follow(position = Offset(x = 30f, y = 40f), isLeaving = false)
         "${track.x} ${track.y} ${track.isInside}" shouldBe "30.0 40.0 true"
-        track.follow(type = PointerEventType.Exit, position = Offset.Zero)
+        track.follow(position = Offset.Zero, isLeaving = true)
         "${track.x} ${track.y} ${track.isInside}" shouldBe "30.0 40.0 false"
     }
 })

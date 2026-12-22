@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.audio.spectrum
 
 import androidx.compose.foundation.Canvas
@@ -34,7 +36,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +48,8 @@ import com.davils.kiro.ui.audio.signal.Samples
 import com.davils.kiro.ui.audio.smoothThrough
 import com.davils.kiro.ui.audio.stepsThrough
 import com.davils.kiro.ui.audio.straightThrough
+import com.davils.kiro.ui.components.primitive.interaction.isLeaving
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.math.roundToInt
 
 /**
@@ -108,7 +111,7 @@ private fun hoverOf(pointer: MutableState<Offset?>): Modifier = Modifier.pointer
         while (true) {
             val event = awaitPointerEvent()
             val position = event.changes.firstOrNull()?.position
-            pointer.value = position.takeIf { event.type != PointerEventType.Exit }
+            pointer.value = position.takeUnless { event.isLeaving() }
         }
     }
 }
