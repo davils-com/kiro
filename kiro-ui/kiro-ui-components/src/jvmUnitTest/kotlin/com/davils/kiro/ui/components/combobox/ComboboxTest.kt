@@ -105,7 +105,7 @@ class ComboboxTest : FunSpec({
                             selected = selected,
                             onSelectedChange = { selected = it },
                             label = { framework -> framework },
-                            placeholder = PLACEHOLDER,
+                            options = ComboboxOptions(placeholder = PLACEHOLDER),
                         )
                     }
                 }
@@ -134,7 +134,7 @@ class ComboboxTest : FunSpec({
                             selected = REMIX,
                             onSelectedChange = {},
                             label = { framework -> framework },
-                            placeholder = PLACEHOLDER,
+                            options = ComboboxOptions(placeholder = PLACEHOLDER),
                         )
                     }
                 }
@@ -162,7 +162,7 @@ class ComboboxTest : FunSpec({
                             selected = selected,
                             onSelectedChange = { selected = it },
                             label = { item -> item },
-                            placeholder = PLACEHOLDER,
+                            options = ComboboxOptions(placeholder = PLACEHOLDER),
                         )
                     }
                 }
@@ -188,7 +188,7 @@ class ComboboxTest : FunSpec({
                             selected = ASTRO,
                             onSelectedChange = {},
                             label = { framework -> framework },
-                            emptyText = NOTHING,
+                            options = ComboboxOptions(emptyText = NOTHING),
                         )
                     }
                 }
@@ -220,7 +220,7 @@ class ComboboxTest : FunSpec({
                             selected = null,
                             onSelectedChange = log,
                             label = { framework -> framework },
-                            placeholder = PLACEHOLDER,
+                            options = ComboboxOptions(placeholder = PLACEHOLDER),
                         )
                     }
                 }
@@ -249,10 +249,9 @@ class ComboboxTest : FunSpec({
                             onSelectedChange = {},
                             label = { name -> name },
                             modifier = Modifier.testTag(TAG).width(400.dp),
-                            placeholder = PLACEHOLDER,
-                            size = SelectSize.Sm,
+                            options = ComboboxOptions(placeholder = PLACEHOLDER, isInvalid = true),
                             enabled = false,
-                            isInvalid = true,
+                            style = comboboxStyle(SelectSize.Sm),
                         )
                     }
                 }

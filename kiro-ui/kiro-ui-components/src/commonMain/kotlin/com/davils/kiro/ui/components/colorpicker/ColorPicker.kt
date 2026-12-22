@@ -77,9 +77,6 @@ private const val SEPARATOR: String = ", "
  * @param modifier the modifier of the picker.
  * @param onValueCommit called with the color once a drag ends, a key changed it, the field took its digits or a
  * swatch was chosen.
- * @param channels the parts of the color that have a field for their number below the field for the digits, or `null`
- * for none; a number outside the range of its part marks the field as invalid and is dropped when it loses the focus,
- * and the arrow keys up and down change it by one, with Shift by the large step of the style.
  * @param swatches the colors offered below the field; none by default.
  * @param isAlphaAllowed whether the opacity can be changed; without it every color is opaque.
  * @param enabled whether the color can be changed.
@@ -92,7 +89,6 @@ public fun ColorPicker(
     onValueChange: (Color) -> Unit,
     modifier: Modifier = Modifier,
     onValueCommit: (Color) -> Unit = {},
-    channels: ColorChannels? = null,
     swatches: List<Color> = emptyList(),
     isAlphaAllowed: Boolean = false,
     enabled: Boolean = true,
@@ -136,7 +132,7 @@ public fun ColorPicker(
             onChange = change,
             onCommit = commit,
             text = hex,
-            channels = channels?.channels.orEmpty(),
+            channels = style.channels?.channels.orEmpty(),
             named = named,
             enabled = enabled,
             style = style,
@@ -280,6 +276,7 @@ internal fun defaultColorPickerStyle(theme: Theme): ColorPickerStyle {
         checkerLight = theme.colors.surface.canvas,
         checkerDark = theme.colors.fill.pressed,
         input = inputs.resolve(theme),
+        channels = null,
         channelLabelStyle = theme.textStyleOf(size = theme.typography.scale.xs),
         channelLabelColor = theme.colors.content.subtle,
         channelGap = theme.spacing(steps = 1f),

@@ -189,7 +189,8 @@ public fun <T> rememberDataTableState(pageSize: Int = DEFAULT_PAGE_SIZE): DataTa
     remember { DataTableState(pageSize) }
 
 private fun <T> nextSort(current: DataTableSort<T>?, column: DataTableColumn<T>): DataTableSort<T>? {
-    if (current?.column?.key != column.key) return DataTableSort(column = column, isDescending = false)
+    val isSame = current != null && current.column.key == column.key
+    if (!isSame) return DataTableSort(column = column, isDescending = false)
     return DataTableSort(column = column, isDescending = true).takeUnless { current.isDescending }
 }
 

@@ -37,9 +37,8 @@ internal fun TabsKeptDemo() {
         selected = tab,
         onSelectedChange = { chosen -> tab = chosen },
         modifier = Modifier.width(400.dp),
-        isContentKept = true,
     ) {
-        tab(value = "draft", content = { Draft() }) { Text("Draft") }
+        tab(value = "draft", isContentKept = true, content = { Draft() }) { Text("Draft") }
         tab(value = "help", content = { Text("What you typed is still there when you come back.") }) { Text("Help") }
     }
 }

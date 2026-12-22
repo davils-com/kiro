@@ -73,7 +73,6 @@ import com.davils.kiro.ui.icons.LocalIconStyle
  * @param selected the value of the picked option, or `null` while none is picked.
  * @param onSelectedChange called with the value of the option the user picks.
  * @param modifier the modifier of the field.
- * @param placeholder the text of the field while [selected] is the value of no option.
  * @param size the size of the field.
  * @param enabled whether the field can be opened and changed; a disabled field is drawn with the disabled alpha of
  * its style.
@@ -87,14 +86,15 @@ public fun <T> NativeSelect(
     selected: T?,
     onSelectedChange: (T) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = ComponentTexts.nativeSelect.placeholder.text(),
     size: NativeSelectSize = NativeSelectSize.Default,
     enabled: Boolean = true,
     isInvalid: Boolean = false,
     style: NativeSelectStyle = nativeSelectStyle(size),
     content: NativeSelectScope<T>.() -> Unit,
 ) {
-    val entries = NativeSelectScopeImpl<T>().apply(content).entries
+    val declared = NativeSelectScopeImpl<T>().apply(content)
+    val entries = declared.entries
+    val placeholder = declared.placeholder ?: ComponentTexts.nativeSelect.placeholder.text()
     val options = entries.filterIsInstance<NativeSelectEntry.Option<T>>()
     val chosen = options.find { option -> option.value == selected }
     var isOpen by remember { mutableStateOf(false) }
@@ -132,10 +132,7 @@ public fun <T> NativeSelect(
         contentAlignment = Alignment.CenterStart,
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.content, LocalTextStyle provides style.textStyle) {
-            Box(modifier = Modifier.padding(style.padding)) {
-                options.forEach { option -> SizingLabel(label = option.label, isShown = option == chosen) }
-                if (chosen == null) Text(text = placeholder, color = style.placeholderColor, maxLines = 1)
-            }
+            Labels(options = options, chosen = chosen, placeholder = placeholder, style = style)
         }
         Chevron(icon = style.icon, modifier = Modifier.align(Alignment.CenterEnd))
         if (isOpen) {
@@ -151,6 +148,19 @@ public fun <T> NativeSelect(
                 onDismiss = { isOpen = false },
             )
         }
+    }
+}
+
+@Composable
+private fun <T> Labels(
+    options: List<NativeSelectEntry.Option<T>>,
+    chosen: NativeSelectEntry.Option<T>?,
+    placeholder: String,
+    style: NativeSelectStyle,
+) {
+    Box(modifier = Modifier.padding(style.padding)) {
+        options.forEach { option -> SizingLabel(label = option.label, isShown = option == chosen) }
+        if (chosen == null) Text(text = placeholder, color = style.placeholderColor, maxLines = 1)
     }
 }
 

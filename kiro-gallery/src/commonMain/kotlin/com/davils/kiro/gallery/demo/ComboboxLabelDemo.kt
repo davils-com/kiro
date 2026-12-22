@@ -26,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.combobox.Combobox
+import com.davils.kiro.ui.components.combobox.ComboboxOptions
+import com.davils.kiro.ui.components.combobox.comboboxStyle
 import com.davils.kiro.ui.components.field.Field
 import com.davils.kiro.ui.components.field.FieldDescription
 import com.davils.kiro.ui.components.field.FieldLabel
@@ -44,7 +46,7 @@ internal fun ComboboxLabelDemo() {
             onSelectedChange = { chosen -> assignee = chosen },
             label = { name -> name },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = "Select a member",
+            options = ComboboxOptions(placeholder = "Select a member"),
         )
         FieldDescription(text = "The assignee is notified by email.")
     }
@@ -56,8 +58,8 @@ internal fun ComboboxLabelDemo() {
             onSelectedChange = {},
             label = { name -> name },
             modifier = Modifier.fillMaxWidth(),
-            size = SelectSize.Sm,
             enabled = false,
+            style = comboboxStyle(SelectSize.Sm),
         )
     }
 }

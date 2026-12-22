@@ -73,7 +73,6 @@ import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
-import com.davils.kiro.ui.components.select.SelectSize
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
@@ -103,12 +102,10 @@ private val openKeys: Set<Key> = setOf(Key.DirectionDown, Key.DirectionUp, Key.E
  * @param onSelectedChange called with the item the user picks.
  * @param label returns the text that shows an item and that the search matches.
  * @param modifier the modifier of the combobox.
- * @param placeholder the text of the trigger while no item is picked.
- * @param emptyText the text of the menu when no item matches the query.
- * @param size the size of the trigger, which chooses its default style.
+ * @param options the texts of the combobox and whether its value is wrong.
  * @param enabled whether the combobox can be opened and focused.
- * @param isInvalid whether the trigger shows the invalid state.
- * @param style the style of the combobox, by default the style of the theme.
+ * @param style the style of the combobox, by default the style of the theme; [comboboxStyle] takes the size of the
+ * trigger.
  * @since 1.0.0
  */
 @Composable
@@ -118,12 +115,9 @@ public fun <T> Combobox(
     onSelectedChange: (T) -> Unit,
     label: (T) -> String,
     modifier: Modifier = Modifier,
-    placeholder: String = ComponentTexts.combobox.placeholder.text(),
-    emptyText: String = ComponentTexts.combobox.empty.text(),
-    size: SelectSize = SelectSize.Default,
+    options: ComboboxOptions = ComboboxOptions(),
     enabled: Boolean = true,
-    isInvalid: Boolean = false,
-    style: ComboboxStyle = comboboxStyle(size),
+    style: ComboboxStyle = comboboxStyle(),
 ) {
     var isOpen by remember { mutableStateOf(false) }
     var anchorWidth by remember { mutableIntStateOf(0) }
@@ -138,10 +132,10 @@ public fun <T> Combobox(
     ) {
         ComboboxTrigger(
             text = selected?.let(label),
-            placeholder = placeholder,
+            placeholder = options.placeholder ?: ComponentTexts.combobox.placeholder.text(),
             isOpen = isOpen,
             enabled = enabled,
-            isInvalid = isInvalid,
+            isInvalid = options.isInvalid,
             style = style,
             modifier = keys,
         ) { isOpen = !isOpen }
@@ -156,7 +150,10 @@ public fun <T> Combobox(
                 selected = selected,
                 label = label,
                 width = with(LocalDensity.current) { anchorWidth.toDp() },
-                texts = ComboboxTexts(search = style.searchPlaceholder, empty = emptyText),
+                texts = ComboboxTexts(
+                    search = style.searchPlaceholder,
+                    empty = options.emptyText ?: ComponentTexts.combobox.empty.text(),
+                ),
                 style = style,
                 onPick = onSelectedChange,
             ) { isOpen = false }

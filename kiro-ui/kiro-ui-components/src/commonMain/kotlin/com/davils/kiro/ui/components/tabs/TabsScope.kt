@@ -31,6 +31,9 @@ public interface TabsScope<T> {
      *
      * @param value the value that identifies the tab; [Tabs] selects the tab whose value equals its `selected`.
      * @param enabled whether the tab can be selected.
+     * @param isContentKept whether [content] stays in the composition once it was shown, hidden from sight, from the
+     * focus and from a screen reader while another tab is selected, so its state, such as a scroll position or a typed
+     * text, lasts; otherwise it leaves, and only what is held outside of it does.
      * @param content the content shown while the tab is selected, or `null` for none.
      * @param label the label of the tab, such as text and icons.
      * @since 1.0.0
@@ -38,6 +41,7 @@ public interface TabsScope<T> {
     public fun tab(
         value: T,
         enabled: Boolean = true,
+        isContentKept: Boolean = false,
         content: (@Composable () -> Unit)? = null,
         label: @Composable InlineScope.() -> Unit,
     )

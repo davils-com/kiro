@@ -58,9 +58,6 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
  * @param listModifier the modifier of the list of tabs.
  * @param orientation whether the tabs are listed in a row or in a column.
  * @param variant the variant of the tabs, which sets their default style.
- * @param isContentKept whether the content of a tab stays in the composition once it was shown, hidden from sight, from
- * the focus and from a screen reader while another tab is selected, so its state, such as a scroll position or a typed
- * text, lasts; otherwise it leaves, and only what is held outside of it or with `rememberSaveable` around it does.
  * @param style the style of the tabs.
  * @param content adds the tabs through [TabsScope.tab].
  * @since 1.0.0
@@ -73,7 +70,6 @@ public fun <T> Tabs(
     listModifier: Modifier = Modifier,
     orientation: Orientation = Orientation.Horizontal,
     variant: TabsVariant = TabsVariant.Default,
-    isContentKept: Boolean = false,
     style: TabsStyle = tabsStyle(variant),
     content: TabsScope<T>.() -> Unit,
 ) {
@@ -93,13 +89,7 @@ public fun <T> Tabs(
         .padding(style.listPadding)
         .selectableGroup()
         .then(keys)
-    val panels = panelsOf(
-        entries = entries,
-        current = current,
-        orientation = orientation,
-        style = style,
-        isContentKept = isContentKept,
-    )
+    val panels = panelsOf(entries = entries, current = current, orientation = orientation, style = style)
     val triggers: @Composable (Modifier) -> Unit = { each ->
         entries.forEachIndexed { index, entry ->
             TabTrigger(

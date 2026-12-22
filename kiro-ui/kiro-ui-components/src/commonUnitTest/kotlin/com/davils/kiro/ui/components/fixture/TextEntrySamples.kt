@@ -19,6 +19,7 @@ package com.davils.kiro.ui.components.fixture
 import androidx.compose.ui.graphics.Color
 import com.davils.kiro.ui.components.autocomplete.AutocompleteOptions
 import com.davils.kiro.ui.components.autocomplete.AutocompleteStyles
+import com.davils.kiro.ui.components.combobox.ComboboxOptions
 import com.davils.kiro.ui.components.copyfield.CopyButtonStyles
 import com.davils.kiro.ui.components.copyfield.CopyFieldStyles
 import com.davils.kiro.ui.components.dateinput.DateGranularity
@@ -89,6 +90,7 @@ internal fun textEntrySamples(): List<ValueSample> {
 private fun suggestionAndDateSamples(theme: Theme): List<ValueSample> {
     val autocomplete = AutocompleteStyles.Default.resolve(theme)
     val suggesting = AutocompleteOptions()
+    val combobox = ComboboxOptions()
     val date = DateInputStyles.Default.resolve(theme)
     val moments = DateTimeInputOptions()
     return listOf(
@@ -103,6 +105,12 @@ private fun suggestionAndDateSamples(theme: Theme): List<ValueSample> {
             value = suggesting,
             copy = suggesting.copy(),
             changed = suggesting.copy(isClearable = true),
+        ),
+        ValueSample(
+            name = "ComboboxOptions",
+            value = combobox,
+            copy = combobox.copy(),
+            changed = combobox.copy(isInvalid = true),
         ),
         ValueSample(
             name = "DateInputStyle",

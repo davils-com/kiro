@@ -24,6 +24,14 @@ package com.davils.kiro.ui.components.nativeselect
  */
 public interface NativeSelectScope<T> {
     /**
+     * Sets the text shown while the picked value is none of the options, in place of the text of the translations.
+     *
+     * @param label the text.
+     * @since 1.0.0
+     */
+    public fun placeholder(label: String)
+
+    /**
      * Adds an option.
      *
      * @param value the value that the option picks.

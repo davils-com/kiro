@@ -387,7 +387,11 @@ class ColorPickerTest : FunSpec({
             runComposeUiTest {
                 setContent {
                     Themed {
-                        ColorPicker(value = picked, onValueChange = { picked = it }, channels = ColorChannels.Rgb)
+                        ColorPicker(
+                            value = picked,
+                            onValueChange = { picked = it },
+                            style = colorPickerStyle().copy(channels = ColorChannels.Rgb),
+                        )
                     }
                 }
 

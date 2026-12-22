@@ -82,7 +82,8 @@ public fun interface ComboboxStyles {
  */
 @Composable
 @ReadOnlyComposable
-public fun comboboxStyle(size: SelectSize): ComboboxStyle = ComboboxStyleKey.current.resolve(theme, size)
+public fun comboboxStyle(size: SelectSize = SelectSize.Default): ComboboxStyle =
+    ComboboxStyleKey.current.resolve(theme, size)
 
 internal fun defaultComboboxStyle(theme: Theme, size: SelectSize): ComboboxStyle {
     val search = defaultInputGroupStyle(theme)

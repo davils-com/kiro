@@ -24,6 +24,7 @@ import com.davils.kiro.ui.components.InlineScope
 internal data class TabEntry<T>(
     val value: T,
     val isEnabled: Boolean,
+    val isContentKept: Boolean,
     val content: (@Composable () -> Unit)?,
     val label: @Composable InlineScope.() -> Unit,
 )

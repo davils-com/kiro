@@ -185,8 +185,8 @@ class TabsTest : FunSpec({
                 runComposeUiTest {
                     setContent {
                         Themed {
-                            Tabs(selected = tab, onSelectedChange = { tab = it }, isContentKept = isKept) {
-                                tab(value = ACCOUNT, content = { Counter() }) { Text(ACCOUNT) }
+                            Tabs(selected = tab, onSelectedChange = { tab = it }) {
+                                tab(value = ACCOUNT, isContentKept = isKept, content = { Counter() }) { Text(ACCOUNT) }
                                 tab(value = PASSWORD, content = { Text("Secret") }) { Text(PASSWORD) }
                             }
                         }

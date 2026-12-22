@@ -41,11 +41,11 @@ internal class DrawerSnaps(private val points: List<Float>, private val size: Fl
             return fixed ?: points.map { point -> point * available }
         }
 
-    val isAway: Boolean
-        get() = shown < stops.first()
-
     val shown: Float
         get() = fraction * available
+
+    val isAway: Boolean
+        get() = shown < stops.first()
 
     fun measure(space: Float) {
         if (space == available) return

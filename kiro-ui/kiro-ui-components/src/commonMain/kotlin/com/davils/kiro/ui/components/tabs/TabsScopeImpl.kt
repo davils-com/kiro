@@ -27,9 +27,16 @@ internal class TabsScopeImpl<T> : TabsScope<T> {
     override fun tab(
         value: T,
         enabled: Boolean,
+        isContentKept: Boolean,
         content: (@Composable () -> Unit)?,
         label: @Composable InlineScope.() -> Unit,
     ) {
-        collected += TabEntry(value = value, isEnabled = enabled, content = content, label = label)
+        collected += TabEntry(
+            value = value,
+            isEnabled = enabled,
+            isContentKept = isContentKept,
+            content = content,
+            label = label,
+        )
     }
 }

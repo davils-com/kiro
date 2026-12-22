@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.components.combobox.Combobox
+import com.davils.kiro.ui.components.combobox.ComboboxOptions
 import com.davils.kiro.ui.components.text.Text
 
 private val countries: Map<String, String> = mapOf(
@@ -49,8 +50,7 @@ internal fun ComboboxValuesDemo() {
             onSelectedChange = { chosen -> code = chosen },
             label = { key -> countries.getValue(key) },
             modifier = Modifier.width(240.dp),
-            placeholder = "Select a country",
-            emptyText = "No country with that name.",
+            options = ComboboxOptions(placeholder = "Select a country", emptyText = "No country with that name."),
         )
         Text("Country code: ${code ?: "none"}", color = theme.colors.content.subtle)
     }

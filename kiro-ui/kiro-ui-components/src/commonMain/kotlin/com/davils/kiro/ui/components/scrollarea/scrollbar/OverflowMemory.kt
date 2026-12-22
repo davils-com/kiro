@@ -19,15 +19,15 @@ package com.davils.kiro.ui.components.scrollarea.scrollbar
 private const val MOST_TURNS: Int = 3
 
 internal class OverflowMemory {
-    private var last: Boolean = false
+    private var isLastOverflowing: Boolean = false
 
     private var turns: Int = 0
 
     private var isHeld: Boolean = false
 
     fun follow(isOverflowing: Boolean): Boolean {
-        if (isOverflowing != last) turns += 1
-        last = isOverflowing
+        if (isOverflowing != isLastOverflowing) turns += 1
+        isLastOverflowing = isOverflowing
         isHeld = isHeld || turns > MOST_TURNS
         return isHeld || isOverflowing
     }

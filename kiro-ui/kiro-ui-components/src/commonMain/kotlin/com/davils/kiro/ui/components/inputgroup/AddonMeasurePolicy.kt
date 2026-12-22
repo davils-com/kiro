@@ -46,7 +46,9 @@ internal class AddonMeasurePolicy(
         val slots = IntArray(placeables.size) { index -> placeables[index].width + spacing }
         val positions = IntArray(slots.size)
         val room = width + shift + spacing
-        with(arrangement) { arrange(room, slots, LayoutDirection.Ltr, positions) }
+        with(arrangement) {
+            arrange(totalSize = room, sizes = slots, layoutDirection = LayoutDirection.Ltr, outPositions = positions)
+        }
         return layout(width, height) {
             placeables.forEachIndexed { index, placeable ->
                 placeable.placeRelative(x = positions[index] + startOf(shift), y = (height - placeable.height) / 2)

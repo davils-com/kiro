@@ -575,19 +575,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI components: `width` of `Popover`, `HoverCard` and the items of a `NavigationMenu`, whose panels have a width from
   the style, and `HoverCardStyle.placement` (#3).
 - UI components: Checkboxes and radio items of a menu take an icon, radio items a shortcut and submenus a variant (#5).
-- UI components: `size`, `enabled` and `isInvalid` of `Combobox`, whose trigger fills the width it is given;
-  `ComboboxStyles.resolve` and `comboboxStyle` take the size (#17).
+- UI components: `enabled` of `Combobox` and `ComboboxOptions` with its texts and `isInvalid`; the trigger fills the
+  width it is given, and `ComboboxStyles.resolve` and `comboboxStyle` take the size (#17).
 - UI components: `enabled` and `isInvalid` of `DatePicker`, and `DateRangePicker` for the first and the last day (#18).
-- UI components: `placeholder` of `NativeSelect`, whose `selected` may be `null` (#19).
+- UI components: `selected` of `NativeSelect` may be `null`, and `placeholder` in its content sets the text shown
+  then (#19).
 - UI components: An addon above or below the control of an `InputGroup` takes an `arrangement` (#20).
 - UI components: `status` of `Avatar` shows a dot in the color of a `StatusTone` without an empty badge (#11).
 - UI components: `CodeBlockStyle.areActionsAlwaysShown` keeps the floating actions of a `CodeBlock` in view, and its
   gaps `titleGap`, `actionGap` and `markerInset` belong to the style (#13).
-- UI components: `channels` of `ColorPicker` adds fields for the RGB or the HSL parts of the color (#30).
+- UI components: `ColorPickerStyle.channels` adds fields for the RGB or the HSL parts of the color (#30).
 - `kiro-ui-transfer`: `LocalFilePicker` and `systemFilePicker` open the file dialog of the system, on Linux through the
   desktop portal and otherwise through the dialog of the toolkit, or the one of the browser, with `FilePickerMock` for
   tests; `DropZone.onBrowse` can open it in common code (#21).
-- UI components: `isContentKept` of `Tabs` keeps the content of a tab that was shown, hidden from sight, from the focus
+- UI components: `isContentKept` of a tab of `Tabs` keeps its content that was shown, hidden from sight, from the focus
   and from a screen reader (#6).
 - UI core: `Colors.scrimAlpha`, how dark every modal surface makes the page (#25).
 - **Styles for alert dialogs and context menus.** `AlertDialogStyle` and `ContextMenuStyle` with their keys in the

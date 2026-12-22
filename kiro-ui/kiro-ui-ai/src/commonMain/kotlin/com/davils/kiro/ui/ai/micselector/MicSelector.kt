@@ -28,6 +28,7 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyles
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.combobox.Combobox
+import com.davils.kiro.ui.components.combobox.ComboboxOptions
 import com.davils.kiro.ui.components.combobox.ComboboxStyles
 import com.davils.kiro.ui.components.field.NamedControl
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -79,8 +80,7 @@ public fun MicSelector(
             onSelectedChange = onSelectedChange,
             label = style.deviceName,
             modifier = modifier,
-            placeholder = placeholder,
-            emptyText = style.emptyText,
+            options = ComboboxOptions(placeholder = placeholder, emptyText = style.emptyText),
             style = style.combobox,
         )
     }

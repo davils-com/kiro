@@ -35,9 +35,9 @@ internal fun <T> panelsOf(
     current: Int,
     orientation: Orientation,
     style: TabsStyle,
-    isContentKept: Boolean,
 ): @Composable () -> Unit {
-    if (!isContentKept) return { TabPanel(entry = entries.getOrNull(current), style = style) }
+    val isKeeping = entries.any { entry -> entry.isContentKept }
+    if (!isKeeping) return { TabPanel(entry = entries.getOrNull(current), style = style) }
     return { KeptPanels(entries = entries, current = current, orientation = orientation, style = style) }
 }
 
@@ -50,9 +50,11 @@ private fun <T> TabPanel(entry: TabEntry<T>?, style: TabsStyle) {
 @Composable
 private fun <T> KeptPanels(entries: List<TabEntry<T>>, current: Int, orientation: Orientation, style: TabsStyle) {
     val seen = remember { mutableSetOf<T>() }
-    entries.getOrNull(current)?.let { entry -> seen += entry.value }
-    val kept = entries.filter { entry -> entry.value in seen }
-    val shown = kept.indexOfFirst { entry -> entry.value == entries.getOrNull(current)?.value }
+    val open = entries.getOrNull(current)
+    open?.let { entry -> seen += entry.value }
+    val held = entries.filter { entry -> entry.isContentKept && entry.value in seen }
+    val kept = entries.filter { entry -> entry == open || entry in held }
+    val shown = kept.indexOf(open)
     Layout(
         content = {
             kept.forEachIndexed { index, entry ->

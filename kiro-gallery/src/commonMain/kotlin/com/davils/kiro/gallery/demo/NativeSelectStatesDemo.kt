@@ -41,9 +41,9 @@ internal fun NativeSelectStatesDemo() {
             NativeSelect(
                 selected = country,
                 onSelectedChange = { chosen -> country = chosen },
-                placeholder = "Select a country",
                 isInvalid = isMissing,
             ) {
+                placeholder("Select a country")
                 option(value = "de", label = "Germany")
                 option(value = "at", label = "Austria")
             }

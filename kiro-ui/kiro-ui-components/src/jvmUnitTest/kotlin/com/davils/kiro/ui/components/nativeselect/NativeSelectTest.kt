@@ -276,6 +276,7 @@ class NativeSelectTest : FunSpec({
     context("placeholder") {
         test("shows until an option is picked, and the arrow key picks the first one") {
             var picked by mutableStateOf<String?>(null)
+            var hint by mutableStateOf<String?>(null)
 
             runComposeUiTest {
                 setContent {
@@ -285,12 +286,16 @@ class NativeSelectTest : FunSpec({
                             onSelectedChange = { picked = it },
                             modifier = Modifier.testTag(TAG),
                         ) {
+                            hint?.let { text -> placeholder(text) }
                             option(value = TODO, label = TODO)
                             option(value = DONE, label = DONE)
                         }
                     }
                 }
 
+                hint = "Select a state"
+                onNodeWithText("Select a state").assertExists()
+                hint = null
                 onNodeWithText("Select an option").assertExists()
                 onNodeWithTag(TAG).requestFocus()
                 onNodeWithTag(TAG).performKeyInput { pressKey(Key.DirectionDown) }

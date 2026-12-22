@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.combobox.Combobox
+import com.davils.kiro.ui.components.combobox.ComboboxOptions
 
 private val frameworks: List<String> = listOf(
     "Compose",
@@ -46,6 +47,6 @@ internal fun ComboboxDemo() {
         onSelectedChange = { chosen -> framework = chosen },
         label = { name -> name },
         modifier = Modifier.width(240.dp),
-        placeholder = "Select framework",
+        options = ComboboxOptions(placeholder = "Select framework"),
     )
 }

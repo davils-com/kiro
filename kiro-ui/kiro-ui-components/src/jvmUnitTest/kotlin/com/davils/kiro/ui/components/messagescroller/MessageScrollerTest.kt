@@ -36,6 +36,7 @@ import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -64,6 +65,8 @@ private fun runScrollerTest(count: () -> Int, test: ComposeUiTest.(scroller: Mes
 }
 
 @OptIn(ExperimentalTestApi::class)
+private fun direct(dispatcher: CoroutineDispatcher = Dispatchers.Unconfined): CoroutineDispatcher = dispatcher
+
 class MessageScrollerTest : FunSpec({
     context("styles") {
         test("space the messages with gap-6 and place the button bottom-4") {
@@ -106,7 +109,7 @@ class MessageScrollerTest : FunSpec({
             runScrollerTest(count = { ITEMS }) { scroller ->
                 waitForIdle()
                 mainClock.autoAdvance = false
-                val jump = CoroutineScope(Dispatchers.Unconfined).launch { scroller.scrollToStart() }
+                val jump = CoroutineScope(direct()).launch { scroller.scrollToStart() }
 
                 jump.isCompleted shouldBe true
                 scroller.isAtStart shouldBe true

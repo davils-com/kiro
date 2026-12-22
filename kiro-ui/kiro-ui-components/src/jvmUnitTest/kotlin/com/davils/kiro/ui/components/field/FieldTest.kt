@@ -186,9 +186,9 @@ class FieldTest : FunSpec({
                     }
                 }
 
-                val isDisabled = SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled)
-                listOf(NAME, "Label", "Control").forEach { text -> onNodeWithText(text).assert(isDisabled) }
-                onNodeWithText("Unit").assert(hasAnyAncestor(isDisabled))
+                val disabled = SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled)
+                listOf(NAME, "Label", "Control").forEach { text -> onNodeWithText(text).assert(disabled) }
+                onNodeWithText("Unit").assert(hasAnyAncestor(disabled))
             }
         }
 

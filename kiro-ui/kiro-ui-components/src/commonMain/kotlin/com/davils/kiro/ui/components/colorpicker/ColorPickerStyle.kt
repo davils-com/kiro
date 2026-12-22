@@ -44,6 +44,7 @@ import com.davils.kiro.ui.core.style.Border
  * @property checkerLight the lighter color of the checker pattern.
  * @property checkerDark the darker color of the checker pattern.
  * @property input the look of the field for the hexadecimal digits.
+ * @property channels the numbers the picker shows the color as, one field for each, or `null` for none.
  * @property channelLabelStyle the text style of the label above the field of a part of the color.
  * @property channelLabelColor the color of that label.
  * @property channelGap the space between that label and its field.
@@ -84,6 +85,7 @@ public class ColorPickerStyle(
     public val checkerLight: Color,
     public val checkerDark: Color,
     public val input: InputStyle,
+    public val channels: ColorChannels?,
     public val channelLabelStyle: TextStyle,
     public val channelLabelColor: Color,
     public val channelGap: Dp,
@@ -127,6 +129,7 @@ public class ColorPickerStyle(
         checkerLight: Color = this.checkerLight,
         checkerDark: Color = this.checkerDark,
         input: InputStyle = this.input,
+        channels: ColorChannels? = this.channels,
         channelLabelStyle: TextStyle = this.channelLabelStyle,
         channelLabelColor: Color = this.channelLabelColor,
         channelGap: Dp = this.channelGap,
@@ -164,6 +167,7 @@ public class ColorPickerStyle(
         checkerLight = checkerLight,
         checkerDark = checkerDark,
         input = input,
+        channels = channels,
         channelLabelStyle = channelLabelStyle,
         channelLabelColor = channelLabelColor,
         channelGap = channelGap,
@@ -207,6 +211,7 @@ public class ColorPickerStyle(
         "checkerLight=$checkerLight, " +
         "checkerDark=$checkerDark, " +
         "input=$input, " +
+        "channels=${channels?.name.orEmpty()}, " +
         "channelLabelStyle=$channelLabelStyle, " +
         "channelLabelColor=$channelLabelColor, " +
         "channelGap=$channelGap, " +
@@ -245,6 +250,7 @@ public class ColorPickerStyle(
         checkerLight,
         checkerDark,
         input,
+        channels,
         channelLabelStyle,
         channelLabelColor,
         channelGap,

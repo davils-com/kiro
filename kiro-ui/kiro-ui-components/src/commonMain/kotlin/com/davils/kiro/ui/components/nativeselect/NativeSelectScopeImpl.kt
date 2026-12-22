@@ -21,6 +21,13 @@ internal class NativeSelectScopeImpl<T> : NativeSelectScope<T> {
 
     val entries: List<NativeSelectEntry<T>> get() = collected.toList()
 
+    var placeholder: String? = null
+        private set
+
+    override fun placeholder(label: String) {
+        placeholder = label
+    }
+
     override fun option(value: T, label: String, enabled: Boolean) {
         collected += NativeSelectEntry.Option(value = value, label = label, isEnabled = enabled)
     }

@@ -36,6 +36,7 @@ import com.davils.kiro.ui.components.alertdialog.alertDialogStyle
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.calendar.CalendarOptions
 import com.davils.kiro.ui.components.combobox.Combobox
+import com.davils.kiro.ui.components.combobox.ComboboxOptions
 import com.davils.kiro.ui.components.combobox.comboboxStyle
 import com.davils.kiro.ui.components.command.Command
 import com.davils.kiro.ui.components.command.commandStyle
@@ -180,8 +181,7 @@ private fun Pickers(label: String, isOdd: Boolean, tick: Int) {
         onSelectedChange = {},
         label = { item -> item },
         modifier = Modifier,
-        placeholder = label,
-        emptyText = label,
+        options = ComboboxOptions(placeholder = label, emptyText = label),
         style = comboboxStyle(SelectSize.Default),
     )
     Command(modifier = Modifier, placeholder = label, emptyText = label, style = commandStyle()) {

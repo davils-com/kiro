@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.combobox.Combobox
+import com.davils.kiro.ui.components.combobox.ComboboxOptions
 import com.davils.kiro.ui.components.text.Text
 
 private val reviewers: List<String> = listOf("Ada Lovelace", "Alan Turing", "Grace Hopper", "Linus Torvalds")
@@ -43,7 +44,7 @@ internal fun ComboboxButtonDemo() {
             onSelectedChange = { chosen -> reviewer = chosen },
             label = { name -> name },
             modifier = Modifier.width(240.dp),
-            placeholder = "Select a reviewer",
+            options = ComboboxOptions(placeholder = "Select a reviewer"),
         )
         Button(onClick = { reviewer = null }, enabled = reviewer != null) { Text("Request review") }
     }
