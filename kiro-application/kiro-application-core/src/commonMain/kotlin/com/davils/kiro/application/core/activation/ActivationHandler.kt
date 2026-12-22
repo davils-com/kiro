@@ -21,6 +21,7 @@ package com.davils.kiro.application.core.activation
  *
  * Every handler sees every activation, one after another in the order they came. What a handler throws is reported to
  * the failure handler of the application and does not reach the other handlers or the one who activated.
+ * A handler has [Limits.HANDLER_TIMEOUT] for an activation; it is ended and reported when it takes longer.
  *
  * @since 1.0.0
  */

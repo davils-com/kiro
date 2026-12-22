@@ -31,6 +31,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 private val ACTIVATION: FailureOrigin = FailureOrigin.Component(kind = "application", name = "activation")
 
@@ -83,7 +84,10 @@ internal class ActivationHub(override val launch: Activation) : Activations {
     }
 
     private suspend fun handed(handler: Extension<ActivationHandler>, activation: Activation) {
-        val result = attempted { handler.value.handle(activation) }
+        val result = attempted {
+            val handled = withTimeoutOrNull(Limits.HANDLER_TIMEOUT) { handler.value.handle(activation) }
+            checkNotNull(handled) { "A handler of activations did not return in time" }
+        }
         result.onFailure { failure -> failures?.submit(failure, ACTIVATION) }
     }
 }

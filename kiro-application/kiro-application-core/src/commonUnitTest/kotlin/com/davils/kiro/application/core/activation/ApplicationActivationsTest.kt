@@ -32,6 +32,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
@@ -90,6 +91,27 @@ class ApplicationActivationsTest : FunSpec({
 
                 application.activations().activate(activationOf(ONE)) shouldBe ActivationResult.Delivered
 
+                reached shouldContainExactly listOf(activationOf(ONE))
+                val _ = application.stop()
+            }
+        }
+
+        test("still reach the other handlers when one never returns") {
+            withScope { scope ->
+                val reached = mutableListOf<Activation>()
+                val application = studio(scope) {
+                    kaddon {
+                        install(handlerAddon(FIRST) { awaitCancellation() })
+                        install(handlerAddon(SECOND) { activation -> reached += activation })
+                    }
+                }
+                application.start().failureOrNull() shouldBe null
+
+                val delivered = withTimeout(Limits.HANDLER_TIMEOUT + wait) {
+                    application.activations().activate(activationOf(ONE))
+                }
+
+                delivered shouldBe ActivationResult.Delivered
                 reached shouldContainExactly listOf(activationOf(ONE))
                 val _ = application.stop()
             }

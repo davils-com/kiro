@@ -632,3 +632,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Instance: a start while the running instance shuts down takes its place once it ended, instead of failing.
 - Config: a configuration that is declared twice no longer closes that of its owner when the second one goes.
 - FileSystem: a start that is cancelled while the storage is asked closes the file system it opened.
+- A handler of activations that never returns is ended after `Limits.HANDLER_TIMEOUT`, 5 seconds, and reported, so that
+  it no longer holds up the other handlers and every later activation.

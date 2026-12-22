@@ -16,6 +16,9 @@
 
 package com.davils.kiro.application.core.activation
 
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
 /**
  * The bounds of an [Activation] and of the activations an application holds until they are handled.
  *
@@ -72,6 +75,15 @@ public object Limits {
      * @since 1.0.0
      */
     public const val MAX_PENDING: Int = 16
+
+    /**
+     * How long one handler may take for one activation; a longer one is ended and reported to the failure handler, so
+     * that it holds up neither the other handlers nor the next activation. A handler moves longer work to a scope of
+     * its own.
+     *
+     * @since 1.0.0
+     */
+    public val HANDLER_TIMEOUT: Duration = 5.seconds
 
     internal fun isBounded(arguments: List<String>): Boolean =
         arguments.size <= MAX_ARGUMENTS && arguments.all { argument -> argument.length <= MAX_ARGUMENT_LENGTH }
