@@ -631,3 +631,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when the addon ends, and a page that the browser keeps for later no longer shuts the application down.
 - Instance: a start while the running instance shuts down takes its place once it ended, instead of failing.
 - Config: a configuration that is declared twice no longer closes that of its owner when the second one goes.
+- FileSystem: a start that is cancelled while the storage is asked closes the file system it opened.

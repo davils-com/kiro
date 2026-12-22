@@ -29,12 +29,14 @@ import com.davils.kiro.application.addon.filesystem.FileSystemConfiguration
 import com.davils.knot.shutdown.ShutdownPhase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val APPLICATION: AddonId = AddonId("com.davils.kiro.application")
 
@@ -88,11 +90,17 @@ internal class FileSystemSession(private val configuration: FileSystemConfigurat
 
     private suspend fun reachable(context: AddonContext, log: FileSystemLog, storage: Storage): Opened? {
         val opened = opened(context, storage)
-        val failed = storage.areas.firstNotNullOfOrNull { area -> failureOf(opened.files, area)?.let(area::to) }
-        if (failed == null) return opened
-        close(opened)
-        log.unreachable(area = failed.first, failure = failed.second::class.simpleName.orEmpty())
-        return null
+        var isKept = false
+        try {
+            val failed = storage.areas.firstNotNullOfOrNull { area -> failureOf(opened.files, area)?.let(area::to) }
+            isKept = failed == null
+            failed?.let { [area, failure] ->
+                log.unreachable(area = area, failure = failure::class.simpleName.orEmpty())
+            }
+        } finally {
+            if (!isKept) withContext(NonCancellable) { close(opened) }
+        }
+        return opened.takeIf { isKept }
     }
 
     private suspend fun volatile(context: AddonContext, log: FileSystemLog): Opened {
