@@ -25,7 +25,9 @@ import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.future.await
@@ -169,7 +171,7 @@ public class DbusConnection private constructor(
 
     /**
      * Begins to read from the bus. It must run before the first [call]. The handlers run on the thread that reads and
-     * must not block it; one that fails loses its message and nothing else.
+     * must not block it; one that fails loses its message and nothing else. The connection ends with the scope.
      *
      * @param scope the scope the reading runs in.
      * @param onCall is handed every call of another process; `true` means that it took the call with its descriptors
@@ -178,16 +180,22 @@ public class DbusConnection private constructor(
      * @param onSignal is handed every signal and owns its descriptors.
      * @since 1.0.0
      */
+    @OptIn(DelicateCoroutinesApi::class)
     public fun listen(
         scope: CoroutineScope,
         onCall: (DbusMessage) -> Boolean = { false },
         onClosed: () -> Unit = {},
         onSignal: (DbusMessage) -> Unit,
     ) {
-        val _ = scope.launch(dispatcher) {
-            val _ = attempted { while (true) dispatch(received(), onCall, onSignal) }
-            close()
-            val _ = isolated(onClosed)
+        val _ = scope.launch(context = dispatcher, start = CoroutineStart.ATOMIC) {
+            val guard = launch(start = CoroutineStart.UNDISPATCHED) { closedAtTheEnd() }
+            try {
+                val _ = attempted { while (true) dispatch(received(), onCall, onSignal) }
+            } finally {
+                guard.cancel()
+                close()
+                val _ = isolated(onClosed)
+            }
         }
     }
 
@@ -208,6 +216,14 @@ public class DbusConnection private constructor(
      * @since 1.0.0
      */
     override fun toString(): String = "DbusConnection(isPassingFds=$isPassingFds, waiting=${waiting.size})"
+
+    private suspend fun closedAtTheEnd() {
+        try {
+            awaitCancellation()
+        } finally {
+            close()
+        }
+    }
 
     private fun late(answer: CompletableFuture<DbusMessage?>) {
         val late = runCatching { answer.getNow(null) }

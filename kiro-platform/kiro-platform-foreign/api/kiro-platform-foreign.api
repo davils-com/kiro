@@ -155,8 +155,8 @@ public final class com/davils/kiro/platform/foreign/dbus/DbusMessage$Companion {
 public final class com/davils/kiro/platform/foreign/dbus/DbusMock : java/lang/AutoCloseable {
 	public fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kiro/platform/foreign/dbus/DbusBus;ZLkotlin/jvm/functions/Function2;)V
 	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kiro/platform/foreign/dbus/DbusBus;ZLkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun call-HOFDmpg (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun call-HOFDmpg$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun call-Tu6dINM (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJLjava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun call-Tu6dINM$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJLjava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun callsOf (Ljava/lang/String;)Ljava/util/List;
 	public fun close ()V
 	public final fun getCalls ()Ljava/util/List;

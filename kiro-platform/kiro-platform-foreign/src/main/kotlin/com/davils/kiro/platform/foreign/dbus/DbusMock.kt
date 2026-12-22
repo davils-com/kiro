@@ -176,6 +176,7 @@ public class DbusMock(
      * @param sender who calls.
      * @param flags the flags of the call, such as [DbusMessage.NO_REPLY].
      * @param timeout how long it waits.
+     * @param signature the types of the arguments, empty for none.
      * @param write writes the arguments.
      * @return the answer or the refusal, or `null` if none came in time.
      * @since 1.0.0
@@ -187,14 +188,16 @@ public class DbusMock(
         sender: String = OWNER,
         flags: Int = 0,
         timeout: Duration = 5.seconds,
+        signature: String = "",
         write: DbusWriter.() -> Unit = {},
     ): DbusMessage? {
-        val fields = mapOf(
-            DbusMessage.PATH to path,
-            DbusMessage.INTERFACE to interfaceName,
-            DbusMessage.MEMBER to member,
-            DbusMessage.SENDER to sender,
-        )
+        val fields = buildMap<Int, Any> {
+            this[DbusMessage.PATH] = path
+            this[DbusMessage.INTERFACE] = interfaceName
+            this[DbusMessage.MEMBER] = member
+            this[DbusMessage.SENDER] = sender
+            if (signature.isNotEmpty()) this[DbusMessage.SIGNATURE] = signature
+        }
         val number = serial.incrementAndGet()
         val answer = CompletableDeferred<DbusMessage>()
         asked[number] = answer
