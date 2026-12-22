@@ -19,6 +19,7 @@ package com.davils.kiro.gallery.playground
 import androidx.compose.ui.unit.IntSize
 import com.davils.katalog.files.Disk
 import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.FilePath
 import com.davils.katalog.files.find
 import com.davils.katalog.files.readText
 import com.davils.kiro.ui.core.Theme
@@ -44,7 +45,13 @@ private const val MOMENT: Int = 3
 
 private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
 
-private val motionSources: DiskDirectory = diskOn().directory("../kiro-ui/kiro-ui-motion/src/commonMain/kotlin")
+private val disk: Disk = diskOn()
+
+private val project: FilePath = checkNotNull(disk.current.path.parent) { "The gallery has no parent" }
+
+private val motionSources: DiskDirectory =
+    disk.directory(project.resolve("kiro-ui/kiro-ui-motion/src/commonMain/kotlin"))
+
 private val artClass: Regex = Regex(
     pattern = """^public class (\w+Art)\(public val style: \w+\? = null\)""",
     option = RegexOption.MULTILINE,
