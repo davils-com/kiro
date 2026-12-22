@@ -74,10 +74,10 @@ public fun Reasoning(
     style: ReasoningStyle = reasoningStyle(),
 ) {
     val change by rememberUpdatedState(onExpandedChange)
-    var wasStreaming by rememberSaveable { mutableStateOf(false) }
+    var isLastStreaming by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isStreaming) {
-        if (isStreaming != wasStreaming) change(isStreaming)
-        wasStreaming = isStreaming
+        if (isStreaming != isLastStreaming) change(isStreaming)
+        isLastStreaming = isStreaming
     }
     val label = labelOf(isStreaming = isStreaming, duration = duration, style = style)
     Disclosure(

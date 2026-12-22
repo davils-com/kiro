@@ -75,8 +75,10 @@ class LinuxKeychainTest : FunSpec({
             withService(SecretServiceMock(hasService = false, refusal = "$ERROR.TimedOut")) { keychain ->
                 keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Unavailable
             }
-            withBus(DbusMock(greeting = "REJECTED") {}) { keychain ->
-                keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Unavailable
+            DbusMock(greeting = "REJECTED") {}.use { bus ->
+                withBus(bus) { keychain ->
+                    keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Unavailable
+                }
             }
         }
 

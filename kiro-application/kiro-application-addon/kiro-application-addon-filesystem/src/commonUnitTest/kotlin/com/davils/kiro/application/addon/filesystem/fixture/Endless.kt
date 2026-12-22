@@ -25,13 +25,13 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 
 internal class Endless(private val provider: FileProvider = memoryProvider()) : FileProvider by provider {
-    val isAsked: CompletableDeferred<Unit> = CompletableDeferred()
+    val asked: CompletableDeferred<Unit> = CompletableDeferred()
 
     var isClosed: Boolean = false
         private set
 
     override suspend fun list(path: RelativePath): ProviderResult<List<DirectoryEntry>> {
-        val _ = isAsked.complete(Unit)
+        val _ = asked.complete(Unit)
         awaitCancellation()
     }
 

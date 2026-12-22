@@ -35,6 +35,7 @@ import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuTreeImpl
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.stack.internal.Homes
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.Timing
 import com.davils.kiro.application.addon.navigation.state.NavigationSnapshot
@@ -90,7 +91,7 @@ internal class RouterImpl(
                 observer = telemetry.pages,
                 pipeline = NavigationAdapter(pipeline = navigation, timeout = timeouts.pipeline, telemetry = telemetry),
                 principal = configuration.principal,
-                fallback = configuration.fallback,
+                homes = Homes(fallback = configuration.fallback),
                 overflow = configuration.overflow,
             ),
             kinds = catalog,

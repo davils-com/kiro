@@ -47,7 +47,8 @@ internal class ShutdownHold(private val context: AddonContext) {
     }
 
     fun whenOver(action: () -> Unit) {
-        val held = scope.coroutineContext.job.children.toList()
+        val job = scope.coroutineContext.job
+        val held = job.children.toList()
         if (held.isEmpty()) return action()
         val _ = scope.launch {
             held.joinAll()

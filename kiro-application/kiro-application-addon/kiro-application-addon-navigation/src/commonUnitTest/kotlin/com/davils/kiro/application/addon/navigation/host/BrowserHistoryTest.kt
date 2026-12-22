@@ -112,10 +112,10 @@ class BrowserHistoryTest : FunSpec({
                 val pages = window.pages
                 val _ = pages.navigate(ServerPage, ServerRoute(id = 1)) {}
                 browser.position.awaiting { found -> found == 1 }
-                browser.isStuck.value = true
+                browser.stuck.value = true
                 val _ = pages.back()
                 browser.awaitStep("/")
-                browser.isStuck.value = false
+                browser.stuck.value = false
                 val _ = pages.navigate(ServerPage, ServerRoute(id = 2)) {}
                 browser.awaitStep("/servers/2")
             }

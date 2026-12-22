@@ -44,6 +44,7 @@ import com.davils.kiro.application.addon.navigation.ui.InterfaceConfiguration
 import com.davils.kiro.application.addon.navigation.ui.LocalApplication
 import com.davils.kiro.application.addon.navigation.ui.StartScreen
 import com.davils.kiro.application.addon.navigation.window.WindowKind
+import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.translation.FormatsProvider
@@ -209,8 +210,12 @@ internal class DesktopRun(
         if (dismissed.isCompleted) return
         isRevealed = true
         isStartShown = false
-        val front = router?.run { this.windows.focused.value } ?: windows.firstOrNull()
-        val _ = front?.let { window -> router?.run { this.windows.focus(window) } }
+        router?.let { found -> focusFirst(found.windows) }
+    }
+
+    private fun focusFirst(windows: WindowRouter) {
+        val front = windows.focused.value ?: windows.windows.value.firstOrNull()
+        val _ = front?.let(windows::focus)
     }
 
     private fun logged(level: LogLevel, event: () -> String) {

@@ -36,7 +36,7 @@ class CancelledStartTest : FunSpec({
                     val session = FileSystemSession(FileSystemBuilder().build(), EndlessStorage(provider))
                     val context = this
                     val opening = context.scope.launch { val _ = session.open(context) }
-                    provider.isAsked.await()
+                    provider.asked.await()
                     opening.cancelAndJoin()
                 }
             }

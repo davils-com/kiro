@@ -64,7 +64,7 @@ private val still: List<Art> = listOf(
 
 class StillArtTest : FunSpec({
     still.forEach { art ->
-        val name = art::class.simpleName
+        val name = art::class.simpleName.orEmpty()
         test("$name is static when none of its periods ends") {
             art.isStatic shouldBe true
             art.print(Render(time = later)) shouldBe art.print()

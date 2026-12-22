@@ -24,6 +24,7 @@ import com.davils.kiro.application.addon.navigation.stack.BackStack
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
+import com.davils.kiro.application.addon.navigation.stack.internal.Homes
 import com.davils.kiro.application.addon.navigation.stack.internal.NavigationPipeline
 import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
@@ -76,7 +77,7 @@ internal suspend fun bench(
             observer = journal,
             pipeline = pipeline,
             principal = access.principal,
-            fallback = access.fallback,
+            homes = Homes(fallback = access.fallback),
             overflow = overflow,
         )
         Bench(scope = scope, environment = environment, journal = journal).block()

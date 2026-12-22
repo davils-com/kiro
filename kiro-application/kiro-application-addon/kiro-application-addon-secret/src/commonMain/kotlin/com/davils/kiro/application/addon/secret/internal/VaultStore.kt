@@ -194,23 +194,20 @@ internal class VaultStore(
     }
 
     private tailrec suspend fun accepted(vault: OpenVault, isRestored: Boolean, isHeld: Boolean): OpenVault? {
-        val revision = vault.document.header.revision
-        val recorded = recordedOf(vault, isRestored)
-        if (recorded == revision) return vault
-        val settled = held(isHeld) { settled(vault, isRestored) }
-        if (settled != null) return settled
-        val current = refreshed(vault, isForced = true) ?: return null
+        val isCurrent = recordedOf(vault, isRestored) == vault.document.header.revision
+        val settled = vault.takeIf { isCurrent } ?: held(isHeld) { settled(vault, isRestored) }
+        val current = settled ?: refreshed(vault, isForced = true)
+        if (settled != null || current == null) return settled
         return accepted(vault = current, isRestored = isRestored, isHeld = isHeld)
     }
 
     private suspend fun settled(vault: OpenVault, isRestored: Boolean): OpenVault? {
         if (files.stamp() != vault.stamp) return null
-        val revision = vault.document.header.revision
         val recorded = recordedOf(vault, isRestored)
-        if (recorded > revision && !isRestored) refuse(SecretFailure.Rollback)
-        if (recorded > revision) return overtaking(vault, recorded)
-        remember(vault)
-        return vault
+        val isBehind = recorded > vault.document.header.revision
+        if (isBehind && !isRestored) refuse(SecretFailure.Rollback)
+        if (!isBehind) remember(vault)
+        return vault.takeUnless { isBehind } ?: overtaking(vault, recorded)
     }
 
     private suspend fun recordedOf(vault: OpenVault, isRestored: Boolean): Long {

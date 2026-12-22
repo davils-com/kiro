@@ -22,7 +22,6 @@ import com.davils.kiro.application.addon.system.Limits
 import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.application.addon.system.SystemEvent
 import com.davils.kiro.application.addon.system.SystemEventKind
-import com.davils.knot.shutdown.Shutdown
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

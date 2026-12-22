@@ -24,6 +24,9 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 
+private const val DAY: String = "day"
+private const val NIGHT: String = "night"
+
 class ThemeHelpersTest : FunSpec({
     test("a text style takes its size, line and font from the theme") {
         val light = Theme.light()
@@ -36,8 +39,8 @@ class ThemeHelpersTest : FunSpec({
     }
 
     test("a value follows the brightness of the theme") {
-        Theme.light().darkAware(light = "day", dark = "night") shouldBe "day"
-        Theme.dark().darkAware(light = "day", dark = "night") shouldBe "night"
+        Theme.light().darkAware(light = DAY, dark = NIGHT) shouldBe DAY
+        Theme.dark().darkAware(light = DAY, dark = NIGHT) shouldBe NIGHT
     }
 
     test("a disabled control stays easier to see in high contrast") {

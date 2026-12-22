@@ -72,7 +72,7 @@ internal class WindowHandleImpl(
         observer = environment.observer.pagesOf(window = this, base = environment.pages.observer),
         confirmation = PendingConfirmation(source = environment.pages.timing.source, rest = ANSWER_REST),
         window = this,
-        start = kind.startTarget(),
+        homes = environment.pages.homes.copy(start = kind.startTarget()),
     )
 
     val router: PageRouterImpl = rootRouterOf(routing)

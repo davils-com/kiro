@@ -31,6 +31,7 @@ import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -44,20 +45,22 @@ private const val OPEN: String = "OpenFile"
 private const val PLAN: String = "/home/ada/floor plan.pdf"
 private const val ENDED: Int = 2
 
-private suspend fun <T> withPortal(open: DbusMock.(DbusMessage) -> Unit, use: suspend (DbusMock, FileDialogs) -> T): T {
-    val scope = CoroutineScope(Dispatchers.IO)
-    val bus = DbusMock { call ->
-        when (call.member) {
-            "Hello" -> reply(call) { string(":1.7") }
-            "AddMatch" -> reply(call)
-            OPEN -> open(call)
-        }
+private suspend fun <T> withPortal(
+    open: DbusMock.(DbusMessage) -> Unit,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    test: suspend (DbusMock, FileDialogs) -> T,
+): T = DbusMock { call ->
+    when (call.member) {
+        "Hello" -> reply(call) { string(":1.7") }
+        "AddMatch" -> reply(call)
+        OPEN -> open(call)
     }
+}.use { bus ->
+    val scope = CoroutineScope(dispatcher)
     try {
         bus.start(scope)
-        return use(bus, PortalFileDialogs(checkNotNull(DbusAddress.of(bus.environment))))
+        test(bus, PortalFileDialogs(checkNotNull(DbusAddress.of(bus.environment))))
     } finally {
-        bus.close()
         scope.cancel()
     }
 }

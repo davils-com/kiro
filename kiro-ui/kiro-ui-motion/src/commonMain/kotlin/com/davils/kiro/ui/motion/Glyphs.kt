@@ -34,7 +34,7 @@ internal fun glyphsOf(text: CharSequence): List<String> {
     var index = 0
     while (index < text.length) {
         val end = index + glyphLength(text = text, index = index)
-        glyphs += text.substring(index, end)
+        glyphs += text.substring(startIndex = index, endIndex = end)
         index = end
     }
     return glyphs

@@ -256,7 +256,8 @@ internal class Transitions(private val environment: RouterEnvironment, private v
             false -> environment.observer.withdrawn(removed)
         }
         val last = kept.lastOrNull()
-        val candidates = listOfNotNull(environment.fallback, environment.start.takeIf { last == null })
+        val homes = environment.homes
+        val candidates = listOfNotNull(homes.fallback, homes.start.takeIf { last == null })
         val known = candidates.firstOrNull { target -> environment.destinations.isKnown(target.destination) }
         val fallback = known?.takeIf { target -> last == null || !last.target.isSameAs(target) }
         val opened = fallback?.let { target -> entries.opened(target = target, pages = pages) }

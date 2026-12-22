@@ -48,7 +48,8 @@ internal class PickerState {
     fun follow(keys: List<String>) {
         val kept = keys.indexOf(this.keys.getOrNull(highlighted))
         this.keys = keys
-        highlighted = kept.takeIf { index -> index >= 0 } ?: highlighted.coerceIn(0, maxOf(a = 0, b = keys.lastIndex))
+        highlighted = kept.takeIf { index -> index >= 0 }
+            ?: highlighted.coerceIn(minimumValue = 0, maximumValue = maxOf(a = 0, b = keys.lastIndex))
     }
 
     fun move(delta: Int, size: Int) {

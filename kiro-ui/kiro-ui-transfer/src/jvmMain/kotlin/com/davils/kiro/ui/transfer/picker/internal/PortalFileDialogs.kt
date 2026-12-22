@@ -89,8 +89,8 @@ internal class PortalFileDialogs(bus: FilePath, dispatcher: CoroutineDispatcher 
 
     private fun pathsOf(response: PortalResponse): Outcome<List<Path>, FilePickerFailure> {
         if (response.code == PortalResponse.CANCELLED) return Outcome.Success(emptyList())
-        val uris = (response.results["uris"] as? List<*>).orEmpty()
-        val paths = uris.mapNotNull { uri -> isolated { Path.of(URI("$uri")) }.getOrNull() }
+        val uris = (response.results["uris"] as? List<*>).orEmpty().filterIsInstance<String>()
+        val paths = uris.mapNotNull { uri -> isolated { Path.of(URI(uri)) }.getOrNull() }
         val isPicked = response.code == PortalResponse.GRANTED && paths.isNotEmpty()
         return Outcome.Success(paths).takeIf { isPicked } ?: Outcome.Failure(FilePickerFailure.Unavailable)
     }

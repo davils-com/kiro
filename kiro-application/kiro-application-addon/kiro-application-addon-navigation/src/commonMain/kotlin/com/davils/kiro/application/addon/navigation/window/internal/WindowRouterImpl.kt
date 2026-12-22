@@ -118,16 +118,16 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     private suspend fun closed(windows: List<WindowHandleImpl>, reason: LeaveReason): WindowCloseResult {
         var isLeft = false
-        try {
-            val refusal = windows.firstNotNullOfOrNull { window -> window.router.asked(reason) }
-            isLeft = refusal == null
-            return refusal?.let { found -> WindowCloseResult.Refused(found) } ?: WindowCloseResult.Closed
+        val refusal = try {
+            val found = windows.firstNotNullOfOrNull { window -> window.router.asked(reason) }
+            isLeft = found == null
+            found
         } finally {
-            when (isLeft) {
-                true -> removed(windows = windows, reason = reason, isGuarded = true)
-                false -> windows.forEach { window -> window.stayOpen() }
-            }
+            if (!isLeft) windows.forEach { window -> window.stayOpen() }
         }
+        if (refusal != null) return WindowCloseResult.Refused(refusal)
+        removed(windows = windows, reason = reason, isGuarded = true)
+        return WindowCloseResult.Closed
     }
 
     private suspend fun focusedOn(

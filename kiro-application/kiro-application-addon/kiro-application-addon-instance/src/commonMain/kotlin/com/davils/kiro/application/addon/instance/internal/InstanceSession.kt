@@ -145,16 +145,15 @@ internal class InstanceSession(
         }
         val handed = withTimeoutOrNull(configuration.handoffTimeout) { handedOver(election) } ?: Handed.Lost
         val won = seat
-        if (won != null) return primary(won)
-        return outcomeOf(handed)
+        return won?.let { held -> primary(held) } ?: outcomeOf(handed)
     }
 
     private fun outcomeOf(handed: Handed): InstanceState = when (handed) {
-            Handed.Accepted -> accepted()
-            is Handed.Rejected -> failed(HandoffFailure.Rejected, handed.rejection)
-            is Handed.Mismatched -> mismatched(handed.protocol)
-            Handed.Lost -> failed(HandoffFailure.Unreachable, rejection = null)
-        }
+        Handed.Accepted -> accepted()
+        is Handed.Rejected -> failed(HandoffFailure.Rejected, handed.rejection)
+        is Handed.Mismatched -> mismatched(handed.protocol)
+        Handed.Lost -> failed(HandoffFailure.Unreachable, rejection = null)
+    }
 
     private fun accepted(): InstanceState {
         telemetry.handedOver(platform.isConcluding)
