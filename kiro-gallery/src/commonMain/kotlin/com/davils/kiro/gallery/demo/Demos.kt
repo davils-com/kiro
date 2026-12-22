@@ -208,9 +208,9 @@ internal val demos: List<GalleryDemo> = listOf(
                 title = "Date Picker Range · Mini Calendar · First and last day",
             ) { MiniCalendarLimitsDemo() },
             DemoSection(name = "Date Input") { DateInputDemo() },
-            DemoSection(name = "Date Input With Time") { DateInputWithTimeDemo() },
-            DemoSection(name = "Date Input Limits") { DateInputLimitsDemo() },
-            DemoSection(name = "Date Input States") { DateInputStatesDemo() },
+            DemoSection(name = "Date Input With Time", title = "Date Input · With time") { DateInputWithTimeDemo() },
+            DemoSection(name = "Date Input Limits", title = "Date Input · Limits") { DateInputLimitsDemo() },
+            DemoSection(name = "Date Input States", title = "Date Input · States") { DateInputStatesDemo() },
         ),
     ),
     GalleryDemo(
@@ -593,15 +593,12 @@ internal val demos: List<GalleryDemo> = listOf(
         category = GalleryCategory.Forms,
         sections = listOf(
             DemoSection(name = "Input") { InputDemo() },
-            DemoSection(name = "Tags Input", title = "Input · Tags") { TagsInputDemo() },
-            DemoSection(
-                name = "Tags Input Limit",
-                title = "Input · Tags with a limit and a check",
-            ) { TagsInputLimitDemo() },
-            DemoSection(name = "Tags Input Clear", title = "Input · Tags that can be cleared") { TagsInputClearDemo() },
+            DemoSection(name = "Tags Input") { TagsInputDemo() },
+            DemoSection(name = "Tags Input Limit", title = "Tags Input · Limit and check") { TagsInputLimitDemo() },
+            DemoSection(name = "Tags Input Clear", title = "Tags Input · Clearable") { TagsInputClearDemo() },
             DemoSection(
                 name = "Tags Input States",
-                title = "Input · Tags, invalid and disabled",
+                title = "Tags Input · Invalid and disabled",
             ) { TagsInputStatesDemo() },
             DemoSection(name = "Password Input", title = "Input · Password") { PasswordInputDemo() },
             DemoSection(name = "Number Input", title = "Input · Number") { NumberInputDemo() },
@@ -1203,8 +1200,14 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Combobox Values", title = "Combobox · Typed items") { ComboboxValuesDemo() },
             DemoSection(name = "Combobox Button", title = "Combobox · With button") { ComboboxButtonDemo() },
             DemoSection(name = "Autocomplete") { AutocompleteDemo() },
-            DemoSection(name = "Autocomplete First Match") { AutocompleteFirstMatchDemo() },
-            DemoSection(name = "Autocomplete No Match") { AutocompleteNoMatchDemo() },
+            DemoSection(
+                name = "Autocomplete First Match",
+                title = "Autocomplete · First match",
+            ) { AutocompleteFirstMatchDemo() },
+            DemoSection(
+                name = "Autocomplete No Match",
+                title = "Autocomplete · No match",
+            ) { AutocompleteNoMatchDemo() },
         ),
     ),
     GalleryDemo(
@@ -1481,11 +1484,14 @@ internal val demos: List<GalleryDemo> = listOf(
         sections = listOf(
             DemoSection(name = "Tooltip") { TooltipDemo() },
             DemoSection(name = "Hint") { HintDemo() },
-            DemoSection(name = "Hint Shortcut") { HintShortcutDemo() },
-            DemoSection(name = "Hint Side") { HintSideDemo() },
+            DemoSection(name = "Hint Shortcut", title = "Hint · With shortcut") { HintShortcutDemo() },
+            DemoSection(name = "Hint Side", title = "Hint · Sides") { HintSideDemo() },
             DemoSection(name = "Toggle Tooltip") { ToggleTooltipDemo() },
-            DemoSection(name = "Toggle Tooltip Link") { ToggleTooltipLinkDemo() },
-            DemoSection(name = "Toggle Tooltip Field") { ToggleTooltipFieldDemo() },
+            DemoSection(name = "Toggle Tooltip Link", title = "Toggle Tooltip · With link") { ToggleTooltipLinkDemo() },
+            DemoSection(
+                name = "Toggle Tooltip Field",
+                title = "Toggle Tooltip · In a field",
+            ) { ToggleTooltipFieldDemo() },
             DemoSection(name = "Tooltip Side", title = "Sides") { TooltipSideDemo() },
             DemoSection(name = "Tooltip Icon Button", title = "On icon buttons") { TooltipIconButtonDemo() },
             DemoSection(name = "Tooltip Shortcut", title = "With a shortcut") { TooltipShortcutDemo() },
