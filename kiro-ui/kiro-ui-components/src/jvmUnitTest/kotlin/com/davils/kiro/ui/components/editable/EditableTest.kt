@@ -317,4 +317,22 @@ class EditableTest : FunSpec({
             }
         }
     }
+
+    context("disabled field") {
+        test("ends the editing and drops the draft") {
+            var isEnabled by mutableStateOf(true)
+            val titles = runLoggingComposeUiTest<String> { log ->
+                setContent { Subject(log = log, enabled = isEnabled) }
+
+                onNodeWithText(TITLE).performClick()
+                type(RENAMED)
+                isEnabled = false
+                waitForIdle()
+                onNode(hasSetTextAction()).assertDoesNotExist()
+                onNodeWithText(TITLE).assertExists()
+            }
+
+            titles shouldBe emptyList()
+        }
+    }
 })

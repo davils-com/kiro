@@ -33,6 +33,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.direction.Direction
+import com.davils.kiro.ui.components.fixture.RightToLeft
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.text.Text
@@ -112,6 +113,22 @@ class SheetTest : FunSpec({
                     val expected = maxOf(a = windowExtent * QUARTER, b = 280.dp)
                     panelExtent.value shouldBe (expected.value plusOrMinus FIT)
                 }
+            }
+        }
+    }
+
+    context("right to left") {
+        test("opens the end sheet at the left") {
+            runComposeUiTest {
+                setContent {
+                    RightToLeft {
+                        Sheet(open = true, onOpenChange = {}, modifier = Modifier.testTag(PANEL), side = Side.End) {
+                            SheetTitle(text = TITLE)
+                        }
+                    }
+                }
+
+                onNodeWithTag(PANEL).getBoundsInRoot().left shouldBe 0.dp
             }
         }
     }

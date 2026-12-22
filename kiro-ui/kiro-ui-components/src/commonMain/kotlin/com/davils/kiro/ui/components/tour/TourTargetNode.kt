@@ -25,23 +25,28 @@ import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 internal class TourTargetNode(private var state: TourState, private var key: String) :
     Modifier.Node(),
     GlobalPositionAwareModifierNode {
-    private var bounds: Rect? = null
+    var bounds: Rect? = null
+        private set
+
+    override fun onAttach() {
+        state.owners.enter(node = this, key = key)
+    }
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
-        val placed = coordinates.boundsInRoot()
-        bounds = placed
-        state.targets[key] = placed
+        bounds = coordinates.boundsInRoot()
+        state.owners.show(node = this, key = key)
     }
 
     override fun onDetach() {
-        state.targets -= key
+        state.owners.leave(node = this, key = key)
         bounds = null
     }
 
     fun follow(state: TourState, key: String) {
-        this.state.targets -= this.key
+        if (state === this.state && key == this.key) return
+        this.state.owners.leave(node = this, key = this.key)
         this.state = state
         this.key = key
-        bounds?.let { placed -> state.targets[key] = placed }
+        state.owners.enter(node = this, key = key)
     }
 }

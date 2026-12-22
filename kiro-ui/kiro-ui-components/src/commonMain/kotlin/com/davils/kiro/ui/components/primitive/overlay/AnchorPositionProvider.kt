@@ -28,6 +28,7 @@ internal class AnchorPositionProvider(
     private val sideOffset: Int,
     private val alignOffset: Int,
     private val padding: Int,
+    private val onSide: (Physical) -> Unit = {},
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -65,6 +66,7 @@ internal class AnchorPositionProvider(
             extent = size.height,
             limit = window.height,
         )
+        onSide(Physical.Bottom.takeIf { y == below } ?: Physical.Top)
         val x = alignedStart(start = anchor.left, end = anchor.right, extent = size.width, isReversed = isRtl)
         return IntOffset(x = clamped(position = x, extent = size.width, limit = window.width), y = y)
     }
@@ -78,6 +80,7 @@ internal class AnchorPositionProvider(
             extent = size.width,
             limit = window.width,
         )
+        onSide(Physical.Right.takeIf { x == right } ?: Physical.Left)
         val y = alignedStart(start = anchor.top, end = anchor.bottom, extent = size.height, isReversed = false)
         return IntOffset(x = x, y = clamped(position = y, extent = size.height, limit = window.height))
     }

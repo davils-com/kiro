@@ -17,11 +17,14 @@
 package com.davils.kiro.ui.components.resizable.junction
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
@@ -29,6 +32,8 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.fixture.RightToLeft
+import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.resizable.ResizablePanelGroup
@@ -37,6 +42,11 @@ import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
+import kotlin.math.abs
+
+private const val QUARTER: Float = 25f
+private const val FULL: Float = 100f
+private const val NEAR: Float = 4f
 
 private const val HALF: Float = 50f
 private const val DRAG: Float = 80f
@@ -87,6 +97,35 @@ class JunctionGripTest : FunSpec({
                 grip.performKeyInput { pressKey(Key.DirectionUp) }
                 waitForIdle()
                 columns.sizes.first() shouldBeLessThan moved
+            }
+        }
+    }
+
+    context("right to left") {
+        test("lies on the crossing of the handles") {
+            runComposeUiTest {
+                setContent {
+                    RightToLeft {
+                        val inner = remember { ResizableState(listOf(HALF, HALF)) }
+                        ResizablePanelGroup(
+                            state = remember { ResizableState(listOf(QUARTER, FULL - QUARTER)) },
+                            modifier = Modifier.size(400.dp).testTag(TAG),
+                        ) {
+                            panel { Text("Tree") }
+                            panel {
+                                ResizablePanelGroup(state = inner, orientation = Orientation.Vertical) {
+                                    panel { Text("Editor") }
+                                    panel { Text("Terminal") }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val group = onNodeWithTag(TAG).fetchSemanticsNode().boundsInRoot
+                val grip = onNodeWithContentDescription(JUNCTION).fetchSemanticsNode().boundsInRoot
+                val expected = group.left + group.width * (FULL - QUARTER) / FULL
+                abs(grip.center.x - expected) shouldBeLessThan NEAR
             }
         }
     }

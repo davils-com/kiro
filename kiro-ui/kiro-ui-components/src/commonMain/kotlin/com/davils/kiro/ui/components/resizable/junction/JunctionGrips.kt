@@ -21,13 +21,15 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,19 +54,26 @@ private val columnKeys: Map<Key, Float> = mapOf(Key.DirectionRight to 1f, Key.Di
 private val rowKeys: Map<Key, Float> = mapOf(Key.DirectionDown to 1f, Key.DirectionUp to -1f)
 
 @Composable
-internal fun JunctionGrips(coordinator: ResizableCoordinator, isGripShown: Boolean, style: ResizableStyle) {
+internal fun BoxScope.JunctionGrips(coordinator: ResizableCoordinator, isGripShown: Boolean, style: ResizableStyle) {
     val tolerance = with(LocalDensity.current) { style.hitArea.toPx() }
     val junctions = junctionsOf(spots = coordinator.spots, tolerance = tolerance)
     junctions.forEach { junction ->
         key(
             junction.columns,
             junction.rows,
-        ) { JunctionGrip(junction = junction, isGripShown = isGripShown, style = style) }
+        ) {
+            JunctionGrip(
+                junction = junction,
+                isGripShown = isGripShown,
+                style = style,
+                modifier = Modifier.align(AbsoluteAlignment.TopLeft),
+            )
+        }
     }
 }
 
 @Composable
-private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: ResizableStyle) {
+private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: ResizableStyle, modifier: Modifier) {
     val latest by rememberUpdatedState(junction)
     val hit = maxOf(a = style.hitArea, b = style.gripThickness) * 2
     val drag = Modifier.pointerInput(Unit) {
@@ -95,16 +104,18 @@ private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: Resiza
     val label = style.junctionLabel
     val source = remember { MutableInteractionSource() }
     Box(
-        modifier = Modifier
-            .offset { centered(point = latest.point, size = hit.roundToPx()) }
-            .size(hit)
-            .semantics { contentDescription = label }
-            .pointerHoverIcon(moveCursor())
-            .then(drag)
-            .then(keys)
-            .focusOutline(source = source, shape = style.gripShape)
-            .focusAnchor()
-            .focusable(interactionSource = source),
+        modifier = modifier.then(
+            Modifier
+                .absoluteOffset { centered(point = latest.point, size = hit.roundToPx()) }
+                .size(hit)
+                .semantics { contentDescription = label }
+                .pointerHoverIcon(moveCursor())
+                .then(drag)
+                .then(keys)
+                .focusOutline(source = source, shape = style.gripShape)
+                .focusAnchor()
+                .focusable(interactionSource = source),
+        ),
         contentAlignment = Alignment.Center,
     ) {
         if (isGripShown) {

@@ -17,12 +17,17 @@
 package com.davils.kiro.ui.components.questionnaire
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,9 +35,13 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
+import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -185,6 +194,39 @@ class QuestionnaireTest : FunSpec({
             }
 
             submitted shouldBe mapOf(tools.key to Answer.Multiple(setOf("ssh")))
+        }
+    }
+
+    context("shortcuts") {
+        test("leave the text of a field and key chords alone") {
+            val state = QuestionnaireState(listOf(tools))
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = Theme.light()) {
+                        var text by remember { mutableStateOf("") }
+                        Questionnaire(state = state, onSubmit = {}) {
+                            QuestionnaireItem(key = tools.key) {
+                                QuestionnaireChoices {
+                                    QuestionnaireChoice(value = "ssh", shortcut = 's') { Text("SSH") }
+                                }
+                                Input(value = text, onValueChange = { text = it })
+                            }
+                        }
+                    }
+                }
+
+                onNode(hasSetTextAction()).requestFocus()
+                onNode(hasSetTextAction()).performKeyInput { pressKey(Key.S) }
+                waitForIdle()
+                state.isSelected("ssh") shouldBe false
+                onNodeWithText("SSH").requestFocus()
+                onNodeWithText("SSH").performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.S) } }
+                waitForIdle()
+                state.isSelected("ssh") shouldBe false
+                onNodeWithText("SSH").performKeyInput { pressKey(Key.S) }
+                waitForIdle()
+                state.isSelected("ssh") shouldBe true
+            }
         }
     }
 })

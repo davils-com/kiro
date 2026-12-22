@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.segmentgroup
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.Unknown
@@ -286,6 +288,49 @@ class SegmentGroupTest : FunSpec({
                 val short = onNodeWithText("Short").fetchSemanticsNode().size
                 val long = onNodeWithText("A much longer segment").fetchSemanticsNode().size
                 short.width shouldBe long.width
+            }
+        }
+    }
+
+    context("focus") {
+        test("reaches the group when its first segment is disabled and none is chosen") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        SegmentGroup(selected = "", onSelectedChange = {}, modifier = Modifier.testTag(TAG)) {
+                            segment(value = "day", enabled = false) { Text("Day") }
+                            segment(value = "week") { Text("Week") }
+                        }
+                    }
+                }
+
+                onNodeWithText("Week").requestFocus()
+                onNodeWithText("Week").assertIsFocused()
+            }
+        }
+
+        test("does not come back later for a choice that was refused") {
+            var view by mutableStateOf("day")
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Column {
+                            SegmentGroup(selected = view, onSelectedChange = {}) {
+                                segment(value = "day") { Text("Day") }
+                                segment(value = "week") { Text("Week") }
+                            }
+                            Button(onClick = {}) { Text(MONTH) }
+                        }
+                    }
+                }
+
+                onNodeWithText("Day").requestFocus()
+                onNodeWithText("Day").performKeyInput { pressKey(Key.DirectionRight) }
+                waitForIdle()
+                onNodeWithText(MONTH).requestFocus()
+                view = "week"
+                waitForIdle()
+                onNodeWithText(MONTH).assertIsFocused()
             }
         }
     }

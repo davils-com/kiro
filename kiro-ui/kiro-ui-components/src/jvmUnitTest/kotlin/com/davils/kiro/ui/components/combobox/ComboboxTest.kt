@@ -39,6 +39,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.lucide.ChevronsUpDown
@@ -193,6 +194,35 @@ class ComboboxTest : FunSpec({
                 waitForIdle()
                 onNodeWithText(NOTHING).assertDoesNotExist()
             }
+        }
+    }
+
+    context("options") {
+        test("keep the highlight on its option when others arrive") {
+            var items by mutableStateOf(listOf(REMIX, ASTRO))
+            val chosen = runLoggingComposeUiTest<String> { log ->
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Combobox(
+                            items = items,
+                            selected = null,
+                            onSelectedChange = log,
+                            label = { framework -> framework },
+                            placeholder = PLACEHOLDER,
+                        )
+                    }
+                }
+
+                onNodeWithText(PLACEHOLDER).performClick()
+                waitForIdle()
+                onNode(hasSetTextAction()).performKeyInput { pressKey(Key.DirectionDown) }
+                items = listOf(NUXT, REMIX, ASTRO)
+                waitForIdle()
+                onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Enter) }
+                waitForIdle()
+            }
+
+            chosen shouldBe listOf(ASTRO)
         }
     }
 })

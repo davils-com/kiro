@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -88,13 +89,13 @@ public fun Menubar(
         controllers = controllers,
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl,
         state = MenubarState(
-            open = { open },
-            focused = { focused },
+            open = { open?.takeIf { index -> index in menus.indices } },
+            focused = { focused?.takeIf { index -> index in menus.indices } },
             onOpen = show,
             onFocus = { index -> focused = index },
         ),
     )
-    LaunchedEffect(focused) { focused?.let { index -> requesters[index].requestFocus() } }
+    LaunchedEffect(focused) { focused?.let { index -> requesters.getOrNull(index)?.requestFocus() } }
     Row(
         modifier = modifier.then(
             Modifier
@@ -114,9 +115,10 @@ public fun Menubar(
                     focusRequester = requesters[index],
                     style = style,
                     onHover = { isOver ->
-                        pointed = index.takeIf { isOver } ?: pointed?.takeUnless { it == index }
+                        pointed = pointed.after(index = index, isTaken = isOver)
                         if (isOver && open != null && menu.isEnabled) show(index)
                     },
+                    onFocus = { isFocused -> focused = focused.after(index = index, isTaken = isFocused) },
                     onClick = { show(index.takeUnless { open == index }) },
                 )
                 MenubarContent(
@@ -130,6 +132,11 @@ public fun Menubar(
             }
         }
     }
+}
+
+private fun Int?.after(index: Int, isTaken: Boolean): Int? {
+    if (isTaken) return index
+    return this?.takeUnless { held -> held == index }
 }
 
 @Composable
@@ -167,6 +174,7 @@ private fun MenubarTrigger(
     focusRequester: FocusRequester,
     style: MenubarStyle,
     onHover: (Boolean) -> Unit,
+    onFocus: (Boolean) -> Unit,
     onClick: () -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -188,6 +196,7 @@ private fun MenubarTrigger(
             .alpha(disabledAlphaOf(isDisabled = !menu.isEnabled, alpha = style.menu.disabledAlpha))
             .surface(shape = style.triggerShape, color = container)
             .focusRequester(focusRequester)
+            .onFocusChanged { focus -> onFocus(focus.isFocused) }
             .hoverable(interactionSource = source, enabled = menu.isEnabled)
             .expandable(isExpanded = isOpen, enabled = menu.isEnabled) { onClick() }
             .then(click)

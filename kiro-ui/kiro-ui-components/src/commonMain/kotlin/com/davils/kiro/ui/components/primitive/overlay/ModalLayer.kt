@@ -25,7 +25,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -53,6 +55,7 @@ internal fun ModalLayer(
 ) {
     val presence = remember { MutableTransitionState(false) }
     val bond = remember { PaneBond() }
+    val dismiss by rememberUpdatedState(onDismiss)
     presence.targetState = isOpen
     val isShown = presence.currentState || presence.targetState
     if (!isShown) return
@@ -77,7 +80,7 @@ internal fun ModalLayer(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(scrim)
-                        .pointerInput(isScrimDismissing) { detectTapGestures { if (isScrimDismissing) onDismiss() } },
+                        .pointerInput(isScrimDismissing) { detectTapGestures { if (isScrimDismissing) dismiss() } },
                 )
             }
             transition.AnimatedVisibility(

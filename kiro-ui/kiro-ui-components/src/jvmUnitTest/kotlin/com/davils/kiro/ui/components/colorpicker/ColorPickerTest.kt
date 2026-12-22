@@ -62,6 +62,9 @@ import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
+private const val PURE_RED: String = "#FF0000"
+private const val UNREADABLE: String = "zz"
+
 private const val AREA: String = "Saturation and brightness"
 private const val HUE: String = "Hue"
 private const val ALPHA: String = "Opacity"
@@ -347,6 +350,28 @@ class ColorPickerTest : FunSpec({
                 pixels[BOTTOM_X, BOTTOM_Y].red shouldBeLessThan WEAK
                 pixels[CHECKER_X, CHECKER_Y + TRACK_Y.toInt() + TRACK_Y.toInt()].green shouldBeGreaterThan STRONG
             }
+        }
+    }
+
+    context("outer value") {
+        test("is what a refused text leaves behind") {
+            var color by mutableStateOf(Color.Red)
+            val committed = runLoggingComposeUiTest<Color> { log ->
+                setContent {
+                    Themed {
+                        ColorPicker(value = color, onValueChange = { color = it }, onValueCommit = log)
+                    }
+                }
+
+                onNode(hasSetTextAction()).performTextReplacement(PURE_RED)
+                color = Color.Blue
+                waitForIdle()
+                onNode(hasSetTextAction()).performTextReplacement(UNREADABLE)
+                onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Enter) }
+                waitForIdle()
+            }
+
+            committed.last() shouldBe Color.Blue
         }
     }
 })

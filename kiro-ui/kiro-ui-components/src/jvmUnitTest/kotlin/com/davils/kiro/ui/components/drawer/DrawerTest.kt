@@ -21,13 +21,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.fixture.RightToLeft
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.primitive.overlay.Side
@@ -143,6 +148,68 @@ class DrawerTest : FunSpec({
                 val full = onNodeWithTag(PANEL).getBoundsInRoot()
                 (full.bottom - full.top).value shouldBe ((halfHeight * 2).value plusOrMinus FIT)
             }
+        }
+    }
+
+    context("released drawer") {
+        test("comes back when the caller keeps it open") {
+            listOf(Side.End, Side.Bottom).forEach { side ->
+                runComposeUiTest {
+                    setContent {
+                        Themed(theme = reducedMotion) {
+                            Drawer(open = true, onOpenChange = {}, modifier = Modifier.testTag(PANEL), side = side) {
+                                DrawerHeader { DrawerTitle(text = TITLE) }
+                            }
+                        }
+                    }
+
+                    val resting = onNodeWithTag(PANEL).getBoundsInRoot()
+                    onNodeWithText(TITLE).performMouseInput {
+                        moveTo(center)
+                        press()
+                        moveBy(Offset(x = UP, y = UP))
+                        release()
+                    }
+                    waitForIdle()
+
+                    onNodeWithTag(PANEL).getBoundsInRoot() shouldBe resting
+                }
+            }
+        }
+
+        test("lies on the side of its reading direction with the handle at its inner edge") {
+            runComposeUiTest {
+                setContent {
+                    RightToLeft {
+                        val style = drawerStyle().copy(handleColor = Color.Red)
+                        Drawer(
+                            open = true,
+                            onOpenChange = {},
+                            modifier = Modifier.testTag(PANEL),
+                            side = Side.End,
+                            style = style,
+                        ) { DrawerTitle(text = TITLE) }
+                    }
+                }
+
+                val panel = onNodeWithTag(PANEL)
+                val pixels = panel.captureToImage().toPixelMap()
+                val middle = pixels.height / 2
+
+                panel.getBoundsInRoot().left shouldBe 0.dp
+                (pixels.width / 2 until pixels.width).any { x -> pixels[x, middle] == Color.Red } shouldBe true
+                (0 until pixels.width / 2).any { x -> pixels[x, middle] == Color.Red } shouldBe false
+            }
+        }
+
+        test("keeps its share of the window when that grows") {
+            val snaps = DrawerSnaps(points = listOf(HALF, 1f))
+            snaps.measure(FAR)
+            snaps.drag(FAR * HALF)
+
+            snaps.measure(FAR * 2)
+
+            snaps.shown shouldBe FAR * 2
         }
     }
 })

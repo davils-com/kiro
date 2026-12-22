@@ -25,16 +25,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -43,7 +38,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
+import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
+import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
 import com.davils.kiro.ui.components.primitive.roving.rovingKeys
+import com.davils.kiro.ui.components.primitive.roving.rovingStop
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -58,25 +56,20 @@ internal fun ColorSwatches(
     enabled: Boolean,
     style: ColorPickerStyle,
 ) {
-    val requesters = remember(colors.size) { List(colors.size) { FocusRequester() } }
-    var focused by remember { mutableIntStateOf(-1) }
-    var pending by remember { mutableIntStateOf(-1) }
+    val available = List(colors.size) { enabled }
+    val stop = rovingStop(preferred = chosen, isEnabled = available)
+    val roving = rememberRovingFocus(count = colors.size)
     val keys = Modifier.rovingKeys(
         orientation = Orientation.Horizontal,
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl,
-        isEnabled = { List(colors.size) { enabled } },
-        current = { focused.takeIf { index -> index >= 0 } ?: chosen },
+        isEnabled = { available },
+        current = { roving.focused.takeIf { index -> index >= 0 } ?: stop },
         onTarget = { index ->
-            pending = index
+            roving.ask(index)
             onChoose(colors[index])
         },
     )
-    LaunchedEffect(key1 = pending, key2 = chosen) {
-        if (pending == chosen && chosen >= 0) {
-            requesters[chosen].requestFocus()
-            pending = -1
-        }
-    }
+    RovingFocusEffect(roving = roving, stop = chosen)
     FlowRow(
         modifier = Modifier.selectableGroup().then(keys),
         horizontalArrangement = Arrangement.spacedBy(style.swatchGap),
@@ -87,12 +80,10 @@ internal fun ColorSwatches(
                 color = color,
                 label = labelOf(color),
                 isSelected = index == chosen,
-                isTabbable = index == maxOf(a = chosen, b = 0),
+                isTabbable = index == stop,
                 enabled = enabled,
                 style = style,
-                modifier = Modifier
-                    .focusRequester(requesters[index])
-                    .onFocusChanged { focus -> if (focus.isFocused) focused = index },
+                modifier = roving.item(index),
                 onSelect = { onChoose(color) },
             )
         }

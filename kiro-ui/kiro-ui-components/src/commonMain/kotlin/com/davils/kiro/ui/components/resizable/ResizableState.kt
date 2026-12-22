@@ -84,6 +84,7 @@ public class ResizableState(initialSizes: List<Float>) {
      */
     public fun collapse(panel: Int) {
         val target = panels.getOrNull(panel)?.takeIf { it.isCollapsible } ?: return
+        if (isCollapsed(panel)) return
         restored = restored + (panel to sizes[panel])
         moveTo(panel = panel, size = target.collapsedSize, limits = limitsOf(collapsing = panel))
     }

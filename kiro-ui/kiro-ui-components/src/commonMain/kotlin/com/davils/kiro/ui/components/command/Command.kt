@@ -31,11 +31,14 @@ import com.davils.kiro.ui.components.command.search.SearchList
 import com.davils.kiro.ui.components.command.search.SearchLook
 import com.davils.kiro.ui.components.command.search.SearchSection
 import com.davils.kiro.ui.components.command.search.entriesOf
+import com.davils.kiro.ui.components.menu.HighlightKeeping
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuKeys
+import com.davils.kiro.ui.components.menu.highlightAfter
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
 import com.davils.kiro.ui.components.primitive.overlay.panel
+import com.davils.kiro.ui.components.primitive.roving.RovingMove
 import com.davils.kiro.ui.components.tabs.Tabs
 import com.davils.kiro.ui.components.tabs.TabsVariant
 import com.davils.kiro.ui.components.text.Text
@@ -99,7 +102,12 @@ internal fun CommandLayout(
     val sections = searchSectionsOf(visible)
     val entries = entriesOf(sections)
     val controller = remember { MenuController() }
-    LaunchedEffect(state.query, state.path, state.tab) { controller.highlighted = 0.takeIf { entries.isNotEmpty() } }
+    HighlightKeeping(
+        controller = controller,
+        entries = entries,
+        subject = listOf(state.query, state.path, state.tab),
+        start = highlightAfter(entries = entries, current = null, move = RovingMove.First),
+    )
     LaunchedEffect(controller.openSub) { openPage(controller = controller, items = items, state = state) }
     val menuKeys = MenuKeys(
         entries = entries,

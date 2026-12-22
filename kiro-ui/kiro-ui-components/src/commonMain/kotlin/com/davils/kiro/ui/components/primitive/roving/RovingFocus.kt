@@ -32,6 +32,10 @@ import androidx.compose.ui.focus.onFocusChanged
 internal class RovingFocus(count: Int) {
     private val requesters: List<FocusRequester> = List(count) { FocusRequester() }
 
+    private var holder: Int = -1
+
+    private var shown: Int = -1
+
     var focused: Int by mutableIntStateOf(-1)
         private set
 
@@ -52,7 +56,7 @@ internal class RovingFocus(count: Int) {
 
     fun item(index: Int): Modifier = Modifier
         .focusRequester(requesters[index])
-        .onFocusChanged { focus -> if (focus.hasFocus) reach(index) }
+        .onFocusChanged { focus -> follow(index = index, isHeld = focus.hasFocus) }
 
     fun settle(stop: Int) {
         if (pending != stop || stop !in requesters.indices) return
@@ -60,7 +64,20 @@ internal class RovingFocus(count: Int) {
         pending = -1
     }
 
+    fun show(stop: Int) {
+        shown = stop
+    }
+
+    private fun follow(index: Int, isHeld: Boolean) {
+        if (isHeld) reach(index)
+        val isLeft = !isHeld && holder == index
+        if (!isLeft) return
+        holder = -1
+        if (pending != shown) pending = -1
+    }
+
     private fun reach(index: Int) {
+        holder = index
         focused = index
         stop = index
     }
@@ -71,6 +88,7 @@ internal fun rememberRovingFocus(count: Int): RovingFocus = remember(count) { Ro
 
 @Composable
 internal fun RovingFocusEffect(roving: RovingFocus, stop: Int) {
+    roving.show(stop)
     LaunchedEffect(key1 = roving.pending, key2 = stop) { roving.settle(stop) }
 }
 

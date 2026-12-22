@@ -765,3 +765,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI effects: `Cursor`, `AnimatedCursor`, `PixelImage` and `AnimatedTestimonials` follow the layout direction.
 - UI window: A window inside another one keeps its own focus regions and tells its own keyboard from its own pointer,
   and the line of a splash panel is at its end from right to left.
+- UI components: `Drawer`, `Sheet`, `ContextMenu`, `Trace` and the crossing grip of resizable panels lie on the right
+  side from right to left, and a dragged `Drawer` comes back when it stays open.
+- UI components: `NavigationMenu` and `Menubar` survive an entry that disappears, a click on the open trigger closes its
+  panel, and the arrow keys of a `Menubar` go on from the focused trigger.
+- UI components: `ColorPicker` commits the shown color after a text it cannot read, and `DateInput` keeps the edit of a
+  value outside of its limits.
+- UI components: A panel of `ResizablePanelGroup` that is collapsed twice remembers its size, and a dialog calls the
+  callback of the last composition.
+- UI components: `SegmentGroup` and the swatches of `ColorPicker` take the focus when the first choice is disabled, and
+  a refused choice no longer takes the focus back later.
+- UI components: `Combobox` and `Command` keep the highlight on its item when others arrive, and start at the first item
+  that can be run.
+- UI components: The shortcuts of a `Questionnaire` leave text fields and key chords alone, and a disabled `Editable`
+  ends its editing.
+- UI components: The arrow of a `Tooltip` points at its trigger on the side it had to change to, a tooltip closed under
+  the pointer opens again, and only the inner one of two nested `ContextMenu`s opens.
+- UI components: A target of a `Tour` stays when another element with the same key replaces it.
+- UI components: The scrollbar of a `ScrollArea` no longer flickers where the content fits only beside it.

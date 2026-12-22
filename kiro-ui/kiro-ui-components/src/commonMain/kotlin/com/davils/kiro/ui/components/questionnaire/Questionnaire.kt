@@ -27,11 +27,15 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.focus.LocalInputModality
 
 /**
  * Asks a list of questions one at a time, as a column of a progress, the current question and its buttons.
@@ -60,9 +64,12 @@ public fun Questionnaire(
         style,
         onSubmit,
     ) { QuestionnaireContext(state = state, style = style, onSubmit = onSubmit) }
+    val modality = LocalInputModality.current
     val shortcuts = Modifier.onKeyEvent { event ->
         val value = context.shortcuts[event.utf16CodePoint.toChar().lowercaseChar()]
-        val isShortcut = event.type == KeyEventType.KeyDown && value != null
+        val isTyped = modality?.isTextInput(event) == true
+        val isChord = event.isCtrlPressed || event.isAltPressed || event.isMetaPressed
+        val isShortcut = event.type == KeyEventType.KeyDown && value != null && !isTyped && !isChord
         value?.takeIf { isShortcut }?.let { chosen -> state.select(chosen) }
         isShortcut
     }

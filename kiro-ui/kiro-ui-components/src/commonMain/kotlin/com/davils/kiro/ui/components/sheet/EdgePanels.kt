@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.sheet
 
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -30,8 +31,8 @@ import kotlin.math.roundToInt
 internal fun alignmentOf(physical: Physical): Alignment = when (physical) {
     Physical.Top -> Alignment.TopCenter
     Physical.Bottom -> Alignment.BottomCenter
-    Physical.Left -> Alignment.CenterStart
-    Physical.Right -> Alignment.CenterEnd
+    Physical.Left -> AbsoluteAlignment.CenterLeft
+    Physical.Right -> AbsoluteAlignment.CenterRight
 }
 
 internal fun Modifier.edgeSized(physical: Physical, fraction: Float, minSize: Dp): Modifier = layout {

@@ -20,8 +20,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -55,6 +57,7 @@ internal fun OverlayPopup(
     if (!isShown) return
     val density = LocalDensity.current
     val physical = physicalSideOf(side = placement.side, isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
+    val side = remember { mutableStateOf(physical) }
     val provider = with(density) {
         AnchorPositionProvider(
             side = placement.side,
@@ -62,6 +65,7 @@ internal fun OverlayPopup(
             sideOffset = placement.sideOffset.roundToPx(),
             alignOffset = placement.alignOffset.roundToPx(),
             padding = placement.collisionPadding.roundToPx(),
+            onSide = { placed -> side.value = placed },
         )
     }
     val motion = theme.motion
@@ -86,7 +90,11 @@ internal fun OverlayPopup(
                 visibleState = presence,
                 enter = transitions.enter,
                 exit = transitions.exit,
-            ) { key(openings.intValue) { OutsideField(content) } }
+            ) {
+                key(openings.intValue) {
+                    CompositionLocalProvider(LocalOverlaySide provides side) { OutsideField(content) }
+                }
+            }
         }
     }
 }

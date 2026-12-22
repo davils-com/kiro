@@ -31,6 +31,7 @@ internal class DateEntry(private var frame: DateFrame) {
         private set
 
     private var typing: DigitEntry? = null
+    private var settled: LocalDateTime? = null
 
     val value: LocalDateTime?
         get() = parts.value(frame.segments)?.takeIf(frame::accepts)
@@ -42,8 +43,12 @@ internal class DateEntry(private var frame: DateFrame) {
         get() = frame.segments.firstOrNull { segment -> parts[segment] == null } ?: frame.segments.firstOrNull()
 
     fun bind(value: LocalDateTime?, frame: DateFrame) {
+        val before = this.value
         this.frame = frame
-        if (value != this.value) parts = DateParts.of(value = value, segments = frame.segments)
+        val after = this.value
+        val isReframed = before != after && value != after
+        if (value != settled || isReframed) parts = DateParts.of(value = value, segments = frame.segments)
+        settled = value
     }
 
     fun focus(segment: DateSegment, isFocused: Boolean) {
@@ -84,7 +89,9 @@ internal class DateEntry(private var frame: DateFrame) {
         val before = value
         parts = next
         val after = value
-        if (after != before) frame.onValueChange(after)
+        if (after == before) return
+        settled = after
+        frame.onValueChange(after)
     }
 
     override fun toString(): String = "DateEntry(isFocused=${focused != null})"

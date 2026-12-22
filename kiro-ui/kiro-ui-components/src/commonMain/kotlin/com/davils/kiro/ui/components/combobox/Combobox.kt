@@ -58,6 +58,7 @@ import com.davils.kiro.ui.components.command.search.SearchLook
 import com.davils.kiro.ui.components.command.search.SearchSection
 import com.davils.kiro.ui.components.command.search.ranked
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.menu.HighlightKeeping
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuKeys
@@ -228,9 +229,12 @@ private fun <T> ComboboxPanel(
         ) { onPick(item) }
     }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    LaunchedEffect(
-        query,
-    ) { controller.highlighted = initialHighlight(shown = shown, selected = selected, query = query) }
+    HighlightKeeping(
+        controller = controller,
+        entries = entries,
+        subject = query,
+        start = initialHighlight(shown = shown, selected = selected, query = query),
+    )
     val keys = MenuKeys(
         entries = entries,
         controller = controller,

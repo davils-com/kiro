@@ -19,9 +19,14 @@ package com.davils.kiro.ui.components.scrollarea.scrollbar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.delay
+
+private const val CALM_MILLIS: Long = 250
 
 @Composable
 internal fun ScrollState.overflows(): Boolean {
@@ -33,4 +38,15 @@ internal fun ScrollState.overflows(): Boolean {
 internal fun LazyListState.overflows(): Boolean {
     val isOverflowing by remember(this) { derivedStateOf { canScrollForward || canScrollBackward } }
     return isOverflowing
+}
+
+@Composable
+internal fun steadied(isOverflowing: Boolean, area: IntSize): Boolean {
+    val memory = remember(area) { OverflowMemory() }
+    val isShown = memory.follow(isOverflowing)
+    LaunchedEffect(memory, isOverflowing) {
+        delay(CALM_MILLIS)
+        memory.calm()
+    }
+    return isShown
 }

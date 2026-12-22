@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.collapsible.Collapsible
 import com.davils.kiro.ui.components.collapsible.CollapsibleContent
 import com.davils.kiro.ui.components.collapsible.CollapsibleScope
@@ -282,10 +283,11 @@ public fun CollapsibleScope.TraceCollapsibleContent(
 
 private fun startLine(color: Color): Modifier = Modifier.drawBehind {
     val stroke = 1f * density
+    val x = (size.width - stroke / 2).takeIf { layoutDirection == LayoutDirection.Rtl } ?: stroke / 2
     drawLine(
         color = color,
-        start = Offset(x = stroke / 2, y = 0f),
-        end = Offset(x = stroke / 2, y = size.height),
+        start = Offset(x = x, y = 0f),
+        end = Offset(x = x, y = size.height),
         strokeWidth = stroke,
     )
 }

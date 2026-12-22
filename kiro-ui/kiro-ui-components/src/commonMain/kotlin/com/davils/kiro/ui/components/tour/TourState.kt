@@ -70,6 +70,8 @@ public class TourState(steps: List<TourStep>) {
 
     internal val targets: SnapshotStateMap<String, Rect> = mutableStateMapOf()
 
+    internal val owners: TourOwners = TourOwners(targets)
+
     internal var area: Rect by mutableStateOf(Rect.Zero)
 
     /**

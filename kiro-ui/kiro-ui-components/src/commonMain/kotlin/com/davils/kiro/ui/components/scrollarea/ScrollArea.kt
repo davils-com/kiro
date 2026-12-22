@@ -24,9 +24,16 @@ import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.v2.ScrollbarAdapter
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.components.scrollarea.scrollbar.ScrollFrame
 import com.davils.kiro.ui.components.scrollarea.scrollbar.overflows
+import com.davils.kiro.ui.components.scrollarea.scrollbar.steadied
 import com.davils.kiro.ui.components.scrollarea.scrollbar.wheelProxy
 
 /**
@@ -79,10 +86,11 @@ internal fun ScrollAreaLayout(
     val isOnlyHorizontalOverflowing = !verticalState.overflows() && horizontalState.overflows()
     val isWheelHorizontal = isHorizontal && (!isVertical || isOnlyHorizontalOverflowing)
     val wheel = wheelProxy(target = horizontalState, isEnabled = isWheelHorizontal)
+    var area by remember { mutableStateOf(IntSize.Zero) }
     ScrollFrame(
-        vertical = adapterOf(state = verticalState, isScrollable = isVertical),
-        horizontal = adapterOf(state = horizontalState, isScrollable = isHorizontal),
-        modifier = modifier,
+        vertical = adapterOf(state = verticalState, isScrollable = isVertical, area = area),
+        horizontal = adapterOf(state = horizontalState, isScrollable = isHorizontal, area = area),
+        modifier = modifier.onSizeChanged { size -> area = size },
         style = style,
     ) { gutter ->
         val vertical = Modifier.verticalScroll(verticalState).takeIf { isVertical } ?: Modifier
@@ -94,8 +102,8 @@ internal fun ScrollAreaLayout(
 }
 
 @Composable
-private fun adapterOf(state: ScrollState, isScrollable: Boolean): ScrollbarAdapter? {
-    val isShown = isScrollable && state.overflows()
-    if (!isShown) return null
+private fun adapterOf(state: ScrollState, isScrollable: Boolean, area: IntSize): ScrollbarAdapter? {
+    val isShown = steadied(isOverflowing = state.overflows(), area = area)
+    if (!isShown || !isScrollable) return null
     return rememberScrollbarAdapter(state)
 }

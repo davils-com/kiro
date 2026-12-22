@@ -16,12 +16,17 @@
 
 package com.davils.kiro.ui.components.tour
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.SnapSpec
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -424,6 +429,32 @@ class TourTest : FunSpec({
                 waitForIdle()
                 onNodeWithText("Step 1 of 1").assertExists()
                 onNodeWithText(DONE).assertExists()
+            }
+        }
+    }
+
+    context("target") {
+        test("stays when another element took its place before it went") {
+            val state = newState()
+            var isMoved by mutableStateOf(false)
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Row {
+                            val target = Modifier.tourTarget(state = state, key = SEARCH)
+                            val place = Modifier.size(50.dp)
+                            Box(modifier = place) { if (isMoved) Box(modifier = target.size(20.dp)) }
+                            Crossfade(targetState = isMoved, modifier = place) { hasGone ->
+                                if (!hasGone) Box(modifier = target.size(10.dp))
+                            }
+                        }
+                    }
+                }
+
+                waitForIdle()
+                isMoved = true
+                waitForIdle()
+                state.targets[SEARCH]?.width shouldBe with(density) { 20.dp.toPx() }
             }
         }
     }

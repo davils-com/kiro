@@ -16,7 +16,6 @@
 
 package com.davils.kiro.ui.components.drawer
 
-import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.draggable
@@ -36,10 +35,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -71,6 +73,8 @@ import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusScope
 import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 import kotlin.math.roundToInt
+
+private const val ANSWER_FRAMES: Int = 2
 
 /**
  * A modal panel that slides in from an edge of the window over a scrim and can be dragged away.
@@ -116,6 +120,7 @@ public fun Drawer(
             LocalDrawerPhysical provides physical,
         ) {
             DrawerPanel(
+                isOpen = open,
                 physical = physical,
                 modifier = modifier,
                 style = style,
@@ -128,6 +133,7 @@ public fun Drawer(
 
 @Composable
 private fun DrawerPanel(
+    isOpen: Boolean,
     physical: Physical,
     modifier: Modifier,
     style: DrawerStyle,
@@ -138,6 +144,7 @@ private fun DrawerPanel(
     val face = Modifier.surface(shape = shape, color = style.container, border = style.border)
     if (isVertical(physical)) {
         EdgeDrawer(
+            isOpen = isOpen,
             physical = physical,
             modifier = modifier,
             face = face,
@@ -148,6 +155,7 @@ private fun DrawerPanel(
         return
     }
     SideDrawer(
+        isOpen = isOpen,
         physical = physical,
         modifier = modifier,
         face = face,
@@ -159,6 +167,7 @@ private fun DrawerPanel(
 
 @Composable
 private fun EdgeDrawer(
+    isOpen: Boolean,
     physical: Physical,
     modifier: Modifier,
     face: Modifier,
@@ -167,13 +176,19 @@ private fun EdgeDrawer(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val snaps = remember(style.snapPoints) { DrawerSnaps(points = style.snapPoints) }
+    val isStillOpen by rememberUpdatedState(isOpen)
     val sign = dismissSignOf(physical)
     val spring = theme.spatialSpring<Float>()
     val drag = Modifier.draggable(
         state = rememberDraggableState { delta -> snaps.drag(-delta * sign) },
         orientation = orientationOf(physical),
-        onDragStopped = { settle(snaps = snaps, style = style, spec = spring, onDismiss = onDismiss) },
+        onDragStopped = {
+            val target = snaps.targetOf(style.dismissFraction)
+            target?.let { stop -> snaps.settle(target = stop, spec = spring) }
+            if (target == null && isRefused(onDismiss = onDismiss) { isStillOpen }) snaps.rest(spring)
+        },
     )
+    LaunchedEffect(isOpen) { if (isOpen && snaps.isAway) snaps.rest(spring) }
     val handle: @Composable () -> Unit = { DrawerHandle(isVertical = true, style = style) }
     Column(
         modifier = modifier.then(
@@ -193,6 +208,7 @@ private fun EdgeDrawer(
 
 @Composable
 private fun SideDrawer(
+    isOpen: Boolean,
     physical: Physical,
     modifier: Modifier,
     face: Modifier,
@@ -204,21 +220,21 @@ private fun SideDrawer(
     var extent by remember { mutableFloatStateOf(1f) }
     val sign = dismissSignOf(physical)
     val spring = theme.spatialSpring<Float>()
+    val isStillOpen by rememberUpdatedState(isOpen)
+    val rest: suspend () -> Unit = {
+        animate(initialValue = offset, targetValue = 0f, animationSpec = spring) { value, _ -> offset = value }
+    }
     val drag = Modifier.draggable(
         state = rememberDraggableState { delta -> offset = (offset + delta * sign).coerceAtLeast(0f) },
         orientation = orientationOf(physical),
         onDragStopped = {
             val isFar = offset > extent * style.dismissFraction
-            if (isFar) onDismiss()
-            if (!isFar) {
-                animate(
-                    initialValue = offset,
-                    targetValue = 0f,
-                    animationSpec = spring,
-                ) { value, _ -> offset = value }
-            }
+            val isKept = !isFar || isRefused(onDismiss = onDismiss) { isStillOpen }
+            if (isKept) rest()
         },
     )
+    LaunchedEffect(isOpen) { if (isOpen) rest() }
+    val isFirst = isHandleFirst(physical) != (LocalLayoutDirection.current == LayoutDirection.Rtl)
     val handle: @Composable () -> Unit = { DrawerHandle(isVertical = false, style = style) }
     Row(
         modifier = modifier.then(
@@ -231,24 +247,16 @@ private fun SideDrawer(
                 .focusScope(state = rememberFocusScopeState(), isEntered = true),
         ),
     ) {
-        if (isHandleFirst(physical)) handle()
+        if (isFirst) handle()
         Column(modifier = Modifier.weight(1f), content = content)
-        if (!isHandleFirst(physical)) handle()
+        if (!isFirst) handle()
     }
 }
 
-private suspend fun settle(
-    snaps: DrawerSnaps,
-    style: DrawerStyle,
-    spec: FiniteAnimationSpec<Float>,
-    onDismiss: () -> Unit,
-) {
-    val target = snaps.targetOf(style.dismissFraction)
-    if (target == null) {
-        onDismiss()
-        return
-    }
-    snaps.settle(target = target, spec = spec)
+private suspend fun isRefused(onDismiss: () -> Unit, isStillOpen: () -> Boolean): Boolean {
+    onDismiss()
+    repeat(ANSWER_FRAMES) { withFrameNanos {} }
+    return isStillOpen()
 }
 
 private fun Modifier.snapped(snaps: DrawerSnaps, inset: Dp): Modifier = layout { measurable, constraints ->

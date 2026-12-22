@@ -17,13 +17,14 @@
 package com.davils.kiro.ui.components.contextmenu
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -76,7 +77,9 @@ public fun ContextMenu(
             while (true) {
                 val event = awaitPointerEvent()
                 val isSecondary = event.type == PointerEventType.Press && event.buttons.isSecondaryPressed
-                if (isSecondary) {
+                val isTaken = event.changes.any { change -> change.isConsumed }
+                if (isSecondary && !isTaken) {
+                    event.changes.forEach { change -> change.consume() }
                     position = event.changes.first().position
                     isOpen = true
                 }
@@ -85,8 +88,9 @@ public fun ContextMenu(
     }
     Box(modifier = modifier.then(press)) {
         content()
-        val anchor = Modifier.offset { IntOffset(x = position.x.roundToInt(), y = position.y.roundToInt()) }
-        Box(modifier = anchor.size(0.dp)) {
+        val anchor = Modifier.align(AbsoluteAlignment.TopLeft)
+        val placed = anchor.absoluteOffset { IntOffset(x = position.x.roundToInt(), y = position.y.roundToInt()) }
+        Box(modifier = placed.size(0.dp)) {
             OverlayPopup(
                 isOpen = isOpen,
                 placement = Placement(side = Side.End, align = Align.Start, sideOffset = 0.dp),

@@ -26,6 +26,8 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -36,6 +38,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -117,6 +120,30 @@ class DialogTest : FunSpec({
                 waitForIdle()
                 onNodeWithText(TITLE).assertDoesNotExist()
             }
+        }
+    }
+
+    context("scrim") {
+        test("calls the callback of the last composition") {
+            var turn by mutableStateOf(1)
+            val told = runLoggingComposeUiTest<Int> { log ->
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        val current = turn
+                        Dialog(open = true, onOpenChange = { log(current) }, isCloseButtonShown = false) { Text(TITLE) }
+                    }
+                }
+
+                val scrim = onAllNodes(isRoot()).onLast()
+                scrim.performMouseInput { moveTo(Offset(x = 1f, y = 1f)) }
+                turn = 2
+                waitForIdle()
+                val layer = onAllNodes(isRoot()).onLast()
+                layer.performMouseInput { click(Offset(x = 2f, y = 2f)) }
+                waitForIdle()
+            }
+
+            told shouldBe listOf(2)
         }
     }
 })

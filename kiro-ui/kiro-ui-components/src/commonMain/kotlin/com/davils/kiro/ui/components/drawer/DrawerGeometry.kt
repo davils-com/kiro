@@ -17,8 +17,8 @@
 package com.davils.kiro.ui.components.drawer
 
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -32,24 +32,39 @@ internal fun shapeOf(physical: Physical, radius: Dp): Shape {
     val square = CornerSize(0.dp)
     return when (physical) {
         Physical.Bottom -> {
-            RoundedCornerShape(
-                topStart = round,
-                topEnd = round,
-                bottomEnd = square,
-                bottomStart = square,
+            AbsoluteRoundedCornerShape(
+                topLeft = round,
+                topRight = round,
+                bottomRight = square,
+                bottomLeft = square,
             )
         }
 
         Physical.Top -> {
-            RoundedCornerShape(topStart = square, topEnd = square, bottomEnd = round, bottomStart = round)
+            AbsoluteRoundedCornerShape(
+                topLeft = square,
+                topRight = square,
+                bottomRight = round,
+                bottomLeft = round,
+            )
         }
 
         Physical.Left -> {
-            RoundedCornerShape(topStart = square, topEnd = round, bottomEnd = round, bottomStart = square)
+            AbsoluteRoundedCornerShape(
+                topLeft = square,
+                topRight = round,
+                bottomRight = round,
+                bottomLeft = square,
+            )
         }
 
         Physical.Right -> {
-            RoundedCornerShape(topStart = round, topEnd = square, bottomEnd = square, bottomStart = round)
+            AbsoluteRoundedCornerShape(
+                topLeft = round,
+                topRight = square,
+                bottomRight = square,
+                bottomLeft = round,
+            )
         }
     }
 }

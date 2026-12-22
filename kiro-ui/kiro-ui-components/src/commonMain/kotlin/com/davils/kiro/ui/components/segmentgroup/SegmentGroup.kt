@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,10 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -58,7 +54,10 @@ import com.davils.kiro.ui.components.primitive.interaction.collectInteractionSta
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.interaction.pressableCursor
 import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
+import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
+import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
 import com.davils.kiro.ui.components.primitive.roving.rovingKeys
+import com.davils.kiro.ui.components.primitive.roving.rovingStop
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.accessibility.scaledWithText
@@ -100,26 +99,21 @@ public fun <T> SegmentGroup(
 ) {
     val entries = SegmentGroupScopeImpl<T>().apply(content).entries
     val chosen = entries.indexOfFirst { entry -> entry.value == selected }
-    val requesters = remember(entries.size) { List(entries.size) { FocusRequester() } }
+    val available = entries.map { entry -> entry.isEnabled && enabled }
+    val stop = rovingStop(preferred = chosen, isEnabled = available)
+    val roving = rememberRovingFocus(count = entries.size)
     val edges = remember { mutableStateOf(emptyList<IndicatorEdges>()) }
-    var focused by remember { mutableIntStateOf(-1) }
-    var pending by remember { mutableIntStateOf(-1) }
     val keys = Modifier.rovingKeys(
         orientation = orientation,
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl,
-        isEnabled = { entries.map { entry -> entry.isEnabled && enabled } },
-        current = { focused.takeIf { index -> index >= 0 } ?: chosen },
+        isEnabled = { available },
+        current = { roving.focused.takeIf { index -> index >= 0 } ?: stop },
         onTarget = { index ->
-            pending = index
+            roving.ask(index)
             onSelectedChange(entries[index].value)
         },
     )
-    LaunchedEffect(key1 = pending, key2 = chosen) {
-        if (pending == chosen && chosen >= 0) {
-            requesters[chosen].requestFocus()
-            pending = -1
-        }
-    }
+    RovingFocusEffect(roving = roving, stop = chosen)
     val track = Modifier
         .fieldControl()
         .selectableGroup()
@@ -134,12 +128,10 @@ public fun <T> SegmentGroup(
                     Segment(
                         entry = entry,
                         isSelected = index == chosen,
-                        isTabbable = index == maxOf(a = chosen, b = 0),
+                        isTabbable = index == stop,
                         isEnabled = enabled && entry.isEnabled,
                         style = style,
-                        modifier = Modifier
-                            .focusRequester(requesters[index])
-                            .onFocusChanged { focus -> if (focus.isFocused) focused = index },
+                        modifier = roving.item(index),
                         onSelect = { onSelectedChange(entry.value) },
                     )
                 }

@@ -33,17 +33,20 @@ internal class DrawerSnaps(private val points: List<Float>) {
     var available: Float by mutableFloatStateOf(0f)
         private set
 
-    private var height: Float by mutableFloatStateOf(Float.NaN)
+    private var fraction: Float by mutableFloatStateOf(points.first())
+
+    val isAway: Boolean
+        get() = fraction < points.first()
 
     val shown: Float
-        get() = height.takeUnless { it.isNaN() } ?: points.first() * available
+        get() = fraction * available
 
     fun measure(space: Float) {
         if (space != available) available = space
     }
 
     fun drag(by: Float) {
-        height = (shown + by).coerceIn(minimumValue = 0f, maximumValue = available)
+        hold(shown + by)
     }
 
     fun targetOf(dismissFraction: Float): Float? {
@@ -53,6 +56,14 @@ internal class DrawerSnaps(private val points: List<Float>) {
     }
 
     suspend fun settle(target: Float, spec: FiniteAnimationSpec<Float>) {
-        animate(initialValue = shown, targetValue = target, animationSpec = spec) { value, _ -> height = value }
+        animate(initialValue = shown, targetValue = target, animationSpec = spec) { value, _ -> hold(value) }
+    }
+
+    suspend fun rest(spec: FiniteAnimationSpec<Float>) {
+        settle(target = points.first() * available, spec = spec)
+    }
+
+    private fun hold(height: Float) {
+        if (available > 0f) fraction = (height / available).coerceIn(minimumValue = 0f, maximumValue = 1f)
     }
 }

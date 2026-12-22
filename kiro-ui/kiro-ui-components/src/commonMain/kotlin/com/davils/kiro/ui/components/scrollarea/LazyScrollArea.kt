@@ -25,11 +25,18 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.v2.ScrollbarAdapter
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.scrollarea.scrollbar.ScrollFrame
 import com.davils.kiro.ui.components.scrollarea.scrollbar.overflows
+import com.davils.kiro.ui.components.scrollarea.scrollbar.steadied
 import com.davils.kiro.ui.components.scrollarea.scrollbar.wheelProxy
 
 /**
@@ -56,13 +63,14 @@ public fun LazyScrollArea(
     style: ScrollAreaStyle = scrollAreaStyle(),
     content: LazyListScope.() -> Unit,
 ) {
-    val adapter = adapterOf(state)
+    var area by remember { mutableStateOf(IntSize.Zero) }
+    val adapter = adapterOf(state = state, area = area)
     val isVertical = orientation == Orientation.Vertical
     val wheel = wheelProxy(target = state, isEnabled = !isVertical)
     ScrollFrame(
         vertical = adapter.takeIf { isVertical },
         horizontal = adapter.takeUnless { isVertical },
-        modifier = modifier,
+        modifier = modifier.onSizeChanged { size -> area = size },
         style = style,
     ) { gutter ->
         LazyList(
@@ -91,7 +99,7 @@ private fun LazyList(
 }
 
 @Composable
-private fun adapterOf(state: LazyListState): ScrollbarAdapter? {
-    if (!state.overflows()) return null
+private fun adapterOf(state: LazyListState, area: IntSize): ScrollbarAdapter? {
+    if (!steadied(isOverflowing = state.overflows(), area = area)) return null
     return rememberScrollbarAdapter(state)
 }

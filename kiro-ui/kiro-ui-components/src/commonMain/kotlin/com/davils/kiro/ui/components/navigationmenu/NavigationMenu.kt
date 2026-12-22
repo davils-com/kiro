@@ -105,9 +105,9 @@ public fun NavigationMenu(
     var open by remember { mutableStateOf<Int?>(null) }
     var hovered by remember { mutableStateOf<Int?>(null) }
     var panelHovers by remember { mutableIntStateOf(0) }
-    val onPanelHover = { isOver: Boolean -> panelHovers = (panelHovers + (1.takeIf { isOver } ?: -1)).coerceAtLeast(0) }
+    val onPanelHover = { isOver: Boolean -> panelHovers = panelHovers.counted(isOver) }
     var focused by remember { mutableIntStateOf(0) }
-    val wanted = hovered?.takeIf { index -> entries[index].hasPanel } ?: open.takeIf { panelHovers > 0 }
+    val wanted = hovered?.takeIf(entries::hasPanel) ?: open.takeIf { panelHovers > 0 }
     LaunchedEffect(wanted) {
         delay(style.openDelay.takeIf { wanted != null } ?: style.closeDelay)
         open = wanted
@@ -130,7 +130,7 @@ public fun NavigationMenu(
                     focusRequester = requesters[index],
                     onFocused = { focused = index },
                     style = style,
-                    onHover = { isOver -> hovered = index.takeIf { isOver } ?: hovered?.takeUnless { it == index } },
+                    onHover = { isOver -> hovered = hovered.after(index = index, isTaken = isOver) },
                     onClick = {
                         entry.onClick?.invoke()
                         open = index.takeIf { open != index && entry.hasPanel }
@@ -141,12 +141,22 @@ public fun NavigationMenu(
                     isOpen = open == index,
                     style = style,
                     onHover = onPanelHover,
-                    onClose = { if (open == index) open = null },
+                    onOutside = { if (hovered != index) open = open.after(index = index, isTaken = false) },
+                    onClose = { open = open.after(index = index, isTaken = false) },
                 )
             }
         }
     }
 }
+
+private fun Int.counted(isOver: Boolean): Int = (this + (1.takeIf { isOver } ?: -1)).coerceAtLeast(0)
+
+private fun Int?.after(index: Int, isTaken: Boolean): Int? {
+    if (isTaken) return index
+    return this?.takeUnless { held -> held == index }
+}
+
+private fun List<NavigationEntry>.hasPanel(index: Int): Boolean = getOrNull(index)?.hasPanel == true
 
 private fun targetOf(event: KeyEvent, current: Int, count: Int, isReversed: Boolean): Int? {
     if (event.type != KeyEventType.KeyDown) return null
@@ -160,6 +170,7 @@ private fun EntryPanel(
     isOpen: Boolean,
     style: NavigationMenuStyle,
     onHover: (Boolean) -> Unit,
+    onOutside: () -> Unit,
     onClose: () -> Unit,
 ) {
     val menuPanel = entry.menu?.let { menu -> menuPanelOf(menu = menu, onHover = onHover, onClose = onClose) }
@@ -169,7 +180,7 @@ private fun EntryPanel(
         style = style,
         isFramed = entry.menu == null,
         onHover = onHover,
-        onDismiss = onClose,
+        onDismiss = onOutside,
         content = content,
     )
 }

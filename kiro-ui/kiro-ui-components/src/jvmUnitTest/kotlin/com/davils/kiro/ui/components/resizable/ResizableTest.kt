@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -185,6 +186,28 @@ class ResizableTest : FunSpec({
                     }
                 }
             }
+        }
+    }
+
+    context("collapsed panel") {
+        test("remembers its size when it is collapsed twice") {
+            val state = ResizableState(listOf(HALF, HALF))
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        ResizablePanelGroup(state = state) {
+                            panel(isCollapsible = true) { Text(LEFT) }
+                            panel { Text(RIGHT) }
+                        }
+                    }
+                }
+                waitForIdle()
+                state.collapse(0)
+                state.collapse(0)
+                state.expand(0)
+            }
+
+            state.sizes.first() shouldBe HALF
         }
     }
 })

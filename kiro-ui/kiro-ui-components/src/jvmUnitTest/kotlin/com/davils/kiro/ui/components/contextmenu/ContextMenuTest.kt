@@ -32,6 +32,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.fixture.RightToLeft
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
@@ -169,6 +170,48 @@ class ContextMenuTest : FunSpec({
                 onNodeWithText(MAIN).assertExists()
 
                 advanceUntilGone(MAIN)
+            }
+        }
+    }
+
+    context("press") {
+        test("opens the menu at the pointer from right to left too") {
+            runComposeUiTest {
+                setContent {
+                    RightToLeft {
+                        ContextMenu(
+                            menu = { item(label = BACK, onClick = {}) },
+                            modifier = Modifier.size(300.dp).testTag(TAG),
+                        ) { Text(AREA) }
+                    }
+                }
+
+                val point = Offset(x = FAR, y = FAR)
+                onNodeWithTag(TAG).performMouseInput { rightClick(point) }
+                waitForIdle()
+                val area = onNodeWithTag(TAG).fetchSemanticsNode().positionInRoot.x
+                val menu = onNodeWithText(BACK).fetchSemanticsNode().boundsInRoot
+                abs(menu.right - area - FAR) shouldBeLessThan MAX_DRIFT
+            }
+        }
+
+        test("opens only the inner one of two nested menus") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        ContextMenu(menu = { item(label = MAIN, onClick = {}) }) {
+                            ContextMenu(
+                                menu = { item(label = BACK, onClick = {}) },
+                                modifier = Modifier.size(200.dp).testTag(TAG),
+                            ) { Text(AREA) }
+                        }
+                    }
+                }
+
+                onNodeWithTag(TAG).performMouseInput { rightClick(center) }
+                waitForIdle()
+                onNodeWithText(BACK).assertExists()
+                onNodeWithText(MAIN).assertDoesNotExist()
             }
         }
     }

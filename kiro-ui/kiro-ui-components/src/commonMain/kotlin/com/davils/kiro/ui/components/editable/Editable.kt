@@ -118,6 +118,7 @@ public fun Editable(
             session.returned()
         }
     }
+    LaunchedEffect(enabled) { if (!enabled) leave(false, false) }
     Row(
         modifier = modifier.alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha)),
         horizontalArrangement = Arrangement.spacedBy(style.gap),

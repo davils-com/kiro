@@ -35,6 +35,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.field.Field
@@ -291,6 +292,33 @@ class AutocompleteTest : FunSpec({
                 onNodeWithContentDescription("Empty").assertExists()
                 onNode(hasSetTextAction()).fetchSemanticsNode().spoken shouldBe PLACEHOLDER
             }
+        }
+    }
+
+    context("clear button") {
+        test("empties the field with Enter although a suggestion is highlighted") {
+            val texts = runLoggingComposeUiTest<String> { log ->
+                setContent {
+                    Themed {
+                        Subject(
+                            log = log,
+                            options = AutocompleteOptions(
+                                placeholder = PLACEHOLDER,
+                                isClearable = true,
+                                isFirstHighlighted = true,
+                            ),
+                        )
+                    }
+                }
+
+                onNode(hasSetTextAction()).performTextInput(BE)
+                waitForIdle()
+                onNodeWithContentDescription(CLEAR).requestFocus()
+                onNodeWithContentDescription(CLEAR).performKeyInput { pressKey(Key.Enter) }
+                waitForIdle()
+            }
+
+            texts shouldContainExactly listOf(BE, "")
         }
     }
 })

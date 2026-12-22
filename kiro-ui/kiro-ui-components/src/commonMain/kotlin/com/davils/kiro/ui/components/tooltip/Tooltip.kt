@@ -44,15 +44,13 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
+import com.davils.kiro.ui.components.primitive.overlay.LocalOverlaySide
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Physical
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.delayedVisibility
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
-import com.davils.kiro.ui.components.primitive.overlay.physicalSideOf
 import com.davils.kiro.ui.core.accessibility.LocalAnnouncer
 import com.davils.kiro.ui.core.accessibility.Urgency
 import com.davils.kiro.ui.core.accessibility.scaledWithText
@@ -99,7 +97,6 @@ public fun Tooltip(
     val isWanted = isAsked && !isDismissed
     LaunchedEffect(isAsked) { if (!isAsked) isDismissed = false }
     val isVisible = delayedVisibility(isWanted = isWanted, openDelay = style.openDelay, closeDelay = style.closeDelay)
-    val physical = physicalSideOf(side = placement.side, isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
     val escape = Modifier.onPreviewKeyEvent { event ->
         val isClosing = event.type == KeyEventType.KeyDown && event.key == Key.Escape && isVisible && isWanted
         if (isClosing) isDismissed = true
@@ -122,11 +119,12 @@ public fun Tooltip(
                 LocalContentColor provides style.content,
                 LocalTextStyle provides style.textStyle,
             ) {
+                val side = LocalOverlaySide.current
                 Row(
                     modifier = Modifier
                         .hoverTracking(onHover = { hovered -> isHeld = hovered })
                         .widthIn(max = style.maxWidth.scaledWithText())
-                        .drawBehind { drawArrow(physical = physical, style = style) }
+                        .drawBehind { drawArrow(physical = side.value, style = style) }
                         .background(color = style.container, shape = style.shape)
                         .padding(horizontal = style.horizontalPadding, vertical = style.verticalPadding),
                     horizontalArrangement = Arrangement.spacedBy(style.gap),

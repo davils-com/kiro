@@ -19,11 +19,13 @@ package com.davils.kiro.ui.components.scrollarea
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
@@ -35,6 +37,7 @@ import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
 
 private const val LINES: Int = 40
 private const val CONTENT: String = "content"
@@ -108,6 +111,33 @@ class ScrollGutterTest : FunSpec({
                 }
 
                 onNodeWithTag(TAG).assertWidthIsEqualTo(VIEWPORT)
+            }
+        }
+    }
+
+    context("content as high as it is wide") {
+        test("comes to rest where only the scrollbar makes it fit") {
+            runComposeUiTest {
+                val widths = mutableListOf<Int>()
+                mainClock.autoAdvance = false
+                setContent {
+                    Themed {
+                        ScrollArea(modifier = Modifier.size(width = VIEWPORT, height = VIEWPORT - GUTTER / 2)) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .onSizeChanged { size -> widths += size.width }
+                                    .aspectRatio(1f),
+                            )
+                        }
+                    }
+                }
+
+                repeat(LINES) { mainClock.advanceTimeByFrame() }
+                val settled = widths.size
+                repeat(LINES) { mainClock.advanceTimeByFrame() }
+
+                widths.size shouldBe settled
             }
         }
     }

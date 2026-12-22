@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,6 +97,7 @@ public fun ColorPicker(
     val shown = plain(value)
     var held by remember { mutableStateOf(HsvColor.of(shown)) }
     val color = held.followed(shown)
+    LaunchedEffect(shown) { held = held.followed(shown) }
     val change = { next: HsvColor ->
         held = next
         onValueChange(next.toColor())

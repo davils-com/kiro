@@ -16,8 +16,12 @@
 
 package com.davils.kiro.ui.components.navigationmenu
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -157,6 +161,46 @@ class NavigationMenuTest : FunSpec({
             }
 
             picked shouldBe ACCESS
+        }
+    }
+
+    context("pointer") {
+        test("may be over an entry that disappears") {
+            var isShown by mutableStateOf(true)
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        NavigationMenu {
+                            item(label = COMPONENTS) { Text(ALERT) }
+                            if (isShown) item(label = PRODUCTS) { Text(SWITCHING) }
+                        }
+                    }
+                }
+
+                onNodeWithText(PRODUCTS).performMouseInput { moveTo(center) }
+                waitForIdle()
+                isShown = false
+                waitForIdle()
+                onNodeWithText(COMPONENTS).assertExists()
+            }
+        }
+
+        test("closes the open panel with a click on its trigger") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        NavigationMenu { item(label = COMPONENTS) { Text(ALERT) } }
+                    }
+                }
+
+                onNodeWithText(COMPONENTS).performMouseInput { moveTo(center) }
+                mainClock.advanceTimeBy(WAIT_MILLIS)
+                waitForIdle()
+                onNodeWithText(ALERT).assertExists()
+                onNodeWithText(COMPONENTS).performMouseInput { click(center) }
+                waitForIdle()
+                onNodeWithText(ALERT).assertDoesNotExist()
+            }
         }
     }
 })

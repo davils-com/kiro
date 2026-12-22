@@ -28,8 +28,11 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.reducedMotion
+import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -122,6 +125,29 @@ class CommandTest : FunSpec({
             }
 
             ran shouldBe CALENDAR
+        }
+    }
+
+    context("highlight") {
+        test("starts at the first item that can be run") {
+            val run = runLoggingComposeUiTest<String> { log ->
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Command {
+                            group(heading = "Files") {
+                                item(label = CALENDAR, onSelect = { log(CALENDAR) }, enabled = false)
+                                item(label = PROFILE, onSelect = { log(PROFILE) })
+                            }
+                        }
+                    }
+                }
+
+                onNode(hasSetTextAction()).requestFocus()
+                onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Enter) }
+                waitForIdle()
+            }
+
+            run shouldBe listOf(PROFILE)
         }
     }
 })

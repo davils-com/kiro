@@ -17,14 +17,19 @@
 package com.davils.kiro.ui.components.menubar
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
@@ -34,6 +39,9 @@ import com.davils.kiro.ui.core.spacing.ControlSizes
 import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+
+private const val VIEW: String = "View"
+private const val ZOOM: String = "Zoom"
 
 private const val FILE: String = "File"
 private const val EDIT: String = "Edit"
@@ -119,6 +127,50 @@ class MenubarTest : FunSpec({
             }
 
             clicked shouldBe NEW_TAB
+        }
+    }
+
+    context("keyboard") {
+        test("goes on from the trigger that has the focus") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Menubar {
+                            menu(label = FILE) { item(label = NEW_TAB, onClick = {}) }
+                            menu(label = EDIT) { item(label = UNDO, onClick = {}) }
+                            menu(label = VIEW) { item(label = ZOOM, onClick = {}) }
+                        }
+                    }
+                }
+
+                onNodeWithText(EDIT).requestFocus()
+                onNodeWithText(EDIT).performKeyInput { pressKey(Key.DirectionRight) }
+                waitForIdle()
+                onNodeWithText(VIEW).assertIsFocused()
+            }
+        }
+
+        test("survives the end of the menu that is open") {
+            var isShown by mutableStateOf(true)
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Menubar {
+                            menu(label = FILE) { item(label = NEW_TAB, onClick = {}) }
+                            if (isShown) menu(label = EDIT) { item(label = UNDO, onClick = {}) }
+                        }
+                    }
+                }
+
+                onNodeWithText(EDIT).performClick()
+                waitForIdle()
+                isShown = false
+                waitForIdle()
+                onNodeWithText(FILE).requestFocus()
+                onNodeWithText(FILE).performKeyInput { pressKey(Key.DirectionDown) }
+                waitForIdle()
+                onNodeWithText(NEW_TAB).assertExists()
+            }
         }
     }
 })
