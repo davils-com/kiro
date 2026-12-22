@@ -96,6 +96,7 @@ public final class com/davils/kiro/application/core/activation/Limits {
 	public static final field MAX_LINK_LENGTH I
 	public static final field MAX_PENDING I
 	public static final field MAX_TOKEN_LENGTH I
+	public final fun getHANDLER_TIMEOUT-UwyO8pc ()J
 }
 
 public final class com/davils/kiro/application/core/failure/ApplicationFailureSinksKt {

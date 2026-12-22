@@ -161,6 +161,7 @@ public final class com/davils/kiro/application/addon/autostart/UnsupportedReason
 	public static final field NativeAccess Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
 	public static final field NoLauncher Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
 	public static final field NoMount Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
+	public static final field NoPortal Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
 	public static final field NoSessionBus Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
 	public static final field Package Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;
 	public static final field Platform Lcom/davils/kiro/application/addon/autostart/UnsupportedReason;

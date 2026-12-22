@@ -259,6 +259,9 @@ final object com.davils.kiro.application.core.activation/Limits { // com.davils.
         final fun <get-MAX_PENDING>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_PENDING.<get-MAX_PENDING>|<get-MAX_PENDING>(){}[0]
     final const val MAX_TOKEN_LENGTH // com.davils.kiro.application.core.activation/Limits.MAX_TOKEN_LENGTH|{}MAX_TOKEN_LENGTH[0]
         final fun <get-MAX_TOKEN_LENGTH>(): kotlin/Int // com.davils.kiro.application.core.activation/Limits.MAX_TOKEN_LENGTH.<get-MAX_TOKEN_LENGTH>|<get-MAX_TOKEN_LENGTH>(){}[0]
+
+    final val HANDLER_TIMEOUT // com.davils.kiro.application.core.activation/Limits.HANDLER_TIMEOUT|{}HANDLER_TIMEOUT[0]
+        final fun <get-HANDLER_TIMEOUT>(): kotlin.time/Duration // com.davils.kiro.application.core.activation/Limits.HANDLER_TIMEOUT.<get-HANDLER_TIMEOUT>|<get-HANDLER_TIMEOUT>(){}[0]
 }
 
 final object com.davils.kiro.application.core.kontext/Profiles { // com.davils.kiro.application.core.kontext/Profiles|null[0]
