@@ -97,6 +97,8 @@ internal class ConfigSession(
         private val followed: ConfigStore,
         private val settled: ConfigStore,
     ) {
+        private val owners: MutableMap<String, ConfigDeclaration<*>> = mutableMapOf()
+
         suspend fun begin() {
             val extensions = contributed.values.value
             val declared = configuration.all + extensions.map { extension -> extension.value }
@@ -125,10 +127,17 @@ internal class ConfigSession(
             var known = begun.map { extension -> extension.value }
             contributed.values.collect { extensions ->
                 val next = extensions.map { extension -> extension.value }
-                (known - next.toSet()).forEach { gone -> configs.remove(gone.definition.id)?.close() }
+                (known - next.toSet()).forEach { gone -> withdrawn(gone) }
                 (next - known.toSet()).forEach { added -> val _ = opened(added) }
                 known = next
             }
+        }
+
+        private suspend fun withdrawn(declaration: ConfigDeclaration<*>) {
+            val id = declaration.definition.id
+            if (owners[id] !== declaration) return
+            val _ = owners.remove(id)
+            configs.remove(id)?.close()
         }
 
         private suspend fun <T> opened(declaration: ConfigDeclaration<T>): Result<Config<T>> {
@@ -140,7 +149,10 @@ internal class ConfigSession(
                 val store = followed.takeIf { declaration.isFollowed } ?: settled
                 store.openOrThrow(definition = definition, defaults = declaration.defaults) { describe(declaration) }
             }
-            if (!isTaken) configs.put(definition.id, result)
+            if (!isTaken) {
+                owners[definition.id] = declaration
+                configs.put(definition.id, result)
+            }
             result.onSuccess(::announce)
             result.onFailure { failure -> log.refused(configuration = definition.id, outcome = outcomeOf(failure)) }
             return result

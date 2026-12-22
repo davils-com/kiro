@@ -307,5 +307,27 @@ class ConfigTest : FunSpec({
                 application.stop().isClean shouldBe true
             }
         }
+
+        test("does not close the one of the application when it was declared twice and goes") {
+            scoped { scope ->
+                val billing = createAddon(id = "com.acme.billing") {
+                    val _ = requires(Config)
+                    extend(Configurations, configurationOf(ServerConfig))
+                    start { }
+                }
+                val later = createAddon(id = "com.acme.later") {
+                    val _ = requires(Config)
+                    extend(Configurations, configurationOf(OtherConfig))
+                    start { }
+                }
+                val application = Disk().started(scope) { configuration(ServerConfig) }
+                application.host.load(billing).failureOrNull() shouldBe null
+                application.host.unload(billing.id).failureOrNull() shouldBe null
+                application.host.load(later).failureOrNull() shouldBe null
+                eventually(5.seconds) { application.configs.find(OtherConfig)?.isClosed shouldBe false }
+                application.server.isClosed shouldBe false
+                application.stop().isClean shouldBe true
+            }
+        }
     }
 })

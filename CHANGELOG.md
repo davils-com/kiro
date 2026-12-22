@@ -630,3 +630,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - System: an inhibitor that a changed policy forbids while the system is asked is not granted, a sleep is always let go
   when the addon ends, and a page that the browser keeps for later no longer shuts the application down.
 - Instance: a start while the running instance shuts down takes its place once it ended, instead of failing.
+- Config: a configuration that is declared twice no longer closes that of its owner when the second one goes.
