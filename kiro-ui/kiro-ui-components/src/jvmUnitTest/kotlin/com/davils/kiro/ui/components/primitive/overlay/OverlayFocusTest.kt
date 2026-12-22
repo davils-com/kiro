@@ -24,9 +24,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -41,6 +43,7 @@ import com.davils.kiro.ui.components.popover.Popover
 import com.davils.kiro.ui.components.sheet.Sheet
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.focus.FocusScopeState
+import com.davils.kiro.ui.core.focus.LocalInputModality
 import com.davils.kiro.ui.core.focus.focusScope
 import com.davils.kiro.ui.core.focus.initialFocus
 import io.kotest.core.spec.style.FunSpec
@@ -72,6 +75,7 @@ private fun overlayTest(
     runComposeUiTest {
         setContent {
             Themed(theme = reducedMotion) {
+                shown.modality = LocalInputModality.current
                 Column(Modifier.focusScope(shown.scope)) {
                     if (shown.isTriggerShown) {
                         Button(onClick = { shown.isOpen = true }, Modifier.testTag(TRIGGER)) { Text("Open") }
@@ -116,6 +120,19 @@ class OverlayFocusTest : FunSpec({
                     press(Key.Escape)
                     shown.isOpen shouldBe false
                     onNodeWithTag(TRIGGER).assertIsFocused()
+                }
+            }
+
+            test("shows the focus to the keyboard again after a pointer opened it") {
+                overlayTest(overlay) { shown ->
+                    val modality = checkNotNull(shown.modality)
+                    onNodeWithTag(TRIGGER).performMouseInput { click() }
+                    waitForIdle()
+                    modality.isKeyboard shouldBe false
+                    press(Key.Tab)
+                    modality.isKeyboard shouldBe true
+                    onNodeWithTag(LAST).performMouseInput { click() }
+                    modality.isKeyboard shouldBe false
                 }
             }
 

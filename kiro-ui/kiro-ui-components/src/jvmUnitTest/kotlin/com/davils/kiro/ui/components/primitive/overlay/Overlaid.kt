@@ -20,8 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.davils.kiro.ui.core.focus.FocusScopeState
+import com.davils.kiro.ui.core.focus.InputModality
 
 internal class Overlaid(val scope: FocusScopeState) {
+    var modality: InputModality? = null
+
     var isOpen: Boolean by mutableStateOf(false)
     var isTriggerShown: Boolean by mutableStateOf(true)
     var isFieldInitial: Boolean by mutableStateOf(false)

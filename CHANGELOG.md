@@ -555,6 +555,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the keyboard, is drawn with the new `disabledAlpha` of `SidebarStyle` and is neither selected nor clicked;
   `separator()` draws a line between the nodes of a tree, of a branch and of the flyouts of the icon tree.
 - UI core: `Modifier.onOwnKeyEvent` takes keys only while the element itself has the focus, not an element inside it.
+- UI core: `Modifier.layerInput` tells `LocalInputModality` about the input in a popup of the application, and
+  `FocusScopeState.release` gives the focus of a scope away.
 
 ### Changed
 
@@ -712,3 +714,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   clips, the ruler and the playhead disagreeing.
 - UI audio: The clips and the ruler of a `ClipTimeline` work by the keyboard. Arrow keys move, trim and fade a clip and
   change its gain, and move the playhead; `AudioClipStyle` and `TimeRulerStyle` got the sizes of their steps.
+- UI components: The focus ring shows in dialogs, sheets, drawers, popovers, menus and the enlarged picture of an
+  `ImageZoom` as soon as someone uses the keyboard there, also when the mouse opened them.
+- UI components: The keyboard reaches the buttons of a toast. The stack of a `Toaster` is a focus region, by default
+  behind F6, and Escape gives the focus back; the timers no longer stop because a button was clicked.

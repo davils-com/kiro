@@ -38,6 +38,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.davils.kiro.ui.core.accessibility.pane
+import com.davils.kiro.ui.core.focus.layerInput
 
 @Composable
 internal fun ModalLayer(
@@ -65,7 +66,7 @@ internal fun ModalLayer(
         onDismissRequest = {},
         properties = PopupProperties(focusable = true, dismissOnClickOutside = false),
     ) {
-        Box(modifier = Modifier.fillMaxSize().then(escape)) {
+        Box(modifier = Modifier.fillMaxSize().layerInput().then(escape)) {
             transition.AnimatedVisibility(
                 visible = { isVisible -> isVisible },
                 enter = transitions.scrimEnter,

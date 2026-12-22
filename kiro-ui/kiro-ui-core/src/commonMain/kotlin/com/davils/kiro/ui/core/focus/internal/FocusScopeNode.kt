@@ -29,6 +29,7 @@ import androidx.compose.ui.node.TraversableNode
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateSemantics
 import androidx.compose.ui.node.traverseAncestors
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.focused
@@ -49,6 +50,7 @@ internal class FocusScopeNode(
     private val anchors: MutableMap<String, MutableList<FocusAnchorNode>> = mutableMapOf()
     private val initials: MutableList<InitialFocusNode> = mutableListOf()
     private var settling: Job? = null
+    private var isReleasing: Boolean = false
 
     override val traverseKey: Any get() = Key
 
@@ -89,6 +91,13 @@ internal class FocusScopeNode(
     fun enter(): Boolean {
         if (!isEnabled || !isAttached) return false
         return settle() || await()
+    }
+
+    fun release() {
+        if (!isAttached || !hasFocus) return
+        isReleasing = true
+        currentValueOf(LocalFocusManager).clearFocus(force = true)
+        isReleasing = false
     }
 
     fun add(anchor: FocusAnchorNode) {
@@ -159,7 +168,7 @@ internal class FocusScopeNode(
         if (previous.isFocused != current.isFocused) invalidateSemantics()
         if (!current.isFocused) target.focusability = Focusability.Never
         val isElementLost = previous.hasFocus && !previous.isFocused && !current.hasFocus
-        val isLost = isElementLost && isEnabled
+        val isLost = isElementLost && isEnabled && !isReleasing
         if (isLost) {
             val _ = coroutineScope.launch { keep() }
         }

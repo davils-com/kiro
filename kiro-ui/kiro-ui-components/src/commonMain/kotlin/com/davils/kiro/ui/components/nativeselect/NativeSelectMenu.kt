@@ -58,6 +58,7 @@ import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.focus.layerInput
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
@@ -88,6 +89,7 @@ internal fun <T> NativeSelectMenu(
     ) {
         Column(
             modifier = Modifier
+                .layerInput()
                 .widthIn(min = minWidth)
                 .width(IntrinsicSize.Max)
                 .boxShadow(shape = style.shape, shadow = style.shadow)

@@ -38,9 +38,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.window.Popup
@@ -51,6 +55,10 @@ import com.davils.kiro.ui.components.primitive.motion.tweenOf
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.focus.FocusScopeState
+import com.davils.kiro.ui.core.focus.LocalInputModality
+import com.davils.kiro.ui.core.focus.focusRegion
+import com.davils.kiro.ui.core.focus.layerInput
 import kotlin.math.abs
 
 private const val RESISTANCE: Float = 0.15f
@@ -58,7 +66,8 @@ private const val EXIT_SHIFT: Float = 0.5f
 
 /**
  * Shows the toasts of a [ToasterState] in a stack at a corner or an edge of the window, in a popup that does not take
- * the focus.
+ * the focus on its own. The stack is one of the [com.davils.kiro.ui.core.focus.FocusRegions] of the window, so that the
+ * keyboard reaches the buttons of a toast; Escape gives the focus back.
  *
  * The newest toast is in front and the older ones peek out behind it, smaller with each step. While the pointer is
  * over the stack or the focus is in it, it expands to show every toast and the timers of the toasts pause. A
@@ -88,8 +97,9 @@ public fun Toaster(
     if (shown.isEmpty()) return
     val density = LocalDensity.current
     var isHovered by remember { mutableStateOf(false) }
-    var hasFocus by remember { mutableStateOf(false) }
-    val isExpanded = isHovered || hasFocus
+    val scope = remember { FocusScopeState() }
+    val isKeyDriven = scope.hasFocus && LocalInputModality.current?.isKeyboard != false
+    val isExpanded = isHovered || isKeyDriven
     val heights = remember { mutableStateMapOf<ToastId, Int>() }
     val isTopEdge = isTop(position)
     val newestFirst = shown.reversed()
@@ -111,15 +121,13 @@ public fun Toaster(
         swipe = swipeOf(position),
     )
     val offset = with(density) { style.edgeOffset.roundToPx() }
-    val provider = remember(position, offset) { CornerPositionProvider(position = position, offset = offset) }
-    Popup(popupPositionProvider = provider, properties = PopupProperties(focusable = false)) {
+    ToastPopup(position = position, offset = offset, scope = scope, isFocusable = isKeyDriven) {
         Box(
-            modifier = modifier.then(
+            modifier = modifier.width(style.width.scaledWithText()).then(
                 Modifier
-                    .width(style.width.scaledWithText())
                     .animatedHeight(height)
                     .hoverTracking(onHover = { hovered -> isHovered = hovered })
-                    .onFocusChanged { focus -> hasFocus = focus.hasFocus },
+                    .focusRegion(scope),
             ),
             contentAlignment = Alignment.TopCenter.takeIf { isTopEdge } ?: Alignment.BottomCenter,
         ) {
@@ -141,6 +149,29 @@ public fun Toaster(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ToastPopup(
+    position: ToastPosition,
+    offset: Int,
+    scope: FocusScopeState,
+    isFocusable: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val provider = remember(position, offset) { CornerPositionProvider(position = position, offset = offset) }
+    Popup(
+        popupPositionProvider = provider,
+        onDismissRequest = scope::release,
+        properties = PopupProperties(focusable = isFocusable),
+    ) {
+        val escape = Modifier.onKeyEvent { event ->
+            val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+            if (isEscape) scope.release()
+            isEscape
+        }
+        Box(modifier = Modifier.layerInput().then(escape)) { content() }
     }
 }
 

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.davils.kiro.ui.components.theme
+import com.davils.kiro.ui.core.focus.layerInput
 
 @Composable
 internal fun OverlayPopup(
@@ -79,7 +80,7 @@ internal fun OverlayPopup(
             if (isEscape) onEscape()
             isEscape
         }
-        Box(modifier = escape) {
+        Box(modifier = Modifier.layerInput().then(escape)) {
             AnimatedVisibility(
                 visibleState = presence,
                 enter = transitions.enter,

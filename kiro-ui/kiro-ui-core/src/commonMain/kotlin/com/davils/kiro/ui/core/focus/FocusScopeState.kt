@@ -61,6 +61,16 @@ public class FocusScopeState internal constructor(internal var mark: FocusMark?)
     public fun requestFocus(): Boolean = node?.enter() ?: false
 
     /**
+     * Gives the focus away, such as when Escape leaves a scope in a layer of its own. Without a call the scope keeps
+     * the focus when the element that held it goes away.
+     *
+     * @since 1.0.0
+     */
+    public fun release() {
+        node?.release()
+    }
+
+    /**
      * Forgets the element that held the focus last, so that the next [requestFocus] starts at the beginning.
      *
      * @since 1.0.0

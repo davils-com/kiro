@@ -67,6 +67,20 @@ public fun InteractionSource.collectIsFocusVisibleAsState(): State<Boolean> {
  */
 public fun Modifier.textInput(): Modifier = this.then(TextInputElement)
 
+/**
+ * Lets [LocalInputModality] know about the keys and the pointer in a layer of its own, such as a popup, whose events do
+ * not reach the [com.davils.kiro.ui.core.ThemeProvider]. Without it a control in the popup shows no focus ring to
+ * someone who opened it with the mouse and goes on with the keyboard. Use it on the outermost element of the layer.
+ *
+ * @return the modifier.
+ * @since 1.0.0
+ */
+@Composable
+public fun Modifier.layerInput(): Modifier {
+    val modality = LocalInputModality.current ?: return this
+    return trackInputModality(modality)
+}
+
 internal fun Modifier.trackInputModality(modality: InputModality): Modifier {
     val keyed = onPreviewKeyEvent { event ->
         if (event.type == KeyEventType.KeyDown) modality.onKeyboard()

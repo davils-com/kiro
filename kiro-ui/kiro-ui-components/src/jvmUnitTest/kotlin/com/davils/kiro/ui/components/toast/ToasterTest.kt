@@ -16,14 +16,27 @@
 
 package com.davils.kiro.ui.components.toast
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasRequestFocusAction
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
@@ -31,17 +44,23 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.focus.FocusRegions
+import com.davils.kiro.ui.core.focus.LocalFocusRegions
 import com.davils.kiro.ui.core.spacing.ControlDensity
 import com.davils.kiro.ui.core.spacing.ControlSizes
 import com.davils.kiro.ui.core.spacing.invoke
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.seconds
 
+private const val PAGE: String = "page"
 private const val CLOSE: String = "Close"
 private const val SAVED: String = "Event has been created"
 private const val WAIT_MILLIS: Long = 4500
@@ -217,6 +236,45 @@ class ToasterTest : FunSpec({
                 onNodeWithContentDescription(CLOSE).requestFocus()
                 waitForIdle()
                 onNodeWithContentDescription(CLOSE).assertIsFocused()
+            }
+        }
+
+        test("lets the keyboard into the stack as a region and out of it by Escape") {
+            val toaster = ToasterState()
+            val regions = FocusRegions()
+            val pressed = mutableListOf<Key>()
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        CompositionLocalProvider(LocalFocusRegions provides regions) {
+                            val page = Modifier.testTag(PAGE).size(8.dp).onKeyEvent { event -> pressed.add(event.key) }
+                            Box(modifier = page.focusable())
+                            Toaster(toaster = toaster)
+                        }
+                    }
+                }
+                onNodeWithTag(PAGE).requestFocus()
+                toaster.show(title = SAVED, duration = null)
+                toaster.show(title = "Other", duration = null)
+                waitForIdle()
+
+                runOnIdle { regions.next() } shouldBe true
+                waitForIdle()
+                onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.Escape) }
+                waitForIdle()
+                onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.A) }
+                pressed shouldContain Key.A
+                pressed shouldNotContain Key.Escape
+
+                runOnIdle { regions.next() } shouldBe true
+                waitForIdle()
+                repeat(times = 2) {
+                    onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.Tab) }
+                    waitForIdle()
+                }
+                onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.Enter) }
+                waitForIdle()
+                toaster.toasts.size shouldBe 1
             }
         }
 

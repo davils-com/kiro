@@ -55,6 +55,7 @@ import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.accessibility.pane
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.focus.focusScope
+import com.davils.kiro.ui.core.focus.layerInput
 import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 import kotlin.math.roundToInt
 
@@ -94,6 +95,7 @@ internal fun ZoomLayer(
         properties = PopupProperties(focusable = true),
     ) {
         val layer = Modifier
+            .layerInput()
             .fillMaxSize()
             .background(style.scrim)
             .then(escape)
