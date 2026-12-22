@@ -26,6 +26,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 /**
  * Everything a [TrayHost] needs to show a tray icon, resolved for the platform and the theme of the system.
  *
+ * @property id identifies the icon to the desktop.
  * @property icon the image of the icon.
  * @property tooltip the text shown while the pointer rests on the icon.
  * @property entries the entries of the menu of the icon; an empty list shows no menu.
@@ -36,6 +37,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 @DavilsInternal
 @Immutable
 public class TraySpec(
+    public val id: String,
     public val icon: Painter,
     public val tooltip: String,
     public val entries: List<NativeMenuEntry>,
@@ -45,6 +47,7 @@ public class TraySpec(
     /**
      * Returns a copy of this [TraySpec] with the given values replaced and every other value kept.
      *
+     * @param id the new value of [id].
      * @param icon the new value of [icon].
      * @param tooltip the new value of [tooltip].
      * @param entries the new value of [entries].
@@ -54,12 +57,14 @@ public class TraySpec(
      * @since 1.0.0
      */
     public fun copy(
+        id: String = this.id,
         icon: Painter = this.icon,
         tooltip: String = this.tooltip,
         entries: List<NativeMenuEntry> = this.entries,
         state: TrayState = this.state,
         onAction: () -> Unit = this.onAction,
     ): TraySpec = TraySpec(
+        id = id,
         icon = icon,
         tooltip = tooltip,
         entries = entries,
@@ -72,6 +77,7 @@ public class TraySpec(
     override fun hashCode(): Int = values().hashCode()
 
     override fun toString(): String = "TraySpec(" +
+        "id=$id, " +
         "icon=$icon, " +
         "tooltip=$tooltip, " +
         "entries=$entries, " +
@@ -79,6 +85,7 @@ public class TraySpec(
         "onAction=$onAction)"
 
     private fun values(): List<Any?> = listOf(
+        id,
         icon,
         tooltip,
         entries,

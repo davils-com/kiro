@@ -29,6 +29,7 @@ import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.desktop.TrayEntries
+import com.davils.kiro.application.addon.desktop.internal.TrayBubbles
 import com.davils.kiro.application.addon.desktop.internal.TrayPart
 import com.davils.kiro.application.addon.desktop.internal.TrayPresence
 import com.davils.kiro.application.addon.desktop.tray.TrayBuilder
@@ -101,7 +102,7 @@ internal fun trayUiTest(
             }
             val started = withContext(dispatcher) { described.start() }
             started.failureOrNull() shouldBe null
-            val presence = TrayPresence(isDescribed = true)
+            val presence = TrayPresence(TrayBubbles(id = "studio", isDescribed = true))
             val builder = TrayBuilder()
             builder.tray()
             val part = TrayPart(

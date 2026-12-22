@@ -20,23 +20,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal class TrayPresence(isDescribed: Boolean) {
+internal class TrayPresence(val bubbles: TrayBubbles) {
     private val shown: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     val visibility: StateFlow<Boolean> = shown.asStateFlow()
 
-    val bubbles: TrayBubbles = TrayBubbles(isDescribed = isDescribed)
-
-    fun appeared() {
-        shown.value = true
+    fun follow(isShown: Boolean) {
+        shown.value = isShown
+        bubbles.follow(isShown)
     }
 
     fun disappeared() {
         shown.value = false
     }
 
-    fun withheld() {
-        bubbles.withhold()
-        disappeared()
-    }
+    override fun toString(): String = "TrayPresence(isShown=${shown.value})"
 }

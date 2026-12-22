@@ -20,12 +20,22 @@ package com.davils.kiro.ui.window.tray
 
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
+import com.davils.kiro.ui.window.tray.linux.internal.StatusNotifierHost
 import com.davils.kore.core.annotation.DavilsInternal
 
 /**
- * The [TrayHost] that shows the tray icons of Kiro, the tray of the operating system by default.
+ * The [TrayHost] that shows the tray icons of Kiro. By default it is the tray of the operating system: a
+ * StatusNotifierItem on the session bus on Linux, which Wayland desktops show as well, and the tray of the JDK
+ * elsewhere.
  *
  * @since 1.0.0
  */
 @DavilsInternal
-public val LocalTrayHost: ProvidableCompositionLocal<TrayHost> = staticCompositionLocalOf { NativeTrayHost }
+public val LocalTrayHost: ProvidableCompositionLocal<TrayHost> =
+    staticCompositionLocalOf { trayHostOf(DesktopPlatform.current()) }
+
+internal fun trayHostOf(platform: DesktopPlatform): TrayHost {
+    if (platform == DesktopPlatform.Linux) return StatusNotifierHost()
+    return NativeTrayHost
+}

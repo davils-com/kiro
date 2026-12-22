@@ -582,6 +582,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Built with Kreate 5.12.0 and Gradle 9.9.4 on Kotlin 2.5.0, Kore 3.4.1, Knot 4.0.0 and Compose Multiplatform
   1.13.0**, in the pipeline of kotlin-workflow 2.2.0 on Linux, Windows and macOS.
 - **kotlinx-datetime 0.9.0**, which kron needs; `LocalTimeZone` reads the zone of the system through `TimeZoneContext`.
+- The tray of Linux is native: a `StatusNotifierItem` with its menu on the session bus instead of the tray of AWT, which
+  no Wayland desktop shows. It registers again after its shell started again, and `unsupported { }` and `trayVisibility`
+  follow whether a shell really shows it. macOS and Windows keep the tray of the JDK. `TrayState` takes the id of the
+  tray and says with `isShown` whether it is there.
 
 ### Fixed
 
@@ -604,3 +608,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before the service answered.
 - **An application no longer waits three seconds for each open notification when it ends**, two seconds for all of them
   at most.
+- A notification is no longer reported as sent through a tray that is not there, and the route of `Notifications`
+  follows the tray when it goes or comes back.

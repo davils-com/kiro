@@ -132,6 +132,18 @@ class TrayTest : FunSpec({
                 stage.presence.bubbles.route shouldBe NotificationRoute.None
             }
         }
+
+        test("tells the desktop when its tray goes and comes back") {
+            trayUiTest(tray = { icon { mark } }) { stage ->
+                stage.host.offer(isSupported = false)
+                waitUntil(timeoutMillis = WAIT) { !stage.presence.visibility.value }
+                stage.presence.bubbles.route shouldBe NotificationRoute.None
+
+                stage.host.offer(isSupported = true)
+                waitUntil(timeoutMillis = WAIT) { stage.presence.visibility.value }
+                stage.presence.bubbles.route shouldBe NotificationRoute.Tray
+            }
+        }
     }
 
     context("the menu of the tray") {

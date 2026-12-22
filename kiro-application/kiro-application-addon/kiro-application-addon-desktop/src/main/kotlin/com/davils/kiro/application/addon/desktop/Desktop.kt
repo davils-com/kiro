@@ -23,8 +23,10 @@ import com.davils.kiro.application.addon.desktop.internal.NotificationCenter
 import com.davils.kiro.application.addon.desktop.internal.NotificationPart
 import com.davils.kiro.application.addon.desktop.internal.PassphraseDialog
 import com.davils.kiro.application.addon.desktop.internal.SplashScreen
+import com.davils.kiro.application.addon.desktop.internal.TrayBubbles
 import com.davils.kiro.application.addon.desktop.internal.TrayPart
 import com.davils.kiro.application.addon.desktop.internal.TrayPresence
+import com.davils.kiro.application.addon.desktop.notification.applicationIdOf
 import com.davils.kiro.application.addon.navigation.ui.ApplicationDialogs
 import com.davils.kiro.application.addon.navigation.ui.ApplicationParts
 import com.davils.kiro.application.addon.navigation.ui.StartScreens
@@ -62,7 +64,12 @@ public val Desktop: Addon<DesktopBuilder, DesktopConfiguration, DesktopShell> =
     createAddon(id = ID, configuration = ::DesktopBuilder) {
         val entries = declare(TrayEntries)
         val tray = configuration.tray
-        val presence = TrayPresence(isDescribed = tray != null)
+        val presence = TrayPresence(
+            TrayBubbles(
+                id = configuration.notifications?.applicationId ?: applicationIdOf(host.name),
+                isDescribed = tray != null,
+            ),
+        )
         val running = AtomicReference<NotificationCenter?>(null)
         configuration.splash?.let { splash -> extend(StartScreens, SplashScreen(splash = splash, identity = host)) }
         tray?.let { described ->

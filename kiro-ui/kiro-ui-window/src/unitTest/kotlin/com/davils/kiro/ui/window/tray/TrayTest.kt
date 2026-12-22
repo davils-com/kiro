@@ -142,7 +142,7 @@ class TrayTest : FunSpec({
             runComposeUiTest {
                 setContent {
                     CompositionLocalProvider(LocalTrayHost provides host) {
-                        key(ticks) { host.Show(scope = RecordingApplication(), spec = specOf(tooltip)) }
+                        key(ticks) { host.Show(scope = RecordingApplication(), spec = specOf(tooltip)) {} }
                     }
                 }
                 waitForIdle()
@@ -183,6 +183,7 @@ private val noAction: () -> Unit = {}
 private val sharedState = TrayState()
 
 private fun specOf(tooltip: String): TraySpec = TraySpec(
+    id = "kiro",
     icon = icon.light,
     tooltip = tooltip,
     entries = emptyList(),

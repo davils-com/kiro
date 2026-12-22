@@ -21,6 +21,7 @@ package com.davils.kiro.application.addon.desktop.notification
 import com.davils.kiro.application.addon.desktop.Limits
 import com.davils.kiro.application.addon.desktop.fixture.notificationTest
 import com.davils.kiro.translation.core.message.Message
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.window.notification.NotificationIdentity
 import com.davils.kiro.ui.window.notification.NotificationObstacle
 import com.davils.kiro.ui.window.notification.NotificationPermission
@@ -197,6 +198,14 @@ class NotificationsTest : FunSpec({
                 "$availability" shouldBe "NotificationAvailability(route=Tray, permission=Granted)"
                 val warnings = logger.records.filter { record -> "cannot be used" in record.message }
                 warnings.size shouldBe 1
+            }
+        }
+
+        test("goes to the tray without the service, except on Linux, whose tray needs it as well") {
+            val route = NotificationRoute.None.takeIf { DesktopPlatform.current() == DesktopPlatform.Linux }
+            notificationTest(host = NotificationHostMock(obstacle = NotificationObstacle.NoService), hasTray = true) {
+                notifications.send(notification(TITLE)).isSuccess shouldBe (route == null)
+                notifications.availability.value.route shouldBe (route ?: NotificationRoute.Tray)
             }
         }
 

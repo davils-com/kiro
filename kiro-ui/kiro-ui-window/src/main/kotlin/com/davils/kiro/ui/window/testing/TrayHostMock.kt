@@ -21,6 +21,9 @@ package com.davils.kiro.ui.window.testing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.ApplicationScope
 import com.davils.kiro.ui.window.tray.TrayHost
 import com.davils.kiro.ui.window.tray.TrayNotification
@@ -33,11 +36,14 @@ import com.davils.kore.core.annotation.DavilsInternal
  *
  * Provide it through [com.davils.kiro.ui.window.tray.LocalTrayHost] in a test of a composable that shows a tray.
  *
- * @property isSupported whether the mock reports a tray; a test sets it to `false` to act as a desktop without one.
+ * @param isSupported whether the mock reports a tray; a test sets it to `false` to act as a desktop without one, and
+ * changes it with [offer].
  * @since 1.0.0
  */
 @DavilsInternal
-public class TrayHostMock(override val isSupported: Boolean = true) : TrayHost {
+public class TrayHostMock(isSupported: Boolean = true) : TrayHost {
+    private var isOffered: Boolean by mutableStateOf(isSupported)
+
     private val specs = mutableListOf<TraySpec>()
 
     private val received = mutableListOf<TrayNotification>()
@@ -58,8 +64,21 @@ public class TrayHostMock(override val isSupported: Boolean = true) : TrayHost {
     public val notifications: List<TrayNotification>
         get() = received.toList()
 
+    /**
+     * Acts as a desktop whose tray comes or goes.
+     *
+     * @param isSupported whether the mock reports a tray from now on.
+     * @since 1.0.0
+     */
+    public fun offer(isSupported: Boolean) {
+        isOffered = isSupported
+    }
+
     @Composable
-    override fun Show(scope: ApplicationScope, spec: TraySpec) {
+    override fun Show(scope: ApplicationScope, spec: TraySpec, onSupport: (Boolean) -> Unit) {
+        val isShown = isOffered
+        LaunchedEffect(isShown) { onSupport(isShown) }
+        if (!isShown) return
         SideEffect { record(spec) }
         LaunchedEffect(spec.state) {
             spec.state.notifications.collect { notification -> received += notification }

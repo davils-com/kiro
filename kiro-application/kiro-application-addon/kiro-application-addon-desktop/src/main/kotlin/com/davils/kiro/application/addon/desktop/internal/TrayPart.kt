@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.desktop.internal
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -45,10 +46,9 @@ internal class TrayPart(
         val entries = extensions.map { extension -> extension.value }
         val isDark = Theme.current.isDark
         val formats = LocalFormats.current
-        DisposableEffect(presence) {
-            presence.appeared()
-            onDispose { presence.disappeared() }
-        }
+        val isShown = presence.bubbles.state.isShown
+        DisposableEffect(presence) { onDispose { presence.disappeared() } }
+        SideEffect { isShown?.let(presence::follow) }
         Tray(
             icon = icon,
             tooltip = tray.tooltip ?: name,
@@ -66,7 +66,6 @@ internal class TrayPart(
             state = presence.bubbles.state,
             onAction = { calls.contained(name = "tray-action") { tray.action(session) } },
             onUnsupported = {
-                presence.withheld()
                 calls.withoutTray()
                 calls.contained(name = "tray-unsupported") { tray.unsupported(session) }
             },

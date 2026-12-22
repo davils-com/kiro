@@ -29,19 +29,14 @@ import com.davils.kore.core.annotation.DavilsInternal
 @DavilsInternal
 public interface TrayHost {
     /**
-     * Whether the operating system has a tray this host can show icons in.
-     *
-     * @since 1.0.0
-     */
-    public val isSupported: Boolean
-
-    /**
-     * Shows a tray icon for as long as this call stays in the composition.
+     * Shows a tray icon for as long as this call stays in the composition and the operating system has a tray.
      *
      * @param scope the application the icon belongs to.
      * @param spec the image, tooltip, menu, state and action of the icon.
+     * @param onSupport called with whether a tray shows the icon, once that is known and whenever it changes, such as
+     * when the shell of a Linux desktop starts again.
      * @since 1.0.0
      */
     @Composable
-    public fun Show(scope: ApplicationScope, spec: TraySpec)
+    public fun Show(scope: ApplicationScope, spec: TraySpec, onSupport: (Boolean) -> Unit)
 }

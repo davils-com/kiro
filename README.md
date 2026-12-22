@@ -855,6 +855,11 @@ install(Desktop) {
 - **The tray** shows while the application runs, also without a window when the window kind has
   `onLastClosed = LastWindowPolicy.KeepRunning`. Other addons add entries through `TrayEntries`. On a
   desktop without a tray `unsupported { }` runs instead.
+  On Linux it is a `StatusNotifierItem` on the session bus with its menu, on X11 and on Wayland alike. KDE Plasma,
+  Xfce, Cinnamon and most bars show it by themselves; GNOME needs the extension AppIndicator and KStatusNotifierItem
+  Support. The tray follows its shell: it appears as soon as a shell shows icons and comes back after a restart of it,
+  and `trayVisibility` says whether it is really there. In a Flatpak it needs
+  `--talk-name=org.kde.StatusNotifierWatcher`.
 - **The notifications** are those of the operating system, described with `notifications { }`:
 
   ```kotlin

@@ -30,11 +30,11 @@ import com.davils.kore.core.annotation.DavilsPlatformBinding
 
 @DavilsPlatformBinding
 internal object NativeTrayHost : TrayHost {
-    override val isSupported: Boolean
-        get() = isTraySupported
-
     @Composable
-    override fun Show(scope: ApplicationScope, spec: TraySpec) {
+    override fun Show(scope: ApplicationScope, spec: TraySpec, onSupport: (Boolean) -> Unit) {
+        val isSupported = isTraySupported
+        LaunchedEffect(isSupported) { onSupport(isSupported) }
+        if (!isSupported) return
         val state = rememberTrayState()
         LaunchedEffect(spec.state, state) {
             spec.state.notifications.collect { notification -> state.sendNotification(notification.toCompose()) }

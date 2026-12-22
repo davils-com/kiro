@@ -33,10 +33,12 @@ import com.davils.kiro.application.addon.desktop.notification.isText
 import com.davils.kiro.application.addon.navigation.ui.DesktopSession
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.locale.Language
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.window.notification.NotificationButton
 import com.davils.kiro.ui.window.notification.NotificationCapabilities
 import com.davils.kiro.ui.window.notification.NotificationHost
 import com.davils.kiro.ui.window.notification.NotificationIdentity
+import com.davils.kiro.ui.window.notification.NotificationObstacle
 import com.davils.kiro.ui.window.notification.NotificationPermission
 import com.davils.kiro.ui.window.notification.NotificationSpec
 import com.davils.kore.core.annotation.DavilsInternal
@@ -64,6 +66,7 @@ internal class NotificationCenter(
     private val context: AddonContext,
     private val configuration: NotificationsConfiguration?,
     private val tray: TrayBubbles,
+    private val platform: DesktopPlatform = DesktopPlatform.current(),
 ) : Notifications {
     private val telemetry: NotificationTelemetry = NotificationTelemetry(context)
     private val clicks: NotificationClicks = NotificationClicks(telemetry)
@@ -130,7 +133,7 @@ internal class NotificationCenter(
 
     private suspend fun refusalOf(host: NotificationHost?): NotificationRefusal? {
         val permission = host?.let { system -> permitted(system) } ?: NotificationPermission.Granted
-        val isReachable = host != null || tray.isOffered
+        val isReachable = host != null || routeWith(found.value.obstacle) == NotificationRoute.Tray
         val known = listOf(
             NotificationRefusal.Unavailable to !isReachable,
             NotificationRefusal.NoPermission to (permission != NotificationPermission.Granted),
@@ -179,7 +182,7 @@ internal class NotificationCenter(
         val opened = described.hosts.open(identity = identity, scope = context.scope, onSignal = clicks::signal)
         val host = opened.getOrNull()
         val obstacle = opened.failureOrNull()
-        val route = NotificationRoute.System.takeIf { host != null } ?: tray.route
+        val route = NotificationRoute.System.takeIf { host != null } ?: routeWith(obstacle)
         found.value = NotificationAvailability(
             route = route,
             capabilities = host?.capabilities ?: NONE,
@@ -188,13 +191,33 @@ internal class NotificationCenter(
         )
         if (host != null) telemetry.opened()
         obstacle?.let { reason -> telemetry.blocked(obstacle = reason, route = route) }
+        if (host == null) followTray()
         return host
     }
 
     private fun unopened(): NotificationHost? {
         found.update { now -> availabilityOf(now.capabilities, tray.route) }
+        followTray()
         return null
     }
+
+    private fun routeWith(obstacle: NotificationObstacle?): NotificationRoute {
+        val isSharingService = platform == DesktopPlatform.Linux && obstacle == NotificationObstacle.NoService
+        return tray.route.takeUnless { isSharingService } ?: NotificationRoute.None
+    }
+
+    private fun followTray() {
+        val _ = context.scope.launch(context.dispatcher) {
+            tray.offered.collect { found.update(::onTrayRoute) }
+        }
+    }
+
+    private fun onTrayRoute(now: NotificationAvailability): NotificationAvailability = NotificationAvailability(
+        route = routeWith(now.obstacle),
+        capabilities = now.capabilities,
+        permission = now.permission,
+        obstacle = now.obstacle,
+    )
 
     private fun seen(permission: NotificationPermission) {
         found.update { now ->

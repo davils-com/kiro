@@ -431,6 +431,11 @@ rules keep it fit for critical infrastructure:
 - **A notification of the system goes through `NotificationHost`** of `kiro-ui-window`. Linux is reached through D-Bus
   over a socket of the JDK, macOS and Windows through `java.lang.foreign`, and only with `--enable-native-access`. An
   obstacle leads to the tray and is logged once, never to an exception.
+- **The tray of Linux is a `StatusNotifierItem`**, never the one of AWT, which Wayland does not show. It speaks D-Bus
+  through `DbusConnection` and registers with its unique name, so that a sandbox needs no name of its own. A changed
+  menu gets fresh ids, so that a late click hits nothing else, and whether a tray is there is observed, never assumed.
+- **A D-Bus connection ends with the scope that listens.** Reading blocks and ignores a cancellation, so a listener
+  that does not close its socket keeps its scope, and its icon in the tray, until the process ends.
 - **On macOS the bundle is checked before the notification center is touched**, which ends the process without one. An
   id alone proves nothing, because the launcher of the JetBrains Runtime has one.
 - **Every native callback is contained**, because an exception that leaves one ends the process. The slots and ids of

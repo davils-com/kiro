@@ -103,6 +103,7 @@ class TrayValuesTest : FunSpec({
         test("compares by its values") {
             val action: () -> Unit = {}
             val spec = TraySpec(
+                id = "kiro",
                 icon = light,
                 tooltip = "Kiro",
                 entries = listOf(NativeMenuEntry.Separator),
@@ -113,7 +114,7 @@ class TrayValuesTest : FunSpec({
             spec.copy() shouldBe spec
             spec.copy().hashCode() shouldBe spec.hashCode()
             spec.copy(tooltip = "Other") shouldNotBe spec
-            spec.toString() shouldStartWith "TraySpec(icon="
+            spec.toString() shouldStartWith "TraySpec(id=kiro, icon="
         }
     }
 })

@@ -25,19 +25,24 @@ import com.davils.kiro.ui.window.tray.TrayNotification
 import com.davils.kiro.ui.window.tray.TrayNotificationType
 import com.davils.kiro.ui.window.tray.TrayState
 import com.davils.kore.core.annotation.DavilsInternal
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
-internal class TrayBubbles(isDescribed: Boolean) {
-    val state: TrayState = TrayState()
+internal class TrayBubbles(id: String, private val isDescribed: Boolean) {
+    private val offers: MutableStateFlow<Boolean> = MutableStateFlow(isDescribed)
 
-    @Volatile
-    var isOffered: Boolean = isDescribed
-        private set
+    val state: TrayState = TrayState(id)
+
+    val offered: StateFlow<Boolean> = offers.asStateFlow()
+
+    val isOffered: Boolean get() = offers.value
 
     val route: NotificationRoute
         get() = NotificationRoute.Tray.takeIf { isOffered } ?: NotificationRoute.None
 
-    fun withhold() {
-        isOffered = false
+    fun follow(isShown: Boolean) {
+        offers.value = isDescribed && isShown
     }
 
     fun show(spec: NotificationSpec) {
