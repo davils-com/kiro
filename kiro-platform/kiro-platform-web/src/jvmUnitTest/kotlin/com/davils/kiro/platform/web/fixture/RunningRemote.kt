@@ -1,0 +1,64 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.platform.web.fixture
+
+import com.davils.kiro.platform.web.drive.internal.linux.GtkDialect
+import com.davils.kiro.platform.web.drive.internal.linux.GtkView
+import com.davils.kiro.platform.web.drive.internal.remote.RemoteDriver
+import com.davils.kiro.platform.web.drive.internal.remote.RemoteEvent
+import com.davils.kiro.platform.web.drive.internal.remote.RemoteSetup
+import io.kotest.assertions.nondeterministic.eventually
+import io.kotest.matchers.collections.shouldContain
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.time.Duration.Companion.seconds
+
+internal class RunningRemote(val host: FakeHost = FakeHost()) {
+    val links: ConcurrentLinkedQueue<FakeLink> = ConcurrentLinkedQueue()
+
+    val setup: RemoteSetup = RemoteSetup(options = host.options, dialect = GtkDialect) { profile ->
+        "/data/${profile.name}"
+    }
+
+    val driver: RemoteDriver = RemoteDriver(
+        host = host,
+        setup = setup,
+        starter = {
+            val link = FakeLink()
+            link.says(RemoteEvent.Ready) { text("2.54") }
+            links += link
+            link
+        },
+        viewOf = { send -> GtkView(opener = { _, _ -> null }, send = send) },
+        patience = 5.seconds,
+    )
+
+    val link: FakeLink get() = links.last()
+
+    suspend fun sends(expected: String) {
+        eventually(5.seconds) { link.sent.toList() shouldContain expected }
+    }
+
+    suspend inline fun <reified T> hears(crossinline test: (T) -> Boolean = { true }): T =
+        eventually(5.seconds) { host.events.filterIsInstance<T>().first { event -> test(event) } }
+}
+
+internal suspend fun startedRemote(host: FakeHost = FakeHost()): RunningRemote {
+    val running = RunningRemote(host)
+    val failure = running.driver.start()
+    check(failure == null) { "The driver did not start" }
+    return running
+}

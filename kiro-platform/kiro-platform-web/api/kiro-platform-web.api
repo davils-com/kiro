@@ -1,0 +1,493 @@
+public final class com/davils/kiro/platform/web/address/WebAddress {
+	public static final field Companion Lcom/davils/kiro/platform/web/address/WebAddress$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOrigin ()Lcom/davils/kiro/platform/web/address/WebOrigin;
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/address/WebAddress$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/davils/kiro/platform/web/address/WebAddress;
+}
+
+public final class com/davils/kiro/platform/web/address/WebOrigin {
+	public static final field Companion Lcom/davils/kiro/platform/web/address/WebOrigin$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getPort ()Ljava/lang/Integer;
+	public final fun getScheme ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isSecure ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/address/WebOrigin$Companion {
+	public final fun getApplication ()Lcom/davils/kiro/platform/web/address/WebOrigin;
+	public final fun getText ()Lcom/davils/kiro/platform/web/address/WebOrigin;
+	public final fun parse (Ljava/lang/String;)Lcom/davils/kiro/platform/web/address/WebOrigin;
+}
+
+public final class com/davils/kiro/platform/web/bridge/WebBridge {
+	public static final field Companion Lcom/davils/kiro/platform/web/bridge/WebBridge$Companion;
+	public final fun getNames ()Ljava/util/Set;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/bridge/WebBridge$Companion {
+	public final fun getNone ()Lcom/davils/kiro/platform/web/bridge/WebBridge;
+}
+
+public final class com/davils/kiro/platform/web/bridge/WebBridgeBuilder {
+	public final fun on (Ljava/lang/String;Lcom/davils/kiro/platform/web/bridge/WebHandler;)V
+}
+
+public final class com/davils/kiro/platform/web/bridge/WebBridgeKt {
+	public static final fun webBridge (Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/platform/web/bridge/WebBridge;
+}
+
+public abstract interface class com/davils/kiro/platform/web/bridge/WebHandler {
+	public abstract fun answer (Lcom/davils/kiro/platform/web/bridge/WebMessage;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/web/bridge/WebMessage {
+	public fun <init> (Lcom/davils/kiro/platform/web/address/WebOrigin;Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOrigin ()Lcom/davils/kiro/platform/web/address/WebOrigin;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/platform/web/drive/WebSurface : com/davils/kiro/platform/web/page/WebPage {
+	public abstract fun getSurface ()Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/web/engine/SystemWebEngine_jvmKt {
+	public static final fun systemWebEngine ()Lcom/davils/kiro/platform/web/engine/WebEngine;
+}
+
+public final class com/davils/kiro/platform/web/engine/WebCapabilities {
+	public fun <init> ()V
+	public fun <init> (ZLjava/lang/String;ZZZZZZ)V
+	public synthetic fun <init> (ZLjava/lang/String;ZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEngine ()Ljava/lang/String;
+	public final fun getHasFind ()Z
+	public final fun getHasHistory ()Z
+	public final fun getHasPrint ()Z
+	public final fun getHasResources ()Z
+	public final fun getHasScripting ()Z
+	public fun hashCode ()I
+	public final fun isAvailable ()Z
+	public final fun isLayered ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/platform/web/engine/WebEngine {
+	public abstract fun getCapabilities ()Lcom/davils/kiro/platform/web/engine/WebCapabilities;
+	public abstract fun open (Lcom/davils/kiro/platform/web/engine/WebOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun open$default (Lcom/davils/kiro/platform/web/engine/WebEngine;Lcom/davils/kiro/platform/web/engine/WebOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/web/engine/WebOptions {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/platform/web/policy/WebPolicy;Lcom/davils/kiro/platform/web/resource/WebResources;Lcom/davils/kiro/platform/web/bridge/WebBridge;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/web/policy/WebPolicy;Lcom/davils/kiro/platform/web/resource/WebResources;Lcom/davils/kiro/platform/web/bridge/WebBridge;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBridge ()Lcom/davils/kiro/platform/web/bridge/WebBridge;
+	public final fun getPolicy ()Lcom/davils/kiro/platform/web/policy/WebPolicy;
+	public final fun getResources ()Lcom/davils/kiro/platform/web/resource/WebResources;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/platform/web/page/WebContent {
+	public static final field Companion Lcom/davils/kiro/platform/web/page/WebContent$Companion;
+}
+
+public final class com/davils/kiro/platform/web/page/WebContent$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/davils/kiro/platform/web/page/WebContent;
+}
+
+public final class com/davils/kiro/platform/web/page/WebContent$Page : com/davils/kiro/platform/web/page/WebContent {
+	public fun <init> (Lcom/davils/kiro/platform/web/address/WebAddress;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/davils/kiro/platform/web/address/WebAddress;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/page/WebContent$Resource : com/davils/kiro/platform/web/page/WebContent {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/page/WebContent$Text : com/davils/kiro/platform/web/page/WebContent {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHtml ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/page/WebDialog {
+	public fun <init> (Lcom/davils/kiro/platform/web/page/WebDialogKind;Lcom/davils/kiro/platform/web/address/WebOrigin;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/web/page/WebDialogKind;Lcom/davils/kiro/platform/web/address/WebOrigin;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun accept (Ljava/lang/String;)V
+	public static synthetic fun accept$default (Lcom/davils/kiro/platform/web/page/WebDialog;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun dismiss ()V
+	public final fun getKind ()Lcom/davils/kiro/platform/web/page/WebDialogKind;
+	public final fun getOrigin ()Lcom/davils/kiro/platform/web/address/WebOrigin;
+	public final fun getSuggestion ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public final fun isRepeated ()Z
+	public final fun silence ()V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/page/WebDialogKind : java/lang/Enum {
+	public static final field Input Lcom/davils/kiro/platform/web/page/WebDialogKind;
+	public static final field Message Lcom/davils/kiro/platform/web/page/WebDialogKind;
+	public static final field Question Lcom/davils/kiro/platform/web/page/WebDialogKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/web/page/WebDialogKind;
+	public static fun values ()[Lcom/davils/kiro/platform/web/page/WebDialogKind;
+}
+
+public abstract interface class com/davils/kiro/platform/web/page/WebEvent {
+}
+
+public final class com/davils/kiro/platform/web/page/WebEvent$Blocked : com/davils/kiro/platform/web/page/WebEvent {
+	public fun <init> (Ljava/lang/String;ZLcom/davils/kiro/platform/web/address/WebOrigin;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLcom/davils/kiro/platform/web/address/WebOrigin;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getOrigin ()Lcom/davils/kiro/platform/web/address/WebOrigin;
+	public fun hashCode ()I
+	public final fun isPersonal ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/page/WebEvent$DownloadRequested : com/davils/kiro/platform/web/page/WebEvent {
+	public fun <init> (Lcom/davils/kiro/platform/web/address/WebAddress;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/davils/kiro/platform/web/address/WebAddress;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/page/WebEvent$Loaded : com/davils/kiro/platform/web/page/WebEvent {
+	public fun <init> (Lcom/davils/kiro/platform/web/address/WebAddress;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/davils/kiro/platform/web/address/WebAddress;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/page/WebEvent$WindowRequested : com/davils/kiro/platform/web/page/WebEvent {
+	public fun <init> (Lcom/davils/kiro/platform/web/address/WebAddress;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/davils/kiro/platform/web/address/WebAddress;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/page/WebFailure {
+	public fun <init> (Lcom/davils/kiro/platform/web/page/WebFailureReason;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/web/page/WebFailureReason;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getReason ()Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/page/WebFailureReason : java/lang/Enum {
+	public static final field Closed Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field Crashed Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field EngineMissing Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field NativeAccessDenied Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field NotAllowed Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field NotLoaded Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field NotTrusted Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field ScriptFailed Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field TimedOut Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field TooLarge Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static final field Unsupported Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/web/page/WebFailureReason;
+	public static fun values ()[Lcom/davils/kiro/platform/web/page/WebFailureReason;
+}
+
+public abstract interface class com/davils/kiro/platform/web/page/WebNavigation {
+	public abstract fun back ()V
+	public abstract fun forward ()V
+	public abstract fun load (Lcom/davils/kiro/platform/web/page/WebContent;)V
+	public abstract fun reload ()V
+	public abstract fun stop ()V
+}
+
+public abstract interface class com/davils/kiro/platform/web/page/WebPage : com/davils/kiro/platform/web/page/WebNavigation {
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun evaluate (Ljava/lang/String;Lcom/davils/kiro/platform/web/address/WebOrigin;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun find (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun find$default (Lcom/davils/kiro/platform/web/page/WebPage;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun getEvents ()Lkotlinx/coroutines/flow/SharedFlow;
+	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun print ()V
+	public abstract fun tell (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun zoom (F)V
+}
+
+public final class com/davils/kiro/platform/web/page/WebPageState {
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/platform/web/address/WebAddress;Ljava/lang/String;ZFZZFLcom/davils/kiro/platform/web/page/WebDialog;Lcom/davils/kiro/platform/web/page/WebFailure;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/web/address/WebAddress;Ljava/lang/String;ZFZZFLcom/davils/kiro/platform/web/page/WebDialog;Lcom/davils/kiro/platform/web/page/WebFailure;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Lcom/davils/kiro/platform/web/address/WebAddress;Ljava/lang/String;ZFZZFLcom/davils/kiro/platform/web/page/WebFailure;)Lcom/davils/kiro/platform/web/page/WebPageState;
+	public static synthetic fun copy$default (Lcom/davils/kiro/platform/web/page/WebPageState;Lcom/davils/kiro/platform/web/address/WebAddress;Ljava/lang/String;ZFZZFLcom/davils/kiro/platform/web/page/WebFailure;ILjava/lang/Object;)Lcom/davils/kiro/platform/web/page/WebPageState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Lcom/davils/kiro/platform/web/address/WebAddress;
+	public final fun getDialog ()Lcom/davils/kiro/platform/web/page/WebDialog;
+	public final fun getFailure ()Lcom/davils/kiro/platform/web/page/WebFailure;
+	public final fun getHasNext ()Z
+	public final fun getHasPrevious ()Z
+	public final fun getProgress ()F
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getZoom ()F
+	public fun hashCode ()I
+	public final fun isLoading ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/policy/OriginRule {
+	public static final field Companion Lcom/davils/kiro/platform/web/policy/OriginRule$Companion;
+	public final fun covers (Lcom/davils/kiro/platform/web/address/WebOrigin;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/policy/OriginRule$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/davils/kiro/platform/web/policy/OriginRule;
+}
+
+public final class com/davils/kiro/platform/web/policy/OriginRules {
+	public final fun covers (Lcom/davils/kiro/platform/web/address/WebOrigin;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRules ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isAnySecure ()Z
+	public final fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/policy/OriginRulesBuilder {
+	public final fun allow (Ljava/lang/String;)V
+	public final fun allowAnySecure ()V
+	public final fun allowInsecure (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/platform/web/policy/WebPermission : java/lang/Enum {
+	public static final field Camera Lcom/davils/kiro/platform/web/policy/WebPermission;
+	public static final field Location Lcom/davils/kiro/platform/web/policy/WebPermission;
+	public static final field Microphone Lcom/davils/kiro/platform/web/policy/WebPermission;
+	public static final field Notifications Lcom/davils/kiro/platform/web/policy/WebPermission;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/web/policy/WebPermission;
+	public static fun values ()[Lcom/davils/kiro/platform/web/policy/WebPermission;
+}
+
+public final class com/davils/kiro/platform/web/policy/WebPolicy {
+	public static final field Companion Lcom/davils/kiro/platform/web/policy/WebPolicy$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBridge ()Lcom/davils/kiro/platform/web/policy/OriginRules;
+	public final fun getDownloads ()Lcom/davils/kiro/platform/web/policy/OriginRules;
+	public final fun getPages ()Lcom/davils/kiro/platform/web/policy/OriginRules;
+	public final fun getPermissions ()Ljava/util/Map;
+	public final fun getProfile ()Lcom/davils/kiro/platform/web/policy/WebProfile;
+	public final fun getResources ()Lcom/davils/kiro/platform/web/policy/OriginRules;
+	public final fun grants (Lcom/davils/kiro/platform/web/policy/WebPermission;Lcom/davils/kiro/platform/web/address/WebOrigin;)Z
+	public fun hashCode ()I
+	public final fun isInspectable ()Z
+	public final fun isScriptAllowed ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/policy/WebPolicy$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/platform/web/policy/WebPolicy;
+}
+
+public final class com/davils/kiro/platform/web/policy/WebPolicyBuilder {
+	public final fun bridge (Lkotlin/jvm/functions/Function1;)V
+	public final fun downloads (Lkotlin/jvm/functions/Function1;)V
+	public final fun getProfile ()Lcom/davils/kiro/platform/web/policy/WebProfile;
+	public final fun isInspectable ()Z
+	public final fun isScriptAllowed ()Z
+	public final fun pages (Lkotlin/jvm/functions/Function1;)V
+	public final fun permit (Lcom/davils/kiro/platform/web/policy/WebPermission;Lkotlin/jvm/functions/Function1;)V
+	public final fun resources (Lkotlin/jvm/functions/Function1;)V
+	public final fun setInspectable (Z)V
+	public final fun setProfile (Lcom/davils/kiro/platform/web/policy/WebProfile;)V
+	public final fun setScriptAllowed (Z)V
+}
+
+public final class com/davils/kiro/platform/web/policy/WebPolicyKt {
+	public static final fun webPolicy (Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/platform/web/policy/WebPolicy;
+}
+
+public abstract interface class com/davils/kiro/platform/web/policy/WebProfile {
+}
+
+public final class com/davils/kiro/platform/web/policy/WebProfile$Stored : com/davils/kiro/platform/web/policy/WebProfile {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/policy/WebProfile$Temporary : com/davils/kiro/platform/web/policy/WebProfile {
+	public static final field INSTANCE Lcom/davils/kiro/platform/web/policy/WebProfile$Temporary;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/resource/WebResource {
+	public static final field Companion Lcom/davils/kiro/platform/web/resource/WebResource$Companion;
+	public fun <init> (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getMediaType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/resource/WebResource$Companion {
+	public final fun of (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kiro/platform/web/resource/WebResource;
+}
+
+public abstract interface class com/davils/kiro/platform/web/resource/WebResources {
+	public abstract fun find (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/platform/web/view/NativeView {
+	public abstract fun attach (JZ)V
+	public abstract fun detach ()V
+	public abstract fun focus (Z)V
+	public abstract fun getExits ()Lkotlinx/coroutines/flow/SharedFlow;
+	public abstract fun getFocus ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun place (Lcom/davils/kiro/platform/web/view/ViewBounds;Lcom/davils/kiro/platform/web/view/ViewBounds;)V
+	public abstract fun reach (Z)V
+	public abstract fun replay ()V
+}
+
+public abstract interface class com/davils/kiro/platform/web/view/PaintedView {
+	public abstract fun choose (Ljava/lang/Integer;)V
+	public abstract fun getExits ()Lkotlinx/coroutines/flow/SharedFlow;
+	public abstract fun getInput ()Lcom/davils/kiro/platform/web/view/ViewInput;
+	public abstract fun getMenu ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getPaints ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getPointer ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getWriting ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun read (Lkotlin/jvm/functions/Function1;)V
+	public abstract fun resize (IID)V
+	public abstract fun show (Z)V
+}
+
+public final class com/davils/kiro/platform/web/view/ViewBounds {
+	public fun <init> (DDDD)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()D
+	public final fun getLeft ()D
+	public final fun getTop ()D
+	public final fun getWidth ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/view/ViewGesture : java/lang/Enum {
+	public static final field Enter Lcom/davils/kiro/platform/web/view/ViewGesture;
+	public static final field Leave Lcom/davils/kiro/platform/web/view/ViewGesture;
+	public static final field Move Lcom/davils/kiro/platform/web/view/ViewGesture;
+	public static final field Press Lcom/davils/kiro/platform/web/view/ViewGesture;
+	public static final field Release Lcom/davils/kiro/platform/web/view/ViewGesture;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/web/view/ViewGesture;
+	public static fun values ()[Lcom/davils/kiro/platform/web/view/ViewGesture;
+}
+
+public abstract interface class com/davils/kiro/platform/web/view/ViewInput {
+	public abstract fun compose (Ljava/lang/String;I)V
+	public abstract fun focus (Z)V
+	public abstract fun point (Lcom/davils/kiro/platform/web/view/ViewGesture;Lcom/davils/kiro/platform/web/view/ViewPoint;I)V
+	public static synthetic fun point$default (Lcom/davils/kiro/platform/web/view/ViewInput;Lcom/davils/kiro/platform/web/view/ViewGesture;Lcom/davils/kiro/platform/web/view/ViewPoint;IILjava/lang/Object;)V
+	public abstract fun scroll (Lcom/davils/kiro/platform/web/view/ViewPoint;DD)V
+	public abstract fun type (Ljava/awt/event/KeyEvent;)Z
+	public abstract fun write (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/platform/web/view/ViewMenu {
+	public fun <init> (Lcom/davils/kiro/platform/web/view/ViewBounds;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBounds ()Lcom/davils/kiro/platform/web/view/ViewBounds;
+	public final fun getOptions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/view/ViewModifier : java/lang/Enum {
+	public static final field Alt Lcom/davils/kiro/platform/web/view/ViewModifier;
+	public static final field Control Lcom/davils/kiro/platform/web/view/ViewModifier;
+	public static final field Meta Lcom/davils/kiro/platform/web/view/ViewModifier;
+	public static final field Shift Lcom/davils/kiro/platform/web/view/ViewModifier;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/web/view/ViewModifier;
+	public static fun values ()[Lcom/davils/kiro/platform/web/view/ViewModifier;
+}
+
+public final class com/davils/kiro/platform/web/view/ViewOption {
+	public fun <init> (Ljava/lang/String;ZZZ)V
+	public synthetic fun <init> (Ljava/lang/String;ZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isEnabled ()Z
+	public final fun isSelected ()Z
+	public final fun isTitle ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/view/ViewPixels {
+	public fun <init> (JIII)V
+	public final fun getAddress ()J
+	public final fun getHeight ()I
+	public final fun getStride ()I
+	public final fun getWidth ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/view/ViewPoint {
+	public fun <init> (DDLjava/util/Set;)V
+	public synthetic fun <init> (DDLjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLeft ()D
+	public final fun getModifiers ()Ljava/util/Set;
+	public final fun getTop ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/web/view/ViewPointer : java/lang/Enum {
+	public static final field Arrow Lcom/davils/kiro/platform/web/view/ViewPointer;
+	public static final field Hand Lcom/davils/kiro/platform/web/view/ViewPointer;
+	public static final field Text Lcom/davils/kiro/platform/web/view/ViewPointer;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/web/view/ViewPointer;
+	public static fun values ()[Lcom/davils/kiro/platform/web/view/ViewPointer;
+}
+

@@ -1,0 +1,472 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-platform-web>
+final enum class com.davils.kiro.platform.web.page/WebDialogKind : kotlin/Enum<com.davils.kiro.platform.web.page/WebDialogKind> { // com.davils.kiro.platform.web.page/WebDialogKind|null[0]
+    enum entry Input // com.davils.kiro.platform.web.page/WebDialogKind.Input|null[0]
+    enum entry Message // com.davils.kiro.platform.web.page/WebDialogKind.Message|null[0]
+    enum entry Question // com.davils.kiro.platform.web.page/WebDialogKind.Question|null[0]
+
+    final val entries // com.davils.kiro.platform.web.page/WebDialogKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.platform.web.page/WebDialogKind> // com.davils.kiro.platform.web.page/WebDialogKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.platform.web.page/WebDialogKind // com.davils.kiro.platform.web.page/WebDialogKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.platform.web.page/WebDialogKind> // com.davils.kiro.platform.web.page/WebDialogKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.platform.web.page/WebFailureReason : kotlin/Enum<com.davils.kiro.platform.web.page/WebFailureReason> { // com.davils.kiro.platform.web.page/WebFailureReason|null[0]
+    enum entry Closed // com.davils.kiro.platform.web.page/WebFailureReason.Closed|null[0]
+    enum entry Crashed // com.davils.kiro.platform.web.page/WebFailureReason.Crashed|null[0]
+    enum entry EngineMissing // com.davils.kiro.platform.web.page/WebFailureReason.EngineMissing|null[0]
+    enum entry NativeAccessDenied // com.davils.kiro.platform.web.page/WebFailureReason.NativeAccessDenied|null[0]
+    enum entry NotAllowed // com.davils.kiro.platform.web.page/WebFailureReason.NotAllowed|null[0]
+    enum entry NotLoaded // com.davils.kiro.platform.web.page/WebFailureReason.NotLoaded|null[0]
+    enum entry NotTrusted // com.davils.kiro.platform.web.page/WebFailureReason.NotTrusted|null[0]
+    enum entry ScriptFailed // com.davils.kiro.platform.web.page/WebFailureReason.ScriptFailed|null[0]
+    enum entry TimedOut // com.davils.kiro.platform.web.page/WebFailureReason.TimedOut|null[0]
+    enum entry TooLarge // com.davils.kiro.platform.web.page/WebFailureReason.TooLarge|null[0]
+    enum entry Unsupported // com.davils.kiro.platform.web.page/WebFailureReason.Unsupported|null[0]
+
+    final val entries // com.davils.kiro.platform.web.page/WebFailureReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.platform.web.page/WebFailureReason> // com.davils.kiro.platform.web.page/WebFailureReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.platform.web.page/WebFailureReason // com.davils.kiro.platform.web.page/WebFailureReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.platform.web.page/WebFailureReason> // com.davils.kiro.platform.web.page/WebFailureReason.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.platform.web.policy/WebPermission : kotlin/Enum<com.davils.kiro.platform.web.policy/WebPermission> { // com.davils.kiro.platform.web.policy/WebPermission|null[0]
+    enum entry Camera // com.davils.kiro.platform.web.policy/WebPermission.Camera|null[0]
+    enum entry Location // com.davils.kiro.platform.web.policy/WebPermission.Location|null[0]
+    enum entry Microphone // com.davils.kiro.platform.web.policy/WebPermission.Microphone|null[0]
+    enum entry Notifications // com.davils.kiro.platform.web.policy/WebPermission.Notifications|null[0]
+
+    final val entries // com.davils.kiro.platform.web.policy/WebPermission.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.platform.web.policy/WebPermission> // com.davils.kiro.platform.web.policy/WebPermission.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.platform.web.policy/WebPermission // com.davils.kiro.platform.web.policy/WebPermission.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.platform.web.policy/WebPermission> // com.davils.kiro.platform.web.policy/WebPermission.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kiro.platform.web.bridge/WebHandler { // com.davils.kiro.platform.web.bridge/WebHandler|null[0]
+    abstract suspend fun answer(com.davils.kiro.platform.web.bridge/WebMessage): kotlin/String // com.davils.kiro.platform.web.bridge/WebHandler.answer|answer(com.davils.kiro.platform.web.bridge.WebMessage){}[0]
+}
+
+abstract fun interface com.davils.kiro.platform.web.resource/WebResources { // com.davils.kiro.platform.web.resource/WebResources|null[0]
+    abstract suspend fun find(kotlin/String): com.davils.kiro.platform.web.resource/WebResource? // com.davils.kiro.platform.web.resource/WebResources.find|find(kotlin.String){}[0]
+}
+
+abstract interface com.davils.kiro.platform.web.drive/WebSurface : com.davils.kiro.platform.web.page/WebPage { // com.davils.kiro.platform.web.drive/WebSurface|null[0]
+    abstract val surface // com.davils.kiro.platform.web.drive/WebSurface.surface|{}surface[0]
+        abstract fun <get-surface>(): kotlin/Any // com.davils.kiro.platform.web.drive/WebSurface.surface.<get-surface>|<get-surface>(){}[0]
+}
+
+abstract interface com.davils.kiro.platform.web.engine/WebEngine { // com.davils.kiro.platform.web.engine/WebEngine|null[0]
+    abstract val capabilities // com.davils.kiro.platform.web.engine/WebEngine.capabilities|{}capabilities[0]
+        abstract fun <get-capabilities>(): com.davils.kiro.platform.web.engine/WebCapabilities // com.davils.kiro.platform.web.engine/WebEngine.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+
+    abstract suspend fun open(com.davils.kiro.platform.web.engine/WebOptions = ...): com.davils.kore.core.outcome/Outcome<com.davils.kiro.platform.web.page/WebPage, com.davils.kiro.platform.web.page/WebFailure> // com.davils.kiro.platform.web.engine/WebEngine.open|open(com.davils.kiro.platform.web.engine.WebOptions){}[0]
+}
+
+abstract interface com.davils.kiro.platform.web.page/WebNavigation { // com.davils.kiro.platform.web.page/WebNavigation|null[0]
+    abstract fun back() // com.davils.kiro.platform.web.page/WebNavigation.back|back(){}[0]
+    abstract fun forward() // com.davils.kiro.platform.web.page/WebNavigation.forward|forward(){}[0]
+    abstract fun load(com.davils.kiro.platform.web.page/WebContent) // com.davils.kiro.platform.web.page/WebNavigation.load|load(com.davils.kiro.platform.web.page.WebContent){}[0]
+    abstract fun reload() // com.davils.kiro.platform.web.page/WebNavigation.reload|reload(){}[0]
+    abstract fun stop() // com.davils.kiro.platform.web.page/WebNavigation.stop|stop(){}[0]
+}
+
+abstract interface com.davils.kiro.platform.web.page/WebPage : com.davils.kiro.platform.web.page/WebNavigation { // com.davils.kiro.platform.web.page/WebPage|null[0]
+    abstract val events // com.davils.kiro.platform.web.page/WebPage.events|{}events[0]
+        abstract fun <get-events>(): kotlinx.coroutines.flow/SharedFlow<com.davils.kiro.platform.web.page/WebEvent> // com.davils.kiro.platform.web.page/WebPage.events.<get-events>|<get-events>(){}[0]
+    abstract val state // com.davils.kiro.platform.web.page/WebPage.state|{}state[0]
+        abstract fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.platform.web.page/WebPageState> // com.davils.kiro.platform.web.page/WebPage.state.<get-state>|<get-state>(){}[0]
+
+    abstract fun print() // com.davils.kiro.platform.web.page/WebPage.print|print(){}[0]
+    abstract fun tell(kotlin/String, kotlin/String) // com.davils.kiro.platform.web.page/WebPage.tell|tell(kotlin.String;kotlin.String){}[0]
+    abstract fun zoom(kotlin/Float) // com.davils.kiro.platform.web.page/WebPage.zoom|zoom(kotlin.Float){}[0]
+    abstract suspend fun close() // com.davils.kiro.platform.web.page/WebPage.close|close(){}[0]
+    abstract suspend fun evaluate(kotlin/String, com.davils.kiro.platform.web.address/WebOrigin): com.davils.kore.core.outcome/Outcome<kotlin/String, com.davils.kiro.platform.web.page/WebFailure> // com.davils.kiro.platform.web.page/WebPage.evaluate|evaluate(kotlin.String;com.davils.kiro.platform.web.address.WebOrigin){}[0]
+    abstract suspend fun find(kotlin/String, kotlin/Boolean = ...): kotlin/Boolean // com.davils.kiro.platform.web.page/WebPage.find|find(kotlin.String;kotlin.Boolean){}[0]
+}
+
+sealed interface com.davils.kiro.platform.web.page/WebContent { // com.davils.kiro.platform.web.page/WebContent|null[0]
+    final class Page : com.davils.kiro.platform.web.page/WebContent { // com.davils.kiro.platform.web.page/WebContent.Page|null[0]
+        constructor <init>(com.davils.kiro.platform.web.address/WebAddress) // com.davils.kiro.platform.web.page/WebContent.Page.<init>|<init>(com.davils.kiro.platform.web.address.WebAddress){}[0]
+
+        final val address // com.davils.kiro.platform.web.page/WebContent.Page.address|{}address[0]
+            final fun <get-address>(): com.davils.kiro.platform.web.address/WebAddress // com.davils.kiro.platform.web.page/WebContent.Page.address.<get-address>|<get-address>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.page/WebContent.Page.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.page/WebContent.Page.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebContent.Page.toString|toString(){}[0]
+    }
+
+    final class Resource : com.davils.kiro.platform.web.page/WebContent { // com.davils.kiro.platform.web.page/WebContent.Resource|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.platform.web.page/WebContent.Resource.<init>|<init>(kotlin.String){}[0]
+
+        final val path // com.davils.kiro.platform.web.page/WebContent.Resource.path|{}path[0]
+            final fun <get-path>(): kotlin/String // com.davils.kiro.platform.web.page/WebContent.Resource.path.<get-path>|<get-path>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.page/WebContent.Resource.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.page/WebContent.Resource.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebContent.Resource.toString|toString(){}[0]
+    }
+
+    final class Text : com.davils.kiro.platform.web.page/WebContent { // com.davils.kiro.platform.web.page/WebContent.Text|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.platform.web.page/WebContent.Text.<init>|<init>(kotlin.String){}[0]
+
+        final val html // com.davils.kiro.platform.web.page/WebContent.Text.html|{}html[0]
+            final fun <get-html>(): kotlin/String // com.davils.kiro.platform.web.page/WebContent.Text.html.<get-html>|<get-html>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.page/WebContent.Text.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.page/WebContent.Text.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebContent.Text.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kiro.platform.web.page/WebContent.Companion|null[0]
+        final fun of(kotlin/String): com.davils.kiro.platform.web.page/WebContent? // com.davils.kiro.platform.web.page/WebContent.Companion.of|of(kotlin.String){}[0]
+    }
+}
+
+sealed interface com.davils.kiro.platform.web.page/WebEvent { // com.davils.kiro.platform.web.page/WebEvent|null[0]
+    final class Blocked : com.davils.kiro.platform.web.page/WebEvent { // com.davils.kiro.platform.web.page/WebEvent.Blocked|null[0]
+        constructor <init>(kotlin/String, kotlin/Boolean, com.davils.kiro.platform.web.address/WebOrigin? = ...) // com.davils.kiro.platform.web.page/WebEvent.Blocked.<init>|<init>(kotlin.String;kotlin.Boolean;com.davils.kiro.platform.web.address.WebOrigin?){}[0]
+
+        final val address // com.davils.kiro.platform.web.page/WebEvent.Blocked.address|{}address[0]
+            final fun <get-address>(): kotlin/String // com.davils.kiro.platform.web.page/WebEvent.Blocked.address.<get-address>|<get-address>(){}[0]
+        final val isPersonal // com.davils.kiro.platform.web.page/WebEvent.Blocked.isPersonal|{}isPersonal[0]
+            final fun <get-isPersonal>(): kotlin/Boolean // com.davils.kiro.platform.web.page/WebEvent.Blocked.isPersonal.<get-isPersonal>|<get-isPersonal>(){}[0]
+        final val origin // com.davils.kiro.platform.web.page/WebEvent.Blocked.origin|{}origin[0]
+            final fun <get-origin>(): com.davils.kiro.platform.web.address/WebOrigin? // com.davils.kiro.platform.web.page/WebEvent.Blocked.origin.<get-origin>|<get-origin>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.page/WebEvent.Blocked.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.page/WebEvent.Blocked.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebEvent.Blocked.toString|toString(){}[0]
+    }
+
+    final class DownloadRequested : com.davils.kiro.platform.web.page/WebEvent { // com.davils.kiro.platform.web.page/WebEvent.DownloadRequested|null[0]
+        constructor <init>(com.davils.kiro.platform.web.address/WebAddress, kotlin/String) // com.davils.kiro.platform.web.page/WebEvent.DownloadRequested.<init>|<init>(com.davils.kiro.platform.web.address.WebAddress;kotlin.String){}[0]
+
+        final val address // com.davils.kiro.platform.web.page/WebEvent.DownloadRequested.address|{}address[0]
+            final fun <get-address>(): com.davils.kiro.platform.web.address/WebAddress // com.davils.kiro.platform.web.page/WebEvent.DownloadRequested.address.<get-address>|<get-address>(){}[0]
+        final val name // com.davils.kiro.platform.web.page/WebEvent.DownloadRequested.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kiro.platform.web.page/WebEvent.DownloadRequested.name.<get-name>|<get-name>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.page/WebEvent.DownloadRequested.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.page/WebEvent.DownloadRequested.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebEvent.DownloadRequested.toString|toString(){}[0]
+    }
+
+    final class Loaded : com.davils.kiro.platform.web.page/WebEvent { // com.davils.kiro.platform.web.page/WebEvent.Loaded|null[0]
+        constructor <init>(com.davils.kiro.platform.web.address/WebAddress) // com.davils.kiro.platform.web.page/WebEvent.Loaded.<init>|<init>(com.davils.kiro.platform.web.address.WebAddress){}[0]
+
+        final val address // com.davils.kiro.platform.web.page/WebEvent.Loaded.address|{}address[0]
+            final fun <get-address>(): com.davils.kiro.platform.web.address/WebAddress // com.davils.kiro.platform.web.page/WebEvent.Loaded.address.<get-address>|<get-address>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.page/WebEvent.Loaded.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.page/WebEvent.Loaded.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebEvent.Loaded.toString|toString(){}[0]
+    }
+
+    final class WindowRequested : com.davils.kiro.platform.web.page/WebEvent { // com.davils.kiro.platform.web.page/WebEvent.WindowRequested|null[0]
+        constructor <init>(com.davils.kiro.platform.web.address/WebAddress) // com.davils.kiro.platform.web.page/WebEvent.WindowRequested.<init>|<init>(com.davils.kiro.platform.web.address.WebAddress){}[0]
+
+        final val address // com.davils.kiro.platform.web.page/WebEvent.WindowRequested.address|{}address[0]
+            final fun <get-address>(): com.davils.kiro.platform.web.address/WebAddress // com.davils.kiro.platform.web.page/WebEvent.WindowRequested.address.<get-address>|<get-address>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.page/WebEvent.WindowRequested.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.page/WebEvent.WindowRequested.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebEvent.WindowRequested.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kiro.platform.web.policy/WebProfile { // com.davils.kiro.platform.web.policy/WebProfile|null[0]
+    final class Stored : com.davils.kiro.platform.web.policy/WebProfile { // com.davils.kiro.platform.web.policy/WebProfile.Stored|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.platform.web.policy/WebProfile.Stored.<init>|<init>(kotlin.String){}[0]
+
+        final val name // com.davils.kiro.platform.web.policy/WebProfile.Stored.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kiro.platform.web.policy/WebProfile.Stored.name.<get-name>|<get-name>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.policy/WebProfile.Stored.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.policy/WebProfile.Stored.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.platform.web.policy/WebProfile.Stored.toString|toString(){}[0]
+    }
+
+    final object Temporary : com.davils.kiro.platform.web.policy/WebProfile { // com.davils.kiro.platform.web.policy/WebProfile.Temporary|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.policy/WebProfile.Temporary.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.policy/WebProfile.Temporary.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.platform.web.policy/WebProfile.Temporary.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kiro.platform.web.address/WebAddress { // com.davils.kiro.platform.web.address/WebAddress|null[0]
+    final val origin // com.davils.kiro.platform.web.address/WebAddress.origin|{}origin[0]
+        final fun <get-origin>(): com.davils.kiro.platform.web.address/WebOrigin // com.davils.kiro.platform.web.address/WebAddress.origin.<get-origin>|<get-origin>(){}[0]
+    final val path // com.davils.kiro.platform.web.address/WebAddress.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.davils.kiro.platform.web.address/WebAddress.path.<get-path>|<get-path>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.address/WebAddress.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.address/WebAddress.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.address/WebAddress.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.platform.web.address/WebAddress.Companion|null[0]
+        final fun parse(kotlin/String): com.davils.kiro.platform.web.address/WebAddress? // com.davils.kiro.platform.web.address/WebAddress.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
+final class com.davils.kiro.platform.web.address/WebOrigin { // com.davils.kiro.platform.web.address/WebOrigin|null[0]
+    final val host // com.davils.kiro.platform.web.address/WebOrigin.host|{}host[0]
+        final fun <get-host>(): kotlin/String // com.davils.kiro.platform.web.address/WebOrigin.host.<get-host>|<get-host>(){}[0]
+    final val isSecure // com.davils.kiro.platform.web.address/WebOrigin.isSecure|{}isSecure[0]
+        final fun <get-isSecure>(): kotlin/Boolean // com.davils.kiro.platform.web.address/WebOrigin.isSecure.<get-isSecure>|<get-isSecure>(){}[0]
+    final val port // com.davils.kiro.platform.web.address/WebOrigin.port|{}port[0]
+        final fun <get-port>(): kotlin/Int? // com.davils.kiro.platform.web.address/WebOrigin.port.<get-port>|<get-port>(){}[0]
+    final val scheme // com.davils.kiro.platform.web.address/WebOrigin.scheme|{}scheme[0]
+        final fun <get-scheme>(): kotlin/String // com.davils.kiro.platform.web.address/WebOrigin.scheme.<get-scheme>|<get-scheme>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.address/WebOrigin.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.address/WebOrigin.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.address/WebOrigin.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.platform.web.address/WebOrigin.Companion|null[0]
+        final val Application // com.davils.kiro.platform.web.address/WebOrigin.Companion.Application|{}Application[0]
+            final fun <get-Application>(): com.davils.kiro.platform.web.address/WebOrigin // com.davils.kiro.platform.web.address/WebOrigin.Companion.Application.<get-Application>|<get-Application>(){}[0]
+        final val Text // com.davils.kiro.platform.web.address/WebOrigin.Companion.Text|{}Text[0]
+            final fun <get-Text>(): com.davils.kiro.platform.web.address/WebOrigin // com.davils.kiro.platform.web.address/WebOrigin.Companion.Text.<get-Text>|<get-Text>(){}[0]
+
+        final fun parse(kotlin/String): com.davils.kiro.platform.web.address/WebOrigin? // com.davils.kiro.platform.web.address/WebOrigin.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
+final class com.davils.kiro.platform.web.bridge/WebBridge { // com.davils.kiro.platform.web.bridge/WebBridge|null[0]
+    final val names // com.davils.kiro.platform.web.bridge/WebBridge.names|{}names[0]
+        final fun <get-names>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.platform.web.bridge/WebBridge.names.<get-names>|<get-names>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.bridge/WebBridge.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.platform.web.bridge/WebBridge.Companion|null[0]
+        final val None // com.davils.kiro.platform.web.bridge/WebBridge.Companion.None|{}None[0]
+            final fun <get-None>(): com.davils.kiro.platform.web.bridge/WebBridge // com.davils.kiro.platform.web.bridge/WebBridge.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
+final class com.davils.kiro.platform.web.bridge/WebBridgeBuilder { // com.davils.kiro.platform.web.bridge/WebBridgeBuilder|null[0]
+    final fun on(kotlin/String, com.davils.kiro.platform.web.bridge/WebHandler) // com.davils.kiro.platform.web.bridge/WebBridgeBuilder.on|on(kotlin.String;com.davils.kiro.platform.web.bridge.WebHandler){}[0]
+}
+
+final class com.davils.kiro.platform.web.bridge/WebMessage { // com.davils.kiro.platform.web.bridge/WebMessage|null[0]
+    constructor <init>(com.davils.kiro.platform.web.address/WebOrigin, kotlin/String, kotlin/String) // com.davils.kiro.platform.web.bridge/WebMessage.<init>|<init>(com.davils.kiro.platform.web.address.WebOrigin;kotlin.String;kotlin.String){}[0]
+
+    final val name // com.davils.kiro.platform.web.bridge/WebMessage.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kiro.platform.web.bridge/WebMessage.name.<get-name>|<get-name>(){}[0]
+    final val origin // com.davils.kiro.platform.web.bridge/WebMessage.origin|{}origin[0]
+        final fun <get-origin>(): com.davils.kiro.platform.web.address/WebOrigin // com.davils.kiro.platform.web.bridge/WebMessage.origin.<get-origin>|<get-origin>(){}[0]
+    final val text // com.davils.kiro.platform.web.bridge/WebMessage.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.platform.web.bridge/WebMessage.text.<get-text>|<get-text>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.bridge/WebMessage.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.bridge/WebMessage.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.bridge/WebMessage.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.web.engine/WebCapabilities { // com.davils.kiro.platform.web.engine/WebCapabilities|null[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin/String = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.davils.kiro.platform.web.engine/WebCapabilities.<init>|<init>(kotlin.Boolean;kotlin.String;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val engine // com.davils.kiro.platform.web.engine/WebCapabilities.engine|{}engine[0]
+        final fun <get-engine>(): kotlin/String // com.davils.kiro.platform.web.engine/WebCapabilities.engine.<get-engine>|<get-engine>(){}[0]
+    final val hasFind // com.davils.kiro.platform.web.engine/WebCapabilities.hasFind|{}hasFind[0]
+        final fun <get-hasFind>(): kotlin/Boolean // com.davils.kiro.platform.web.engine/WebCapabilities.hasFind.<get-hasFind>|<get-hasFind>(){}[0]
+    final val hasHistory // com.davils.kiro.platform.web.engine/WebCapabilities.hasHistory|{}hasHistory[0]
+        final fun <get-hasHistory>(): kotlin/Boolean // com.davils.kiro.platform.web.engine/WebCapabilities.hasHistory.<get-hasHistory>|<get-hasHistory>(){}[0]
+    final val hasPrint // com.davils.kiro.platform.web.engine/WebCapabilities.hasPrint|{}hasPrint[0]
+        final fun <get-hasPrint>(): kotlin/Boolean // com.davils.kiro.platform.web.engine/WebCapabilities.hasPrint.<get-hasPrint>|<get-hasPrint>(){}[0]
+    final val hasResources // com.davils.kiro.platform.web.engine/WebCapabilities.hasResources|{}hasResources[0]
+        final fun <get-hasResources>(): kotlin/Boolean // com.davils.kiro.platform.web.engine/WebCapabilities.hasResources.<get-hasResources>|<get-hasResources>(){}[0]
+    final val hasScripting // com.davils.kiro.platform.web.engine/WebCapabilities.hasScripting|{}hasScripting[0]
+        final fun <get-hasScripting>(): kotlin/Boolean // com.davils.kiro.platform.web.engine/WebCapabilities.hasScripting.<get-hasScripting>|<get-hasScripting>(){}[0]
+    final val isAvailable // com.davils.kiro.platform.web.engine/WebCapabilities.isAvailable|{}isAvailable[0]
+        final fun <get-isAvailable>(): kotlin/Boolean // com.davils.kiro.platform.web.engine/WebCapabilities.isAvailable.<get-isAvailable>|<get-isAvailable>(){}[0]
+    final val isLayered // com.davils.kiro.platform.web.engine/WebCapabilities.isLayered|{}isLayered[0]
+        final fun <get-isLayered>(): kotlin/Boolean // com.davils.kiro.platform.web.engine/WebCapabilities.isLayered.<get-isLayered>|<get-isLayered>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.engine/WebCapabilities.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.engine/WebCapabilities.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.engine/WebCapabilities.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.web.engine/WebOptions { // com.davils.kiro.platform.web.engine/WebOptions|null[0]
+    constructor <init>(com.davils.kiro.platform.web.policy/WebPolicy = ..., com.davils.kiro.platform.web.resource/WebResources = ..., com.davils.kiro.platform.web.bridge/WebBridge = ...) // com.davils.kiro.platform.web.engine/WebOptions.<init>|<init>(com.davils.kiro.platform.web.policy.WebPolicy;com.davils.kiro.platform.web.resource.WebResources;com.davils.kiro.platform.web.bridge.WebBridge){}[0]
+
+    final val bridge // com.davils.kiro.platform.web.engine/WebOptions.bridge|{}bridge[0]
+        final fun <get-bridge>(): com.davils.kiro.platform.web.bridge/WebBridge // com.davils.kiro.platform.web.engine/WebOptions.bridge.<get-bridge>|<get-bridge>(){}[0]
+    final val policy // com.davils.kiro.platform.web.engine/WebOptions.policy|{}policy[0]
+        final fun <get-policy>(): com.davils.kiro.platform.web.policy/WebPolicy // com.davils.kiro.platform.web.engine/WebOptions.policy.<get-policy>|<get-policy>(){}[0]
+    final val resources // com.davils.kiro.platform.web.engine/WebOptions.resources|{}resources[0]
+        final fun <get-resources>(): com.davils.kiro.platform.web.resource/WebResources // com.davils.kiro.platform.web.engine/WebOptions.resources.<get-resources>|<get-resources>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.engine/WebOptions.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.web.page/WebDialog { // com.davils.kiro.platform.web.page/WebDialog|null[0]
+    constructor <init>(com.davils.kiro.platform.web.page/WebDialogKind, com.davils.kiro.platform.web.address/WebOrigin?, kotlin/String, kotlin/String, kotlin/Boolean = ..., kotlin/Function0<kotlin/Unit> = ..., kotlin/Function1<kotlin/String?, kotlin/Unit>) // com.davils.kiro.platform.web.page/WebDialog.<init>|<init>(com.davils.kiro.platform.web.page.WebDialogKind;com.davils.kiro.platform.web.address.WebOrigin?;kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Function0<kotlin.Unit>;kotlin.Function1<kotlin.String?,kotlin.Unit>){}[0]
+
+    final val isRepeated // com.davils.kiro.platform.web.page/WebDialog.isRepeated|{}isRepeated[0]
+        final fun <get-isRepeated>(): kotlin/Boolean // com.davils.kiro.platform.web.page/WebDialog.isRepeated.<get-isRepeated>|<get-isRepeated>(){}[0]
+    final val kind // com.davils.kiro.platform.web.page/WebDialog.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kiro.platform.web.page/WebDialogKind // com.davils.kiro.platform.web.page/WebDialog.kind.<get-kind>|<get-kind>(){}[0]
+    final val origin // com.davils.kiro.platform.web.page/WebDialog.origin|{}origin[0]
+        final fun <get-origin>(): com.davils.kiro.platform.web.address/WebOrigin? // com.davils.kiro.platform.web.page/WebDialog.origin.<get-origin>|<get-origin>(){}[0]
+    final val suggestion // com.davils.kiro.platform.web.page/WebDialog.suggestion|{}suggestion[0]
+        final fun <get-suggestion>(): kotlin/String // com.davils.kiro.platform.web.page/WebDialog.suggestion.<get-suggestion>|<get-suggestion>(){}[0]
+    final val text // com.davils.kiro.platform.web.page/WebDialog.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.platform.web.page/WebDialog.text.<get-text>|<get-text>(){}[0]
+
+    final fun accept(kotlin/String = ...) // com.davils.kiro.platform.web.page/WebDialog.accept|accept(kotlin.String){}[0]
+    final fun dismiss() // com.davils.kiro.platform.web.page/WebDialog.dismiss|dismiss(){}[0]
+    final fun silence() // com.davils.kiro.platform.web.page/WebDialog.silence|silence(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebDialog.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.web.page/WebFailure { // com.davils.kiro.platform.web.page/WebFailure|null[0]
+    constructor <init>(com.davils.kiro.platform.web.page/WebFailureReason, kotlin/String? = ...) // com.davils.kiro.platform.web.page/WebFailure.<init>|<init>(com.davils.kiro.platform.web.page.WebFailureReason;kotlin.String?){}[0]
+
+    final val detail // com.davils.kiro.platform.web.page/WebFailure.detail|{}detail[0]
+        final fun <get-detail>(): kotlin/String? // com.davils.kiro.platform.web.page/WebFailure.detail.<get-detail>|<get-detail>(){}[0]
+    final val reason // com.davils.kiro.platform.web.page/WebFailure.reason|{}reason[0]
+        final fun <get-reason>(): com.davils.kiro.platform.web.page/WebFailureReason // com.davils.kiro.platform.web.page/WebFailure.reason.<get-reason>|<get-reason>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.page/WebFailure.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.page/WebFailure.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebFailure.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.web.page/WebPageState { // com.davils.kiro.platform.web.page/WebPageState|null[0]
+    constructor <init>(com.davils.kiro.platform.web.address/WebAddress? = ..., kotlin/String = ..., kotlin/Boolean = ..., kotlin/Float = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Float = ..., com.davils.kiro.platform.web.page/WebDialog? = ..., com.davils.kiro.platform.web.page/WebFailure? = ...) // com.davils.kiro.platform.web.page/WebPageState.<init>|<init>(com.davils.kiro.platform.web.address.WebAddress?;kotlin.String;kotlin.Boolean;kotlin.Float;kotlin.Boolean;kotlin.Boolean;kotlin.Float;com.davils.kiro.platform.web.page.WebDialog?;com.davils.kiro.platform.web.page.WebFailure?){}[0]
+
+    final val address // com.davils.kiro.platform.web.page/WebPageState.address|{}address[0]
+        final fun <get-address>(): com.davils.kiro.platform.web.address/WebAddress? // com.davils.kiro.platform.web.page/WebPageState.address.<get-address>|<get-address>(){}[0]
+    final val dialog // com.davils.kiro.platform.web.page/WebPageState.dialog|{}dialog[0]
+        final fun <get-dialog>(): com.davils.kiro.platform.web.page/WebDialog? // com.davils.kiro.platform.web.page/WebPageState.dialog.<get-dialog>|<get-dialog>(){}[0]
+    final val failure // com.davils.kiro.platform.web.page/WebPageState.failure|{}failure[0]
+        final fun <get-failure>(): com.davils.kiro.platform.web.page/WebFailure? // com.davils.kiro.platform.web.page/WebPageState.failure.<get-failure>|<get-failure>(){}[0]
+    final val hasNext // com.davils.kiro.platform.web.page/WebPageState.hasNext|{}hasNext[0]
+        final fun <get-hasNext>(): kotlin/Boolean // com.davils.kiro.platform.web.page/WebPageState.hasNext.<get-hasNext>|<get-hasNext>(){}[0]
+    final val hasPrevious // com.davils.kiro.platform.web.page/WebPageState.hasPrevious|{}hasPrevious[0]
+        final fun <get-hasPrevious>(): kotlin/Boolean // com.davils.kiro.platform.web.page/WebPageState.hasPrevious.<get-hasPrevious>|<get-hasPrevious>(){}[0]
+    final val isLoading // com.davils.kiro.platform.web.page/WebPageState.isLoading|{}isLoading[0]
+        final fun <get-isLoading>(): kotlin/Boolean // com.davils.kiro.platform.web.page/WebPageState.isLoading.<get-isLoading>|<get-isLoading>(){}[0]
+    final val progress // com.davils.kiro.platform.web.page/WebPageState.progress|{}progress[0]
+        final fun <get-progress>(): kotlin/Float // com.davils.kiro.platform.web.page/WebPageState.progress.<get-progress>|<get-progress>(){}[0]
+    final val title // com.davils.kiro.platform.web.page/WebPageState.title|{}title[0]
+        final fun <get-title>(): kotlin/String // com.davils.kiro.platform.web.page/WebPageState.title.<get-title>|<get-title>(){}[0]
+    final val zoom // com.davils.kiro.platform.web.page/WebPageState.zoom|{}zoom[0]
+        final fun <get-zoom>(): kotlin/Float // com.davils.kiro.platform.web.page/WebPageState.zoom.<get-zoom>|<get-zoom>(){}[0]
+
+    final fun copy(com.davils.kiro.platform.web.address/WebAddress? = ..., kotlin/String = ..., kotlin/Boolean = ..., kotlin/Float = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Float = ..., com.davils.kiro.platform.web.page/WebFailure? = ...): com.davils.kiro.platform.web.page/WebPageState // com.davils.kiro.platform.web.page/WebPageState.copy|copy(com.davils.kiro.platform.web.address.WebAddress?;kotlin.String;kotlin.Boolean;kotlin.Float;kotlin.Boolean;kotlin.Boolean;kotlin.Float;com.davils.kiro.platform.web.page.WebFailure?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.page/WebPageState.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.page/WebPageState.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.page/WebPageState.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.web.policy/OriginRule { // com.davils.kiro.platform.web.policy/OriginRule|null[0]
+    final fun covers(com.davils.kiro.platform.web.address/WebOrigin): kotlin/Boolean // com.davils.kiro.platform.web.policy/OriginRule.covers|covers(com.davils.kiro.platform.web.address.WebOrigin){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.policy/OriginRule.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.policy/OriginRule.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.policy/OriginRule.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.platform.web.policy/OriginRule.Companion|null[0]
+        final fun parse(kotlin/String): com.davils.kiro.platform.web.policy/OriginRule // com.davils.kiro.platform.web.policy/OriginRule.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
+final class com.davils.kiro.platform.web.policy/OriginRules { // com.davils.kiro.platform.web.policy/OriginRules|null[0]
+    final val isAnySecure // com.davils.kiro.platform.web.policy/OriginRules.isAnySecure|{}isAnySecure[0]
+        final fun <get-isAnySecure>(): kotlin/Boolean // com.davils.kiro.platform.web.policy/OriginRules.isAnySecure.<get-isAnySecure>|<get-isAnySecure>(){}[0]
+    final val isEmpty // com.davils.kiro.platform.web.policy/OriginRules.isEmpty|{}isEmpty[0]
+        final fun <get-isEmpty>(): kotlin/Boolean // com.davils.kiro.platform.web.policy/OriginRules.isEmpty.<get-isEmpty>|<get-isEmpty>(){}[0]
+    final val rules // com.davils.kiro.platform.web.policy/OriginRules.rules|{}rules[0]
+        final fun <get-rules>(): kotlin.collections/List<com.davils.kiro.platform.web.policy/OriginRule> // com.davils.kiro.platform.web.policy/OriginRules.rules.<get-rules>|<get-rules>(){}[0]
+
+    final fun covers(com.davils.kiro.platform.web.address/WebOrigin): kotlin/Boolean // com.davils.kiro.platform.web.policy/OriginRules.covers|covers(com.davils.kiro.platform.web.address.WebOrigin){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.policy/OriginRules.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.policy/OriginRules.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.policy/OriginRules.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.web.policy/OriginRulesBuilder { // com.davils.kiro.platform.web.policy/OriginRulesBuilder|null[0]
+    final fun allow(kotlin/String) // com.davils.kiro.platform.web.policy/OriginRulesBuilder.allow|allow(kotlin.String){}[0]
+    final fun allowAnySecure() // com.davils.kiro.platform.web.policy/OriginRulesBuilder.allowAnySecure|allowAnySecure(){}[0]
+    final fun allowInsecure(kotlin/String) // com.davils.kiro.platform.web.policy/OriginRulesBuilder.allowInsecure|allowInsecure(kotlin.String){}[0]
+}
+
+final class com.davils.kiro.platform.web.policy/WebPolicy { // com.davils.kiro.platform.web.policy/WebPolicy|null[0]
+    final val bridge // com.davils.kiro.platform.web.policy/WebPolicy.bridge|{}bridge[0]
+        final fun <get-bridge>(): com.davils.kiro.platform.web.policy/OriginRules // com.davils.kiro.platform.web.policy/WebPolicy.bridge.<get-bridge>|<get-bridge>(){}[0]
+    final val downloads // com.davils.kiro.platform.web.policy/WebPolicy.downloads|{}downloads[0]
+        final fun <get-downloads>(): com.davils.kiro.platform.web.policy/OriginRules // com.davils.kiro.platform.web.policy/WebPolicy.downloads.<get-downloads>|<get-downloads>(){}[0]
+    final val isInspectable // com.davils.kiro.platform.web.policy/WebPolicy.isInspectable|{}isInspectable[0]
+        final fun <get-isInspectable>(): kotlin/Boolean // com.davils.kiro.platform.web.policy/WebPolicy.isInspectable.<get-isInspectable>|<get-isInspectable>(){}[0]
+    final val isScriptAllowed // com.davils.kiro.platform.web.policy/WebPolicy.isScriptAllowed|{}isScriptAllowed[0]
+        final fun <get-isScriptAllowed>(): kotlin/Boolean // com.davils.kiro.platform.web.policy/WebPolicy.isScriptAllowed.<get-isScriptAllowed>|<get-isScriptAllowed>(){}[0]
+    final val pages // com.davils.kiro.platform.web.policy/WebPolicy.pages|{}pages[0]
+        final fun <get-pages>(): com.davils.kiro.platform.web.policy/OriginRules // com.davils.kiro.platform.web.policy/WebPolicy.pages.<get-pages>|<get-pages>(){}[0]
+    final val permissions // com.davils.kiro.platform.web.policy/WebPolicy.permissions|{}permissions[0]
+        final fun <get-permissions>(): kotlin.collections/Map<com.davils.kiro.platform.web.policy/WebPermission, com.davils.kiro.platform.web.policy/OriginRules> // com.davils.kiro.platform.web.policy/WebPolicy.permissions.<get-permissions>|<get-permissions>(){}[0]
+    final val profile // com.davils.kiro.platform.web.policy/WebPolicy.profile|{}profile[0]
+        final fun <get-profile>(): com.davils.kiro.platform.web.policy/WebProfile // com.davils.kiro.platform.web.policy/WebPolicy.profile.<get-profile>|<get-profile>(){}[0]
+    final val resources // com.davils.kiro.platform.web.policy/WebPolicy.resources|{}resources[0]
+        final fun <get-resources>(): com.davils.kiro.platform.web.policy/OriginRules // com.davils.kiro.platform.web.policy/WebPolicy.resources.<get-resources>|<get-resources>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.policy/WebPolicy.equals|equals(kotlin.Any?){}[0]
+    final fun grants(com.davils.kiro.platform.web.policy/WebPermission, com.davils.kiro.platform.web.address/WebOrigin): kotlin/Boolean // com.davils.kiro.platform.web.policy/WebPolicy.grants|grants(com.davils.kiro.platform.web.policy.WebPermission;com.davils.kiro.platform.web.address.WebOrigin){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.policy/WebPolicy.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.policy/WebPolicy.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.platform.web.policy/WebPolicy.Companion|null[0]
+        final val Default // com.davils.kiro.platform.web.policy/WebPolicy.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.platform.web.policy/WebPolicy // com.davils.kiro.platform.web.policy/WebPolicy.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kiro.platform.web.policy/WebPolicyBuilder { // com.davils.kiro.platform.web.policy/WebPolicyBuilder|null[0]
+    final var isInspectable // com.davils.kiro.platform.web.policy/WebPolicyBuilder.isInspectable|{}isInspectable[0]
+        final fun <get-isInspectable>(): kotlin/Boolean // com.davils.kiro.platform.web.policy/WebPolicyBuilder.isInspectable.<get-isInspectable>|<get-isInspectable>(){}[0]
+        final fun <set-isInspectable>(kotlin/Boolean) // com.davils.kiro.platform.web.policy/WebPolicyBuilder.isInspectable.<set-isInspectable>|<set-isInspectable>(kotlin.Boolean){}[0]
+    final var isScriptAllowed // com.davils.kiro.platform.web.policy/WebPolicyBuilder.isScriptAllowed|{}isScriptAllowed[0]
+        final fun <get-isScriptAllowed>(): kotlin/Boolean // com.davils.kiro.platform.web.policy/WebPolicyBuilder.isScriptAllowed.<get-isScriptAllowed>|<get-isScriptAllowed>(){}[0]
+        final fun <set-isScriptAllowed>(kotlin/Boolean) // com.davils.kiro.platform.web.policy/WebPolicyBuilder.isScriptAllowed.<set-isScriptAllowed>|<set-isScriptAllowed>(kotlin.Boolean){}[0]
+    final var profile // com.davils.kiro.platform.web.policy/WebPolicyBuilder.profile|{}profile[0]
+        final fun <get-profile>(): com.davils.kiro.platform.web.policy/WebProfile // com.davils.kiro.platform.web.policy/WebPolicyBuilder.profile.<get-profile>|<get-profile>(){}[0]
+        final fun <set-profile>(com.davils.kiro.platform.web.policy/WebProfile) // com.davils.kiro.platform.web.policy/WebPolicyBuilder.profile.<set-profile>|<set-profile>(com.davils.kiro.platform.web.policy.WebProfile){}[0]
+
+    final fun bridge(kotlin/Function1<com.davils.kiro.platform.web.policy/OriginRulesBuilder, kotlin/Unit>) // com.davils.kiro.platform.web.policy/WebPolicyBuilder.bridge|bridge(kotlin.Function1<com.davils.kiro.platform.web.policy.OriginRulesBuilder,kotlin.Unit>){}[0]
+    final fun downloads(kotlin/Function1<com.davils.kiro.platform.web.policy/OriginRulesBuilder, kotlin/Unit>) // com.davils.kiro.platform.web.policy/WebPolicyBuilder.downloads|downloads(kotlin.Function1<com.davils.kiro.platform.web.policy.OriginRulesBuilder,kotlin.Unit>){}[0]
+    final fun pages(kotlin/Function1<com.davils.kiro.platform.web.policy/OriginRulesBuilder, kotlin/Unit>) // com.davils.kiro.platform.web.policy/WebPolicyBuilder.pages|pages(kotlin.Function1<com.davils.kiro.platform.web.policy.OriginRulesBuilder,kotlin.Unit>){}[0]
+    final fun permit(com.davils.kiro.platform.web.policy/WebPermission, kotlin/Function1<com.davils.kiro.platform.web.policy/OriginRulesBuilder, kotlin/Unit>) // com.davils.kiro.platform.web.policy/WebPolicyBuilder.permit|permit(com.davils.kiro.platform.web.policy.WebPermission;kotlin.Function1<com.davils.kiro.platform.web.policy.OriginRulesBuilder,kotlin.Unit>){}[0]
+    final fun resources(kotlin/Function1<com.davils.kiro.platform.web.policy/OriginRulesBuilder, kotlin/Unit>) // com.davils.kiro.platform.web.policy/WebPolicyBuilder.resources|resources(kotlin.Function1<com.davils.kiro.platform.web.policy.OriginRulesBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kiro.platform.web.resource/WebResource { // com.davils.kiro.platform.web.resource/WebResource|null[0]
+    constructor <init>(kotlinx.io.bytestring/ByteString, kotlin/String) // com.davils.kiro.platform.web.resource/WebResource.<init>|<init>(kotlinx.io.bytestring.ByteString;kotlin.String){}[0]
+
+    final val bytes // com.davils.kiro.platform.web.resource/WebResource.bytes|{}bytes[0]
+        final fun <get-bytes>(): kotlinx.io.bytestring/ByteString // com.davils.kiro.platform.web.resource/WebResource.bytes.<get-bytes>|<get-bytes>(){}[0]
+    final val mediaType // com.davils.kiro.platform.web.resource/WebResource.mediaType|{}mediaType[0]
+        final fun <get-mediaType>(): kotlin/String // com.davils.kiro.platform.web.resource/WebResource.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.web.resource/WebResource.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.web.resource/WebResource.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.web.resource/WebResource.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.platform.web.resource/WebResource.Companion|null[0]
+        final fun of(kotlin/String, kotlinx.io.bytestring/ByteString): com.davils.kiro.platform.web.resource/WebResource // com.davils.kiro.platform.web.resource/WebResource.Companion.of|of(kotlin.String;kotlinx.io.bytestring.ByteString){}[0]
+    }
+}
+
+final fun com.davils.kiro.platform.web.bridge/webBridge(kotlin/Function1<com.davils.kiro.platform.web.bridge/WebBridgeBuilder, kotlin/Unit>): com.davils.kiro.platform.web.bridge/WebBridge // com.davils.kiro.platform.web.bridge/webBridge|webBridge(kotlin.Function1<com.davils.kiro.platform.web.bridge.WebBridgeBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kiro.platform.web.engine/systemWebEngine(): com.davils.kiro.platform.web.engine/WebEngine // com.davils.kiro.platform.web.engine/systemWebEngine|systemWebEngine(){}[0]
+final fun com.davils.kiro.platform.web.policy/webPolicy(kotlin/Function1<com.davils.kiro.platform.web.policy/WebPolicyBuilder, kotlin/Unit>): com.davils.kiro.platform.web.policy/WebPolicy // com.davils.kiro.platform.web.policy/webPolicy|webPolicy(kotlin.Function1<com.davils.kiro.platform.web.policy.WebPolicyBuilder,kotlin.Unit>){}[0]
