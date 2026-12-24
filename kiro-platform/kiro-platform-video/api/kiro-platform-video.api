@@ -1,0 +1,208 @@
+public final class com/davils/kiro/platform/video/VideoCodec : java/lang/Enum {
+	public static final field Av1 Lcom/davils/kiro/platform/video/VideoCodec;
+	public static final field H264 Lcom/davils/kiro/platform/video/VideoCodec;
+	public static final field H265 Lcom/davils/kiro/platform/video/VideoCodec;
+	public static final field Mpeg4 Lcom/davils/kiro/platform/video/VideoCodec;
+	public static final field Other Lcom/davils/kiro/platform/video/VideoCodec;
+	public static final field ProRes Lcom/davils/kiro/platform/video/VideoCodec;
+	public static final field Theora Lcom/davils/kiro/platform/video/VideoCodec;
+	public static final field Vp8 Lcom/davils/kiro/platform/video/VideoCodec;
+	public static final field Vp9 Lcom/davils/kiro/platform/video/VideoCodec;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/video/VideoCodec;
+	public static fun values ()[Lcom/davils/kiro/platform/video/VideoCodec;
+}
+
+public final class com/davils/kiro/platform/video/VideoContainer : java/lang/Enum {
+	public static final field Avi Lcom/davils/kiro/platform/video/VideoContainer;
+	public static final field Matroska Lcom/davils/kiro/platform/video/VideoContainer;
+	public static final field Mp4 Lcom/davils/kiro/platform/video/VideoContainer;
+	public static final field Ogg Lcom/davils/kiro/platform/video/VideoContainer;
+	public static final field Other Lcom/davils/kiro/platform/video/VideoContainer;
+	public static final field QuickTime Lcom/davils/kiro/platform/video/VideoContainer;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/video/VideoContainer;
+	public static fun values ()[Lcom/davils/kiro/platform/video/VideoContainer;
+}
+
+public final class com/davils/kiro/platform/video/VideoFailure {
+	public fun <init> (Lcom/davils/kiro/platform/video/VideoFailureReason;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/kiro/platform/video/VideoFailureReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/video/VideoFailureReason : java/lang/Enum {
+	public static final field Closed Lcom/davils/kiro/platform/video/VideoFailureReason;
+	public static final field Damaged Lcom/davils/kiro/platform/video/VideoFailureReason;
+	public static final field NoCodecs Lcom/davils/kiro/platform/video/VideoFailureReason;
+	public static final field TooLarge Lcom/davils/kiro/platform/video/VideoFailureReason;
+	public static final field UnknownFormat Lcom/davils/kiro/platform/video/VideoFailureReason;
+	public static final field Unreadable Lcom/davils/kiro/platform/video/VideoFailureReason;
+	public static final field Unsupported Lcom/davils/kiro/platform/video/VideoFailureReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/video/VideoFailureReason;
+	public static fun values ()[Lcom/davils/kiro/platform/video/VideoFailureReason;
+}
+
+public final class com/davils/kiro/platform/video/VideoInfo {
+	public synthetic fun <init> (Lcom/davils/kiro/platform/video/VideoContainer;Lcom/davils/kiro/platform/video/VideoCodec;Lcom/davils/kiro/platform/video/VideoSize;Ljava/lang/Double;Lkotlin/time/Duration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/video/VideoContainer;Lcom/davils/kiro/platform/video/VideoCodec;Lcom/davils/kiro/platform/video/VideoSize;Ljava/lang/Double;Lkotlin/time/Duration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-jSaE0eg (Lcom/davils/kiro/platform/video/VideoContainer;Lcom/davils/kiro/platform/video/VideoCodec;Lcom/davils/kiro/platform/video/VideoSize;Ljava/lang/Double;Lkotlin/time/Duration;)Lcom/davils/kiro/platform/video/VideoInfo;
+	public static synthetic fun copy-jSaE0eg$default (Lcom/davils/kiro/platform/video/VideoInfo;Lcom/davils/kiro/platform/video/VideoContainer;Lcom/davils/kiro/platform/video/VideoCodec;Lcom/davils/kiro/platform/video/VideoSize;Ljava/lang/Double;Lkotlin/time/Duration;ILjava/lang/Object;)Lcom/davils/kiro/platform/video/VideoInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCodec ()Lcom/davils/kiro/platform/video/VideoCodec;
+	public final fun getContainer ()Lcom/davils/kiro/platform/video/VideoContainer;
+	public final fun getFrameRate ()Ljava/lang/Double;
+	public final fun getLength-FghU774 ()Lkotlin/time/Duration;
+	public final fun getSize ()Lcom/davils/kiro/platform/video/VideoSize;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/video/VideoSize {
+	public fun <init> (II)V
+	public final fun copy (II)Lcom/davils/kiro/platform/video/VideoSize;
+	public static synthetic fun copy$default (Lcom/davils/kiro/platform/video/VideoSize;IIILjava/lang/Object;)Lcom/davils/kiro/platform/video/VideoSize;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()I
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun within (Lcom/davils/kiro/platform/video/VideoSize;)Lcom/davils/kiro/platform/video/VideoSize;
+}
+
+public final class com/davils/kiro/platform/video/caption/Caption {
+	public synthetic fun <init> (JJLjava/util/List;Lcom/davils/kiro/platform/video/caption/CaptionPlace;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJLjava/util/List;Lcom/davils/kiro/platform/video/caption/CaptionPlace;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-O4J4VbY (JJLjava/util/List;Lcom/davils/kiro/platform/video/caption/CaptionPlace;)Lcom/davils/kiro/platform/video/caption/Caption;
+	public static synthetic fun copy-O4J4VbY$default (Lcom/davils/kiro/platform/video/caption/Caption;JJLjava/util/List;Lcom/davils/kiro/platform/video/caption/CaptionPlace;ILjava/lang/Object;)Lcom/davils/kiro/platform/video/caption/Caption;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd-UwyO8pc ()J
+	public final fun getPlace ()Lcom/davils/kiro/platform/video/caption/CaptionPlace;
+	public final fun getSpans ()Ljava/util/List;
+	public final fun getStart-UwyO8pc ()J
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/video/caption/CaptionAlign : java/lang/Enum {
+	public static final field Center Lcom/davils/kiro/platform/video/caption/CaptionAlign;
+	public static final field End Lcom/davils/kiro/platform/video/caption/CaptionAlign;
+	public static final field Start Lcom/davils/kiro/platform/video/caption/CaptionAlign;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/video/caption/CaptionAlign;
+	public static fun values ()[Lcom/davils/kiro/platform/video/caption/CaptionAlign;
+}
+
+public final class com/davils/kiro/platform/video/caption/CaptionPlace {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Float;Ljava/lang/Float;Lcom/davils/kiro/platform/video/caption/CaptionAlign;)V
+	public synthetic fun <init> (Ljava/lang/Float;Ljava/lang/Float;Lcom/davils/kiro/platform/video/caption/CaptionAlign;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/Float;Ljava/lang/Float;Lcom/davils/kiro/platform/video/caption/CaptionAlign;)Lcom/davils/kiro/platform/video/caption/CaptionPlace;
+	public static synthetic fun copy$default (Lcom/davils/kiro/platform/video/caption/CaptionPlace;Ljava/lang/Float;Ljava/lang/Float;Lcom/davils/kiro/platform/video/caption/CaptionAlign;ILjava/lang/Object;)Lcom/davils/kiro/platform/video/caption/CaptionPlace;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlign ()Lcom/davils/kiro/platform/video/caption/CaptionAlign;
+	public final fun getStart ()Ljava/lang/Float;
+	public final fun getTop ()Ljava/lang/Float;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/video/caption/CaptionSpan {
+	public fun <init> (Ljava/lang/String;ZZZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ZZZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/lang/String;ZZZLjava/lang/String;)Lcom/davils/kiro/platform/video/caption/CaptionSpan;
+	public static synthetic fun copy$default (Lcom/davils/kiro/platform/video/caption/CaptionSpan;Ljava/lang/String;ZZZLjava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/platform/video/caption/CaptionSpan;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public final fun getVoice ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isBold ()Z
+	public final fun isItalic ()Z
+	public final fun isUnderlined ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/video/caption/CaptionTextsKt {
+	public static final fun captionsOf (Lcom/davils/kiro/platform/audio/source/MediaSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun captionsOf (Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
+}
+
+public final class com/davils/kiro/platform/video/caption/Captions {
+	public fun <init> (Ljava/util/List;)V
+	public final fun at-LRDsOJo (J)Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAll ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/platform/video/decode/VideoDecoder : java/lang/AutoCloseable {
+	public abstract fun fit (Lcom/davils/kiro/platform/video/VideoSize;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getInfo ()Lcom/davils/kiro/platform/video/VideoInfo;
+	public abstract fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun seek-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kiro/platform/video/decode/VideoDecoderFactory {
+	public abstract fun open (Lcom/davils/kiro/platform/audio/source/MediaSource;Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/video/decode/VideoDecoders {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Z)V
+	public synthetic fun <init> (Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFactories ()Ljava/util/List;
+	public final fun isAskingSystem ()Z
+	public final fun open (Lcom/davils/kiro/platform/audio/source/MediaSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun still-dWUq8MI (Lcom/davils/kiro/platform/audio/source/MediaSource;JLcom/davils/kiro/platform/video/VideoSize;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun still-dWUq8MI$default (Lcom/davils/kiro/platform/video/decode/VideoDecoders;Lcom/davils/kiro/platform/audio/source/MediaSource;JLcom/davils/kiro/platform/video/VideoSize;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/video/frame/VideoFrame {
+	public synthetic fun <init> (Lcom/davils/kiro/platform/video/VideoSize;J[BLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun draw (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun getSize ()Lcom/davils/kiro/platform/video/VideoSize;
+	public final fun getTime-UwyO8pc ()J
+	public final fun read (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun release ()V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/video/play/VideoPlayer : java/lang/AutoCloseable {
+	public fun <init> (Lcom/davils/kiro/platform/audio/output/AudioOutput;Lcom/davils/kiro/platform/video/decode/VideoDecoders;Lcom/davils/kiro/platform/audio/decode/AudioDecoders;Lkotlin/coroutines/CoroutineContext;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/audio/output/AudioOutput;Lcom/davils/kiro/platform/video/decode/VideoDecoders;Lcom/davils/kiro/platform/audio/decode/AudioDecoders;Lkotlin/coroutines/CoroutineContext;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun adjust (Lcom/davils/kiro/platform/audio/play/SoundSettings;)V
+	public fun close ()V
+	public final fun fit (Lcom/davils/kiro/platform/video/VideoSize;)V
+	public final fun getFrame ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getSettings ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun load-HG0u8IE (Lcom/davils/kiro/platform/audio/source/MediaSource;J)V
+	public static synthetic fun load-HG0u8IE$default (Lcom/davils/kiro/platform/video/play/VideoPlayer;Lcom/davils/kiro/platform/audio/source/MediaSource;JILjava/lang/Object;)V
+	public final fun pause ()V
+	public final fun play ()V
+	public final fun seek-LRDsOJo (J)V
+	public final fun settle (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/video/play/VideoState {
+	public fun <init> ()V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/video/VideoInfo;JJILcom/davils/kiro/platform/video/VideoFailure;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/video/VideoInfo;JJILcom/davils/kiro/platform/video/VideoFailure;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-A1NDRPo (Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/video/VideoInfo;JJILcom/davils/kiro/platform/video/VideoFailure;)Lcom/davils/kiro/platform/video/play/VideoState;
+	public static synthetic fun copy-A1NDRPo$default (Lcom/davils/kiro/platform/video/play/VideoState;Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/video/VideoInfo;JJILcom/davils/kiro/platform/video/VideoFailure;ILjava/lang/Object;)Lcom/davils/kiro/platform/video/play/VideoState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBuffered-UwyO8pc ()J
+	public final fun getDropped ()I
+	public final fun getFailure ()Lcom/davils/kiro/platform/video/VideoFailure;
+	public final fun getInfo ()Lcom/davils/kiro/platform/video/VideoInfo;
+	public final fun getPosition-UwyO8pc ()J
+	public final fun getStatus ()Lcom/davils/kiro/platform/audio/play/PlayerStatus;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

@@ -1,0 +1,273 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-platform-video>
+final enum class com.davils.kiro.platform.video.caption/CaptionAlign : kotlin/Enum<com.davils.kiro.platform.video.caption/CaptionAlign> { // com.davils.kiro.platform.video.caption/CaptionAlign|null[0]
+    enum entry Center // com.davils.kiro.platform.video.caption/CaptionAlign.Center|null[0]
+    enum entry End // com.davils.kiro.platform.video.caption/CaptionAlign.End|null[0]
+    enum entry Start // com.davils.kiro.platform.video.caption/CaptionAlign.Start|null[0]
+
+    final val entries // com.davils.kiro.platform.video.caption/CaptionAlign.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.platform.video.caption/CaptionAlign> // com.davils.kiro.platform.video.caption/CaptionAlign.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.platform.video.caption/CaptionAlign // com.davils.kiro.platform.video.caption/CaptionAlign.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.platform.video.caption/CaptionAlign> // com.davils.kiro.platform.video.caption/CaptionAlign.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.platform.video/VideoCodec : kotlin/Enum<com.davils.kiro.platform.video/VideoCodec> { // com.davils.kiro.platform.video/VideoCodec|null[0]
+    enum entry Av1 // com.davils.kiro.platform.video/VideoCodec.Av1|null[0]
+    enum entry H264 // com.davils.kiro.platform.video/VideoCodec.H264|null[0]
+    enum entry H265 // com.davils.kiro.platform.video/VideoCodec.H265|null[0]
+    enum entry Mpeg4 // com.davils.kiro.platform.video/VideoCodec.Mpeg4|null[0]
+    enum entry Other // com.davils.kiro.platform.video/VideoCodec.Other|null[0]
+    enum entry ProRes // com.davils.kiro.platform.video/VideoCodec.ProRes|null[0]
+    enum entry Theora // com.davils.kiro.platform.video/VideoCodec.Theora|null[0]
+    enum entry Vp8 // com.davils.kiro.platform.video/VideoCodec.Vp8|null[0]
+    enum entry Vp9 // com.davils.kiro.platform.video/VideoCodec.Vp9|null[0]
+
+    final val entries // com.davils.kiro.platform.video/VideoCodec.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.platform.video/VideoCodec> // com.davils.kiro.platform.video/VideoCodec.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.platform.video/VideoCodec // com.davils.kiro.platform.video/VideoCodec.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.platform.video/VideoCodec> // com.davils.kiro.platform.video/VideoCodec.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.platform.video/VideoContainer : kotlin/Enum<com.davils.kiro.platform.video/VideoContainer> { // com.davils.kiro.platform.video/VideoContainer|null[0]
+    enum entry Avi // com.davils.kiro.platform.video/VideoContainer.Avi|null[0]
+    enum entry Matroska // com.davils.kiro.platform.video/VideoContainer.Matroska|null[0]
+    enum entry Mp4 // com.davils.kiro.platform.video/VideoContainer.Mp4|null[0]
+    enum entry Ogg // com.davils.kiro.platform.video/VideoContainer.Ogg|null[0]
+    enum entry Other // com.davils.kiro.platform.video/VideoContainer.Other|null[0]
+    enum entry QuickTime // com.davils.kiro.platform.video/VideoContainer.QuickTime|null[0]
+
+    final val entries // com.davils.kiro.platform.video/VideoContainer.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.platform.video/VideoContainer> // com.davils.kiro.platform.video/VideoContainer.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.platform.video/VideoContainer // com.davils.kiro.platform.video/VideoContainer.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.platform.video/VideoContainer> // com.davils.kiro.platform.video/VideoContainer.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.platform.video/VideoFailureReason : kotlin/Enum<com.davils.kiro.platform.video/VideoFailureReason> { // com.davils.kiro.platform.video/VideoFailureReason|null[0]
+    enum entry Closed // com.davils.kiro.platform.video/VideoFailureReason.Closed|null[0]
+    enum entry Damaged // com.davils.kiro.platform.video/VideoFailureReason.Damaged|null[0]
+    enum entry NoCodecs // com.davils.kiro.platform.video/VideoFailureReason.NoCodecs|null[0]
+    enum entry TooLarge // com.davils.kiro.platform.video/VideoFailureReason.TooLarge|null[0]
+    enum entry UnknownFormat // com.davils.kiro.platform.video/VideoFailureReason.UnknownFormat|null[0]
+    enum entry Unreadable // com.davils.kiro.platform.video/VideoFailureReason.Unreadable|null[0]
+    enum entry Unsupported // com.davils.kiro.platform.video/VideoFailureReason.Unsupported|null[0]
+
+    final val entries // com.davils.kiro.platform.video/VideoFailureReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.platform.video/VideoFailureReason> // com.davils.kiro.platform.video/VideoFailureReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.platform.video/VideoFailureReason // com.davils.kiro.platform.video/VideoFailureReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.platform.video/VideoFailureReason> // com.davils.kiro.platform.video/VideoFailureReason.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kiro.platform.video.decode/VideoDecoderFactory { // com.davils.kiro.platform.video.decode/VideoDecoderFactory|null[0]
+    abstract suspend fun open(com.davils.kiro.platform.audio.source/MediaSource, kotlinx.io.bytestring/ByteString): com.davils.kiro.platform.video.decode/VideoDecoder? // com.davils.kiro.platform.video.decode/VideoDecoderFactory.open|open(com.davils.kiro.platform.audio.source.MediaSource;kotlinx.io.bytestring.ByteString){}[0]
+}
+
+abstract interface com.davils.kiro.platform.video.decode/VideoDecoder : kotlin/AutoCloseable { // com.davils.kiro.platform.video.decode/VideoDecoder|null[0]
+    abstract val info // com.davils.kiro.platform.video.decode/VideoDecoder.info|{}info[0]
+        abstract fun <get-info>(): com.davils.kiro.platform.video/VideoInfo // com.davils.kiro.platform.video.decode/VideoDecoder.info.<get-info>|<get-info>(){}[0]
+
+    abstract suspend fun fit(com.davils.kiro.platform.video/VideoSize): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kiro.platform.video/VideoFailure> // com.davils.kiro.platform.video.decode/VideoDecoder.fit|fit(com.davils.kiro.platform.video.VideoSize){}[0]
+    abstract suspend fun read(): com.davils.kore.core.outcome/Outcome<com.davils.kiro.platform.video.frame/VideoFrame?, com.davils.kiro.platform.video/VideoFailure> // com.davils.kiro.platform.video.decode/VideoDecoder.read|read(){}[0]
+    abstract suspend fun seek(kotlin.time/Duration): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kiro.platform.video/VideoFailure> // com.davils.kiro.platform.video.decode/VideoDecoder.seek|seek(kotlin.time.Duration){}[0]
+}
+
+final class com.davils.kiro.platform.video.caption/Caption { // com.davils.kiro.platform.video.caption/Caption|null[0]
+    constructor <init>(kotlin.time/Duration, kotlin.time/Duration, kotlin.collections/List<com.davils.kiro.platform.video.caption/CaptionSpan>, com.davils.kiro.platform.video.caption/CaptionPlace = ...) // com.davils.kiro.platform.video.caption/Caption.<init>|<init>(kotlin.time.Duration;kotlin.time.Duration;kotlin.collections.List<com.davils.kiro.platform.video.caption.CaptionSpan>;com.davils.kiro.platform.video.caption.CaptionPlace){}[0]
+
+    final val end // com.davils.kiro.platform.video.caption/Caption.end|{}end[0]
+        final fun <get-end>(): kotlin.time/Duration // com.davils.kiro.platform.video.caption/Caption.end.<get-end>|<get-end>(){}[0]
+    final val place // com.davils.kiro.platform.video.caption/Caption.place|{}place[0]
+        final fun <get-place>(): com.davils.kiro.platform.video.caption/CaptionPlace // com.davils.kiro.platform.video.caption/Caption.place.<get-place>|<get-place>(){}[0]
+    final val spans // com.davils.kiro.platform.video.caption/Caption.spans|{}spans[0]
+        final fun <get-spans>(): kotlin.collections/List<com.davils.kiro.platform.video.caption/CaptionSpan> // com.davils.kiro.platform.video.caption/Caption.spans.<get-spans>|<get-spans>(){}[0]
+    final val start // com.davils.kiro.platform.video.caption/Caption.start|{}start[0]
+        final fun <get-start>(): kotlin.time/Duration // com.davils.kiro.platform.video.caption/Caption.start.<get-start>|<get-start>(){}[0]
+    final val text // com.davils.kiro.platform.video.caption/Caption.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.platform.video.caption/Caption.text.<get-text>|<get-text>(){}[0]
+
+    final fun copy(kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.collections/List<com.davils.kiro.platform.video.caption/CaptionSpan> = ..., com.davils.kiro.platform.video.caption/CaptionPlace = ...): com.davils.kiro.platform.video.caption/Caption // com.davils.kiro.platform.video.caption/Caption.copy|copy(kotlin.time.Duration;kotlin.time.Duration;kotlin.collections.List<com.davils.kiro.platform.video.caption.CaptionSpan>;com.davils.kiro.platform.video.caption.CaptionPlace){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.video.caption/Caption.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.video.caption/Caption.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.video.caption/Caption.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.video.caption/CaptionPlace { // com.davils.kiro.platform.video.caption/CaptionPlace|null[0]
+    constructor <init>(kotlin/Float? = ..., kotlin/Float? = ..., com.davils.kiro.platform.video.caption/CaptionAlign = ...) // com.davils.kiro.platform.video.caption/CaptionPlace.<init>|<init>(kotlin.Float?;kotlin.Float?;com.davils.kiro.platform.video.caption.CaptionAlign){}[0]
+
+    final val align // com.davils.kiro.platform.video.caption/CaptionPlace.align|{}align[0]
+        final fun <get-align>(): com.davils.kiro.platform.video.caption/CaptionAlign // com.davils.kiro.platform.video.caption/CaptionPlace.align.<get-align>|<get-align>(){}[0]
+    final val start // com.davils.kiro.platform.video.caption/CaptionPlace.start|{}start[0]
+        final fun <get-start>(): kotlin/Float? // com.davils.kiro.platform.video.caption/CaptionPlace.start.<get-start>|<get-start>(){}[0]
+    final val top // com.davils.kiro.platform.video.caption/CaptionPlace.top|{}top[0]
+        final fun <get-top>(): kotlin/Float? // com.davils.kiro.platform.video.caption/CaptionPlace.top.<get-top>|<get-top>(){}[0]
+
+    final fun copy(kotlin/Float? = ..., kotlin/Float? = ..., com.davils.kiro.platform.video.caption/CaptionAlign = ...): com.davils.kiro.platform.video.caption/CaptionPlace // com.davils.kiro.platform.video.caption/CaptionPlace.copy|copy(kotlin.Float?;kotlin.Float?;com.davils.kiro.platform.video.caption.CaptionAlign){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.video.caption/CaptionPlace.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.video.caption/CaptionPlace.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.video.caption/CaptionPlace.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.video.caption/CaptionSpan { // com.davils.kiro.platform.video.caption/CaptionSpan|null[0]
+    constructor <init>(kotlin/String, kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/String? = ...) // com.davils.kiro.platform.video.caption/CaptionSpan.<init>|<init>(kotlin.String;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.String?){}[0]
+
+    final val isBold // com.davils.kiro.platform.video.caption/CaptionSpan.isBold|{}isBold[0]
+        final fun <get-isBold>(): kotlin/Boolean // com.davils.kiro.platform.video.caption/CaptionSpan.isBold.<get-isBold>|<get-isBold>(){}[0]
+    final val isItalic // com.davils.kiro.platform.video.caption/CaptionSpan.isItalic|{}isItalic[0]
+        final fun <get-isItalic>(): kotlin/Boolean // com.davils.kiro.platform.video.caption/CaptionSpan.isItalic.<get-isItalic>|<get-isItalic>(){}[0]
+    final val isUnderlined // com.davils.kiro.platform.video.caption/CaptionSpan.isUnderlined|{}isUnderlined[0]
+        final fun <get-isUnderlined>(): kotlin/Boolean // com.davils.kiro.platform.video.caption/CaptionSpan.isUnderlined.<get-isUnderlined>|<get-isUnderlined>(){}[0]
+    final val text // com.davils.kiro.platform.video.caption/CaptionSpan.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.platform.video.caption/CaptionSpan.text.<get-text>|<get-text>(){}[0]
+    final val voice // com.davils.kiro.platform.video.caption/CaptionSpan.voice|{}voice[0]
+        final fun <get-voice>(): kotlin/String? // com.davils.kiro.platform.video.caption/CaptionSpan.voice.<get-voice>|<get-voice>(){}[0]
+
+    final fun copy(kotlin/String = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/String? = ...): com.davils.kiro.platform.video.caption/CaptionSpan // com.davils.kiro.platform.video.caption/CaptionSpan.copy|copy(kotlin.String;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.video.caption/CaptionSpan.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.video.caption/CaptionSpan.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.video.caption/CaptionSpan.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.video.caption/Captions { // com.davils.kiro.platform.video.caption/Captions|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.platform.video.caption/Caption>) // com.davils.kiro.platform.video.caption/Captions.<init>|<init>(kotlin.collections.List<com.davils.kiro.platform.video.caption.Caption>){}[0]
+
+    final val all // com.davils.kiro.platform.video.caption/Captions.all|{}all[0]
+        final fun <get-all>(): kotlin.collections/List<com.davils.kiro.platform.video.caption/Caption> // com.davils.kiro.platform.video.caption/Captions.all.<get-all>|<get-all>(){}[0]
+
+    final fun at(kotlin.time/Duration): kotlin.collections/List<com.davils.kiro.platform.video.caption/Caption> // com.davils.kiro.platform.video.caption/Captions.at|at(kotlin.time.Duration){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.video.caption/Captions.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.video.caption/Captions.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.video.caption/Captions.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.video.decode/VideoDecoders { // com.davils.kiro.platform.video.decode/VideoDecoders|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.platform.video.decode/VideoDecoderFactory> = ..., kotlin/Boolean = ...) // com.davils.kiro.platform.video.decode/VideoDecoders.<init>|<init>(kotlin.collections.List<com.davils.kiro.platform.video.decode.VideoDecoderFactory>;kotlin.Boolean){}[0]
+
+    final val factories // com.davils.kiro.platform.video.decode/VideoDecoders.factories|{}factories[0]
+        final fun <get-factories>(): kotlin.collections/List<com.davils.kiro.platform.video.decode/VideoDecoderFactory> // com.davils.kiro.platform.video.decode/VideoDecoders.factories.<get-factories>|<get-factories>(){}[0]
+    final val isAskingSystem // com.davils.kiro.platform.video.decode/VideoDecoders.isAskingSystem|{}isAskingSystem[0]
+        final fun <get-isAskingSystem>(): kotlin/Boolean // com.davils.kiro.platform.video.decode/VideoDecoders.isAskingSystem.<get-isAskingSystem>|<get-isAskingSystem>(){}[0]
+
+    final suspend fun open(com.davils.kiro.platform.audio.source/MediaSource): com.davils.kore.core.outcome/Outcome<com.davils.kiro.platform.video.decode/VideoDecoder, com.davils.kiro.platform.video/VideoFailure> // com.davils.kiro.platform.video.decode/VideoDecoders.open|open(com.davils.kiro.platform.audio.source.MediaSource){}[0]
+    final suspend fun still(com.davils.kiro.platform.audio.source/MediaSource, kotlin.time/Duration = ..., com.davils.kiro.platform.video/VideoSize? = ...): com.davils.kore.core.outcome/Outcome<com.davils.kiro.platform.video.frame/VideoFrame, com.davils.kiro.platform.video/VideoFailure> // com.davils.kiro.platform.video.decode/VideoDecoders.still|still(com.davils.kiro.platform.audio.source.MediaSource;kotlin.time.Duration;com.davils.kiro.platform.video.VideoSize?){}[0]
+}
+
+final class com.davils.kiro.platform.video.frame/VideoFrame { // com.davils.kiro.platform.video.frame/VideoFrame|null[0]
+    constructor <init>(com.davils.kiro.platform.video/VideoSize, kotlin.time/Duration, kotlin/ByteArray) // com.davils.kiro.platform.video.frame/VideoFrame.<init>|<init>(com.davils.kiro.platform.video.VideoSize;kotlin.time.Duration;kotlin.ByteArray){}[0]
+
+    final val size // com.davils.kiro.platform.video.frame/VideoFrame.size|{}size[0]
+        final fun <get-size>(): com.davils.kiro.platform.video/VideoSize // com.davils.kiro.platform.video.frame/VideoFrame.size.<get-size>|<get-size>(){}[0]
+    final val time // com.davils.kiro.platform.video.frame/VideoFrame.time|{}time[0]
+        final fun <get-time>(): kotlin.time/Duration // com.davils.kiro.platform.video.frame/VideoFrame.time.<get-time>|<get-time>(){}[0]
+
+    final fun <#A1: kotlin/Any> draw(kotlin/Function1<kotlin/Any, #A1>): #A1? // com.davils.kiro.platform.video.frame/VideoFrame.draw|draw(kotlin.Function1<kotlin.Any,0:0>){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Any> read(kotlin/Function1<kotlin/ByteArray, #A1>): #A1? // com.davils.kiro.platform.video.frame/VideoFrame.read|read(kotlin.Function1<kotlin.ByteArray,0:0>){0§<kotlin.Any>}[0]
+    final fun release() // com.davils.kiro.platform.video.frame/VideoFrame.release|release(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.video.frame/VideoFrame.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.video.frame/WebPicture { // com.davils.kiro.platform.video.frame/WebPicture|null[0]
+    constructor <init>(kotlin.js/JsAny) // com.davils.kiro.platform.video.frame/WebPicture.<init>|<init>(kotlin.js.JsAny){}[0]
+
+    final val data // com.davils.kiro.platform.video.frame/WebPicture.data|{}data[0]
+        final fun <get-data>(): kotlin.js/JsAny // com.davils.kiro.platform.video.frame/WebPicture.data.<get-data>|<get-data>(){}[0]
+}
+
+final class com.davils.kiro.platform.video.play/VideoPlayer : kotlin/AutoCloseable { // com.davils.kiro.platform.video.play/VideoPlayer|null[0]
+    constructor <init>(com.davils.kiro.platform.audio.output/AudioOutput, com.davils.kiro.platform.video.decode/VideoDecoders = ..., com.davils.kiro.platform.audio.decode/AudioDecoders = ..., kotlin.coroutines/CoroutineContext = ...) // com.davils.kiro.platform.video.play/VideoPlayer.<init>|<init>(com.davils.kiro.platform.audio.output.AudioOutput;com.davils.kiro.platform.video.decode.VideoDecoders;com.davils.kiro.platform.audio.decode.AudioDecoders;kotlin.coroutines.CoroutineContext){}[0]
+
+    final val frame // com.davils.kiro.platform.video.play/VideoPlayer.frame|{}frame[0]
+        final fun <get-frame>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.platform.video.frame/VideoFrame?> // com.davils.kiro.platform.video.play/VideoPlayer.frame.<get-frame>|<get-frame>(){}[0]
+    final val settings // com.davils.kiro.platform.video.play/VideoPlayer.settings|{}settings[0]
+        final fun <get-settings>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.platform.audio.play/SoundSettings> // com.davils.kiro.platform.video.play/VideoPlayer.settings.<get-settings>|<get-settings>(){}[0]
+    final val state // com.davils.kiro.platform.video.play/VideoPlayer.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.platform.video.play/VideoState> // com.davils.kiro.platform.video.play/VideoPlayer.state.<get-state>|<get-state>(){}[0]
+
+    final fun adjust(com.davils.kiro.platform.audio.play/SoundSettings) // com.davils.kiro.platform.video.play/VideoPlayer.adjust|adjust(com.davils.kiro.platform.audio.play.SoundSettings){}[0]
+    final fun close() // com.davils.kiro.platform.video.play/VideoPlayer.close|close(){}[0]
+    final fun fit(com.davils.kiro.platform.video/VideoSize) // com.davils.kiro.platform.video.play/VideoPlayer.fit|fit(com.davils.kiro.platform.video.VideoSize){}[0]
+    final fun load(com.davils.kiro.platform.audio.source/MediaSource?, kotlin.time/Duration = ...) // com.davils.kiro.platform.video.play/VideoPlayer.load|load(com.davils.kiro.platform.audio.source.MediaSource?;kotlin.time.Duration){}[0]
+    final fun pause() // com.davils.kiro.platform.video.play/VideoPlayer.pause|pause(){}[0]
+    final fun play() // com.davils.kiro.platform.video.play/VideoPlayer.play|play(){}[0]
+    final fun seek(kotlin.time/Duration) // com.davils.kiro.platform.video.play/VideoPlayer.seek|seek(kotlin.time.Duration){}[0]
+    final suspend fun settle() // com.davils.kiro.platform.video.play/VideoPlayer.settle|settle(){}[0]
+}
+
+final class com.davils.kiro.platform.video.play/VideoState { // com.davils.kiro.platform.video.play/VideoState|null[0]
+    constructor <init>(com.davils.kiro.platform.audio.play/PlayerStatus = ..., com.davils.kiro.platform.video/VideoInfo? = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., com.davils.kiro.platform.video/VideoFailure? = ...) // com.davils.kiro.platform.video.play/VideoState.<init>|<init>(com.davils.kiro.platform.audio.play.PlayerStatus;com.davils.kiro.platform.video.VideoInfo?;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;com.davils.kiro.platform.video.VideoFailure?){}[0]
+
+    final val buffered // com.davils.kiro.platform.video.play/VideoState.buffered|{}buffered[0]
+        final fun <get-buffered>(): kotlin.time/Duration // com.davils.kiro.platform.video.play/VideoState.buffered.<get-buffered>|<get-buffered>(){}[0]
+    final val dropped // com.davils.kiro.platform.video.play/VideoState.dropped|{}dropped[0]
+        final fun <get-dropped>(): kotlin/Int // com.davils.kiro.platform.video.play/VideoState.dropped.<get-dropped>|<get-dropped>(){}[0]
+    final val failure // com.davils.kiro.platform.video.play/VideoState.failure|{}failure[0]
+        final fun <get-failure>(): com.davils.kiro.platform.video/VideoFailure? // com.davils.kiro.platform.video.play/VideoState.failure.<get-failure>|<get-failure>(){}[0]
+    final val info // com.davils.kiro.platform.video.play/VideoState.info|{}info[0]
+        final fun <get-info>(): com.davils.kiro.platform.video/VideoInfo? // com.davils.kiro.platform.video.play/VideoState.info.<get-info>|<get-info>(){}[0]
+    final val position // com.davils.kiro.platform.video.play/VideoState.position|{}position[0]
+        final fun <get-position>(): kotlin.time/Duration // com.davils.kiro.platform.video.play/VideoState.position.<get-position>|<get-position>(){}[0]
+    final val status // com.davils.kiro.platform.video.play/VideoState.status|{}status[0]
+        final fun <get-status>(): com.davils.kiro.platform.audio.play/PlayerStatus // com.davils.kiro.platform.video.play/VideoState.status.<get-status>|<get-status>(){}[0]
+
+    final fun copy(com.davils.kiro.platform.audio.play/PlayerStatus = ..., com.davils.kiro.platform.video/VideoInfo? = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., com.davils.kiro.platform.video/VideoFailure? = ...): com.davils.kiro.platform.video.play/VideoState // com.davils.kiro.platform.video.play/VideoState.copy|copy(com.davils.kiro.platform.audio.play.PlayerStatus;com.davils.kiro.platform.video.VideoInfo?;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;com.davils.kiro.platform.video.VideoFailure?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.video.play/VideoState.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.video.play/VideoState.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.video.play/VideoState.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.video/VideoFailure { // com.davils.kiro.platform.video/VideoFailure|null[0]
+    constructor <init>(com.davils.kiro.platform.video/VideoFailureReason) // com.davils.kiro.platform.video/VideoFailure.<init>|<init>(com.davils.kiro.platform.video.VideoFailureReason){}[0]
+
+    final val reason // com.davils.kiro.platform.video/VideoFailure.reason|{}reason[0]
+        final fun <get-reason>(): com.davils.kiro.platform.video/VideoFailureReason // com.davils.kiro.platform.video/VideoFailure.reason.<get-reason>|<get-reason>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.video/VideoFailure.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.video/VideoFailure.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.video/VideoFailure.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.video/VideoInfo { // com.davils.kiro.platform.video/VideoInfo|null[0]
+    constructor <init>(com.davils.kiro.platform.video/VideoContainer, com.davils.kiro.platform.video/VideoCodec, com.davils.kiro.platform.video/VideoSize, kotlin/Double? = ..., kotlin.time/Duration? = ...) // com.davils.kiro.platform.video/VideoInfo.<init>|<init>(com.davils.kiro.platform.video.VideoContainer;com.davils.kiro.platform.video.VideoCodec;com.davils.kiro.platform.video.VideoSize;kotlin.Double?;kotlin.time.Duration?){}[0]
+
+    final val codec // com.davils.kiro.platform.video/VideoInfo.codec|{}codec[0]
+        final fun <get-codec>(): com.davils.kiro.platform.video/VideoCodec // com.davils.kiro.platform.video/VideoInfo.codec.<get-codec>|<get-codec>(){}[0]
+    final val container // com.davils.kiro.platform.video/VideoInfo.container|{}container[0]
+        final fun <get-container>(): com.davils.kiro.platform.video/VideoContainer // com.davils.kiro.platform.video/VideoInfo.container.<get-container>|<get-container>(){}[0]
+    final val frameRate // com.davils.kiro.platform.video/VideoInfo.frameRate|{}frameRate[0]
+        final fun <get-frameRate>(): kotlin/Double? // com.davils.kiro.platform.video/VideoInfo.frameRate.<get-frameRate>|<get-frameRate>(){}[0]
+    final val length // com.davils.kiro.platform.video/VideoInfo.length|{}length[0]
+        final fun <get-length>(): kotlin.time/Duration? // com.davils.kiro.platform.video/VideoInfo.length.<get-length>|<get-length>(){}[0]
+    final val size // com.davils.kiro.platform.video/VideoInfo.size|{}size[0]
+        final fun <get-size>(): com.davils.kiro.platform.video/VideoSize // com.davils.kiro.platform.video/VideoInfo.size.<get-size>|<get-size>(){}[0]
+
+    final fun copy(com.davils.kiro.platform.video/VideoContainer = ..., com.davils.kiro.platform.video/VideoCodec = ..., com.davils.kiro.platform.video/VideoSize = ..., kotlin/Double? = ..., kotlin.time/Duration? = ...): com.davils.kiro.platform.video/VideoInfo // com.davils.kiro.platform.video/VideoInfo.copy|copy(com.davils.kiro.platform.video.VideoContainer;com.davils.kiro.platform.video.VideoCodec;com.davils.kiro.platform.video.VideoSize;kotlin.Double?;kotlin.time.Duration?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.video/VideoInfo.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.video/VideoInfo.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.video/VideoInfo.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.platform.video/VideoSize { // com.davils.kiro.platform.video/VideoSize|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int) // com.davils.kiro.platform.video/VideoSize.<init>|<init>(kotlin.Int;kotlin.Int){}[0]
+
+    final val height // com.davils.kiro.platform.video/VideoSize.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // com.davils.kiro.platform.video/VideoSize.height.<get-height>|<get-height>(){}[0]
+    final val width // com.davils.kiro.platform.video/VideoSize.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // com.davils.kiro.platform.video/VideoSize.width.<get-width>|<get-width>(){}[0]
+
+    final fun copy(kotlin/Int = ..., kotlin/Int = ...): com.davils.kiro.platform.video/VideoSize // com.davils.kiro.platform.video/VideoSize.copy|copy(kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.video/VideoSize.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.platform.video/VideoSize.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.platform.video/VideoSize.toString|toString(){}[0]
+    final fun within(com.davils.kiro.platform.video/VideoSize): com.davils.kiro.platform.video/VideoSize // com.davils.kiro.platform.video/VideoSize.within|within(com.davils.kiro.platform.video.VideoSize){}[0]
+}
+
+final fun com.davils.kiro.platform.video.caption/captionsOf(kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.kiro.platform.video.caption/Captions, com.davils.kiro.platform.video/VideoFailure> // com.davils.kiro.platform.video.caption/captionsOf|captionsOf(kotlin.String){}[0]
+final suspend fun com.davils.kiro.platform.video.caption/captionsOf(com.davils.kiro.platform.audio.source/MediaSource): com.davils.kore.core.outcome/Outcome<com.davils.kiro.platform.video.caption/Captions, com.davils.kiro.platform.video/VideoFailure> // com.davils.kiro.platform.video.caption/captionsOf|captionsOf(com.davils.kiro.platform.audio.source.MediaSource){}[0]

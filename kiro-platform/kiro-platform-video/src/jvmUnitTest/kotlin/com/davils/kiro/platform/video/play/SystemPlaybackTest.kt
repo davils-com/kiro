@@ -1,0 +1,76 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.platform.video.play
+
+import com.davils.kiro.platform.audio.output.systemAudioOutput
+import com.davils.kiro.platform.audio.play.PlayerStatus
+import com.davils.kiro.platform.audio.play.SoundSettings
+import com.davils.kiro.platform.video.fixture.Films
+import com.davils.kiro.platform.video.fixture.isCodecTest
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeSorted
+import io.kotest.matchers.comparables.shouldBeLessThan
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
+
+private const val FRAMES: Int = 60
+
+class SystemPlaybackTest : FunSpec({
+    test("a film plays to its end with its sound, and again from the middle").config(enabled = isCodecTest) {
+        VideoPlayer(systemAudioOutput()).use { player ->
+            val times = mutableListOf<Duration>()
+            val watching = launch { player.shown(times) }
+            player.adjust(SoundSettings(isMuted = true))
+            player.load(Films.sourceOf(Films.FILM))
+            player.settle()
+            player.now().failure.shouldBeNull()
+            player.play()
+            val taken = measureTime { player.ends() }
+            Films.distance(time = taken, other = 2.seconds) shouldBeLessThan 700.milliseconds
+            times.shouldBeSorted()
+            times.size shouldBeGreaterThan FRAMES / 2
+            player.now().position shouldBe player.now().info?.length
+            player.seek(1.seconds)
+            player.play()
+            val rest = measureTime { player.ends() }
+            Films.distance(time = rest, other = 1.seconds) shouldBeLessThan 700.milliseconds
+            watching.cancel()
+        }
+    }
+}) {
+    private companion object {
+        fun VideoPlayer.now(): VideoState = state.value
+
+        suspend fun VideoPlayer.shown(times: MutableList<Duration>) {
+            frame.filterNotNull().collect { frame -> times += frame.time }
+        }
+
+        suspend fun VideoPlayer.ends() {
+            settle()
+            withTimeout(10.seconds) { state.first { now -> now.status == PlayerStatus.Ended } }
+        }
+    }
+}
