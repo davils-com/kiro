@@ -1,0 +1,66 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kiro.platform.audio.play
+
+/**
+ * What a player does.
+ *
+ * @since 1.0.0
+ */
+public enum class PlayerStatus {
+    /**
+     * It has nothing to play.
+     *
+     * @since 1.0.0
+     */
+    Idle,
+
+    /**
+     * It waits for the bytes of the sound and plays as soon as they are there.
+     *
+     * @since 1.0.0
+     */
+    Loading,
+
+    /**
+     * It plays.
+     *
+     * @since 1.0.0
+     */
+    Playing,
+
+    /**
+     * It holds.
+     *
+     * @since 1.0.0
+     */
+    Paused,
+
+    /**
+     * It played its queue to the end.
+     *
+     * @since 1.0.0
+     */
+    Ended,
+
+    /**
+     * It cannot go on with this sound.
+     *
+     * @since 1.0.0
+     */
+    Failed,
+}
