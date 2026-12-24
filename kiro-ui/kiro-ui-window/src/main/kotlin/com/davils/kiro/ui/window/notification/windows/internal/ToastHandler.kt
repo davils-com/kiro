@@ -14,15 +14,10 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kiro.ui.window.notification.windows.internal
 
 import com.davils.kiro.platform.foreign.Foreign
-import com.davils.kiro.platform.foreign.ForeignCallback
-import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
-import com.davils.kore.core.failure.isolated
 import java.lang.foreign.Arena
 import java.lang.foreign.MemorySegment
 import java.lang.foreign.ValueLayout
@@ -50,7 +45,7 @@ internal class ToastHandler(iid: UUID, onInvoke: (sender: MemorySegment, argumen
 
     init {
         val methods = listOf(
-            method(parameters = 3) { [self, asked, target] -> query(self, asked, target) },
+            method(parameters = 3, refusal = NO_INTERFACE) { [self, asked, target] -> query(self, asked, target) },
             method(parameters = 1) { HELD },
             method(parameters = 1) { HELD },
             method(parameters = 3) { [_, sender, arguments] ->
@@ -63,17 +58,13 @@ internal class ToastHandler(iid: UUID, onInvoke: (sender: MemorySegment, argumen
         instance.set(ValueLayout.ADDRESS, 0, table)
     }
 
-    private fun method(parameters: Int, action: (List<MemorySegment>) -> Int): MemorySegment {
-        val guarded = ForeignCallback { arguments ->
-            val result = isolated { action(arguments.filterIsInstance<MemorySegment>()) }
-            result.getOrDefault(OK)
-        }
-        return Foreign.callback(
+    private fun method(parameters: Int, refusal: Int = OK, action: (List<MemorySegment>) -> Int): MemorySegment =
+        Foreign.callback(
             parameters = List(parameters) { ValueLayout.ADDRESS },
             result = ValueLayout.JAVA_INT,
-            action = guarded,
+            refusal = refusal,
+            action = { arguments -> action(arguments.filterIsInstance<MemorySegment>()) },
         )
-    }
 
     private fun query(self: MemorySegment, iid: MemorySegment, target: MemorySegment): Int {
         val asked = Guid.of(iid.reinterpret(IID_SIZE).toArray(ValueLayout.JAVA_BYTE))
