@@ -1,0 +1,73 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+diagram:
+  # The spoken name of a diagram that is wider than its page, where the Tab key stops so that the arrows scroll it.
+  label: Diagram
+
+spoken:
+  # The start of the spoken description of a flowchart.
+  flow: 'Flowchart'
+  # The start of the spoken description of a state diagram.
+  states: 'State diagram'
+  # The start of the spoken description of a sequence diagram.
+  sequence: 'Sequence diagram'
+  # The start of the spoken description of a pie chart.
+  pie: 'Pie chart'
+  # A spoken link from one node to another.
+  link: '{$from} to {$to}'
+  # A spoken link with the text that stands at it.
+  labeledLink: '{$from} to {$to}: {$label}'
+  # A spoken link with an arrow at both ends.
+  both: '{$from} to {$to} and back'
+  # A spoken group and the nodes in it.
+  group: '{$title} contains {$names}'
+  # A spoken message from one participant to another with its text.
+  message: '{$from} to {$to}: {$text}'
+  # A spoken note beside or over participants.
+  note: 'Note at {$names}: {$text}'
+  # The spoken start of a frame, such as a loop, with its condition.
+  frame: '{$kind}, {$condition}'
+  # The spoken start of the next part of a frame, with its condition.
+  division: 'Otherwise, {$condition}'
+  # The spoken end of a frame.
+  frameEnd: 'End of {$kind}'
+  # The spoken name of the point where a state diagram starts.
+  start: 'Start'
+  # The spoken name of the point where a state diagram ends.
+  end: 'End'
+  # The spoken name of a bar where paths split or join.
+  fork: 'Fork'
+  # The spoken name of a point where one of several paths is taken.
+  choice: 'Choice'
+  # A spoken or shown slice of a pie chart with its share, such as 40 percent.
+  slice: '{$label}, {$share}'
+  # A slice of a pie chart with its value and its share.
+  valueSlice: '{$label}: {$value}, {$share}'
+
+frame:
+  # The title of a frame whose messages repeat.
+  loop: 'Loop'
+  # The title of a frame of which one part happens.
+  alternative: 'Alternative'
+  # The title of a frame that happens only under a condition.
+  option: 'Optional'
+  # The title of a frame whose parts happen at the same time.
+  parallel: 'In parallel'
+  # The title of a frame that must not be interrupted.
+  critical: 'Critical'
+  # The title of a frame that ends the sequence.
+  break: 'Break'
