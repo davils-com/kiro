@@ -14,10 +14,7 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalWasmDsl::class)
-
 import com.davils.kreate.platform.WebEnvironment
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec
 import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin
 
@@ -80,20 +77,24 @@ plugins.withType<BinaryenPlugin>().configureEach {
 }
 
 val gallerySources = tasks.register<Sync>("galleryDemoSources") {
-    description = "Copies the sources of the demos into the resources of the gallery, which shows them as code."
+    description = "Copies the media and the sources of the demos, which are shown as code, into the resources."
     demoDirectories.forEach { directory ->
         from(layout.projectDirectory.dir(directory)) {
             include("*Demo.kt")
+            into("demos")
         }
     }
-    into(layout.buildDirectory.dir("generated/gallery/composeResources/files/demos"))
+    from(layout.projectDirectory.dir("src/commonMain/media")) {
+        into("media")
+    }
+    into(layout.buildDirectory.dir("generated/gallery/composeResources/files"))
 }
 
 compose {
     resources {
         customDirectory(
             sourceSetName = "commonMain",
-            directoryProvider = layout.dir(gallerySources.map { sync -> sync.destinationDir.parentFile.parentFile }),
+            directoryProvider = layout.dir(gallerySources.map { sync -> sync.destinationDir.parentFile }),
         )
     }
 
