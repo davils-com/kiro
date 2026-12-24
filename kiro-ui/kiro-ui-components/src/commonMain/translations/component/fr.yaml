@@ -216,6 +216,9 @@ steps:
   current: Étape en cours
   upcoming: À venir
 
+table:
+  label: Tableau
+
 tableOfContents:
   title: Sur cette page
 

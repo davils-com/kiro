@@ -53,8 +53,8 @@ private const val MAX_COLUMNS: Float = 1_000f
  * Shows rows of cells in columns, with an optional caption below them.
  *
  * Each column is as wide as its widest cell; when the table is narrower than the space it gets, the columns grow in
- * proportion to fill it, and when it is wider, it scrolls horizontally. The rows are shown in the order they are
- * declared, separated by lines.
+ * proportion to fill it, and when it is wider, it scrolls horizontally: by the wheel, by its scrollbar and, once the
+ * Tab key stopped at it, by the arrows. The rows are shown in the order they are declared, separated by lines.
  *
  * @param modifier the modifier of the table.
  * @param style the style of the table.
@@ -72,7 +72,11 @@ public fun Table(modifier: Modifier = Modifier, style: TableStyle = tableStyle()
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val viewport = maxWidth.takeIf { constraints.hasBoundedWidth } ?: 0.dp
             CompositionLocalProvider(LocalTextStyle provides style.textStyle) {
-                ScrollArea(modifier = Modifier.fillMaxWidth(), direction = ScrollDirection.Horizontal) {
+                ScrollArea(
+                    modifier = Modifier.fillMaxWidth(),
+                    direction = ScrollDirection.Horizontal,
+                    label = scope.caption ?: style.label,
+                ) {
                     Layout(
                         content = {
                             rows.forEachIndexed { index, row ->
@@ -109,7 +113,7 @@ private fun TableRowContent(index: Int, row: TableRowSpec, style: TableStyle, pl
         Box(
             modifier = Modifier
                 .layoutId(TableSlot.Cell(row = index, column = starts[position], span = cell.span))
-                .headed(header = cell.header, order = orderOf(row = index, column = starts[position]))
+                .headed(cell = cell, order = orderOf(row = index, column = starts[position]))
                 .padding(
                     horizontal = horizontalPaddingOf(row = row, style = style),
                     vertical = verticalPaddingOf(row, style),
@@ -135,8 +139,8 @@ private fun placeOf(index: Int, bodies: List<Int>): String? {
     return ComponentTexts.dataTable.row(row = position + 1L, total = bodies.size.toLong()).text()
 }
 
-private fun Modifier.headed(header: String?, order: Float): Modifier {
-    if (header == null) return semantics { traversalIndex = order }
+private fun Modifier.headed(cell: TableCellSpec, order: Float): Modifier {
+    val header = cell.header ?: return semantics { traversalIndex = order }
     return semantics(mergeDescendants = true) {
         traversalIndex = order
         text = AnnotatedString(header)

@@ -216,6 +216,9 @@ steps:
   current: Geçerli adım
   upcoming: Başlanmadı
 
+table:
+  label: Tablo
+
 tableOfContents:
   title: Bu sayfada
 

@@ -344,6 +344,10 @@ steps:
   # The spoken state of a step that was not reached yet.
   upcoming: Not started
 
+table:
+  # The spoken name of a table without a caption, where the Tab key stops once the table is wider than its place.
+  label: Table
+
 tableOfContents:
   # The title above a table of contents.
   title: On this page

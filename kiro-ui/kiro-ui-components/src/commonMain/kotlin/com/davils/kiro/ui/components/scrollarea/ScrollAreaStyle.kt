@@ -20,10 +20,11 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
+import com.davils.kiro.ui.core.style.Border
 
 /**
- * How the scrollbars of a [ScrollArea] and a [LazyScrollArea] look: their size and the shape and colors of their
- * thumb.
+ * How a [ScrollArea] and a [LazyScrollArea] look: the size of their scrollbars, the shape and colors of the thumb and
+ * the ring around an area with the focus.
  *
  * @property thickness the space a scrollbar takes across its direction, inset included.
  * @property inset the space between the thumb and the edges of its scrollbar.
@@ -32,6 +33,9 @@ import androidx.compose.ui.unit.Dp
  * @property thumbHoverColor the color of the thumb while the pointer is on it.
  * @property minimalThumbLength the shortest length of the thumb, however long the content is.
  * @property hoverDurationMillis the duration in milliseconds of the change between the two colors of the thumb.
+ * @property keyStep how far an arrow key scrolls an area that is a stop of the Tab key.
+ * @property focusShape the shape of the ring around an area that holds the focus of the keyboard.
+ * @property focusRing the ring around an area that holds the focus of the keyboard.
  * @since 1.0.0
  */
 @Immutable
@@ -43,6 +47,9 @@ public class ScrollAreaStyle(
     public val thumbHoverColor: Color,
     public val minimalThumbLength: Dp,
     public val hoverDurationMillis: Int,
+    public val keyStep: Dp,
+    public val focusShape: Shape,
+    public val focusRing: Border,
 ) {
     /**
      * Returns a copy of this [ScrollAreaStyle] with the given values replaced and every other value kept.
@@ -54,6 +61,9 @@ public class ScrollAreaStyle(
      * @param thumbHoverColor the new value of [thumbHoverColor].
      * @param minimalThumbLength the new value of [minimalThumbLength].
      * @param hoverDurationMillis the new value of [hoverDurationMillis].
+     * @param keyStep the new value of [keyStep].
+     * @param focusShape the new value of [focusShape].
+     * @param focusRing the new value of [focusRing].
      * @return the copy.
      * @since 1.0.0
      */
@@ -65,6 +75,9 @@ public class ScrollAreaStyle(
         thumbHoverColor: Color = this.thumbHoverColor,
         minimalThumbLength: Dp = this.minimalThumbLength,
         hoverDurationMillis: Int = this.hoverDurationMillis,
+        keyStep: Dp = this.keyStep,
+        focusShape: Shape = this.focusShape,
+        focusRing: Border = this.focusRing,
     ): ScrollAreaStyle = ScrollAreaStyle(
         thickness = thickness,
         inset = inset,
@@ -73,6 +86,9 @@ public class ScrollAreaStyle(
         thumbHoverColor = thumbHoverColor,
         minimalThumbLength = minimalThumbLength,
         hoverDurationMillis = hoverDurationMillis,
+        keyStep = keyStep,
+        focusShape = focusShape,
+        focusRing = focusRing,
     )
 
     override fun equals(other: Any?): Boolean = other is ScrollAreaStyle && values() == other.values()
@@ -86,7 +102,10 @@ public class ScrollAreaStyle(
         "thumbColor=$thumbColor, " +
         "thumbHoverColor=$thumbHoverColor, " +
         "minimalThumbLength=$minimalThumbLength, " +
-        "hoverDurationMillis=$hoverDurationMillis)"
+        "hoverDurationMillis=$hoverDurationMillis, " +
+        "keyStep=$keyStep, " +
+        "focusShape=$focusShape, " +
+        "focusRing=$focusRing)"
 
     private fun values(): List<Any?> = listOf(
         thickness,
@@ -96,5 +115,8 @@ public class ScrollAreaStyle(
         thumbHoverColor,
         minimalThumbLength,
         hoverDurationMillis,
+        keyStep,
+        focusShape,
+        focusRing,
     )
 }

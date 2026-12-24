@@ -88,6 +88,7 @@ public fun MessageScroller(
             direction = ScrollDirection.Vertical,
             verticalState = scroll,
             horizontalState = rememberScrollState(),
+            label = null,
             style = scrollAreaStyle(),
             viewport = Modifier.fadeEnd(length = style.fadeLength) { !state.isAtEnd },
         ) {

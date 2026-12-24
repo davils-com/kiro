@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -45,6 +44,7 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.focus.SelectableContent
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.typography.textStyleOf
 
@@ -116,7 +116,7 @@ public fun Anatomy(
 
 @Composable
 private fun Labels(parts: List<AnatomyPart>, registry: AnatomyRegistry, style: AnatomyStyle) {
-    SelectionContainer {
+    SelectableContent {
         Column(
             modifier = Modifier.widthIn(max = style.labelWidth.scaledWithText()),
             verticalArrangement = Arrangement.spacedBy(style.labelGap),

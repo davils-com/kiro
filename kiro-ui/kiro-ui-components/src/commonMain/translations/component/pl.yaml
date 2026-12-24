@@ -216,6 +216,9 @@ steps:
   current: Bieżący krok
   upcoming: Nierozpoczęty
 
+table:
+  label: Tabela
+
 tableOfContents:
   title: Na tej stronie
 

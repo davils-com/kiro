@@ -17,19 +17,21 @@
 package com.davils.kiro.ui.components.scrollarea
 
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.motion.millisOf
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
 
 private const val THUMB_HOVER_ALPHA: Float = 0.5f
 
 /**
- * Derives the style of the scrollbars of a [ScrollArea] and a [LazyScrollArea] from the tokens of a theme.
+ * Derives the style of a [ScrollArea] and a [LazyScrollArea] from the tokens of a theme.
  *
  * Register an implementation under [ScrollAreaStyleKey] in the components of a theme to change how every scroll area
  * looks.
@@ -91,4 +93,7 @@ internal fun defaultScrollAreaStyle(theme: Theme): ScrollAreaStyle = ScrollAreaS
         .copy(alpha = THUMB_HOVER_ALPHA),
     minimalThumbLength = theme.spacing(steps = 4f),
     hoverDurationMillis = millisOf(theme.motion.durations.short),
+    keyStep = theme.spacing(steps = 10f),
+    focusShape = RoundedCornerShape(theme.radii.sm),
+    focusRing = Border(width = theme.borders.thick, color = theme.colors.stroke.focus),
 )

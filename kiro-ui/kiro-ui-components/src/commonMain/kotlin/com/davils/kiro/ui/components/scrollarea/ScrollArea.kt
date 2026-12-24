@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.components.scrollarea.scrollbar.ScrollFrame
 import com.davils.kiro.ui.components.scrollarea.scrollbar.overflows
@@ -43,11 +44,17 @@ import com.davils.kiro.ui.components.scrollarea.scrollbar.wheelProxy
  * A scrollbar takes its own space at the end or the bottom of the area. When the area scrolls only horizontally, or
  * only its horizontal direction overflows, the vertical mouse wheel scrolls horizontally.
  *
+ * What a person only reads, such as a long text or a wide picture, needs a [label]: with one the area is a stop of the
+ * Tab key while its content overflows. The arrows scroll it, and Page Up, Page Down, Home and End move it up and down.
+ * Buttons, fields and links in an area are reached without it.
+ *
  * @param modifier the modifier of the area.
  * @param direction the directions in which the content scrolls.
  * @param verticalState the state of the vertical scroll position.
  * @param horizontalState the state of the horizontal scroll position.
- * @param style the style of the scrollbars.
+ * @param label the spoken name of the area, which makes it a stop of the Tab key while it scrolls, or `null` for an
+ * area the keyboard does not stop at.
+ * @param style the style of the scrollbars and of the ring around an area with the focus.
  * @param content the content.
  * @since 1.0.0
  */
@@ -57,6 +64,7 @@ public fun ScrollArea(
     direction: ScrollDirection = ScrollDirection.Vertical,
     verticalState: ScrollState = rememberScrollState(),
     horizontalState: ScrollState = rememberScrollState(),
+    label: String? = null,
     style: ScrollAreaStyle = scrollAreaStyle(),
     content: @Composable () -> Unit,
 ) {
@@ -65,6 +73,7 @@ public fun ScrollArea(
         direction = direction,
         verticalState = verticalState,
         horizontalState = horizontalState,
+        label = label,
         style = style,
         viewport = Modifier,
         content = content,
@@ -77,6 +86,7 @@ internal fun ScrollAreaLayout(
     direction: ScrollDirection,
     verticalState: ScrollState,
     horizontalState: ScrollState,
+    label: String?,
     style: ScrollAreaStyle,
     viewport: Modifier,
     content: @Composable () -> Unit,
@@ -87,18 +97,40 @@ internal fun ScrollAreaLayout(
     val isWheelHorizontal = isHorizontal && (!isVertical || isOnlyHorizontalOverflowing)
     val wheel = wheelProxy(target = horizontalState, isEnabled = isWheelHorizontal)
     var area by remember { mutableStateOf(IntSize.Zero) }
+    val vertical = adapterOf(state = verticalState, isScrollable = isVertical, area = area)
+    val horizontal = adapterOf(state = horizontalState, isScrollable = isHorizontal, area = area)
+    val stop = stopOf(
+        label = label,
+        vertical = verticalState.takeIf { vertical != null },
+        horizontal = horizontalState.takeIf { horizontal != null },
+        style = style,
+    )
     ScrollFrame(
-        vertical = adapterOf(state = verticalState, isScrollable = isVertical, area = area),
-        horizontal = adapterOf(state = horizontalState, isScrollable = isHorizontal, area = area),
-        modifier = modifier.onSizeChanged { size -> area = size },
+        vertical = vertical,
+        horizontal = horizontal,
+        modifier = modifier.onSizeChanged { size -> area = size }.then(stop),
         style = style,
     ) { gutter ->
-        val vertical = Modifier.verticalScroll(verticalState).takeIf { isVertical } ?: Modifier
-        val horizontal = Modifier.horizontalScroll(horizontalState).takeIf { isHorizontal } ?: Modifier
+        val down = Modifier.verticalScroll(verticalState).takeIf { isVertical } ?: Modifier
+        val sideways = Modifier.horizontalScroll(horizontalState).takeIf { isHorizontal } ?: Modifier
         val frame = gutter.then(viewport)
-        val scrolling = vertical.then(horizontal).then(wheel)
+        val scrolling = down.then(sideways).then(wheel)
         Box(modifier = frame.then(scrolling)) { content() }
     }
+}
+
+@Composable
+private fun stopOf(
+    label: String?,
+    vertical: ScrollState?,
+    horizontal: ScrollState?,
+    style: ScrollAreaStyle,
+): Modifier {
+    val name = label.takeIf { vertical != null || horizontal != null } ?: return Modifier
+    val step = with(LocalDensity.current) { style.keyStep.toPx() }
+    val down = Modifier.movedByKeys { event -> vertical?.keyScrollOf(event = event, step = step) }
+    val sideways = horizontal?.let { state -> Modifier.sideKeys(state = state, step = style.keyStep) } ?: Modifier
+    return down.then(sideways).scrollStop(label = name, style = style)
 }
 
 @Composable

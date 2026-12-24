@@ -19,14 +19,19 @@ package com.davils.kiro.ui.components.table
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.fixture.TAG
@@ -45,7 +50,6 @@ private const val THIRDS: Int = 3
 private const val SIXTHS: Int = 6
 private const val ODD: Int = 101
 
-@OptIn(ExperimentalTestApi::class)
 class TableTest : FunSpec({
     context("styles") {
         test("use heads of ten steps, cells padded by two steps and muted hover rows") {
@@ -123,6 +127,24 @@ class TableTest : FunSpec({
                 }
 
                 onNodeWithTag(TAG).assertHeightIsEqualTo(40.dp)
+            }
+        }
+
+        listOf("Invoices" to "Invoices", null to "Table").forEach { [caption, name] ->
+            test("is a stop of the Tab key while it is too wide, with the name $name") {
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            Table(modifier = Modifier.width(WIDE.dp)) {
+                                row { cell { Text(text = "wide", modifier = Modifier.width(WIDE.dp * 2)) } }
+                                caption?.let { words -> caption(words) }
+                            }
+                        }
+                    }
+                    onRoot().performKeyInput { pressKey(Key.Tab) }
+
+                    onNodeWithContentDescription(name).assertIsFocused()
+                }
             }
         }
 

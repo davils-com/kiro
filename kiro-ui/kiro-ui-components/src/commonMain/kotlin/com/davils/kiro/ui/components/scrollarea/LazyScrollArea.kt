@@ -46,11 +46,17 @@ import com.davils.kiro.ui.components.scrollarea.scrollbar.wheelProxy
  * The scrollbar takes its own space at the end or the bottom of the area. In a row, the vertical mouse wheel
  * scrolls horizontally.
  *
+ * What a person only reads, such as the lines of a log, needs a [label]: with one the area is a stop of the Tab key
+ * while its items overflow. The arrows scroll it, and a column follows Page Up, Page Down, Home and End as well.
+ * Buttons, fields and links in an area are reached without it.
+ *
  * @param modifier the modifier of the area.
  * @param state the state of the list, which holds its scroll position.
  * @param orientation [Orientation.Vertical] for a column, [Orientation.Horizontal] for a row.
  * @param contentPadding the padding around the items, inside the scrolled content.
- * @param style the style of the scrollbar.
+ * @param label the spoken name of the area, which makes it a stop of the Tab key while it scrolls, or `null` for an
+ * area the keyboard does not stop at.
+ * @param style the style of the scrollbar and of the ring around an area with the focus.
  * @param content declares the items of the list.
  * @since 1.0.0
  */
@@ -60,6 +66,7 @@ public fun LazyScrollArea(
     state: LazyListState = rememberLazyListState(),
     orientation: Orientation = Orientation.Vertical,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    label: String? = null,
     style: ScrollAreaStyle = scrollAreaStyle(),
     content: LazyListScope.() -> Unit,
 ) {
@@ -67,10 +74,16 @@ public fun LazyScrollArea(
     val adapter = adapterOf(state = state, area = area)
     val isVertical = orientation == Orientation.Vertical
     val wheel = wheelProxy(target = state, isEnabled = !isVertical)
+    val stop = stopOf(
+        label = label.takeIf { adapter != null },
+        state = state,
+        isVertical = isVertical,
+        style = style,
+    )
     ScrollFrame(
         vertical = adapter.takeIf { isVertical },
         horizontal = adapter.takeUnless { isVertical },
-        modifier = modifier.onSizeChanged { size -> area = size },
+        modifier = modifier.onSizeChanged { size -> area = size }.then(stop),
         style = style,
     ) { gutter ->
         LazyList(
@@ -81,6 +94,14 @@ public fun LazyScrollArea(
             content = content,
         )
     }
+}
+
+@Composable
+private fun stopOf(label: String?, state: LazyListState, isVertical: Boolean, style: ScrollAreaStyle): Modifier {
+    val name = label ?: return Modifier
+    val down = Modifier.scrollKeys(state = state, step = style.keyStep).takeIf { isVertical }
+    val keys = down ?: Modifier.sideKeys(state = state, step = style.keyStep)
+    return keys.scrollStop(label = name, style = style)
 }
 
 @Composable

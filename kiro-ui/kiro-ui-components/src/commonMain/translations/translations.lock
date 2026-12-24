@@ -123,6 +123,7 @@ component de steps.completed 22a970d2e5b1cc23
 component de steps.current a22aa04ba67bba51
 component de steps.position b8190cceb2dccad4
 component de steps.upcoming ba35f0c47d862763
+component de table.label 16d1c9050a0b32e8
 component de tableOfContents.title b5658fc8edda24f9
 component de tagsInput.added f9f6b0ff9c609c5e
 component de tagsInput.clear 759297b6938b560b

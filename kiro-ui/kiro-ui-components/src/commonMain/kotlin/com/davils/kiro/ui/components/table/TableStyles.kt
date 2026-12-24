@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.primitive.colorTransition
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -97,5 +98,6 @@ internal fun defaultTableStyle(theme: Theme): TableStyle {
         captionColor = theme.colors.content.subtle,
         captionSpacing = theme.spacing(steps = 4f),
         colorAnimation = theme.colorTransition(),
+        label = ComponentTexts.table.label.text(theme.formats),
     )
 }

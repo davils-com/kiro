@@ -27,10 +27,7 @@ import androidx.compose.ui.unit.Constraints
 internal class TableMeasurePolicy(private val minRowHeights: List<Int>) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val cells = measurables.mapNotNull { measurable ->
-            (measurable.layoutId as? TableSlot.Cell)?.let { slot ->
-                slot to
-                    measurable
-            }
+            (measurable.layoutId as? TableSlot.Cell)?.let { slot -> slot to measurable }
         }
         val backgrounds = measurables.mapNotNull { measurable ->
             (measurable.layoutId as? TableSlot.Background)?.let { slot -> slot to measurable }
@@ -38,21 +35,21 @@ internal class TableMeasurePolicy(private val minRowHeights: List<Int>) : Measur
         val widths = columnWidthsOf(cells = cells, minWidth = constraints.minWidth)
         val starts = widths.runningFold(0) { start, width -> start + width }
         val tableWidth = starts.last()
-        val placedCells = cells.map { (slot, measurable) ->
+        val placedCells = cells.map { [slot, measurable] ->
             val width = starts[slot.column + slot.span] - starts[slot.column]
             slot to measurable.measure(Constraints(minWidth = width, maxWidth = width))
         }
+        val rows = placedCells.groupBy { [slot, _] -> slot.row }
         val heights = minRowHeights.mapIndexed { row, minimum ->
-            val rowCells = placedCells.filter { (slot, _) -> slot.row == row }
-            maxOf(a = minimum, b = rowCells.maxOfOrNull { (_, placeable) -> placeable.height } ?: 0)
+            maxOf(a = minimum, b = rows[row]?.maxOfOrNull { [_, placeable] -> placeable.height } ?: 0)
         }
         val tops = heights.runningFold(0) { top, height -> top + height }
-        val placedBackgrounds = backgrounds.map { (slot, measurable) ->
+        val placedBackgrounds = backgrounds.map { [slot, measurable] ->
             slot to measurable.measure(Constraints.fixed(width = tableWidth, height = heights[slot.row]))
         }
         return layout(width = tableWidth, height = tops.last()) {
-            placedBackgrounds.forEach { (slot, placeable) -> placeable.placeRelative(x = 0, y = tops[slot.row]) }
-            placedCells.forEach { (slot, placeable) ->
+            placedBackgrounds.forEach { [slot, placeable] -> placeable.placeRelative(x = 0, y = tops[slot.row]) }
+            placedCells.forEach { [slot, placeable] ->
                 placeable.placeRelative(
                     x = starts[slot.column],
                     y = tops[slot.row] + centered(placeable, heights[slot.row]),
@@ -65,16 +62,16 @@ internal class TableMeasurePolicy(private val minRowHeights: List<Int>) : Measur
 }
 
 internal fun columnWidthsOf(cells: List<Pair<TableSlot.Cell, Measurable>>, minWidth: Int): List<Int> {
-    val slots = cells.map { (slot, _) -> slot }
-    val count = slots.maxOfOrNull { slot -> slot.column + slot.span } ?: 0
-    val intrinsic = cells.map { (_, measurable) -> measurable.maxIntrinsicWidth(Constraints.Infinity) }
+    val slots = cells.map { [slot, _] -> slot }
+    val count = slots.maxOfOrNull { [_, column, span] -> column + span } ?: 0
+    val intrinsic = cells.map { [_, measurable] -> measurable.maxIntrinsicWidth(Constraints.Infinity) }
     val single = MutableList(count) { 0 }
-    slots.forEachIndexed { index, slot ->
-        if (slot.span == 1) single[slot.column] = maxOf(a = single[slot.column], b = intrinsic[index])
+    slots.forEachIndexed { index, [_, column, span] ->
+        if (span == 1) single[column] = maxOf(a = single[column], b = intrinsic[index])
     }
-    slots.forEachIndexed { index, slot ->
-        val covered = (slot.column until slot.column + slot.span).sumOf { column -> single[column] }
-        val last = slot.column + slot.span - 1
+    slots.forEachIndexed { index, [_, column, span] ->
+        val last = column + span - 1
+        val covered = (column..last).sumOf { place -> single[place] }
         single[last] += maxOf(a = intrinsic[index] - covered, b = 0)
     }
     return stretched(widths = single.toList(), minWidth = minWidth)

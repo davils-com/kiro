@@ -41,6 +41,8 @@ import com.davils.kiro.ui.core.style.Border
  * @property captionColor the color of the caption.
  * @property captionSpacing the space between the table and its caption.
  * @property colorAnimation the animation of the background of a row when it changes.
+ * @property label the spoken name of a table without a caption, where the Tab key stops while the table is wider than
+ * its place.
  * @since 1.0.0
  */
 @Immutable
@@ -60,6 +62,7 @@ public class TableStyle(
     public val captionColor: Color,
     public val captionSpacing: Dp,
     public val colorAnimation: AnimationSpec<Color>,
+    public val label: String,
 ) {
     /**
      * Returns a copy of this [TableStyle] with the given values replaced and every other value kept.
@@ -82,6 +85,7 @@ public class TableStyle(
         captionColor: Color = this.captionColor,
         captionSpacing: Dp = this.captionSpacing,
         colorAnimation: AnimationSpec<Color> = this.colorAnimation,
+        label: String = this.label,
     ): TableStyle = TableStyle(
         textStyle = textStyle,
         headTextStyle = headTextStyle,
@@ -98,6 +102,7 @@ public class TableStyle(
         captionColor = captionColor,
         captionSpacing = captionSpacing,
         colorAnimation = colorAnimation,
+        label = label,
     )
 
     override fun equals(other: Any?): Boolean = other is TableStyle && values() == other.values()
@@ -119,7 +124,8 @@ public class TableStyle(
         "captionStyle=$captionStyle, " +
         "captionColor=$captionColor, " +
         "captionSpacing=$captionSpacing, " +
-        "colorAnimation=$colorAnimation)"
+        "colorAnimation=$colorAnimation, " +
+        "label=$label)"
 
     private fun values(): List<Any?> = listOf(
         textStyle,
@@ -137,5 +143,6 @@ public class TableStyle(
         captionColor,
         captionSpacing,
         colorAnimation,
+        label,
     )
 }

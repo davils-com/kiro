@@ -216,6 +216,9 @@ steps:
   current: Passaggio corrente
   upcoming: Da iniziare
 
+table:
+  label: Tabella
+
 tableOfContents:
   title: In questa pagina
 

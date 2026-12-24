@@ -216,6 +216,9 @@ steps:
   current: الخطوة الحالية
   upcoming: لم تبدأ بعد
 
+table:
+  label: جدول
+
 tableOfContents:
   title: في هذه الصفحة
 

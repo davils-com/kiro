@@ -216,6 +216,9 @@ steps:
   current: Huidige stap
   upcoming: Nog niet begonnen
 
+table:
+  label: Tabel
+
 tableOfContents:
   title: Op deze pagina
 

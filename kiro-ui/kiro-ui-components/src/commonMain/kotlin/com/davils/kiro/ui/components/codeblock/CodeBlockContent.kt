@@ -33,20 +33,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.selection.DisableSelection
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.scrollarea.scrollAreaStyle
+import com.davils.kiro.ui.components.scrollarea.sideKeys
 import com.davils.kiro.ui.core.accessibility.scaledWithText
-import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
+import com.davils.kiro.ui.core.focus.SelectableContent
 import com.davils.kiro.ui.core.focus.focusAnchor
-import com.davils.kiro.ui.core.spacing.invoke
 
 private const val ADDED: String = "+"
 private const val REMOVED_POINT: Int = 0x2212
@@ -55,7 +53,8 @@ private const val REMOVED_POINT: Int = 0x2212
  * Shows the code of a [CodeBlock] in a monospaced font, one line of [code] per row.
  *
  * Long lines scroll horizontally unless [isWrapped] is set. The content can be focused, which shows the focus ring of
- * the code block, and its text can be selected; line numbers and the markers of added and removed lines cannot.
+ * the code block, and then the arrows scroll long lines. Its text can be selected; line numbers and the markers of
+ * added and removed lines cannot.
  *
  * @param code the code, with lines separated by `\n`; a trailing line break is ignored.
  * @param modifier the modifier of the content.
@@ -80,9 +79,8 @@ public fun CodeBlockScope.CodeBlockContent(
     val slots = this as CodeBlockSlots
     val style = slots.style
     val source = remember { MutableInteractionSource() }
-    val isFocusVisible by source.collectIsFocusVisibleAsState()
-    LaunchedEffect(slots, isFocusVisible) { slots.isFocusVisible = isFocusVisible }
-    val lines = remember(code, highlighter) { linesOf(code).map(highlighter::highlight) }
+    CodeBlockFocus(source)
+    val lines = remember(code, highlighter) { highlighter.highlightAll(linesOf(code)) }
     val top = style.sectionGap.takeIf { slots.hasHeader } ?: style.padding
     val bottom = style.sectionGap.takeIf { slots.hasFooter } ?: style.padding
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
@@ -94,12 +92,13 @@ public fun CodeBlockScope.CodeBlockContent(
             .width(IntrinsicSize.Max)
             .takeUnless { isWrapped }
             ?: Modifier.fillMaxWidth()
-        SelectionContainer {
+        SelectableContent {
             Column(
                 modifier = Modifier
-                    .then(sizing)
+                    .sideKeys(state = scroll, step = scrollAreaStyle().keyStep)
                     .focusAnchor()
                     .focusable(interactionSource = source)
+                    .then(sizing)
                     .padding(top = top, bottom = bottom),
             ) {
                 lines.forEachIndexed { index, line ->

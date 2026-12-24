@@ -1839,6 +1839,10 @@ public final class com/davils/kiro/ui/components/codeblock/CodeBlockContentKt {
 	public static final fun CodeBlockContent (Lcom/davils/kiro/ui/components/codeblock/CodeBlockScope;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZILjava/util/Map;Lcom/davils/kiro/ui/components/codeblock/CodeHighlighter;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/davils/kiro/ui/components/codeblock/CodeBlockFocusKt {
+	public static final fun CodeBlockFocus (Lcom/davils/kiro/ui/components/codeblock/CodeBlockScope;Landroidx/compose/foundation/interaction/InteractionSource;Landroidx/compose/runtime/Composer;I)V
+}
+
 public final class com/davils/kiro/ui/components/codeblock/CodeBlockKt {
 	public static final fun CodeBlock (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/codeblock/CodeBlockVariant;Lcom/davils/kiro/ui/components/codeblock/CodeBlockSize;Lkotlin/jvm/functions/Function3;Lcom/davils/kiro/ui/components/codeblock/CodeBlockStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
@@ -1949,6 +1953,7 @@ public final class com/davils/kiro/ui/components/codeblock/CodeBlockVariant$Dest
 public abstract interface class com/davils/kiro/ui/components/codeblock/CodeHighlighter {
 	public static final field Companion Lcom/davils/kiro/ui/components/codeblock/CodeHighlighter$Companion;
 	public abstract fun highlight (Ljava/lang/String;)Landroidx/compose/ui/text/AnnotatedString;
+	public fun highlightAll (Ljava/util/List;)Ljava/util/List;
 }
 
 public final class com/davils/kiro/ui/components/codeblock/CodeHighlighter$Companion {
@@ -5281,6 +5286,19 @@ public final class com/davils/kiro/ui/components/primitive/layout/MirrorKt {
 	public static final fun mirroredInRtl (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
 }
 
+public final class com/davils/kiro/ui/components/primitive/linkedtext/LinkedTextKt {
+	public static final fun LinkedText (Landroidx/compose/ui/text/AnnotatedString;Ljava/util/List;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/Modifier;Ljava/util/Map;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/components/primitive/linkedtext/TextLink {
+	public static final field $stable I
+	public fun <init> (IILjava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public final fun getEnd ()I
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getOnClick ()Lkotlin/jvm/functions/Function0;
+	public final fun getStart ()I
+}
+
 public final class com/davils/kiro/ui/components/primitive/overlay/Align : java/lang/Enum {
 	public static final field Center Lcom/davils/kiro/ui/components/primitive/overlay/Align;
 	public static final field End Lcom/davils/kiro/ui/components/primitive/overlay/Align;
@@ -6033,21 +6051,24 @@ public final class com/davils/kiro/ui/components/resizable/ResizableStylesKt {
 }
 
 public final class com/davils/kiro/ui/components/scrollarea/LazyScrollAreaKt {
-	public static final fun LazyScrollArea (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/LazyListState;Lcom/davils/kiro/ui/components/Orientation;Landroidx/compose/foundation/layout/PaddingValues;Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LazyScrollArea (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/LazyListState;Lcom/davils/kiro/ui/components/Orientation;Landroidx/compose/foundation/layout/PaddingValues;Ljava/lang/String;Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/scrollarea/ScrollAreaKt {
-	public static final fun ScrollArea (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/scrollarea/ScrollDirection;Landroidx/compose/foundation/ScrollState;Landroidx/compose/foundation/ScrollState;Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ScrollArea (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/scrollarea/ScrollDirection;Landroidx/compose/foundation/ScrollState;Landroidx/compose/foundation/ScrollState;Ljava/lang/String;Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/scrollarea/ScrollAreaStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FFLandroidx/compose/ui/graphics/Shape;JJFILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-NF7lOio (FFLandroidx/compose/ui/graphics/Shape;JJFI)Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;
-	public static synthetic fun copy-NF7lOio$default (Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;FFLandroidx/compose/ui/graphics/Shape;JJFIILjava/lang/Object;)Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;
+	public synthetic fun <init> (FFLandroidx/compose/ui/graphics/Shape;JJFIFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-5IJBK9g (FFLandroidx/compose/ui/graphics/Shape;JJFIFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;)Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;
+	public static synthetic fun copy-5IJBK9g$default (Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;FFLandroidx/compose/ui/graphics/Shape;JJFIFLandroidx/compose/ui/graphics/Shape;Lcom/davils/kiro/ui/core/style/Border;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/scrollarea/ScrollAreaStyle;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFocusRing ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getFocusShape ()Landroidx/compose/ui/graphics/Shape;
 	public final fun getHoverDurationMillis ()I
 	public final fun getInset-D9Ej5fM ()F
+	public final fun getKeyStep-D9Ej5fM ()F
 	public final fun getMinimalThumbLength-D9Ej5fM ()F
 	public final fun getThickness-D9Ej5fM ()F
 	public final fun getThumbColor-0d7_KjU ()J
@@ -6078,6 +6099,13 @@ public final class com/davils/kiro/ui/components/scrollarea/ScrollDirection : ja
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/components/scrollarea/ScrollDirection;
 	public static fun values ()[Lcom/davils/kiro/ui/components/scrollarea/ScrollDirection;
+}
+
+public final class com/davils/kiro/ui/components/scrollarea/ScrollKeysKt {
+	public static final fun keyScrollOf-bDI_97c (Landroidx/compose/foundation/lazy/LazyListState;Ljava/lang/Object;FLkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;
+	public static synthetic fun keyScrollOf-bDI_97c$default (Landroidx/compose/foundation/lazy/LazyListState;Ljava/lang/Object;FLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlin/jvm/functions/Function1;
+	public static final fun scrollKeys-TDGSqEk (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/LazyListState;FLandroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
+	public static final fun scrollToLast (Landroidx/compose/foundation/lazy/LazyListState;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/davils/kiro/ui/components/segmentgroup/SegmentGroupKt {
@@ -7076,9 +7104,9 @@ public abstract interface class com/davils/kiro/ui/components/table/TableScope {
 
 public final class com/davils/kiro/ui/components/table/TableStyle {
 	public static final field $stable I
-	public synthetic fun <init> (Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFFFJJJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JFLandroidx/compose/animation/core/AnimationSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-3BR_gNA (Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFFFJJJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JFLandroidx/compose/animation/core/AnimationSpec;)Lcom/davils/kiro/ui/components/table/TableStyle;
-	public static synthetic fun copy-3BR_gNA$default (Lcom/davils/kiro/ui/components/table/TableStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFFFJJJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JFLandroidx/compose/animation/core/AnimationSpec;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/table/TableStyle;
+	public synthetic fun <init> (Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFFFJJJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JFLandroidx/compose/animation/core/AnimationSpec;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-TllkGEM (Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFFFJJJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JFLandroidx/compose/animation/core/AnimationSpec;Ljava/lang/String;)Lcom/davils/kiro/ui/components/table/TableStyle;
+	public static synthetic fun copy-TllkGEM$default (Lcom/davils/kiro/ui/components/table/TableStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JFFFJJJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/text/TextStyle;JFLandroidx/compose/animation/core/AnimationSpec;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/components/table/TableStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
 	public final fun getCaptionColor-0d7_KjU ()J
@@ -7093,6 +7121,7 @@ public final class com/davils/kiro/ui/components/table/TableStyle {
 	public final fun getHeadPadding-D9Ej5fM ()F
 	public final fun getHeadTextStyle ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getHoverColor-0d7_KjU ()J
+	public final fun getLabel ()Ljava/lang/String;
 	public final fun getSelectedColor-0d7_KjU ()J
 	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
 	public fun hashCode ()I
