@@ -8,17 +8,24 @@ The published artifacts of Kiro contain the following third-party material.
 | Inter | `kiro-ui-core` | [rsms/inter](https://github.com/rsms/inter) | SIL Open Font License 1.1 |
 | Archivo | `kiro-ui-core` | [Omnibus-Type/Archivo](https://github.com/Omnibus-Type/Archivo) | SIL Open Font License 1.1 |
 | Geist Mono | `kiro-ui-core` | [vercel/geist-font](https://github.com/vercel/geist-font) | SIL Open Font License 1.1 |
+| The outlines and measures of STIX Two Math 2.13 b171, generated from the font | `kiro-ui-math` | [stipub/stixfonts](https://github.com/stipub/stixfonts) | SIL Open Font License 1.1 |
+| The static loader of the WebView2 SDK 1.0.4402.50 | The libraries for Windows of `kiro-platform-web` | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) | BSD 3-Clause, see below |
 | The locale data of CLDR 49.0.0, in a compact form | `kiro-translation-data`, and the languages an application generates | [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) | Unicode License v3 |
 | The Language Subtag Registry of 2026-11-30 | `kiro-translation-data` | [iana.org](https://www.iana.org/assignments/language-subtag-registry) | Public domain (CC0 1.0) |
 
 The official test suite of MessageFormat 2 of the tag `LDML48.2`, under the Unicode License v3, lies in
 `kiro-translation-data/src/messageformat` with its license and is used by tests only.
 
+The examples of the CommonMark specification 0.31.2 by John MacFarlane and of the GitHub Flavored Markdown specification,
+both under CC BY-SA 4.0, lie in `kiro-ui-markdown/src/jvmUnitTest/resources/spec` with their notice and are used by tests
+only.
+
 The generated code of an application brings the license of CLDR in `META-INF/licenses/unicode-cldr.txt`.
 
-The texts of the font licenses ship with `kiro-ui-core` in `composeResources/files/licenses`, the license of Lucide
-with `kiro-ui-icons`. The build and the tests depend on libraries under their own licenses; the Trivy license scan of
-`./gradlew check` checks them.
+The texts of the font licenses ship with `kiro-ui-core` and `kiro-ui-math` in `composeResources/files/licenses`, the
+license of Lucide with `kiro-ui-icons`, and that of the WebView2 SDK with `kiro-platform-web` in
+`META-INF/licenses/webview2.txt`. The build and the tests depend on libraries under their own licenses; the Trivy
+license scan of `./gradlew check` checks them.
 
 ## Lucide
 
@@ -66,4 +73,36 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## WebView2 SDK
+
+```
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```

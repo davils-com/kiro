@@ -11,16 +11,23 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 | Module | Artifact | Purpose |
 |---|---|---|
 | `kiro-platform/kiro-platform-foreign` | `com.davils:kiro-platform-foreign` | Native functions through `java.lang.foreign` and the session bus of a Linux desktop, on the JVM only; everything in it is `@DavilsInternal` |
+| `kiro-platform/kiro-platform-audio` | `com.davils:kiro-platform-audio` | Sound without a user interface: decoders in Kotlin and through the operating system, conversion to WAV, the player and its outputs, analysis, tags and the media controls of the operating system |
+| `kiro-platform/kiro-platform-video` | `com.davils:kiro-platform-video` | Video without a user interface: the codecs of the operating system behind one decoder, frames from a fixed pool, the player that keeps the pictures with the sound, and the captions in WebVTT and SubRip |
+| `kiro-platform/kiro-platform-web` | `com.davils:kiro-platform-web` | Web pages without a user interface: the engine of the system behind one contract, the policy that refuses by default, the files and texts of the application, the bridge for messages, and the events of a page |
 | `kiro-ui/kiro-ui-core` | `com.davils:kiro-ui-core` | The theme: color roles, typography and the bundled fonts, radii and continuous corners, spacing, the sizes of controls, border widths, elevation, motion, the focus ring, icon tokens, interaction states and the `ComponentStyles` registry |
 | `kiro-ui/kiro-ui-icons` | `com.davils:kiro-ui-icons` | The `Icon` composable and the complete Lucide set, generated from the SVGs of the pinned Lucide release |
 | `kiro-ui/kiro-ui-components` | `com.davils:kiro-ui-components` | The components, from buttons and inputs to menus, dialogs, tables, calendars and charts |
 | `kiro-ui/kiro-ui-audio` | `com.davils:kiro-ui-audio` | The audio players: bar, card, full view and mini player, their shared state and controls, tinted by the cover of the track; and the audio visualizers: meters, scopes, analyzers, desktop visualizers, the waveform and the clips of a timeline, which show the values a caller measured and analyze nothing themselves |
 | `kiro-ui/kiro-ui-ai` | `com.davils:kiro-ui-ai` | The assistant views: the chat and its composer, reasoning, plans, tasks and tool calls, sources and citations, artifacts, the canvas, the context meter, the persona and the pickers of models, voices and microphones, around values the caller supplies, without a model or a network |
-| `kiro-ui/kiro-ui-code` | `com.davils:kiro-ui-code` | The developer views: the code editor with a highlighter seam, the terminal with ANSI colors, stack traces, test results, commits, package changes, environment variables whose values never leave the screen, schemas of endpoints, sandboxes with their runs and the web preview around a content slot; they show what a caller reports and run nothing themselves |
+| `kiro-ui/kiro-ui-code` | `com.davils:kiro-ui-code` | The developer views: the code editor with a highlighter seam, the terminal with ANSI colors, stack traces, test results, commits, package changes, environment variables whose values never leave the screen, schemas of endpoints, sandboxes with their runs, the web preview around a content slot and the highlighter `rememberCodeHighlighter` with its `CodeLanguages`; they show what a caller reports and run nothing themselves |
 | `kiro-ui/kiro-ui-data` | `com.davils:kiro-ui-data` | The data views: the data list of one record, the trees of files and of nodes with their shared model, the kanban board, the gantt chart and the reference tables of shortcuts and of types |
-| `kiro-ui/kiro-ui-media` | `com.davils:kiro-ui-media` | The media views: device and browser frames drawn from flat shapes, the frame around media and panels, the before and after comparison, the image cropper and the image zoom, the QR code with its encoder, the signature pad and the chrome of a video player, which decode and load nothing themselves |
+| `kiro-ui/kiro-ui-media` | `com.davils:kiro-ui-media` | The media views: device and browser frames drawn from flat shapes, the frame around media and panels, the before and after comparison, the image cropper and the image zoom, the QR code with its encoder, the signature pad and the video player with its surface and captions, which show what `kiro-platform-video` plays and load nothing themselves |
 | `kiro-ui/kiro-ui-effects` | `com.davils:kiro-ui-effects` | The animated effects: marquees, the ticker, the moving highlight, the animated tooltip, cursors, the beam, the drawn path, the pixel image, the testimonials and the tilting card, pin and marquee, made of motion and geometry alone: flat colours, no filter, and every clock rests when the motion is reduced or nothing is visible |
 | `kiro-ui/kiro-ui-map` | `com.davils:kiro-ui-map` | The map: a surface that pans and zooms by pointer, touch and keyboard, with markers, popups, routes and controls, in Web Mercator; its tiles come from a seam the caller fills, so the module loads nothing itself and shows a flat grid by default |
+| `kiro-ui/kiro-ui-markdown` | `com.davils:kiro-ui-markdown` | Markdown: the parser of CommonMark and the additions of GitHub with its immutable tree, the views on `Prose`, `CodeBlock` and `Table`, the state that reads a growing text piece by piece, the editor with its live preview, and the extensions with syntax, transforms and views; it runs no HTML and loads nothing itself |
+| `kiro-ui/kiro-ui-math` | `com.davils:kiro-ui-math` | The formulas: the reader of the mathematics of LaTeX, the layout by the rules of TeX with the outlines of STIX Two Math, which the build generates from the font, their spoken text, and the extension for Markdown |
+| `kiro-ui/kiro-ui-diagram` | `com.davils:kiro-ui-diagram` | The diagrams: the reader of flowcharts, states, sequences and pies in the notation of Mermaid, their layout in levels and columns, their spoken text, and the extension for Markdown |
+| `kiro-ui/kiro-ui-web` | `com.davils:kiro-ui-web` | The web view: `WebView` with its state and style, its dialogs and failures in the look of the application, and the native view of the system in a window of Compose |
 | `kiro-ui/kiro-ui-motion` | `com.davils:kiro-ui-motion` | The motion engine: generative art in layered scenes (`Scene`, `Layer`, `MotionCanvas`), twenty-four arts in tiling, geometry, field, particle, gradient, grid and line families, shader arts with a canvas fallback, palettes, playback, power and quality policies, inputs, masks, export, diagnostics and the typewriter |
 | `kiro-ui/kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The transfer of content: one model for texts, links, images, files and objects of the application, the clipboard, drag and drop, and the file dialog, on Linux through the desktop portal; it knows nothing of the theme |
 | `kiro-ui/kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell, on the JVM only: the `ChromeWindow` with its title bar, the tray, the notifications of the operating system, the native application menu and dock, and the splash screens |
@@ -196,21 +203,25 @@ The test rules of Kore apply. In addition:
   | `kiro.translation-compiler` | The plugin of `kiro-application-gradle` with the compiler of this build instead of a published one |
   | `kiro.translations` | `kiro.translation-compiler` with the languages Kiro speaks, for a module with texts of its own |
   | `kiro.lucide` | The `lucide` configuration and the `generateLucideIcons` task, whose output is part of `commonMain` |
-  | `kiro.gallery` | The gallery as an application: the desktop main class, the executable of the browser, Binaryen from the repositories of the settings and the sources of the demos as Compose resources; it applies neither publishing nor API validation, documentation or coverage |
+  | `kiro.glyphs` | `kiro.ui-library` and the `generateGlyphs` task, which turns the font of the formulas into Kotlin for `kiro-ui-math` |
+  | `kiro.jni` | The native code of a module in `jni/`: CMake with Ninja, the hardened flags, the loader with its checksums and one artifact per platform |
+  | `kiro.webview2` | `kiro.jni` with the pinned SDK of WebView2 on Windows |
+  | `kiro.gallery` | The gallery as an application: the desktop main class, the executable of the browser, Binaryen from the repositories of the settings and the sources and films of the demos as Compose resources; it applies neither publishing nor API validation, documentation or coverage |
 
-- **The generators of Lucide and of the language data are the only exceptions** to the rule of Kore that `build-logic`
-  holds no classes and no tasks of its own. The second lives in `com.davils.kiro.gradle.language`, see Translations. The
-  first lives in `build-logic/src/main/kotlin/com/davils/kiro/gradle/lucide`, reads the SVGs and metadata of
-  the pinned release archive of Lucide, never draws an icon by hand, writes one file per icon with the license header,
-  KDoc and `@DavilsGenerated`, and is tested by Kotest in `build-logic/src/test/kotlin`. A new icon set or a new
-  generator is agreed on with a maintainer first.
+- **The generators of Lucide, of the language data and of the glyphs are the only exceptions** to the rule of Kore that
+  `build-logic` holds no classes and no tasks of its own. The second lives in `com.davils.kiro.gradle.language`, see
+  Translations, the third in `com.davils.kiro.gradle.glyph`, see Formulas. The first lives in
+  `build-logic/src/main/kotlin/com/davils/kiro/gradle/lucide`, reads the SVGs and metadata of the pinned release
+  archive of Lucide, never draws an icon by hand, writes one file per icon with the license header, KDoc and
+  `@DavilsGenerated`, and is tested by Kotest in `build-logic/src/test/kotlin`. A new icon set or a new generator is
+  agreed on with a maintainer first.
 - **`build-logic/application` compiles the sources of `kiro-application-gradle` a second time**, so that the modules of
   Kiro can apply the plugin that is built here. It holds no source of its own, and the plugin must compile without any
   other module of Kiro.
-- Lucide, CLDR and Binaryen come from their GitHub releases through `exclusiveContent` Ivy repositories in the settings,
-  the artifacts of AndroidX that Compose needs from Google through another one. `gradle/verification-metadata.xml` names
-  the Binaryen and Node.js archives of every platform the pipeline runs on. Everything else follows the repository rules
-  of Kore.
+- Lucide, CLDR and Binaryen come from their GitHub releases through `exclusiveContent` Ivy repositories in the
+  settings, the SDK of WebView2 from NuGet and the artifacts of AndroidX that Compose needs from Google through two
+  more. `gradle/verification-metadata.xml` names the Binaryen and Node.js archives of every platform the pipeline runs
+  on. Everything else follows the repository rules of Kore.
 - **Coverage** is verified on the JVM at 97 % of lines and instructions and 70 % of branches; the branches of a
   composable are many small layout decisions that the JVM tests reach only in part.
 - The assurance gate follows Kore, except that, as in Kide, only CRITICAL findings can never be ignored: Compose
@@ -459,6 +470,9 @@ rules keep it fit for critical infrastructure:
 - **The focused element goes first.** Shortcuts are handled on the way out, never in front of the element, except for an
   action described with `isPreemptive`, whose keys type nothing. A key that types a character, also through AltGr,
   Option or an input method, never starts an action in a text input; every text field carries `Modifier.textInput()`.
+- **An empty last line is held in a browser.** Chrome and Safari name the end of the line before as the place of the
+  cursor there, and Compose writes where the browser says. `PageFields` therefore ends the hidden field of Compose with
+  one more newline. No test of this build reaches it, so type behind a Return in Chrome after every update of Compose.
 - **Keys are never recorded.** Log, events and meters name the action that was started, never a key that was pressed.
   Only `ShortcutCapture` keeps keys, while a person records them, and every shortcut rests meanwhile.
 - **The letter counts, not its place.** In a browser Compose reports the place of a key; `characterOf` reads the letter,
@@ -485,11 +499,160 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
 - **A color that carries a text or a mark has enough contrast**, 4.5 to 1 and 3 to 1. Styles take `ringColor`,
   `outlineColor`, `inputTint`, `disabledAlpha` and `tintedDestructive` from `ThemeStyles.kt`, which also follow a strong
   contrast, instead of fading a role themselves. No text is faded to look secondary; it takes `content.subtle`.
-- **The focus is visible.** A control without a ring of its own uses `focusOutline`.
+- **The focus is visible.** A control without a ring of its own uses `focusOutline`. Nothing takes the focus without
+  saying so, which `FocusVisibilityTest` finds: a text that can be selected stands in `SelectableContent`, never in the
+  `SelectionContainer` of Compose, at which the Tab key stops and nobody sees it.
+- **What scrolls also scrolls by the keyboard.** A `ScrollArea` or `LazyScrollArea` whose content is only read gets a
+  `label`, which makes it a stop of the Tab key while it overflows. A bare `horizontalScroll` or `verticalScroll` around
+  such a content leaves the keyboard outside.
 - **The wishes of the system come through a `PreferenceSource`.** It never fails and never blocks the start; `null` says
   that the system does not tell them.
 - **The gallery guards all of this.** Every demo is checked in five settings by the tests in `gallery/accessibility`, so
   a new component needs a demo that names its controls. A finding is fixed, never left out.
+
+## Markdown
+
+- **The specifications are the tests.** `SpecificationTest` runs every example of CommonMark 0.31.2 and of the additions
+  of GitHub from `src/jvmUnitTest/resources/spec`. A change of the parser keeps all of them; none is skipped.
+- **A growing text gives the same tree.** `Reading.append` reads only the blocks that can still change, and a line that
+  has no end yet can change every block it touches. `ReadingTest` compares every way to cut a text with the tree of the
+  whole text; add a sample there for new syntax.
+- **Time in proportion to the text.** No `Regex`, no search that starts over: a scanner remembers what it did not find.
+  `HostileTextTest` holds the texts that break other parsers, every kind of delimiter alone and inside every other; add
+  one for each new kind.
+- **Nothing runs and nothing loads.** Raw HTML is shown as its text except for `<br>`, a link counts only when
+  `LinkPolicy` allows it, a picture comes only from the `ImageSource` of the application.
+- **Extensions see the public API only.** `MarkdownExtension` adds block syntax, inline syntax, transforms and views.
+  Code of an extension that reads or chooses runs `isolated`; a failure shows the source. A module of Kiro that adds
+  syntax uses the same API and is never named in `kiro-ui-markdown`.
+- **Finished blocks stay.** `Rendering` reads the state, so a text that grows composes only its last block again.
+- **The editor changes text, not trees.** `Formatting` and `ListContinuation` turn a text and a selection into a
+  `TextEdit`, without Compose, and every command undoes itself when it is given twice.
+
+## Formulas
+
+- **The font is the source.** `kiro.glyphs` reads outlines, measures and constants from
+  `src/commonMain/font/STIXTwoMath-Regular.otf` while the build runs; nothing generated is committed. A new symbol needs
+  its character in `characters.txt`, its command in `TexSymbols` and, when a name helps, a text in the bundle `math`.
+  `GlyphBookTest` compares every outline with what Skia reads from the same font.
+- **Layout knows no Compose.** `MathLayout` turns a tree into boxes measured in em; only `FormulaDrawing` draws them.
+  Every distance is a constant of the font or a named one of TeX, never a guess.
+- **What is not understood is shown.** `FormulaParser` returns a `FormulaFailure` with its place; `Formula` and the
+  extension show the source instead. `Limits` holds length, depth and size before any work.
+- **Every formula can be heard.** `FormulaSpeech` covers each `MathNode`; a new one needs its words in every language.
+
+## Diagrams
+
+- **Three steps that know nothing of each other.** `DiagramReader` turns a text into a `DiagramModel`, `FlowPicture`
+  and `SequencePicture` turn a model into a `Picture` of marks, and `DiagramDrawing` draws it. The first two know no
+  Compose but its geometry, so their tests need no window.
+- **The layout is bounded and repeatable.** `LevelLayout` turns circles, ranks, orders and places in fixed numbers of
+  rounds. The same text gives the same picture; nothing is random.
+- **What is not understood is shown.** `DiagramParser` returns a `DiagramFailure` with its place; `Diagram` and the
+  extension show the source instead. Looks, classes and clicks of a text are read and left out: the theme decides.
+- **Every diagram can be heard.** `DiagramSpeech` covers each model; a new kind needs its words in every language.
+
+## Native functions
+
+`kiro-platform-foreign` is the way of every module into native code, except for the engines of Linux and Windows in
+`kiro-platform-web`.
+
+- **A callback never throws.** `Foreign.callback` makes each one: it contains what the code throws and answers with its
+  `refusal`, because an exception that leaves a callback ends the process.
+- **Objective-C runs inside `ObjectiveC.pooled`.** A thread of the JVM has no pool of its own, so what the system hands
+  over on it would never be given back. An exception of Objective-C ends the process: check the class of a value and
+  `respondsToSelector:` before a message that not everything understands.
+- **A handler the system hands over is called exactly once**, also when the answer fails.
+- **Native code reads through `NativeBytes.serve`**, on a thread that is kept for it. It cannot be cancelled but ends
+  without bytes, so it gets none any more some seconds after its caller was cancelled, or after half a minute of work
+  without a result.
+- **What was opened halfway is closed again** with `builtOn`, also when the coroutine that waits for it was cancelled.
+- **A unit test calls no restricted method.** Real calls belong into tests that run with `KIRO_SYSTEM_TESTS=true`, such
+  as `MacosSystemTest`.
+
+## Audio
+
+- **The content decides, not the name.** A decoder reads the first bytes of a `MediaSource`. The decoders of Kiro come
+  first, the codecs of the operating system only for what Kiro does not read, and not at all with
+  `isAskingSystem = false`. There is no FFmpeg and no decoder in native code of our own.
+- **The system only gets what `MediaKind` knows.** GStreamer takes a list of addresses for a sound and loads it, so
+  `decodebin` is told the kind with `sink-caps` and never finds it out itself. A new kind needs its first bytes, its
+  caps and a line in `MediaKindTest`; `SystemCodecTest` proves that a list loads nothing.
+- **Every number of a file is foreign.** A decoder checks a length, a count and an index against `Limits` before it
+  reserves or reads, and ends in an `AudioFailure`. A sample that is no number never reaches a filter, which would keep
+  it for good. `AttackTest` changes, cuts and repeats bytes of every format; add a sound there for a new one, and one to
+  `ReferenceTest`, which compares with a reference decoder.
+- **What is written has an end.** A small file can hold hours of silence, so a conversion stops at its `limit`.
+- **Sound comes only from a `MediaSource`.** It is memory, a file of Katalog or a source of the application. Kiro opens
+  no address.
+- **One coroutine owns the player.** Every function of `AudioPlayer` sends a request to `PlayerEngine` and returns.
+  `PlayerState` tells what came of it, and its position is what is heard, not what was written.
+- **A line is a thin shell.** The bindings in `output/internal` hold calls and no decisions, and are marked as
+  `@DavilsPlatformBinding`. What can be decided without a device, such as `FrameClock`, lies beside them with a test.
+- **Media controls are a display.** `SessionClock` decides what is worth telling, `DisplayControls` cleans what a
+  foreign file says and keeps failures of the system away. A new system needs only a `SessionDisplay`.
+- **Tests with a device** run with `KIRO_SYSTEM_TESTS=true`, those of codecs and media controls also on the runners of
+  macOS and Windows. Sound itself is not measured there, since a runner has no device.
+- **The user interface stays in `kiro-ui-audio`.** `AudioPlayback` binds a player to `AudioPlayerState`; no composable
+  opens a file or a device itself.
+
+## Video
+
+- **The system decodes, Kiro decides.** There is no decoder of our own and no FFmpeg. AVFoundation, Media Foundation
+  and GStreamer are called through `java.lang.foreign` behind `RawVideo`; `CheckedDecoder` checks what they return. In
+  the browser `WebStage` steers its own player. The rules of Audio about `MediaKind` and `MediaSource` hold here too.
+- **A frame belongs to someone.** The memory of a frame comes from `FramePool`, which holds at most four of them, and
+  goes back with `release`. Its pixels are only touched inside `read` or `draw`, which hold the frame for that long and
+  return `null` once it was released.
+- **The sound is the clock.** `Timekeeper` follows what is heard and falls back to the clock of the system. A late
+  frame is left out and counted, never shown afterwards.
+- **One coroutine owns the player,** as in Audio. Seeks of a slider overtake each other: `VideoEngine` goes to the
+  newest place only.
+- **Native code reads in pieces.** `NativeBytes` hands the bytes of a `MediaSource` to the system, and `lostAt` says
+  that the source failed, so that a broken disk is `Unreadable` and not `Damaged`. Whatever a constructor opens is
+  closed again when it fails halfway.
+- **The visible part stays in `kiro-ui-media`.** `VideoSurface` draws the frame as a picture of Skia, in Compose.
+- `KIRO_SYSTEM_TESTS=true` runs the tests with the real codecs. `SystemVideoTest` needs GStreamer with the plugins
+  `base`, `good` and `libav` on Linux.
+
+## Web pages
+
+- `kiro-platform-web` knows no Compose, and Markdown knows no web view. An engine is a `WebDriver` behind a
+  `DriverHost`: it asks the host before every navigation, permission and message, and decides nothing itself.
+- **Everything a page says is untrusted.** Lengths are cut in `PageHost`, addresses are read by `WebAddress`, never by a
+  text comparison. Who speaks is what the engine says, never what the page says. What the engine does not say, such as
+  the frame that asks on Linux, counts against the page: `RemoteGate` then asks for everybody in it.
+- **`ContentSecurity` turns the policy into the rules of a page**, for the files of the application, for the frame of a
+  browser and for foreign pages on Windows; `ContentFilter` turns it into the filter of WebKit. A new way out of a page
+  needs a line in the `NAMING` of `HostilePageTest`, which counts the visits of a server nobody may reach.
+- **Files go to pages of the application only.** `PageFiles` hands out four at a time and keeps a lane free for the next
+  document, so a page whose files hang never holds up the one after it. A file the engine asks for while no page of the
+  application is there is refused.
+- **On macOS every press goes to Compose first.** `NativeSurface` gives it to the page with `NativeView.replay` when
+  nothing lies over it. Never let `hitTest:` hand a press to the page by a state that Compose set earlier.
+- **In a browser the frame inherits its visibility.** Compose hides the element around a page that scrolled away, and a
+  frame that says `visible` itself would stay on the screen.
+- `WebKitTree` puts the page into the accessibility tree of the window, for AWT leaves native views out. Each class of a
+  window gets a method of its own that knows its superclass.
+- **Functions Apple does not document** are asked for before they are used, and their absence never opens anything.
+  SECURITY.md names each of them; a new one is agreed on with a maintainer first.
+- **Linux and Windows speak one protocol.** `RemoteDriver` sends a `RemoteCommand` and hears a `RemoteEvent`. On Linux
+  the other side is a helper process with GTK and WebKitGTK, on Windows a library with WebView2 inside the JVM. A new
+  command or event is added on both sides, with its limit. What the other side says is as foreign as the page:
+  `RemoteReader` checks every length, and a message that does not fit ends the page.
+- **The native code** lies in `jni/kiro_platform_web`, in C for Linux and in C++20 for Windows, without an exception
+  across a boundary, and holds no decisions: what is allowed, the policy in Kotlin says. An answer that does not come is
+  a refusal, and every question of an engine is answered exactly once. `kiro.jni` builds it with the hardening of
+  `cmake/`, clang-tidy and one artifact per platform; `kiro.webview2` adds the SDK of WebView2 with its checksum.
+- **The helper of Linux** starts from sealed memory and never from a file, with the variables of `HelperEnvironment`
+  only. Its pictures come through shared memory that is sealed against shrinking. It opens nothing when the sandbox of
+  WebKit does not start.
+- **On Windows the policy is written into the page.** WebView2 asks about requests, not about sockets, redirects and
+  workers. `PolicyScript` therefore runs before every script and puts the rules into the document, with functions it
+  kept before the page could change them. A `Browser` outlives the apartment of its thread, because WebView2 answers
+  late.
+- `KIRO_SYSTEM_TESTS=true` runs the tests against the real engine, as the runners of macOS and Windows always do. The
+  view in a window needs a look by hand: the overlay, the first click without a move, Tab in and out.
 
 ## Translations
 

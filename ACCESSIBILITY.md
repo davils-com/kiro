@@ -15,7 +15,7 @@ application. It is a statement of the maintainers, not a certificate.
 | 1.4.4 Resize text | Texts can be scaled from half to three times their size. At twice the size nothing is cut |
 | 1.4.11 Contrast of marks | At least 3 to 1 for the borders of fields, the focus ring and the main color |
 | 1.4.13 Content on hover or focus | A tooltip stays while the pointer is on it and closes with Escape |
-| 2.1.1 Keyboard | Every control works with the keyboard, dragging is never the only way |
+| 2.1.1 Keyboard | Every control works with the keyboard, dragging is never the only way. A long document and a table, a formula or a diagram that is wider than its place are a stop of the Tab key and follow the arrows |
 | 2.3.3 Animation | Reduced motion stops movement in every component |
 | 2.4.3 Focus order | Focus scopes keep the order and return the focus to where it was |
 | 2.4.7 Focus visible | Every control shows its focus from the first key on |
@@ -38,6 +38,9 @@ The `Navigation` addon follows them while the application runs. A person or an a
 `appearance.yaml`. On the desktop announcements need the JetBrains Runtime, and macOS and the size of texts on Windows
 need `--enable-native-access=ALL-UNNAMED`. An application packaged for Windows includes the module `jdk.accessibility`.
 
+- **Media keys:** with `AudioSessionEffect` a playback follows the keys of the keyboard, a headset and the controls of
+  the system, without the window in front.
+
 ## What a platform limits
 
 - **Desktop:** Compose hands on the role, the name, the value and whether something is open or selected, but not
@@ -47,15 +50,29 @@ need `--enable-native-access=ALL-UNNAMED`. An application packaged for Windows i
 - **Browser:** Compose has no roles for the rows and cells of a table and does not say whether a menu is open. Cells say
   their column instead.
 - **Roles Compose lacks:** there is no role for a link, an option of a list or a slider in two directions. Links,
-  such as `SkipNavLink`, `LinkOverlay`, the links of `Prose` and the entries of `TableOfContents`, are said as buttons;
-  the options of a `Listbox` as radio buttons or check boxes; the area of `ColorPicker` as one slider whose value names
-  saturation and brightness.
+  such as `SkipNavLink`, `LinkOverlay`, the links of `Prose` and `Markdown` and the entries of `TableOfContents`, are
+  said as buttons; the options of a `Listbox` as radio buttons or check boxes; the area of `ColorPicker` as one slider
+  whose value names saturation and brightness.
+- **Web pages:** the page of a `WebView` tells a screen reader about itself. On macOS and Windows it is a part of the
+  window beside the content of Compose, so a screen reader reaches it after everything else in the window and not at its
+  place. On Linux a screen reader gets only the label of the view, since Compose has no bridge to AT-SPI. Tab goes into
+  the page, through it and out again at its place.
 - **Colors of the system:** with a contrast theme of Windows or forced colors every series of a chart has the same
   color. Lines differ by their dashes, bars only by their tooltip and by `ChartTable`.
 
 ## What stays with the application
 
+- Formulas: `Formula` says its content in words, such as "square root of x"; a derivation needs a text of its own that
+  explains it.
+- Diagrams: `Diagram` says every node, link and message in words; `accDescr` in the text replaces them where a sentence
+  says more.
+- Web pages: a page needs a title, or the `WebView` a `label`, and what the page shows has to be accessible itself.
+- Films: captions for everyone who does not hear them, a `label` for `VideoSurface` where nothing around it names the
+  film, and a description of what only the pictures show. `VideoCaptions` grows with the video and never falls below the
+  size of the texts of the theme.
+- Texts written in Markdown: headings in their order, descriptions of pictures and links that say where they lead.
 - Names for icon buttons, with `contentDescription` or `NamedControl`, and descriptions of its own pictures.
+- A `label` for a `ScrollArea` or a `LazyScrollArea` whose content is only read, so that the keyboard reaches it.
 - Colors of a theme of its own: `theme { }` gets the wishes of the person from `LocalAccessibilityPreferences`.
 - `fieldControl` on controls of its own, `announced` on messages of its own, and language people understand.
 - A check of its own screens with `accessibilityFindingsOf` in a test, and with a person who uses a screen reader.

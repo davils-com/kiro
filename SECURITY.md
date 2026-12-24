@@ -35,6 +35,13 @@ The following are **in scope**:
 - input to a component, such as text, a list or a date, that makes Kiro use unbounded memory or CPU or crash,
 - a component that executes, opens or loads something the application did not ask for, such as a link or a file,
 - a generated icon that differs from the SVG of the pinned Lucide release it was generated from,
+- Markdown that runs, loads or opens something the application did not allow, gets a link past `LinkPolicy`, or takes
+  more than time in proportion to its length,
+- a sound that makes `kiro-platform-audio` use memory or time beyond its limits, or leave the memory of the process,
+- a film or a file of captions that makes `kiro-platform-video` use memory or time beyond its limits, or lets it use
+  memory of the system that was given back,
+- a web page that opens an address, reaches the bridge or gets a permission the `WebPolicy` does not name, or reads a
+  file of the device,
 - a weakness in the build that lets an artifact other than the pinned and verified ones reach a release.
 
 For the addon `Secrets`, these are in scope as well:
@@ -87,6 +94,141 @@ of the bus and is not meant to withstand an attacker who computes that group.
 and the key of WebCrypto in a browser. The Credential Manager is covered by a test that runs on the pipeline. KWallet,
 KeePassXC and the protected keychain of a signed application were not tried. The addon was not reviewed by an
 independent party and is not certified; do that before you rely on it for critical infrastructure.
+
+## Markdown
+
+`kiro-ui-markdown` shows texts of people the application may not trust, such as answers of a model or comments.
+
+- **No HTML.** Raw HTML is shown as its text. There is no switch for it.
+- **No loading.** A picture appears only when the `ImageSource` of the application returns one; its destination is data
+  until then. An address that is loaded tells its server that the text was read, so check it like any input.
+- **Links are checked, not judged.** `LinkPolicy` allows `https`, `http` and `mailto` by default and neither relative
+  links nor other schemes. The text of a link can name another address than its destination; an application that shows
+  foreign texts asks before it opens one or shows the address.
+- **Bounded.** The length, the depth and the cells of tables are held to `Limits`, the time grows with the length
+  of the text. `load` reads long texts away from the user interface.
+- **Extensions are code of the application.** One that throws while it reads or chooses shows the source of its block.
+  One that throws while it draws, runs forever or loads something does what any composable of the application would.
+
+## Formulas
+
+`kiro-ui-math` reads formulas of people the application may not trust.
+
+- **A notation, not a program.** There are no macros, no definitions, no files and no addresses, so a formula cannot
+  expand, run or load anything.
+- **Bounded.** The length, the depth and the size of tables are held to `Limits` before the work, and a sign that grows
+  has a highest number of parts. What is beyond them shows its source.
+
+## Diagrams
+
+`kiro-ui-diagram` reads diagrams of people the application may not trust.
+
+- **A notation, not a program.** Links, scripts, looks and HTML in a text have no effect: `click` and `style` are left
+  out, and a label is text. Nothing is loaded.
+- **Bounded.** The length, the nodes, the links and the depth are held to `Limits` before the layout, which works in a
+  fixed number of rounds. What is beyond them shows its source.
+
+## Sound
+
+`kiro-platform-audio` reads files of people the application may not trust.
+
+- **Memory-safe decoders.** WAV, AIFF, MP3, FLAC and Ogg Vorbis are read in Kotlin. A damaged file ends in an
+  `AudioFailure`; it cannot write past an array or run code.
+- **Bounded.** Lengths, counts, channels, rates and tags are held to limits before memory is reserved. Files are read in
+  pieces, so their size does not matter to the memory. A sample that is no number or louder than any sound is tamed
+  before it reaches a filter or a device.
+- **A small file can hold hours.** Silence takes no space in FLAC or Ogg Vorbis, and a WAV file made from it does. A
+  conversion ends at `AudioConversion.limit`, which is four gibibytes unless the application names less.
+- **The codecs of the system are a risk of their own.** AAC, ALAC and Opus are read by native code of the operating
+  system inside the process of the application. A flaw there reaches the application. Where foreign files are played in
+  a sensitive environment, pass `AudioDecoders(isAskingSystem = false)`, which leaves only the decoders in Kotlin.
+- **No network.** Sound comes from the `MediaSource` of the application and from nowhere else. The codecs of the system
+  only get files whose kind Kiro knows by their first bytes, so a list of addresses never reaches them.
+- **Media controls show what plays.** With `AudioSessionEffect` or `MediaControls` every program of the same user, and
+  on some systems the lock screen, can read the title, the artist, the cover and the position, and can send commands.
+  Leave it out where that is confidential. Commands only play, hold, skip and seek; under Linux nobody can raise or end
+  the application this way. Texts of a file are cut and cleaned before the system gets them. Under Linux a cover lies
+  in a temporary directory of the user for as long as it is shown.
+
+## Video
+
+`kiro-platform-video` plays files of people the application may not trust.
+
+- **The codecs of the system are the largest risk.** Kiro has no decoder for pictures of its own. AVFoundation, Media
+  Foundation and GStreamer are native code inside the process of the application, and a flaw there reaches the
+  application. Keep the system up to date, play foreign films only where they are needed, and pass
+  `VideoDecoders(isAskingSystem = false)` where they are not. In a browser the film stays in its sandbox.
+- **Bounded.** A picture has at most 16,384 pixels a side in the file and is decoded no larger than 1920 by 1920. At
+  most four pictures wait at the same time, and a browser gets a film of at most one gibibyte.
+- **No network.** The system gets the bytes from the `MediaSource` of the application piece by piece, never an address
+  or a path. It only gets files whose kind Kiro knows by their first bytes, and is told which one it is, so that it
+  takes a file for nothing else, such as a list of addresses. A film that refers to pictures elsewhere is not played.
+- **Captions are text.** WebVTT and SubRip are read in Kotlin, at most eight mebibytes and 100,000 captions, of which at
+  most sixteen are shown at the same time. Styles, scripts and HTML in them have no effect.
+
+## Web pages
+
+`kiro-platform-web` runs pages of people the application may not trust, with their scripts.
+
+- **Refused by default.** Without a policy a page can only be a text or a file the application brings along. Pages,
+  resources, the bridge, downloads, the camera, the microphone and the location are allowed origin by origin. A policy
+  without `resources` lets a page load from the origins of `pages` only.
+- **What no policy changes.** A certificate that is not valid is never accepted, and no page reads files of the device.
+  Windows and downloads reach the application as events; nothing opens or is stored by itself.
+- **Every way out is held to the policy.** Redirects, sockets, workers, beacons, connections opened ahead and pages
+  loaded ahead count like a picture. On macOS and Linux a filter of the engine holds them, and a test names a server in
+  more than thirty ways and counts that nobody ever visits it. WebRTC and WebTransport, which no filter sees, are
+  switched off unless `resources` allows any secure origin.
+- **The bridge is narrow.** Only the main frame of an origin named in `bridge`, or of the application itself, is heard.
+  A message is a text of at most one mebibyte, at most 32 are answered at the same time, and a page can only ask for
+  names that have a handler. Check what a message says as you would a request from the network.
+- **Pages of the application** run under a content security policy that follows `resources`. Their files are handed out
+  only while such a page is shown. A foreign page in one of its frames can show a picture or run a script of the
+  application whose path it knows, but never read it, so hand confidential things over through the bridge and not as a
+  file.
+- **A text is foreign.** `WebContent.Text` has no storage, no bridge and none of the files of the application.
+- **Nothing is kept** unless the policy names a profile. Cookies and data go with the page. A named profile is kept by
+  the engine in the data of the user, apart for each application, and is not encrypted: whoever has the files has the
+  sessions in it.
+- **A press belongs to the application first.** Where content of the application lies over a page, it decides who gets a
+  click, so a page never gets one meant for a dialog above it.
+- **Dialogs name who asks.** The title holds the origin, or says that it is not known, so a page cannot pass its
+  question off as one of the application. A page that asks again can be silenced.
+- **The engine is a risk of its own.** WebKit, WebKitGTK and the WebView2 Runtime are native code and are mended by the
+  updates of the operating system. They run pages in processes of their own, but keep the system up to date, and do not
+  show foreign pages where that is not possible.
+- **Addresses inside your network.** The policy names origins, not machines. Behind a proxy that resolves names itself,
+  Kiro cannot see which machine an allowed name stands for.
+
+**macOS.** Kiro calls five functions of WebKit that Apple does not document, each only where it exists: two switch
+WebRTC and WebTransport off, two say whether a person pressed and whether a server redirected, and one writes the
+cookies of a profile before it closes. Without them a script takes WebRTC out of every page and a press counts as one of
+a script. The Mac App Store may refuse an application for such calls.
+
+**Linux.** GTK and WebKitGTK run in a helper beside the application, and WebKit locks up its pages with `bubblewrap` on
+top; without it no page opens. The helper starts from memory that nobody can change afterwards, so no file of the user
+can take its place, and it gets only the variables of the environment a desktop needs. What it sends is held to lengths
+and checked like the page itself, and when it crashes the application shows a failure and goes on. WebKitGTK does not
+say which frame asks something. A page with frames of other origins therefore asks in nobody's name, and gets the camera
+or the microphone only when every origin in it may have them.
+
+**Windows.** The browser process of WebView2 stands apart, its host runs in the application. Pages without a named
+profile are private and leave no data. SmartScreen stays on. Certificates that are not valid, passwords for a site,
+client certificates and addresses of other programs are refused without a question. WebView2 asks about requests but not
+about sockets, redirects and what a worker loads, so Kiro writes the policy into every page before its first script, and
+the engine holds the page to it. What is left:
+
+- A worker whose script comes from a server the policy names can open a socket to one it does not name.
+- The engine can look up the name of a machine, which tells its name server that a page mentioned it.
+- The part for Windows is tested on the pipeline of Windows only.
+
+Where that matters, let a firewall or a proxy decide which machines the engine reaches.
+
+**Browser.** A foreign page stands in an `iframe`. The addresses it leads to are held to `pages`, its permissions and
+its messages to theirs, but what it loads is not, and nothing can switch WebRTC off there. Set
+`isScriptAllowed = false` for texts nobody checked. Its cookies and data belong to the browser; only Chromium keeps a
+page without a named profile apart from them. When a server the policy names leads elsewhere, the page is refused, but
+Chrome reports it as loaded.
 
 ## Persistent jobs
 

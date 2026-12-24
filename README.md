@@ -12,14 +12,21 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-components` | `com.davils:kiro-ui-components` | Buttons, inputs, menus, dialogs, sheets, tables, calendars, charts and more |
 | `kiro-ui-audio` | `com.davils:kiro-ui-audio` | Audio players as a bar, a card, a full view and a mini player, tinted by their cover, and audio visualizers: level meters, goniometer, oscilloscope, spectrum analyzer, spectrogram, desktop visualizers, waveform and timeline clips |
 | `kiro-ui-ai` | `com.davils:kiro-ui-ai` | Assistant views: chat and composer, reasoning, plans, tasks, tool calls and approvals, sources and inline citations, artifacts, canvas, context meter, persona and pickers of models, voices and microphones |
-| `kiro-ui-code` | `com.davils:kiro-ui-code` | Developer views: a code editor, a terminal with ANSI colors, stack traces, test results, commits, package changes, masked environment variables, endpoint schemas, sandboxes with their runs and a web preview frame; they show what you report and run nothing themselves |
+| `kiro-ui-code` | `com.davils:kiro-ui-code` | Developer views: a code editor, a terminal with ANSI colors, stack traces, test results, commits, package changes, masked environment variables, endpoint schemas, sandboxes with their runs, a web preview frame and the highlighter of code in nineteen languages and in those you describe; they show what you report and run nothing themselves |
 | `kiro-ui-data` | `com.davils:kiro-ui-data` | Data views: the data list of one record, trees of files and of nodes, the kanban board, the gantt chart and reference tables of shortcuts and of types |
-| `kiro-ui-media` | `com.davils:kiro-ui-media` | Media views: phone and browser frames, a frame for media and panels, a before and after comparison, an image cropper, an image zoom, a QR code, a signature pad and a video player chrome around your own surface |
+| `kiro-ui-media` | `com.davils:kiro-ui-media` | Media views: phone and browser frames, a frame for media and panels, a before and after comparison, an image cropper, an image zoom, a QR code, a signature pad, and a video player with its pictures and captions |
 | `kiro-ui-effects` | `com.davils:kiro-ui-effects` | Animated effects made of motion and geometry alone: marquees, a ticker with rolling digits, a moving highlight, animated tooltips, cursors, a beam between two elements, a path drawn stroke by stroke, a pixel reveal, testimonials and a tilting card, pin and marquee |
 | `kiro-ui-map` | `com.davils:kiro-ui-map` | An interactive map that pans and zooms by pointer, touch and keyboard, with markers, popups, routes and controls; tiles come from a source the application supplies, a flat grid by default |
+| `kiro-ui-markdown` | `com.davils:kiro-ui-markdown` | Markdown: CommonMark and the additions of GitHub with footnotes, callouts and highlighted code, for texts that stay, long texts and texts that arrive in pieces, an editor with a live preview, and a seam for syntax and views of your own; it runs no HTML and loads nothing itself |
+| `kiro-ui-math` | `com.davils:kiro-ui-math` | Formulas in the notation of LaTeX, typeset in STIX Two Math without a web view, spoken in words by a screen reader, on their own and in Markdown |
+| `kiro-ui-diagram` | `com.davils:kiro-ui-diagram` | Flowcharts, states, sequences and pies in the notation of Mermaid, drawn by Compose without a web view in the colors of the theme, spoken in words by a screen reader, on their own and in Markdown |
+| `kiro-ui-web` | `com.davils:kiro-ui-web` | Web pages with CSS and JavaScript in a composable, shown by the web engine of the system, with their dialogs and failures in the look of the application |
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The clipboard, drag and drop, and the file dialog, for texts, links, images, files and objects of the application, within a window, between windows and with other programs |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
+| `kiro-platform-audio` | `com.davils:kiro-platform-audio` | Sound without a user interface: WAV, AIFF, MP3, FLAC and Ogg Vorbis in Kotlin, AAC, ALAC and Opus through the operating system, conversion to WAV, a gapless player with an equalizer, analysis, tags and media keys |
+| `kiro-platform-video` | `com.davils:kiro-platform-video` | Video without a user interface: the codecs of the operating system behind one decoder, a player that keeps the pictures with the sound, still pictures, and captions in WebVTT and SubRip |
+| `kiro-platform-web` | `com.davils:kiro-platform-web` | Web pages without a user interface: the web engine of the system under a policy that refuses by default, files of the application, and messages in both directions |
 | `kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` of an application, with its coordinated shutdown and its failure handler, and the `Kontext` addon on Kaddon, without a user interface |
 | `kiro-application-addon-config` | `com.davils:kiro-application-addon-config` | The `Config` addon: the configurations of an application through [konfig](https://github.com/davils-com/konfig), with profiles, a policy and live changes, and its crash reports |
 | `kiro-application-addon-translation` | `com.davils:kiro-application-addon-translation` | The `Translation` addon: the language of an application, chosen from the system, by the user or by a policy, and changed while it runs |
@@ -159,6 +166,121 @@ Modifier.dropTarget(accepts = accepting(InvoiceKey), state = rememberDropTargetS
 
 In a browser, files can be dropped into the page but neither copied nor dragged out of it, and objects of the
 application are not kept on the clipboard.
+
+## Sound
+
+`kiro-platform-audio` reads, converts and plays sound on the desktop and in the browser. `kiro-ui-audio` shows it:
+
+```kotlin
+val state = rememberAudioPlayerState(queue = tracks)
+val playback = rememberAudioPlayback(state) { track -> disk.file(paths.getValue(track.id)).mediaSource() }
+val levels by rememberAudioLevels(playback)
+
+AudioPlayerCard(state = state, onAction = playback::onAction)
+LevelMeter(levels = levels)
+AudioSessionEffect(playback = playback, app = SessionApp(id = "console", name = "Console"))
+```
+
+`AudioSessionEffect` shows the track at the media controls of the operating system and lets the media keys steer it.
+
+Without a user interface, a file becomes a WAV file like this:
+
+```kotlin
+val converter = AudioConverter()
+val conversion = AudioConversion(depth = SampleDepth.Bits24)
+val done = converter.convert(source = song, target = target, conversion = conversion) { progress ->
+    println(progress)
+}
+```
+
+| | Reads in Kotlin | Reads through the system | Plays through | Media keys |
+|---|---|---|---|---|
+| macOS | WAV, AIFF, MP3, FLAC, Ogg Vorbis | AAC, ALAC, Opus | Core Audio | Now Playing |
+| Windows | the same | AAC, ALAC, Opus | WASAPI | System Media Transport Controls |
+| Linux | the same | AAC, ALAC, Opus with GStreamer and its plugins | PulseAudio, also under PipeWire | MPRIS |
+| Browser | the same | what the browser reads | Web Audio | Media Session, when the browser shows it |
+
+On the desktop the codecs, the devices and the media keys of macOS and Windows need
+`--enable-native-access=ALL-UNNAMED`. Without it Kiro plays through Java Sound and reads what it reads in Kotlin.
+`AudioDecoders(isAskingSystem = false)` keeps foreign files away from the codecs of the operating system.
+
+## Video
+
+`kiro-platform-video` decodes and plays, `kiro-ui-media` shows it:
+
+```kotlin
+val film = remember(path) { disk.file(path).mediaSource() }
+val playback = rememberVideoPlayback(source = film)
+
+VideoPlayer(
+    state = playback.state,
+    onAction = playback::onAction,
+    captions = { VideoCaptions(captions = captions, state = playback.state) },
+) {
+    VideoSurface(player = playback.player, modifier = Modifier.fillMaxSize(), label = "The harbor")
+}
+```
+
+The sound sets the time and the pictures follow it; a picture that comes too late is left out. `VideoSurface` draws in
+Compose, so other content can lie over it. `captionsOf` reads WebVTT and SubRip, and `VideoDecoders().still(…)` takes a
+picture out of a film for a preview, which `toImageBitmap()` turns into a picture of Compose.
+
+| | Decodes with | Plays |
+|---|---|---|
+| macOS | AVFoundation | MP4 and QuickTime with H.264 and H.265 |
+| Windows | Media Foundation | MP4 with H.264, and what the user installed from the store of Windows |
+| Linux | GStreamer | What its plugins read, such as MP4, WebM and Matroska |
+| Browser | its own player | What the browser reads; the whole film is held as a `Blob` of at most one gibibyte |
+
+- The decoder makes the pictures as small as they are shown, and never larger than 1920 by 1920 pixels.
+- Linux needs `gstreamer1.0-plugins-base` and `-good`, and for H.264 and H.265 `gstreamer1.0-libav`. Without them a film
+  ends in `VideoFailureReason.NoCodecs`.
+- Pictures with a high dynamic range are shown without a tone mapping of their own.
+- The desktop needs `--enable-native-access=ALL-UNNAMED`.
+- `VideoDecoders(isAskingSystem = false)` keeps foreign films away from the codecs of the operating system; an
+  application then reads with a `VideoDecoderFactory` of its own.
+
+## Web pages
+
+`kiro-ui-web` shows pages of the web and of the application with the web engine of the system:
+
+```kotlin
+val options = remember {
+    WebOptions(
+        policy = webPolicy { pages { allow("https://docs.example.com") } },
+        resources = WebResources { path -> files[path]?.let { bytes -> WebResource.of(path = path, bytes = bytes) } },
+        bridge = webBridge {
+            on("save") { message ->
+                store.save(message.text)
+                "saved"
+            }
+        },
+    )
+}
+val state = rememberWebViewState(content = WebContent.Resource("index.html"), options = options)
+
+WebView(state = state, modifier = Modifier.fillMaxSize())
+```
+
+A page asks with `await kiro.ask('save', text)`, hears with `kiro.on(name, listener)`, and the application speaks with
+`state.tell(name, text)`. Without a policy a page may only be a text or a file of the application.
+
+| | Engine | Files, bridge, history, search and print | Menus and dialogs over the page |
+|---|---|---|---|
+| macOS | WebKit | yes | after `WebEnvironment.prepare()` at the start of `main` |
+| Windows | WebView2 | yes | no, set `isCovered` meanwhile |
+| Linux | WebKitGTK in a process of its own | yes, except that a page cannot open the print dialog by itself | yes |
+| Browser | an `iframe` with `sandbox` | a file or text alone with the bridge; no history, search or print | no, set `isCovered` meanwhile |
+
+- `state.capabilities` says what works where the application runs. Without an engine the page shows a
+  `WebFailureReason.EngineMissing`.
+- The desktop needs `--enable-native-access=ALL-UNNAMED`.
+- **Windows** needs the WebView2 Runtime 125 or newer, which Windows 11 and an up to date Windows 10 bring along.
+- **Linux** needs `webkit2gtk-4.1` 2.42 or newer, `bubblewrap`, in which WebKit locks up its pages, and X11 or
+  XWayland. A page there has no menu of its own, no drag and drop and no dialog for files or colors.
+- A page never opens a window, a file or a download by itself. `state.events` reports what it asked for.
+- Cookies and data go with the page unless the policy names a `WebProfile.Stored`. On Linux one page at a time can use
+  a name, on Windows those with the same policy. In a browser they belong to the browser.
 
 ## Desktop shell
 

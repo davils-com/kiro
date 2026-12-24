@@ -181,6 +181,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     caller fills and a collapsible console with messages by level.
   - `CodeEditor`, an editor in the frame of a code block with the language, a copy button, line numbers, highlighting as
     one types, indentation with Tab and Shift+Tab and a read-only mode.
+  - `rememberCodeHighlighter` with `CodeLanguages`: colors for Kotlin, Java, JavaScript, TypeScript, Python, JSON, YAML,
+    TOML, XML and HTML, CSS, SQL, shell, C and C++, Rust, Go, Markdown and diffs, across lines and while one types, and
+    `codeLanguage { }` for languages of the application.
+- **Markdown in `kiro-ui-markdown`**, which runs no HTML and loads nothing:
+  - `MarkdownParser`, CommonMark 0.31.2 with the tables, tasks, strikethrough and bare links of GitHub, footnotes,
+    callouts and front matter, into an immutable `MarkdownDocument` that knows where in the text each block stands.
+  - `Markdown` for a text and `LazyMarkdown` for a long one, made of `Prose`, `CodeBlock` and `Table`, with
+    `MarkdownStyle` for the look, `MarkdownActions` for links and tasks and `ImageSource` for pictures.
+  - `MarkdownState`, which reads a text that arrives in pieces and draws only the last block again, and
+    `MarkdownContents`, the table of contents of a document.
+  - `markdownExtension { }` for block and inline syntax, changes of the document and views of the application.
+  - `LinkPolicy`, which allows `https`, `http` and `mailto` unless the application says otherwise.
+  - `MarkdownEditor` with `MarkdownToolbar`: the text in color, commands and keys that format it and undo themselves,
+    lists that continue, and the document beside it, which follows every change and scrolls along.
+- **Formulas in `kiro-ui-math`**, typeset without a web view:
+  - `Formula`, which draws the mathematics of LaTeX in STIX Two Math: fractions, roots, scripts, sums, integrals,
+    matrices, cases, aligned lines, accents, growing delimiters, alphabets and several hundred symbols.
+  - `FormulaParser`, which reads a formula once and says what is wrong and where.
+  - Spoken text in words, so a screen reader says a formula instead of its signs.
+  - `markdownFormulas()`, the extension for `$`, `$$`, `\(`, `\[` and blocks of code in the language `math`.
+- **Diagrams in `kiro-ui-diagram`**, in the notation of Mermaid and without a web view:
+  - `Diagram`, which draws flowcharts with groups and fourteen shapes, state diagrams, sequence diagrams with frames,
+    notes and activations, and pies, in the colors of the theme.
+  - `DiagramParser`, which reads a diagram once and says what is wrong and where.
+  - Spoken text in words, so a screen reader says the nodes, the links and the messages.
+  - `markdownDiagrams()`, the extension for blocks of code in the language `mermaid`.
+- **Sound in `kiro-platform-audio`**, without a user interface, on the desktop and in the browser:
+  - `AudioDecoders` with decoders in Kotlin for WAV and RF64, AIFF, MP3, FLAC and Ogg Vorbis, and the codecs of the
+    operating system for AAC, ALAC and Opus, which `isAskingSystem = false` leaves out.
+  - `MediaSource`, the one way a sound comes in: memory, a file of Katalog, its virtual file system or a source of the
+    application.
+  - `AudioConverter`, which writes any sound as WAV with 16, 24 or 32 bits or as floating point, with another rate or
+    other channels, with its progress and up to the size the application names.
+  - `AudioPlayer`, which plays a queue without gaps, seeks to the exact sample, changes the speed without the pitch, and
+    has an equalizer, the loudness of ReplayGain and a choice of devices. It plays through Core Audio, WASAPI,
+    PulseAudio, Web Audio or, as a last resort, Java Sound.
+  - `AudioAnalyzer` and `outline` for levels, spectra and waveforms, and `AudioTags` from ID3, Vorbis comments, MP4 and
+    WAV with their covers.
+  - `MediaControls`, which shows what plays at Now Playing of macOS, the System Media Transport Controls of Windows,
+    MPRIS of Linux and the Media Session of a browser, and passes on the media keys.
+- **Video in `kiro-platform-video`**, without a user interface, on the desktop and in the browser:
+  - `VideoDecoders`, which reads films with AVFoundation, Media Foundation, GStreamer or the browser, and takes still
+    pictures out of them. `isAskingSystem = false` leaves the system out, and `VideoDecoderFactory` adds a format of the
+    application.
+  - `VideoPlayer`, which keeps the pictures with the sound, leaves out late ones, seeks to the exact picture, follows a
+    slider, changes the speed without the pitch, and makes the pictures no larger than they are shown.
+  - `captionsOf` for WebVTT and SubRip, with places, voices and emphasis.
+- **Web pages in `kiro-platform-web`**, on the desktop and in the browser:
+  - `WebEngine` and `WebPage` over WebKit of macOS, WebView2 of Windows, WebKitGTK of Linux in a process of its own, and
+    an `iframe` with `sandbox`, with the history, the zoom, the search, printing and scripts where `WebCapabilities`
+    says so.
+  - `WebPolicy`, which refuses everything the application does not name: pages, resources, the bridge, downloads and
+    permissions. Cookies and data go with the page unless it names a profile.
+  - `WebResources` for pages the application brings along, and `WebBridge` for messages in both directions.
+- **`WebView` in `kiro-ui-web`**, which shows a page in a window of Compose, with the keyboard, the content of the
+  application over it, and its dialogs and failures in the look of the application.
+- **Real sound for the players in `kiro-ui-audio`**: `rememberAudioPlayback` lets an `AudioPlayer` play what an
+  `AudioPlayerState` shows, `rememberAudioLevels`, `rememberAudioSpectrum` and `rememberAudioScope` feed the
+  visualizers, and `AudioSessionEffect` brings the media keys.
 - **The data views of Kiro in `kiro-ui-data`**, around values the caller supplies:
   - `DataList`, the label and value pairs of one record, labels beside or above their values.
   - `KeyboardTable`, a table of shortcuts and what they do, with keys drawn as `Kbd`.
@@ -193,7 +252,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Gantt`, a time line by day, month or quarter with zoom, a side bar, groups, markers and a today line; bars move and
     resize by drag, arrows move a bar by a day and Shift with an arrow moves its end.
 - **The media views of Kiro in `kiro-ui-media`**, each with a style, a `StyleKey`, translated texts and examples in the
-  gallery. They show what the caller supplies and decode, load and record nothing themselves:
+  gallery. They show what the caller supplies and load and record nothing themselves:
   - `Frame` with `FrameHeader`, `FramePanel` and `FrameFooter`, a bordered frame around media and panels in a default
     and a stacked variant.
   - `Safari`, a neutral browser window with an address and tabs around a content slot.
@@ -209,9 +268,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     typed name instead of drawing.
   - `ImageCropper`, a crop area over a picture in fractions of it, moved and resized by dragging, by the arrow, plus
     and minus keys and by the actions of a screen reader, in any or a fixed aspect ratio.
-  - `VideoPlayer` with `VideoControls`, the frame, controls and captions around a video the caller plays, driven by a
+  - `VideoPlayer` with `VideoControls`, the frame, controls and captions around a video, driven by a
     `VideoPlayerState` and reporting `VideoAction`s, with seeking, volume, speeds, captions and a request for the full
     screen.
+  - `rememberVideoPlayback`, which plays a `MediaSource` for a `VideoPlayer`, `VideoSurface`, which draws its pictures
+    in Compose, `VideoCaptions`, which puts the captions where their file wants them and lets them grow with the video,
+    and `toImageBitmap` for a still picture.
 - **The effects of Kiro in `kiro-ui-effects`**: animated effects built from motion and geometry only:
   flat colours, no filter, blur or gradient. Every clock stops while the theme asks for reduced motion and while the
   effect is outside the window. Every effect animates in the draw or layer phase.
@@ -376,7 +438,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     chart as a table.
   - Every component grows with the size of texts, with `scaledWithText`, `linesScaledWithText` and `ZoomedWithText` for
     components of an application.
-  - `accessibilityFindingsOf` finds missing names, roles and labels, small targets and cut texts in a test.
+  - `accessibilityFindingsOf` finds missing names, roles and labels, small targets, targets without a size and cut texts
+    in a test.
+  - A `ScrollArea` or a `LazyScrollArea` with a `label` is a stop of the Tab key while its content overflows. The arrows
+    scroll it, and Page Up, Page Down, Home and End move it up and down. Wide tables, formulas and diagrams, long
+    documents and the `ShortcutOverview` are such areas, and the arrows scroll the long lines of a code block.
   - `DesktopEnvironment.prepare` switches on the Java Access Bridge on Windows.
 - **`DropZone` in `kiro-ui-components`**, an area to drop and paste into that the keyboard and a screen reader reach.
   `CodeBlockCopyButton` claims a copy only when the clipboard took it.
@@ -651,6 +717,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The Tab key no longer stops at a text that can be selected**, where nobody saw it, in code blocks, consoles,
+  terminals and anatomies.
+- **The outline of the focus lies over its element.** It was drawn behind it, so that the line a `Transcription` plays
+  showed no focus at all, and a `Carousel`, a `CreditCard`, an `InlineCitation` and the nodes of a `Canvas` hardly any.
+- **A `CodeEditor` takes the focus from a click anywhere in it**, also below its text, and shows the focus at the edge
+  of its block instead of over the first column of the code.
+- **Text on a new line stays there in a browser.** In Chrome and Safari what was typed after Return went to the end of
+  the line before, Backspace took a letter instead of the line, and an input method ended the text field. This holds for
+  every field with `Modifier.textInput()`.
 - **A secure field no longer hands its text to assistive programs.** Compose gives them the plain text of a password;
   `Input` with `isSecure` gives them bullets.
 - **A session bus that never answers no longer holds up the start** of an application on Linux.
