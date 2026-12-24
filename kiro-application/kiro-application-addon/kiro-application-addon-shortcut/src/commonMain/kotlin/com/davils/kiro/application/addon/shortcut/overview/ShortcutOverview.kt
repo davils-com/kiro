@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +41,7 @@ import com.davils.kiro.ui.components.dialog.Dialog
 import com.davils.kiro.ui.components.dialog.DialogTitle
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.kbd.Kbd
+import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.focus.initialFocus
 import com.davils.kiro.ui.core.translation.LocalFormats
@@ -110,12 +109,11 @@ private fun Searched(groups: List<OverviewGroup>, style: ShortcutOverviewStyle) 
         placeholder = style.placeholder,
         style = style.search,
     )
-    Column(
-        modifier = Modifier.heightIn(max = style.maxHeight).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(style.gap),
-    ) {
-        if (found.isEmpty()) Text(text = style.emptyText, style = style.rowStyle, color = style.emptyColor)
-        found.forEach { group -> Group(group = group, style = style) }
+    ScrollArea(modifier = Modifier.heightIn(max = style.maxHeight), label = style.title) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(style.gap)) {
+            if (found.isEmpty()) Text(text = style.emptyText, style = style.rowStyle, color = style.emptyColor)
+            found.forEach { group -> Group(group = group, style = style) }
+        }
     }
 }
 

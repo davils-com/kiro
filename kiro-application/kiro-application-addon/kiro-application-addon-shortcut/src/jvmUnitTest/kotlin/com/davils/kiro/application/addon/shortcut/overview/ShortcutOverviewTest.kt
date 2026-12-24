@@ -25,9 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasRequestFocusAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -62,10 +63,12 @@ import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.core.translation.FormatsProvider
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
 private const val INSIDE: String = "inside"
+private const val TITLE: String = "Keyboard shortcuts"
 
 private fun formatsOf(tag: String): Formats = Formats(
     language = Language(
@@ -88,7 +91,6 @@ private val open: ShortcutAction = actionOf("listing.open", "Enter", context = L
 
 private val idle: ShortcutAction = actionOf("idle", "F9")
 
-@OptIn(ExperimentalTestApi::class)
 class ShortcutOverviewTest : FunSpec({
     test("shows what works where the focus was, and nothing else") {
         bench({ _ ->
@@ -105,7 +107,7 @@ class ShortcutOverviewTest : FunSpec({
             }
             onNodeWithTag(INSIDE).requestFocus()
             press(Key.F1)
-            onNodeWithText("Keyboard shortcuts").assertExists()
+            onNodeWithText(TITLE).assertExists()
             onNodeWithText("Everywhere").assertExists()
             onNodeWithText(Editor.title.text(Language.Root)).assertExists()
             onNodeWithText(Listing.title.text(Language.Root)).assertDoesNotExist()
@@ -120,7 +122,7 @@ class ShortcutOverviewTest : FunSpec({
             waitForIdle()
             onNodeWithText("No shortcut found.").assertExists()
             press(Key.Escape)
-            onNodeWithText("Keyboard shortcuts").assertDoesNotExist()
+            onNodeWithText(TITLE).assertDoesNotExist()
             onNodeWithTag(INSIDE).assertIsFocused()
         }
     }
@@ -139,6 +141,19 @@ class ShortcutOverviewTest : FunSpec({
             press(Key.F1)
             onNodeWithText("Tasten").assertExists()
             onNodeWithText("Überall").assertExists()
+        }
+    }
+
+    test("the keyboard scrolls what does not fit") {
+        bench({ _ -> handle(save) {} }) {
+            show { ShortcutOverview(action = help, style = shortcutOverviewStyle().copy(maxHeight = 20.dp)) }
+            press(Key.F1)
+            val title = onNodeWithText("Everywhere")
+            val before = title.fetchSemanticsNode().positionInRoot.y
+            press(Key.Tab)
+            onNode(hasContentDescription(TITLE) and hasRequestFocusAction()).assertIsFocused()
+            press(Key.MoveEnd)
+            title.fetchSemanticsNode().positionInRoot.y shouldBeLessThan before
         }
     }
 
