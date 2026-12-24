@@ -24,6 +24,10 @@ import androidx.compose.ui.node.currentValueOf
 import com.davils.kiro.ui.core.focus.LocalInputModality
 
 internal class TextInputNode : Modifier.Node(), KeyInputModifierNode, CompositionLocalConsumerModifierNode {
+    override fun onAttach() {
+        holdLastLine()
+    }
+
     override fun onPreKeyEvent(event: KeyEvent): Boolean {
         currentValueOf(LocalInputModality)?.onTextKey(event)
         return false
