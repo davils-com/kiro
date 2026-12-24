@@ -16,19 +16,25 @@
 
 package com.davils.kiro.ui.code.codeeditor
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
@@ -76,7 +82,6 @@ private val marked = CodeHighlighter { line ->
     )
 }
 
-@OptIn(ExperimentalTestApi::class)
 class CodeEditorTest : FunSpec({
     val light = Theme.light()
     val styles = CodeEditorStyles.Default
@@ -149,6 +154,53 @@ class CodeEditorTest : FunSpec({
             }
 
             state.text.toString() shouldBe LINE
+        }
+
+        test("takes the focus from a click below its text and goes on at the end") {
+            val state = TextFieldState(LINE, initialSelection = TextRange.Zero)
+
+            runComposeUiTest {
+                setContent { Themed { CodeEditor(state = state) } }
+
+                val editor = onNodeWithContentDescription(CODE)
+                editor.performMouseInput { click(bottomRight - Offset(x = 2f, y = 2f)) }
+                editor.assertIsFocused()
+                editor.performTextInput("0")
+            }
+
+            state.text.toString() shouldBe LINE + "0"
+        }
+
+        test("shows the focus at the edge of the block, where it lies over no code") {
+            val state = TextFieldState(initialText = LINE)
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        val style = codeEditorStyle()
+                        val block = style.block.copy(
+                            focusBorder = Color.Red,
+                            ring = Border(width = 4.dp, color = Color.Red),
+                        )
+                        Box(Modifier.testTag(TAG).padding(20.dp)) {
+                            CodeEditor(state = state, style = style.copy(block = block))
+                        }
+                    }
+                }
+                onNodeWithContentDescription(CODE).requestFocus()
+                onNodeWithContentDescription(CODE).performKeyInput { pressKey(Key.DirectionRight) }
+                waitForIdle()
+
+                val whole = onNodeWithTag(TAG).fetchSemanticsNode()
+                val field = onNodeWithContentDescription(CODE).fetchSemanticsNode()
+                val padding = styles.resolve(light).block.padding
+                val code = field.boundsInRoot.translate(-whole.boundsInRoot.topLeft).deflate(padding.value)
+                val pixels = pixelsOf(TAG)
+                val places = (0 until pixels.height).flatMap { y -> (0 until pixels.width).map { x -> x to y } }
+                val marked = places.filter { [x, y] -> pixels[x, y] == Color.Red }
+                marked.size shouldBeGreaterThan 0
+                marked.count { [x, y] -> code.contains(Offset(x = x.toFloat(), y = y.toFloat())) } shouldBe 0
+            }
         }
 
         test("keeps read-only code as it is and shows a changed style") {

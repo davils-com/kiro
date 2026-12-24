@@ -22,6 +22,7 @@ internal fun valueSamples(): List<ValueSample> {
     val theme = Theme.light()
     return listOf(
         sharedSamples(theme),
+        highlightSamples(theme),
         packageSamples(theme),
         commitSamples(theme),
         environmentSamples(theme),

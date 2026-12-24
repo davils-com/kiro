@@ -31,6 +31,39 @@ final enum class com.davils.kiro.ui.code.console/ConsoleLevel : kotlin/Enum<com.
     final fun values(): kotlin/Array<com.davils.kiro.ui.code.console/ConsoleLevel> // com.davils.kiro.ui.code.console/ConsoleLevel.values|values#static(){}[0]
 }
 
+final enum class com.davils.kiro.ui.code.highlight/RegionStart : kotlin/Enum<com.davils.kiro.ui.code.highlight/RegionStart> { // com.davils.kiro.ui.code.highlight/RegionStart|null[0]
+    enum entry AfterSpace // com.davils.kiro.ui.code.highlight/RegionStart.AfterSpace|null[0]
+    enum entry Anywhere // com.davils.kiro.ui.code.highlight/RegionStart.Anywhere|null[0]
+    enum entry LineStart // com.davils.kiro.ui.code.highlight/RegionStart.LineStart|null[0]
+
+    final val entries // com.davils.kiro.ui.code.highlight/RegionStart.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.code.highlight/RegionStart> // com.davils.kiro.ui.code.highlight/RegionStart.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.code.highlight/RegionStart // com.davils.kiro.ui.code.highlight/RegionStart.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.code.highlight/RegionStart> // com.davils.kiro.ui.code.highlight/RegionStart.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.code.highlight/TokenKind : kotlin/Enum<com.davils.kiro.ui.code.highlight/TokenKind> { // com.davils.kiro.ui.code.highlight/TokenKind|null[0]
+    enum entry Added // com.davils.kiro.ui.code.highlight/TokenKind.Added|null[0]
+    enum entry Annotation // com.davils.kiro.ui.code.highlight/TokenKind.Annotation|null[0]
+    enum entry Comment // com.davils.kiro.ui.code.highlight/TokenKind.Comment|null[0]
+    enum entry Function // com.davils.kiro.ui.code.highlight/TokenKind.Function|null[0]
+    enum entry Heading // com.davils.kiro.ui.code.highlight/TokenKind.Heading|null[0]
+    enum entry Keyword // com.davils.kiro.ui.code.highlight/TokenKind.Keyword|null[0]
+    enum entry Number // com.davils.kiro.ui.code.highlight/TokenKind.Number|null[0]
+    enum entry Property // com.davils.kiro.ui.code.highlight/TokenKind.Property|null[0]
+    enum entry Removed // com.davils.kiro.ui.code.highlight/TokenKind.Removed|null[0]
+    enum entry Tag // com.davils.kiro.ui.code.highlight/TokenKind.Tag|null[0]
+    enum entry Text // com.davils.kiro.ui.code.highlight/TokenKind.Text|null[0]
+    enum entry Type // com.davils.kiro.ui.code.highlight/TokenKind.Type|null[0]
+
+    final val entries // com.davils.kiro.ui.code.highlight/TokenKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.code.highlight/TokenKind> // com.davils.kiro.ui.code.highlight/TokenKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.code.highlight/TokenKind // com.davils.kiro.ui.code.highlight/TokenKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.code.highlight/TokenKind> // com.davils.kiro.ui.code.highlight/TokenKind.values|values#static(){}[0]
+}
+
 final enum class com.davils.kiro.ui.code.packageinfo/PackageChange : kotlin/Enum<com.davils.kiro.ui.code.packageinfo/PackageChange> { // com.davils.kiro.ui.code.packageinfo/PackageChange|null[0]
     enum entry Added // com.davils.kiro.ui.code.packageinfo/PackageChange.Added|null[0]
     enum entry Major // com.davils.kiro.ui.code.packageinfo/PackageChange.Major|null[0]
@@ -146,6 +179,15 @@ abstract fun interface com.davils.kiro.ui.code.environment/EnvironmentVariablesS
     }
 }
 
+abstract fun interface com.davils.kiro.ui.code.highlight/HighlightStyles { // com.davils.kiro.ui.code.highlight/HighlightStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.code.highlight/HighlightStyle // com.davils.kiro.ui.code.highlight/HighlightStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.code.highlight/HighlightStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.code.highlight/HighlightStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.code.highlight/HighlightStyles // com.davils.kiro.ui.code.highlight/HighlightStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
 abstract fun interface com.davils.kiro.ui.code.packageinfo/PackageInfoStyles { // com.davils.kiro.ui.code.packageinfo/PackageInfoStyles|null[0]
     abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.code.packageinfo/PackageInfoStyle // com.davils.kiro.ui.code.packageinfo/PackageInfoStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
 
@@ -218,6 +260,15 @@ abstract fun interface com.davils.kiro.ui.code.webpreview/WebPreviewStyles { // 
     }
 }
 
+abstract interface com.davils.kiro.ui.code.highlight/CodeLanguage { // com.davils.kiro.ui.code.highlight/CodeLanguage|null[0]
+    abstract val aliases // com.davils.kiro.ui.code.highlight/CodeLanguage.aliases|{}aliases[0]
+        abstract fun <get-aliases>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.ui.code.highlight/CodeLanguage.aliases.<get-aliases>|<get-aliases>(){}[0]
+    abstract val name // com.davils.kiro.ui.code.highlight/CodeLanguage.name|{}name[0]
+        abstract fun <get-name>(): kotlin/String // com.davils.kiro.ui.code.highlight/CodeLanguage.name.<get-name>|<get-name>(){}[0]
+
+    abstract fun tokenize(kotlin/String, com.davils.kiro.ui.code.highlight/LineState): com.davils.kiro.ui.code.highlight/TokenizedLine // com.davils.kiro.ui.code.highlight/CodeLanguage.tokenize|tokenize(kotlin.String;com.davils.kiro.ui.code.highlight.LineState){}[0]
+}
+
 final class com.davils.kiro.ui.code.codeeditor/CodeEditorStyle { // com.davils.kiro.ui.code.codeeditor/CodeEditorStyle|null[0]
     constructor <init>(com.davils.kiro.ui.components.codeblock/CodeBlockStyle, androidx.compose.ui.graphics/Color, androidx.compose.foundation.text.selection/TextSelectionColors, kotlin/String, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp) // com.davils.kiro.ui.code.codeeditor/CodeEditorStyle.<init>|<init>(com.davils.kiro.ui.components.codeblock.CodeBlockStyle;androidx.compose.ui.graphics.Color;androidx.compose.foundation.text.selection.TextSelectionColors;kotlin.String;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
 
@@ -238,6 +289,20 @@ final class com.davils.kiro.ui.code.codeeditor/CodeEditorStyle { // com.davils.k
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.code.codeeditor/CodeEditorStyle.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.code.codeeditor/CodeEditorStyle.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.code.codeeditor/CodeEditorStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.code.codeeditor/CodeEditorViewport { // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport|null[0]
+    constructor <init>() // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport.<init>|<init>(){}[0]
+
+    final val firstVisible // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport.firstVisible|{}firstVisible[0]
+        final fun <get-firstVisible>(): kotlin/Int // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport.firstVisible.<get-firstVisible>|<get-firstVisible>(){}[0]
+    final val isAtEnd // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport.isAtEnd|{}isAtEnd[0]
+        final fun <get-isAtEnd>(): kotlin/Boolean // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport.isAtEnd.<get-isAtEnd>|<get-isAtEnd>(){}[0]
+    final val isScrollable // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport.isScrollable|{}isScrollable[0]
+        final fun <get-isScrollable>(): kotlin/Boolean // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport.isScrollable.<get-isScrollable>|<get-isScrollable>(){}[0]
+
+    final fun requestFocus() // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport.requestFocus|requestFocus(){}[0]
+    final suspend fun scrollTo(kotlin/Int) // com.davils.kiro.ui.code.codeeditor/CodeEditorViewport.scrollTo|scrollTo(kotlin.Int){}[0]
 }
 
 final class com.davils.kiro.ui.code.commit/CommitAuthor { // com.davils.kiro.ui.code.commit/CommitAuthor|null[0]
@@ -610,6 +675,100 @@ final class com.davils.kiro.ui.code.environment/EnvironmentVisibility { // com.d
     final fun isShown(kotlin/String): kotlin/Boolean // com.davils.kiro.ui.code.environment/EnvironmentVisibility.isShown|isShown(kotlin.String){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.code.environment/EnvironmentVisibility.toString|toString(){}[0]
     final fun toggle(kotlin/String) // com.davils.kiro.ui.code.environment/EnvironmentVisibility.toggle|toggle(kotlin.String){}[0]
+}
+
+final class com.davils.kiro.ui.code.highlight/CodeLanguageBuilder { // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder|null[0]
+    final var annotationMark // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.annotationMark|{}annotationMark[0]
+        final fun <get-annotationMark>(): kotlin/Char? // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.annotationMark.<get-annotationMark>|<get-annotationMark>(){}[0]
+        final fun <set-annotationMark>(kotlin/Char?) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.annotationMark.<set-annotationMark>|<set-annotationMark>(kotlin.Char?){}[0]
+    final var areCapitalsTypes // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.areCapitalsTypes|{}areCapitalsTypes[0]
+        final fun <get-areCapitalsTypes>(): kotlin/Boolean // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.areCapitalsTypes.<get-areCapitalsTypes>|<get-areCapitalsTypes>(){}[0]
+        final fun <set-areCapitalsTypes>(kotlin/Boolean) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.areCapitalsTypes.<set-areCapitalsTypes>|<set-areCapitalsTypes>(kotlin.Boolean){}[0]
+    final var isCaseSensitive // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.isCaseSensitive|{}isCaseSensitive[0]
+        final fun <get-isCaseSensitive>(): kotlin/Boolean // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.isCaseSensitive.<get-isCaseSensitive>|<get-isCaseSensitive>(){}[0]
+        final fun <set-isCaseSensitive>(kotlin/Boolean) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.isCaseSensitive.<set-isCaseSensitive>|<set-isCaseSensitive>(kotlin.Boolean){}[0]
+    final var keySeparator // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.keySeparator|{}keySeparator[0]
+        final fun <get-keySeparator>(): kotlin/Char? // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.keySeparator.<get-keySeparator>|<get-keySeparator>(){}[0]
+        final fun <set-keySeparator>(kotlin/Char?) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.keySeparator.<set-keySeparator>|<set-keySeparator>(kotlin.Char?){}[0]
+
+    final fun aliases(kotlin/Array<out kotlin/String>...) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.aliases|aliases(kotlin.Array<out|kotlin.String>...){}[0]
+    final fun blockComment(kotlin/String, kotlin/String, kotlin/Boolean = ...) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.blockComment|blockComment(kotlin.String;kotlin.String;kotlin.Boolean){}[0]
+    final fun keywords(kotlin/String) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.keywords|keywords(kotlin.String){}[0]
+    final fun lineComment(kotlin/String, kotlin/Boolean = ...) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.lineComment|lineComment(kotlin.String;kotlin.Boolean){}[0]
+    final fun region(com.davils.kiro.ui.code.highlight/TokenKind, kotlin/String, kotlin/String? = ..., com.davils.kiro.ui.code.highlight/RegionStart = ...) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.region|region(com.davils.kiro.ui.code.highlight.TokenKind;kotlin.String;kotlin.String?;com.davils.kiro.ui.code.highlight.RegionStart){}[0]
+    final fun text(kotlin/String, kotlin/Char? = ..., kotlin/Boolean = ...) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.text|text(kotlin.String;kotlin.Char?;kotlin.Boolean){}[0]
+    final fun types(kotlin/String) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.types|types(kotlin.String){}[0]
+    final fun wordCharacters(kotlin/String) // com.davils.kiro.ui.code.highlight/CodeLanguageBuilder.wordCharacters|wordCharacters(kotlin.String){}[0]
+}
+
+final class com.davils.kiro.ui.code.highlight/CodeLanguages { // com.davils.kiro.ui.code.highlight/CodeLanguages|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.ui.code.highlight/CodeLanguage>) // com.davils.kiro.ui.code.highlight/CodeLanguages.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.code.highlight.CodeLanguage>){}[0]
+
+    final val all // com.davils.kiro.ui.code.highlight/CodeLanguages.all|{}all[0]
+        final fun <get-all>(): kotlin.collections/List<com.davils.kiro.ui.code.highlight/CodeLanguage> // com.davils.kiro.ui.code.highlight/CodeLanguages.all.<get-all>|<get-all>(){}[0]
+
+    final fun get(kotlin/String): com.davils.kiro.ui.code.highlight/CodeLanguage? // com.davils.kiro.ui.code.highlight/CodeLanguages.get|get(kotlin.String){}[0]
+    final fun plus(com.davils.kiro.ui.code.highlight/CodeLanguage): com.davils.kiro.ui.code.highlight/CodeLanguages // com.davils.kiro.ui.code.highlight/CodeLanguages.plus|plus(com.davils.kiro.ui.code.highlight.CodeLanguage){}[0]
+
+    final object Companion { // com.davils.kiro.ui.code.highlight/CodeLanguages.Companion|null[0]
+        final val Default // com.davils.kiro.ui.code.highlight/CodeLanguages.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.code.highlight/CodeLanguages // com.davils.kiro.ui.code.highlight/CodeLanguages.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.code.highlight/CodeToken { // com.davils.kiro.ui.code.highlight/CodeToken|null[0]
+    constructor <init>(com.davils.kiro.ui.code.highlight/TokenKind, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.code.highlight/CodeToken.<init>|<init>(com.davils.kiro.ui.code.highlight.TokenKind;kotlin.Int;kotlin.Int){}[0]
+
+    final val end // com.davils.kiro.ui.code.highlight/CodeToken.end|{}end[0]
+        final fun <get-end>(): kotlin/Int // com.davils.kiro.ui.code.highlight/CodeToken.end.<get-end>|<get-end>(){}[0]
+    final val kind // com.davils.kiro.ui.code.highlight/CodeToken.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kiro.ui.code.highlight/TokenKind // com.davils.kiro.ui.code.highlight/CodeToken.kind.<get-kind>|<get-kind>(){}[0]
+    final val start // com.davils.kiro.ui.code.highlight/CodeToken.start|{}start[0]
+        final fun <get-start>(): kotlin/Int // com.davils.kiro.ui.code.highlight/CodeToken.start.<get-start>|<get-start>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.code.highlight/CodeToken.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.code.highlight/CodeToken.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.code.highlight/CodeToken.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.code.highlight/HighlightStyle { // com.davils.kiro.ui.code.highlight/HighlightStyle|null[0]
+    constructor <init>(kotlin.collections/Map<com.davils.kiro.ui.code.highlight/TokenKind, androidx.compose.ui.text/SpanStyle>) // com.davils.kiro.ui.code.highlight/HighlightStyle.<init>|<init>(kotlin.collections.Map<com.davils.kiro.ui.code.highlight.TokenKind,androidx.compose.ui.text.SpanStyle>){}[0]
+
+    final val spans // com.davils.kiro.ui.code.highlight/HighlightStyle.spans|{}spans[0]
+        final fun <get-spans>(): kotlin.collections/Map<com.davils.kiro.ui.code.highlight/TokenKind, androidx.compose.ui.text/SpanStyle> // com.davils.kiro.ui.code.highlight/HighlightStyle.spans.<get-spans>|<get-spans>(){}[0]
+
+    final fun copy(kotlin.collections/Map<com.davils.kiro.ui.code.highlight/TokenKind, androidx.compose.ui.text/SpanStyle> = ...): com.davils.kiro.ui.code.highlight/HighlightStyle // com.davils.kiro.ui.code.highlight/HighlightStyle.copy|copy(kotlin.collections.Map<com.davils.kiro.ui.code.highlight.TokenKind,androidx.compose.ui.text.SpanStyle>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.code.highlight/HighlightStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.code.highlight/HighlightStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.code.highlight/HighlightStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.code.highlight/LanguageHighlighter : com.davils.kiro.ui.components.codeblock/CodeHighlighter { // com.davils.kiro.ui.code.highlight/LanguageHighlighter|null[0]
+    constructor <init>(com.davils.kiro.ui.code.highlight/CodeLanguage, com.davils.kiro.ui.code.highlight/HighlightStyle) // com.davils.kiro.ui.code.highlight/LanguageHighlighter.<init>|<init>(com.davils.kiro.ui.code.highlight.CodeLanguage;com.davils.kiro.ui.code.highlight.HighlightStyle){}[0]
+
+    final val language // com.davils.kiro.ui.code.highlight/LanguageHighlighter.language|{}language[0]
+        final fun <get-language>(): com.davils.kiro.ui.code.highlight/CodeLanguage // com.davils.kiro.ui.code.highlight/LanguageHighlighter.language.<get-language>|<get-language>(){}[0]
+    final val style // com.davils.kiro.ui.code.highlight/LanguageHighlighter.style|{}style[0]
+        final fun <get-style>(): com.davils.kiro.ui.code.highlight/HighlightStyle // com.davils.kiro.ui.code.highlight/LanguageHighlighter.style.<get-style>|<get-style>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.code.highlight/LanguageHighlighter.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.code.highlight/LanguageHighlighter.hashCode|hashCode(){}[0]
+    final fun highlight(kotlin/String): androidx.compose.ui.text/AnnotatedString // com.davils.kiro.ui.code.highlight/LanguageHighlighter.highlight|highlight(kotlin.String){}[0]
+    final fun highlightAll(kotlin.collections/List<kotlin/String>): kotlin.collections/List<androidx.compose.ui.text/AnnotatedString> // com.davils.kiro.ui.code.highlight/LanguageHighlighter.highlightAll|highlightAll(kotlin.collections.List<kotlin.String>){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.code.highlight/LanguageHighlighter.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.code.highlight/TokenizedLine { // com.davils.kiro.ui.code.highlight/TokenizedLine|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.ui.code.highlight/CodeToken>, com.davils.kiro.ui.code.highlight/LineState = ...) // com.davils.kiro.ui.code.highlight/TokenizedLine.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.code.highlight.CodeToken>;com.davils.kiro.ui.code.highlight.LineState){}[0]
+
+    final val state // com.davils.kiro.ui.code.highlight/TokenizedLine.state|{}state[0]
+        final fun <get-state>(): com.davils.kiro.ui.code.highlight/LineState // com.davils.kiro.ui.code.highlight/TokenizedLine.state.<get-state>|<get-state>(){}[0]
+    final val tokens // com.davils.kiro.ui.code.highlight/TokenizedLine.tokens|{}tokens[0]
+        final fun <get-tokens>(): kotlin.collections/List<com.davils.kiro.ui.code.highlight/CodeToken> // com.davils.kiro.ui.code.highlight/TokenizedLine.tokens.<get-tokens>|<get-tokens>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.code.highlight/TokenizedLine.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.code.highlight/TokenizedLine.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.code.highlight/TokenizedLine.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.ui.code.packageinfo/PackageDependency { // com.davils.kiro.ui.code.packageinfo/PackageDependency|null[0]
@@ -1364,9 +1523,26 @@ final class com.davils.kiro.ui.code.webpreview/WebPreviewStyle { // com.davils.k
     final fun toString(): kotlin/String // com.davils.kiro.ui.code.webpreview/WebPreviewStyle.toString|toString(){}[0]
 }
 
+final value class com.davils.kiro.ui.code.highlight/LineState { // com.davils.kiro.ui.code.highlight/LineState|null[0]
+    constructor <init>(kotlin/String) // com.davils.kiro.ui.code.highlight/LineState.<init>|<init>(kotlin.String){}[0]
+
+    final val value // com.davils.kiro.ui.code.highlight/LineState.value|{}value[0]
+        final fun <get-value>(): kotlin/String // com.davils.kiro.ui.code.highlight/LineState.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.code.highlight/LineState.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.code.highlight/LineState.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.code.highlight/LineState.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.ui.code.highlight/LineState.Companion|null[0]
+        final val Start // com.davils.kiro.ui.code.highlight/LineState.Companion.Start|{}Start[0]
+            final fun <get-Start>(): com.davils.kiro.ui.code.highlight/LineState // com.davils.kiro.ui.code.highlight/LineState.Companion.Start.<get-Start>|<get-Start>(){}[0]
+    }
+}
+
 final val com.davils.kiro.ui.code.codeeditor/CodeEditorStyleKey // com.davils.kiro.ui.code.codeeditor/CodeEditorStyleKey|{}CodeEditorStyleKey[0]
     final fun <get-CodeEditorStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.code.codeeditor/CodeEditorStyles> // com.davils.kiro.ui.code.codeeditor/CodeEditorStyleKey.<get-CodeEditorStyleKey>|<get-CodeEditorStyleKey>(){}[0]
 final val com.davils.kiro.ui.code.codeeditor/com_davils_kiro_ui_code_codeeditor_CodeEditorStyle$stableprop // com.davils.kiro.ui.code.codeeditor/com_davils_kiro_ui_code_codeeditor_CodeEditorStyle$stableprop|#static{}com_davils_kiro_ui_code_codeeditor_CodeEditorStyle$stableprop[0]
+final val com.davils.kiro.ui.code.codeeditor/com_davils_kiro_ui_code_codeeditor_CodeEditorViewport$stableprop // com.davils.kiro.ui.code.codeeditor/com_davils_kiro_ui_code_codeeditor_CodeEditorViewport$stableprop|#static{}com_davils_kiro_ui_code_codeeditor_CodeEditorViewport$stableprop[0]
 final val com.davils.kiro.ui.code.commit/CommitStyleKey // com.davils.kiro.ui.code.commit/CommitStyleKey|{}CommitStyleKey[0]
     final fun <get-CommitStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.code.commit/CommitStyles> // com.davils.kiro.ui.code.commit/CommitStyleKey.<get-CommitStyleKey>|<get-CommitStyleKey>(){}[0]
 final val com.davils.kiro.ui.code.commit/com_davils_kiro_ui_code_commit_CommitAuthor$stableprop // com.davils.kiro.ui.code.commit/com_davils_kiro_ui_code_commit_CommitAuthor$stableprop|#static{}com_davils_kiro_ui_code_commit_CommitAuthor$stableprop[0]
@@ -1384,6 +1560,14 @@ final val com.davils.kiro.ui.code.environment/EnvironmentVariablesStyleKey // co
 final val com.davils.kiro.ui.code.environment/com_davils_kiro_ui_code_environment_EnvironmentVariable$stableprop // com.davils.kiro.ui.code.environment/com_davils_kiro_ui_code_environment_EnvironmentVariable$stableprop|#static{}com_davils_kiro_ui_code_environment_EnvironmentVariable$stableprop[0]
 final val com.davils.kiro.ui.code.environment/com_davils_kiro_ui_code_environment_EnvironmentVariablesStyle$stableprop // com.davils.kiro.ui.code.environment/com_davils_kiro_ui_code_environment_EnvironmentVariablesStyle$stableprop|#static{}com_davils_kiro_ui_code_environment_EnvironmentVariablesStyle$stableprop[0]
 final val com.davils.kiro.ui.code.environment/com_davils_kiro_ui_code_environment_EnvironmentVisibility$stableprop // com.davils.kiro.ui.code.environment/com_davils_kiro_ui_code_environment_EnvironmentVisibility$stableprop|#static{}com_davils_kiro_ui_code_environment_EnvironmentVisibility$stableprop[0]
+final val com.davils.kiro.ui.code.highlight/HighlightStyleKey // com.davils.kiro.ui.code.highlight/HighlightStyleKey|{}HighlightStyleKey[0]
+    final fun <get-HighlightStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.code.highlight/HighlightStyles> // com.davils.kiro.ui.code.highlight/HighlightStyleKey.<get-HighlightStyleKey>|<get-HighlightStyleKey>(){}[0]
+final val com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeLanguageBuilder$stableprop // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeLanguageBuilder$stableprop|#static{}com_davils_kiro_ui_code_highlight_CodeLanguageBuilder$stableprop[0]
+final val com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeLanguages$stableprop // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeLanguages$stableprop|#static{}com_davils_kiro_ui_code_highlight_CodeLanguages$stableprop[0]
+final val com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeToken$stableprop // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeToken$stableprop|#static{}com_davils_kiro_ui_code_highlight_CodeToken$stableprop[0]
+final val com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_HighlightStyle$stableprop // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_HighlightStyle$stableprop|#static{}com_davils_kiro_ui_code_highlight_HighlightStyle$stableprop[0]
+final val com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_LanguageHighlighter$stableprop // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_LanguageHighlighter$stableprop|#static{}com_davils_kiro_ui_code_highlight_LanguageHighlighter$stableprop[0]
+final val com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_TokenizedLine$stableprop // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_TokenizedLine$stableprop|#static{}com_davils_kiro_ui_code_highlight_TokenizedLine$stableprop[0]
 final val com.davils.kiro.ui.code.packageinfo/PackageInfoStyleKey // com.davils.kiro.ui.code.packageinfo/PackageInfoStyleKey|{}PackageInfoStyleKey[0]
     final fun <get-PackageInfoStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.code.packageinfo/PackageInfoStyles> // com.davils.kiro.ui.code.packageinfo/PackageInfoStyleKey.<get-PackageInfoStyleKey>|<get-PackageInfoStyleKey>(){}[0]
 final val com.davils.kiro.ui.code.packageinfo/com_davils_kiro_ui_code_packageinfo_PackageDependency$stableprop // com.davils.kiro.ui.code.packageinfo/com_davils_kiro_ui_code_packageinfo_PackageDependency$stableprop|#static{}com_davils_kiro_ui_code_packageinfo_PackageDependency$stableprop[0]
@@ -1433,9 +1617,11 @@ final val com.davils.kiro.ui.code.webpreview/WebPreviewStyleKey // com.davils.ki
 final val com.davils.kiro.ui.code.webpreview/com_davils_kiro_ui_code_webpreview_WebPreviewState$stableprop // com.davils.kiro.ui.code.webpreview/com_davils_kiro_ui_code_webpreview_WebPreviewState$stableprop|#static{}com_davils_kiro_ui_code_webpreview_WebPreviewState$stableprop[0]
 final val com.davils.kiro.ui.code.webpreview/com_davils_kiro_ui_code_webpreview_WebPreviewStyle$stableprop // com.davils.kiro.ui.code.webpreview/com_davils_kiro_ui_code_webpreview_WebPreviewStyle$stableprop|#static{}com_davils_kiro_ui_code_webpreview_WebPreviewStyle$stableprop[0]
 
-final fun com.davils.kiro.ui.code.codeeditor/CodeEditor(androidx.compose.foundation.text.input/TextFieldState, androidx.compose.ui/Modifier?, kotlin/String?, com.davils.kiro.ui.components.codeblock/CodeHighlighter?, kotlin/Boolean, kotlin/String?, com.davils.kiro.ui.code.codeeditor/CodeEditorStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.code.codeeditor/CodeEditor|CodeEditor(androidx.compose.foundation.text.input.TextFieldState;androidx.compose.ui.Modifier?;kotlin.String?;com.davils.kiro.ui.components.codeblock.CodeHighlighter?;kotlin.Boolean;kotlin.String?;com.davils.kiro.ui.code.codeeditor.CodeEditorStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.code.codeeditor/CodeEditor(androidx.compose.foundation.text.input/TextFieldState, androidx.compose.ui/Modifier?, kotlin/String?, com.davils.kiro.ui.components.codeblock/CodeHighlighter?, kotlin/Boolean, kotlin/String?, com.davils.kiro.ui.code.codeeditor/CodeEditorStyle?, com.davils.kiro.ui.code.codeeditor/CodeEditorViewport?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.code.codeeditor/CodeEditor|CodeEditor(androidx.compose.foundation.text.input.TextFieldState;androidx.compose.ui.Modifier?;kotlin.String?;com.davils.kiro.ui.components.codeblock.CodeHighlighter?;kotlin.Boolean;kotlin.String?;com.davils.kiro.ui.code.codeeditor.CodeEditorStyle?;com.davils.kiro.ui.code.codeeditor.CodeEditorViewport?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.code.codeeditor/codeEditorStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.code.codeeditor/CodeEditorStyle // com.davils.kiro.ui.code.codeeditor/codeEditorStyle|codeEditorStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.code.codeeditor/com_davils_kiro_ui_code_codeeditor_CodeEditorStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.codeeditor/com_davils_kiro_ui_code_codeeditor_CodeEditorStyle$stableprop_getter|com_davils_kiro_ui_code_codeeditor_CodeEditorStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.code.codeeditor/com_davils_kiro_ui_code_codeeditor_CodeEditorViewport$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.codeeditor/com_davils_kiro_ui_code_codeeditor_CodeEditorViewport$stableprop_getter|com_davils_kiro_ui_code_codeeditor_CodeEditorViewport$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.code.codeeditor/rememberCodeEditorViewport(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.code.codeeditor/CodeEditorViewport // com.davils.kiro.ui.code.codeeditor/rememberCodeEditorViewport|rememberCodeEditorViewport(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.code.commit/Commit(kotlin/String, kotlin/String, androidx.compose.ui/Modifier?, com.davils.kiro.ui.code.commit/CommitAuthor?, kotlin/String?, kotlin.collections/List<com.davils.kiro.ui.code.commit/CommitFile>?, com.davils.kiro.ui.code.disclosure/DisclosureState?, com.davils.kiro.ui.code.commit/CommitStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.code.commit/Commit|Commit(kotlin.String;kotlin.String;androidx.compose.ui.Modifier?;com.davils.kiro.ui.code.commit.CommitAuthor?;kotlin.String?;kotlin.collections.List<com.davils.kiro.ui.code.commit.CommitFile>?;com.davils.kiro.ui.code.disclosure.DisclosureState?;com.davils.kiro.ui.code.commit.CommitStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.code.commit/com_davils_kiro_ui_code_commit_CommitAuthor$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.commit/com_davils_kiro_ui_code_commit_CommitAuthor$stableprop_getter|com_davils_kiro_ui_code_commit_CommitAuthor$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.code.commit/com_davils_kiro_ui_code_commit_CommitFile$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.commit/com_davils_kiro_ui_code_commit_CommitFile$stableprop_getter|com_davils_kiro_ui_code_commit_CommitFile$stableprop_getter(){}[0]
@@ -1455,6 +1641,15 @@ final fun com.davils.kiro.ui.code.environment/com_davils_kiro_ui_code_environmen
 final fun com.davils.kiro.ui.code.environment/com_davils_kiro_ui_code_environment_EnvironmentVisibility$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.environment/com_davils_kiro_ui_code_environment_EnvironmentVisibility$stableprop_getter|com_davils_kiro_ui_code_environment_EnvironmentVisibility$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.code.environment/environmentVariablesStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.code.environment/EnvironmentVariablesStyle // com.davils.kiro.ui.code.environment/environmentVariablesStyle|environmentVariablesStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.code.environment/rememberEnvironmentVisibility(kotlin/Boolean, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.davils.kiro.ui.code.environment/EnvironmentVisibility // com.davils.kiro.ui.code.environment/rememberEnvironmentVisibility|rememberEnvironmentVisibility(kotlin.Boolean;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.code.highlight/codeLanguage(kotlin/String, kotlin/Function1<com.davils.kiro.ui.code.highlight/CodeLanguageBuilder, kotlin/Unit>): com.davils.kiro.ui.code.highlight/CodeLanguage // com.davils.kiro.ui.code.highlight/codeLanguage|codeLanguage(kotlin.String;kotlin.Function1<com.davils.kiro.ui.code.highlight.CodeLanguageBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeLanguageBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeLanguageBuilder$stableprop_getter|com_davils_kiro_ui_code_highlight_CodeLanguageBuilder$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeLanguages$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeLanguages$stableprop_getter|com_davils_kiro_ui_code_highlight_CodeLanguages$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeToken$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_CodeToken$stableprop_getter|com_davils_kiro_ui_code_highlight_CodeToken$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_HighlightStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_HighlightStyle$stableprop_getter|com_davils_kiro_ui_code_highlight_HighlightStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_LanguageHighlighter$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_LanguageHighlighter$stableprop_getter|com_davils_kiro_ui_code_highlight_LanguageHighlighter$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_TokenizedLine$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.highlight/com_davils_kiro_ui_code_highlight_TokenizedLine$stableprop_getter|com_davils_kiro_ui_code_highlight_TokenizedLine$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.code.highlight/highlightStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.code.highlight/HighlightStyle // com.davils.kiro.ui.code.highlight/highlightStyle|highlightStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.code.highlight/rememberCodeHighlighter(kotlin/String?, com.davils.kiro.ui.code.highlight/CodeLanguages?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.davils.kiro.ui.components.codeblock/CodeHighlighter // com.davils.kiro.ui.code.highlight/rememberCodeHighlighter|rememberCodeHighlighter(kotlin.String?;com.davils.kiro.ui.code.highlight.CodeLanguages?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.code.packageinfo/PackageInfo(kotlin/String, androidx.compose.ui/Modifier?, kotlin/String?, kotlin/String?, com.davils.kiro.ui.code.packageinfo/PackageChange?, kotlin/String?, kotlin.collections/List<com.davils.kiro.ui.code.packageinfo/PackageDependency>?, com.davils.kiro.ui.code.packageinfo/PackageInfoStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.code.packageinfo/PackageInfo|PackageInfo(kotlin.String;androidx.compose.ui.Modifier?;kotlin.String?;kotlin.String?;com.davils.kiro.ui.code.packageinfo.PackageChange?;kotlin.String?;kotlin.collections.List<com.davils.kiro.ui.code.packageinfo.PackageDependency>?;com.davils.kiro.ui.code.packageinfo.PackageInfoStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.code.packageinfo/com_davils_kiro_ui_code_packageinfo_PackageDependency$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.packageinfo/com_davils_kiro_ui_code_packageinfo_PackageDependency$stableprop_getter|com_davils_kiro_ui_code_packageinfo_PackageDependency$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.code.packageinfo/com_davils_kiro_ui_code_packageinfo_PackageInfoStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.code.packageinfo/com_davils_kiro_ui_code_packageinfo_PackageInfoStyle$stableprop_getter|com_davils_kiro_ui_code_packageinfo_PackageInfoStyle$stableprop_getter(){}[0]

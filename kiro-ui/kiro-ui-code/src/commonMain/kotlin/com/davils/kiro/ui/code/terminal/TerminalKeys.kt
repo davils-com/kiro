@@ -17,7 +17,7 @@
 package com.davils.kiro.ui.code.terminal
 
 import androidx.compose.ui.input.key.KeyEvent
-import com.davils.kiro.ui.code.primitive.keyScrollOf
+import com.davils.kiro.ui.components.scrollarea.keyScrollOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 

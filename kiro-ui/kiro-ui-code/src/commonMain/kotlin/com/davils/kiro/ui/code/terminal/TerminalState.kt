@@ -24,7 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.davils.kiro.ui.code.primitive.scrollToLast
+import com.davils.kiro.ui.components.scrollarea.scrollToLast
 
 /**
  * The scroll position of a [Terminal] and whether it follows new output.

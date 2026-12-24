@@ -1,5 +1,5 @@
 public final class com/davils/kiro/ui/code/codeeditor/CodeEditorKt {
-	public static final fun CodeEditor (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/ui/components/codeblock/CodeHighlighter;ZLjava/lang/String;Lcom/davils/kiro/ui/code/codeeditor/CodeEditorStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CodeEditor (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/ui/components/codeblock/CodeHighlighter;ZLjava/lang/String;Lcom/davils/kiro/ui/code/codeeditor/CodeEditorStyle;Lcom/davils/kiro/ui/code/codeeditor/CodeEditorViewport;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/code/codeeditor/CodeEditorStyle {
@@ -30,6 +30,20 @@ public final class com/davils/kiro/ui/code/codeeditor/CodeEditorStyles$Companion
 public final class com/davils/kiro/ui/code/codeeditor/CodeEditorStylesKt {
 	public static final fun codeEditorStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/code/codeeditor/CodeEditorStyle;
 	public static final fun getCodeEditorStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/code/codeeditor/CodeEditorViewport {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun getFirstVisible ()I
+	public final fun isAtEnd ()Z
+	public final fun isScrollable ()Z
+	public final fun requestFocus ()V
+	public final fun scrollTo (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/ui/code/codeeditor/CodeEditorViewportKt {
+	public static final fun rememberCodeEditorViewport (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/code/codeeditor/CodeEditorViewport;
 }
 
 public final class com/davils/kiro/ui/code/commit/CommitAuthor {
@@ -359,6 +373,162 @@ public final class com/davils/kiro/ui/code/environment/EnvironmentVisibility {
 
 public final class com/davils/kiro/ui/code/environment/EnvironmentVisibilityKt {
 	public static final fun rememberEnvironmentVisibility (ZLandroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/code/environment/EnvironmentVisibility;
+}
+
+public abstract interface class com/davils/kiro/ui/code/highlight/CodeLanguage {
+	public abstract fun getAliases ()Ljava/util/Set;
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun tokenize-ZyV5NWY (Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/ui/code/highlight/TokenizedLine;
+}
+
+public final class com/davils/kiro/ui/code/highlight/CodeLanguageBuilder {
+	public static final field $stable I
+	public final fun aliases ([Ljava/lang/String;)V
+	public final fun blockComment (Ljava/lang/String;Ljava/lang/String;Z)V
+	public static synthetic fun blockComment$default (Lcom/davils/kiro/ui/code/highlight/CodeLanguageBuilder;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun getAnnotationMark ()Ljava/lang/Character;
+	public final fun getAreCapitalsTypes ()Z
+	public final fun getKeySeparator ()Ljava/lang/Character;
+	public final fun isCaseSensitive ()Z
+	public final fun keywords (Ljava/lang/String;)V
+	public final fun lineComment (Ljava/lang/String;Z)V
+	public static synthetic fun lineComment$default (Lcom/davils/kiro/ui/code/highlight/CodeLanguageBuilder;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun region (Lcom/davils/kiro/ui/code/highlight/TokenKind;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/code/highlight/RegionStart;)V
+	public static synthetic fun region$default (Lcom/davils/kiro/ui/code/highlight/CodeLanguageBuilder;Lcom/davils/kiro/ui/code/highlight/TokenKind;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/code/highlight/RegionStart;ILjava/lang/Object;)V
+	public final fun setAnnotationMark (Ljava/lang/Character;)V
+	public final fun setAreCapitalsTypes (Z)V
+	public final fun setCaseSensitive (Z)V
+	public final fun setKeySeparator (Ljava/lang/Character;)V
+	public final fun text (Ljava/lang/String;Ljava/lang/Character;Z)V
+	public static synthetic fun text$default (Lcom/davils/kiro/ui/code/highlight/CodeLanguageBuilder;Ljava/lang/String;Ljava/lang/Character;ZILjava/lang/Object;)V
+	public final fun types (Ljava/lang/String;)V
+	public final fun wordCharacters (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/ui/code/highlight/CodeLanguageBuilderKt {
+	public static final fun codeLanguage (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/ui/code/highlight/CodeLanguage;
+}
+
+public final class com/davils/kiro/ui/code/highlight/CodeLanguages {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/code/highlight/CodeLanguages$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun get (Ljava/lang/String;)Lcom/davils/kiro/ui/code/highlight/CodeLanguage;
+	public final fun getAll ()Ljava/util/List;
+	public final fun plus (Lcom/davils/kiro/ui/code/highlight/CodeLanguage;)Lcom/davils/kiro/ui/code/highlight/CodeLanguages;
+}
+
+public final class com/davils/kiro/ui/code/highlight/CodeLanguages$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/code/highlight/CodeLanguages;
+}
+
+public final class com/davils/kiro/ui/code/highlight/CodeToken {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/code/highlight/TokenKind;II)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()I
+	public final fun getKind ()Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public final fun getStart ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/code/highlight/HighlightStyle {
+	public static final field $stable I
+	public fun <init> (Ljava/util/Map;)V
+	public final fun copy (Ljava/util/Map;)Lcom/davils/kiro/ui/code/highlight/HighlightStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/code/highlight/HighlightStyle;Ljava/util/Map;ILjava/lang/Object;)Lcom/davils/kiro/ui/code/highlight/HighlightStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSpans ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/code/highlight/HighlightStyles {
+	public static final field Companion Lcom/davils/kiro/ui/code/highlight/HighlightStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/code/highlight/HighlightStyle;
+}
+
+public final class com/davils/kiro/ui/code/highlight/HighlightStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/code/highlight/HighlightStyles;
+}
+
+public final class com/davils/kiro/ui/code/highlight/HighlightStylesKt {
+	public static final fun getHighlightStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun highlightStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/code/highlight/HighlightStyle;
+}
+
+public final class com/davils/kiro/ui/code/highlight/LanguageHighlighter : com/davils/kiro/ui/components/codeblock/CodeHighlighter {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/code/highlight/CodeLanguage;Lcom/davils/kiro/ui/code/highlight/HighlightStyle;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLanguage ()Lcom/davils/kiro/ui/code/highlight/CodeLanguage;
+	public final fun getStyle ()Lcom/davils/kiro/ui/code/highlight/HighlightStyle;
+	public fun hashCode ()I
+	public fun highlight (Ljava/lang/String;)Landroidx/compose/ui/text/AnnotatedString;
+	public fun highlightAll (Ljava/util/List;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/code/highlight/LanguageHighlighterKt {
+	public static final fun rememberCodeHighlighter (Ljava/lang/String;Lcom/davils/kiro/ui/code/highlight/CodeLanguages;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/components/codeblock/CodeHighlighter;
+}
+
+public final class com/davils/kiro/ui/code/highlight/LineState {
+	public static final field Companion Lcom/davils/kiro/ui/code/highlight/LineState$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/davils/kiro/ui/code/highlight/LineState;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/code/highlight/LineState$Companion {
+	public final fun getStart-ztlt1BI ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/code/highlight/RegionStart : java/lang/Enum {
+	public static final field AfterSpace Lcom/davils/kiro/ui/code/highlight/RegionStart;
+	public static final field Anywhere Lcom/davils/kiro/ui/code/highlight/RegionStart;
+	public static final field LineStart Lcom/davils/kiro/ui/code/highlight/RegionStart;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/code/highlight/RegionStart;
+	public static fun values ()[Lcom/davils/kiro/ui/code/highlight/RegionStart;
+}
+
+public final class com/davils/kiro/ui/code/highlight/TokenKind : java/lang/Enum {
+	public static final field Added Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Annotation Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Comment Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Function Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Heading Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Keyword Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Number Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Property Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Removed Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Tag Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Text Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static final field Type Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/code/highlight/TokenKind;
+	public static fun values ()[Lcom/davils/kiro/ui/code/highlight/TokenKind;
+}
+
+public final class com/davils/kiro/ui/code/highlight/TokenizedLine {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getState-ztlt1BI ()Ljava/lang/String;
+	public final fun getTokens ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/ui/code/packageinfo/PackageChange : java/lang/Enum {

@@ -29,37 +29,31 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.code.primitive.codeStyleOf
-import com.davils.kiro.ui.code.primitive.keyScrollOf
-import com.davils.kiro.ui.code.primitive.scrollToLast
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.components.scrollarea.scrollKeys
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.focus.SelectableContent
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
-import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.lucide.CircleX
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.TriangleExclamationPoint
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun ConsoleLog(lines: List<ConsoleLine>, style: ConsoleStyle, modifier: Modifier = Modifier) {
@@ -74,22 +68,15 @@ internal fun ConsoleLog(lines: List<ConsoleLine>, style: ConsoleStyle, modifier:
         return
     }
     val list = rememberLazyListState()
-    val scope = rememberCoroutineScope()
     val source = remember { MutableInteractionSource() }
-    val step = with(LocalDensity.current) { style.lineStep.toPx() }
     LaunchedEffect(key1 = list, key2 = lines.size) { list.scrollToItem(index = lines.lastIndex) }
-    val keys = Modifier.onKeyEvent { event ->
-        val move = list.keyScrollOf(event = event, step = step, toEnd = list::scrollToLast)
-        move?.let { action -> scope.launch { action() } }
-        move != null
-    }
     val outline = Modifier.focusOutline(
         source = source,
         shape = style.shape,
         color = style.focusColor,
         width = style.focusWidth,
     )
-    SelectionContainer(modifier = modifier) {
+    SelectableContent(modifier = modifier) {
         LazyColumn(
             modifier = Modifier
                 .then(frame)
@@ -97,7 +84,7 @@ internal fun ConsoleLog(lines: List<ConsoleLine>, style: ConsoleStyle, modifier:
                 .heightIn(max = style.height)
                 .then(outline)
                 .semantics { contentDescription = style.label }
-                .then(keys)
+                .scrollKeys(state = list, step = style.lineStep)
                 .focusAnchor()
                 .focusable(interactionSource = source),
             state = list,

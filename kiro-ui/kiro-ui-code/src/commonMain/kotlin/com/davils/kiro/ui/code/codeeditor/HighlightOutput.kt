@@ -24,22 +24,27 @@ import com.davils.kiro.ui.components.codeblock.CodeHighlighter
 private const val NEWLINE: Char = '\n'
 
 internal class HighlightOutput(private val highlighter: CodeHighlighter) : OutputTransformation {
-    private var known: Map<String, AnnotatedString> = emptyMap()
+    private var lines: List<String> = emptyList()
+    private var styled: List<AnnotatedString> = emptyList()
 
     override fun TextFieldBuffer.transformOutput() {
-        val lines = asCharSequence().split(NEWLINE)
-        val offsets = lines.runningFold(initial = 0) { offset, line -> offset + line.length + 1 }
-        known = lines.toSet().associateWith { line -> known[line] ?: highlighter.highlight(line) }
-        lines.forEachIndexed { index, line ->
-            addStyles(line = line, styled = known.getValue(line), offset = offsets[index])
+        val current = asCharSequence().split(NEWLINE)
+        if (current != lines) {
+            styled = highlighter.highlightAll(current)
+            lines = current
+        }
+        var offset = 0
+        current.forEachIndexed { index, line ->
+            styled.getOrNull(index)?.let { text -> addStyles(line = line, styled = text, offset = offset) }
+            offset += line.length + 1
         }
     }
 
     private fun TextFieldBuffer.addStyles(line: String, styled: AnnotatedString, offset: Int) {
-        styled.spanStyles.forEach { range ->
-            val start = offset + range.start.coerceAtMost(maximumValue = line.length)
-            val end = offset + range.end.coerceAtMost(maximumValue = line.length)
-            if (start < end) addStyle(spanStyle = range.item, start = start, end = end)
+        styled.spanStyles.forEach { [style, from, until] ->
+            val start = offset + from.coerceAtMost(maximumValue = line.length)
+            val end = offset + until.coerceAtMost(maximumValue = line.length)
+            if (start < end) addStyle(spanStyle = style, start = start, end = end)
         }
     }
 }

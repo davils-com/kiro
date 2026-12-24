@@ -35,7 +35,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -70,6 +69,7 @@ import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.focus.SelectableContent
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.focus.textInput
 import com.davils.kiro.ui.core.spacing.invoke
@@ -191,7 +191,7 @@ private fun Output(lines: List<String>, isStreaming: Boolean, state: TerminalSta
         color = style.focusColor,
         width = style.focusWidth,
     )
-    SelectionContainer {
+    SelectableContent {
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()

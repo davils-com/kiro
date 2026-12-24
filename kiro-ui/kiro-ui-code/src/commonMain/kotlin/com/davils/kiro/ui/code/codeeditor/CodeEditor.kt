@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -34,16 +33,16 @@ import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +52,7 @@ import androidx.compose.ui.unit.IntOffset
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.codeblock.CodeBlock
 import com.davils.kiro.ui.components.codeblock.CodeBlockCopyButton
+import com.davils.kiro.ui.components.codeblock.CodeBlockFocus
 import com.davils.kiro.ui.components.codeblock.CodeBlockHeader
 import com.davils.kiro.ui.components.codeblock.CodeBlockSize
 import com.davils.kiro.ui.components.codeblock.CodeBlockStyle
@@ -61,7 +61,6 @@ import com.davils.kiro.ui.components.codeblock.CodeBlockTitle
 import com.davils.kiro.ui.components.codeblock.CodeBlockVariant
 import com.davils.kiro.ui.components.codeblock.CodeHighlighter
 import com.davils.kiro.ui.components.input.InputStyleKey
-import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.focus.textInput
@@ -88,6 +87,7 @@ private const val INDENT: String = "    "
  * @param isReadOnly whether the code can only be read, selected and copied.
  * @param label the spoken name of the editor.
  * @param style the look of the editor.
+ * @param viewport the part of the text that is shown, to follow and to move it.
  * @since 1.0.0
  */
 @Composable
@@ -99,6 +99,7 @@ public fun CodeEditor(
     isReadOnly: Boolean = false,
     label: String = CodeTexts.codeEditor.label.text(),
     style: CodeEditorStyle = codeEditorStyle(),
+    viewport: CodeEditorViewport = rememberCodeEditorViewport(),
 ) {
     val block = style.block
     val focus = LocalFocusManager.current
@@ -109,34 +110,27 @@ public fun CodeEditor(
         EditorKeys(state = state, indentation = Indentation(unit = style.indent), onLeave = leave)
     }
     val output = remember(highlighter) { HighlightOutput(highlighter = highlighter) }
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val inset = with(LocalDensity.current) { block.padding.roundToPx() }
+    SideEffect { viewport.inset = inset }
     val source = remember { MutableInteractionSource() }
-    val outline = Modifier.focusOutline(
-        source = source,
-        shape = block.shape,
-        color = block.focusBorder,
-        width = block.ring.width,
-    )
     CodeBlock(modifier = modifier, style = block) {
+        CodeBlockFocus(source)
         CodeBlockHeader {
             CodeBlockTitle(text = language ?: label, modifier = Modifier.weight(1f))
             CodeBlockCopyButton(value = state.text.toString(), style = block)
         }
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = style.minHeight, max = style.maxHeight)
-                .verticalScroll(rememberScrollState())
-                .padding(all = block.padding),
-            horizontalArrangement = Arrangement.spacedBy(block.gutterGap),
+                .verticalScroll(viewport.scroll),
+            propagateMinConstraints = true,
         ) {
-            Gutter(text = state.text, layout = layout, block = block)
             CompositionLocalProvider(LocalTextSelectionColors provides style.selectionColors) {
                 BasicTextField(
                     state = state,
                     modifier = Modifier
-                        .weight(1f)
-                        .then(outline)
+                        .focusRequester(viewport.focus)
                         .semantics { contentDescription = label }
                         .onFocusChanged { focus -> if (focus.isFocused) keys.isTabTrapped = true }
                         .onPreviewKeyEvent { event -> keys.handled(event = event, isReadOnly = isReadOnly) }
@@ -145,10 +139,19 @@ public fun CodeEditor(
                     readOnly = isReadOnly,
                     textStyle = block.codeStyle.copy(color = block.content),
                     lineLimits = TextFieldLineLimits.MultiLine(),
-                    onTextLayout = { result -> layout = result() },
+                    onTextLayout = { result -> viewport.layout = result() },
                     interactionSource = source,
                     cursorBrush = SolidColor(style.cursorColor),
                     outputTransformation = output,
+                    decorator = { field ->
+                        Row(
+                            modifier = Modifier.padding(all = block.padding),
+                            horizontalArrangement = Arrangement.spacedBy(block.gutterGap),
+                        ) {
+                            Gutter(text = state.text, layout = viewport.layout, block = block)
+                            Box(Modifier.weight(1f)) { field() }
+                        }
+                    },
                 )
             }
         }
