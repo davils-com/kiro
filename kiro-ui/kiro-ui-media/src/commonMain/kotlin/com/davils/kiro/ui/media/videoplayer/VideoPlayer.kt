@@ -67,8 +67,12 @@ private val seekKeys: Map<Key, Int> = mapOf(Key.DirectionLeft to -1, Key.Directi
  * The frame and the controls around a video that the caller plays: the video above, a row of controls below it, and
  * the captions over the video while they are shown.
  *
- * The player decodes and loads nothing. The caller draws the video in [content], moves [state] on as its playback
- * reports and hands every [VideoAction] to its playback, and to [VideoPlayerState.apply] to keep the state. A click on
+ * The player decodes and loads nothing. With
+ * [rememberVideoPlayback][com.davils.kiro.ui.media.playback.rememberVideoPlayback] Kiro plays the video, and a
+ * [VideoSurface][com.davils.kiro.ui.media.videosurface.VideoSurface] in [content] and
+ * [VideoCaptions][com.davils.kiro.ui.media.videocaptions.VideoCaptions] in [captions] show it. With another playback
+ * the caller draws the video, moves [state] on as the playback reports and hands every [VideoAction] to it, and to
+ * [VideoPlayerState.apply] to keep the state. A click on
  * the video or enter while the keyboard is on it starts and pauses the playback, and the arrow keys move it by the seek
  * step of the style. A full screen is only asked for: the caller shows the player where [VideoPlayerState.isFullscreen]
  * says. The size of the player comes from the modifier, such as a width and an aspect ratio.

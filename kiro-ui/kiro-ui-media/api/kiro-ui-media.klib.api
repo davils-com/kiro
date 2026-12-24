@@ -124,12 +124,30 @@ abstract fun interface com.davils.kiro.ui.media.signaturepad/SignaturePadStyles 
     }
 }
 
+abstract fun interface com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyles { // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyles // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
 abstract fun interface com.davils.kiro.ui.media.videoplayer/VideoPlayerStyles { // com.davils.kiro.ui.media.videoplayer/VideoPlayerStyles|null[0]
     abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.media.videoplayer/VideoPlayerStyle // com.davils.kiro.ui.media.videoplayer/VideoPlayerStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
 
     final object Companion { // com.davils.kiro.ui.media.videoplayer/VideoPlayerStyles.Companion|null[0]
         final val Default // com.davils.kiro.ui.media.videoplayer/VideoPlayerStyles.Companion.Default|{}Default[0]
             final fun <get-Default>(): com.davils.kiro.ui.media.videoplayer/VideoPlayerStyles // com.davils.kiro.ui.media.videoplayer/VideoPlayerStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+abstract fun interface com.davils.kiro.ui.media.videosurface/VideoSurfaceStyles { // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.media.videosurface/VideoSurfaceStyles // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
     }
 }
 
@@ -519,6 +537,24 @@ final class com.davils.kiro.ui.media.iphone/IPhoneStyle { // com.davils.kiro.ui.
     final fun toString(): kotlin/String // com.davils.kiro.ui.media.iphone/IPhoneStyle.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.ui.media.playback/VideoPlayback { // com.davils.kiro.ui.media.playback/VideoPlayback|null[0]
+    constructor <init>(com.davils.kiro.ui.media.videoplayer/VideoPlayerState, com.davils.kiro.platform.video.play/VideoPlayer) // com.davils.kiro.ui.media.playback/VideoPlayback.<init>|<init>(com.davils.kiro.ui.media.videoplayer.VideoPlayerState;com.davils.kiro.platform.video.play.VideoPlayer){}[0]
+
+    final val player // com.davils.kiro.ui.media.playback/VideoPlayback.player|{}player[0]
+        final fun <get-player>(): com.davils.kiro.platform.video.play/VideoPlayer // com.davils.kiro.ui.media.playback/VideoPlayback.player.<get-player>|<get-player>(){}[0]
+    final val state // com.davils.kiro.ui.media.playback/VideoPlayback.state|{}state[0]
+        final fun <get-state>(): com.davils.kiro.ui.media.videoplayer/VideoPlayerState // com.davils.kiro.ui.media.playback/VideoPlayback.state.<get-state>|<get-state>(){}[0]
+
+    final var failure // com.davils.kiro.ui.media.playback/VideoPlayback.failure|{}failure[0]
+        final fun <get-failure>(): com.davils.kiro.platform.video/VideoFailure? // com.davils.kiro.ui.media.playback/VideoPlayback.failure.<get-failure>|<get-failure>(){}[0]
+    final var isWaiting // com.davils.kiro.ui.media.playback/VideoPlayback.isWaiting|{}isWaiting[0]
+        final fun <get-isWaiting>(): kotlin/Boolean // com.davils.kiro.ui.media.playback/VideoPlayback.isWaiting.<get-isWaiting>|<get-isWaiting>(){}[0]
+
+    final fun load(com.davils.kiro.platform.audio.source/MediaSource?) // com.davils.kiro.ui.media.playback/VideoPlayback.load|load(com.davils.kiro.platform.audio.source.MediaSource?){}[0]
+    final fun onAction(com.davils.kiro.ui.media.videoplayer/VideoAction) // com.davils.kiro.ui.media.playback/VideoPlayback.onAction|onAction(com.davils.kiro.ui.media.videoplayer.VideoAction){}[0]
+    final suspend fun follow() // com.davils.kiro.ui.media.playback/VideoPlayback.follow|follow(){}[0]
+}
+
 final class com.davils.kiro.ui.media.qrcode/QrCodeStyle { // com.davils.kiro.ui.media.qrcode/QrCodeStyle|null[0]
     constructor <init>(androidx.compose.ui.unit/Dp, kotlin/Int, androidx.compose.ui.graphics/Shape, androidx.compose.ui.graphics/Color, com.davils.kiro.ui.core.style/Border, androidx.compose.ui.graphics/Color, kotlin/Float, kotlin/Float, androidx.compose.ui.graphics/Shape, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, kotlin/Function1<kotlin/String, kotlin/String>) // com.davils.kiro.ui.media.qrcode/QrCodeStyle.<init>|<init>(androidx.compose.ui.unit.Dp;kotlin.Int;androidx.compose.ui.graphics.Shape;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.graphics.Color;kotlin.Float;kotlin.Float;androidx.compose.ui.graphics.Shape;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;kotlin.Function1<kotlin.String,kotlin.String>){}[0]
 
@@ -707,6 +743,34 @@ final class com.davils.kiro.ui.media.signaturepad/SignatureStroke { // com.davil
     final fun toString(): kotlin/String // com.davils.kiro.ui.media.signaturepad/SignatureStroke.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle { // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle|null[0]
+    constructor <init>(androidx.compose.ui.text/TextStyle, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/TextUnit, kotlin/Float, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Shape, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp) // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.<init>|<init>(androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.TextUnit;kotlin.Float;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Shape;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
+
+    final val color // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.color|{}color[0]
+        final fun <get-color>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.color.<get-color>|<get-color>(){}[0]
+    final val container // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.container|{}container[0]
+        final fun <get-container>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.container.<get-container>|<get-container>(){}[0]
+    final val gap // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.gap|{}gap[0]
+        final fun <get-gap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.gap.<get-gap>|<get-gap>(){}[0]
+    final val heightShare // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.heightShare|{}heightShare[0]
+        final fun <get-heightShare>(): kotlin/Float // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.heightShare.<get-heightShare>|<get-heightShare>(){}[0]
+    final val largestTextSize // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.largestTextSize|{}largestTextSize[0]
+        final fun <get-largestTextSize>(): androidx.compose.ui.unit/TextUnit // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.largestTextSize.<get-largestTextSize>|<get-largestTextSize>(){}[0]
+    final val paddingHorizontal // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.paddingHorizontal|{}paddingHorizontal[0]
+        final fun <get-paddingHorizontal>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.paddingHorizontal.<get-paddingHorizontal>|<get-paddingHorizontal>(){}[0]
+    final val paddingVertical // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.paddingVertical|{}paddingVertical[0]
+        final fun <get-paddingVertical>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.paddingVertical.<get-paddingVertical>|<get-paddingVertical>(){}[0]
+    final val shape // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.shape|{}shape[0]
+        final fun <get-shape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.shape.<get-shape>|<get-shape>(){}[0]
+    final val text // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.text|{}text[0]
+        final fun <get-text>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.text.<get-text>|<get-text>(){}[0]
+
+    final fun copy(androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/TextUnit = ..., kotlin/Float = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Shape = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ...): com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.copy|copy(androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.TextUnit;kotlin.Float;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Shape;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle.toString|toString(){}[0]
+}
+
 final class com.davils.kiro.ui.media.videoplayer/VideoPlayerState { // com.davils.kiro.ui.media.videoplayer/VideoPlayerState|null[0]
     constructor <init>(kotlin.time/Duration, kotlin.collections/List<kotlin/Float> = ...) // com.davils.kiro.ui.media.videoplayer/VideoPlayerState.<init>|<init>(kotlin.time.Duration;kotlin.collections.List<kotlin.Float>){}[0]
 
@@ -737,6 +801,7 @@ final class com.davils.kiro.ui.media.videoplayer/VideoPlayerState { // com.davil
     final fun advance(kotlin.time/Duration) // com.davils.kiro.ui.media.videoplayer/VideoPlayerState.advance|advance(kotlin.time.Duration){}[0]
     final fun apply(com.davils.kiro.ui.media.videoplayer/VideoAction) // com.davils.kiro.ui.media.videoplayer/VideoPlayerState.apply|apply(com.davils.kiro.ui.media.videoplayer.VideoAction){}[0]
     final fun buffer(kotlin.time/Duration) // com.davils.kiro.ui.media.videoplayer/VideoPlayerState.buffer|buffer(kotlin.time.Duration){}[0]
+    final fun follow(kotlin.time/Duration, kotlin.time/Duration, kotlin.time/Duration, kotlin/Boolean) // com.davils.kiro.ui.media.videoplayer/VideoPlayerState.follow|follow(kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.Boolean){}[0]
     final fun load(kotlin.time/Duration) // com.davils.kiro.ui.media.videoplayer/VideoPlayerState.load|load(kotlin.time.Duration){}[0]
 }
 
@@ -822,6 +887,20 @@ final class com.davils.kiro.ui.media.videoplayer/VideoPlayerStyle { // com.davil
     final fun toString(): kotlin/String // com.davils.kiro.ui.media.videoplayer/VideoPlayerStyle.toString|toString(){}[0]
 }
 
+final class com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle { // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.layout/ContentScale) // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.layout.ContentScale){}[0]
+
+    final val container // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle.container|{}container[0]
+        final fun <get-container>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle.container.<get-container>|<get-container>(){}[0]
+    final val scale // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle.scale|{}scale[0]
+        final fun <get-scale>(): androidx.compose.ui.layout/ContentScale // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle.scale.<get-scale>|<get-scale>(){}[0]
+
+    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.layout/ContentScale = ...): com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.layout.ContentScale){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle.toString|toString(){}[0]
+}
+
 final val com.davils.kiro.ui.media.android/AndroidStyleKey // com.davils.kiro.ui.media.android/AndroidStyleKey|{}AndroidStyleKey[0]
     final fun <get-AndroidStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.media.android/AndroidStyles> // com.davils.kiro.ui.media.android/AndroidStyleKey.<get-AndroidStyleKey>|<get-AndroidStyleKey>(){}[0]
 final val com.davils.kiro.ui.media.android/com_davils_kiro_ui_media_android_AndroidStyle$stableprop // com.davils.kiro.ui.media.android/com_davils_kiro_ui_media_android_AndroidStyle$stableprop|#static{}com_davils_kiro_ui_media_android_AndroidStyle$stableprop[0]
@@ -843,6 +922,7 @@ final val com.davils.kiro.ui.media.imagezoom/com_davils_kiro_ui_media_imagezoom_
 final val com.davils.kiro.ui.media.iphone/IPhoneStyleKey // com.davils.kiro.ui.media.iphone/IPhoneStyleKey|{}IPhoneStyleKey[0]
     final fun <get-IPhoneStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.media.iphone/IPhoneStyles> // com.davils.kiro.ui.media.iphone/IPhoneStyleKey.<get-IPhoneStyleKey>|<get-IPhoneStyleKey>(){}[0]
 final val com.davils.kiro.ui.media.iphone/com_davils_kiro_ui_media_iphone_IPhoneStyle$stableprop // com.davils.kiro.ui.media.iphone/com_davils_kiro_ui_media_iphone_IPhoneStyle$stableprop|#static{}com_davils_kiro_ui_media_iphone_IPhoneStyle$stableprop[0]
+final val com.davils.kiro.ui.media.playback/com_davils_kiro_ui_media_playback_VideoPlayback$stableprop // com.davils.kiro.ui.media.playback/com_davils_kiro_ui_media_playback_VideoPlayback$stableprop|#static{}com_davils_kiro_ui_media_playback_VideoPlayback$stableprop[0]
 final val com.davils.kiro.ui.media.qrcode/QrCodeStyleKey // com.davils.kiro.ui.media.qrcode/QrCodeStyleKey|{}QrCodeStyleKey[0]
     final fun <get-QrCodeStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.media.qrcode/QrCodeStyles> // com.davils.kiro.ui.media.qrcode/QrCodeStyleKey.<get-QrCodeStyleKey>|<get-QrCodeStyleKey>(){}[0]
 final val com.davils.kiro.ui.media.qrcode/com_davils_kiro_ui_media_qrcode_QrCodeStyle$stableprop // com.davils.kiro.ui.media.qrcode/com_davils_kiro_ui_media_qrcode_QrCodeStyle$stableprop|#static{}com_davils_kiro_ui_media_qrcode_QrCodeStyle$stableprop[0]
@@ -860,6 +940,9 @@ final val com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTex
 final val com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop|#static{}com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop[0]
 final val com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_SignaturePad$stableprop // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_SignaturePad$stableprop|#static{}com_davils_kiro_ui_media_texts_MediaTexts_SignaturePad$stableprop[0]
 final val com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_VideoPlayer$stableprop // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_VideoPlayer$stableprop|#static{}com_davils_kiro_ui_media_texts_MediaTexts_VideoPlayer$stableprop[0]
+final val com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyleKey // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyleKey|{}VideoCaptionsStyleKey[0]
+    final fun <get-VideoCaptionsStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyles> // com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyleKey.<get-VideoCaptionsStyleKey>|<get-VideoCaptionsStyleKey>(){}[0]
+final val com.davils.kiro.ui.media.videocaptions/com_davils_kiro_ui_media_videocaptions_VideoCaptionsStyle$stableprop // com.davils.kiro.ui.media.videocaptions/com_davils_kiro_ui_media_videocaptions_VideoCaptionsStyle$stableprop|#static{}com_davils_kiro_ui_media_videocaptions_VideoCaptionsStyle$stableprop[0]
 final val com.davils.kiro.ui.media.videoplayer/VideoPlayerStyleKey // com.davils.kiro.ui.media.videoplayer/VideoPlayerStyleKey|{}VideoPlayerStyleKey[0]
     final fun <get-VideoPlayerStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.media.videoplayer/VideoPlayerStyles> // com.davils.kiro.ui.media.videoplayer/VideoPlayerStyleKey.<get-VideoPlayerStyleKey>|<get-VideoPlayerStyleKey>(){}[0]
 final val com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoAction_Captions$stableprop // com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoAction_Captions$stableprop|#static{}com_davils_kiro_ui_media_videoplayer_VideoAction_Captions$stableprop[0]
@@ -872,6 +955,9 @@ final val com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videopla
 final val com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoAction_Volume$stableprop // com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoAction_Volume$stableprop|#static{}com_davils_kiro_ui_media_videoplayer_VideoAction_Volume$stableprop[0]
 final val com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoPlayerState$stableprop // com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoPlayerState$stableprop|#static{}com_davils_kiro_ui_media_videoplayer_VideoPlayerState$stableprop[0]
 final val com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoPlayerStyle$stableprop // com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoPlayerStyle$stableprop|#static{}com_davils_kiro_ui_media_videoplayer_VideoPlayerStyle$stableprop[0]
+final val com.davils.kiro.ui.media.videosurface/VideoSurfaceStyleKey // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyleKey|{}VideoSurfaceStyleKey[0]
+    final fun <get-VideoSurfaceStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.media.videosurface/VideoSurfaceStyles> // com.davils.kiro.ui.media.videosurface/VideoSurfaceStyleKey.<get-VideoSurfaceStyleKey>|<get-VideoSurfaceStyleKey>(){}[0]
+final val com.davils.kiro.ui.media.videosurface/com_davils_kiro_ui_media_videosurface_VideoSurfaceStyle$stableprop // com.davils.kiro.ui.media.videosurface/com_davils_kiro_ui_media_videosurface_VideoSurfaceStyle$stableprop|#static{}com_davils_kiro_ui_media_videosurface_VideoSurfaceStyle$stableprop[0]
 
 final fun (com.davils.kiro.ui.media.frame/FrameScope).com.davils.kiro.ui.media.frame/FrameFooter(androidx.compose.ui/Modifier?, kotlin/Function3<androidx.compose.foundation.layout/RowScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.frame/FrameFooter|FrameFooter@com.davils.kiro.ui.media.frame.FrameScope(androidx.compose.ui.Modifier?;kotlin.Function3<androidx.compose.foundation.layout.RowScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun (com.davils.kiro.ui.media.frame/FrameScope).com.davils.kiro.ui.media.frame/FrameHeader(kotlin/String, androidx.compose.ui/Modifier?, kotlin/String?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.frame/FrameHeader|FrameHeader@com.davils.kiro.ui.media.frame.FrameScope(kotlin.String;androidx.compose.ui.Modifier?;kotlin.String?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
@@ -901,6 +987,8 @@ final fun com.davils.kiro.ui.media.iphone/IPhone(androidx.compose.ui.graphics.pa
 final fun com.davils.kiro.ui.media.iphone/IPhone(androidx.compose.ui/Modifier?, com.davils.kiro.ui.media.iphone/IPhoneStyle?, kotlin/Function3<androidx.compose.foundation.layout/BoxScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.iphone/IPhone|IPhone(androidx.compose.ui.Modifier?;com.davils.kiro.ui.media.iphone.IPhoneStyle?;kotlin.Function3<androidx.compose.foundation.layout.BoxScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.iphone/com_davils_kiro_ui_media_iphone_IPhoneStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.iphone/com_davils_kiro_ui_media_iphone_IPhoneStyle$stableprop_getter|com_davils_kiro_ui_media_iphone_IPhoneStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.iphone/iPhoneStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.media.iphone/IPhoneStyle // com.davils.kiro.ui.media.iphone/iPhoneStyle|iPhoneStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.media.playback/com_davils_kiro_ui_media_playback_VideoPlayback$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.playback/com_davils_kiro_ui_media_playback_VideoPlayback$stableprop_getter|com_davils_kiro_ui_media_playback_VideoPlayback$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.media.playback/rememberVideoPlayback(com.davils.kiro.platform.audio.source/MediaSource?, com.davils.kiro.ui.media.videoplayer/VideoPlayerState?, com.davils.kiro.platform.audio.output/AudioOutput?, com.davils.kiro.platform.video.decode/VideoDecoders?, com.davils.kiro.platform.audio.decode/AudioDecoders?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.davils.kiro.ui.media.playback/VideoPlayback // com.davils.kiro.ui.media.playback/rememberVideoPlayback|rememberVideoPlayback(com.davils.kiro.platform.audio.source.MediaSource?;com.davils.kiro.ui.media.videoplayer.VideoPlayerState?;com.davils.kiro.platform.audio.output.AudioOutput?;com.davils.kiro.platform.video.decode.VideoDecoders?;com.davils.kiro.platform.audio.decode.AudioDecoders?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.qrcode/QrCode(kotlin/String, androidx.compose.ui/Modifier?, com.davils.kiro.ui.media.qrcode/QrErrorCorrection?, com.davils.kiro.ui.media.qrcode/QrCodeStyle?, kotlin/Function3<androidx.compose.foundation.layout/BoxScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.qrcode/QrCode|QrCode(kotlin.String;androidx.compose.ui.Modifier?;com.davils.kiro.ui.media.qrcode.QrErrorCorrection?;com.davils.kiro.ui.media.qrcode.QrCodeStyle?;kotlin.Function3<androidx.compose.foundation.layout.BoxScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.qrcode/com_davils_kiro_ui_media_qrcode_QrCodeStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.qrcode/com_davils_kiro_ui_media_qrcode_QrCodeStyle$stableprop_getter|com_davils_kiro_ui_media_qrcode_QrCodeStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.qrcode/qrCodeStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.media.qrcode/QrCodeStyle // com.davils.kiro.ui.media.qrcode/qrCodeStyle|qrCodeStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
@@ -918,6 +1006,9 @@ final fun com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTex
 final fun com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop_getter|com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_SignaturePad$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_SignaturePad$stableprop_getter|com_davils_kiro_ui_media_texts_MediaTexts_SignaturePad$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_VideoPlayer$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_VideoPlayer$stableprop_getter|com_davils_kiro_ui_media_texts_MediaTexts_VideoPlayer$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.media.videocaptions/VideoCaptions(com.davils.kiro.platform.video.caption/Captions, com.davils.kiro.ui.media.videoplayer/VideoPlayerState, androidx.compose.ui/Modifier?, com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle?, kotlin/Function3<com.davils.kiro.platform.video.caption/Caption, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.videocaptions/VideoCaptions|VideoCaptions(com.davils.kiro.platform.video.caption.Captions;com.davils.kiro.ui.media.videoplayer.VideoPlayerState;androidx.compose.ui.Modifier?;com.davils.kiro.ui.media.videocaptions.VideoCaptionsStyle?;kotlin.Function3<com.davils.kiro.platform.video.caption.Caption,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.media.videocaptions/com_davils_kiro_ui_media_videocaptions_VideoCaptionsStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.videocaptions/com_davils_kiro_ui_media_videocaptions_VideoCaptionsStyle$stableprop_getter|com_davils_kiro_ui_media_videocaptions_VideoCaptionsStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.media.videocaptions/videoCaptionsStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.media.videocaptions/VideoCaptionsStyle // com.davils.kiro.ui.media.videocaptions/videoCaptionsStyle|videoCaptionsStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.videoplayer/VideoControls(com.davils.kiro.ui.media.videoplayer/VideoPlayerState, kotlin/Function1<com.davils.kiro.ui.media.videoplayer/VideoAction, kotlin/Unit>, androidx.compose.ui/Modifier?, kotlin/Boolean, com.davils.kiro.ui.media.videoplayer/VideoPlayerStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.videoplayer/VideoControls|VideoControls(com.davils.kiro.ui.media.videoplayer.VideoPlayerState;kotlin.Function1<com.davils.kiro.ui.media.videoplayer.VideoAction,kotlin.Unit>;androidx.compose.ui.Modifier?;kotlin.Boolean;com.davils.kiro.ui.media.videoplayer.VideoPlayerStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.videoplayer/VideoPlayer(com.davils.kiro.ui.media.videoplayer/VideoPlayerState, kotlin/Function1<com.davils.kiro.ui.media.videoplayer/VideoAction, kotlin/Unit>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.media.videoplayer/VideoPlayerStyle?, kotlin/Function3<androidx.compose.foundation.layout/BoxScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Function3<androidx.compose.foundation.layout/BoxScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.videoplayer/VideoPlayer|VideoPlayer(com.davils.kiro.ui.media.videoplayer.VideoPlayerState;kotlin.Function1<com.davils.kiro.ui.media.videoplayer.VideoAction,kotlin.Unit>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.media.videoplayer.VideoPlayerStyle?;kotlin.Function3<androidx.compose.foundation.layout.BoxScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Function3<androidx.compose.foundation.layout.BoxScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoAction_Captions$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoAction_Captions$stableprop_getter|com_davils_kiro_ui_media_videoplayer_VideoAction_Captions$stableprop_getter(){}[0]
@@ -932,3 +1023,7 @@ final fun com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videopla
 final fun com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoPlayerStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.videoplayer/com_davils_kiro_ui_media_videoplayer_VideoPlayerStyle$stableprop_getter|com_davils_kiro_ui_media_videoplayer_VideoPlayerStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.videoplayer/rememberVideoPlayerState(kotlin.time/Duration, androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.media.videoplayer/VideoPlayerState // com.davils.kiro.ui.media.videoplayer/rememberVideoPlayerState|rememberVideoPlayerState(kotlin.time.Duration;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.videoplayer/videoPlayerStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.media.videoplayer/VideoPlayerStyle // com.davils.kiro.ui.media.videoplayer/videoPlayerStyle|videoPlayerStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.media.videosurface/VideoSurface(com.davils.kiro.platform.video.play/VideoPlayer, androidx.compose.ui/Modifier?, kotlin/String?, com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.videosurface/VideoSurface|VideoSurface(com.davils.kiro.platform.video.play.VideoPlayer;androidx.compose.ui.Modifier?;kotlin.String?;com.davils.kiro.ui.media.videosurface.VideoSurfaceStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.media.videosurface/com_davils_kiro_ui_media_videosurface_VideoSurfaceStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.videosurface/com_davils_kiro_ui_media_videosurface_VideoSurfaceStyle$stableprop_getter|com_davils_kiro_ui_media_videosurface_VideoSurfaceStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.media.videosurface/videoSurfaceStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle // com.davils.kiro.ui.media.videosurface/videoSurfaceStyle|videoSurfaceStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final suspend fun (com.davils.kiro.platform.video.frame/VideoFrame).com.davils.kiro.ui.media.videosurface/toImageBitmap(): androidx.compose.ui.graphics/ImageBitmap? // com.davils.kiro.ui.media.videosurface/toImageBitmap|toImageBitmap@com.davils.kiro.platform.video.frame.VideoFrame(){}[0]

@@ -19,12 +19,13 @@ package com.davils.kiro.ui.media
 import com.davils.kiro.ui.media.fixture.ValueSample
 import com.davils.kiro.ui.media.fixture.deviceSamples
 import com.davils.kiro.ui.media.fixture.mediaSamples
+import com.davils.kiro.ui.media.fixture.videoSamples
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldStartWith
 
-private fun samples(): List<ValueSample> = deviceSamples() + mediaSamples()
+private fun samples(): List<ValueSample> = listOf(deviceSamples(), mediaSamples(), videoSamples()).flatten()
 
 class ValueTypesTest : FunSpec({
     context("every value type") {

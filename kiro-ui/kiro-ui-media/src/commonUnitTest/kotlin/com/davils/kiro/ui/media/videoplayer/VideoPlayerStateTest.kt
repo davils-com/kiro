@@ -14,9 +14,12 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.media.videoplayer
 
 import com.davils.kiro.ui.core.typography.clockOf
+import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration
@@ -47,6 +50,15 @@ class VideoPlayerStateTest : FunSpec({
         listOf(VideoAction.Mute, VideoAction.Captions, VideoAction.Fullscreen).forEach(state::apply)
 
         "${state.isMuted} ${state.areCaptionsShown} ${state.isFullscreen}" shouldBe "true true true"
+    }
+
+    test("takes over where a playback engine is, within its video") {
+        val state = VideoPlayerState(duration = Duration.ZERO)
+        state.follow(duration = 2.minutes, position = 3.minutes, buffered = 1.minutes, isPlaying = true)
+
+        "${state.duration} ${state.position} ${state.buffered} ${state.isPlaying}" shouldBe "2m 2m 1m true"
+        state.follow(duration = (-1).seconds, position = 1.seconds, buffered = 1.seconds, isPlaying = false)
+        "${state.duration} ${state.position} ${state.isPlaying}" shouldBe "0s 0s false"
     }
 
     test("keeps a seek, the volume and the speed within their bounds") {

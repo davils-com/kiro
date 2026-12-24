@@ -25,15 +25,16 @@ import kotlin.time.Duration
 
 /**
  * The state of a [VideoPlayer]: the length of the video, the position, how far it is loaded and the choices of the
- * controls. It plays nothing: the caller moves it on with [advance] and [buffer] as its playback reports, and hands the
- * actions of the controls to [apply] and to its playback.
+ * controls. It plays nothing: a [VideoPlayback][com.davils.kiro.ui.media.playback.VideoPlayback] connects it with a
+ * player of Kiro. With another one the caller moves it on with [follow], or with [advance] and [buffer], as its
+ * playback reports, and hands the actions of the controls to [apply] and to its playback.
  *
  * @param duration the length of the video.
- * @param rates the speeds the menu of speeds offers, as factors of the normal speed.
+ * @property rates the speeds the menu of speeds offers, as factors of the normal speed.
  * @since 1.0.0
  */
 @Stable
-public class VideoPlayerState(duration: Duration, rates: List<Float> = DEFAULT_RATES) {
+public class VideoPlayerState(duration: Duration, public val rates: List<Float> = DEFAULT_RATES) {
     /**
      * The length of the video.
      *
@@ -41,13 +42,6 @@ public class VideoPlayerState(duration: Duration, rates: List<Float> = DEFAULT_R
      */
     public var duration: Duration by mutableStateOf(duration.coerceAtLeast(Duration.ZERO))
         private set
-
-    /**
-     * The speeds the menu of speeds offers.
-     *
-     * @since 1.0.0
-     */
-    public val rates: List<Float> = rates
 
     /**
      * The position in the video.
@@ -160,6 +154,22 @@ public class VideoPlayerState(duration: Duration, rates: List<Float> = DEFAULT_R
      */
     public fun buffer(until: Duration) {
         buffered = clamped(until)
+    }
+
+    /**
+     * Takes over where a playback engine really is.
+     *
+     * @param duration the length of the video.
+     * @param position the position in it, kept within the video.
+     * @param buffered how far it is loaded, kept within the video.
+     * @param isPlaying whether the engine is playing or about to.
+     * @since 1.0.0
+     */
+    public fun follow(duration: Duration, position: Duration, buffered: Duration, isPlaying: Boolean) {
+        this.duration = duration.coerceAtLeast(Duration.ZERO)
+        this.position = clamped(position)
+        this.buffered = clamped(buffered)
+        this.isPlaying = isPlaying
     }
 
     /**

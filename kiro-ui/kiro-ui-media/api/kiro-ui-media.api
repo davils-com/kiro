@@ -344,6 +344,22 @@ public final class com/davils/kiro/ui/media/iphone/IPhoneStylesKt {
 	public static final fun iPhoneStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/media/iphone/IPhoneStyle;
 }
 
+public final class com/davils/kiro/ui/media/playback/VideoPlayback {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/media/videoplayer/VideoPlayerState;Lcom/davils/kiro/platform/video/play/VideoPlayer;)V
+	public final fun follow (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getFailure ()Lcom/davils/kiro/platform/video/VideoFailure;
+	public final fun getPlayer ()Lcom/davils/kiro/platform/video/play/VideoPlayer;
+	public final fun getState ()Lcom/davils/kiro/ui/media/videoplayer/VideoPlayerState;
+	public final fun isWaiting ()Z
+	public final fun load (Lcom/davils/kiro/platform/audio/source/MediaSource;)V
+	public final fun onAction (Lcom/davils/kiro/ui/media/videoplayer/VideoAction;)V
+}
+
+public final class com/davils/kiro/ui/media/playback/VideoPlaybacksKt {
+	public static final fun rememberVideoPlayback (Lcom/davils/kiro/platform/audio/source/MediaSource;Lcom/davils/kiro/ui/media/videoplayer/VideoPlayerState;Lcom/davils/kiro/platform/audio/output/AudioOutput;Lcom/davils/kiro/platform/video/decode/VideoDecoders;Lcom/davils/kiro/platform/audio/decode/AudioDecoders;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/media/playback/VideoPlayback;
+}
+
 public final class com/davils/kiro/ui/media/qrcode/QrCodeKt {
 	public static final fun QrCode (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/media/qrcode/QrErrorCorrection;Lcom/davils/kiro/ui/media/qrcode/QrCodeStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
@@ -530,6 +546,43 @@ public final class com/davils/kiro/ui/media/signaturepad/SignatureStroke {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/ui/media/videocaptions/VideoCaptionsKt {
+	public static final fun VideoCaptions (Lcom/davils/kiro/platform/video/caption/Captions;Lcom/davils/kiro/ui/media/videoplayer/VideoPlayerState;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/media/videocaptions/VideoCaptionsStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/media/videocaptions/VideoCaptionsStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Landroidx/compose/ui/text/TextStyle;JJFJLandroidx/compose/ui/graphics/Shape;FFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-p9GJbqM (Landroidx/compose/ui/text/TextStyle;JJFJLandroidx/compose/ui/graphics/Shape;FFF)Lcom/davils/kiro/ui/media/videocaptions/VideoCaptionsStyle;
+	public static synthetic fun copy-p9GJbqM$default (Lcom/davils/kiro/ui/media/videocaptions/VideoCaptionsStyle;Landroidx/compose/ui/text/TextStyle;JJFJLandroidx/compose/ui/graphics/Shape;FFFILjava/lang/Object;)Lcom/davils/kiro/ui/media/videocaptions/VideoCaptionsStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getHeightShare ()F
+	public final fun getLargestTextSize-XSAIIZE ()J
+	public final fun getPaddingHorizontal-D9Ej5fM ()F
+	public final fun getPaddingVertical-D9Ej5fM ()F
+	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getText ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/media/videocaptions/VideoCaptionsStyles {
+	public static final field Companion Lcom/davils/kiro/ui/media/videocaptions/VideoCaptionsStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/media/videocaptions/VideoCaptionsStyle;
+}
+
+public final class com/davils/kiro/ui/media/videocaptions/VideoCaptionsStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/media/videocaptions/VideoCaptionsStyles;
+}
+
+public final class com/davils/kiro/ui/media/videocaptions/VideoCaptionsStylesKt {
+	public static final fun getVideoCaptionsStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun videoCaptionsStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/media/videocaptions/VideoCaptionsStyle;
+}
+
 public abstract interface class com/davils/kiro/ui/media/videoplayer/VideoAction {
 }
 
@@ -615,6 +668,7 @@ public final class com/davils/kiro/ui/media/videoplayer/VideoPlayerState {
 	public final fun advance-LRDsOJo (J)V
 	public final fun apply (Lcom/davils/kiro/ui/media/videoplayer/VideoAction;)V
 	public final fun buffer-LRDsOJo (J)V
+	public final fun follow-2d-g_3Q (JJJZ)V
 	public final fun getAreCaptionsShown ()Z
 	public final fun getBuffered-UwyO8pc ()J
 	public final fun getDuration-UwyO8pc ()J
@@ -691,5 +745,39 @@ public final class com/davils/kiro/ui/media/videoplayer/VideoPlayerStyles$Compan
 public final class com/davils/kiro/ui/media/videoplayer/VideoPlayerStylesKt {
 	public static final fun getVideoPlayerStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
 	public static final fun videoPlayerStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/media/videoplayer/VideoPlayerStyle;
+}
+
+public final class com/davils/kiro/ui/media/videosurface/VideoFramesKt {
+	public static final fun toImageBitmap (Lcom/davils/kiro/platform/video/frame/VideoFrame;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/ui/media/videosurface/VideoSurfaceKt {
+	public static final fun VideoSurface (Lcom/davils/kiro/platform/video/play/VideoPlayer;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/davils/kiro/ui/media/videosurface/VideoSurfaceStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/media/videosurface/VideoSurfaceStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLandroidx/compose/ui/layout/ContentScale;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-DxMtmZc (JLandroidx/compose/ui/layout/ContentScale;)Lcom/davils/kiro/ui/media/videosurface/VideoSurfaceStyle;
+	public static synthetic fun copy-DxMtmZc$default (Lcom/davils/kiro/ui/media/videosurface/VideoSurfaceStyle;JLandroidx/compose/ui/layout/ContentScale;ILjava/lang/Object;)Lcom/davils/kiro/ui/media/videosurface/VideoSurfaceStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getScale ()Landroidx/compose/ui/layout/ContentScale;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/media/videosurface/VideoSurfaceStyles {
+	public static final field Companion Lcom/davils/kiro/ui/media/videosurface/VideoSurfaceStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/media/videosurface/VideoSurfaceStyle;
+}
+
+public final class com/davils/kiro/ui/media/videosurface/VideoSurfaceStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/media/videosurface/VideoSurfaceStyles;
+}
+
+public final class com/davils/kiro/ui/media/videosurface/VideoSurfaceStylesKt {
+	public static final fun getVideoSurfaceStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun videoSurfaceStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/media/videosurface/VideoSurfaceStyle;
 }
 
