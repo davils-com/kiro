@@ -467,6 +467,10 @@ public final class com/davils/kiro/ui/core/focus/InputModality {
 	public final fun onPointer ()V
 }
 
+public final class com/davils/kiro/ui/core/focus/SelectableContentKt {
+	public static final fun SelectableContent (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/davils/kiro/ui/core/motion/AmbientMotion {
 	public static final field $stable I
 	public fun <init> ()V

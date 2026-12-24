@@ -62,6 +62,9 @@ public fun InteractionSource.collectIsFocusVisibleAsState(): State<Boolean> {
  * Marks an element that takes text, so that [InputModality.isTextInput] knows the keys that type into it. Every text
  * field of Kiro has it; a text field of Compose Foundation needs it, in front of the field.
  *
+ * In a browser it also holds the last line of a text while that line is empty. Chrome and Safari name the end of the
+ * line before as the place of the cursor there, so that Compose writes on the wrong line.
+ *
  * @return the modifier.
  * @since 1.0.0
  */

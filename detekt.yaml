@@ -231,6 +231,11 @@ style:
         reason: 'Kiro never uses Material. Build on Compose Foundation and the theme of Kiro.'
       - value: 'androidx.compose.material.icons.*'
         reason: 'Kiro never uses Material icons. Use the Lucide icons of kiro-ui-icons.'
+      - value: 'androidx.compose.foundation.text.selection.SelectionContainer'
+        reason: 'It is a stop of the Tab key that nobody sees. Use SelectableContent of kiro-ui-core.'
+    # SelectableContent is the SelectionContainer of Compose without that stop.
+    excludes:
+      - '**/ui/core/focus/SelectableContent.kt'
 
 naming:
   # Composable functions are nouns in PascalCase, as Compose requires.
