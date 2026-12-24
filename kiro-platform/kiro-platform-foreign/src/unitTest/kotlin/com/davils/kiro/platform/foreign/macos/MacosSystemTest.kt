@@ -31,6 +31,8 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val ANSWER: Int = 42
 
+private const val LONG: Int = 5_000
+
 private const val WAIT: Long = 5
 
 private const val YES: Byte = 1
@@ -63,6 +65,18 @@ class MacosSystemTest : FunSpec({
             }
             loop.close()
             loop.isOpen shouldBe false
+        }
+    }
+
+    test("a text is read whole or cut, and what is no text is none").config(enabled = isMacosSystemTest) {
+        val long = "ä日😀\u0000".repeat(LONG)
+
+        ObjectiveC.pooled {
+            ObjectiveC.text(ObjectiveC.string(long)) shouldBe long
+            ObjectiveC.text(ObjectiveC.string(long), limit = 2) shouldBe "ä日"
+            ObjectiveC.text(ObjectiveC.string("")) shouldBe ""
+            ObjectiveC.text(ObjectiveC.array(emptyList())) shouldBe null
+            ObjectiveC.text(MemorySegment.NULL) shouldBe null
         }
     }
 

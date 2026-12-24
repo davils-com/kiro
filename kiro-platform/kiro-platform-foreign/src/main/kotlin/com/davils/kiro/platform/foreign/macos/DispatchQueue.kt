@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kiro.platform.foreign.macos
 
 import com.davils.kiro.platform.foreign.Foreign
@@ -47,12 +45,14 @@ public class DispatchQueue private constructor(public val queue: MemorySegment) 
     /**
      * Runs an action on the queue, `dispatch_async_f`.
      *
+     * @param isRequired whether the action is queued however many wait, such as one that gives something back.
      * @param action the action; what it throws is contained.
      * @return whether the action was queued, `false` once the queue is closed or too many actions wait.
      * @since 1.0.0
      */
-    public fun async(action: () -> Unit): Boolean {
-        if (isClosed || pending.size >= MAX_PENDING) return false
+    public fun async(isRequired: Boolean = false, action: () -> Unit): Boolean {
+        val isFull = pending.size >= MAX_PENDING && !isRequired
+        if (isClosed || isFull) return false
         val id = ids.incrementAndGet()
         pending[id] = action
         Foreign.run(symbol("dispatch_async_f"), listOf(queue, MemorySegment.ofAddress(id), work))
@@ -113,6 +113,15 @@ public class DispatchQueue private constructor(public val queue: MemorySegment) 
             }
             return queue.takeUnless(ObjectiveC::isNil)?.let(::DispatchQueue)
         }
+
+        /**
+         * Returns the queue of the main thread, which runs its actions once a user interface runs there. Closing it
+         * only keeps this object from taking more actions.
+         *
+         * @return the queue.
+         * @since 1.0.0
+         */
+        public fun main(): DispatchQueue = DispatchQueue(symbol("_dispatch_main_q"))
 
         private fun symbol(name: String): MemorySegment = system.find(name).orElseThrow()
     }

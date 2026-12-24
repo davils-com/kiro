@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kiro.platform.foreign
 
 import com.davils.kore.core.annotation.DavilsInternal
@@ -34,14 +32,16 @@ import kotlin.reflect.KClass
 import java.lang.invoke.MethodHandle as ForeignHandle
 
 /**
- * Calls native functions through the foreign function API of the JDK. Integers are passed as `Int` or `Long`, every
- * other argument as a pointer.
+ * Calls native functions through the foreign function API of the JDK. Integers are passed as `Int` or `Long`,
+ * structures of numbers as [ForeignRecord], every other argument as a pointer.
  *
  * @since 1.0.0
  */
 @DavilsInternal
 @DavilsPlatformBinding
 public object Foreign {
+    private const val LONGEST_TEXT: Int = 4_096
+
     private val handles: MutableMap<Pair<MemorySegment, FunctionDescriptor>, ForeignHandle> = ConcurrentHashMap()
 
     private val layouts: Map<KClass<*>, MemoryLayout> =
@@ -118,6 +118,17 @@ public object Foreign {
         result(function = function, layout = ValueLayout.JAVA_LONG, arguments = arguments)
 
     /**
+     * Calls a function that returns a floating point number of 64 bits.
+     *
+     * @param function the address of the function.
+     * @param arguments its arguments.
+     * @return the result.
+     * @since 1.0.0
+     */
+    public fun double(function: MemorySegment, arguments: List<Any>): Double =
+        result(function = function, layout = ValueLayout.JAVA_DOUBLE, arguments = arguments)
+
+    /**
      * Calls a function that returns a pointer.
      *
      * @param function the address of the function.
@@ -155,22 +166,55 @@ public object Foreign {
     /**
      * Makes a function of Kiro callable by native code for as long as the process runs.
      *
+     * An exception that left it would end the process, so none does. Native code gets the refusal instead, and an
+     * error of the JVM, such as a lack of memory, goes to the uncaught exception handler of the thread.
+     *
      * @param parameters the layouts of the arguments.
      * @param result the layout of the result, or `null` for none.
+     * @param refusal what native code gets when the function throws or returns nothing, or `null` for zero.
      * @param action the function.
      * @return the address native code calls.
+     * @throws IllegalArgumentException if the refusal does not fit the result.
      * @since 1.0.0
      */
     public fun callback(
         parameters: List<MemoryLayout>,
         result: MemoryLayout? = null,
+        refusal: Any? = null,
         action: ForeignCallback,
     ): MemorySegment {
         val inner = descriptorOf(parameters)
         val descriptor = result?.let(inner::changeReturnLayout) ?: inner
-        val collecting = calling.bindTo(action).asCollector(objects, parameters.size)
-        val handle = collecting.asType(descriptor.toMethodType())
-        return Linker.nativeLinker().upcallStub(handle, descriptor, Arena.global())
+        val type = descriptor.toMethodType()
+        val contained = ContainedCallback(action = action, result = type.returnType(), refusal = refusal)
+        val collecting = calling.bindTo(contained).asCollector(objects, parameters.size)
+        return Linker.nativeLinker().upcallStub(collecting.asType(type), descriptor, Arena.global())
+    }
+
+    /**
+     * Reads a text of native code in UTF-8 that ends with a zero. A longer one is cut.
+     *
+     * @param address where the text begins.
+     * @param limit how many bytes are read at most.
+     * @return the text, or `null` for no address.
+     * @since 1.0.0
+     */
+    public fun text(address: MemorySegment, limit: Int = LONGEST_TEXT): String? {
+        if (address.address() == 0L) return null
+        return ForeignText.narrow(address.reinterpret(limit.toLong()))
+    }
+
+    /**
+     * Reads a text of Windows in UTF-16 that ends with a zero. A longer one is cut.
+     *
+     * @param address where the text begins.
+     * @param limit how many characters are read at most.
+     * @return the text, or `null` for no address.
+     * @since 1.0.0
+     */
+    public fun wideText(address: MemorySegment, limit: Int = LONGEST_TEXT): String? {
+        if (address.address() == 0L) return null
+        return ForeignText.wide(address.reinterpret(limit.toLong() * Char.SIZE_BYTES))
     }
 
     private inline fun <reified T : Any> result(
@@ -187,11 +231,13 @@ public object Foreign {
         val handle = handles.computeIfAbsent(function to descriptor) {
             Linker.nativeLinker().downcallHandle(function, descriptor)
         }
-        return handle.invokeWithArguments(arguments)
+        val passed = arguments.map { argument -> (argument as? ForeignRecord)?.content ?: argument }
+        return handle.invokeWithArguments(passed)
     }
 
     private fun descriptorOf(parameters: List<MemoryLayout>): FunctionDescriptor =
         parameters.fold(FunctionDescriptor.ofVoid()) { found, layout -> found.appendArgumentLayouts(layout) }
 
-    private fun layoutOf(argument: Any): MemoryLayout = layouts[argument::class] ?: ValueLayout.ADDRESS
+    private fun layoutOf(argument: Any): MemoryLayout =
+        (argument as? ForeignRecord)?.layout ?: layouts[argument::class] ?: ValueLayout.ADDRESS
 }

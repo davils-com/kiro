@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kiro.platform.foreign
 
 import com.davils.kore.core.annotation.DavilsInternal
@@ -28,7 +26,8 @@ import com.davils.kore.core.annotation.DavilsInternal
 @DavilsInternal
 public fun interface ForeignCallback {
     /**
-     * Answers a call of native code. What it throws ends the process, so it contains every failure itself.
+     * Answers a call of native code. What it throws never reaches native code, which gets the refusal of
+     * [Foreign.callback] instead.
      *
      * @param arguments the arguments, as [Foreign.callback] describes them.
      * @return the answer, or `null` for a function without one.

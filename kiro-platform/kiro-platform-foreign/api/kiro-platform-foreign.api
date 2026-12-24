@@ -1,18 +1,38 @@
+public final class com/davils/kiro/platform/foreign/BuildingKt {
+	public static final fun builtOn (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+}
+
 public final class com/davils/kiro/platform/foreign/Foreign {
 	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/Foreign;
-	public final fun callback (Ljava/util/List;Ljava/lang/foreign/MemoryLayout;Lcom/davils/kiro/platform/foreign/ForeignCallback;)Ljava/lang/foreign/MemorySegment;
-	public static synthetic fun callback$default (Lcom/davils/kiro/platform/foreign/Foreign;Ljava/util/List;Ljava/lang/foreign/MemoryLayout;Lcom/davils/kiro/platform/foreign/ForeignCallback;ILjava/lang/Object;)Ljava/lang/foreign/MemorySegment;
+	public final fun callback (Ljava/util/List;Ljava/lang/foreign/MemoryLayout;Ljava/lang/Object;Lcom/davils/kiro/platform/foreign/ForeignCallback;)Ljava/lang/foreign/MemorySegment;
+	public static synthetic fun callback$default (Lcom/davils/kiro/platform/foreign/Foreign;Ljava/util/List;Ljava/lang/foreign/MemoryLayout;Ljava/lang/Object;Lcom/davils/kiro/platform/foreign/ForeignCallback;ILjava/lang/Object;)Ljava/lang/foreign/MemorySegment;
 	public final fun checked (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)Lcom/davils/kiro/platform/foreign/ForeignResult;
+	public final fun double (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)D
 	public final fun integer (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)I
 	public final fun isAllowed ()Z
 	public final fun library (Ljava/lang/String;)Ljava/lang/foreign/SymbolLookup;
 	public final fun long (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)J
 	public final fun pointer (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)Ljava/lang/foreign/MemorySegment;
 	public final fun run (Ljava/lang/foreign/MemorySegment;Ljava/util/List;)V
+	public final fun text (Ljava/lang/foreign/MemorySegment;I)Ljava/lang/String;
+	public static synthetic fun text$default (Lcom/davils/kiro/platform/foreign/Foreign;Ljava/lang/foreign/MemorySegment;IILjava/lang/Object;)Ljava/lang/String;
+	public final fun wideText (Ljava/lang/foreign/MemorySegment;I)Ljava/lang/String;
+	public static synthetic fun wideText$default (Lcom/davils/kiro/platform/foreign/Foreign;Ljava/lang/foreign/MemorySegment;IILjava/lang/Object;)Ljava/lang/String;
 }
 
 public abstract interface class com/davils/kiro/platform/foreign/ForeignCallback {
 	public abstract fun call ([Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/foreign/ForeignRecord {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/ForeignRecord$Companion;
+	public synthetic fun <init> (Ljava/lang/foreign/ValueLayout;ILjava/lang/foreign/MemorySegment;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/ForeignRecord$Companion {
+	public final fun ofWords (Ljava/util/List;)Lcom/davils/kiro/platform/foreign/ForeignRecord;
 }
 
 public final class com/davils/kiro/platform/foreign/ForeignResult {
@@ -20,6 +40,24 @@ public final class com/davils/kiro/platform/foreign/ForeignResult {
 	public final fun getError ()I
 	public final fun getValue ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/platform/foreign/NativeBytes {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/NativeBytes$Companion;
+	public fun <init> (JLkotlin/time/TimeSource;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function5;)V
+	public synthetic fun <init> (JLkotlin/time/TimeSource;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function5;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun close ()V
+	public final fun getHandle ()Ljava/lang/foreign/MemorySegment;
+	public final fun getLostAt ()Ljava/lang/Long;
+	public final fun getSize ()J
+	public final fun isOverdue ()Z
+	public final fun read (JLjava/lang/foreign/MemorySegment;)I
+	public final fun serve-0E7RQCE (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun serve-0E7RQCE$default (Lcom/davils/kiro/platform/foreign/NativeBytes;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/foreign/NativeBytes$Companion {
+	public final fun of (Ljava/lang/foreign/MemorySegment;)Lcom/davils/kiro/platform/foreign/NativeBytes;
 }
 
 public final class com/davils/kiro/platform/foreign/SystemLocale {
@@ -296,6 +334,42 @@ public final class com/davils/kiro/platform/foreign/linux/FlatpakSandbox {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/platform/foreign/linux/GStreamer {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/linux/GStreamer;
+	public final fun feed (Ljava/lang/foreign/MemorySegment;Lcom/davils/kiro/platform/foreign/NativeBytes;)V
+	public final fun forget (Lcom/davils/kiro/platform/foreign/NativeBytes;)V
+	public final fun integer (Ljava/lang/String;[Ljava/lang/Object;)I
+	public final fun isReady ()Z
+	public final fun long (Ljava/lang/String;[Ljava/lang/Object;)J
+	public final fun pointer (Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/foreign/MemorySegment;
+	public final fun run (Ljava/lang/String;[Ljava/lang/Object;)V
+}
+
+public final class com/davils/kiro/platform/foreign/linux/GStreamerPipeline {
+	public static final field CHANGE Ljava/lang/String;
+	public static final field DROP Ljava/lang/String;
+	public static final field ERROR I
+	public static final field FLUSH_BEFORE I
+	public static final field FLUSH_EXACT I
+	public static final field FORGET Ljava/lang/String;
+	public static final field KIND_PLACE J
+	public static final field MESSAGES I
+	public static final field NOTHING I
+	public static final field PATIENCE J
+	public static final field PLAYING I
+	public static final field TAG I
+	public static final field TIME I
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/NativeBytes;)V
+	public final fun change (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun close ()V
+	public final fun isOver ()Z
+	public final fun length-FghU774 ()Lkotlin/time/Duration;
+	public final fun seek-VtjQ1oo (JZ)V
+	public final fun start ()V
+	public final fun take (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun videoCodec ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kiro/platform/foreign/linux/LinuxSystem {
 	public abstract fun followClock (Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
 }
@@ -322,6 +396,11 @@ public final class com/davils/kiro/platform/foreign/macos/CocoaSystem : com/davi
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/platform/foreign/macos/Completions {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/macos/Completions;
+	public final fun of (Lkotlin/jvm/functions/Function2;)Ljava/lang/foreign/MemorySegment;
+}
+
 public final class com/davils/kiro/platform/foreign/macos/CoreFoundation {
 	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/macos/CoreFoundation;
 	public final fun constant (Ljava/lang/foreign/SymbolLookup;Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
@@ -343,7 +422,8 @@ public final class com/davils/kiro/platform/foreign/macos/CoreFoundation {
 public final class com/davils/kiro/platform/foreign/macos/DispatchQueue : java/lang/AutoCloseable {
 	public static final field Companion Lcom/davils/kiro/platform/foreign/macos/DispatchQueue$Companion;
 	public synthetic fun <init> (Ljava/lang/foreign/MemorySegment;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun async (Lkotlin/jvm/functions/Function0;)Z
+	public final fun async (ZLkotlin/jvm/functions/Function0;)Z
+	public static synthetic fun async$default (Lcom/davils/kiro/platform/foreign/macos/DispatchQueue;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)Z
 	public fun close ()V
 	public final fun getQueue ()Ljava/lang/foreign/MemorySegment;
 	public fun toString ()Ljava/lang/String;
@@ -352,6 +432,7 @@ public final class com/davils/kiro/platform/foreign/macos/DispatchQueue : java/l
 public final class com/davils/kiro/platform/foreign/macos/DispatchQueue$Companion {
 	public final fun create (Ljava/lang/String;Z)Lcom/davils/kiro/platform/foreign/macos/DispatchQueue;
 	public static synthetic fun create$default (Lcom/davils/kiro/platform/foreign/macos/DispatchQueue$Companion;Ljava/lang/String;ZILjava/lang/Object;)Lcom/davils/kiro/platform/foreign/macos/DispatchQueue;
+	public final fun main ()Lcom/davils/kiro/platform/foreign/macos/DispatchQueue;
 }
 
 public final class com/davils/kiro/platform/foreign/macos/FakeLoginItems : com/davils/kiro/platform/foreign/macos/LoginItems {
@@ -460,20 +541,37 @@ public final class com/davils/kiro/platform/foreign/macos/NotificationCenter : j
 
 public final class com/davils/kiro/platform/foreign/macos/ObjectiveC {
 	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/macos/ObjectiveC;
+	public final fun amend (Ljava/lang/foreign/MemorySegment;Lcom/davils/kiro/platform/foreign/macos/ObjectiveMethod;)Z
 	public final fun array (Ljava/util/List;)Ljava/lang/foreign/MemorySegment;
 	public final fun ask (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/foreign/MemorySegment;
+	public final fun autoreleased (Ljava/lang/foreign/MemorySegment;)Ljava/lang/foreign/MemorySegment;
 	public final fun block (Ljava/lang/foreign/MemorySegment;)Ljava/lang/foreign/MemorySegment;
+	public final fun block (Ljava/lang/foreign/MemorySegment;JLjava/lang/foreign/Arena;)Ljava/lang/foreign/MemorySegment;
+	public final fun decimal (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;)D
+	public final fun extend (Ljava/lang/String;Ljava/lang/foreign/MemorySegment;Ljava/util/List;)Ljava/lang/foreign/MemorySegment;
 	public final fun flag (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;[Ljava/lang/Object;)Z
+	public final fun inherited (Ljava/lang/foreign/MemorySegment;Ljava/lang/foreign/MemorySegment;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/foreign/MemorySegment;
 	public final fun isNil (Ljava/lang/foreign/MemorySegment;)Z
 	public final fun number (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;)J
 	public final fun pooled (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public final fun release (Ljava/lang/foreign/MemorySegment;)V
 	public final fun run (Ljava/lang/foreign/MemorySegment;[Ljava/lang/Object;)V
 	public final fun selector (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
 	public final fun string (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
 	public final fun subclass (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/lang/foreign/MemorySegment;
+	public final fun tagOf (Ljava/lang/foreign/MemorySegment;)J
 	public final fun tell (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;[Ljava/lang/Object;)V
-	public final fun text (Ljava/lang/foreign/MemorySegment;)Ljava/lang/String;
+	public final fun text (Ljava/lang/foreign/MemorySegment;I)Ljava/lang/String;
+	public static synthetic fun text$default (Lcom/davils/kiro/platform/foreign/macos/ObjectiveC;Ljava/lang/foreign/MemorySegment;IILjava/lang/Object;)Ljava/lang/String;
 	public final fun type (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
+}
+
+public final class com/davils/kiro/platform/foreign/macos/ObjectiveMethod {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/foreign/MemorySegment;)V
+	public final fun getFunction ()Ljava/lang/foreign/MemorySegment;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getTypes ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/platform/foreign/macos/PathStatus : java/lang/Enum {
@@ -556,6 +654,26 @@ public final class com/davils/kiro/platform/foreign/macos/SleepAssertion : java/
 	public final fun getType ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;
 	public static fun values ()[Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/ComObject {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/windows/ComObject$Companion;
+	public synthetic fun <init> (Ljava/lang/foreign/MemorySegment;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun ask (I[Ljava/lang/Object;)Lcom/davils/kiro/platform/foreign/windows/ComObject;
+	public final fun call (I[Ljava/lang/Object;)V
+	public final fun close ()V
+	public final fun getAddress ()Ljava/lang/foreign/MemorySegment;
+	public final fun use (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/ComObject$Companion {
+	public final fun asked (Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/platform/foreign/windows/ComObject;
+	public final fun clear (Ljava/lang/foreign/MemorySegment;)V
+	public final fun create (Ljava/lang/String;Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/windows/ComObject;
+	public final fun free (Ljava/lang/foreign/MemorySegment;)V
+	public final fun idOf (Ljava/lang/foreign/Arena;Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
+	public final fun of (Ljava/lang/foreign/MemorySegment;)Lcom/davils/kiro/platform/foreign/windows/ComObject;
+	public final fun prepare ()Z
 }
 
 public final class com/davils/kiro/platform/foreign/windows/ConnectivityCost : java/lang/Enum {
@@ -663,6 +781,37 @@ public final class com/davils/kiro/platform/foreign/windows/FakeWindowsSystem : 
 	public fun timeZone ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 	public fun window (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/WindowScope;Lcom/davils/kiro/platform/foreign/windows/MessageHandler;)Lcom/davils/kiro/platform/foreign/windows/MessageWindow;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/MediaFoundation {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/windows/MediaFoundation;
+	public final fun code (Lcom/davils/kiro/platform/foreign/windows/ComObject;Ljava/lang/String;)I
+	public final fun describe (Lcom/davils/kiro/platform/foreign/windows/ComObject;Ljava/util/Map;)V
+	public final fun isReady ()Z
+	public final fun mediaType ()Lcom/davils/kiro/platform/foreign/windows/ComObject;
+	public final fun number (Lcom/davils/kiro/platform/foreign/windows/ComObject;Ljava/lang/String;)I
+	public final fun pair (Lcom/davils/kiro/platform/foreign/windows/ComObject;Ljava/lang/String;)Lkotlin/Pair;
+	public final fun reader (Lcom/davils/kiro/platform/foreign/NativeBytes;Ljava/lang/String;Ljava/util/List;)Lcom/davils/kiro/platform/foreign/windows/ComObject;
+	public static synthetic fun reader$default (Lcom/davils/kiro/platform/foreign/windows/MediaFoundation;Lcom/davils/kiro/platform/foreign/NativeBytes;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/davils/kiro/platform/foreign/windows/ComObject;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/MediaFoundationReader {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/windows/MediaFoundationReader$Companion;
+	public fun <init> (ILcom/davils/kiro/platform/foreign/NativeBytes;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (ILcom/davils/kiro/platform/foreign/NativeBytes;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun choose (Ljava/util/Map;)V
+	public final fun close ()V
+	public final fun current (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun isOver ()Z
+	public final fun length-FghU774 ()Lkotlin/time/Duration;
+	public final fun native (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun seek-LRDsOJo (J)V
+	public final fun take (Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/MediaFoundationReader$Companion {
+	public final fun content (Lcom/davils/kiro/platform/foreign/windows/ComObject;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun durationOf-LV8wdWc (Lcom/davils/kiro/platform/foreign/windows/ComObject;)Lkotlin/time/Duration;
 }
 
 public abstract interface class com/davils/kiro/platform/foreign/windows/MessageHandler {

@@ -14,11 +14,10 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kiro.platform.foreign.macos
 
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.ForeignRecord
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.Arena
@@ -26,7 +25,9 @@ import java.lang.foreign.MemorySegment
 import java.lang.foreign.SymbolLookup
 import java.lang.foreign.ValueLayout
 
-private const val BLOCK_SIZE: Long = 32
+private const val BLOCK_SIZE: Long = 40
+
+private const val BLOCK_TAG_OFFSET: Long = 32
 
 private const val BLOCK_FLAGS_OFFSET: Long = 8
 
@@ -41,6 +42,7 @@ private const val WORD: Long = 8
 private const val GLOBAL_BLOCK: Int = 0x10000000
 
 private const val BOOL_MASK: Int = 0xFF
+private const val LONGEST_TEXT: Int = 65_536
 
 /**
  * The runtime of Objective-C on macOS: classes, messages, strings, autorelease pools and blocks.
@@ -74,6 +76,19 @@ public object ObjectiveC {
      */
     public fun ask(receiver: MemorySegment, message: String, vararg arguments: Any): MemorySegment =
         Foreign.pointer(send, listOf(receiver, selector(message)) + arguments)
+
+    /**
+     * Sends a message that returns a floating point number of 64 bits.
+     *
+     * @param receiver the instance or the class.
+     * @param message the selector.
+     * @return the number.
+     * @since 1.0.0
+     */
+    public fun decimal(receiver: MemorySegment, message: String): Double = Foreign.double(
+        function = send,
+        arguments = listOf(receiver, selector(message)),
+    )
 
     /**
      * Sends a message that answers with an integer of 64 bits.
@@ -115,6 +130,25 @@ public object ObjectiveC {
     }
 
     /**
+     * Lets go of an object, `release`.
+     *
+     * @param instance the object.
+     * @since 1.0.0
+     */
+    public fun release(instance: MemorySegment) {
+        tell(instance, "release")
+    }
+
+    /**
+     * Hands an object to the current autorelease pool, `autorelease`.
+     *
+     * @param instance the object.
+     * @return the object.
+     * @since 1.0.0
+     */
+    public fun autoreleased(instance: MemorySegment): MemorySegment = ask(instance, "autorelease")
+
+    /**
      * Creates an autoreleased `NSString`.
      *
      * @param text the text.
@@ -127,15 +161,24 @@ public object ObjectiveC {
     }
 
     /**
-     * Reads an `NSString`.
+     * Reads an `NSString`. A longer one is cut.
+     *
+     * An object that comes from outside of the process, such as the answer of a page, can be of any class, and one that
+     * is no string would end the process when it was asked for its characters.
      *
      * @param string the string, or a null pointer.
-     * @return the text, or `null` for a null pointer.
+     * @param limit how many characters are read at most.
+     * @return the text, or `null` for a null pointer and for an object that is no string.
      * @since 1.0.0
      */
-    public fun text(string: MemorySegment): String? {
-        val characters = string.takeUnless(::isNil)?.let { found -> ask(found, "UTF8String") }
-        return characters?.takeUnless(::isNil)?.run { reinterpret(Long.MAX_VALUE).getString(0) }
+    public fun text(string: MemorySegment, limit: Int = LONGEST_TEXT): String? {
+        if (isNil(string) || !flag(string, "isKindOfClass:", type("NSString"))) return null
+        val length = number(string, "length").coerceIn(minimumValue = 0, maximumValue = limit.toLong())
+        return Arena.ofConfined().use { arena ->
+            val characters = arena.allocate(ValueLayout.JAVA_CHAR, length)
+            tell(string, "getCharacters:range:", characters, ForeignRecord.ofWords(listOf(0L, length)))
+            characters.toArray(ValueLayout.JAVA_CHAR).concatToString()
+        }
     }
 
     /**
@@ -175,16 +218,38 @@ public object ObjectiveC {
      * @return the block.
      * @since 1.0.0
      */
-    public fun block(invoke: MemorySegment): MemorySegment {
-        val descriptor = Arena.global().allocate(DESCRIPTOR_SIZE, WORD)
+    public fun block(invoke: MemorySegment): MemorySegment = block(invoke = invoke, tag = 0, arena = Arena.global())
+
+    /**
+     * Creates a block that carries a number, by which its function finds what it belongs to.
+     *
+     * @param invoke the function the block calls, whose first argument is the block.
+     * @param tag the number, see [tagOf].
+     * @param arena holds the block, for at least as long as somebody can call it.
+     * @return the block.
+     * @since 1.0.0
+     */
+    public fun block(invoke: MemorySegment, tag: Long, arena: Arena): MemorySegment {
+        val descriptor = arena.allocate(DESCRIPTOR_SIZE, WORD)
         descriptor.set(ValueLayout.JAVA_LONG, WORD, BLOCK_SIZE)
-        val block = Arena.global().allocate(BLOCK_SIZE, WORD)
+        val block = arena.allocate(BLOCK_SIZE, WORD)
+        block.set(ValueLayout.JAVA_LONG, BLOCK_TAG_OFFSET, tag)
         block.set(ValueLayout.ADDRESS, 0, system.find("_NSConcreteGlobalBlock").orElseThrow())
         block.set(ValueLayout.JAVA_INT, BLOCK_FLAGS_OFFSET, GLOBAL_BLOCK)
         block.set(ValueLayout.ADDRESS, BLOCK_INVOKE_OFFSET, invoke)
         block.set(ValueLayout.ADDRESS, BLOCK_DESCRIPTOR_OFFSET, descriptor)
         return block
     }
+
+    /**
+     * Reads the number a block of Kiro carries.
+     *
+     * @param block the block.
+     * @return its number.
+     * @since 1.0.0
+     */
+    public fun tagOf(block: MemorySegment): Long =
+        block.reinterpret(BLOCK_SIZE).get(ValueLayout.JAVA_LONG, BLOCK_TAG_OFFSET)
 
     /**
      * Calls a block without a result.
@@ -212,12 +277,66 @@ public object ObjectiveC {
             val parent = listOf(type("NSObject"), arena.allocateFrom(name), 0L)
             val created = Foreign.pointer(symbol("objc_allocateClassPair"), parent)
             methods.forEach { [message, method] ->
-                val arguments = listOf(created, selector(message), method, arena.allocateFrom(types))
-                val _ = Foreign.integer(symbol("class_addMethod"), arguments)
+                val _ = amend(created, ObjectiveMethod(message = message, types = types, function = method))
             }
             Foreign.run(symbol("objc_registerClassPair"), listOf(created))
             created
         }
+
+    /**
+     * Creates and registers a subclass of any class.
+     *
+     * @param name the name of the class, unique in the process.
+     * @param parent the class it extends.
+     * @param methods its methods.
+     * @return the class.
+     * @since 1.0.0
+     */
+    public fun extend(name: String, parent: MemorySegment, methods: List<ObjectiveMethod>): MemorySegment =
+        Arena.ofConfined().use { arena ->
+            val created = Foreign.pointer(
+                function = symbol("objc_allocateClassPair"),
+                arguments = listOf(parent, arena.allocateFrom(name), 0L),
+            )
+            methods.forEach { method -> val _ = amend(type = created, method = method) }
+            Foreign.run(symbol("objc_registerClassPair"), listOf(created))
+            created
+        }
+
+    /**
+     * Adds a method to a class that has none of that name itself, whether it inherits one or not.
+     *
+     * @param type the class.
+     * @param method the method.
+     * @return whether it was added. It is not when the class has the method already, which then stays.
+     * @since 1.0.0
+     */
+    public fun amend(type: MemorySegment, method: ObjectiveMethod): Boolean = Arena.ofConfined().use { arena ->
+        val arguments = listOf(type, selector(method.message), method.function, arena.allocateFrom(method.types))
+        Foreign.integer(symbol("class_addMethod"), arguments) and BOOL_MASK != 0
+    }
+
+    /**
+     * Sends a message to what a class inherited, as `super` does, and answers with an object.
+     *
+     * @param receiver the object.
+     * @param parent the class whose method runs.
+     * @param message the selector.
+     * @param arguments the arguments.
+     * @return the answer.
+     * @since 1.0.0
+     */
+    public fun inherited(
+        receiver: MemorySegment,
+        parent: MemorySegment,
+        message: String,
+        vararg arguments: Any,
+    ): MemorySegment = Arena.ofConfined().use { arena ->
+        val target = arena.allocate(2 * WORD, WORD)
+        target.set(ValueLayout.ADDRESS, 0, receiver)
+        target.set(ValueLayout.ADDRESS, WORD, parent)
+        Foreign.pointer(symbol("objc_msgSendSuper"), listOf(target, selector(message)) + arguments)
+    }
 
     /**
      * Finds or registers a selector.
