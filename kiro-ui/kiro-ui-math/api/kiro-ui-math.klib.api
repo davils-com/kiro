@@ -1,0 +1,156 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-ui-math>
+final enum class com.davils.kiro.ui.math.formula/FormulaFailureReason : kotlin/Enum<com.davils.kiro.ui.math.formula/FormulaFailureReason> { // com.davils.kiro.ui.math.formula/FormulaFailureReason|null[0]
+    enum entry Incomplete // com.davils.kiro.ui.math.formula/FormulaFailureReason.Incomplete|null[0]
+    enum entry TooComplex // com.davils.kiro.ui.math.formula/FormulaFailureReason.TooComplex|null[0]
+    enum entry TooLong // com.davils.kiro.ui.math.formula/FormulaFailureReason.TooLong|null[0]
+    enum entry Unexpected // com.davils.kiro.ui.math.formula/FormulaFailureReason.Unexpected|null[0]
+    enum entry UnknownCharacter // com.davils.kiro.ui.math.formula/FormulaFailureReason.UnknownCharacter|null[0]
+    enum entry UnknownCommand // com.davils.kiro.ui.math.formula/FormulaFailureReason.UnknownCommand|null[0]
+
+    final val entries // com.davils.kiro.ui.math.formula/FormulaFailureReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.math.formula/FormulaFailureReason> // com.davils.kiro.ui.math.formula/FormulaFailureReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.math.formula/FormulaFailureReason // com.davils.kiro.ui.math.formula/FormulaFailureReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.math.formula/FormulaFailureReason> // com.davils.kiro.ui.math.formula/FormulaFailureReason.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kiro.ui.math.formula/FormulaStyles { // com.davils.kiro.ui.math.formula/FormulaStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.math.formula/FormulaStyle // com.davils.kiro.ui.math.formula/FormulaStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.math.formula/FormulaStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.math.formula/FormulaStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.math.formula/FormulaStyles // com.davils.kiro.ui.math.formula/FormulaStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.math.formula/FormulaFailure { // com.davils.kiro.ui.math.formula/FormulaFailure|null[0]
+    constructor <init>(com.davils.kiro.ui.math.formula/FormulaFailureReason, kotlin/Int) // com.davils.kiro.ui.math.formula/FormulaFailure.<init>|<init>(com.davils.kiro.ui.math.formula.FormulaFailureReason;kotlin.Int){}[0]
+
+    final val position // com.davils.kiro.ui.math.formula/FormulaFailure.position|{}position[0]
+        final fun <get-position>(): kotlin/Int // com.davils.kiro.ui.math.formula/FormulaFailure.position.<get-position>|<get-position>(){}[0]
+    final val reason // com.davils.kiro.ui.math.formula/FormulaFailure.reason|{}reason[0]
+        final fun <get-reason>(): com.davils.kiro.ui.math.formula/FormulaFailureReason // com.davils.kiro.ui.math.formula/FormulaFailure.reason.<get-reason>|<get-reason>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.math.formula/FormulaFailure.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.math.formula/FormulaFailure.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.math.formula/FormulaFailure.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.math.formula/FormulaStyle { // com.davils.kiro.ui.math.formula/FormulaStyle|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.text/TextStyle, androidx.compose.ui.text/TextStyle, kotlin/String) // com.davils.kiro.ui.math.formula/FormulaStyle.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;kotlin.String){}[0]
+
+    final val color // com.davils.kiro.ui.math.formula/FormulaStyle.color|{}color[0]
+        final fun <get-color>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.math.formula/FormulaStyle.color.<get-color>|<get-color>(){}[0]
+    final val label // com.davils.kiro.ui.math.formula/FormulaStyle.label|{}label[0]
+        final fun <get-label>(): kotlin/String // com.davils.kiro.ui.math.formula/FormulaStyle.label.<get-label>|<get-label>(){}[0]
+    final val sourceStyle // com.davils.kiro.ui.math.formula/FormulaStyle.sourceStyle|{}sourceStyle[0]
+        final fun <get-sourceStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.math.formula/FormulaStyle.sourceStyle.<get-sourceStyle>|<get-sourceStyle>(){}[0]
+    final val textStyle // com.davils.kiro.ui.math.formula/FormulaStyle.textStyle|{}textStyle[0]
+        final fun <get-textStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.math.formula/FormulaStyle.textStyle.<get-textStyle>|<get-textStyle>(){}[0]
+
+    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.text/TextStyle = ..., kotlin/String = ...): com.davils.kiro.ui.math.formula/FormulaStyle // com.davils.kiro.ui.math.formula/FormulaStyle.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.math.formula/FormulaStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.math.formula/FormulaStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.math.formula/FormulaStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.math.formula/ParsedFormula { // com.davils.kiro.ui.math.formula/ParsedFormula|null[0]
+    final val source // com.davils.kiro.ui.math.formula/ParsedFormula.source|{}source[0]
+        final fun <get-source>(): kotlin/String // com.davils.kiro.ui.math.formula/ParsedFormula.source.<get-source>|<get-source>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.math.formula/ParsedFormula.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.math.formula/ParsedFormula.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.math.formula/ParsedFormula.toString|toString(){}[0]
+}
+
+final object com.davils.kiro.ui.math.formula/FormulaParser { // com.davils.kiro.ui.math.formula/FormulaParser|null[0]
+    final fun parse(kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.math.formula/ParsedFormula, com.davils.kiro.ui.math.formula/FormulaFailure> // com.davils.kiro.ui.math.formula/FormulaParser.parse|parse(kotlin.String){}[0]
+}
+
+final object com.davils.kiro.ui.math/Limits { // com.davils.kiro.ui.math/Limits|null[0]
+    final const val COLUMNS // com.davils.kiro.ui.math/Limits.COLUMNS|{}COLUMNS[0]
+        final fun <get-COLUMNS>(): kotlin/Int // com.davils.kiro.ui.math/Limits.COLUMNS.<get-COLUMNS>|<get-COLUMNS>(){}[0]
+    final const val DEPTH // com.davils.kiro.ui.math/Limits.DEPTH|{}DEPTH[0]
+        final fun <get-DEPTH>(): kotlin/Int // com.davils.kiro.ui.math/Limits.DEPTH.<get-DEPTH>|<get-DEPTH>(){}[0]
+    final const val TEXT // com.davils.kiro.ui.math/Limits.TEXT|{}TEXT[0]
+        final fun <get-TEXT>(): kotlin/Int // com.davils.kiro.ui.math/Limits.TEXT.<get-TEXT>|<get-TEXT>(){}[0]
+}
+
+final val com.davils.kiro.ui.math.formula/FormulaStyleKey // com.davils.kiro.ui.math.formula/FormulaStyleKey|{}FormulaStyleKey[0]
+    final fun <get-FormulaStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.math.formula/FormulaStyles> // com.davils.kiro.ui.math.formula/FormulaStyleKey.<get-FormulaStyleKey>|<get-FormulaStyleKey>(){}[0]
+final val com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaFailure$stableprop // com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaFailure$stableprop|#static{}com_davils_kiro_ui_math_formula_FormulaFailure$stableprop[0]
+final val com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaParser$stableprop // com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaParser$stableprop|#static{}com_davils_kiro_ui_math_formula_FormulaParser$stableprop[0]
+final val com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaStyle$stableprop // com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaStyle$stableprop|#static{}com_davils_kiro_ui_math_formula_FormulaStyle$stableprop[0]
+final val com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_ParsedFormula$stableprop // com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_ParsedFormula$stableprop|#static{}com_davils_kiro_ui_math_formula_ParsedFormula$stableprop[0]
+final val com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Bar$stableprop // com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Bar$stableprop|#static{}com_davils_kiro_ui_math_layout_internal_MathInk_Bar$stableprop[0]
+final val com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Shape$stableprop // com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Shape$stableprop|#static{}com_davils_kiro_ui_math_layout_internal_MathInk_Shape$stableprop[0]
+final val com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Words$stableprop // com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Words$stableprop|#static{}com_davils_kiro_ui_math_layout_internal_MathInk_Words$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Accent$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Accent$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Accent$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Brace$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Brace$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Brace$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Delimiter$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Delimiter$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Delimiter$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Fence$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Fence$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Fence$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Fraction$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Fraction$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Fraction$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Frame$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Frame$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Frame$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Function$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Function$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Function$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Grid$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Grid$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Grid$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Hidden$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Hidden$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Hidden$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Leveled$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Leveled$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Leveled$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Line$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Line$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Line$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Negated$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Negated$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Negated$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Root$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Root$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Root$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Row$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Row$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Row$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Scripts$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Scripts$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Scripts$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Space$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Space$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Space$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Stack$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Stack$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Stack$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Sum$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Sum$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Sum$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Symbol$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Symbol$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Symbol$stableprop[0]
+final val com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Words$stableprop // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Words$stableprop|#static{}com_davils_kiro_ui_math_tex_internal_MathNode_Words$stableprop[0]
+final val com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Accent$stableprop // com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Accent$stableprop|#static{}com_davils_kiro_ui_math_texts_MathTexts_Accent$stableprop[0]
+final val com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Formula$stableprop // com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Formula$stableprop|#static{}com_davils_kiro_ui_math_texts_MathTexts_Formula$stableprop[0]
+final val com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Spoken$stableprop // com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Spoken$stableprop|#static{}com_davils_kiro_ui_math_texts_MathTexts_Spoken$stableprop[0]
+final val com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Symbol$stableprop // com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Symbol$stableprop|#static{}com_davils_kiro_ui_math_texts_MathTexts_Symbol$stableprop[0]
+final val com.davils.kiro.ui.math/com_davils_kiro_ui_math_Limits$stableprop // com.davils.kiro.ui.math/com_davils_kiro_ui_math_Limits$stableprop|#static{}com_davils_kiro_ui_math_Limits$stableprop[0]
+
+final fun com.davils.kiro.ui.math.formula/Formula(com.davils.kiro.ui.math.formula/ParsedFormula, androidx.compose.ui/Modifier?, kotlin/Boolean, com.davils.kiro.ui.math.formula/FormulaStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.math.formula/Formula|Formula(com.davils.kiro.ui.math.formula.ParsedFormula;androidx.compose.ui.Modifier?;kotlin.Boolean;com.davils.kiro.ui.math.formula.FormulaStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.math.formula/Formula(kotlin/String, androidx.compose.ui/Modifier?, kotlin/Boolean, com.davils.kiro.ui.math.formula/FormulaStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.math.formula/Formula|Formula(kotlin.String;androidx.compose.ui.Modifier?;kotlin.Boolean;com.davils.kiro.ui.math.formula.FormulaStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaFailure$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaFailure$stableprop_getter|com_davils_kiro_ui_math_formula_FormulaFailure$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaParser$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaParser$stableprop_getter|com_davils_kiro_ui_math_formula_FormulaParser$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_FormulaStyle$stableprop_getter|com_davils_kiro_ui_math_formula_FormulaStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_ParsedFormula$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.formula/com_davils_kiro_ui_math_formula_ParsedFormula$stableprop_getter|com_davils_kiro_ui_math_formula_ParsedFormula$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.formula/formulaStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.math.formula/FormulaStyle // com.davils.kiro.ui.math.formula/formulaStyle|formulaStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Bar$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Bar$stableprop_getter|com_davils_kiro_ui_math_layout_internal_MathInk_Bar$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Shape$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Shape$stableprop_getter|com_davils_kiro_ui_math_layout_internal_MathInk_Shape$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Words$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.layout.internal/com_davils_kiro_ui_math_layout_internal_MathInk_Words$stableprop_getter|com_davils_kiro_ui_math_layout_internal_MathInk_Words$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.markdown/markdownFormulas(): com.davils.kiro.ui.markdown.extension/MarkdownExtension // com.davils.kiro.ui.math.markdown/markdownFormulas|markdownFormulas(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Accent$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Accent$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Accent$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Brace$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Brace$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Brace$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Delimiter$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Delimiter$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Delimiter$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Fence$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Fence$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Fence$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Fraction$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Fraction$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Fraction$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Frame$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Frame$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Frame$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Function$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Function$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Function$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Grid$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Grid$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Grid$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Hidden$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Hidden$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Hidden$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Leveled$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Leveled$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Leveled$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Line$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Line$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Line$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Negated$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Negated$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Negated$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Root$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Root$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Root$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Row$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Row$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Row$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Scripts$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Scripts$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Scripts$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Space$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Space$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Space$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Stack$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Stack$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Stack$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Sum$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Sum$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Sum$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Symbol$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Symbol$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Symbol$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Words$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.tex.internal/com_davils_kiro_ui_math_tex_internal_MathNode_Words$stableprop_getter|com_davils_kiro_ui_math_tex_internal_MathNode_Words$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Accent$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Accent$stableprop_getter|com_davils_kiro_ui_math_texts_MathTexts_Accent$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Formula$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Formula$stableprop_getter|com_davils_kiro_ui_math_texts_MathTexts_Formula$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Spoken$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Spoken$stableprop_getter|com_davils_kiro_ui_math_texts_MathTexts_Spoken$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Symbol$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math.texts/com_davils_kiro_ui_math_texts_MathTexts_Symbol$stableprop_getter|com_davils_kiro_ui_math_texts_MathTexts_Symbol$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.math/com_davils_kiro_ui_math_Limits$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.math/com_davils_kiro_ui_math_Limits$stableprop_getter|com_davils_kiro_ui_math_Limits$stableprop_getter(){}[0]
