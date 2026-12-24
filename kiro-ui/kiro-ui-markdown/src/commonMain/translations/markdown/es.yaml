@@ -1,0 +1,54 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+callout:
+  note: Nota
+  tip: Consejo
+  important: Importante
+  warning: Advertencia
+  caution: Precaución
+
+footnote:
+  title: Notas al pie
+  reference: 'Nota al pie {$number :integer}'
+  back: Volver al texto
+
+failure:
+  tooLong: Este texto es demasiado largo para mostrarlo.
+
+document:
+  label: Documento
+
+editor:
+  label: Texto Markdown
+  language: Markdown
+  write: Texto
+  split: Texto y vista previa
+  preview: Vista previa
+  empty: La vista previa aparece aquí.
+
+format:
+  heading: Título
+  bold: Negrita
+  italic: Cursiva
+  strikethrough: Tachado
+  code: Código
+  link: Enlace
+  quote: Cita
+  bulletList: Lista con viñetas
+  numberedList: Lista numerada
+  taskList: Lista de tareas
+  codeBlock: Bloque de código

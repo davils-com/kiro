@@ -1,0 +1,54 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+callout:
+  note: Uwaga
+  tip: Wskazówka
+  important: Ważne
+  warning: Ostrzeżenie
+  caution: Ostrożnie
+
+footnote:
+  title: Przypisy
+  reference: 'Przypis {$number :integer}'
+  back: Powrót do tekstu
+
+failure:
+  tooLong: Ten tekst jest zbyt długi, aby go wyświetlić.
+
+document:
+  label: Dokument
+
+editor:
+  label: Tekst Markdown
+  language: Markdown
+  write: Tekst
+  split: Tekst i podgląd
+  preview: Podgląd
+  empty: Tutaj pojawi się podgląd.
+
+format:
+  heading: Nagłówek
+  bold: Pogrubienie
+  italic: Kursywa
+  strikethrough: Przekreślenie
+  code: Kod
+  link: Łącze
+  quote: Cytat
+  bulletList: Lista punktowana
+  numberedList: Lista numerowana
+  taskList: Lista zadań
+  codeBlock: Blok kodu

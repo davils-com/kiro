@@ -1,0 +1,81 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+callout:
+  # The title of a callout that says something worth knowing.
+  note: Note
+  # The title of a callout with advice that helps.
+  tip: Tip
+  # The title of a callout with something a reader needs to know.
+  important: Important
+  # The title of a callout about something that needs attention at once.
+  warning: Warning
+  # The title of a callout about something that can go wrong.
+  caution: Caution
+
+footnote:
+  # The title of the footnotes at the end of a document.
+  title: Footnotes
+  # The spoken name of the mark of a footnote in a text, with its number.
+  reference: 'Footnote {$number :integer}'
+  # The spoken label of the button that leads from a footnote to the place in the text that refers to it.
+  back: Back to the text
+
+failure:
+  # What stands in the place of a document that is longer than Kiro reads.
+  tooLong: This text is too long to be shown.
+
+document:
+  # The spoken name of a long document, where the Tab key stops so that the keys scroll it.
+  label: Document
+
+editor:
+  # The spoken name of the text field of an editor of Markdown.
+  label: Markdown text
+  # What stands above the text field of the editor, the name of the language it is written in.
+  language: Markdown
+  # The spoken label of the button that shows the text only.
+  write: Text
+  # The spoken label of the button that shows the text and the document side by side.
+  split: Text and preview
+  # The spoken label of the button that shows the document only.
+  preview: Preview
+  # What stands in the place of the document while the text is empty.
+  empty: The preview appears here.
+
+format:
+  # The label of the button that makes lines a heading.
+  heading: Heading
+  # The label of the button that makes text strong.
+  bold: Bold
+  # The label of the button that emphasizes text.
+  italic: Italic
+  # The label of the button that strikes text through.
+  strikethrough: Strikethrough
+  # The label of the button that shows text as code.
+  code: Code
+  # The label of the button that makes text a link.
+  link: Link
+  # The label of the button that quotes lines.
+  quote: Quote
+  # The label of the button that makes lines the points of a list.
+  bulletList: Bulleted list
+  # The label of the button that makes lines the numbered points of a list.
+  numberedList: Numbered list
+  # The label of the button that makes lines tasks.
+  taskList: Task list
+  # The label of the button that makes lines a block of code.
+  codeBlock: Code block
