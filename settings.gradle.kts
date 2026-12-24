@@ -201,6 +201,7 @@ rootProject.name = "kiro"
 
 include(":kiro-platform:kiro-platform-foreign")
 include(":kiro-platform:kiro-platform-audio")
+include(":kiro-platform:kiro-platform-video")
 include(":kiro-ui:kiro-ui-core")
 include(":kiro-ui:kiro-ui-icons")
 include(":kiro-ui:kiro-ui-components")
