@@ -14,12 +14,15 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.ui.components.prose
 
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import com.davils.kiro.ui.components.fixture.formatsOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -38,7 +41,7 @@ class ProseTextScopeImplTest : FunSpec({
 
         text.text shouldBe "Run check now!"
         val spans = text.spanStyles
-        spans.joinToString(separator = " ") { span -> "${span.start}-${span.end}" } shouldBe "4-9 9-13 13-14"
+        spans.joinToString(separator = " ") { [_, start, end] -> "$start-$end" } shouldBe "4-9 9-13 13-14"
         spans.first().item.fontFamily shouldBe style.codeFamily
         spans.first().item.background shouldBe style.codeBackground
         spans[1].item.fontWeight shouldBe style.strongWeight
@@ -54,7 +57,7 @@ class ProseTextScopeImplTest : FunSpec({
         val link = scope.links.single()
         val span = scope.build().spanStyles.single()
 
-        "${link.start}-${link.end} ${link.text}" shouldBe "5-14 the guide"
+        "${link.start}-${link.end} ${link.label}" shouldBe "5-14 the guide"
         span.item.color shouldBe style.linkColor
         span.item.textDecoration shouldBe TextDecoration.Underline
         link.onClick()

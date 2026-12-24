@@ -21,12 +21,13 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import com.davils.kiro.ui.components.primitive.linkedtext.TextLink
 
 internal class ProseTextScopeImpl(private val style: ProseStyle) : ProseTextScope {
     private val builder = AnnotatedString.Builder()
-    private val collected = mutableListOf<ProseLink>()
+    private val collected = mutableListOf<TextLink>()
 
-    val links: List<ProseLink> get() = collected.toList()
+    val links: List<TextLink> get() = collected.toList()
 
     fun build(): AnnotatedString = builder.toAnnotatedString()
 
@@ -50,7 +51,7 @@ internal class ProseTextScopeImpl(private val style: ProseStyle) : ProseTextScop
     override fun link(text: String, onClick: () -> Unit) {
         val start = builder.length
         styled(text = text, span = SpanStyle(color = style.linkColor, textDecoration = TextDecoration.Underline))
-        collected += ProseLink(start = start, end = builder.length, text = text, onClick = onClick)
+        collected += TextLink(start = start, end = builder.length, label = text, onClick = onClick)
     }
 
     private fun styled(text: String, span: SpanStyle) {

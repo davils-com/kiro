@@ -14,6 +14,23 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.components.prose
+package com.davils.kiro.ui.components.primitive.linkedtext
 
-internal class ProseLink(val start: Int, val end: Int, val text: String, val onClick: () -> Unit)
+import com.davils.kore.core.annotation.DavilsInternal
+
+/**
+ * A link in a [LinkedText].
+ *
+ * @property start the index of its first character.
+ * @property end the index after its last character.
+ * @property label the name a screen reader says.
+ * @property onClick called when the link is activated.
+ * @since 1.0.0
+ */
+@DavilsInternal
+public class TextLink(
+    public val start: Int,
+    public val end: Int,
+    public val label: String,
+    public val onClick: () -> Unit,
+)

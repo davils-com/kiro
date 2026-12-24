@@ -34,6 +34,18 @@ public fun interface CodeHighlighter {
     public fun highlight(line: String): AnnotatedString
 
     /**
+     * Returns all lines of a piece of code with their styles.
+     *
+     * A highlighter that knows parts that span several lines, such as a comment, overrides this; the others color each
+     * line on its own.
+     *
+     * @param lines the lines in their order, without their line breaks.
+     * @return as many lines as [lines], each with the spans that color it.
+     * @since 1.0.0
+     */
+    public fun highlightAll(lines: List<String>): List<AnnotatedString> = lines.map(::highlight)
+
+    /**
      * Holds the highlighters that come with Kiro.
      *
      * @since 1.0.0
