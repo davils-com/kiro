@@ -1,0 +1,619 @@
+public final class com/davils/kiro/ui/markdown/Limits {
+	public static final field $stable I
+	public static final field CELLS I
+	public static final field COLUMNS I
+	public static final field DEPTH I
+	public static final field INSTANCE Lcom/davils/kiro/ui/markdown/Limits;
+	public static final field TEXT I
+}
+
+public final class com/davils/kiro/ui/markdown/document/CalloutKind : java/lang/Enum {
+	public static final field Caution Lcom/davils/kiro/ui/markdown/document/CalloutKind;
+	public static final field Important Lcom/davils/kiro/ui/markdown/document/CalloutKind;
+	public static final field Note Lcom/davils/kiro/ui/markdown/document/CalloutKind;
+	public static final field Tip Lcom/davils/kiro/ui/markdown/document/CalloutKind;
+	public static final field Warning Lcom/davils/kiro/ui/markdown/document/CalloutKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/document/CalloutKind;
+	public static fun values ()[Lcom/davils/kiro/ui/markdown/document/CalloutKind;
+}
+
+public final class com/davils/kiro/ui/markdown/document/ColumnAlignment : java/lang/Enum {
+	public static final field Center Lcom/davils/kiro/ui/markdown/document/ColumnAlignment;
+	public static final field Default Lcom/davils/kiro/ui/markdown/document/ColumnAlignment;
+	public static final field End Lcom/davils/kiro/ui/markdown/document/ColumnAlignment;
+	public static final field Start Lcom/davils/kiro/ui/markdown/document/ColumnAlignment;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/document/ColumnAlignment;
+	public static fun values ()[Lcom/davils/kiro/ui/markdown/document/ColumnAlignment;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/document/DocumentTransform {
+	public abstract fun transform (Lcom/davils/kiro/ui/markdown/document/MarkdownDocument;)Lcom/davils/kiro/ui/markdown/document/MarkdownDocument;
+}
+
+public final class com/davils/kiro/ui/markdown/document/Footnote {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlocks ()Ljava/util/List;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/ListItem {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ljava/lang/Boolean;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlocks ()Ljava/util/List;
+	public final fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+	public fun hashCode ()I
+	public final fun isChecked ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public abstract fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownBlock$Callout : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/markdown/document/CalloutKind;Ljava/util/List;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public final fun getBlocks ()Ljava/util/List;
+	public final fun getKind ()Lcom/davils/kiro/ui/markdown/document/CalloutKind;
+	public fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownBlock$Code : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getInfo ()Ljava/lang/String;
+	public final fun getLanguage ()Ljava/lang/String;
+	public fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+}
+
+public class com/davils/kiro/ui/markdown/document/MarkdownBlock$Custom : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public final fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+	public final fun getSource ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownBlock$Heading : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (ILjava/util/List;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public final fun getContent ()Ljava/util/List;
+	public final fun getLevel ()I
+	public fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownBlock$Html : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+	public final fun getText ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownBlock$Listing : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ljava/lang/Integer;ZLcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public final fun getItems ()Ljava/util/List;
+	public fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+	public final fun getStart ()Ljava/lang/Integer;
+	public final fun isTight ()Z
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownBlock$Paragraph : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public final fun getContent ()Ljava/util/List;
+	public fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownBlock$Quote : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public final fun getBlocks ()Ljava/util/List;
+	public fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownBlock$Rule : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownBlock$Table : com/davils/kiro/ui/markdown/document/MarkdownBlock {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/davils/kiro/ui/markdown/document/SourceRange;)V
+	public final fun getColumns ()Ljava/util/List;
+	public final fun getHeader ()Ljava/util/List;
+	public fun getRange ()Lcom/davils/kiro/ui/markdown/document/SourceRange;
+	public final fun getRows ()Ljava/util/List;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownDocument {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/markdown/document/MarkdownDocument$Companion;
+	public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/util/List;Ljava/util/List;Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/document/MarkdownDocument;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/markdown/document/MarkdownDocument;Ljava/util/List;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/markdown/document/MarkdownDocument;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlocks ()Ljava/util/List;
+	public final fun getFootnotes ()Ljava/util/List;
+	public final fun getFrontMatter ()Ljava/lang/String;
+	public final fun getOutline ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownDocument$Companion {
+	public final fun getEmpty ()Lcom/davils/kiro/ui/markdown/document/MarkdownDocument;
+}
+
+public abstract class com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$Code : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getText ()Ljava/lang/String;
+}
+
+public class com/davils/kiro/ui/markdown/document/MarkdownInline$Custom : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getSource ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$Emphasis : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;)V
+	public final fun getContent ()Ljava/util/List;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$FootnoteReference : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getLabel ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$Html : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getText ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$Image : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$LineBreak : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> ()V
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$Link : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public final fun getContent ()Ljava/util/List;
+	public final fun getDestination ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$SoftBreak : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> ()V
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$Strikethrough : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;)V
+	public final fun getContent ()Ljava/util/List;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$Strong : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;)V
+	public final fun getContent ()Ljava/util/List;
+}
+
+public final class com/davils/kiro/ui/markdown/document/MarkdownInline$Text : com/davils/kiro/ui/markdown/document/MarkdownInline {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getText ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/OutlineEntry {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/ui/markdown/document/MarkdownBlock$Heading;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeading ()Lcom/davils/kiro/ui/markdown/document/MarkdownBlock$Heading;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/PlainTextKt {
+	public static final fun plainText (Ljava/util/List;)Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/SourceRange {
+	public static final field $stable I
+	public fun <init> (II)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()I
+	public final fun getStart ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/TableCell {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContent ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/document/TasksKt {
+	public static final fun withTask (Ljava/lang/String;Lcom/davils/kiro/ui/markdown/document/ListItem;Z)Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/editor/MarkdownEditorKt {
+	public static final fun MarkdownEditor (Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorState;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/markdown/view/MarkdownActions;Lcom/davils/kiro/ui/markdown/view/ImageSource;ZLjava/lang/String;Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/markdown/editor/MarkdownEditorState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Landroidx/compose/foundation/text/input/TextFieldState;Lcom/davils/kiro/ui/markdown/parser/MarkdownParser;Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;)V
+	public synthetic fun <init> (Landroidx/compose/foundation/text/input/TextFieldState;Lcom/davils/kiro/ui/markdown/parser/MarkdownParser;Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun apply (Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;)V
+	public final fun getParser ()Lcom/davils/kiro/ui/markdown/parser/MarkdownParser;
+	public final fun getText ()Landroidx/compose/foundation/text/input/TextFieldState;
+	public final fun getView ()Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;
+	public final fun setParser (Lcom/davils/kiro/ui/markdown/parser/MarkdownParser;)V
+	public final fun setView (Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;)V
+}
+
+public final class com/davils/kiro/ui/markdown/editor/MarkdownEditorStateKt {
+	public static final fun rememberMarkdownEditorState (Ljava/lang/String;Lcom/davils/kiro/ui/markdown/parser/MarkdownParser;Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorState;
+}
+
+public final class com/davils/kiro/ui/markdown/editor/MarkdownEditorStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/code/codeeditor/CodeEditorStyle;Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;Landroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;JFFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-rvxTTGc (Lcom/davils/kiro/ui/code/codeeditor/CodeEditorStyle;Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;Landroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;JFFFF)Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorStyle;
+	public static synthetic fun copy-rvxTTGc$default (Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorStyle;Lcom/davils/kiro/ui/code/codeeditor/CodeEditorStyle;Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;Landroidx/compose/ui/graphics/Shape;JLcom/davils/kiro/ui/core/style/Border;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;JFFFFILjava/lang/Object;)Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEditor ()Lcom/davils/kiro/ui/code/codeeditor/CodeEditorStyle;
+	public final fun getEmptyColor-0d7_KjU ()J
+	public final fun getEmptyStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getHeight-D9Ej5fM ()F
+	public final fun getPreview ()Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;
+	public final fun getPreviewBackground-0d7_KjU ()J
+	public final fun getPreviewBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getPreviewPadding ()Landroidx/compose/foundation/layout/PaddingValues;
+	public final fun getPreviewShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getSplitWidth-D9Ej5fM ()F
+	public final fun getToolbarGap-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/editor/MarkdownEditorStyles {
+	public static final field Companion Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorStyle;
+}
+
+public final class com/davils/kiro/ui/markdown/editor/MarkdownEditorStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorStyles;
+}
+
+public final class com/davils/kiro/ui/markdown/editor/MarkdownEditorStylesKt {
+	public static final fun getMarkdownEditorStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun markdownEditorStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorStyle;
+}
+
+public final class com/davils/kiro/ui/markdown/editor/MarkdownEditorView : java/lang/Enum {
+	public static final field Preview Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;
+	public static final field Split Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;
+	public static final field Write Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;
+	public static fun values ()[Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorView;
+}
+
+public final class com/davils/kiro/ui/markdown/editor/MarkdownFormat : java/lang/Enum {
+	public static final field Bold Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field BulletList Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field Code Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field CodeBlock Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field Heading Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field Italic Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field Link Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field NumberedList Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field Quote Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field Strikethrough Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static final field TaskList Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+	public static fun values ()[Lcom/davils/kiro/ui/markdown/editor/MarkdownFormat;
+}
+
+public final class com/davils/kiro/ui/markdown/editor/MarkdownToolbarKt {
+	public static final fun MarkdownToolbar (Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorState;Landroidx/compose/ui/Modifier;Ljava/util/List;Ljava/util/List;Lcom/davils/kiro/ui/markdown/editor/MarkdownEditorStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/markdown/extension/BlockProgress : java/lang/Enum {
+	public static final field Continue Lcom/davils/kiro/ui/markdown/extension/BlockProgress;
+	public static final field End Lcom/davils/kiro/ui/markdown/extension/BlockProgress;
+	public static final field Refuse Lcom/davils/kiro/ui/markdown/extension/BlockProgress;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/extension/BlockProgress;
+	public static fun values ()[Lcom/davils/kiro/ui/markdown/extension/BlockProgress;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/extension/BlockReader {
+	public abstract fun close (Ljava/lang/String;Lcom/davils/kiro/ui/markdown/document/SourceRange;)Lcom/davils/kiro/ui/markdown/document/MarkdownBlock;
+	public abstract fun read (Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/extension/BlockProgress;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/extension/BlockSyntax {
+	public abstract fun open (Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/extension/BlockReader;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/extension/BlockView {
+	public abstract fun viewOf (Lcom/davils/kiro/ui/markdown/document/MarkdownBlock;)Lkotlin/jvm/functions/Function3;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/extension/InlineDrawing {
+}
+
+public final class com/davils/kiro/ui/markdown/extension/InlineDrawing$Box : com/davils/kiro/ui/markdown/extension/InlineDrawing {
+	public static final field $stable I
+	public fun <init> (Landroidx/compose/ui/text/Placeholder;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public final fun getContent ()Lkotlin/jvm/functions/Function2;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getPlaceholder ()Landroidx/compose/ui/text/Placeholder;
+}
+
+public final class com/davils/kiro/ui/markdown/extension/InlineDrawing$Text : com/davils/kiro/ui/markdown/extension/InlineDrawing {
+	public static final field $stable I
+	public fun <init> (Landroidx/compose/ui/text/AnnotatedString;)V
+	public final fun getText ()Landroidx/compose/ui/text/AnnotatedString;
+}
+
+public final class com/davils/kiro/ui/markdown/extension/InlineMatch {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/markdown/document/MarkdownInline;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()I
+	public final fun getInline ()Lcom/davils/kiro/ui/markdown/document/MarkdownInline;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/extension/InlineSyntax {
+	public abstract fun getTriggers ()Ljava/util/Set;
+	public abstract fun read (Ljava/lang/String;I)Lcom/davils/kiro/ui/markdown/extension/InlineMatch;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/extension/InlineView {
+	public abstract fun viewOf (Lcom/davils/kiro/ui/markdown/document/MarkdownInline;)Lkotlin/jvm/functions/Function3;
+}
+
+public final class com/davils/kiro/ui/markdown/extension/MarkdownExtension {
+	public static final field $stable I
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/extension/MarkdownExtensionBuilder {
+	public static final field $stable I
+	public final fun block (Lcom/davils/kiro/ui/markdown/extension/BlockSyntax;)V
+	public final fun inline (Lcom/davils/kiro/ui/markdown/extension/InlineSyntax;)V
+	public final fun showBlock (Lcom/davils/kiro/ui/markdown/extension/BlockView;)V
+	public final fun showInline (Lcom/davils/kiro/ui/markdown/extension/InlineView;)V
+	public final fun transform (Lcom/davils/kiro/ui/markdown/document/DocumentTransform;)V
+}
+
+public final class com/davils/kiro/ui/markdown/extension/MarkdownExtensionBuilderKt {
+	public static final fun markdownExtension (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/ui/markdown/extension/MarkdownExtension;
+}
+
+public final class com/davils/kiro/ui/markdown/parser/MarkdownDialect : java/lang/Enum {
+	public static final field CommonMark Lcom/davils/kiro/ui/markdown/parser/MarkdownDialect;
+	public static final field GitHub Lcom/davils/kiro/ui/markdown/parser/MarkdownDialect;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/parser/MarkdownDialect;
+	public static fun values ()[Lcom/davils/kiro/ui/markdown/parser/MarkdownDialect;
+}
+
+public final class com/davils/kiro/ui/markdown/parser/MarkdownFailure : java/lang/Enum {
+	public static final field TooLong Lcom/davils/kiro/ui/markdown/parser/MarkdownFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/parser/MarkdownFailure;
+	public static fun values ()[Lcom/davils/kiro/ui/markdown/parser/MarkdownFailure;
+}
+
+public final class com/davils/kiro/ui/markdown/parser/MarkdownParser {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/markdown/parser/MarkdownDialect;Z)V
+	public synthetic fun <init> (Ljava/util/List;Lcom/davils/kiro/ui/markdown/parser/MarkdownDialect;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDialect ()Lcom/davils/kiro/ui/markdown/parser/MarkdownDialect;
+	public final fun getExtensions ()Ljava/util/List;
+	public final fun getHasFrontMatter ()Z
+	public fun hashCode ()I
+	public final fun parse (Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/view/CalloutStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/icons/IconGraphic;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-WkMS-hQ (Lcom/davils/kiro/ui/icons/IconGraphic;JJ)Lcom/davils/kiro/ui/markdown/view/CalloutStyle;
+	public static synthetic fun copy-WkMS-hQ$default (Lcom/davils/kiro/ui/markdown/view/CalloutStyle;Lcom/davils/kiro/ui/icons/IconGraphic;JJILjava/lang/Object;)Lcom/davils/kiro/ui/markdown/view/CalloutStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackground-0d7_KjU ()J
+	public final fun getColor-0d7_KjU ()J
+	public final fun getIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/view/ImageSource {
+	public static final field Companion Lcom/davils/kiro/ui/markdown/view/ImageSource$Companion;
+	public abstract fun imageOf (Lcom/davils/kiro/ui/markdown/document/MarkdownInline$Image;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/graphics/painter/Painter;
+}
+
+public final class com/davils/kiro/ui/markdown/view/ImageSource$Companion {
+	public final fun getNone ()Lcom/davils/kiro/ui/markdown/view/ImageSource;
+}
+
+public final class com/davils/kiro/ui/markdown/view/LazyMarkdownKt {
+	public static final fun LazyMarkdown (Lcom/davils/kiro/ui/markdown/view/MarkdownState;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/markdown/view/MarkdownActions;Lcom/davils/kiro/ui/markdown/view/ImageSource;Landroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/foundation/layout/PaddingValues;Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/markdown/view/LinkPolicy {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/markdown/view/LinkPolicy$Companion;
+	public fun <init> (Ljava/util/Set;Z)V
+	public synthetic fun <init> (Ljava/util/Set;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun allows (Ljava/lang/String;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSchemes ()Ljava/util/Set;
+	public fun hashCode ()I
+	public final fun isRelativeAllowed ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/view/LinkPolicy$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/markdown/view/LinkPolicy;
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownActions {
+	public static final field $stable I
+	public static final field Companion Lcom/davils/kiro/ui/markdown/view/MarkdownActions$Companion;
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/ui/markdown/view/LinkPolicy;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/markdown/view/LinkPolicy;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLinks ()Lcom/davils/kiro/ui/markdown/view/LinkPolicy;
+	public final fun getOnLink ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnTask ()Lkotlin/jvm/functions/Function2;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownActions$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/markdown/view/MarkdownActions;
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownContentsKt {
+	public static final fun MarkdownContents (Lcom/davils/kiro/ui/markdown/view/MarkdownState;Landroidx/compose/ui/Modifier;ILcom/davils/kiro/ui/components/tableofcontents/TableOfContentsStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownKt {
+	public static final fun Markdown (Lcom/davils/kiro/ui/markdown/view/MarkdownState;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/markdown/view/MarkdownActions;Lcom/davils/kiro/ui/markdown/view/ImageSource;Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Markdown (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/markdown/view/MarkdownActions;Lcom/davils/kiro/ui/markdown/view/ImageSource;Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/view/MarkdownScope {
+	public abstract fun Blocks (Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun Inlines (Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun getDocument ()Lcom/davils/kiro/ui/markdown/document/MarkdownDocument;
+	public abstract fun getStyle ()Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownScope$ComposeDefaultImpls {
+	public static final fun Blocks$default (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/markdown/view/MarkdownScope;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Inlines$default (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/markdown/view/MarkdownScope;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kiro/ui/markdown/parser/MarkdownParser;)V
+	public synthetic fun <init> (Lcom/davils/kiro/ui/markdown/parser/MarkdownParser;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun append (Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun getDocument ()Lcom/davils/kiro/ui/markdown/document/MarkdownDocument;
+	public final fun getFailure ()Lcom/davils/kiro/ui/markdown/parser/MarkdownFailure;
+	public final fun getParser ()Lcom/davils/kiro/ui/markdown/parser/MarkdownParser;
+	public final fun getText ()Ljava/lang/String;
+	public final fun jumpTo (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun load (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun load$default (Lcom/davils/kiro/ui/markdown/view/MarkdownState;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun update (Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownStateKt {
+	public static final fun rememberMarkdownState (Ljava/lang/String;Lcom/davils/kiro/ui/markdown/parser/MarkdownParser;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/markdown/view/MarkdownState;
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownStyle {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/davils/kiro/ui/components/prose/ProseStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/components/table/TableStyle;FLcom/davils/kiro/ui/components/checkbox/CheckboxStyle;Ljava/util/Map;Landroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/ui/text/SpanStyle;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-vQgTAzw (Lcom/davils/kiro/ui/components/prose/ProseStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/components/table/TableStyle;FLcom/davils/kiro/ui/components/checkbox/CheckboxStyle;Ljava/util/Map;Landroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/ui/text/SpanStyle;Ljava/lang/String;)Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;
+	public static synthetic fun copy-vQgTAzw$default (Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;Lcom/davils/kiro/ui/components/prose/ProseStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/components/table/TableStyle;FLcom/davils/kiro/ui/components/checkbox/CheckboxStyle;Ljava/util/Map;Landroidx/compose/ui/graphics/Shape;FFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/graphics/Shape;FLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/icons/IconGraphic;Landroidx/compose/ui/text/SpanStyle;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCalloutGap-D9Ej5fM ()F
+	public final fun getCalloutPadding-D9Ej5fM ()F
+	public final fun getCalloutShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getCalloutTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getCallouts ()Ljava/util/Map;
+	public final fun getCellMaxWidth-D9Ej5fM ()F
+	public final fun getCheckbox ()Lcom/davils/kiro/ui/components/checkbox/CheckboxStyle;
+	public final fun getFootnoteBackIcon ()Lcom/davils/kiro/ui/icons/IconGraphic;
+	public final fun getFootnoteStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getFootnoteTitleStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getHeading5Style ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getHeading6Style ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getImageGap-D9Ej5fM ()F
+	public final fun getImageShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getProse ()Lcom/davils/kiro/ui/components/prose/ProseStyle;
+	public final fun getReferenceStyle ()Landroidx/compose/ui/text/SpanStyle;
+	public final fun getSourceColor-0d7_KjU ()J
+	public final fun getSourceStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTable ()Lcom/davils/kiro/ui/components/table/TableStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/markdown/view/MarkdownStyles {
+	public static final field Companion Lcom/davils/kiro/ui/markdown/view/MarkdownStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/markdown/view/MarkdownStyles;
+}
+
+public final class com/davils/kiro/ui/markdown/view/MarkdownStylesKt {
+	public static final fun getMarkdownStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+	public static final fun markdownStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/markdown/view/MarkdownStyle;
+}
+

@@ -1,0 +1,834 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-ui-markdown>
+final enum class com.davils.kiro.ui.markdown.document/CalloutKind : kotlin/Enum<com.davils.kiro.ui.markdown.document/CalloutKind> { // com.davils.kiro.ui.markdown.document/CalloutKind|null[0]
+    enum entry Caution // com.davils.kiro.ui.markdown.document/CalloutKind.Caution|null[0]
+    enum entry Important // com.davils.kiro.ui.markdown.document/CalloutKind.Important|null[0]
+    enum entry Note // com.davils.kiro.ui.markdown.document/CalloutKind.Note|null[0]
+    enum entry Tip // com.davils.kiro.ui.markdown.document/CalloutKind.Tip|null[0]
+    enum entry Warning // com.davils.kiro.ui.markdown.document/CalloutKind.Warning|null[0]
+
+    final val entries // com.davils.kiro.ui.markdown.document/CalloutKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.markdown.document/CalloutKind> // com.davils.kiro.ui.markdown.document/CalloutKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.markdown.document/CalloutKind // com.davils.kiro.ui.markdown.document/CalloutKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.markdown.document/CalloutKind> // com.davils.kiro.ui.markdown.document/CalloutKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.markdown.document/ColumnAlignment : kotlin/Enum<com.davils.kiro.ui.markdown.document/ColumnAlignment> { // com.davils.kiro.ui.markdown.document/ColumnAlignment|null[0]
+    enum entry Center // com.davils.kiro.ui.markdown.document/ColumnAlignment.Center|null[0]
+    enum entry Default // com.davils.kiro.ui.markdown.document/ColumnAlignment.Default|null[0]
+    enum entry End // com.davils.kiro.ui.markdown.document/ColumnAlignment.End|null[0]
+    enum entry Start // com.davils.kiro.ui.markdown.document/ColumnAlignment.Start|null[0]
+
+    final val entries // com.davils.kiro.ui.markdown.document/ColumnAlignment.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.markdown.document/ColumnAlignment> // com.davils.kiro.ui.markdown.document/ColumnAlignment.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.markdown.document/ColumnAlignment // com.davils.kiro.ui.markdown.document/ColumnAlignment.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.markdown.document/ColumnAlignment> // com.davils.kiro.ui.markdown.document/ColumnAlignment.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.markdown.editor/MarkdownEditorView : kotlin/Enum<com.davils.kiro.ui.markdown.editor/MarkdownEditorView> { // com.davils.kiro.ui.markdown.editor/MarkdownEditorView|null[0]
+    enum entry Preview // com.davils.kiro.ui.markdown.editor/MarkdownEditorView.Preview|null[0]
+    enum entry Split // com.davils.kiro.ui.markdown.editor/MarkdownEditorView.Split|null[0]
+    enum entry Write // com.davils.kiro.ui.markdown.editor/MarkdownEditorView.Write|null[0]
+
+    final val entries // com.davils.kiro.ui.markdown.editor/MarkdownEditorView.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.markdown.editor/MarkdownEditorView> // com.davils.kiro.ui.markdown.editor/MarkdownEditorView.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.markdown.editor/MarkdownEditorView // com.davils.kiro.ui.markdown.editor/MarkdownEditorView.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.markdown.editor/MarkdownEditorView> // com.davils.kiro.ui.markdown.editor/MarkdownEditorView.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.markdown.editor/MarkdownFormat : kotlin/Enum<com.davils.kiro.ui.markdown.editor/MarkdownFormat> { // com.davils.kiro.ui.markdown.editor/MarkdownFormat|null[0]
+    enum entry Bold // com.davils.kiro.ui.markdown.editor/MarkdownFormat.Bold|null[0]
+    enum entry BulletList // com.davils.kiro.ui.markdown.editor/MarkdownFormat.BulletList|null[0]
+    enum entry Code // com.davils.kiro.ui.markdown.editor/MarkdownFormat.Code|null[0]
+    enum entry CodeBlock // com.davils.kiro.ui.markdown.editor/MarkdownFormat.CodeBlock|null[0]
+    enum entry Heading // com.davils.kiro.ui.markdown.editor/MarkdownFormat.Heading|null[0]
+    enum entry Italic // com.davils.kiro.ui.markdown.editor/MarkdownFormat.Italic|null[0]
+    enum entry Link // com.davils.kiro.ui.markdown.editor/MarkdownFormat.Link|null[0]
+    enum entry NumberedList // com.davils.kiro.ui.markdown.editor/MarkdownFormat.NumberedList|null[0]
+    enum entry Quote // com.davils.kiro.ui.markdown.editor/MarkdownFormat.Quote|null[0]
+    enum entry Strikethrough // com.davils.kiro.ui.markdown.editor/MarkdownFormat.Strikethrough|null[0]
+    enum entry TaskList // com.davils.kiro.ui.markdown.editor/MarkdownFormat.TaskList|null[0]
+
+    final val entries // com.davils.kiro.ui.markdown.editor/MarkdownFormat.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.markdown.editor/MarkdownFormat> // com.davils.kiro.ui.markdown.editor/MarkdownFormat.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.markdown.editor/MarkdownFormat // com.davils.kiro.ui.markdown.editor/MarkdownFormat.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.markdown.editor/MarkdownFormat> // com.davils.kiro.ui.markdown.editor/MarkdownFormat.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.markdown.extension/BlockProgress : kotlin/Enum<com.davils.kiro.ui.markdown.extension/BlockProgress> { // com.davils.kiro.ui.markdown.extension/BlockProgress|null[0]
+    enum entry Continue // com.davils.kiro.ui.markdown.extension/BlockProgress.Continue|null[0]
+    enum entry End // com.davils.kiro.ui.markdown.extension/BlockProgress.End|null[0]
+    enum entry Refuse // com.davils.kiro.ui.markdown.extension/BlockProgress.Refuse|null[0]
+
+    final val entries // com.davils.kiro.ui.markdown.extension/BlockProgress.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.markdown.extension/BlockProgress> // com.davils.kiro.ui.markdown.extension/BlockProgress.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.markdown.extension/BlockProgress // com.davils.kiro.ui.markdown.extension/BlockProgress.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.markdown.extension/BlockProgress> // com.davils.kiro.ui.markdown.extension/BlockProgress.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.markdown.parser/MarkdownDialect : kotlin/Enum<com.davils.kiro.ui.markdown.parser/MarkdownDialect> { // com.davils.kiro.ui.markdown.parser/MarkdownDialect|null[0]
+    enum entry CommonMark // com.davils.kiro.ui.markdown.parser/MarkdownDialect.CommonMark|null[0]
+    enum entry GitHub // com.davils.kiro.ui.markdown.parser/MarkdownDialect.GitHub|null[0]
+
+    final val entries // com.davils.kiro.ui.markdown.parser/MarkdownDialect.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.markdown.parser/MarkdownDialect> // com.davils.kiro.ui.markdown.parser/MarkdownDialect.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.markdown.parser/MarkdownDialect // com.davils.kiro.ui.markdown.parser/MarkdownDialect.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.markdown.parser/MarkdownDialect> // com.davils.kiro.ui.markdown.parser/MarkdownDialect.values|values#static(){}[0]
+}
+
+final enum class com.davils.kiro.ui.markdown.parser/MarkdownFailure : kotlin/Enum<com.davils.kiro.ui.markdown.parser/MarkdownFailure> { // com.davils.kiro.ui.markdown.parser/MarkdownFailure|null[0]
+    enum entry TooLong // com.davils.kiro.ui.markdown.parser/MarkdownFailure.TooLong|null[0]
+
+    final val entries // com.davils.kiro.ui.markdown.parser/MarkdownFailure.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.markdown.parser/MarkdownFailure> // com.davils.kiro.ui.markdown.parser/MarkdownFailure.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.markdown.parser/MarkdownFailure // com.davils.kiro.ui.markdown.parser/MarkdownFailure.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.markdown.parser/MarkdownFailure> // com.davils.kiro.ui.markdown.parser/MarkdownFailure.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kiro.ui.markdown.document/DocumentTransform { // com.davils.kiro.ui.markdown.document/DocumentTransform|null[0]
+    abstract fun transform(com.davils.kiro.ui.markdown.document/MarkdownDocument): com.davils.kiro.ui.markdown.document/MarkdownDocument // com.davils.kiro.ui.markdown.document/DocumentTransform.transform|transform(com.davils.kiro.ui.markdown.document.MarkdownDocument){}[0]
+}
+
+abstract fun interface com.davils.kiro.ui.markdown.editor/MarkdownEditorStyles { // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.markdown.editor/MarkdownEditorStyles // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+abstract fun interface com.davils.kiro.ui.markdown.extension/BlockSyntax { // com.davils.kiro.ui.markdown.extension/BlockSyntax|null[0]
+    abstract fun open(kotlin/String): com.davils.kiro.ui.markdown.extension/BlockReader? // com.davils.kiro.ui.markdown.extension/BlockSyntax.open|open(kotlin.String){}[0]
+}
+
+abstract fun interface com.davils.kiro.ui.markdown.extension/BlockView { // com.davils.kiro.ui.markdown.extension/BlockView|null[0]
+    abstract fun viewOf(com.davils.kiro.ui.markdown.document/MarkdownBlock): kotlin/Function3<com.davils.kiro.ui.markdown.view/MarkdownScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>? // com.davils.kiro.ui.markdown.extension/BlockView.viewOf|viewOf(com.davils.kiro.ui.markdown.document.MarkdownBlock){}[0]
+}
+
+abstract fun interface com.davils.kiro.ui.markdown.extension/InlineView { // com.davils.kiro.ui.markdown.extension/InlineView|null[0]
+    abstract fun viewOf(com.davils.kiro.ui.markdown.document/MarkdownInline): kotlin/Function3<com.davils.kiro.ui.markdown.view/MarkdownScope, androidx.compose.runtime/Composer, kotlin/Int, com.davils.kiro.ui.markdown.extension/InlineDrawing>? // com.davils.kiro.ui.markdown.extension/InlineView.viewOf|viewOf(com.davils.kiro.ui.markdown.document.MarkdownInline){}[0]
+}
+
+abstract fun interface com.davils.kiro.ui.markdown.view/ImageSource { // com.davils.kiro.ui.markdown.view/ImageSource|null[0]
+    abstract fun imageOf(com.davils.kiro.ui.markdown.document/MarkdownInline.Image, androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui.graphics.painter/Painter? // com.davils.kiro.ui.markdown.view/ImageSource.imageOf|imageOf(com.davils.kiro.ui.markdown.document.MarkdownInline.Image;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+
+    final object Companion { // com.davils.kiro.ui.markdown.view/ImageSource.Companion|null[0]
+        final val None // com.davils.kiro.ui.markdown.view/ImageSource.Companion.None|{}None[0]
+            final fun <get-None>(): com.davils.kiro.ui.markdown.view/ImageSource // com.davils.kiro.ui.markdown.view/ImageSource.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
+abstract fun interface com.davils.kiro.ui.markdown.view/MarkdownStyles { // com.davils.kiro.ui.markdown.view/MarkdownStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.markdown.view/MarkdownStyle // com.davils.kiro.ui.markdown.view/MarkdownStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.markdown.view/MarkdownStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.markdown.view/MarkdownStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.markdown.view/MarkdownStyles // com.davils.kiro.ui.markdown.view/MarkdownStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+abstract interface com.davils.kiro.ui.markdown.extension/BlockReader { // com.davils.kiro.ui.markdown.extension/BlockReader|null[0]
+    abstract fun close(kotlin/String, com.davils.kiro.ui.markdown.document/SourceRange): com.davils.kiro.ui.markdown.document/MarkdownBlock // com.davils.kiro.ui.markdown.extension/BlockReader.close|close(kotlin.String;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+    abstract fun read(kotlin/String): com.davils.kiro.ui.markdown.extension/BlockProgress // com.davils.kiro.ui.markdown.extension/BlockReader.read|read(kotlin.String){}[0]
+}
+
+abstract interface com.davils.kiro.ui.markdown.extension/InlineSyntax { // com.davils.kiro.ui.markdown.extension/InlineSyntax|null[0]
+    abstract val triggers // com.davils.kiro.ui.markdown.extension/InlineSyntax.triggers|{}triggers[0]
+        abstract fun <get-triggers>(): kotlin.collections/Set<kotlin/Char> // com.davils.kiro.ui.markdown.extension/InlineSyntax.triggers.<get-triggers>|<get-triggers>(){}[0]
+
+    abstract fun read(kotlin/String, kotlin/Int): com.davils.kiro.ui.markdown.extension/InlineMatch? // com.davils.kiro.ui.markdown.extension/InlineSyntax.read|read(kotlin.String;kotlin.Int){}[0]
+}
+
+abstract interface com.davils.kiro.ui.markdown.view/MarkdownScope { // com.davils.kiro.ui.markdown.view/MarkdownScope|null[0]
+    abstract val document // com.davils.kiro.ui.markdown.view/MarkdownScope.document|{}document[0]
+        abstract fun <get-document>(): com.davils.kiro.ui.markdown.document/MarkdownDocument // com.davils.kiro.ui.markdown.view/MarkdownScope.document.<get-document>|<get-document>(){}[0]
+    abstract val style // com.davils.kiro.ui.markdown.view/MarkdownScope.style|{}style[0]
+        abstract fun <get-style>(): com.davils.kiro.ui.markdown.view/MarkdownStyle // com.davils.kiro.ui.markdown.view/MarkdownScope.style.<get-style>|<get-style>(){}[0]
+
+    abstract fun Blocks(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock>, androidx.compose.ui/Modifier, androidx.compose.runtime/Composer?, kotlin/Int) // com.davils.kiro.ui.markdown.view/MarkdownScope.Blocks|Blocks(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownBlock>;androidx.compose.ui.Modifier;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+    abstract fun Inlines(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>, androidx.compose.ui/Modifier, androidx.compose.runtime/Composer?, kotlin/Int) // com.davils.kiro.ui.markdown.view/MarkdownScope.Inlines|Inlines(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>;androidx.compose.ui.Modifier;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+
+    final class ComposeDefaultImpls { // com.davils.kiro.ui.markdown.view/MarkdownScope.ComposeDefaultImpls|null[0]
+        final fun Blocks$default(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.markdown.view/MarkdownScope, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.markdown.view/MarkdownScope.ComposeDefaultImpls.Blocks$default|Blocks$default#static(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownBlock>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.markdown.view.MarkdownScope;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+        final fun Inlines$default(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.markdown.view/MarkdownScope, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.markdown.view/MarkdownScope.ComposeDefaultImpls.Inlines$default|Inlines$default#static(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.markdown.view.MarkdownScope;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+    }
+}
+
+sealed interface com.davils.kiro.ui.markdown.extension/InlineDrawing { // com.davils.kiro.ui.markdown.extension/InlineDrawing|null[0]
+    final class Box : com.davils.kiro.ui.markdown.extension/InlineDrawing { // com.davils.kiro.ui.markdown.extension/InlineDrawing.Box|null[0]
+        constructor <init>(androidx.compose.ui.text/Placeholder, kotlin/String, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>) // com.davils.kiro.ui.markdown.extension/InlineDrawing.Box.<init>|<init>(androidx.compose.ui.text.Placeholder;kotlin.String;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>){}[0]
+
+        final val content // com.davils.kiro.ui.markdown.extension/InlineDrawing.Box.content|{}content[0]
+            final fun <get-content>(): kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit> // com.davils.kiro.ui.markdown.extension/InlineDrawing.Box.content.<get-content>|<get-content>(){}[0]
+        final val description // com.davils.kiro.ui.markdown.extension/InlineDrawing.Box.description|{}description[0]
+            final fun <get-description>(): kotlin/String // com.davils.kiro.ui.markdown.extension/InlineDrawing.Box.description.<get-description>|<get-description>(){}[0]
+        final val placeholder // com.davils.kiro.ui.markdown.extension/InlineDrawing.Box.placeholder|{}placeholder[0]
+            final fun <get-placeholder>(): androidx.compose.ui.text/Placeholder // com.davils.kiro.ui.markdown.extension/InlineDrawing.Box.placeholder.<get-placeholder>|<get-placeholder>(){}[0]
+    }
+
+    final class Text : com.davils.kiro.ui.markdown.extension/InlineDrawing { // com.davils.kiro.ui.markdown.extension/InlineDrawing.Text|null[0]
+        constructor <init>(androidx.compose.ui.text/AnnotatedString) // com.davils.kiro.ui.markdown.extension/InlineDrawing.Text.<init>|<init>(androidx.compose.ui.text.AnnotatedString){}[0]
+
+        final val text // com.davils.kiro.ui.markdown.extension/InlineDrawing.Text.text|{}text[0]
+            final fun <get-text>(): androidx.compose.ui.text/AnnotatedString // com.davils.kiro.ui.markdown.extension/InlineDrawing.Text.text.<get-text>|<get-text>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.markdown.document/Footnote { // com.davils.kiro.ui.markdown.document/Footnote|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock>, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/Footnote.<init>|<init>(kotlin.String;kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownBlock>;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+    final val blocks // com.davils.kiro.ui.markdown.document/Footnote.blocks|{}blocks[0]
+        final fun <get-blocks>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock> // com.davils.kiro.ui.markdown.document/Footnote.blocks.<get-blocks>|<get-blocks>(){}[0]
+    final val label // com.davils.kiro.ui.markdown.document/Footnote.label|{}label[0]
+        final fun <get-label>(): kotlin/String // com.davils.kiro.ui.markdown.document/Footnote.label.<get-label>|<get-label>(){}[0]
+    final val range // com.davils.kiro.ui.markdown.document/Footnote.range|{}range[0]
+        final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/Footnote.range.<get-range>|<get-range>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.document/Footnote.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.document/Footnote.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.document/Footnote.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.document/ListItem { // com.davils.kiro.ui.markdown.document/ListItem|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock>, kotlin/Boolean?, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/ListItem.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownBlock>;kotlin.Boolean?;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+    final val blocks // com.davils.kiro.ui.markdown.document/ListItem.blocks|{}blocks[0]
+        final fun <get-blocks>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock> // com.davils.kiro.ui.markdown.document/ListItem.blocks.<get-blocks>|<get-blocks>(){}[0]
+    final val isChecked // com.davils.kiro.ui.markdown.document/ListItem.isChecked|{}isChecked[0]
+        final fun <get-isChecked>(): kotlin/Boolean? // com.davils.kiro.ui.markdown.document/ListItem.isChecked.<get-isChecked>|<get-isChecked>(){}[0]
+    final val range // com.davils.kiro.ui.markdown.document/ListItem.range|{}range[0]
+        final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/ListItem.range.<get-range>|<get-range>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.document/ListItem.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.document/ListItem.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.document/ListItem.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.document/MarkdownDocument { // com.davils.kiro.ui.markdown.document/MarkdownDocument|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock>, kotlin.collections/List<com.davils.kiro.ui.markdown.document/Footnote> = ..., kotlin/String? = ...) // com.davils.kiro.ui.markdown.document/MarkdownDocument.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownBlock>;kotlin.collections.List<com.davils.kiro.ui.markdown.document.Footnote>;kotlin.String?){}[0]
+
+    final val blocks // com.davils.kiro.ui.markdown.document/MarkdownDocument.blocks|{}blocks[0]
+        final fun <get-blocks>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock> // com.davils.kiro.ui.markdown.document/MarkdownDocument.blocks.<get-blocks>|<get-blocks>(){}[0]
+    final val footnotes // com.davils.kiro.ui.markdown.document/MarkdownDocument.footnotes|{}footnotes[0]
+        final fun <get-footnotes>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/Footnote> // com.davils.kiro.ui.markdown.document/MarkdownDocument.footnotes.<get-footnotes>|<get-footnotes>(){}[0]
+    final val frontMatter // com.davils.kiro.ui.markdown.document/MarkdownDocument.frontMatter|{}frontMatter[0]
+        final fun <get-frontMatter>(): kotlin/String? // com.davils.kiro.ui.markdown.document/MarkdownDocument.frontMatter.<get-frontMatter>|<get-frontMatter>(){}[0]
+    final val outline // com.davils.kiro.ui.markdown.document/MarkdownDocument.outline|{}outline[0]
+        final fun <get-outline>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/OutlineEntry> // com.davils.kiro.ui.markdown.document/MarkdownDocument.outline.<get-outline>|<get-outline>(){}[0]
+
+    final fun copy(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock> = ..., kotlin.collections/List<com.davils.kiro.ui.markdown.document/Footnote> = ..., kotlin/String? = ...): com.davils.kiro.ui.markdown.document/MarkdownDocument // com.davils.kiro.ui.markdown.document/MarkdownDocument.copy|copy(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownBlock>;kotlin.collections.List<com.davils.kiro.ui.markdown.document.Footnote>;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.document/MarkdownDocument.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.document/MarkdownDocument.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownDocument.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.ui.markdown.document/MarkdownDocument.Companion|null[0]
+        final val Empty // com.davils.kiro.ui.markdown.document/MarkdownDocument.Companion.Empty|{}Empty[0]
+            final fun <get-Empty>(): com.davils.kiro.ui.markdown.document/MarkdownDocument // com.davils.kiro.ui.markdown.document/MarkdownDocument.Companion.Empty.<get-Empty>|<get-Empty>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.markdown.document/OutlineEntry { // com.davils.kiro.ui.markdown.document/OutlineEntry|null[0]
+    constructor <init>(kotlin/String, kotlin/String, com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading) // com.davils.kiro.ui.markdown.document/OutlineEntry.<init>|<init>(kotlin.String;kotlin.String;com.davils.kiro.ui.markdown.document.MarkdownBlock.Heading){}[0]
+
+    final val heading // com.davils.kiro.ui.markdown.document/OutlineEntry.heading|{}heading[0]
+        final fun <get-heading>(): com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading // com.davils.kiro.ui.markdown.document/OutlineEntry.heading.<get-heading>|<get-heading>(){}[0]
+    final val id // com.davils.kiro.ui.markdown.document/OutlineEntry.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kiro.ui.markdown.document/OutlineEntry.id.<get-id>|<get-id>(){}[0]
+    final val text // com.davils.kiro.ui.markdown.document/OutlineEntry.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.ui.markdown.document/OutlineEntry.text.<get-text>|<get-text>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.document/OutlineEntry.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.document/OutlineEntry.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.document/OutlineEntry.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.document/SourceRange { // com.davils.kiro.ui.markdown.document/SourceRange|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int) // com.davils.kiro.ui.markdown.document/SourceRange.<init>|<init>(kotlin.Int;kotlin.Int){}[0]
+
+    final val end // com.davils.kiro.ui.markdown.document/SourceRange.end|{}end[0]
+        final fun <get-end>(): kotlin/Int // com.davils.kiro.ui.markdown.document/SourceRange.end.<get-end>|<get-end>(){}[0]
+    final val start // com.davils.kiro.ui.markdown.document/SourceRange.start|{}start[0]
+        final fun <get-start>(): kotlin/Int // com.davils.kiro.ui.markdown.document/SourceRange.start.<get-start>|<get-start>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.document/SourceRange.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.document/SourceRange.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.document/SourceRange.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.document/TableCell { // com.davils.kiro.ui.markdown.document/TableCell|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>) // com.davils.kiro.ui.markdown.document/TableCell.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>){}[0]
+
+    final val content // com.davils.kiro.ui.markdown.document/TableCell.content|{}content[0]
+        final fun <get-content>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline> // com.davils.kiro.ui.markdown.document/TableCell.content.<get-content>|<get-content>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.document/TableCell.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.document/TableCell.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.document/TableCell.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.editor/MarkdownEditorState { // com.davils.kiro.ui.markdown.editor/MarkdownEditorState|null[0]
+    constructor <init>(androidx.compose.foundation.text.input/TextFieldState = ..., com.davils.kiro.ui.markdown.parser/MarkdownParser = ..., com.davils.kiro.ui.markdown.editor/MarkdownEditorView = ...) // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.<init>|<init>(androidx.compose.foundation.text.input.TextFieldState;com.davils.kiro.ui.markdown.parser.MarkdownParser;com.davils.kiro.ui.markdown.editor.MarkdownEditorView){}[0]
+
+    final val text // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.text|{}text[0]
+        final fun <get-text>(): androidx.compose.foundation.text.input/TextFieldState // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.text.<get-text>|<get-text>(){}[0]
+
+    final var parser // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.parser|{}parser[0]
+        final fun <get-parser>(): com.davils.kiro.ui.markdown.parser/MarkdownParser // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.parser.<get-parser>|<get-parser>(){}[0]
+        final fun <set-parser>(com.davils.kiro.ui.markdown.parser/MarkdownParser) // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.parser.<set-parser>|<set-parser>(com.davils.kiro.ui.markdown.parser.MarkdownParser){}[0]
+    final var view // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.view|{}view[0]
+        final fun <get-view>(): com.davils.kiro.ui.markdown.editor/MarkdownEditorView // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.view.<get-view>|<get-view>(){}[0]
+        final fun <set-view>(com.davils.kiro.ui.markdown.editor/MarkdownEditorView) // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.view.<set-view>|<set-view>(com.davils.kiro.ui.markdown.editor.MarkdownEditorView){}[0]
+
+    final fun apply(com.davils.kiro.ui.markdown.editor/MarkdownFormat) // com.davils.kiro.ui.markdown.editor/MarkdownEditorState.apply|apply(com.davils.kiro.ui.markdown.editor.MarkdownFormat){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle { // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle|null[0]
+    constructor <init>(com.davils.kiro.ui.code.codeeditor/CodeEditorStyle, com.davils.kiro.ui.markdown.view/MarkdownStyle, androidx.compose.ui.graphics/Shape, androidx.compose.ui.graphics/Color, com.davils.kiro.ui.core.style/Border, androidx.compose.foundation.layout/PaddingValues, androidx.compose.ui.text/TextStyle, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp) // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.<init>|<init>(com.davils.kiro.ui.code.codeeditor.CodeEditorStyle;com.davils.kiro.ui.markdown.view.MarkdownStyle;androidx.compose.ui.graphics.Shape;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;androidx.compose.foundation.layout.PaddingValues;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
+
+    final val editor // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.editor|{}editor[0]
+        final fun <get-editor>(): com.davils.kiro.ui.code.codeeditor/CodeEditorStyle // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.editor.<get-editor>|<get-editor>(){}[0]
+    final val emptyColor // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.emptyColor|{}emptyColor[0]
+        final fun <get-emptyColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.emptyColor.<get-emptyColor>|<get-emptyColor>(){}[0]
+    final val emptyStyle // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.emptyStyle|{}emptyStyle[0]
+        final fun <get-emptyStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.emptyStyle.<get-emptyStyle>|<get-emptyStyle>(){}[0]
+    final val gap // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.gap|{}gap[0]
+        final fun <get-gap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.gap.<get-gap>|<get-gap>(){}[0]
+    final val height // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.height|{}height[0]
+        final fun <get-height>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.height.<get-height>|<get-height>(){}[0]
+    final val preview // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.preview|{}preview[0]
+        final fun <get-preview>(): com.davils.kiro.ui.markdown.view/MarkdownStyle // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.preview.<get-preview>|<get-preview>(){}[0]
+    final val previewBackground // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.previewBackground|{}previewBackground[0]
+        final fun <get-previewBackground>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.previewBackground.<get-previewBackground>|<get-previewBackground>(){}[0]
+    final val previewBorder // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.previewBorder|{}previewBorder[0]
+        final fun <get-previewBorder>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.previewBorder.<get-previewBorder>|<get-previewBorder>(){}[0]
+    final val previewPadding // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.previewPadding|{}previewPadding[0]
+        final fun <get-previewPadding>(): androidx.compose.foundation.layout/PaddingValues // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.previewPadding.<get-previewPadding>|<get-previewPadding>(){}[0]
+    final val previewShape // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.previewShape|{}previewShape[0]
+        final fun <get-previewShape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.previewShape.<get-previewShape>|<get-previewShape>(){}[0]
+    final val splitWidth // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.splitWidth|{}splitWidth[0]
+        final fun <get-splitWidth>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.splitWidth.<get-splitWidth>|<get-splitWidth>(){}[0]
+    final val toolbarGap // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.toolbarGap|{}toolbarGap[0]
+        final fun <get-toolbarGap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.toolbarGap.<get-toolbarGap>|<get-toolbarGap>(){}[0]
+
+    final fun copy(com.davils.kiro.ui.code.codeeditor/CodeEditorStyle = ..., com.davils.kiro.ui.markdown.view/MarkdownStyle = ..., androidx.compose.ui.graphics/Shape = ..., androidx.compose.ui.graphics/Color = ..., com.davils.kiro.ui.core.style/Border = ..., androidx.compose.foundation.layout/PaddingValues = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ...): com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.copy|copy(com.davils.kiro.ui.code.codeeditor.CodeEditorStyle;com.davils.kiro.ui.markdown.view.MarkdownStyle;androidx.compose.ui.graphics.Shape;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;androidx.compose.foundation.layout.PaddingValues;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.extension/InlineMatch { // com.davils.kiro.ui.markdown.extension/InlineMatch|null[0]
+    constructor <init>(com.davils.kiro.ui.markdown.document/MarkdownInline, kotlin/Int) // com.davils.kiro.ui.markdown.extension/InlineMatch.<init>|<init>(com.davils.kiro.ui.markdown.document.MarkdownInline;kotlin.Int){}[0]
+
+    final val end // com.davils.kiro.ui.markdown.extension/InlineMatch.end|{}end[0]
+        final fun <get-end>(): kotlin/Int // com.davils.kiro.ui.markdown.extension/InlineMatch.end.<get-end>|<get-end>(){}[0]
+    final val inline // com.davils.kiro.ui.markdown.extension/InlineMatch.inline|{}inline[0]
+        final fun <get-inline>(): com.davils.kiro.ui.markdown.document/MarkdownInline // com.davils.kiro.ui.markdown.extension/InlineMatch.inline.<get-inline>|<get-inline>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.extension/InlineMatch.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.extension/InlineMatch.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.extension/InlineMatch.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.extension/MarkdownExtension { // com.davils.kiro.ui.markdown.extension/MarkdownExtension|null[0]
+    final val name // com.davils.kiro.ui.markdown.extension/MarkdownExtension.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kiro.ui.markdown.extension/MarkdownExtension.name.<get-name>|<get-name>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.extension/MarkdownExtension.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.extension/MarkdownExtensionBuilder { // com.davils.kiro.ui.markdown.extension/MarkdownExtensionBuilder|null[0]
+    final fun block(com.davils.kiro.ui.markdown.extension/BlockSyntax) // com.davils.kiro.ui.markdown.extension/MarkdownExtensionBuilder.block|block(com.davils.kiro.ui.markdown.extension.BlockSyntax){}[0]
+    final fun inline(com.davils.kiro.ui.markdown.extension/InlineSyntax) // com.davils.kiro.ui.markdown.extension/MarkdownExtensionBuilder.inline|inline(com.davils.kiro.ui.markdown.extension.InlineSyntax){}[0]
+    final fun showBlock(com.davils.kiro.ui.markdown.extension/BlockView) // com.davils.kiro.ui.markdown.extension/MarkdownExtensionBuilder.showBlock|showBlock(com.davils.kiro.ui.markdown.extension.BlockView){}[0]
+    final fun showInline(com.davils.kiro.ui.markdown.extension/InlineView) // com.davils.kiro.ui.markdown.extension/MarkdownExtensionBuilder.showInline|showInline(com.davils.kiro.ui.markdown.extension.InlineView){}[0]
+    final fun transform(com.davils.kiro.ui.markdown.document/DocumentTransform) // com.davils.kiro.ui.markdown.extension/MarkdownExtensionBuilder.transform|transform(com.davils.kiro.ui.markdown.document.DocumentTransform){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.parser/MarkdownParser { // com.davils.kiro.ui.markdown.parser/MarkdownParser|null[0]
+    constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.extension/MarkdownExtension> = ..., com.davils.kiro.ui.markdown.parser/MarkdownDialect = ..., kotlin/Boolean = ...) // com.davils.kiro.ui.markdown.parser/MarkdownParser.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.extension.MarkdownExtension>;com.davils.kiro.ui.markdown.parser.MarkdownDialect;kotlin.Boolean){}[0]
+
+    final val dialect // com.davils.kiro.ui.markdown.parser/MarkdownParser.dialect|{}dialect[0]
+        final fun <get-dialect>(): com.davils.kiro.ui.markdown.parser/MarkdownDialect // com.davils.kiro.ui.markdown.parser/MarkdownParser.dialect.<get-dialect>|<get-dialect>(){}[0]
+    final val extensions // com.davils.kiro.ui.markdown.parser/MarkdownParser.extensions|{}extensions[0]
+        final fun <get-extensions>(): kotlin.collections/List<com.davils.kiro.ui.markdown.extension/MarkdownExtension> // com.davils.kiro.ui.markdown.parser/MarkdownParser.extensions.<get-extensions>|<get-extensions>(){}[0]
+    final val hasFrontMatter // com.davils.kiro.ui.markdown.parser/MarkdownParser.hasFrontMatter|{}hasFrontMatter[0]
+        final fun <get-hasFrontMatter>(): kotlin/Boolean // com.davils.kiro.ui.markdown.parser/MarkdownParser.hasFrontMatter.<get-hasFrontMatter>|<get-hasFrontMatter>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.parser/MarkdownParser.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.parser/MarkdownParser.hashCode|hashCode(){}[0]
+    final fun parse(kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.markdown.document/MarkdownDocument, com.davils.kiro.ui.markdown.parser/MarkdownFailure> // com.davils.kiro.ui.markdown.parser/MarkdownParser.parse|parse(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.parser/MarkdownParser.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.view/CalloutStyle { // com.davils.kiro.ui.markdown.view/CalloutStyle|null[0]
+    constructor <init>(com.davils.kiro.ui.icons/IconGraphic, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color) // com.davils.kiro.ui.markdown.view/CalloutStyle.<init>|<init>(com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+
+    final val background // com.davils.kiro.ui.markdown.view/CalloutStyle.background|{}background[0]
+        final fun <get-background>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.markdown.view/CalloutStyle.background.<get-background>|<get-background>(){}[0]
+    final val color // com.davils.kiro.ui.markdown.view/CalloutStyle.color|{}color[0]
+        final fun <get-color>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.markdown.view/CalloutStyle.color.<get-color>|<get-color>(){}[0]
+    final val icon // com.davils.kiro.ui.markdown.view/CalloutStyle.icon|{}icon[0]
+        final fun <get-icon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.markdown.view/CalloutStyle.icon.<get-icon>|<get-icon>(){}[0]
+
+    final fun copy(com.davils.kiro.ui.icons/IconGraphic = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ...): com.davils.kiro.ui.markdown.view/CalloutStyle // com.davils.kiro.ui.markdown.view/CalloutStyle.copy|copy(com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.view/CalloutStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.view/CalloutStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.view/CalloutStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.view/LinkPolicy { // com.davils.kiro.ui.markdown.view/LinkPolicy|null[0]
+    constructor <init>(kotlin.collections/Set<kotlin/String>, kotlin/Boolean = ...) // com.davils.kiro.ui.markdown.view/LinkPolicy.<init>|<init>(kotlin.collections.Set<kotlin.String>;kotlin.Boolean){}[0]
+
+    final val isRelativeAllowed // com.davils.kiro.ui.markdown.view/LinkPolicy.isRelativeAllowed|{}isRelativeAllowed[0]
+        final fun <get-isRelativeAllowed>(): kotlin/Boolean // com.davils.kiro.ui.markdown.view/LinkPolicy.isRelativeAllowed.<get-isRelativeAllowed>|<get-isRelativeAllowed>(){}[0]
+    final val schemes // com.davils.kiro.ui.markdown.view/LinkPolicy.schemes|{}schemes[0]
+        final fun <get-schemes>(): kotlin.collections/Set<kotlin/String> // com.davils.kiro.ui.markdown.view/LinkPolicy.schemes.<get-schemes>|<get-schemes>(){}[0]
+
+    final fun allows(kotlin/String): kotlin/Boolean // com.davils.kiro.ui.markdown.view/LinkPolicy.allows|allows(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.view/LinkPolicy.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.view/LinkPolicy.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.view/LinkPolicy.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.ui.markdown.view/LinkPolicy.Companion|null[0]
+        final val Default // com.davils.kiro.ui.markdown.view/LinkPolicy.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.markdown.view/LinkPolicy // com.davils.kiro.ui.markdown.view/LinkPolicy.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.markdown.view/MarkdownActions { // com.davils.kiro.ui.markdown.view/MarkdownActions|null[0]
+    constructor <init>(com.davils.kiro.ui.markdown.view/LinkPolicy = ..., kotlin/Function1<kotlin/String, kotlin/Unit>? = ..., kotlin/Function2<com.davils.kiro.ui.markdown.document/ListItem, kotlin/Boolean, kotlin/Unit>? = ...) // com.davils.kiro.ui.markdown.view/MarkdownActions.<init>|<init>(com.davils.kiro.ui.markdown.view.LinkPolicy;kotlin.Function1<kotlin.String,kotlin.Unit>?;kotlin.Function2<com.davils.kiro.ui.markdown.document.ListItem,kotlin.Boolean,kotlin.Unit>?){}[0]
+
+    final val links // com.davils.kiro.ui.markdown.view/MarkdownActions.links|{}links[0]
+        final fun <get-links>(): com.davils.kiro.ui.markdown.view/LinkPolicy // com.davils.kiro.ui.markdown.view/MarkdownActions.links.<get-links>|<get-links>(){}[0]
+    final val onLink // com.davils.kiro.ui.markdown.view/MarkdownActions.onLink|{}onLink[0]
+        final fun <get-onLink>(): kotlin/Function1<kotlin/String, kotlin/Unit>? // com.davils.kiro.ui.markdown.view/MarkdownActions.onLink.<get-onLink>|<get-onLink>(){}[0]
+    final val onTask // com.davils.kiro.ui.markdown.view/MarkdownActions.onTask|{}onTask[0]
+        final fun <get-onTask>(): kotlin/Function2<com.davils.kiro.ui.markdown.document/ListItem, kotlin/Boolean, kotlin/Unit>? // com.davils.kiro.ui.markdown.view/MarkdownActions.onTask.<get-onTask>|<get-onTask>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.view/MarkdownActions.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.view/MarkdownActions.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.view/MarkdownActions.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kiro.ui.markdown.view/MarkdownActions.Companion|null[0]
+        final val Default // com.davils.kiro.ui.markdown.view/MarkdownActions.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.markdown.view/MarkdownActions // com.davils.kiro.ui.markdown.view/MarkdownActions.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.markdown.view/MarkdownState { // com.davils.kiro.ui.markdown.view/MarkdownState|null[0]
+    constructor <init>(com.davils.kiro.ui.markdown.parser/MarkdownParser = ...) // com.davils.kiro.ui.markdown.view/MarkdownState.<init>|<init>(com.davils.kiro.ui.markdown.parser.MarkdownParser){}[0]
+
+    final val parser // com.davils.kiro.ui.markdown.view/MarkdownState.parser|{}parser[0]
+        final fun <get-parser>(): com.davils.kiro.ui.markdown.parser/MarkdownParser // com.davils.kiro.ui.markdown.view/MarkdownState.parser.<get-parser>|<get-parser>(){}[0]
+    final val text // com.davils.kiro.ui.markdown.view/MarkdownState.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kiro.ui.markdown.view/MarkdownState.text.<get-text>|<get-text>(){}[0]
+
+    final var document // com.davils.kiro.ui.markdown.view/MarkdownState.document|{}document[0]
+        final fun <get-document>(): com.davils.kiro.ui.markdown.document/MarkdownDocument // com.davils.kiro.ui.markdown.view/MarkdownState.document.<get-document>|<get-document>(){}[0]
+    final var failure // com.davils.kiro.ui.markdown.view/MarkdownState.failure|{}failure[0]
+        final fun <get-failure>(): com.davils.kiro.ui.markdown.parser/MarkdownFailure? // com.davils.kiro.ui.markdown.view/MarkdownState.failure.<get-failure>|<get-failure>(){}[0]
+
+    final fun append(kotlin/String): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kiro.ui.markdown.parser/MarkdownFailure> // com.davils.kiro.ui.markdown.view/MarkdownState.append|append(kotlin.String){}[0]
+    final fun update(kotlin/String): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kiro.ui.markdown.parser/MarkdownFailure> // com.davils.kiro.ui.markdown.view/MarkdownState.update|update(kotlin.String){}[0]
+    final suspend fun jumpTo(kotlin/String): kotlin/Boolean // com.davils.kiro.ui.markdown.view/MarkdownState.jumpTo|jumpTo(kotlin.String){}[0]
+    final suspend fun load(kotlin/String, kotlinx.coroutines/CoroutineDispatcher = ...): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kiro.ui.markdown.parser/MarkdownFailure> // com.davils.kiro.ui.markdown.view/MarkdownState.load|load(kotlin.String;kotlinx.coroutines.CoroutineDispatcher){}[0]
+}
+
+final class com.davils.kiro.ui.markdown.view/MarkdownStyle { // com.davils.kiro.ui.markdown.view/MarkdownStyle|null[0]
+    constructor <init>(com.davils.kiro.ui.components.prose/ProseStyle, androidx.compose.ui.text/TextStyle, androidx.compose.ui.text/TextStyle, com.davils.kiro.ui.components.table/TableStyle, androidx.compose.ui.unit/Dp, com.davils.kiro.ui.components.checkbox/CheckboxStyle, kotlin.collections/Map<com.davils.kiro.ui.markdown.document/CalloutKind, com.davils.kiro.ui.markdown.view/CalloutStyle>, androidx.compose.ui.graphics/Shape, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.text/TextStyle, androidx.compose.ui.graphics/Shape, androidx.compose.ui.unit/Dp, androidx.compose.ui.text/TextStyle, androidx.compose.ui.graphics/Color, androidx.compose.ui.text/TextStyle, androidx.compose.ui.text/TextStyle, com.davils.kiro.ui.icons/IconGraphic, androidx.compose.ui.text/SpanStyle, kotlin/String) // com.davils.kiro.ui.markdown.view/MarkdownStyle.<init>|<init>(com.davils.kiro.ui.components.prose.ProseStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;com.davils.kiro.ui.components.table.TableStyle;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.components.checkbox.CheckboxStyle;kotlin.collections.Map<com.davils.kiro.ui.markdown.document.CalloutKind,com.davils.kiro.ui.markdown.view.CalloutStyle>;androidx.compose.ui.graphics.Shape;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Shape;androidx.compose.ui.unit.Dp;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.text.SpanStyle;kotlin.String){}[0]
+
+    final val calloutGap // com.davils.kiro.ui.markdown.view/MarkdownStyle.calloutGap|{}calloutGap[0]
+        final fun <get-calloutGap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.markdown.view/MarkdownStyle.calloutGap.<get-calloutGap>|<get-calloutGap>(){}[0]
+    final val calloutPadding // com.davils.kiro.ui.markdown.view/MarkdownStyle.calloutPadding|{}calloutPadding[0]
+        final fun <get-calloutPadding>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.markdown.view/MarkdownStyle.calloutPadding.<get-calloutPadding>|<get-calloutPadding>(){}[0]
+    final val calloutShape // com.davils.kiro.ui.markdown.view/MarkdownStyle.calloutShape|{}calloutShape[0]
+        final fun <get-calloutShape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.markdown.view/MarkdownStyle.calloutShape.<get-calloutShape>|<get-calloutShape>(){}[0]
+    final val calloutTitleStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.calloutTitleStyle|{}calloutTitleStyle[0]
+        final fun <get-calloutTitleStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.calloutTitleStyle.<get-calloutTitleStyle>|<get-calloutTitleStyle>(){}[0]
+    final val callouts // com.davils.kiro.ui.markdown.view/MarkdownStyle.callouts|{}callouts[0]
+        final fun <get-callouts>(): kotlin.collections/Map<com.davils.kiro.ui.markdown.document/CalloutKind, com.davils.kiro.ui.markdown.view/CalloutStyle> // com.davils.kiro.ui.markdown.view/MarkdownStyle.callouts.<get-callouts>|<get-callouts>(){}[0]
+    final val cellMaxWidth // com.davils.kiro.ui.markdown.view/MarkdownStyle.cellMaxWidth|{}cellMaxWidth[0]
+        final fun <get-cellMaxWidth>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.markdown.view/MarkdownStyle.cellMaxWidth.<get-cellMaxWidth>|<get-cellMaxWidth>(){}[0]
+    final val checkbox // com.davils.kiro.ui.markdown.view/MarkdownStyle.checkbox|{}checkbox[0]
+        final fun <get-checkbox>(): com.davils.kiro.ui.components.checkbox/CheckboxStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.checkbox.<get-checkbox>|<get-checkbox>(){}[0]
+    final val footnoteBackIcon // com.davils.kiro.ui.markdown.view/MarkdownStyle.footnoteBackIcon|{}footnoteBackIcon[0]
+        final fun <get-footnoteBackIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.markdown.view/MarkdownStyle.footnoteBackIcon.<get-footnoteBackIcon>|<get-footnoteBackIcon>(){}[0]
+    final val footnoteStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.footnoteStyle|{}footnoteStyle[0]
+        final fun <get-footnoteStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.footnoteStyle.<get-footnoteStyle>|<get-footnoteStyle>(){}[0]
+    final val footnoteTitleStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.footnoteTitleStyle|{}footnoteTitleStyle[0]
+        final fun <get-footnoteTitleStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.footnoteTitleStyle.<get-footnoteTitleStyle>|<get-footnoteTitleStyle>(){}[0]
+    final val heading5Style // com.davils.kiro.ui.markdown.view/MarkdownStyle.heading5Style|{}heading5Style[0]
+        final fun <get-heading5Style>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.heading5Style.<get-heading5Style>|<get-heading5Style>(){}[0]
+    final val heading6Style // com.davils.kiro.ui.markdown.view/MarkdownStyle.heading6Style|{}heading6Style[0]
+        final fun <get-heading6Style>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.heading6Style.<get-heading6Style>|<get-heading6Style>(){}[0]
+    final val imageGap // com.davils.kiro.ui.markdown.view/MarkdownStyle.imageGap|{}imageGap[0]
+        final fun <get-imageGap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.markdown.view/MarkdownStyle.imageGap.<get-imageGap>|<get-imageGap>(){}[0]
+    final val imageShape // com.davils.kiro.ui.markdown.view/MarkdownStyle.imageShape|{}imageShape[0]
+        final fun <get-imageShape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.markdown.view/MarkdownStyle.imageShape.<get-imageShape>|<get-imageShape>(){}[0]
+    final val label // com.davils.kiro.ui.markdown.view/MarkdownStyle.label|{}label[0]
+        final fun <get-label>(): kotlin/String // com.davils.kiro.ui.markdown.view/MarkdownStyle.label.<get-label>|<get-label>(){}[0]
+    final val prose // com.davils.kiro.ui.markdown.view/MarkdownStyle.prose|{}prose[0]
+        final fun <get-prose>(): com.davils.kiro.ui.components.prose/ProseStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.prose.<get-prose>|<get-prose>(){}[0]
+    final val referenceStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.referenceStyle|{}referenceStyle[0]
+        final fun <get-referenceStyle>(): androidx.compose.ui.text/SpanStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.referenceStyle.<get-referenceStyle>|<get-referenceStyle>(){}[0]
+    final val sourceColor // com.davils.kiro.ui.markdown.view/MarkdownStyle.sourceColor|{}sourceColor[0]
+        final fun <get-sourceColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.markdown.view/MarkdownStyle.sourceColor.<get-sourceColor>|<get-sourceColor>(){}[0]
+    final val sourceStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.sourceStyle|{}sourceStyle[0]
+        final fun <get-sourceStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.sourceStyle.<get-sourceStyle>|<get-sourceStyle>(){}[0]
+    final val table // com.davils.kiro.ui.markdown.view/MarkdownStyle.table|{}table[0]
+        final fun <get-table>(): com.davils.kiro.ui.components.table/TableStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.table.<get-table>|<get-table>(){}[0]
+
+    final fun copy(com.davils.kiro.ui.components.prose/ProseStyle = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.text/TextStyle = ..., com.davils.kiro.ui.components.table/TableStyle = ..., androidx.compose.ui.unit/Dp = ..., com.davils.kiro.ui.components.checkbox/CheckboxStyle = ..., kotlin.collections/Map<com.davils.kiro.ui.markdown.document/CalloutKind, com.davils.kiro.ui.markdown.view/CalloutStyle> = ..., androidx.compose.ui.graphics/Shape = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Shape = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.text/TextStyle = ..., com.davils.kiro.ui.icons/IconGraphic = ..., androidx.compose.ui.text/SpanStyle = ..., kotlin/String = ...): com.davils.kiro.ui.markdown.view/MarkdownStyle // com.davils.kiro.ui.markdown.view/MarkdownStyle.copy|copy(com.davils.kiro.ui.components.prose.ProseStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;com.davils.kiro.ui.components.table.TableStyle;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.components.checkbox.CheckboxStyle;kotlin.collections.Map<com.davils.kiro.ui.markdown.document.CalloutKind,com.davils.kiro.ui.markdown.view.CalloutStyle>;androidx.compose.ui.graphics.Shape;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Shape;androidx.compose.ui.unit.Dp;androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.text.SpanStyle;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.view/MarkdownStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.view/MarkdownStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.markdown.view/MarkdownStyle.toString|toString(){}[0]
+}
+
+sealed class com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock|null[0]
+    abstract val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.range|{}range[0]
+        abstract fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.range.<get-range>|<get-range>(){}[0]
+
+    open fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.document/MarkdownBlock.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.document/MarkdownBlock.hashCode|hashCode(){}[0]
+    open fun toString(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownBlock.toString|toString(){}[0]
+
+    final class Callout : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Callout|null[0]
+        constructor <init>(com.davils.kiro.ui.markdown.document/CalloutKind, kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock>, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Callout.<init>|<init>(com.davils.kiro.ui.markdown.document.CalloutKind;kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownBlock>;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val blocks // com.davils.kiro.ui.markdown.document/MarkdownBlock.Callout.blocks|{}blocks[0]
+            final fun <get-blocks>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock> // com.davils.kiro.ui.markdown.document/MarkdownBlock.Callout.blocks.<get-blocks>|<get-blocks>(){}[0]
+        final val kind // com.davils.kiro.ui.markdown.document/MarkdownBlock.Callout.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kiro.ui.markdown.document/CalloutKind // com.davils.kiro.ui.markdown.document/MarkdownBlock.Callout.kind.<get-kind>|<get-kind>(){}[0]
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Callout.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Callout.range.<get-range>|<get-range>(){}[0]
+    }
+
+    final class Code : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code|null[0]
+        constructor <init>(kotlin/String, kotlin/String, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code.<init>|<init>(kotlin.String;kotlin.String;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val code // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code.code|{}code[0]
+            final fun <get-code>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code.code.<get-code>|<get-code>(){}[0]
+        final val info // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code.info|{}info[0]
+            final fun <get-info>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code.info.<get-info>|<get-info>(){}[0]
+        final val language // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code.language|{}language[0]
+            final fun <get-language>(): kotlin/String? // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code.language.<get-language>|<get-language>(){}[0]
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Code.range.<get-range>|<get-range>(){}[0]
+    }
+
+    final class Heading : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading|null[0]
+        constructor <init>(kotlin/Int, kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading.<init>|<init>(kotlin.Int;kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val content // com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading.content|{}content[0]
+            final fun <get-content>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline> // com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading.content.<get-content>|<get-content>(){}[0]
+        final val level // com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading.level|{}level[0]
+            final fun <get-level>(): kotlin/Int // com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading.level.<get-level>|<get-level>(){}[0]
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Heading.range.<get-range>|<get-range>(){}[0]
+    }
+
+    final class Html : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Html|null[0]
+        constructor <init>(kotlin/String, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Html.<init>|<init>(kotlin.String;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Html.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Html.range.<get-range>|<get-range>(){}[0]
+        final val text // com.davils.kiro.ui.markdown.document/MarkdownBlock.Html.text|{}text[0]
+            final fun <get-text>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownBlock.Html.text.<get-text>|<get-text>(){}[0]
+    }
+
+    final class Listing : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing|null[0]
+        constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/ListItem>, kotlin/Int?, kotlin/Boolean, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.ListItem>;kotlin.Int?;kotlin.Boolean;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val isTight // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing.isTight|{}isTight[0]
+            final fun <get-isTight>(): kotlin/Boolean // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing.isTight.<get-isTight>|<get-isTight>(){}[0]
+        final val items // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing.items|{}items[0]
+            final fun <get-items>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/ListItem> // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing.items.<get-items>|<get-items>(){}[0]
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing.range.<get-range>|<get-range>(){}[0]
+        final val start // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing.start|{}start[0]
+            final fun <get-start>(): kotlin/Int? // com.davils.kiro.ui.markdown.document/MarkdownBlock.Listing.start.<get-start>|<get-start>(){}[0]
+    }
+
+    final class Paragraph : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Paragraph|null[0]
+        constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Paragraph.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val content // com.davils.kiro.ui.markdown.document/MarkdownBlock.Paragraph.content|{}content[0]
+            final fun <get-content>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline> // com.davils.kiro.ui.markdown.document/MarkdownBlock.Paragraph.content.<get-content>|<get-content>(){}[0]
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Paragraph.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Paragraph.range.<get-range>|<get-range>(){}[0]
+    }
+
+    final class Quote : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Quote|null[0]
+        constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock>, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Quote.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownBlock>;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val blocks // com.davils.kiro.ui.markdown.document/MarkdownBlock.Quote.blocks|{}blocks[0]
+            final fun <get-blocks>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownBlock> // com.davils.kiro.ui.markdown.document/MarkdownBlock.Quote.blocks.<get-blocks>|<get-blocks>(){}[0]
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Quote.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Quote.range.<get-range>|<get-range>(){}[0]
+    }
+
+    final class Rule : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Rule|null[0]
+        constructor <init>(com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Rule.<init>|<init>(com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Rule.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Rule.range.<get-range>|<get-range>(){}[0]
+    }
+
+    final class Table : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table|null[0]
+        constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/ColumnAlignment>, kotlin.collections/List<com.davils.kiro.ui.markdown.document/TableCell>, kotlin.collections/List<kotlin.collections/List<com.davils.kiro.ui.markdown.document/TableCell>>, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.ColumnAlignment>;kotlin.collections.List<com.davils.kiro.ui.markdown.document.TableCell>;kotlin.collections.List<kotlin.collections.List<com.davils.kiro.ui.markdown.document.TableCell>>;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val columns // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table.columns|{}columns[0]
+            final fun <get-columns>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/ColumnAlignment> // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table.columns.<get-columns>|<get-columns>(){}[0]
+        final val header // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table.header|{}header[0]
+            final fun <get-header>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/TableCell> // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table.header.<get-header>|<get-header>(){}[0]
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table.range.<get-range>|<get-range>(){}[0]
+        final val rows // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table.rows|{}rows[0]
+            final fun <get-rows>(): kotlin.collections/List<kotlin.collections/List<com.davils.kiro.ui.markdown.document/TableCell>> // com.davils.kiro.ui.markdown.document/MarkdownBlock.Table.rows.<get-rows>|<get-rows>(){}[0]
+    }
+
+    open class Custom : com.davils.kiro.ui.markdown.document/MarkdownBlock { // com.davils.kiro.ui.markdown.document/MarkdownBlock.Custom|null[0]
+        constructor <init>(kotlin/String, com.davils.kiro.ui.markdown.document/SourceRange) // com.davils.kiro.ui.markdown.document/MarkdownBlock.Custom.<init>|<init>(kotlin.String;com.davils.kiro.ui.markdown.document.SourceRange){}[0]
+
+        final val range // com.davils.kiro.ui.markdown.document/MarkdownBlock.Custom.range|{}range[0]
+            final fun <get-range>(): com.davils.kiro.ui.markdown.document/SourceRange // com.davils.kiro.ui.markdown.document/MarkdownBlock.Custom.range.<get-range>|<get-range>(){}[0]
+        final val source // com.davils.kiro.ui.markdown.document/MarkdownBlock.Custom.source|{}source[0]
+            final fun <get-source>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownBlock.Custom.source.<get-source>|<get-source>(){}[0]
+    }
+}
+
+sealed class com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline|null[0]
+    open fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.markdown.document/MarkdownInline.equals|equals(kotlin.Any?){}[0]
+    open fun hashCode(): kotlin/Int // com.davils.kiro.ui.markdown.document/MarkdownInline.hashCode|hashCode(){}[0]
+    open fun toString(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownInline.toString|toString(){}[0]
+
+    final class Code : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.Code|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.ui.markdown.document/MarkdownInline.Code.<init>|<init>(kotlin.String){}[0]
+
+        final val text // com.davils.kiro.ui.markdown.document/MarkdownInline.Code.text|{}text[0]
+            final fun <get-text>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownInline.Code.text.<get-text>|<get-text>(){}[0]
+    }
+
+    final class Emphasis : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.Emphasis|null[0]
+        constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>) // com.davils.kiro.ui.markdown.document/MarkdownInline.Emphasis.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>){}[0]
+
+        final val content // com.davils.kiro.ui.markdown.document/MarkdownInline.Emphasis.content|{}content[0]
+            final fun <get-content>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline> // com.davils.kiro.ui.markdown.document/MarkdownInline.Emphasis.content.<get-content>|<get-content>(){}[0]
+    }
+
+    final class FootnoteReference : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.FootnoteReference|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.ui.markdown.document/MarkdownInline.FootnoteReference.<init>|<init>(kotlin.String){}[0]
+
+        final val label // com.davils.kiro.ui.markdown.document/MarkdownInline.FootnoteReference.label|{}label[0]
+            final fun <get-label>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownInline.FootnoteReference.label.<get-label>|<get-label>(){}[0]
+    }
+
+    final class Html : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.Html|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.ui.markdown.document/MarkdownInline.Html.<init>|<init>(kotlin.String){}[0]
+
+        final val text // com.davils.kiro.ui.markdown.document/MarkdownInline.Html.text|{}text[0]
+            final fun <get-text>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownInline.Html.text.<get-text>|<get-text>(){}[0]
+    }
+
+    final class Image : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.Image|null[0]
+        constructor <init>(kotlin/String, kotlin/String?, kotlin/String) // com.davils.kiro.ui.markdown.document/MarkdownInline.Image.<init>|<init>(kotlin.String;kotlin.String?;kotlin.String){}[0]
+
+        final val description // com.davils.kiro.ui.markdown.document/MarkdownInline.Image.description|{}description[0]
+            final fun <get-description>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownInline.Image.description.<get-description>|<get-description>(){}[0]
+        final val destination // com.davils.kiro.ui.markdown.document/MarkdownInline.Image.destination|{}destination[0]
+            final fun <get-destination>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownInline.Image.destination.<get-destination>|<get-destination>(){}[0]
+        final val title // com.davils.kiro.ui.markdown.document/MarkdownInline.Image.title|{}title[0]
+            final fun <get-title>(): kotlin/String? // com.davils.kiro.ui.markdown.document/MarkdownInline.Image.title.<get-title>|<get-title>(){}[0]
+    }
+
+    final class LineBreak : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.LineBreak|null[0]
+        constructor <init>() // com.davils.kiro.ui.markdown.document/MarkdownInline.LineBreak.<init>|<init>(){}[0]
+    }
+
+    final class Link : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.Link|null[0]
+        constructor <init>(kotlin/String, kotlin/String?, kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>) // com.davils.kiro.ui.markdown.document/MarkdownInline.Link.<init>|<init>(kotlin.String;kotlin.String?;kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>){}[0]
+
+        final val content // com.davils.kiro.ui.markdown.document/MarkdownInline.Link.content|{}content[0]
+            final fun <get-content>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline> // com.davils.kiro.ui.markdown.document/MarkdownInline.Link.content.<get-content>|<get-content>(){}[0]
+        final val destination // com.davils.kiro.ui.markdown.document/MarkdownInline.Link.destination|{}destination[0]
+            final fun <get-destination>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownInline.Link.destination.<get-destination>|<get-destination>(){}[0]
+        final val title // com.davils.kiro.ui.markdown.document/MarkdownInline.Link.title|{}title[0]
+            final fun <get-title>(): kotlin/String? // com.davils.kiro.ui.markdown.document/MarkdownInline.Link.title.<get-title>|<get-title>(){}[0]
+    }
+
+    final class SoftBreak : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.SoftBreak|null[0]
+        constructor <init>() // com.davils.kiro.ui.markdown.document/MarkdownInline.SoftBreak.<init>|<init>(){}[0]
+    }
+
+    final class Strikethrough : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.Strikethrough|null[0]
+        constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>) // com.davils.kiro.ui.markdown.document/MarkdownInline.Strikethrough.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>){}[0]
+
+        final val content // com.davils.kiro.ui.markdown.document/MarkdownInline.Strikethrough.content|{}content[0]
+            final fun <get-content>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline> // com.davils.kiro.ui.markdown.document/MarkdownInline.Strikethrough.content.<get-content>|<get-content>(){}[0]
+    }
+
+    final class Strong : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.Strong|null[0]
+        constructor <init>(kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>) // com.davils.kiro.ui.markdown.document/MarkdownInline.Strong.<init>|<init>(kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>){}[0]
+
+        final val content // com.davils.kiro.ui.markdown.document/MarkdownInline.Strong.content|{}content[0]
+            final fun <get-content>(): kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline> // com.davils.kiro.ui.markdown.document/MarkdownInline.Strong.content.<get-content>|<get-content>(){}[0]
+    }
+
+    final class Text : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.Text|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.ui.markdown.document/MarkdownInline.Text.<init>|<init>(kotlin.String){}[0]
+
+        final val text // com.davils.kiro.ui.markdown.document/MarkdownInline.Text.text|{}text[0]
+            final fun <get-text>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownInline.Text.text.<get-text>|<get-text>(){}[0]
+    }
+
+    open class Custom : com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils.kiro.ui.markdown.document/MarkdownInline.Custom|null[0]
+        constructor <init>(kotlin/String) // com.davils.kiro.ui.markdown.document/MarkdownInline.Custom.<init>|<init>(kotlin.String){}[0]
+
+        final val source // com.davils.kiro.ui.markdown.document/MarkdownInline.Custom.source|{}source[0]
+            final fun <get-source>(): kotlin/String // com.davils.kiro.ui.markdown.document/MarkdownInline.Custom.source.<get-source>|<get-source>(){}[0]
+    }
+}
+
+final object com.davils.kiro.ui.markdown/Limits { // com.davils.kiro.ui.markdown/Limits|null[0]
+    final const val CELLS // com.davils.kiro.ui.markdown/Limits.CELLS|{}CELLS[0]
+        final fun <get-CELLS>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.CELLS.<get-CELLS>|<get-CELLS>(){}[0]
+    final const val COLUMNS // com.davils.kiro.ui.markdown/Limits.COLUMNS|{}COLUMNS[0]
+        final fun <get-COLUMNS>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.COLUMNS.<get-COLUMNS>|<get-COLUMNS>(){}[0]
+    final const val DEPTH // com.davils.kiro.ui.markdown/Limits.DEPTH|{}DEPTH[0]
+        final fun <get-DEPTH>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.DEPTH.<get-DEPTH>|<get-DEPTH>(){}[0]
+    final const val TEXT // com.davils.kiro.ui.markdown/Limits.TEXT|{}TEXT[0]
+        final fun <get-TEXT>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.TEXT.<get-TEXT>|<get-TEXT>(){}[0]
+}
+
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_Footnote$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_Footnote$stableprop|#static{}com_davils_kiro_ui_markdown_document_Footnote$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_ListItem$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_ListItem$stableprop|#static{}com_davils_kiro_ui_markdown_document_ListItem$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Callout$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Callout$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Callout$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Code$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Code$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Code$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Custom$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Custom$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Custom$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Heading$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Heading$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Heading$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Html$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Html$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Html$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Listing$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Listing$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Listing$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Paragraph$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Paragraph$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Paragraph$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Quote$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Quote$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Quote$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Rule$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Rule$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Rule$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Table$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Table$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownBlock_Table$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownDocument$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownDocument$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownDocument$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Code$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Code$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_Code$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Custom$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Custom$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_Custom$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Emphasis$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Emphasis$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_Emphasis$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_FootnoteReference$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_FootnoteReference$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_FootnoteReference$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Html$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Html$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_Html$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Image$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Image$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_Image$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_LineBreak$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_LineBreak$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_LineBreak$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Link$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Link$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_Link$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_SoftBreak$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_SoftBreak$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_SoftBreak$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Strikethrough$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Strikethrough$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_Strikethrough$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Strong$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Strong$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_Strong$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Text$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Text$stableprop|#static{}com_davils_kiro_ui_markdown_document_MarkdownInline_Text$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_OutlineEntry$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_OutlineEntry$stableprop|#static{}com_davils_kiro_ui_markdown_document_OutlineEntry$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_SourceRange$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_SourceRange$stableprop|#static{}com_davils_kiro_ui_markdown_document_SourceRange$stableprop[0]
+final val com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_TableCell$stableprop // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_TableCell$stableprop|#static{}com_davils_kiro_ui_markdown_document_TableCell$stableprop[0]
+final val com.davils.kiro.ui.markdown.editor/MarkdownEditorStyleKey // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyleKey|{}MarkdownEditorStyleKey[0]
+    final fun <get-MarkdownEditorStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.markdown.editor/MarkdownEditorStyles> // com.davils.kiro.ui.markdown.editor/MarkdownEditorStyleKey.<get-MarkdownEditorStyleKey>|<get-MarkdownEditorStyleKey>(){}[0]
+final val com.davils.kiro.ui.markdown.editor/com_davils_kiro_ui_markdown_editor_MarkdownEditorState$stableprop // com.davils.kiro.ui.markdown.editor/com_davils_kiro_ui_markdown_editor_MarkdownEditorState$stableprop|#static{}com_davils_kiro_ui_markdown_editor_MarkdownEditorState$stableprop[0]
+final val com.davils.kiro.ui.markdown.editor/com_davils_kiro_ui_markdown_editor_MarkdownEditorStyle$stableprop // com.davils.kiro.ui.markdown.editor/com_davils_kiro_ui_markdown_editor_MarkdownEditorStyle$stableprop|#static{}com_davils_kiro_ui_markdown_editor_MarkdownEditorStyle$stableprop[0]
+final val com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineDrawing_Box$stableprop // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineDrawing_Box$stableprop|#static{}com_davils_kiro_ui_markdown_extension_InlineDrawing_Box$stableprop[0]
+final val com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineDrawing_Text$stableprop // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineDrawing_Text$stableprop|#static{}com_davils_kiro_ui_markdown_extension_InlineDrawing_Text$stableprop[0]
+final val com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineMatch$stableprop // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineMatch$stableprop|#static{}com_davils_kiro_ui_markdown_extension_InlineMatch$stableprop[0]
+final val com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_MarkdownExtension$stableprop // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_MarkdownExtension$stableprop|#static{}com_davils_kiro_ui_markdown_extension_MarkdownExtension$stableprop[0]
+final val com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_MarkdownExtensionBuilder$stableprop // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_MarkdownExtensionBuilder$stableprop|#static{}com_davils_kiro_ui_markdown_extension_MarkdownExtensionBuilder$stableprop[0]
+final val com.davils.kiro.ui.markdown.parser/com_davils_kiro_ui_markdown_parser_MarkdownParser$stableprop // com.davils.kiro.ui.markdown.parser/com_davils_kiro_ui_markdown_parser_MarkdownParser$stableprop|#static{}com_davils_kiro_ui_markdown_parser_MarkdownParser$stableprop[0]
+final val com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Callout$stableprop // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Callout$stableprop|#static{}com_davils_kiro_ui_markdown_texts_MarkdownTexts_Callout$stableprop[0]
+final val com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Document$stableprop // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Document$stableprop|#static{}com_davils_kiro_ui_markdown_texts_MarkdownTexts_Document$stableprop[0]
+final val com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Editor$stableprop // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Editor$stableprop|#static{}com_davils_kiro_ui_markdown_texts_MarkdownTexts_Editor$stableprop[0]
+final val com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Failure$stableprop // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Failure$stableprop|#static{}com_davils_kiro_ui_markdown_texts_MarkdownTexts_Failure$stableprop[0]
+final val com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Footnote$stableprop // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Footnote$stableprop|#static{}com_davils_kiro_ui_markdown_texts_MarkdownTexts_Footnote$stableprop[0]
+final val com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Format$stableprop // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Format$stableprop|#static{}com_davils_kiro_ui_markdown_texts_MarkdownTexts_Format$stableprop[0]
+final val com.davils.kiro.ui.markdown.view/MarkdownStyleKey // com.davils.kiro.ui.markdown.view/MarkdownStyleKey|{}MarkdownStyleKey[0]
+    final fun <get-MarkdownStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.markdown.view/MarkdownStyles> // com.davils.kiro.ui.markdown.view/MarkdownStyleKey.<get-MarkdownStyleKey>|<get-MarkdownStyleKey>(){}[0]
+final val com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_CalloutStyle$stableprop // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_CalloutStyle$stableprop|#static{}com_davils_kiro_ui_markdown_view_CalloutStyle$stableprop[0]
+final val com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_LinkPolicy$stableprop // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_LinkPolicy$stableprop|#static{}com_davils_kiro_ui_markdown_view_LinkPolicy$stableprop[0]
+final val com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownActions$stableprop // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownActions$stableprop|#static{}com_davils_kiro_ui_markdown_view_MarkdownActions$stableprop[0]
+final val com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownState$stableprop // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownState$stableprop|#static{}com_davils_kiro_ui_markdown_view_MarkdownState$stableprop[0]
+final val com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownStyle$stableprop // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownStyle$stableprop|#static{}com_davils_kiro_ui_markdown_view_MarkdownStyle$stableprop[0]
+final val com.davils.kiro.ui.markdown/com_davils_kiro_ui_markdown_Limits$stableprop // com.davils.kiro.ui.markdown/com_davils_kiro_ui_markdown_Limits$stableprop|#static{}com_davils_kiro_ui_markdown_Limits$stableprop[0]
+
+final fun (kotlin.collections/List<com.davils.kiro.ui.markdown.document/MarkdownInline>).com.davils.kiro.ui.markdown.document/plainText(): kotlin/String // com.davils.kiro.ui.markdown.document/plainText|plainText@kotlin.collections.List<com.davils.kiro.ui.markdown.document.MarkdownInline>(){}[0]
+final fun (kotlin/String).com.davils.kiro.ui.markdown.document/withTask(com.davils.kiro.ui.markdown.document/ListItem, kotlin/Boolean): kotlin/String // com.davils.kiro.ui.markdown.document/withTask|withTask@kotlin.String(com.davils.kiro.ui.markdown.document.ListItem;kotlin.Boolean){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_Footnote$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_Footnote$stableprop_getter|com_davils_kiro_ui_markdown_document_Footnote$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_ListItem$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_ListItem$stableprop_getter|com_davils_kiro_ui_markdown_document_ListItem$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Callout$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Callout$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Callout$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Code$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Code$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Code$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Custom$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Custom$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Custom$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Heading$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Heading$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Heading$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Html$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Html$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Html$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Listing$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Listing$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Listing$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Paragraph$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Paragraph$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Paragraph$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Quote$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Quote$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Quote$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Rule$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Rule$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Rule$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Table$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownBlock_Table$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownBlock_Table$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownDocument$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownDocument$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownDocument$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Code$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Code$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_Code$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Custom$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Custom$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_Custom$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Emphasis$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Emphasis$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_Emphasis$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_FootnoteReference$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_FootnoteReference$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_FootnoteReference$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Html$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Html$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_Html$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Image$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Image$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_Image$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_LineBreak$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_LineBreak$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_LineBreak$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Link$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Link$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_Link$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_SoftBreak$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_SoftBreak$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_SoftBreak$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Strikethrough$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Strikethrough$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_Strikethrough$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Strong$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Strong$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_Strong$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Text$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_MarkdownInline_Text$stableprop_getter|com_davils_kiro_ui_markdown_document_MarkdownInline_Text$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_OutlineEntry$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_OutlineEntry$stableprop_getter|com_davils_kiro_ui_markdown_document_OutlineEntry$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_SourceRange$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_SourceRange$stableprop_getter|com_davils_kiro_ui_markdown_document_SourceRange$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_TableCell$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.document/com_davils_kiro_ui_markdown_document_TableCell$stableprop_getter|com_davils_kiro_ui_markdown_document_TableCell$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.editor/MarkdownEditor(com.davils.kiro.ui.markdown.editor/MarkdownEditorState, androidx.compose.ui/Modifier?, com.davils.kiro.ui.markdown.view/MarkdownActions?, com.davils.kiro.ui.markdown.view/ImageSource?, kotlin/Boolean, kotlin/String?, com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.markdown.editor/MarkdownEditor|MarkdownEditor(com.davils.kiro.ui.markdown.editor.MarkdownEditorState;androidx.compose.ui.Modifier?;com.davils.kiro.ui.markdown.view.MarkdownActions?;com.davils.kiro.ui.markdown.view.ImageSource?;kotlin.Boolean;kotlin.String?;com.davils.kiro.ui.markdown.editor.MarkdownEditorStyle?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown.editor/MarkdownToolbar(com.davils.kiro.ui.markdown.editor/MarkdownEditorState, androidx.compose.ui/Modifier?, kotlin.collections/List<com.davils.kiro.ui.markdown.editor/MarkdownFormat>?, kotlin.collections/List<com.davils.kiro.ui.markdown.editor/MarkdownEditorView>?, com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.markdown.editor/MarkdownToolbar|MarkdownToolbar(com.davils.kiro.ui.markdown.editor.MarkdownEditorState;androidx.compose.ui.Modifier?;kotlin.collections.List<com.davils.kiro.ui.markdown.editor.MarkdownFormat>?;kotlin.collections.List<com.davils.kiro.ui.markdown.editor.MarkdownEditorView>?;com.davils.kiro.ui.markdown.editor.MarkdownEditorStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown.editor/com_davils_kiro_ui_markdown_editor_MarkdownEditorState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.editor/com_davils_kiro_ui_markdown_editor_MarkdownEditorState$stableprop_getter|com_davils_kiro_ui_markdown_editor_MarkdownEditorState$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.editor/com_davils_kiro_ui_markdown_editor_MarkdownEditorStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.editor/com_davils_kiro_ui_markdown_editor_MarkdownEditorStyle$stableprop_getter|com_davils_kiro_ui_markdown_editor_MarkdownEditorStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.editor/markdownEditorStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.markdown.editor/MarkdownEditorStyle // com.davils.kiro.ui.markdown.editor/markdownEditorStyle|markdownEditorStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown.editor/rememberMarkdownEditorState(kotlin/String?, com.davils.kiro.ui.markdown.parser/MarkdownParser?, com.davils.kiro.ui.markdown.editor/MarkdownEditorView?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.davils.kiro.ui.markdown.editor/MarkdownEditorState // com.davils.kiro.ui.markdown.editor/rememberMarkdownEditorState|rememberMarkdownEditorState(kotlin.String?;com.davils.kiro.ui.markdown.parser.MarkdownParser?;com.davils.kiro.ui.markdown.editor.MarkdownEditorView?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineDrawing_Box$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineDrawing_Box$stableprop_getter|com_davils_kiro_ui_markdown_extension_InlineDrawing_Box$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineDrawing_Text$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineDrawing_Text$stableprop_getter|com_davils_kiro_ui_markdown_extension_InlineDrawing_Text$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineMatch$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_InlineMatch$stableprop_getter|com_davils_kiro_ui_markdown_extension_InlineMatch$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_MarkdownExtension$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_MarkdownExtension$stableprop_getter|com_davils_kiro_ui_markdown_extension_MarkdownExtension$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_MarkdownExtensionBuilder$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.extension/com_davils_kiro_ui_markdown_extension_MarkdownExtensionBuilder$stableprop_getter|com_davils_kiro_ui_markdown_extension_MarkdownExtensionBuilder$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.extension/markdownExtension(kotlin/String, kotlin/Function1<com.davils.kiro.ui.markdown.extension/MarkdownExtensionBuilder, kotlin/Unit>): com.davils.kiro.ui.markdown.extension/MarkdownExtension // com.davils.kiro.ui.markdown.extension/markdownExtension|markdownExtension(kotlin.String;kotlin.Function1<com.davils.kiro.ui.markdown.extension.MarkdownExtensionBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kiro.ui.markdown.parser/com_davils_kiro_ui_markdown_parser_MarkdownParser$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.parser/com_davils_kiro_ui_markdown_parser_MarkdownParser$stableprop_getter|com_davils_kiro_ui_markdown_parser_MarkdownParser$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Callout$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Callout$stableprop_getter|com_davils_kiro_ui_markdown_texts_MarkdownTexts_Callout$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Document$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Document$stableprop_getter|com_davils_kiro_ui_markdown_texts_MarkdownTexts_Document$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Editor$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Editor$stableprop_getter|com_davils_kiro_ui_markdown_texts_MarkdownTexts_Editor$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Failure$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Failure$stableprop_getter|com_davils_kiro_ui_markdown_texts_MarkdownTexts_Failure$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Footnote$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Footnote$stableprop_getter|com_davils_kiro_ui_markdown_texts_MarkdownTexts_Footnote$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Format$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.texts/com_davils_kiro_ui_markdown_texts_MarkdownTexts_Format$stableprop_getter|com_davils_kiro_ui_markdown_texts_MarkdownTexts_Format$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.view/LazyMarkdown(com.davils.kiro.ui.markdown.view/MarkdownState, androidx.compose.ui/Modifier?, com.davils.kiro.ui.markdown.view/MarkdownActions?, com.davils.kiro.ui.markdown.view/ImageSource?, androidx.compose.foundation.lazy/LazyListState?, androidx.compose.foundation.layout/PaddingValues?, com.davils.kiro.ui.markdown.view/MarkdownStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.markdown.view/LazyMarkdown|LazyMarkdown(com.davils.kiro.ui.markdown.view.MarkdownState;androidx.compose.ui.Modifier?;com.davils.kiro.ui.markdown.view.MarkdownActions?;com.davils.kiro.ui.markdown.view.ImageSource?;androidx.compose.foundation.lazy.LazyListState?;androidx.compose.foundation.layout.PaddingValues?;com.davils.kiro.ui.markdown.view.MarkdownStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown.view/Markdown(com.davils.kiro.ui.markdown.view/MarkdownState, androidx.compose.ui/Modifier?, com.davils.kiro.ui.markdown.view/MarkdownActions?, com.davils.kiro.ui.markdown.view/ImageSource?, com.davils.kiro.ui.markdown.view/MarkdownStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.markdown.view/Markdown|Markdown(com.davils.kiro.ui.markdown.view.MarkdownState;androidx.compose.ui.Modifier?;com.davils.kiro.ui.markdown.view.MarkdownActions?;com.davils.kiro.ui.markdown.view.ImageSource?;com.davils.kiro.ui.markdown.view.MarkdownStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown.view/Markdown(kotlin/String, androidx.compose.ui/Modifier?, com.davils.kiro.ui.markdown.view/MarkdownActions?, com.davils.kiro.ui.markdown.view/ImageSource?, com.davils.kiro.ui.markdown.view/MarkdownStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.markdown.view/Markdown|Markdown(kotlin.String;androidx.compose.ui.Modifier?;com.davils.kiro.ui.markdown.view.MarkdownActions?;com.davils.kiro.ui.markdown.view.ImageSource?;com.davils.kiro.ui.markdown.view.MarkdownStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown.view/MarkdownContents(com.davils.kiro.ui.markdown.view/MarkdownState, androidx.compose.ui/Modifier?, kotlin/Int, com.davils.kiro.ui.components.tableofcontents/TableOfContentsStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.markdown.view/MarkdownContents|MarkdownContents(com.davils.kiro.ui.markdown.view.MarkdownState;androidx.compose.ui.Modifier?;kotlin.Int;com.davils.kiro.ui.components.tableofcontents.TableOfContentsStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_CalloutStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_CalloutStyle$stableprop_getter|com_davils_kiro_ui_markdown_view_CalloutStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_LinkPolicy$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_LinkPolicy$stableprop_getter|com_davils_kiro_ui_markdown_view_LinkPolicy$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownActions$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownActions$stableprop_getter|com_davils_kiro_ui_markdown_view_MarkdownActions$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownState$stableprop_getter|com_davils_kiro_ui_markdown_view_MarkdownState$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown.view/com_davils_kiro_ui_markdown_view_MarkdownStyle$stableprop_getter|com_davils_kiro_ui_markdown_view_MarkdownStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.markdown.view/markdownStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.markdown.view/MarkdownStyle // com.davils.kiro.ui.markdown.view/markdownStyle|markdownStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown.view/rememberMarkdownState(kotlin/String, com.davils.kiro.ui.markdown.parser/MarkdownParser?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.davils.kiro.ui.markdown.view/MarkdownState // com.davils.kiro.ui.markdown.view/rememberMarkdownState|rememberMarkdownState(kotlin.String;com.davils.kiro.ui.markdown.parser.MarkdownParser?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.markdown/com_davils_kiro_ui_markdown_Limits$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.markdown/com_davils_kiro_ui_markdown_Limits$stableprop_getter|com_davils_kiro_ui_markdown_Limits$stableprop_getter(){}[0]
