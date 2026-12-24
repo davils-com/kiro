@@ -1,0 +1,68 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+formula:
+  label: Formül
+
+spoken:
+  fraction: '{$above} bölü {$below}'
+  root: 'karekök {$body}'
+  degreeRoot: '{$degree} dereceden kök {$body}'
+  squared: '{$base} kare'
+  cubed: '{$base} küp'
+  prime: '{$base} üssü'
+  power: '{$base} üzeri {$script}'
+  below: '{$base} alt indis {$script}'
+  from: '{$base} alt sınır {$below}'
+  to: '{$base} üst sınır {$above}'
+  line: 'çizgili {$base}'
+  not: 'değil {$base}'
+  grid: '{$rows :integer} çarpı {$columns :integer} tablo: {$cells}'
+
+symbol:
+  plus: artı
+  minus: eksi
+  plusMinus: artı eksi
+  times: çarpı
+  divided: bölü
+  equal: eşittir
+  unequal: eşit değildir
+  less: küçüktür
+  greater: büyüktür
+  atMost: küçük eşittir
+  atLeast: büyük eşittir
+  about: yaklaşık olarak
+  infinity: sonsuz
+  sum: toplam
+  product: çarpım
+  integral: integral
+  partial: kısmi
+  nabla: nabla
+  element: elemanıdır
+  subset: alt kümesidir
+  to: ok
+  implies: gerektirir
+  all: her
+  exists: vardır
+  prime: üssü
+
+accent:
+  hat: şapka
+  tilde: tilde
+  bar: çubuk
+  dot: nokta
+  twoDots: çift nokta
+  vector: vektör

@@ -1,0 +1,68 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+formula:
+  label: Formel
+
+spoken:
+  fraction: '{$above} durch {$below}'
+  root: 'Wurzel aus {$body}'
+  degreeRoot: 'Wurzel {$degree} aus {$body}'
+  squared: '{$base} Quadrat'
+  cubed: '{$base} hoch 3'
+  prime: '{$base} Strich'
+  power: '{$base} hoch {$script}'
+  below: '{$base} Index {$script}'
+  from: '{$base} von {$below}'
+  to: '{$base} bis {$above}'
+  line: '{$base} mit Strich'
+  not: 'nicht {$base}'
+  grid: 'Tabelle, {$rows :integer} mal {$columns :integer}: {$cells}'
+
+symbol:
+  plus: plus
+  minus: minus
+  plusMinus: plus minus
+  times: mal
+  divided: geteilt durch
+  equal: gleich
+  unequal: ungleich
+  less: kleiner als
+  greater: größer als
+  atMost: kleiner oder gleich
+  atLeast: größer oder gleich
+  about: ungefähr gleich
+  infinity: unendlich
+  sum: Summe
+  product: Produkt
+  integral: Integral
+  partial: partiell
+  nabla: Nabla
+  element: Element von
+  subset: Teilmenge von
+  to: gegen
+  implies: daraus folgt
+  all: für alle
+  exists: es gibt
+  prime: Strich
+
+accent:
+  hat: Dach
+  tilde: Tilde
+  bar: quer
+  dot: Punkt
+  twoDots: zwei Punkte
+  vector: Vektor

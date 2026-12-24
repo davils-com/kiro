@@ -1,0 +1,68 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+formula:
+  label: Formula
+
+spoken:
+  fraction: '{$above} su {$below}'
+  root: 'radice quadrata di {$body}'
+  degreeRoot: 'radice {$degree} di {$body}'
+  squared: '{$base} al quadrato'
+  cubed: '{$base} al cubo'
+  prime: '{$base} primo'
+  power: '{$base} alla {$script}'
+  below: '{$base} pedice {$script}'
+  from: '{$base} da {$below}'
+  to: '{$base} a {$above}'
+  line: '{$base} con una linea'
+  not: 'non {$base}'
+  grid: 'tabella {$rows :integer} per {$columns :integer}: {$cells}'
+
+symbol:
+  plus: più
+  minus: meno
+  plusMinus: più o meno
+  times: per
+  divided: diviso
+  equal: uguale a
+  unequal: diverso da
+  less: minore di
+  greater: maggiore di
+  atMost: minore o uguale a
+  atLeast: maggiore o uguale a
+  about: circa uguale a
+  infinity: infinito
+  sum: somma
+  product: prodotto
+  integral: integrale
+  partial: derivata parziale
+  nabla: nabla
+  element: appartiene a
+  subset: sottoinsieme di
+  to: tende a
+  implies: implica
+  all: per ogni
+  exists: esiste
+  prime: primo
+
+accent:
+  hat: circonflesso
+  tilde: tilde
+  bar: barra
+  dot: punto
+  twoDots: due punti
+  vector: vettore

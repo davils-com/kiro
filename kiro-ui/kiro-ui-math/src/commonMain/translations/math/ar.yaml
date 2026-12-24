@@ -1,0 +1,68 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+formula:
+  label: صيغة رياضية
+
+spoken:
+  fraction: '{$above} على {$below}'
+  root: 'الجذر التربيعي لـ {$body}'
+  degreeRoot: 'الجذر {$degree} لـ {$body}'
+  squared: '{$base} تربيع'
+  cubed: '{$base} تكعيب'
+  prime: '{$base} فتحة'
+  power: '{$base} أس {$script}'
+  below: '{$base} دليل {$script}'
+  from: '{$base} من {$below}'
+  to: '{$base} إلى {$above}'
+  line: '{$base} مع خط'
+  not: 'ليس {$base}'
+  grid: 'جدول {$rows :integer} في {$columns :integer}: {$cells}'
+
+symbol:
+  plus: زائد
+  minus: ناقص
+  plusMinus: زائد أو ناقص
+  times: ضرب
+  divided: مقسوم على
+  equal: يساوي
+  unequal: لا يساوي
+  less: أصغر من
+  greater: أكبر من
+  atMost: أصغر من أو يساوي
+  atLeast: أكبر من أو يساوي
+  about: يساوي تقريبا
+  infinity: ما لا نهاية
+  sum: مجموع
+  product: جداء
+  integral: تكامل
+  partial: جزئي
+  nabla: نابلا
+  element: ينتمي إلى
+  subset: مجموعة جزئية من
+  to: يؤول إلى
+  implies: يستلزم
+  all: لكل
+  exists: يوجد
+  prime: فتحة
+
+accent:
+  hat: قبعة
+  tilde: مدة
+  bar: شرطة
+  dot: نقطة
+  twoDots: نقطتان
+  vector: متجه

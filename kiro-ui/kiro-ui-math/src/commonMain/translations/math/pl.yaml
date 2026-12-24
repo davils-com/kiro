@@ -1,0 +1,68 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+formula:
+  label: Wzór
+
+spoken:
+  fraction: '{$above} przez {$below}'
+  root: 'pierwiastek kwadratowy z {$body}'
+  degreeRoot: 'pierwiastek {$degree} z {$body}'
+  squared: '{$base} do kwadratu'
+  cubed: '{$base} do sześcianu'
+  prime: '{$base} prim'
+  power: '{$base} do potęgi {$script}'
+  below: '{$base} indeks {$script}'
+  from: '{$base} od {$below}'
+  to: '{$base} do {$above}'
+  line: '{$base} z kreską'
+  not: 'nie {$base}'
+  grid: 'tabela {$rows :integer} na {$columns :integer}: {$cells}'
+
+symbol:
+  plus: plus
+  minus: minus
+  plusMinus: plus minus
+  times: razy
+  divided: podzielone przez
+  equal: równa się
+  unequal: różne od
+  less: mniejsze od
+  greater: większe od
+  atMost: mniejsze lub równe
+  atLeast: większe lub równe
+  about: w przybliżeniu równe
+  infinity: nieskończoność
+  sum: suma
+  product: iloczyn
+  integral: całka
+  partial: pochodna cząstkowa
+  nabla: nabla
+  element: należy do
+  subset: jest podzbiorem
+  to: dąży do
+  implies: implikuje
+  all: dla każdego
+  exists: istnieje
+  prime: prim
+
+accent:
+  hat: z daszkiem
+  tilde: z tyldą
+  bar: z kreską
+  dot: z kropką
+  twoDots: z dwiema kropkami
+  vector: wektor

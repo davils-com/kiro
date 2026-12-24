@@ -1,0 +1,113 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+formula:
+  # The spoken name of a formula that is wider than its page, where the Tab key stops so that the arrows scroll it.
+  label: Formula
+
+spoken:
+  # A spoken fraction.
+  fraction: '{$above} over {$below}'
+  # A spoken square root.
+  root: 'square root of {$body}'
+  # A spoken root of a degree other than two.
+  degreeRoot: 'root {$degree} of {$body}'
+  # A spoken square.
+  squared: '{$base} squared'
+  # A spoken third power.
+  cubed: '{$base} cubed'
+  # A spoken derivative or another name with a prime.
+  prime: '{$base} prime'
+  # A spoken power.
+  power: '{$base} to the power of {$script}'
+  # A spoken index below the line.
+  below: '{$base} sub {$script}'
+  # A spoken sum, integral or function with what stands below it.
+  from: '{$base} from {$below}'
+  # A spoken sum, integral or function with what stands above it.
+  to: '{$base} to {$above}'
+  # A spoken term with a line above or below it.
+  line: '{$base} with a line'
+  # A spoken sign that is struck through.
+  not: 'not {$base}'
+  # A spoken matrix or a spoken block of lines, with the number of its rows and columns and then what it holds.
+  grid: '{$rows :integer} by {$columns :integer} table: {$cells}'
+
+symbol:
+  # The spoken sign +.
+  plus: plus
+  # The spoken sign −.
+  minus: minus
+  # The spoken sign ±.
+  plusMinus: plus or minus
+  # The spoken sign of a multiplication.
+  times: times
+  # The spoken sign of a division.
+  divided: divided by
+  # The spoken sign =.
+  equal: equals
+  # The spoken sign ≠.
+  unequal: is not equal to
+  # The spoken sign <.
+  less: is less than
+  # The spoken sign >.
+  greater: is greater than
+  # The spoken sign ≤.
+  atMost: is less than or equal to
+  # The spoken sign ≥.
+  atLeast: is greater than or equal to
+  # The spoken sign ≈.
+  about: is approximately
+  # The spoken sign ∞.
+  infinity: infinity
+  # The spoken sign of a sum.
+  sum: sum
+  # The spoken sign of a product.
+  product: product
+  # The spoken sign of an integral.
+  integral: integral
+  # The spoken sign ∂.
+  partial: partial
+  # The spoken sign ∇.
+  nabla: nabla
+  # The spoken sign ∈.
+  element: is an element of
+  # The spoken sign ⊂.
+  subset: is a subset of
+  # The spoken arrow →.
+  to: to
+  # The spoken arrow ⇒.
+  implies: implies
+  # The spoken sign ∀.
+  all: for all
+  # The spoken sign ∃.
+  exists: there exists
+  # The spoken sign ′.
+  prime: prime
+
+accent:
+  # The spoken accent ^ above a letter, said after the letter.
+  hat: hat
+  # The spoken accent ~ above a letter, said after the letter.
+  tilde: tilde
+  # The spoken line above a letter, said after the letter.
+  bar: bar
+  # The spoken point above a letter, said after the letter.
+  dot: dot
+  # The two spoken points above a letter, said after the letter.
+  twoDots: double dot
+  # The spoken arrow above a letter, said after the letter.
+  vector: vector
