@@ -34,5 +34,6 @@ kiroApplication {
 }
 
 dependencies {
+    commonMainApi(project(":kiro-platform:kiro-platform-audio"))
     commonMainApi(project(":kiro-ui:kiro-ui-components"))
 }

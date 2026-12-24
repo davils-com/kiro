@@ -208,6 +208,7 @@ public final class com/davils/kiro/ui/audio/AudioPlayerState {
 	public final fun advance-LRDsOJo (J)V
 	public final fun apply (Lcom/davils/kiro/ui/audio/AudioAction;)V
 	public final fun buffer-LRDsOJo (J)V
+	public final fun follow-yd09VWs (Ljava/lang/String;JJZ)V
 	public final fun getBuffered-UwyO8pc ()J
 	public final fun getCurrent-XyT0uvM ()Ljava/lang/String;
 	public final fun getPosition-UwyO8pc ()J
@@ -737,6 +738,33 @@ public final class com/davils/kiro/ui/audio/palette/CoverPalette {
 
 public final class com/davils/kiro/ui/audio/palette/CoverPalettesKt {
 	public static final fun rememberCoverPalette (Lcom/davils/kiro/ui/audio/Track;Lcom/davils/kiro/ui/audio/AudioControlsStyle;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/audio/palette/CoverPalette;
+}
+
+public final class com/davils/kiro/ui/audio/playback/AudioPlayback {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/audio/AudioPlayerState;Lcom/davils/kiro/platform/audio/play/AudioPlayer;Lkotlin/jvm/functions/Function1;)V
+	public final fun follow (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getFailure ()Lcom/davils/kiro/platform/audio/AudioFailure;
+	public final fun getPlayer ()Lcom/davils/kiro/platform/audio/play/AudioPlayer;
+	public final fun getState ()Lcom/davils/kiro/ui/audio/AudioPlayerState;
+	public final fun onAction (Lcom/davils/kiro/ui/audio/AudioAction;)V
+}
+
+public final class com/davils/kiro/ui/audio/playback/AudioPlaybacksKt {
+	public static final fun rememberAudioPlayback (Lcom/davils/kiro/ui/audio/AudioPlayerState;Lcom/davils/kiro/platform/audio/output/AudioOutput;Lcom/davils/kiro/platform/audio/decode/AudioDecoders;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/audio/playback/AudioPlayback;
+}
+
+public final class com/davils/kiro/ui/audio/playback/AudioSessionKt {
+	public static final fun AudioSessionEffect (Lcom/davils/kiro/ui/audio/playback/AudioPlayback;Lcom/davils/kiro/platform/audio/session/SessionApp;Lcom/davils/kiro/platform/audio/session/MediaControls;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun follow (Lcom/davils/kiro/ui/audio/playback/AudioPlayback;Lcom/davils/kiro/platform/audio/session/MediaCommand;)V
+}
+
+public final class com/davils/kiro/ui/audio/playback/AudioSignalsKt {
+	public static final fun rememberAudioLevels (Lcom/davils/kiro/ui/audio/playback/AudioPlayback;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+	public static final fun rememberAudioScope (Lcom/davils/kiro/ui/audio/playback/AudioPlayback;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+	public static final fun rememberAudioSpectrum (Lcom/davils/kiro/ui/audio/playback/AudioPlayback;ILandroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+	public static final fun toAudioLevels (Ljava/util/List;)Lcom/davils/kiro/ui/audio/signal/AudioLevels;
+	public static final fun toWaveformPeaks (Lcom/davils/kiro/platform/audio/analyze/SoundOutline;)Lcom/davils/kiro/ui/audio/signal/WaveformPeaks;
 }
 
 public final class com/davils/kiro/ui/audio/scope/GoniometerKt {

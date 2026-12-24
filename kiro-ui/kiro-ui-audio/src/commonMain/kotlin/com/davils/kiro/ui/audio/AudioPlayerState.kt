@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlin.math.sign
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -31,7 +32,7 @@ private val restartThreshold: Duration = 3.seconds
  * The state of an audio player: its queue, the current track, the position in it and the settings of the sound.
  *
  * Every player of Kiro reads this state and reports [AudioAction]s; pass [apply] as `onAction` to handle them in
- * memory, and call [advance] and [buffer] from the playback engine.
+ * memory. A playback engine reports where it really is with [follow]; without one, [advance] moves the state on.
  *
  * @param queue the tracks to play, in order.
  * @param shuffle orders the tracks after the current one while the queue is shuffled; by default a cryptographically
@@ -118,7 +119,10 @@ public class AudioPlayerState(
     internal var direction: Int by mutableIntStateOf(1)
         private set
 
-    private var order: List<TrackId> = queue.map { track -> track.id }
+    private var order: List<TrackId> by mutableStateOf(queue.map { track -> track.id })
+
+    internal val ordered: List<Track>
+        get() = order.mapNotNull { id -> queue.firstOrNull { track -> track.id == id } }
 
     /**
      * The current track, or `null` when the queue is empty.
@@ -171,6 +175,25 @@ public class AudioPlayerState(
             return
         }
         finish()
+    }
+
+    /**
+     * Takes over where a playback engine really is. A track that is not in the queue changes nothing.
+     *
+     * @param current the track the engine is at.
+     * @param position the position in it, kept within the track.
+     * @param buffered how far it is loaded, kept within the track.
+     * @param isPlaying whether the engine is playing or about to.
+     * @since 1.0.0
+     */
+    public fun follow(current: TrackId, position: Duration, buffered: Duration, isPlaying: Boolean) {
+        val step = order.indexOf(current) - order.indexOf(this.current)
+        if (current !in order) return
+        if (step != 0) direction = step.sign
+        this.current = current
+        this.position = clamped(position)
+        this.buffered = clamped(buffered)
+        this.isPlaying = isPlaying
     }
 
     /**

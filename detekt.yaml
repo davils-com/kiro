@@ -135,6 +135,8 @@ standard-library:
       - '**/platform/audio/source/internal/VirtualSource.kt'
       # The window lives as long as the media controls show the player, which close it afterwards.
       - '**/platform/audio/session/internal/windows/TransportDisplay.kt'
+      # The player lives as long as the composition, which closes it when it leaves.
+      - '**/ui/audio/playback/AudioPlaybacks.kt'
 
 style:
   ForbiddenComment:
