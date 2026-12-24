@@ -1,0 +1,201 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-ui-diagram>
+final enum class com.davils.kiro.ui.diagram.view/DiagramFailureReason : kotlin/Enum<com.davils.kiro.ui.diagram.view/DiagramFailureReason> { // com.davils.kiro.ui.diagram.view/DiagramFailureReason|null[0]
+    enum entry Incomplete // com.davils.kiro.ui.diagram.view/DiagramFailureReason.Incomplete|null[0]
+    enum entry TooComplex // com.davils.kiro.ui.diagram.view/DiagramFailureReason.TooComplex|null[0]
+    enum entry TooLong // com.davils.kiro.ui.diagram.view/DiagramFailureReason.TooLong|null[0]
+    enum entry Unexpected // com.davils.kiro.ui.diagram.view/DiagramFailureReason.Unexpected|null[0]
+    enum entry UnknownKind // com.davils.kiro.ui.diagram.view/DiagramFailureReason.UnknownKind|null[0]
+
+    final val entries // com.davils.kiro.ui.diagram.view/DiagramFailureReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.diagram.view/DiagramFailureReason> // com.davils.kiro.ui.diagram.view/DiagramFailureReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kiro.ui.diagram.view/DiagramFailureReason // com.davils.kiro.ui.diagram.view/DiagramFailureReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kiro.ui.diagram.view/DiagramFailureReason> // com.davils.kiro.ui.diagram.view/DiagramFailureReason.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kiro.ui.diagram.view/DiagramStyles { // com.davils.kiro.ui.diagram.view/DiagramStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.diagram.view/DiagramStyle // com.davils.kiro.ui.diagram.view/DiagramStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.diagram.view/DiagramStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.diagram.view/DiagramStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.diagram.view/DiagramStyles // com.davils.kiro.ui.diagram.view/DiagramStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.diagram.view/DiagramFailure { // com.davils.kiro.ui.diagram.view/DiagramFailure|null[0]
+    constructor <init>(com.davils.kiro.ui.diagram.view/DiagramFailureReason, kotlin/Int) // com.davils.kiro.ui.diagram.view/DiagramFailure.<init>|<init>(com.davils.kiro.ui.diagram.view.DiagramFailureReason;kotlin.Int){}[0]
+
+    final val position // com.davils.kiro.ui.diagram.view/DiagramFailure.position|{}position[0]
+        final fun <get-position>(): kotlin/Int // com.davils.kiro.ui.diagram.view/DiagramFailure.position.<get-position>|<get-position>(){}[0]
+    final val reason // com.davils.kiro.ui.diagram.view/DiagramFailure.reason|{}reason[0]
+        final fun <get-reason>(): com.davils.kiro.ui.diagram.view/DiagramFailureReason // com.davils.kiro.ui.diagram.view/DiagramFailure.reason.<get-reason>|<get-reason>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.diagram.view/DiagramFailure.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.diagram.view/DiagramFailure.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.diagram.view/DiagramFailure.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.diagram.view/DiagramLineStyle { // com.davils.kiro.ui.diagram.view/DiagramLineStyle|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color) // com.davils.kiro.ui.diagram.view/DiagramLineStyle.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+
+    final val color // com.davils.kiro.ui.diagram.view/DiagramLineStyle.color|{}color[0]
+        final fun <get-color>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.diagram.view/DiagramLineStyle.color.<get-color>|<get-color>(){}[0]
+    final val labelColor // com.davils.kiro.ui.diagram.view/DiagramLineStyle.labelColor|{}labelColor[0]
+        final fun <get-labelColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.diagram.view/DiagramLineStyle.labelColor.<get-labelColor>|<get-labelColor>(){}[0]
+    final val labelFill // com.davils.kiro.ui.diagram.view/DiagramLineStyle.labelFill|{}labelFill[0]
+        final fun <get-labelFill>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.diagram.view/DiagramLineStyle.labelFill.<get-labelFill>|<get-labelFill>(){}[0]
+    final val width // com.davils.kiro.ui.diagram.view/DiagramLineStyle.width|{}width[0]
+        final fun <get-width>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.diagram.view/DiagramLineStyle.width.<get-width>|<get-width>(){}[0]
+
+    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ...): com.davils.kiro.ui.diagram.view/DiagramLineStyle // com.davils.kiro.ui.diagram.view/DiagramLineStyle.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.diagram.view/DiagramLineStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.diagram.view/DiagramLineStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.diagram.view/DiagramLineStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.diagram.view/DiagramShapeStyle { // com.davils.kiro.ui.diagram.view/DiagramShapeStyle|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, com.davils.kiro.ui.core.style/Border, androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Color) // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.<init>|<init>(androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color){}[0]
+
+    final val border // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.border|{}border[0]
+        final fun <get-border>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.border.<get-border>|<get-border>(){}[0]
+    final val color // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.color|{}color[0]
+        final fun <get-color>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.color.<get-color>|<get-color>(){}[0]
+    final val cornerRadius // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.cornerRadius|{}cornerRadius[0]
+        final fun <get-cornerRadius>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.cornerRadius.<get-cornerRadius>|<get-cornerRadius>(){}[0]
+    final val fill // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.fill|{}fill[0]
+        final fun <get-fill>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.fill.<get-fill>|<get-fill>(){}[0]
+
+    final fun copy(androidx.compose.ui.graphics/Color = ..., com.davils.kiro.ui.core.style/Border = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ...): com.davils.kiro.ui.diagram.view/DiagramShapeStyle // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.copy|copy(androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.diagram.view/DiagramShapeStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.diagram.view/DiagramSpacing { // com.davils.kiro.ui.diagram.view/DiagramSpacing|null[0]
+    constructor <init>(androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp) // com.davils.kiro.ui.diagram.view/DiagramSpacing.<init>|<init>(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
+
+    final val gap // com.davils.kiro.ui.diagram.view/DiagramSpacing.gap|{}gap[0]
+        final fun <get-gap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.diagram.view/DiagramSpacing.gap.<get-gap>|<get-gap>(){}[0]
+    final val labelWidth // com.davils.kiro.ui.diagram.view/DiagramSpacing.labelWidth|{}labelWidth[0]
+        final fun <get-labelWidth>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.diagram.view/DiagramSpacing.labelWidth.<get-labelWidth>|<get-labelWidth>(){}[0]
+    final val levelGap // com.davils.kiro.ui.diagram.view/DiagramSpacing.levelGap|{}levelGap[0]
+        final fun <get-levelGap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.diagram.view/DiagramSpacing.levelGap.<get-levelGap>|<get-levelGap>(){}[0]
+    final val padding // com.davils.kiro.ui.diagram.view/DiagramSpacing.padding|{}padding[0]
+        final fun <get-padding>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.diagram.view/DiagramSpacing.padding.<get-padding>|<get-padding>(){}[0]
+
+    final fun copy(androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ...): com.davils.kiro.ui.diagram.view/DiagramSpacing // com.davils.kiro.ui.diagram.view/DiagramSpacing.copy|copy(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.diagram.view/DiagramSpacing.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.diagram.view/DiagramSpacing.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.diagram.view/DiagramSpacing.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.diagram.view/DiagramStyle { // com.davils.kiro.ui.diagram.view/DiagramStyle|null[0]
+    constructor <init>(com.davils.kiro.ui.diagram.view/DiagramShapeStyle, com.davils.kiro.ui.diagram.view/DiagramShapeStyle, com.davils.kiro.ui.diagram.view/DiagramShapeStyle, com.davils.kiro.ui.diagram.view/DiagramLineStyle, com.davils.kiro.ui.diagram.view/DiagramSpacing, androidx.compose.ui.text/TextStyle, androidx.compose.ui.text/TextStyle, androidx.compose.ui.text/TextStyle, kotlin/String) // com.davils.kiro.ui.diagram.view/DiagramStyle.<init>|<init>(com.davils.kiro.ui.diagram.view.DiagramShapeStyle;com.davils.kiro.ui.diagram.view.DiagramShapeStyle;com.davils.kiro.ui.diagram.view.DiagramShapeStyle;com.davils.kiro.ui.diagram.view.DiagramLineStyle;com.davils.kiro.ui.diagram.view.DiagramSpacing;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;kotlin.String){}[0]
+
+    final val group // com.davils.kiro.ui.diagram.view/DiagramStyle.group|{}group[0]
+        final fun <get-group>(): com.davils.kiro.ui.diagram.view/DiagramShapeStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.group.<get-group>|<get-group>(){}[0]
+    final val label // com.davils.kiro.ui.diagram.view/DiagramStyle.label|{}label[0]
+        final fun <get-label>(): kotlin/String // com.davils.kiro.ui.diagram.view/DiagramStyle.label.<get-label>|<get-label>(){}[0]
+    final val labelStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.labelStyle|{}labelStyle[0]
+        final fun <get-labelStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.labelStyle.<get-labelStyle>|<get-labelStyle>(){}[0]
+    final val line // com.davils.kiro.ui.diagram.view/DiagramStyle.line|{}line[0]
+        final fun <get-line>(): com.davils.kiro.ui.diagram.view/DiagramLineStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.line.<get-line>|<get-line>(){}[0]
+    final val node // com.davils.kiro.ui.diagram.view/DiagramStyle.node|{}node[0]
+        final fun <get-node>(): com.davils.kiro.ui.diagram.view/DiagramShapeStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.node.<get-node>|<get-node>(){}[0]
+    final val note // com.davils.kiro.ui.diagram.view/DiagramStyle.note|{}note[0]
+        final fun <get-note>(): com.davils.kiro.ui.diagram.view/DiagramShapeStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.note.<get-note>|<get-note>(){}[0]
+    final val sourceStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.sourceStyle|{}sourceStyle[0]
+        final fun <get-sourceStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.sourceStyle.<get-sourceStyle>|<get-sourceStyle>(){}[0]
+    final val spacing // com.davils.kiro.ui.diagram.view/DiagramStyle.spacing|{}spacing[0]
+        final fun <get-spacing>(): com.davils.kiro.ui.diagram.view/DiagramSpacing // com.davils.kiro.ui.diagram.view/DiagramStyle.spacing.<get-spacing>|<get-spacing>(){}[0]
+    final val textStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.textStyle|{}textStyle[0]
+        final fun <get-textStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.textStyle.<get-textStyle>|<get-textStyle>(){}[0]
+
+    final fun copy(com.davils.kiro.ui.diagram.view/DiagramShapeStyle = ..., com.davils.kiro.ui.diagram.view/DiagramShapeStyle = ..., com.davils.kiro.ui.diagram.view/DiagramShapeStyle = ..., com.davils.kiro.ui.diagram.view/DiagramLineStyle = ..., com.davils.kiro.ui.diagram.view/DiagramSpacing = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.text/TextStyle = ..., kotlin/String = ...): com.davils.kiro.ui.diagram.view/DiagramStyle // com.davils.kiro.ui.diagram.view/DiagramStyle.copy|copy(com.davils.kiro.ui.diagram.view.DiagramShapeStyle;com.davils.kiro.ui.diagram.view.DiagramShapeStyle;com.davils.kiro.ui.diagram.view.DiagramShapeStyle;com.davils.kiro.ui.diagram.view.DiagramLineStyle;com.davils.kiro.ui.diagram.view.DiagramSpacing;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.diagram.view/DiagramStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.diagram.view/DiagramStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.diagram.view/DiagramStyle.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.ui.diagram.view/ParsedDiagram { // com.davils.kiro.ui.diagram.view/ParsedDiagram|null[0]
+    final val description // com.davils.kiro.ui.diagram.view/ParsedDiagram.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // com.davils.kiro.ui.diagram.view/ParsedDiagram.description.<get-description>|<get-description>(){}[0]
+    final val source // com.davils.kiro.ui.diagram.view/ParsedDiagram.source|{}source[0]
+        final fun <get-source>(): kotlin/String // com.davils.kiro.ui.diagram.view/ParsedDiagram.source.<get-source>|<get-source>(){}[0]
+    final val title // com.davils.kiro.ui.diagram.view/ParsedDiagram.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // com.davils.kiro.ui.diagram.view/ParsedDiagram.title.<get-title>|<get-title>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.diagram.view/ParsedDiagram.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.diagram.view/ParsedDiagram.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.diagram.view/ParsedDiagram.toString|toString(){}[0]
+}
+
+final object com.davils.kiro.ui.diagram.view/DiagramParser { // com.davils.kiro.ui.diagram.view/DiagramParser|null[0]
+    final fun parse(kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.kiro.ui.diagram.view/ParsedDiagram, com.davils.kiro.ui.diagram.view/DiagramFailure> // com.davils.kiro.ui.diagram.view/DiagramParser.parse|parse(kotlin.String){}[0]
+}
+
+final object com.davils.kiro.ui.diagram/Limits { // com.davils.kiro.ui.diagram/Limits|null[0]
+    final const val DEPTH // com.davils.kiro.ui.diagram/Limits.DEPTH|{}DEPTH[0]
+        final fun <get-DEPTH>(): kotlin/Int // com.davils.kiro.ui.diagram/Limits.DEPTH.<get-DEPTH>|<get-DEPTH>(){}[0]
+    final const val LINKS // com.davils.kiro.ui.diagram/Limits.LINKS|{}LINKS[0]
+        final fun <get-LINKS>(): kotlin/Int // com.davils.kiro.ui.diagram/Limits.LINKS.<get-LINKS>|<get-LINKS>(){}[0]
+    final const val NODES // com.davils.kiro.ui.diagram/Limits.NODES|{}NODES[0]
+        final fun <get-NODES>(): kotlin/Int // com.davils.kiro.ui.diagram/Limits.NODES.<get-NODES>|<get-NODES>(){}[0]
+    final const val TEXT // com.davils.kiro.ui.diagram/Limits.TEXT|{}TEXT[0]
+        final fun <get-TEXT>(): kotlin/Int // com.davils.kiro.ui.diagram/Limits.TEXT.<get-TEXT>|<get-TEXT>(){}[0]
+}
+
+final val com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Activation$stableprop // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Activation$stableprop|#static{}com_davils_kiro_ui_diagram_model_internal_SequenceStep_Activation$stableprop[0]
+final val com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Closing$stableprop // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Closing$stableprop|#static{}com_davils_kiro_ui_diagram_model_internal_SequenceStep_Closing$stableprop[0]
+final val com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Division$stableprop // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Division$stableprop|#static{}com_davils_kiro_ui_diagram_model_internal_SequenceStep_Division$stableprop[0]
+final val com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Message$stableprop // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Message$stableprop|#static{}com_davils_kiro_ui_diagram_model_internal_SequenceStep_Message$stableprop[0]
+final val com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Note$stableprop // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Note$stableprop|#static{}com_davils_kiro_ui_diagram_model_internal_SequenceStep_Note$stableprop[0]
+final val com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Opening$stableprop // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Opening$stableprop|#static{}com_davils_kiro_ui_diagram_model_internal_SequenceStep_Opening$stableprop[0]
+final val com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Line$stableprop // com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Line$stableprop|#static{}com_davils_kiro_ui_diagram_picture_internal_Mark_Line$stableprop[0]
+final val com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Shape$stableprop // com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Shape$stableprop|#static{}com_davils_kiro_ui_diagram_picture_internal_Mark_Shape$stableprop[0]
+final val com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Text$stableprop // com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Text$stableprop|#static{}com_davils_kiro_ui_diagram_picture_internal_Mark_Text$stableprop[0]
+final val com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Diagram$stableprop // com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Diagram$stableprop|#static{}com_davils_kiro_ui_diagram_texts_DiagramTexts_Diagram$stableprop[0]
+final val com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Frame$stableprop // com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Frame$stableprop|#static{}com_davils_kiro_ui_diagram_texts_DiagramTexts_Frame$stableprop[0]
+final val com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Spoken$stableprop // com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Spoken$stableprop|#static{}com_davils_kiro_ui_diagram_texts_DiagramTexts_Spoken$stableprop[0]
+final val com.davils.kiro.ui.diagram.view/DiagramStyleKey // com.davils.kiro.ui.diagram.view/DiagramStyleKey|{}DiagramStyleKey[0]
+    final fun <get-DiagramStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.diagram.view/DiagramStyles> // com.davils.kiro.ui.diagram.view/DiagramStyleKey.<get-DiagramStyleKey>|<get-DiagramStyleKey>(){}[0]
+final val com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramFailure$stableprop // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramFailure$stableprop|#static{}com_davils_kiro_ui_diagram_view_DiagramFailure$stableprop[0]
+final val com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramLineStyle$stableprop // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramLineStyle$stableprop|#static{}com_davils_kiro_ui_diagram_view_DiagramLineStyle$stableprop[0]
+final val com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramParser$stableprop // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramParser$stableprop|#static{}com_davils_kiro_ui_diagram_view_DiagramParser$stableprop[0]
+final val com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramShapeStyle$stableprop // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramShapeStyle$stableprop|#static{}com_davils_kiro_ui_diagram_view_DiagramShapeStyle$stableprop[0]
+final val com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramSpacing$stableprop // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramSpacing$stableprop|#static{}com_davils_kiro_ui_diagram_view_DiagramSpacing$stableprop[0]
+final val com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramStyle$stableprop // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramStyle$stableprop|#static{}com_davils_kiro_ui_diagram_view_DiagramStyle$stableprop[0]
+final val com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_ParsedDiagram$stableprop // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_ParsedDiagram$stableprop|#static{}com_davils_kiro_ui_diagram_view_ParsedDiagram$stableprop[0]
+final val com.davils.kiro.ui.diagram/com_davils_kiro_ui_diagram_Limits$stableprop // com.davils.kiro.ui.diagram/com_davils_kiro_ui_diagram_Limits$stableprop|#static{}com_davils_kiro_ui_diagram_Limits$stableprop[0]
+
+final fun com.davils.kiro.ui.diagram.markdown/markdownDiagrams(): com.davils.kiro.ui.markdown.extension/MarkdownExtension // com.davils.kiro.ui.diagram.markdown/markdownDiagrams|markdownDiagrams(){}[0]
+final fun com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Activation$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Activation$stableprop_getter|com_davils_kiro_ui_diagram_model_internal_SequenceStep_Activation$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Closing$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Closing$stableprop_getter|com_davils_kiro_ui_diagram_model_internal_SequenceStep_Closing$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Division$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Division$stableprop_getter|com_davils_kiro_ui_diagram_model_internal_SequenceStep_Division$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Message$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Message$stableprop_getter|com_davils_kiro_ui_diagram_model_internal_SequenceStep_Message$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Note$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Note$stableprop_getter|com_davils_kiro_ui_diagram_model_internal_SequenceStep_Note$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Opening$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.model.internal/com_davils_kiro_ui_diagram_model_internal_SequenceStep_Opening$stableprop_getter|com_davils_kiro_ui_diagram_model_internal_SequenceStep_Opening$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Line$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Line$stableprop_getter|com_davils_kiro_ui_diagram_picture_internal_Mark_Line$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Shape$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Shape$stableprop_getter|com_davils_kiro_ui_diagram_picture_internal_Mark_Shape$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Text$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.picture.internal/com_davils_kiro_ui_diagram_picture_internal_Mark_Text$stableprop_getter|com_davils_kiro_ui_diagram_picture_internal_Mark_Text$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Diagram$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Diagram$stableprop_getter|com_davils_kiro_ui_diagram_texts_DiagramTexts_Diagram$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Frame$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Frame$stableprop_getter|com_davils_kiro_ui_diagram_texts_DiagramTexts_Frame$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Spoken$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.texts/com_davils_kiro_ui_diagram_texts_DiagramTexts_Spoken$stableprop_getter|com_davils_kiro_ui_diagram_texts_DiagramTexts_Spoken$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.view/Diagram(com.davils.kiro.ui.diagram.view/ParsedDiagram, androidx.compose.ui/Modifier?, com.davils.kiro.ui.diagram.view/DiagramStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.diagram.view/Diagram|Diagram(com.davils.kiro.ui.diagram.view.ParsedDiagram;androidx.compose.ui.Modifier?;com.davils.kiro.ui.diagram.view.DiagramStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.diagram.view/Diagram(kotlin/String, androidx.compose.ui/Modifier?, com.davils.kiro.ui.diagram.view/DiagramStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.diagram.view/Diagram|Diagram(kotlin.String;androidx.compose.ui.Modifier?;com.davils.kiro.ui.diagram.view.DiagramStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramFailure$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramFailure$stableprop_getter|com_davils_kiro_ui_diagram_view_DiagramFailure$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramLineStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramLineStyle$stableprop_getter|com_davils_kiro_ui_diagram_view_DiagramLineStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramParser$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramParser$stableprop_getter|com_davils_kiro_ui_diagram_view_DiagramParser$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramShapeStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramShapeStyle$stableprop_getter|com_davils_kiro_ui_diagram_view_DiagramShapeStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramSpacing$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramSpacing$stableprop_getter|com_davils_kiro_ui_diagram_view_DiagramSpacing$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_DiagramStyle$stableprop_getter|com_davils_kiro_ui_diagram_view_DiagramStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_ParsedDiagram$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram.view/com_davils_kiro_ui_diagram_view_ParsedDiagram$stableprop_getter|com_davils_kiro_ui_diagram_view_ParsedDiagram$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.diagram.view/diagramStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.diagram.view/DiagramStyle // com.davils.kiro.ui.diagram.view/diagramStyle|diagramStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.diagram/com_davils_kiro_ui_diagram_Limits$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.diagram/com_davils_kiro_ui_diagram_Limits$stableprop_getter|com_davils_kiro_ui_diagram_Limits$stableprop_getter(){}[0]

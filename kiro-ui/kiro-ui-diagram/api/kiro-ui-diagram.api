@@ -1,0 +1,130 @@
+public final class com/davils/kiro/ui/diagram/Limits {
+	public static final field $stable I
+	public static final field DEPTH I
+	public static final field INSTANCE Lcom/davils/kiro/ui/diagram/Limits;
+	public static final field LINKS I
+	public static final field NODES I
+	public static final field TEXT I
+}
+
+public final class com/davils/kiro/ui/diagram/markdown/MarkdownDiagramsKt {
+	public static final fun markdownDiagrams ()Lcom/davils/kiro/ui/markdown/extension/MarkdownExtension;
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramFailure {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/diagram/view/DiagramFailureReason;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPosition ()I
+	public final fun getReason ()Lcom/davils/kiro/ui/diagram/view/DiagramFailureReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramFailureReason : java/lang/Enum {
+	public static final field Incomplete Lcom/davils/kiro/ui/diagram/view/DiagramFailureReason;
+	public static final field TooComplex Lcom/davils/kiro/ui/diagram/view/DiagramFailureReason;
+	public static final field TooLong Lcom/davils/kiro/ui/diagram/view/DiagramFailureReason;
+	public static final field Unexpected Lcom/davils/kiro/ui/diagram/view/DiagramFailureReason;
+	public static final field UnknownKind Lcom/davils/kiro/ui/diagram/view/DiagramFailureReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/diagram/view/DiagramFailureReason;
+	public static fun values ()[Lcom/davils/kiro/ui/diagram/view/DiagramFailureReason;
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramKt {
+	public static final fun Diagram (Lcom/davils/kiro/ui/diagram/view/ParsedDiagram;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/diagram/view/DiagramStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Diagram (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/diagram/view/DiagramStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramLineStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JFJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-gUQL2YM (JFJJ)Lcom/davils/kiro/ui/diagram/view/DiagramLineStyle;
+	public static synthetic fun copy-gUQL2YM$default (Lcom/davils/kiro/ui/diagram/view/DiagramLineStyle;JFJJILjava/lang/Object;)Lcom/davils/kiro/ui/diagram/view/DiagramLineStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getLabelColor-0d7_KjU ()J
+	public final fun getLabelFill-0d7_KjU ()J
+	public final fun getWidth-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramParser {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/ui/diagram/view/DiagramParser;
+	public final fun parse (Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramShapeStyle {
+	public static final field $stable I
+	public synthetic fun <init> (JLcom/davils/kiro/ui/core/style/Border;FJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-cvQ-jjE (JLcom/davils/kiro/ui/core/style/Border;FJ)Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;
+	public static synthetic fun copy-cvQ-jjE$default (Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;JLcom/davils/kiro/ui/core/style/Border;FJILjava/lang/Object;)Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorder ()Lcom/davils/kiro/ui/core/style/Border;
+	public final fun getColor-0d7_KjU ()J
+	public final fun getCornerRadius-D9Ej5fM ()F
+	public final fun getFill-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramSpacing {
+	public static final field $stable I
+	public synthetic fun <init> (FFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-a9UjIt4 (FFFF)Lcom/davils/kiro/ui/diagram/view/DiagramSpacing;
+	public static synthetic fun copy-a9UjIt4$default (Lcom/davils/kiro/ui/diagram/view/DiagramSpacing;FFFFILjava/lang/Object;)Lcom/davils/kiro/ui/diagram/view/DiagramSpacing;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getLabelWidth-D9Ej5fM ()F
+	public final fun getLevelGap-D9Ej5fM ()F
+	public final fun getPadding-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramStyle {
+	public static final field $stable I
+	public fun <init> (Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;Lcom/davils/kiro/ui/diagram/view/DiagramLineStyle;Lcom/davils/kiro/ui/diagram/view/DiagramSpacing;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Ljava/lang/String;)V
+	public final fun copy (Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;Lcom/davils/kiro/ui/diagram/view/DiagramLineStyle;Lcom/davils/kiro/ui/diagram/view/DiagramSpacing;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Ljava/lang/String;)Lcom/davils/kiro/ui/diagram/view/DiagramStyle;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/diagram/view/DiagramStyle;Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;Lcom/davils/kiro/ui/diagram/view/DiagramLineStyle;Lcom/davils/kiro/ui/diagram/view/DiagramSpacing;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Ljava/lang/String;ILjava/lang/Object;)Lcom/davils/kiro/ui/diagram/view/DiagramStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGroup ()Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLabelStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getLine ()Lcom/davils/kiro/ui/diagram/view/DiagramLineStyle;
+	public final fun getNode ()Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;
+	public final fun getNote ()Lcom/davils/kiro/ui/diagram/view/DiagramShapeStyle;
+	public final fun getSourceStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getSpacing ()Lcom/davils/kiro/ui/diagram/view/DiagramSpacing;
+	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/diagram/view/DiagramStyles {
+	public static final field Companion Lcom/davils/kiro/ui/diagram/view/DiagramStyles$Companion;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/diagram/view/DiagramStyle;
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramStyles$Companion {
+	public final fun getDefault ()Lcom/davils/kiro/ui/diagram/view/DiagramStyles;
+}
+
+public final class com/davils/kiro/ui/diagram/view/DiagramStylesKt {
+	public static final fun diagramStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/diagram/view/DiagramStyle;
+	public static final fun getDiagramStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
+}
+
+public final class com/davils/kiro/ui/diagram/view/ParsedDiagram {
+	public static final field $stable I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getSource ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
