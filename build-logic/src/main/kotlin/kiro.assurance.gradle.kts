@@ -99,6 +99,7 @@ kreate {
                 "repo.davils.com",
                 "dl.google.com",
                 "github.com",
+                "api.nuget.org",
             )
             checkOutdated = true
             maxMajorBehind = 0
@@ -114,6 +115,9 @@ kreate {
             members = setOf(
                 ":",
                 ":kiro-platform:kiro-platform-foreign",
+                ":kiro-platform:kiro-platform-web",
+                ":kiro-platform:kiro-platform-audio",
+                ":kiro-platform:kiro-platform-video",
                 ":kiro-ui:kiro-ui-core",
                 ":kiro-ui:kiro-ui-icons",
                 ":kiro-ui:kiro-ui-components",
@@ -124,6 +128,10 @@ kreate {
                 ":kiro-ui:kiro-ui-media",
                 ":kiro-ui:kiro-ui-effects",
                 ":kiro-ui:kiro-ui-map",
+                ":kiro-ui:kiro-ui-markdown",
+                ":kiro-ui:kiro-ui-math",
+                ":kiro-ui:kiro-ui-diagram",
+                ":kiro-ui:kiro-ui-web",
                 ":kiro-ui:kiro-ui-motion",
                 ":kiro-ui:kiro-ui-transfer",
                 ":kiro-ui:kiro-ui-window",
