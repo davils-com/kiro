@@ -1,0 +1,83 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kiro-ui-web>
+abstract fun interface com.davils.kiro.ui.web.view/WebViewStyles { // com.davils.kiro.ui.web.view/WebViewStyles|null[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.web.view/WebViewStyle // com.davils.kiro.ui.web.view/WebViewStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+
+    final object Companion { // com.davils.kiro.ui.web.view/WebViewStyles.Companion|null[0]
+        final val Default // com.davils.kiro.ui.web.view/WebViewStyles.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kiro.ui.web.view/WebViewStyles // com.davils.kiro.ui.web.view/WebViewStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kiro.ui.web.view/WebViewState : com.davils.kiro.platform.web.page/WebNavigation { // com.davils.kiro.ui.web.view/WebViewState|null[0]
+    constructor <init>(com.davils.kiro.platform.web.engine/WebEngine, com.davils.kiro.platform.web.engine/WebOptions = ..., com.davils.kiro.platform.web.page/WebContent? = ...) // com.davils.kiro.ui.web.view/WebViewState.<init>|<init>(com.davils.kiro.platform.web.engine.WebEngine;com.davils.kiro.platform.web.engine.WebOptions;com.davils.kiro.platform.web.page.WebContent?){}[0]
+
+    final val capabilities // com.davils.kiro.ui.web.view/WebViewState.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): com.davils.kiro.platform.web.engine/WebCapabilities // com.davils.kiro.ui.web.view/WebViewState.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val events // com.davils.kiro.ui.web.view/WebViewState.events|{}events[0]
+        final fun <get-events>(): kotlinx.coroutines.flow/SharedFlow<com.davils.kiro.platform.web.page/WebEvent> // com.davils.kiro.ui.web.view/WebViewState.events.<get-events>|<get-events>(){}[0]
+    final val options // com.davils.kiro.ui.web.view/WebViewState.options|{}options[0]
+        final fun <get-options>(): com.davils.kiro.platform.web.engine/WebOptions // com.davils.kiro.ui.web.view/WebViewState.options.<get-options>|<get-options>(){}[0]
+
+    final var page // com.davils.kiro.ui.web.view/WebViewState.page|{}page[0]
+        final fun <get-page>(): com.davils.kiro.platform.web.page/WebPageState // com.davils.kiro.ui.web.view/WebViewState.page.<get-page>|<get-page>(){}[0]
+
+    final fun back() // com.davils.kiro.ui.web.view/WebViewState.back|back(){}[0]
+    final fun forward() // com.davils.kiro.ui.web.view/WebViewState.forward|forward(){}[0]
+    final fun load(com.davils.kiro.platform.web.page/WebContent) // com.davils.kiro.ui.web.view/WebViewState.load|load(com.davils.kiro.platform.web.page.WebContent){}[0]
+    final fun print() // com.davils.kiro.ui.web.view/WebViewState.print|print(){}[0]
+    final fun reload() // com.davils.kiro.ui.web.view/WebViewState.reload|reload(){}[0]
+    final fun stop() // com.davils.kiro.ui.web.view/WebViewState.stop|stop(){}[0]
+    final fun tell(kotlin/String, kotlin/String) // com.davils.kiro.ui.web.view/WebViewState.tell|tell(kotlin.String;kotlin.String){}[0]
+    final fun zoom(kotlin/Float) // com.davils.kiro.ui.web.view/WebViewState.zoom|zoom(kotlin.Float){}[0]
+    final suspend fun evaluate(kotlin/String, com.davils.kiro.platform.web.address/WebOrigin): com.davils.kore.core.outcome/Outcome<kotlin/String, com.davils.kiro.platform.web.page/WebFailure> // com.davils.kiro.ui.web.view/WebViewState.evaluate|evaluate(kotlin.String;com.davils.kiro.platform.web.address.WebOrigin){}[0]
+    final suspend fun find(kotlin/String, kotlin/Boolean = ...): kotlin/Boolean // com.davils.kiro.ui.web.view/WebViewState.find|find(kotlin.String;kotlin.Boolean){}[0]
+    final suspend fun keep() // com.davils.kiro.ui.web.view/WebViewState.keep|keep(){}[0]
+}
+
+final class com.davils.kiro.ui.web.view/WebViewStyle { // com.davils.kiro.ui.web.view/WebViewStyle|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Shape, com.davils.kiro.ui.core.style/Border?, com.davils.kiro.ui.core.style/Border, com.davils.kiro.ui.components.progress/ProgressStyle, com.davils.kiro.ui.icons/IconGraphic) // com.davils.kiro.ui.web.view/WebViewStyle.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Shape;com.davils.kiro.ui.core.style.Border?;com.davils.kiro.ui.core.style.Border;com.davils.kiro.ui.components.progress.ProgressStyle;com.davils.kiro.ui.icons.IconGraphic){}[0]
+
+    final val border // com.davils.kiro.ui.web.view/WebViewStyle.border|{}border[0]
+        final fun <get-border>(): com.davils.kiro.ui.core.style/Border? // com.davils.kiro.ui.web.view/WebViewStyle.border.<get-border>|<get-border>(){}[0]
+    final val container // com.davils.kiro.ui.web.view/WebViewStyle.container|{}container[0]
+        final fun <get-container>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.web.view/WebViewStyle.container.<get-container>|<get-container>(){}[0]
+    final val failureIcon // com.davils.kiro.ui.web.view/WebViewStyle.failureIcon|{}failureIcon[0]
+        final fun <get-failureIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.web.view/WebViewStyle.failureIcon.<get-failureIcon>|<get-failureIcon>(){}[0]
+    final val focusBorder // com.davils.kiro.ui.web.view/WebViewStyle.focusBorder|{}focusBorder[0]
+        final fun <get-focusBorder>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.web.view/WebViewStyle.focusBorder.<get-focusBorder>|<get-focusBorder>(){}[0]
+    final val progress // com.davils.kiro.ui.web.view/WebViewStyle.progress|{}progress[0]
+        final fun <get-progress>(): com.davils.kiro.ui.components.progress/ProgressStyle // com.davils.kiro.ui.web.view/WebViewStyle.progress.<get-progress>|<get-progress>(){}[0]
+    final val shape // com.davils.kiro.ui.web.view/WebViewStyle.shape|{}shape[0]
+        final fun <get-shape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.web.view/WebViewStyle.shape.<get-shape>|<get-shape>(){}[0]
+
+    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Shape = ..., com.davils.kiro.ui.core.style/Border? = ..., com.davils.kiro.ui.core.style/Border = ..., com.davils.kiro.ui.components.progress/ProgressStyle = ..., com.davils.kiro.ui.icons/IconGraphic = ...): com.davils.kiro.ui.web.view/WebViewStyle // com.davils.kiro.ui.web.view/WebViewStyle.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Shape;com.davils.kiro.ui.core.style.Border?;com.davils.kiro.ui.core.style.Border;com.davils.kiro.ui.components.progress.ProgressStyle;com.davils.kiro.ui.icons.IconGraphic){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.web.view/WebViewStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.web.view/WebViewStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.ui.web.view/WebViewStyle.toString|toString(){}[0]
+}
+
+final val com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Dialog$stableprop // com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Dialog$stableprop|#static{}com_davils_kiro_ui_web_texts_WebTexts_Dialog$stableprop[0]
+final val com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Failure$stableprop // com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Failure$stableprop|#static{}com_davils_kiro_ui_web_texts_WebTexts_Failure$stableprop[0]
+final val com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Page$stableprop // com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Page$stableprop|#static{}com_davils_kiro_ui_web_texts_WebTexts_Page$stableprop[0]
+final val com.davils.kiro.ui.web.view/WebViewStyleKey // com.davils.kiro.ui.web.view/WebViewStyleKey|{}WebViewStyleKey[0]
+    final fun <get-WebViewStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.web.view/WebViewStyles> // com.davils.kiro.ui.web.view/WebViewStyleKey.<get-WebViewStyleKey>|<get-WebViewStyleKey>(){}[0]
+final val com.davils.kiro.ui.web.view/com_davils_kiro_ui_web_view_WebViewState$stableprop // com.davils.kiro.ui.web.view/com_davils_kiro_ui_web_view_WebViewState$stableprop|#static{}com_davils_kiro_ui_web_view_WebViewState$stableprop[0]
+final val com.davils.kiro.ui.web.view/com_davils_kiro_ui_web_view_WebViewStyle$stableprop // com.davils.kiro.ui.web.view/com_davils_kiro_ui_web_view_WebViewStyle$stableprop|#static{}com_davils_kiro_ui_web_view_WebViewStyle$stableprop[0]
+
+final fun com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Dialog$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Dialog$stableprop_getter|com_davils_kiro_ui_web_texts_WebTexts_Dialog$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Failure$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Failure$stableprop_getter|com_davils_kiro_ui_web_texts_WebTexts_Failure$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Page$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.web.texts/com_davils_kiro_ui_web_texts_WebTexts_Page$stableprop_getter|com_davils_kiro_ui_web_texts_WebTexts_Page$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.web.view/WebDialogView(com.davils.kiro.platform.web.page/WebDialog, androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.alertdialog/AlertDialogStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.web.view/WebDialogView|WebDialogView(com.davils.kiro.platform.web.page.WebDialog;androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.alertdialog.AlertDialogStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.web.view/WebFailureView(com.davils.kiro.platform.web.page/WebFailure, kotlin/Function0<kotlin/Unit>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.icons/IconGraphic?, com.davils.kiro.ui.components.empty/EmptyStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.web.view/WebFailureView|WebFailureView(com.davils.kiro.platform.web.page.WebFailure;kotlin.Function0<kotlin.Unit>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.icons.IconGraphic?;com.davils.kiro.ui.components.empty.EmptyStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.web.view/WebView(com.davils.kiro.ui.web.view/WebViewState, androidx.compose.ui/Modifier?, kotlin/String?, kotlin/Boolean, com.davils.kiro.ui.web.view/WebViewStyle?, kotlin/Function3<com.davils.kiro.platform.web.page/WebDialog, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Function4<androidx.compose.foundation.layout/BoxScope, com.davils.kiro.platform.web.page/WebFailure, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.web.view/WebView|WebView(com.davils.kiro.ui.web.view.WebViewState;androidx.compose.ui.Modifier?;kotlin.String?;kotlin.Boolean;com.davils.kiro.ui.web.view.WebViewStyle?;kotlin.Function3<com.davils.kiro.platform.web.page.WebDialog,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Function4<androidx.compose.foundation.layout.BoxScope,com.davils.kiro.platform.web.page.WebFailure,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.web.view/com_davils_kiro_ui_web_view_WebViewState$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.web.view/com_davils_kiro_ui_web_view_WebViewState$stableprop_getter|com_davils_kiro_ui_web_view_WebViewState$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.web.view/com_davils_kiro_ui_web_view_WebViewStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.web.view/com_davils_kiro_ui_web_view_WebViewStyle$stableprop_getter|com_davils_kiro_ui_web_view_WebViewStyle$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.web.view/rememberWebViewState(com.davils.kiro.platform.web.page/WebContent?, com.davils.kiro.platform.web.engine/WebOptions?, com.davils.kiro.platform.web.engine/WebEngine?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.davils.kiro.ui.web.view/WebViewState // com.davils.kiro.ui.web.view/rememberWebViewState|rememberWebViewState(com.davils.kiro.platform.web.page.WebContent?;com.davils.kiro.platform.web.engine.WebOptions?;com.davils.kiro.platform.web.engine.WebEngine?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.web.view/webViewStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.web.view/WebViewStyle // com.davils.kiro.ui.web.view/webViewStyle|webViewStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]

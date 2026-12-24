@@ -1,0 +1,53 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+page:
+  # The spoken name of a page without a title.
+  label: 'Web page'
+
+dialog:
+  # The title of a dialog that a page of the application asks for.
+  title: 'This page says'
+  # The title of a dialog that a page of the web asks for, with its origin.
+  titleOf: '{$origin} says'
+  # The title of a dialog that a page without an address of its own asks for, such as a text.
+  titleUnknown: 'A page without an address says'
+  # The spoken name of the field for the answer to a page.
+  answer: 'Answer'
+  # The button that agrees to what a page asks.
+  accept: 'OK'
+  # The button that refuses what a page asks.
+  cancel: 'Cancel'
+  # The button that refuses what a page asks, now and until another page opens.
+  silence: 'Block further messages'
+
+failure:
+  # The title in place of a page that cannot be shown.
+  title: 'This page cannot be shown'
+  # The button that loads a page again.
+  retry: 'Try again'
+  # Why a page is not shown: the policy of the application does not name it.
+  notAllowed: 'This application does not open this address.'
+  # Why a page is not shown: the certificate of the server is not valid.
+  notTrusted: 'The connection to this page is not secure.'
+  # Why a page is not shown: the web engine stopped working.
+  crashed: 'The page stopped working.'
+  # Why a page is not shown: its text is too long.
+  tooLarge: 'The page is too large.'
+  # Why no page is shown: there is no web engine on this device or the application may not use it.
+  engineMissing: 'There is no web engine on this device that this application can use.'
+  # Why a page is not shown: the server did not answer or the address does not exist.
+  notLoaded: 'The page did not load. Check the connection and try again.'

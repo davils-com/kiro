@@ -1,0 +1,37 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+page:
+  label: 'Webseite'
+
+dialog:
+  title: 'Diese Seite meldet'
+  titleOf: '{$origin} meldet'
+  titleUnknown: 'Eine Seite ohne Adresse meldet'
+  answer: 'Antwort'
+  accept: 'OK'
+  cancel: 'Abbrechen'
+  silence: 'Weitere Meldungen blockieren'
+
+failure:
+  title: 'Diese Seite kann nicht angezeigt werden'
+  retry: 'Erneut versuchen'
+  notAllowed: 'Diese Anwendung öffnet diese Adresse nicht.'
+  notTrusted: 'Die Verbindung zu dieser Seite ist nicht sicher.'
+  crashed: 'Die Seite reagiert nicht mehr.'
+  tooLarge: 'Die Seite ist zu groß.'
+  engineMissing: 'Auf diesem Gerät gibt es keine Web-Engine, die diese Anwendung nutzen kann.'
+  notLoaded: 'Die Seite wurde nicht geladen. Prüfen Sie die Verbindung und versuchen Sie es erneut.'

@@ -1,0 +1,37 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+page:
+  label: 'Strona internetowa'
+
+dialog:
+  title: 'Komunikat z tej strony'
+  titleOf: 'Komunikat z {$origin}'
+  titleUnknown: 'Komunikat ze strony bez adresu'
+  answer: 'Odpowiedź'
+  accept: 'OK'
+  cancel: 'Anuluj'
+  silence: 'Blokuj kolejne komunikaty'
+
+failure:
+  title: 'Nie można wyświetlić tej strony'
+  retry: 'Spróbuj ponownie'
+  notAllowed: 'Ta aplikacja nie otwiera tego adresu.'
+  notTrusted: 'Połączenie z tą stroną nie jest bezpieczne.'
+  crashed: 'Strona przestała działać.'
+  tooLarge: 'Strona jest zbyt duża.'
+  engineMissing: 'Na tym urządzeniu nie ma silnika internetowego, z którego może korzystać ta aplikacja.'
+  notLoaded: 'Strona nie została wczytana. Sprawdź połączenie i spróbuj ponownie.'

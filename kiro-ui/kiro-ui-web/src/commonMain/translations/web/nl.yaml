@@ -1,0 +1,37 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+page:
+  label: 'Webpagina'
+
+dialog:
+  title: 'Deze pagina meldt'
+  titleOf: '{$origin} meldt'
+  titleUnknown: 'Een pagina zonder adres meldt'
+  answer: 'Antwoord'
+  accept: 'OK'
+  cancel: 'Annuleren'
+  silence: 'Verdere berichten blokkeren'
+
+failure:
+  title: 'Deze pagina kan niet worden weergegeven'
+  retry: 'Opnieuw proberen'
+  notAllowed: 'Deze toepassing opent dit adres niet.'
+  notTrusted: 'De verbinding met deze pagina is niet veilig.'
+  crashed: 'De pagina werkt niet meer.'
+  tooLarge: 'De pagina is te groot.'
+  engineMissing: 'Op dit apparaat is geen webengine die deze toepassing kan gebruiken.'
+  notLoaded: 'De pagina is niet geladen. Controleer de verbinding en probeer het opnieuw.'

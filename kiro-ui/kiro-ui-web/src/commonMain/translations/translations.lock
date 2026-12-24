@@ -1,0 +1,17 @@
+# The source text every translation was reviewed against; written by kiroTranslationsReview.
+web de dialog.accept 565339bc4d33d728
+web de dialog.answer b2a3aa602762a782
+web de dialog.cancel 19766ed6ccb2f4a3
+web de dialog.silence ae30e7691299524e
+web de dialog.title b5213c8c58c31431
+web de dialog.titleOf 047891df77d3187d
+web de dialog.titleUnknown 54941be278d7584e
+web de failure.crashed 0b689c2297d712b3
+web de failure.engineMissing dd017a339a4669e1
+web de failure.notAllowed a647d3e130ea549e
+web de failure.notLoaded 18d8d0d101b4e5f0
+web de failure.notTrusted 0b8ec5f03edd84a7
+web de failure.retry d8b8392e2c542950
+web de failure.title 489c6ab92b0eecb1
+web de failure.tooLarge 09bf4d9c81f80480
+web de page.label fae9f11dea030429
