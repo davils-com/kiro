@@ -25,13 +25,14 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.takeOrElse
-import com.davils.kiro.ui.components.primitive.surface.surface
+import com.davils.kiro.ui.components.primitive.surface.borderOnTop
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.style.Border
 
 /**
- * Outlines an element while the keyboard is on it, for an element whose own look does not show its focus.
+ * Outlines an element while the keyboard is on it, for an element whose own look does not show its focus. The outline
+ * lies over the element, so that nothing the element draws hides it.
  *
  * @param source the interactions of the element.
  * @param shape the shape of the outline.
@@ -53,5 +54,5 @@ public fun Modifier.focusOutline(
         width = width.takeOrElse { theme.borders.thick },
         color = color.takeOrElse { theme.colors.stroke.focus },
     )
-    return this.surface(shape = shape, color = Color.Transparent, border = border)
+    return this.borderOnTop(shape = shape, border = border)
 }

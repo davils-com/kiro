@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -54,15 +55,18 @@ public fun Modifier.surface(shape: Shape, color: Color, border: Border? = null, 
         val edge = border?.takeIf { visible -> visible.width > 0.dp }
         val borderWidth = edge?.run { width.toPx() } ?: 0f
         drawInset(shape = shape, inset = borderWidth, color = color, stroke = null)
-        edge?.let { visible ->
-            drawInset(
-                shape = shape,
-                inset = borderWidth / 2,
-                color = visible.color,
-                stroke = Stroke(borderWidth),
-            )
-        }
+        edge?.let { visible -> drawBorder(shape = shape, border = visible) }
     }
+
+internal fun Modifier.borderOnTop(shape: Shape, border: Border): Modifier = drawWithContent {
+    drawContent()
+    if (border.width > 0.dp) drawBorder(shape = shape, border = border)
+}
+
+private fun DrawScope.drawBorder(shape: Shape, border: Border) {
+    val width = border.width.toPx()
+    drawInset(shape = shape, inset = width / 2, color = border.color, stroke = Stroke(width))
+}
 
 private fun DrawScope.drawRing(shape: Shape, ring: Border) {
     val width = ring.width.toPx()
