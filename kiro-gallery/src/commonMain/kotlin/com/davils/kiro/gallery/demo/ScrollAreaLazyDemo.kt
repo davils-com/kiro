@@ -38,6 +38,7 @@ internal fun ScrollAreaLazyDemo() {
             .size(width = 260.dp, height = 240.dp)
             .border(width = theme.borders.thin, color = theme.colors.stroke.default, shape = shape),
         contentPadding = PaddingValues(8.dp),
+        label = "Interfaces",
     ) {
         items(count = INTERFACES) { index ->
             Text("Interface Gi1/0/${index + 1}", modifier = Modifier.padding(8.dp))

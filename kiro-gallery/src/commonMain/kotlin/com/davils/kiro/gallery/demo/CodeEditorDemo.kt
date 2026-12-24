@@ -19,29 +19,24 @@ package com.davils.kiro.gallery.demo
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.gallery.page.KotlinHighlighter
-import com.davils.kiro.gallery.page.codePaletteOf
-import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.code.codeeditor.CodeEditor
+import com.davils.kiro.ui.code.highlight.rememberCodeHighlighter
 
 private val greeting: String = listOf(
     "fun greet(name: String): String {",
     "    val hour = 9",
-    "    return \"Good morning, \$name\"",
+    $$"    return \"Good morning, $name\"",
     "}",
 ).joinToString(separator = "\n")
 
 @Composable
 internal fun CodeEditorDemo() {
-    val palette = codePaletteOf(theme)
-    val highlighter = remember(palette) { KotlinHighlighter(palette) }
     CodeEditor(
         state = rememberTextFieldState(initialText = greeting),
         modifier = Modifier.width(520.dp),
         language = "Kotlin",
-        highlighter = highlighter,
+        highlighter = rememberCodeHighlighter("kotlin"),
     )
 }

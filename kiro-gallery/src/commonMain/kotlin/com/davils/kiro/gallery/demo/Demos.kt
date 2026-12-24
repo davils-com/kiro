@@ -97,6 +97,8 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Audio Player Card", title = "Card") { AudioPlayerCardDemo() },
             DemoSection(name = "Audio Player Full", title = "Full view") { AudioPlayerFullDemo() },
             DemoSection(name = "Audio Player Mini", title = "Mini player") { AudioPlayerMiniDemo() },
+            DemoSection(name = "Audio Playback", title = "With real sound") { AudioPlaybackDemo() },
+            DemoSection(name = "Audio Converter", title = "Conversion to WAV") { AudioConverterDemo() },
         ),
     ),
     GalleryDemo(
@@ -272,6 +274,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Code Block Command", title = "Command with copy button") { CodeBlockCommandDemo() },
             DemoSection(name = "Code Block Diff", title = "Diff") { CodeBlockDiffDemo() },
             DemoSection(name = "Code Block Highlight", title = "Syntax highlighting") { CodeBlockHighlightDemo() },
+            DemoSection(name = "Code Language", title = "A language of your own") { CodeLanguageDemo() },
             DemoSection(name = "Code Block Footer", title = "Error output with footer") { CodeBlockFooterDemo() },
         ),
     ),
@@ -365,6 +368,8 @@ internal val demos: List<GalleryDemo> = listOf(
         sections = listOf(
             DemoSection(name = "Video Player", title = "Video player") { VideoPlayerDemo() },
             DemoSection(name = "Video Player Captions", title = "With captions") { VideoPlayerCaptionsDemo() },
+            DemoSection(name = "Video Playback", title = "With a real film") { VideoPlaybackDemo() },
+            DemoSection(name = "Video Stills", title = "Still pictures") { VideoStillsDemo() },
         ),
     ),
     GalleryDemo(
@@ -654,6 +659,46 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Map") { MapDemo() },
             DemoSection(name = "Map Tiles", title = "Tiles from the application") { MapTilesDemo() },
             DemoSection(name = "Map Route", title = "Route with stops") { MapRouteDemo() },
+        ),
+    ),
+    GalleryDemo(
+        name = "Markdown",
+        category = GalleryCategory.Data,
+        sections = listOf(
+            DemoSection(name = "Markdown") { MarkdownDemo() },
+            DemoSection(name = "Markdown Streaming", title = "Text that arrives in pieces") { MarkdownStreamingDemo() },
+            DemoSection(name = "Markdown Contents", title = "Long text with contents") { MarkdownContentsDemo() },
+            DemoSection(name = "Markdown Extension", title = "Syntax of your own") { MarkdownExtensionDemo() },
+        ),
+    ),
+    GalleryDemo(name = "Markdown Editor", category = GalleryCategory.Forms) { MarkdownEditorDemo() },
+    GalleryDemo(
+        name = "Formula",
+        category = GalleryCategory.Data,
+        sections = listOf(
+            DemoSection(name = "Formula") { FormulaDemo() },
+            DemoSection(name = "Formula Matrix", title = "Matrices, cases and aligned lines") { FormulaMatrixDemo() },
+            DemoSection(name = "Formula Markdown", title = "In Markdown") { FormulaMarkdownDemo() },
+        ),
+    ),
+    GalleryDemo(
+        name = "Web View",
+        category = GalleryCategory.Data,
+        sections = listOf(
+            DemoSection(name = "Web View") { WebViewDemo() },
+            DemoSection(name = "Web View Bridge", title = "Talking to the application") { WebViewBridgeDemo() },
+            DemoSection(name = "Web View Blocked", title = "An address nobody allowed") { WebViewBlockedDemo() },
+        ),
+    ),
+    GalleryDemo(
+        name = "Diagram",
+        category = GalleryCategory.Data,
+        sections = listOf(
+            DemoSection(name = "Diagram") { DiagramDemo() },
+            DemoSection(name = "Diagram State", title = "States") { DiagramStateDemo() },
+            DemoSection(name = "Diagram Sequence", title = "Messages in their order") { DiagramSequenceDemo() },
+            DemoSection(name = "Diagram Pie", title = "Shares") { DiagramPieDemo() },
+            DemoSection(name = "Diagram Markdown", title = "In Markdown") { DiagramMarkdownDemo() },
         ),
     ),
     GalleryDemo(
@@ -1634,6 +1679,7 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Web Preview") { WebPreviewDemo() },
             DemoSection(name = "Web Preview Console", title = "With a console") { WebPreviewConsoleDemo() },
             DemoSection(name = "Web Preview Blank", title = "Nothing loaded") { WebPreviewBlankDemo() },
+            DemoSection(name = "Web Preview Web View", title = "With a web view") { WebPreviewWebViewDemo() },
         ),
     ),
 ) +

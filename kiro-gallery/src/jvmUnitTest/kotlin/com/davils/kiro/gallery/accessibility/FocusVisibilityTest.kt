@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PixelMap
@@ -57,6 +58,8 @@ private const val AROUND: Float = 6f
 
 private const val VISIBLE: Int = 12
 
+private const val SILENT: String = "an element that does not say it has the focus"
+
 private val moving: Set<String> = setOf("Motion Playground")
 
 private val light: Theme = Theme.light()
@@ -74,8 +77,7 @@ private fun ComposeUiTest.focused(): SemanticsNode? {
     return nodes.lastOrNull()
 }
 
-private fun changesIn(bounds: Rect, before: PixelMap, after: PixelMap): Int {
-    val area = bounds.inflate(AROUND)
+private fun changesIn(area: Rect, before: PixelMap, after: PixelMap): Int {
     val rows = area.top.toInt().coerceAtLeast(0) until area.bottom.toInt().coerceAtMost(after.height)
     val columns = area.left.toInt().coerceAtLeast(0) until area.right.toInt().coerceAtMost(after.width)
     return rows.sumOf { y -> columns.count { x -> before[x, y] != after[x, y] } }
@@ -86,12 +88,14 @@ private fun nameOf(node: SemanticsNode): String =
 
 private fun hiddenFocusOf(section: DemoSection): List<String> {
     val hidden = mutableListOf<String>()
+    var isInside = false
     runSkikoComposeUiTest(size = Size(width = 1_200f, height = 1_400f)) {
         mainClock.autoAdvance = false
         setContent {
             ThemeProvider(theme = still) {
                 val canvas = still.colors.surface.canvas
-                Column(Modifier.fillMaxSize().background(canvas).padding(20.dp)) { section.content() }
+                val place = Modifier.onFocusChanged { state -> isInside = state.hasFocus }.fillMaxSize()
+                Column(place.background(canvas).padding(20.dp)) { section.content() }
             }
         }
         mainClock.advanceTimeBy(SETTLE)
@@ -101,11 +105,13 @@ private fun hiddenFocusOf(section: DemoSection): List<String> {
         while (seen.size < STEPS && missed < MISSES) {
             onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.Tab) }
             mainClock.advanceTimeBy(SETTLE)
-            val node = focused()?.takeIf { found -> seen.add(found.id) }
+            val found = focused()
+            if (found == null && isInside) hidden += SILENT
+            val node = found?.takeIf { stop -> seen.add(stop.id) }
             if (node == null) missed++
-            node?.let { found ->
+            node?.let { stop ->
                 val after = pixels()
-                if (changesIn(found.boundsInRoot, before, after) < VISIBLE) hidden += nameOf(found)
+                if (changesIn(stop.boundsInRoot.inflate(AROUND), before, after) < VISIBLE) hidden += nameOf(stop)
                 before = after
             }
         }

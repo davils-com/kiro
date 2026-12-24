@@ -18,23 +18,19 @@ package com.davils.kiro.gallery.demo
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.gallery.theme
+import com.davils.kiro.ui.code.highlight.rememberCodeHighlighter
 import com.davils.kiro.ui.components.codeblock.CodeBlock
 import com.davils.kiro.ui.components.codeblock.CodeBlockContent
 import com.davils.kiro.ui.components.codeblock.CodeBlockHeader
 import com.davils.kiro.ui.components.codeblock.CodeBlockTitle
-import com.davils.kiro.ui.components.codeblock.CodeHighlighter
 import com.davils.kiro.ui.icons.lucide.FileCode
 import com.davils.kiro.ui.icons.lucide.Lucide
 
-private val keywords: Regex = Regex("\\b(fun|val|return)\\b")
-
 private val code: String = listOf(
+    "/* The area of a rectangle,",
+    "   in square meters. */",
     "fun area(width: Int, height: Int): Int {",
     "    val result = width * height",
     "    return result",
@@ -43,19 +39,8 @@ private val code: String = listOf(
 
 @Composable
 internal fun CodeBlockHighlightDemo() {
-    val keyword = SpanStyle(color = theme.colors.status.info.content)
-    val highlighter = remember(keyword) {
-        CodeHighlighter { line ->
-            buildAnnotatedString {
-                append(line)
-                keywords.findAll(line).forEach { match ->
-                    addStyle(style = keyword, start = match.range.first, end = match.range.last + 1)
-                }
-            }
-        }
-    }
     CodeBlock(modifier = Modifier.width(420.dp)) {
         CodeBlockHeader { CodeBlockTitle(text = "Area.kt", icon = Lucide.FileCode) }
-        CodeBlockContent(code = code, highlighter = highlighter)
+        CodeBlockContent(code = code, highlighter = rememberCodeHighlighter("kotlin"))
     }
 }

@@ -18,7 +18,7 @@ package com.davils.kiro.gallery.demo
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +36,10 @@ import com.davils.kiro.ui.components.text.Text
 internal fun InlineCitationOpenDemo() {
     var opened by remember { mutableStateOf("Press the citation to open its source.") }
     Column(modifier = Modifier.width(520.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             Text("Gradle 9 needs Java 17 or newer to run.")
             InlineCitation(
                 sources = listOf(

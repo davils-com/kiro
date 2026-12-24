@@ -17,7 +17,8 @@
 package com.davils.kiro.gallery.demo
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +33,7 @@ import com.davils.kiro.ui.components.text.Text
 @Composable
 internal fun AccordionDemo() {
     var expanded by remember { mutableStateOf(setOf("shipping")) }
-    Box(modifier = Modifier.size(width = 360.dp, height = 240.dp), contentAlignment = Alignment.TopStart) {
+    Box(modifier = Modifier.width(360.dp).heightIn(min = 240.dp), contentAlignment = Alignment.TopStart) {
         Accordion(
             expanded = expanded,
             onExpandedChange = { values -> expanded = values },

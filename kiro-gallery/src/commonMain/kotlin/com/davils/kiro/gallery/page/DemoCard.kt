@@ -45,6 +45,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.gallery.theme
+import com.davils.kiro.ui.code.highlight.rememberCodeHighlighter
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
@@ -152,8 +153,7 @@ private fun DemoPreview(section: DemoSection) {
 
 @Composable
 private fun DemoCode(code: String) {
-    val palette = codePaletteOf(theme)
-    val highlighter = remember(palette) { KotlinHighlighter(palette) }
+    val highlighter = rememberCodeHighlighter("kotlin")
     val lines = remember(code) { code.lines() }
     val body = remember(lines) { bodyStartOf(lines) }
     var isFolded by remember(code) { mutableStateOf(true) }

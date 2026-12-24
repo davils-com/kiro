@@ -49,7 +49,7 @@ internal fun ScrollAreaDemo() {
     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Label(text = "Vertical")
-            ScrollArea(modifier = Modifier.size(width = 200.dp, height = 240.dp)) {
+            ScrollArea(modifier = Modifier.size(width = 200.dp, height = 240.dp), label = "Tags") {
                 Column(modifier = Modifier.padding(16.dp)) {
                     repeat(TAGS) { index ->
                         Text("v1.2.0-beta.${TAGS - index}")
@@ -58,13 +58,13 @@ internal fun ScrollAreaDemo() {
                 }
             }
             Label(text = "Lazy, $ROWS rows")
-            LazyScrollArea(modifier = Modifier.size(width = 200.dp, height = 160.dp)) {
+            LazyScrollArea(modifier = Modifier.size(width = 200.dp, height = 160.dp), label = "Interfaces") {
                 items(count = ROWS) { row -> Text("Interface Gi1/0/${row + 1}", modifier = Modifier.padding(8.dp)) }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Label(text = "Horizontal")
-            ScrollArea(modifier = Modifier.width(360.dp), direction = ScrollDirection.Horizontal) {
+            ScrollArea(modifier = Modifier.width(360.dp), direction = ScrollDirection.Horizontal, label = "Artworks") {
                 Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     repeat(ARTWORKS) { index -> Artwork(index) }
                 }
@@ -73,6 +73,7 @@ internal fun ScrollAreaDemo() {
             ScrollArea(
                 modifier = Modifier.size(width = 360.dp, height = 200.dp),
                 direction = ScrollDirection.Both,
+                label = "Ports",
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     repeat(PORTS) { port ->
@@ -83,7 +84,7 @@ internal fun ScrollAreaDemo() {
                 }
             }
             Label(text = "Lazy row")
-            LazyScrollArea(modifier = Modifier.width(360.dp), orientation = Orientation.Horizontal) {
+            LazyScrollArea(modifier = Modifier.width(360.dp), orientation = Orientation.Horizontal, label = "VLANs") {
                 items(count = ROWS) { index -> Text("VLAN ${index + 1}", modifier = Modifier.padding(12.dp)) }
             }
         }

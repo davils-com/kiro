@@ -31,6 +31,7 @@ import com.davils.kiro.ui.components.separator.Separator
 import com.davils.kiro.ui.components.text.Text
 
 private const val TAGS: Int = 30
+private const val NAME: String = "Tags"
 
 @Composable
 internal fun ScrollAreaVerticalDemo() {
@@ -39,9 +40,10 @@ internal fun ScrollAreaVerticalDemo() {
         modifier = Modifier
             .size(width = 220.dp, height = 260.dp)
             .border(width = theme.borders.thin, color = theme.colors.stroke.default, shape = shape),
+        label = NAME,
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Label(text = "Tags")
+            Label(text = NAME)
             repeat(TAGS) { index ->
                 Separator(modifier = Modifier.padding(vertical = 8.dp))
                 Text("v1.2.0-beta.${TAGS - index}")

@@ -19,6 +19,7 @@ package com.davils.kiro.gallery
 import com.davils.kiro.application.addon.desktop.Desktop
 import com.davils.kiro.application.addon.navigation.ui.desktop
 import com.davils.kiro.gallery.navigation.galleryApplication
+import com.davils.kiro.ui.web.WebEnvironment
 
 /**
  * Starts the gallery of Kiro as a desktop application.
@@ -26,6 +27,7 @@ import com.davils.kiro.gallery.navigation.galleryApplication
  * @since 1.0.0
  */
 public suspend fun main() {
+    WebEnvironment.prepare()
     val gallery = galleryApplication(
         platform = { desktop { galleryWindows() } },
         addons = { install(Desktop) { galleryDesktop() } },

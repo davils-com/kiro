@@ -44,6 +44,7 @@ internal fun ScrollAreaHorizontalDemo() {
             .width(420.dp)
             .border(width = theme.borders.thin, color = theme.colors.stroke.default, shape = shape),
         direction = ScrollDirection.Horizontal,
+        label = "Racks",
     ) {
         Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             repeat(PHOTOS) { index -> Photo(number = index + 1) }
