@@ -125,6 +125,16 @@ standard-library:
     active: true
     excludes:
       - '**/application/core/Application.kt'
+      # These open a file, a decoder or a line for someone else, who closes it together with the sound.
+      - '**/platform/audio/decode/AudioDecoders.kt'
+      - '**/platform/audio/output/internal/FallbackOutput.kt'
+      - '**/platform/audio/output/internal/linux/PulseOutput.kt'
+      - '**/platform/audio/play/internal/Voice.kt'
+      - '**/platform/audio/source/internal/DiskReader.kt'
+      - '**/platform/audio/source/internal/DiskSource.kt'
+      - '**/platform/audio/source/internal/VirtualSource.kt'
+      # The window lives as long as the media controls show the player, which close it afterwards.
+      - '**/platform/audio/session/internal/windows/TransportDisplay.kt'
 
 style:
   ForbiddenComment:
@@ -136,6 +146,11 @@ style:
         reason: 'Track work in the issue tracker instead of the source.'
       - value: 'STOPSHIP:'
         reason: 'Track work in the issue tracker instead of the source.'
+  # The decoders of kiro-platform-audio mix shifts, sums and fallbacks, where parentheses that state the precedence are
+  # part of the reviewability of the code, and IntelliJ asks for them.
+  UnnecessaryParentheses:
+    active: true
+    allowForUnclearPrecedence: true
   # Explicit API mode requires the modifier, which this rule would report as redundant.
   RedundantVisibilityModifier:
     active: false
