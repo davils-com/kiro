@@ -193,6 +193,24 @@ dependencyResolutionManagement {
             }
         }
 
+        exclusiveContent {
+            forRepository {
+                ivy("https://api.nuget.org/v3-flatcontainer") {
+                    name = "NuGet"
+                    patternLayout {
+                        artifact("[artifact]/[revision]/[artifact].[revision].[ext]")
+                    }
+                    metadataSources {
+                        artifact()
+                    }
+                }
+            }
+
+            filter {
+                includeModule("microsoft", "microsoft.web.webview2")
+            }
+        }
+
         mavenCentral()
     }
 }

@@ -26,6 +26,7 @@ navigationevent = "1.1.0"
 # kotlinx
 coroutines = "1.11.0"
 atomicfu = "0.33.0"
+kotlinx-io = "0.9.3"
 jetbrains-annotations = "23.0.0"
 datetime = "0.9.0"
 serialization = "1.13.0"
@@ -39,6 +40,11 @@ lucide = "1.94.0"
 # cldr, read by kiro.language-data through findVersion
 cldr = "49.0.0"
 icu4j = "79.1"
+
+# webview2, the headers and the loader of the system engine kiro-platform-web is built with on Windows
+webview2 = "1.0.4402.50"
+
+# generators of build-logic
 kotlinpoet = "2.5.0"
 
 # testing of build-logic
@@ -146,12 +152,15 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 # annotations: lifted by a constraint of kiro-application-gradle to the version the coroutines bring to every other module
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 
-# atomicfu: lifted by a constraint of kiro-translation-core and kiro-ui-transfer, so Compose, the coroutines and Konnect share one version in every
-# module
+# atomicfu: lifted by a constraint of kiro-translation-core, kiro-ui-transfer, kiro-platform-audio and kiro-platform-web, so Compose, the
+# coroutines and Konnect share one version in every module
 kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 
 # serialization: lifted by a constraint of kiro-translation-core, so Compose and kheck share one version in every module
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
+
+# io: the immutable bytes of sounds, films and web pages
+kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring", version.ref = "kotlinx-io" }
 
 # datetime: the dates of the calendars and pickers
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
@@ -165,6 +174,9 @@ lucide-icons = { module = "lucide-icons:lucide-icons", version.ref = "lucide" }
 # cldr: the release archive the formats of the languages are generated from, and ICU to compare them with in tests
 cldr-json = { module = "unicode-org:cldr-json", version.ref = "cldr" }
 icu4j = { module = "com.ibm.icu:icu4j", version.ref = "icu4j" }
+
+# webview2: the package of the SDK, which only a build on Windows unpacks
+webview2 = { module = "microsoft:microsoft.web.webview2", version.ref = "webview2" }
 
 # lucide generator: writes the icons and reads the metadata of the archive in build-logic
 kotlinpoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinpoet" }
