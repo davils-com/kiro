@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalTestApi::class)
-
 package com.davils.kiro.ui.core.testing
 
 import androidx.compose.foundation.clickable
@@ -40,7 +38,6 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextStyle
@@ -129,6 +126,18 @@ class AccessibilityAuditTest : FunSpec({
                     Target(size = 30)
                 }
             } shouldBe listOf(AccessibilityRule.LargeTarget)
+        }
+
+        test("finds a target its place left no room for, but not one that was scrolled away") {
+            rulesOf {
+                Column(Modifier.height(0.dp)) { Target(size = 30) }
+            } shouldBe listOf(AccessibilityRule.LargeTarget)
+            rulesOf {
+                Column(Modifier.height(30.dp).verticalScroll(rememberScrollState())) {
+                    Target(size = 30)
+                    Target(size = 30, name = null)
+                }
+            } shouldBe emptyList()
         }
 
         test("finds a text that is cut, but not one that is scrolled") {

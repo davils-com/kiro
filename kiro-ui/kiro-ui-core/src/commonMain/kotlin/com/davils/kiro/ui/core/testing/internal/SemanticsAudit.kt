@@ -50,16 +50,22 @@ internal class SemanticsAudit(private val root: RootForTest) {
             AccessibilityRule.KnownRole to targets.filter { node -> !node.isField() && !node.hasRole() },
             AccessibilityRule.LabelledField to targets.filter { node -> node.isField() && !node.isDescribed() },
             AccessibilityRule.TitledDialog to parts.filter { node -> node.isUntitledDialog() },
-            AccessibilityRule.LargeTarget to targets.filter(::isCramped),
+            AccessibilityRule.LargeTarget to targets.filter(::isCramped) + collapsed(),
             AccessibilityRule.UncutText to parts.filter { node -> node.isCut() },
         )
         return broken.flatMap { [rule, nodes] -> nodes.map { node -> findingOf(rule, node) } }
     }
 
-    private fun shown(isMerged: Boolean): List<SemanticsNode> {
+    private fun shown(isMerged: Boolean): List<SemanticsNode> =
+        present(isMerged).filterNot { node -> node.boundsInRoot.isEmpty }
+
+    private fun present(isMerged: Boolean): List<SemanticsNode> {
         val nodes = root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = isMerged)
-        return nodes.filter { node -> !node.isHidden() && !node.boundsInRoot.isEmpty }
+        return nodes.filterNot { node -> node.isHidden() }
     }
+
+    private fun collapsed(): List<SemanticsNode> =
+        present(isMerged = true).filter { node -> node.isTarget() && node.isCollapsed() }
 
     private fun isCramped(node: SemanticsNode): Boolean {
         val bounds = node.boundsInRoot
@@ -121,6 +127,8 @@ private fun SemanticsNode.isTarget(): Boolean {
     val actions = listOf(SemanticsActions.OnClick, SemanticsActions.SetText, SemanticsActions.SetProgress)
     return actions.any { action -> action in config } && SemanticsProperties.Disabled !in config
 }
+
+private fun SemanticsNode.isCollapsed(): Boolean = size.width == 0 || size.height == 0
 
 private fun SemanticsNode.isHidden(): Boolean {
     val ancestors = generateSequence(this, SemanticsNode::parent)

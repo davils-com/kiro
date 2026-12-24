@@ -54,7 +54,8 @@ public enum class AccessibilityRule(public val criterion: String) {
     TitledDialog(NAME_AND_ROLE),
 
     /**
-     * A target is at least 24 by 24 dp large, or far enough from every other target.
+     * A target is at least 24 by 24 dp large, or far enough from every other target. One without a width or a height
+     * is neither, for nobody can see or hit it.
      *
      * @since 1.0.0
      */
