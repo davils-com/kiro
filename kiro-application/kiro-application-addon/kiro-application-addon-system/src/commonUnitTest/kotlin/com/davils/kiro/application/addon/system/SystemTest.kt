@@ -46,6 +46,8 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val SESSION_EVENTS: Int = 4
 
+private const val HOLDS: Int = 3
+
 private const val OPENED: String = "The system tells and does what its platform supports"
 
 private const val GONE: String = "The bus of the system is gone, so its events are missing until it is back"
@@ -291,7 +293,7 @@ class SystemTest : FunSpec({
             repeat(2) { sink.shutdownPending { releases.update { count -> count + 1 } } }
             val _ = withTimeout(10.seconds) { application.shutdown.awaitTermination() }
             seen.value shouldBe (0 to false)
-            eventually { releases.value == 3 && plant.platform.isClosed }
+            eventually { releases.value == HOLDS && plant.platform.isClosed }
         }
     }
 

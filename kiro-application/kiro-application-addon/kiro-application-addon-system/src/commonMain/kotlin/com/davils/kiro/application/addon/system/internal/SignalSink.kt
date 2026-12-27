@@ -79,9 +79,7 @@ internal class SignalSink(private val shuttingDown: (() -> Unit) -> Unit = { rel
 
     private fun letGo(signal: Signal) {
         val release = signal.release ?: return
-        val _ = isolated {
-            if (signal is Signal.Shutdown) return@isolated shuttingDown(release)
-            release()
-        }
+        val end = { shuttingDown(release) }.takeIf { signal is Signal.Shutdown } ?: release
+        val _ = isolated { end() }
     }
 }
