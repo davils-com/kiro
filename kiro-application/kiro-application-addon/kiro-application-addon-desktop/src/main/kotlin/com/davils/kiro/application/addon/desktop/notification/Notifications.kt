@@ -39,6 +39,10 @@ public interface Notifications {
      * Sends a notification. Where the system has none, it goes to the tray, and without one it is refused, so that
      * the application shows a message of its own.
      *
+     * With [PermissionRequest.OnFirstNotification] the first one asks the person for the permission and waits two
+     * seconds for the answer. While the question is open, it and every other one are refused with
+     * [NotificationRefusal.NoPermission]; only [requestPermission] waits for the person.
+     *
      * What an action or the click does runs on the thread of the user interface; what it throws is contained, logged
      * and reported to the failure handler. A click before the application shows itself waits until it does.
      *

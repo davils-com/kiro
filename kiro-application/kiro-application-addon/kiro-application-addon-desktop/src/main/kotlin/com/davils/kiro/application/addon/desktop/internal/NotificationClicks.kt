@@ -26,6 +26,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 
 internal class NotificationClicks(private val telemetry: NotificationTelemetry) {
     private val expected: LinkedHashMap<String, Notification> = LinkedHashMap()
+    private var coming: Pair<String, Notification>? = null
     private val waiting: ArrayDeque<suspend DesktopSession.() -> Unit> = ArrayDeque()
 
     @Volatile
@@ -44,14 +45,25 @@ internal class NotificationClicks(private val telemetry: NotificationTelemetry) 
     }
 
     @Synchronized
-    fun expect(id: String, notification: Notification) {
+    fun announce(id: String, notification: Notification) {
+        coming = id to notification
+    }
+
+    @Synchronized
+    fun settle(id: String, isShown: Boolean) {
+        val fresh = coming?.second
+        coming = null
         expected.remove(id)
-        expected[id] = notification
+        if (!isShown || fresh == null) return
+        expected[id] = fresh
         if (expected.size > Limits.MAX_REMEMBERED) expected.remove(expected.keys.first())
     }
 
     @Synchronized
-    fun forget(id: String, notification: Notification): Boolean = expected.remove(id, notification)
+    fun forget(id: String, notification: Notification): Boolean {
+        val isReplaced = coming?.first == id
+        return expected.remove(id, notification) && !isReplaced
+    }
 
     @Synchronized
     fun actionable(): List<String> {
@@ -79,7 +91,12 @@ internal class NotificationClicks(private val telemetry: NotificationTelemetry) 
     }
 
     @Synchronized
-    private fun taken(id: String): Notification? = expected.remove(id)
+    private fun taken(id: String): Notification? {
+        val shown = expected.remove(id)
+        val fresh = coming?.takeIf { [known, _] -> shown == null && known == id }
+        if (fresh != null) coming = null
+        return shown ?: fresh?.second
+    }
 
     @Synchronized
     private fun start(run: suspend DesktopSession.() -> Unit) {

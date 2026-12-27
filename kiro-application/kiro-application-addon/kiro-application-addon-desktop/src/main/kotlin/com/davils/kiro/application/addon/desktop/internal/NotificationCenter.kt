@@ -45,6 +45,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -52,8 +53,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicLong
@@ -61,6 +65,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private val WITHDRAWAL: Duration = 2.seconds
+private val ANSWER: Duration = 2.seconds
 
 internal class NotificationCenter(
     private val context: AddonContext,
@@ -76,6 +81,9 @@ internal class NotificationCenter(
         maximum = configuration?.maximumPerMinute ?: Limits.MAX_PER_MINUTE,
         timeSource = context.timeSource,
     )
+    private val gate: HostGate = HostGate(grace = WITHDRAWAL)
+    private val showing: Mutex = Mutex()
+    private val asking: MutableStateFlow<Deferred<NotificationPermission>?> = MutableStateFlow(null)
     private val opening: Deferred<NotificationHost?> = context.scope.async(context.dispatcher) { open() }
 
     override val availability: StateFlow<NotificationAvailability> = found.asStateFlow()
@@ -94,6 +102,7 @@ internal class NotificationCenter(
     }
 
     suspend fun close() {
+        gate.close()
         val host = opening.await() ?: return
         try {
             val _ = withTimeoutOrNull(WITHDRAWAL) {
@@ -106,7 +115,7 @@ internal class NotificationCenter(
 
     override suspend fun requestPermission(): NotificationPermission {
         val host = opening.await() ?: return found.value.permission
-        return host.requestPermission().also(::seen)
+        return gate.enter(isQuestion = true) { host.requestPermission() }?.also(::seen) ?: found.value.permission
     }
 
     override suspend fun send(notification: Notification): Outcome<SentNotification, NotificationRefusal> {
@@ -135,7 +144,7 @@ internal class NotificationCenter(
         val permission = host?.let { system -> permitted(system) } ?: NotificationPermission.Granted
         val isReachable = host != null || routeWith(found.value.obstacle) == NotificationRoute.Tray
         val known = listOf(
-            NotificationRefusal.Unavailable to !isReachable,
+            NotificationRefusal.Unavailable to (!gate.isOpen || !isReachable),
             NotificationRefusal.NoPermission to (permission != NotificationPermission.Granted),
         )
         val first = known.firstOrNull { [_, isRefused] -> isRefused }
@@ -143,10 +152,20 @@ internal class NotificationCenter(
     }
 
     private suspend fun permitted(host: NotificationHost): NotificationPermission {
-        val now = host.permission()
+        val now = gate.enter { host.permission() } ?: return found.value.permission
         val isAsking = configuration?.permission == PermissionRequest.OnFirstNotification
         val permission = now.takeUnless { isAsking && now == NotificationPermission.Undecided }
-        return (permission ?: host.requestPermission()).also(::seen)
+        return (permission ?: asked() ?: now).also(::seen)
+    }
+
+    private suspend fun asked(): NotificationPermission? {
+        val question = context.scope.async(context = context.dispatcher, start = CoroutineStart.LAZY) {
+            requestPermission()
+        }
+        val open = asking.getAndUpdate { now -> now?.takeIf { asked -> asked.isActive } ?: question }
+        val isFirst = open?.isActive != true
+        if (!isFirst) question.cancel()
+        return question.takeIf { isFirst }?.let { asked -> withTimeoutOrNull(ANSWER) { asked.await() } }
     }
 
     private suspend fun shown(
@@ -154,17 +173,27 @@ internal class NotificationCenter(
         spec: NotificationSpec,
         notification: Notification,
     ): Outcome<SentNotification, NotificationRefusal> {
-        clicks.expect(id = spec.id, notification = notification)
-        val isShown = host.show(spec)
-        if (isShown) return Outcome.Success(sent(host, spec.id, notification))
-        clicks.forget(id = spec.id, notification = notification)
-        return Outcome.Failure(NotificationRefusal.Failed)
+        val isShown = showing.withLock { taken(host, spec, notification) }
+            ?: return Outcome.Failure(NotificationRefusal.Unavailable)
+        val sent = sent(host, spec.id, notification).takeIf { isShown }
+        return sent?.let { found -> Outcome.Success(found) } ?: Outcome.Failure(NotificationRefusal.Failed)
+    }
+
+    private suspend fun taken(host: NotificationHost, spec: NotificationSpec, notification: Notification): Boolean? {
+        clicks.announce(id = spec.id, notification = notification)
+        var isShown: Boolean? = null
+        try {
+            isShown = gate.enter { host.show(spec) }
+        } finally {
+            clicks.settle(id = spec.id, isShown = isShown == true)
+        }
+        return isShown
     }
 
     private fun sent(host: NotificationHost, id: String, notification: Notification): SentNotification =
         SentNotification(NotificationRoute.System) {
             val isThere = clicks.forget(id = id, notification = notification)
-            if (isThere) host.withdraw(id)
+            if (isThere) gate.enter { host.withdraw(id) }
         }
 
     private fun bubbled(spec: NotificationSpec): Outcome<SentNotification, NotificationRefusal> {

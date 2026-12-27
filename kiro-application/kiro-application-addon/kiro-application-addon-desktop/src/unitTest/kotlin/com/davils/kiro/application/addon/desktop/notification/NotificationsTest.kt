@@ -19,6 +19,8 @@
 package com.davils.kiro.application.addon.desktop.notification
 
 import com.davils.kiro.application.addon.desktop.Limits
+import com.davils.kiro.application.addon.desktop.fixture.HeldHosts
+import com.davils.kiro.application.addon.desktop.fixture.PatientHosts
 import com.davils.kiro.application.addon.desktop.fixture.notificationTest
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
@@ -35,7 +37,11 @@ import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private const val TITLE: String = "Done"
@@ -46,7 +52,17 @@ private const val EXPORT: String = "export"
 
 private const val EARLIER: String = "yesterday"
 
+private const val EARLY: String = "early"
+
+private const val LATE: String = "late"
+
 private const val OPEN: String = "open"
+
+private const val LAUNCH: String = "launch"
+
+private const val SHOW: String = "show"
+
+private val WAIT: Duration = 10.seconds
 
 private fun export(calls: MutableList<String>): Notification = notification(TITLE) {
     message(SECRET)
@@ -55,6 +71,11 @@ private fun export(calls: MutableList<String>): Notification = notification(TITL
     isSilent = true
     action(id = OPEN, label = "Open") { calls += OPEN }
     onActivate { calls += "activated" }
+}
+
+private fun offering(name: String, calls: MutableList<String>): Notification = notification(name) {
+    tag = EXPORT
+    action(id = OPEN, label = name) { calls += name }
 }
 
 class NotificationsTest : FunSpec({
@@ -105,6 +126,46 @@ class NotificationsTest : FunSpec({
             }
         }
 
+        test("is refused once the application ended, and is not taken back then") {
+            val host = NotificationHostMock()
+            notificationTest(host = host) {
+                val sent = checkNotNull(notifications.send(notification(TITLE)).getOrNull())
+                val _ = application.stop()
+                notifications.send(notification(TITLE)).failureOrNull() shouldBe NotificationRefusal.Unavailable
+                notifications.requestPermission() shouldBe NotificationPermission.Granted
+                sent.withdraw()
+            }
+            host.shown.size shouldBe 1
+            host.withdrawn shouldBe emptyList()
+        }
+
+        test("that is on its way when the application ends arrives before the system is let go") {
+            val mock = NotificationHostMock()
+            val held = HeldHosts(mock)
+            val once: NotificationsBuilder.() -> Unit = {
+                hosts = held
+                maximumPerMinute = 1
+            }
+            notificationTest(host = mock, describe = once) {
+                held.holding.value = true
+                withTimeout(WAIT) {
+                    val sending = async { notifications.send(export(mutableListOf())).isSuccess }
+                    val _ = held.showing.first { isShowing -> isShowing }
+                    val stopping = async { application.stop() }
+                    eventually(WAIT) {
+                        val refusal = notifications.send(notification(TITLE)).failureOrNull()
+                        (mock.isClosed || refusal == NotificationRefusal.Unavailable) shouldBe true
+                    }
+                    held.holding.value = false
+                    sending.await() shouldBe true
+                    val _ = stopping.await()
+                }
+            }
+            held.overlapping.value shouldBe false
+            mock.isClosed shouldBe true
+            mock.withdrawn shouldBe listOf(EXPORT)
+        }
+
         test("with actions is taken back when the application ends") {
             val host = NotificationHostMock()
             notificationTest(host = host) {
@@ -131,6 +192,61 @@ class NotificationsTest : FunSpec({
             }
         }
 
+        test("runs the action of the notification it sees while another one takes its place") {
+            val mock = NotificationHostMock()
+            val held = HeldHosts(mock)
+            notificationTest(host = mock, describe = { hosts = held }) {
+                val calls = CopyOnWriteArrayList<String>()
+                show()
+                notifications.send(offering(EARLY, calls)).isSuccess shouldBe true
+                held.holding.value = true
+                withTimeout(WAIT) {
+                    val sending = async { notifications.send(offering(LATE, calls)).isSuccess }
+                    val _ = held.showing.first { isShowing -> isShowing }
+                    host.emit(NotificationSignal.Pressed(id = EXPORT, button = OPEN))
+                    held.holding.value = false
+                    sending.await() shouldBe true
+                }
+                host.emit(NotificationSignal.Pressed(id = EXPORT, button = OPEN))
+                session.carryOut()
+                calls shouldBe listOf(EARLY, LATE)
+            }
+        }
+
+        test("runs an action that is chosen before the system said that it shows the notification") {
+            val mock = NotificationHostMock()
+            val held = HeldHosts(mock)
+            notificationTest(host = mock, describe = { hosts = held }) {
+                val calls = CopyOnWriteArrayList<String>()
+                show()
+                held.holding.value = true
+                withTimeout(WAIT) {
+                    val sending = async { notifications.send(offering(EARLY, calls)).isSuccess }
+                    val _ = held.showing.first { isShowing -> isShowing }
+                    host.emit(NotificationSignal.Pressed(id = EXPORT, button = OPEN))
+                    held.holding.value = false
+                    sending.await() shouldBe true
+                }
+                host.emit(NotificationSignal.Pressed(id = EXPORT, button = OPEN))
+                session.carryOut()
+                calls shouldBe listOf(EARLY)
+            }
+        }
+
+        test("only shows the window when the system did not take the one in its place") {
+            notificationTest {
+                val calls = CopyOnWriteArrayList<String>()
+                show()
+                notifications.send(offering(EARLY, calls)).isSuccess shouldBe true
+                host.isTaking = false
+                notifications.send(offering(LATE, calls)).failureOrNull() shouldBe NotificationRefusal.Failed
+                host.emit(NotificationSignal.Pressed(id = EXPORT, button = OPEN))
+                session.carryOut()
+                calls shouldBe emptyList()
+                session.calls shouldBe listOf(LAUNCH, SHOW)
+            }
+        }
+
         test("shows the window when nobody remembers the notification") {
             notificationTest {
                 show()
@@ -138,18 +254,18 @@ class NotificationsTest : FunSpec({
                 host.emit(NotificationSignal.Pressed(id = EARLIER, button = OPEN))
                 host.emit(NotificationSignal.Closed(EARLIER))
                 session.carryOut()
-                session.calls shouldBe listOf("launch", "launch", "show", "show")
+                session.calls shouldBe listOf(LAUNCH, LAUNCH, SHOW, SHOW)
             }
         }
 
         test("waits until the application shows itself, up to a limit") {
             notificationTest {
-                repeat(Limits.MAX_WAITING_CLICKS + 1) { host.emit(NotificationSignal.Activated("early")) }
+                repeat(Limits.MAX_WAITING_CLICKS + 1) { host.emit(NotificationSignal.Activated(EARLY)) }
                 session.calls shouldBe emptyList()
                 show()
                 session.calls.size shouldBe Limits.MAX_WAITING_CLICKS
                 hide()
-                host.emit(NotificationSignal.Activated("late"))
+                host.emit(NotificationSignal.Activated(LATE))
                 session.calls.size shouldBe Limits.MAX_WAITING_CLICKS
             }
         }
@@ -160,6 +276,44 @@ class NotificationsTest : FunSpec({
             notificationTest(host = NotificationHostMock(permission = NotificationPermission.Undecided)) {
                 notifications.send(notification(TITLE)).isSuccess shouldBe true
                 notifications.availability.value.permission shouldBe NotificationPermission.Granted
+            }
+        }
+
+        test("does not hold a notification up while the person has not answered, and is asked for once") {
+            val mock = NotificationHostMock(permission = NotificationPermission.Undecided)
+            val patient = PatientHosts(mock)
+            notificationTest(host = mock, describe = { hosts = patient }) {
+                withTimeout(WAIT) {
+                    val first = async { notifications.send(notification(TITLE)).failureOrNull() }
+                    eventually(WAIT) { patient.questions shouldBe 1 }
+                    notifications.send(export(mutableListOf())).failureOrNull() shouldBe
+                        NotificationRefusal.NoPermission
+                    first.await() shouldBe NotificationRefusal.NoPermission
+                }
+                patient.questions shouldBe 1
+                patient.answer.complete(NotificationPermission.Granted) shouldBe true
+                eventually(WAIT) {
+                    notifications.availability.value.permission shouldBe NotificationPermission.Granted
+                }
+                notifications.send(notification(TITLE)).isSuccess shouldBe true
+                patient.questions shouldBe 1
+            }
+        }
+
+        test("is no longer waited for when the application ends") {
+            val mock = NotificationHostMock(permission = NotificationPermission.Undecided)
+            val patient = PatientHosts(mock)
+            val alone: NotificationsBuilder.() -> Unit = {
+                hosts = patient
+                permission = PermissionRequest.ByApplication
+            }
+            notificationTest(host = mock, describe = alone) {
+                withTimeout(WAIT) {
+                    val asking = async { notifications.requestPermission() }
+                    eventually(WAIT) { patient.questions shouldBe 1 }
+                    val _ = application.stop()
+                    asking.await() shouldBe NotificationPermission.Undecided
+                }
             }
         }
 
