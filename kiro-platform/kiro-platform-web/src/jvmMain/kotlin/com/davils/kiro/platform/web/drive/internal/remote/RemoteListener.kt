@@ -68,7 +68,8 @@ internal class RemoteListener(
 
     private fun onCalled(reader: RemoteReader) {
         val asking = gate.originOf(reader.text())
-        if (host.hears(asking)) host.onEvent(DriverEvent.Called(origin = asking, text = reader.text()))
+        val heard = reader.takeIf { host.hears(asking) }?.let { message -> dialect.messageOf(message.text()) }
+        if (heard != null) host.onEvent(DriverEvent.Called(origin = asking, text = heard))
     }
 
     private fun onWished(reader: RemoteReader) {

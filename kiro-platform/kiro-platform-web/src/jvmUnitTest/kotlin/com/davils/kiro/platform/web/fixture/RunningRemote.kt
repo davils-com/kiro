@@ -18,6 +18,7 @@ package com.davils.kiro.platform.web.fixture
 
 import com.davils.kiro.platform.web.drive.internal.linux.GtkDialect
 import com.davils.kiro.platform.web.drive.internal.linux.GtkView
+import com.davils.kiro.platform.web.drive.internal.remote.RemoteDialect
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteDriver
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteEvent
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteSetup
@@ -26,10 +27,10 @@ import io.kotest.matchers.collections.shouldContain
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.time.Duration.Companion.seconds
 
-internal class RunningRemote(val host: FakeHost = FakeHost()) {
+internal class RunningRemote(val host: FakeHost = FakeHost(), dialect: RemoteDialect = GtkDialect) {
     val links: ConcurrentLinkedQueue<FakeLink> = ConcurrentLinkedQueue()
 
-    val setup: RemoteSetup = RemoteSetup(options = host.options, dialect = GtkDialect) { profile ->
+    val setup: RemoteSetup = RemoteSetup(options = host.options, dialect = dialect) { profile ->
         "/data/${profile.name}"
     }
 
@@ -56,8 +57,8 @@ internal class RunningRemote(val host: FakeHost = FakeHost()) {
         eventually(5.seconds) { host.events.filterIsInstance<T>().first { event -> test(event) } }
 }
 
-internal suspend fun startedRemote(host: FakeHost = FakeHost()): RunningRemote {
-    val running = RunningRemote(host)
+internal suspend fun startedRemote(host: FakeHost = FakeHost(), dialect: RemoteDialect = GtkDialect): RunningRemote {
+    val running = RunningRemote(host = host, dialect = dialect)
     val failure = running.driver.start()
     check(failure == null) { "The driver did not start" }
     return running

@@ -21,6 +21,7 @@ import com.davils.kiro.platform.web.policy.webPolicy
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
@@ -66,6 +67,18 @@ class ChromiumDialectTest : FunSpec({
         failed("[]") shouldBe nothing
         failed("""{"result":{"value":1}}""") shouldBe nothing
         failed(text = """{"result":{"value":"1"}}""", isDone = false) shouldBe nothing
+    }
+
+    test("a message of a page is written so that every letter arrives") {
+        ChromiumDialect.connect shouldContain "postMessage(stringify(text))"
+        ChromiumDialect.messageOf(""""1\nheard\na\u0000b"""") shouldBe "1\nheard\na\u0000b"
+        ChromiumDialect.messageOf(""""\"a\\"""") shouldBe """"a\"""
+    }
+
+    test("what is no text is no message") {
+        listOf("", "heard", "1", """["a"]""", "{}", """"a""", """"a" 1""").forEach { written ->
+            ChromiumDialect.messageOf(written).shouldBeNull()
+        }
     }
 
     test("a search is written so that no text leaves it") {

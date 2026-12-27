@@ -35,6 +35,8 @@ internal object GtkDialect : RemoteDialect {
 
     override fun guardOf(policy: WebPolicy): String = ""
 
+    override fun messageOf(text: String): String = text
+
     override fun evaluation(script: String): String = script
 
     override fun search(text: String, isBackward: Boolean): String = text

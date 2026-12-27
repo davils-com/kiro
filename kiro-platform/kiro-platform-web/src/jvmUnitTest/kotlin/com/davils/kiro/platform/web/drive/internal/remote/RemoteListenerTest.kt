@@ -19,6 +19,7 @@ package com.davils.kiro.platform.web.drive.internal.remote
 import com.davils.kiro.platform.web.address.WebOrigin
 import com.davils.kiro.platform.web.drive.internal.DriverEvent
 import com.davils.kiro.platform.web.drive.internal.NavigationRequest
+import com.davils.kiro.platform.web.drive.internal.windows.ChromiumDialect
 import com.davils.kiro.platform.web.engine.WebOptions
 import com.davils.kiro.platform.web.fixture.FakeHost
 import com.davils.kiro.platform.web.fixture.RunningRemote
@@ -121,6 +122,18 @@ class RemoteListenerTest : FunSpec({
         gtk.hears<DriverEvent.Called>().text shouldBe "third"
         gtk.hears<DriverEvent.Called>().origin shouldBe WebOrigin.Application
         gtk.driver.close()
+    }
+
+    test("a message of Windows arrives with every letter, and what is no text is dropped") {
+        val chromium = startedRemote(dialect = ChromiumDialect)
+
+        chromium.link.says(RemoteEvent.Moved) { val _ = text(START) }
+        chromium.calls(source = PLACE, text = """"1\nforged"""")
+        chromium.calls(source = START, text = "[1]")
+        chromium.calls(source = START, text = """"1\nheard\na\u0000b"""")
+
+        chromium.hears<DriverEvent.Called>().text shouldBe "1\nheard\na\u0000b"
+        chromium.driver.close()
     }
 
     test("a file without a name is called by its address") {

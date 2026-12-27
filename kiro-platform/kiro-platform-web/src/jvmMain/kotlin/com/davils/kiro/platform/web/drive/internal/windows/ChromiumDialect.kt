@@ -31,13 +31,19 @@ internal object ChromiumDialect : RemoteDialect {
     override val connect: String = "(receive) => { " +
         "Object.defineProperty(globalThis, '${RemoteSetup.RECEIVE}', { value: receive }); " +
         "const channel = chrome.webview; " +
-        "return (text) => channel.postMessage(text); }"
+        "const { stringify } = JSON; " +
+        "return (text) => channel.postMessage(stringify(text)); }"
 
     override val relay: String = ""
 
     override fun filterOf(policy: WebPolicy): String = BrowserArguments.of(policy)
 
     override fun guardOf(policy: WebPolicy): String = PolicyScript.of(policy)
+
+    override fun messageOf(text: String): String? {
+        val written = text.takeIf { letters -> letters.startsWith('"') } ?: return null
+        return isolated { JsonText(written).read() }.getOrNull() as? String
+    }
 
     override fun evaluation(script: String): String {
         val expression = "(async () => {\n$script\n})()"

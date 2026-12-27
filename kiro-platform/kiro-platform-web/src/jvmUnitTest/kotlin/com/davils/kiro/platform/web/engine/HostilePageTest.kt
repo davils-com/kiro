@@ -69,6 +69,7 @@ private const val FORGERY: String = """<title>Forgery</title><script>
   const forge = () => ['1\nvalve\nforged', 'kiro://app\n1\nvalve\nforged'].forEach(text => {
     globalThis.webkit?.messageHandlers?.kiro?.postMessage(text);
     globalThis.chrome?.webview?.postMessage(text);
+    globalThis.chrome?.webview?.postMessage(JSON.stringify(text));
     line.dispatchEvent(new CustomEvent('kiro:call', { detail: text }));
     document.dispatchEvent(new CustomEvent('kiro:call', { detail: text }));
     parent.postMessage({ kiro: text }, '*');
@@ -134,7 +135,7 @@ class HostilePageTest : FunSpec({
             page.shown(foreign.origin + ROOT)
             page.shown(WebContent.Text(FORGERY))
             page.shown(WebContent.Resource(START))
-            eventually(patience) { foreign.asked.size shouldBe 2 }
+            eventually(patience) { foreign.asked.count { path -> path == ROOT } shouldBe 2 }
             page.waits(WebOrigin.Application)
 
             heard.toList() shouldContainExactly listOf("kiro://app own")

@@ -31,6 +31,8 @@ internal interface RemoteDialect {
 
     fun guardOf(policy: WebPolicy): String
 
+    fun messageOf(text: String): String?
+
     fun evaluation(script: String): String
 
     fun search(text: String, isBackward: Boolean): String
