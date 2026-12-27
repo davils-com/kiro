@@ -17,8 +17,14 @@
 # What the pipeline of Kiro does. Every key overrides a default of
 # actions/plan/defaults.yml in davils-com/kotlin-workflow; a key that is not there stops the run.
 version: 1
+# A runner of GitHub has 16 GB. Gradle, the Kotlin daemon and the test processes took all of it with the limits of
+# gradle.properties, and GitHub shut the runner down in the middle of the check.
 gradle:
-  args: ["--stacktrace"]
+  args:
+    - "--stacktrace"
+    - "--max-workers=3"
+    - "-Dorg.gradle.jvmargs=-Xmx5G"
+    - "-Pkotlin.daemon.jvmargs=-Xmx3G"
 
 # The native part of kiro-platform-foreign is configured with CMake and Ninja on every runner and compiled with MSVC on
 # Windows, with the Clang of Xcode on macOS and against WebKitGTK on Linux, in the check as well as for a snapshot.
