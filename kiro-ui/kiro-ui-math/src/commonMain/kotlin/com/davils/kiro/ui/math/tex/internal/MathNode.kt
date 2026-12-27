@@ -64,7 +64,7 @@ internal sealed interface MathNode {
 
     class Space(val width: Float) : Sign
 
-    class Leveled(override val base: MathNode, val level: MathLevel) : Decorated
+    class Switch(val level: MathLevel) : Sign
 
     class Grid(val rows: List<List<MathNode>>, val look: GridLook) : MathNode
 }

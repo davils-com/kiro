@@ -39,8 +39,7 @@ internal class TexReader(source: String) {
         while (!isEnd(tokens.next) && !isOutside(tokens.next)) {
             val level = TexCommands.levels[tokens.next.text].takeIf { tokens.next.kind == TexTokenKind.Command }
             if (level != null) tokens.take()
-            val part = level?.let { found -> MathNode.Leveled(base = row(isEnd), level = found) }
-            children += part ?: scripted(atom())
+            children += level?.let(MathNode::Switch) ?: scripted(atom())
         }
         return children.singleOrNull() ?: MathNode.Row(children)
     }

@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import com.davils.kiro.ui.core.layout.isDrawable
 import com.davils.kiro.ui.math.formula.FormulaStyle
 import com.davils.kiro.ui.math.formula.ParsedFormula
 import com.davils.kiro.ui.math.tex.internal.MathLevel
@@ -43,11 +44,13 @@ private const val UNITS: Float = 1000f
 internal class FormulaDrawing(private val box: MathBox, private val em: Float, private val ruler: ComposeWordRuler) {
     private val paths = GlyphPaths()
 
-    val width: Int = ceil(box.width * em).toInt()
+    val width: Int = maxOf(a = ceil(box.width * em).toInt(), b = 0)
 
     val baseline: Int = ceil(box.height * em).toInt()
 
-    val height: Int = baseline + ceil(box.depth * em).toInt()
+    val height: Int = heightOf(baseline.toLong() + ceil(box.depth * em).toLong())
+
+    val isDrawable: Boolean get() = isDrawable(width = width, height = height)
 
     fun draw(scope: DrawScope, color: Color) {
         scope.draw(box = box, x = 0f, y = baseline.toFloat(), color = color)
@@ -85,6 +88,8 @@ internal class FormulaDrawing(private val box: MathBox, private val em: Float, p
         val top = (y - ink.height * em).roundToInt().toFloat()
         drawRect(color = color, topLeft = Offset(x = x, y = top), size = Size(width = width, height = height))
     }
+
+    private fun heightOf(length: Long): Int = length.coerceIn(0L..Int.MAX_VALUE).toInt()
 
     private fun snapped(length: Float): Float = maxOf(a = length.roundToInt(), b = 1).toFloat()
 }

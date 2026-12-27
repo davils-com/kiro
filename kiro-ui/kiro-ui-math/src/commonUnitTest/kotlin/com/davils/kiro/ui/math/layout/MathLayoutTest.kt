@@ -192,6 +192,19 @@ class MathLayoutTest : FunSpec({
         }
     }
 
+    test("a change of the size counts until the next one or the end of its group") {
+        val small = boxOf(source = FRACTION, level = MathLevel.Text)
+        val large = boxOf(FRACTION)
+        val mixed = boxOf("""\textstyle $FRACTION\displaystyle $FRACTION""")
+        mixed.height shouldBe large.height.plusOrMinus(EXACT)
+        mixed.width shouldBe (small.width + large.width + THIN).plusOrMinus(EXACT)
+        boxOf("""{\textstyle\displaystyle\textstyle $FRACTION}""").height shouldBe small.height.plusOrMinus(EXACT)
+        boxOf("""{\textstyle $FRACTION}$FRACTION""").height shouldBe large.height.plusOrMinus(EXACT)
+        boxOf("""\textstyle""").width shouldBe 0f
+        val sum = boxOf("a+b").width
+        boxOf("""\displaystyle a+\textstyle b""").width shouldBe sum.plusOrMinus(EXACT)
+    }
+
     test("words, spaces and signs without a glyph take the place they need") {
         boxOf("""\text{abcd}""").width shouldBe 2f
         boxOf("""\quad\!""").width shouldBe (1f - THIN).plusOrMinus(EXACT)

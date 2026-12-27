@@ -34,6 +34,8 @@ internal class MathStyle(val level: MathLevel, val isCramped: Boolean = false) {
 
     fun of(display: MathConstant, text: MathConstant): Float = of(display.takeIf { isDisplay } ?: text)
 
+    fun at(level: MathLevel): MathStyle = MathStyle(level = level, isCramped = isCramped)
+
     fun cramped(): MathStyle = MathStyle(level = level, isCramped = true)
 
     fun above(): MathStyle = MathStyle(level = level.scripts, isCramped = isCramped)

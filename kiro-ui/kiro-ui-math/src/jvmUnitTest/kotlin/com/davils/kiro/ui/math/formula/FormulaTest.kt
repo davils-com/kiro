@@ -24,7 +24,10 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -46,6 +49,8 @@ import com.davils.kiro.ui.core.style.ComponentStyles
 import com.davils.kiro.ui.markdown.parser.MarkdownParser
 import com.davils.kiro.ui.markdown.view.Markdown
 import com.davils.kiro.ui.markdown.view.MarkdownState
+import com.davils.kiro.ui.math.Limits
+import com.davils.kiro.ui.math.fixture.Dense
 import com.davils.kiro.ui.math.fixture.TAG
 import com.davils.kiro.ui.math.fixture.Themed
 import com.davils.kiro.ui.math.fixture.lines
@@ -53,7 +58,11 @@ import com.davils.kiro.ui.math.markdown.markdownFormulas
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.comparables.shouldBeGreaterThan
+import io.kotest.matchers.shouldBe
 
+private const val LARGE: Float = 4f
+private const val ROWS: Int = 4_900
+private const val TITLE: Int = 20
 private const val HALF: String = """\frac{1}{2}"""
 private const val NOTHING: String = """\nothing"""
 private const val SPOKEN: String = "1 over 2"
@@ -62,6 +71,14 @@ private fun stateOf(text: String): MarkdownState {
     val state = MarkdownState(MarkdownParser(listOf(markdownFormulas())))
     state.update(text)
     return state
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.shownText(): String {
+    val laidOut = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
+    val nodes = onAllNodes(matcher = laidOut, useUnmergedTree = true).fetchSemanticsNodes()
+    val texts = nodes.flatMap { node -> node.config[SemanticsProperties.Text] }
+    return texts.joinToString(separator = "") { text -> text.text }
 }
 
 class FormulaTest : FunSpec({
@@ -94,6 +111,45 @@ class FormulaTest : FunSpec({
             }
             val line = onNodeWithTag("line").getBoundsInRoot()
             onNodeWithTag(TAG).getBoundsInRoot().height shouldBeGreaterThan line.height
+        }
+    }
+
+    test("a formula of nothing but negative space takes no place") {
+        listOf("""\!""", """\negthinspace""", """a\!\!\!\!\!\!""").forEach { source ->
+            listOf("$$source$", "$$ $source $$", "$$\n$source\n$$", "| a |\n|---|\n| $$source$ |").forEach { text ->
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            Formula(source = source, modifier = Modifier.testTag(TAG))
+                            Markdown(stateOf(text))
+                        }
+                    }
+                    onNodeWithTag(TAG).assertExists()
+                }
+            }
+        }
+    }
+
+    context("a formula that is larger than a window can hold") {
+        val long = "W".repeat(Limits.TEXT)
+        val high = """\begin{matrix}${"""\\""".repeat(ROWS)}\end{matrix}"""
+        listOf(long, high).forEach { source ->
+            test("shows its source and is said in words: ${source.take(TITLE)}") {
+                runComposeUiTest {
+                    setContent { Themed { Dense(LARGE) { Formula(source) } } }
+                    val described = SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription)
+                    onNode(described).assertExists()
+                    shownText() shouldBe source
+                }
+            }
+
+            test("shows its source in Markdown: ${source.take(TITLE)}") {
+                runComposeUiTest {
+                    val text = lines("a $$source$ b", "", "$$", source, "$$")
+                    setContent { Themed { Dense(LARGE) { Markdown(stateOf(text)) } } }
+                    shownText() shouldBe "a $$source$ b$source"
+                }
+            }
         }
     }
 

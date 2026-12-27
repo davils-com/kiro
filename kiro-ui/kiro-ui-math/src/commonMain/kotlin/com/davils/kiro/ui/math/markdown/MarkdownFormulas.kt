@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle
@@ -33,6 +34,7 @@ import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.scrollarea.ScrollDirection
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.layout.isDrawable
 import com.davils.kiro.ui.markdown.document.MarkdownBlock
 import com.davils.kiro.ui.markdown.extension.InlineDrawing
 import com.davils.kiro.ui.markdown.extension.MarkdownExtension
@@ -45,6 +47,7 @@ import com.davils.kiro.ui.math.formula.formulaStyle
 import com.davils.kiro.ui.math.layout.internal.rememberFormulaDrawing
 import com.davils.kiro.ui.math.speech.internal.rememberSpeech
 import com.davils.kore.core.outcome.getOrNull
+import kotlin.math.ceil
 
 private const val LANGUAGE: String = "math"
 
@@ -53,7 +56,8 @@ private const val LANGUAGE: String = "math"
  * language `math`.
  *
  * As a price such as `$5` is no formula, no space may follow the first dollar sign or stand before the last one, and no
- * digit may follow the last one. A formula that cannot be read shows its source.
+ * digit may follow the last one. A formula that cannot be read, or that is larger than a window can hold, shows
+ * its source.
  *
  * @return the extension, for a [com.davils.kiro.ui.markdown.parser.MarkdownParser].
  * @since 1.0.0
@@ -68,7 +72,7 @@ public fun markdownFormulas(): MarkdownExtension = markdownExtension("formulas")
     showInline { part ->
         val shown = part as? FormulaPart
         val formula = shown?.let { found -> parsed(found.formula) }
-        formula?.let { found -> { formulaBox(formula = found, isDisplay = shown.isDisplay) } }
+        formula?.let { found -> { formulaBox(formula = found, part = shown) } }
     }
 }
 
@@ -102,11 +106,15 @@ private fun textFormulaStyle(): FormulaStyle {
 }
 
 @Composable
-private fun formulaBox(formula: ParsedFormula, isDisplay: Boolean): InlineDrawing {
+private fun formulaBox(formula: ParsedFormula, part: FormulaPart): InlineDrawing {
+    val isDisplay = part.isDisplay
     val style = textFormulaStyle()
     val drawing = rememberFormulaDrawing(formula = formula, isDisplay = isDisplay, style = style)
     val middle = middleOf(style.textStyle)
     val reach = maxOf(a = drawing.baseline - middle, b = drawing.height - drawing.baseline + middle)
+    val height = ceil(reach * 2).toInt()
+    val isShown = isDrawable(width = drawing.width + 1, height = height.coerceAtMost(Int.MAX_VALUE - 1) + 1)
+    if (!isShown) return InlineDrawing.Text(AnnotatedString(part.source))
     val density = LocalDensity.current
     val placeholder = with(density) {
         Placeholder(

@@ -48,7 +48,7 @@ internal class FormulaSpeech(private val formats: Formats) {
         is MathNode.Function -> node.name
         is MathNode.Words -> node.text
         is MathNode.Delimiter -> node.code?.let(::textOf).orEmpty()
-        is MathNode.Space -> ""
+        is MathNode.Space, is MathNode.Switch -> ""
     }
 
     private fun decoratedOf(node: MathNode.Decorated): String {
@@ -57,7 +57,7 @@ internal class FormulaSpeech(private val formats: Formats) {
             is MathNode.Accent -> joinedTexts(listOf(base, SpokenSigns.Accents[node.code]?.let(::say).orEmpty()))
             is MathNode.Line -> say(texts.line(base))
             is MathNode.Negated -> say(texts.not(base))
-            is MathNode.Brace, is MathNode.Frame, is MathNode.Leveled -> base
+            is MathNode.Brace, is MathNode.Frame -> base
             is MathNode.Hidden -> ""
         }
     }

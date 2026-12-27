@@ -31,7 +31,6 @@ internal class DecorationLayout(private val layout: MathLayout) {
         is MathNode.Negated -> negated(node = node, style = style)
         is MathNode.Frame -> frame(node = node, style = style)
         is MathNode.Hidden -> hidden(node = node, style = style)
-        is MathNode.Leveled -> leveled(node = node, style = style)
     }
 
     private fun accent(node: MathNode.Accent, style: MathStyle): MathBox {
@@ -108,11 +107,6 @@ internal class DecorationLayout(private val layout: MathLayout) {
     private fun hidden(node: MathNode.Hidden, style: MathStyle): MathBox {
         val base = layout.layout(node = node.base, style = style)
         return MathBox(width = base.width, height = base.height, depth = base.depth)
-    }
-
-    private fun leveled(node: MathNode.Leveled, style: MathStyle): MathBox {
-        val own = MathStyle(level = node.level, isCramped = style.isCramped)
-        return layout.layout(node = node.base, style = own)
     }
 
     private fun middle(outer: Float, inner: Float): Float = (outer - inner) / 2

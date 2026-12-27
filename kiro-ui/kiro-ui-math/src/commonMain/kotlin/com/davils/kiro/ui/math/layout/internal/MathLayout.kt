@@ -48,6 +48,7 @@ internal class MathLayout(private val ruler: WordRuler) {
         is MathNode.Words -> words(node = node, style = style)
         is MathNode.Delimiter -> delimiter(node = node, style = style)
         is MathNode.Space -> MathBox.space(node.width * style.scale)
+        is MathNode.Switch -> MathBox.Empty
     }
 
     fun symbol(code: Int, style: MathStyle): MathBox {
@@ -72,11 +73,13 @@ internal class MathLayout(private val ruler: WordRuler) {
         val kinds = Spacing.settled(node.children.map(::kindOf))
         val boxes = mutableListOf<MathBox>()
         var before: AtomKind? = null
+        var current = style
         node.children.forEachIndexed { index, child ->
             val kind = kinds[index]
-            val gap = gapOf(before = before, kind = kind, style = style)
+            val gap = gapOf(before = before, kind = kind, style = current)
             if (gap > 0f) boxes += MathBox.space(gap)
-            boxes += layout(node = child, style = style)
+            boxes += layout(node = child, style = current)
+            current = (child as? MathNode.Switch)?.let { found -> current.at(found.level) } ?: current
             before = kind ?: before
         }
         return boxes.singleOrNull() ?: MathBox.row(boxes)
@@ -121,9 +124,9 @@ internal class MathLayout(private val ruler: WordRuler) {
         is MathNode.Negated -> kindOf(node.base)
         is MathNode.Sum, is MathNode.Function -> AtomKind.Operator
         is MathNode.Fraction, is MathNode.Fence -> AtomKind.Inner
-        is MathNode.Space -> null
+        is MathNode.Space, is MathNode.Switch -> null
         is MathNode.Row, is MathNode.Words, is MathNode.Root, is MathNode.Accent, is MathNode.Line -> AtomKind.Ordinary
-        is MathNode.Brace, is MathNode.Frame, is MathNode.Hidden, is MathNode.Leveled -> AtomKind.Ordinary
+        is MathNode.Brace, is MathNode.Frame, is MathNode.Hidden -> AtomKind.Ordinary
         is MathNode.Grid -> AtomKind.Ordinary
     }
 
