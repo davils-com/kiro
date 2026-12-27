@@ -18,6 +18,7 @@
 
 #include <filesystem>
 #include <iterator>
+#include <utility>
 
 namespace kiro::web {
 
@@ -122,13 +123,20 @@ void Navigation::connectGuards(ICoreWebView2* page) {
 
 void Navigation::onStart(ICoreWebView2NavigationStartingEventArgs* args, Stage stage) {
     must(args->put_Cancel(TRUE));
+    std::uint64_t id = 0;
+    must(args->get_NavigationId(&id));
+    bool const isPage = stage == Stage::Page;
+    if (isPage) {
+        refused.insert(id);
+    }
     std::string const address = narrowOf(args, &ICoreWebView2NavigationStartingEventArgs::get_Uri);
     if (!line.isAllowed(stage, flagsOf(args), address)) {
         return;
     }
     must(args->put_Cancel(FALSE));
-    if (stage == Stage::Page) {
-        must(args->get_NavigationId(&current));
+    if (isPage) {
+        refused.erase(id);
+        current = id;
         isOffered = false;
         isMoved = false;
         tellProgress(true, STARTED);
@@ -138,6 +146,10 @@ void Navigation::onStart(ICoreWebView2NavigationStartingEventArgs* args, Stage s
 void Navigation::onEnd(ICoreWebView2NavigationCompletedEventArgs* args) {
     std::uint64_t ended = 0;
     must(args->get_NavigationId(&ended));
+    refused.erase(ended);
+    if (refused.empty()) {
+        letWindowsGo();
+    }
     if (ended != current) {
         return;
     }
@@ -165,6 +177,9 @@ void Navigation::onEnd(ICoreWebView2NavigationCompletedEventArgs* args) {
 
 void Navigation::onWindow(ICoreWebView2NewWindowRequestedEventArgs* args) {
     must(args->put_Handled(TRUE));
+    if (!refused.empty()) {
+        must(args->GetDeferral(&windows.emplace_back()));
+    }
     bool const isPersonal = isSet(args, &ICoreWebView2NewWindowRequestedEventArgs::get_IsUserInitiated);
     std::string const address = narrowOf(args, &ICoreWebView2NewWindowRequestedEventArgs::get_Uri);
     line.ask(line.next(), Stage::Window, maskOf(Flag::Personal, isPersonal), address);
@@ -212,6 +227,12 @@ void Navigation::onRead() {
     tellProgress(true, READ);
 }
 
+void Navigation::letWindowsGo() {
+    for (auto const& window : std::exchange(windows, {})) {
+        static_cast<void>(window->Complete());
+    }
+}
+
 void Navigation::tellPlace(Event event) {
     line.tell(Writer(event).words(narrowOf(view.Get(), &ICoreWebView2::get_Source)));
     tellHistory();
@@ -232,6 +253,7 @@ void Navigation::tellProgress(bool isLoading, double progress) {
 }
 
 void Navigation::clear() {
+    letWindowsGo();
     view.Reset();
 }
 

@@ -21,6 +21,8 @@
 
 #include <WebView2.h>
 #include <cstdint>
+#include <unordered_set>
+#include <vector>
 
 namespace kiro::web {
 
@@ -41,6 +43,7 @@ private:
     void onSource(ICoreWebView2SourceChangedEventArgs* args);
     void onContent();
     void onRead();
+    void letWindowsGo();
     void tellPlace(Event event);
     void tellTitle();
     void tellHistory();
@@ -49,6 +52,8 @@ private:
     Line& line;
     ComPtr<ICoreWebView2> view;
     std::uint64_t current = 0;
+    std::unordered_set<std::uint64_t> refused;
+    std::vector<ComPtr<ICoreWebView2Deferral>> windows;
     bool isOffered = false;
     bool isMoved = false;
 };
