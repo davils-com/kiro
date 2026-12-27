@@ -50,7 +50,7 @@ endfunction()
 
 function(kiro_harden_macos_architecture target)
     if(CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64")
-        target_compile_options(${target} PRIVATE -mbranch-protection=standard)
+        target_compile_options(${target} PRIVATE -mbranch-protection=bti)
         return()
     endif()
     target_compile_options(${target} PRIVATE -fcf-protection=full)
