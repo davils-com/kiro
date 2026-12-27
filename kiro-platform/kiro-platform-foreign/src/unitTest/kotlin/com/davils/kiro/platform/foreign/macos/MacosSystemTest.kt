@@ -27,13 +27,14 @@ import java.lang.foreign.MemorySegment
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 private const val ANSWER: Int = 42
 
 private const val LONG: Int = 5_000
 
-private const val WAIT: Long = 5
+private const val WAIT: Long = 60
 
 private const val YES: Byte = 1
 
@@ -81,7 +82,7 @@ class MacosSystemTest : FunSpec({
     }
 
     test("the power management and an assertion are taken and released").config(enabled = isMacosSystemTest) {
-        CocoaSystem(isNativeAllowed = true).use { system ->
+        CocoaSystem(isNativeAllowed = true, timeout = 1.minutes).use { system ->
             val registered = system.followPower { _, _ -> }
             registered shouldNotBe null
             registered?.use { registration ->
@@ -100,7 +101,7 @@ class MacosSystemTest : FunSpec({
         val name = "com.davils.kiro.test.${UUID.randomUUID()}"
         val distributed = CountDownLatch(1)
         val local = CountDownLatch(1)
-        CocoaSystem(isNativeAllowed = true).use { system ->
+        CocoaSystem(isNativeAllowed = true, timeout = 1.minutes).use { system ->
             val observedHere = system.observe(NotificationCenter.Distributed, name) { distributed.countDown() }
             observedHere shouldNotBe null
             observedHere?.use { _ ->

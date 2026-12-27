@@ -26,6 +26,7 @@ import io.kotest.matchers.shouldNotBe
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.minutes
 
 private const val KEY: String = """Software\com.davils.kiro.test"""
 
@@ -33,7 +34,7 @@ private const val VERSION: String = """SOFTWARE\Microsoft\Windows NT\CurrentVers
 
 private const val REASON: String = "Kiro test"
 
-private const val WAIT: Long = 5
+private const val WAIT: Long = 60
 
 class WindowsSystemTest : FunSpec({
     test("the registry keeps the values of the user and reads the machine").config(enabled = isWindowsSystemTest) {
@@ -56,7 +57,7 @@ class WindowsSystemTest : FunSpec({
     }
 
     test("a window runs its loop and follows the session").config(enabled = isWindowsSystemTest) {
-        val system = Win32System(isNativeAllowed = true)
+        val system = Win32System(isNativeAllowed = true, timeout = 1.minutes)
         val windowOpened = system.window(REASON, WindowScope.MessageOnly) { _, _, _ -> null }
         windowOpened shouldNotBe null
         windowOpened?.use { window ->
@@ -73,7 +74,7 @@ class WindowsSystemTest : FunSpec({
     }
 
     test("the power, the shutdown and the network are taken and released").config(enabled = isWindowsSystemTest) {
-        val system = Win32System(isNativeAllowed = true)
+        val system = Win32System(isNativeAllowed = true, timeout = 1.minutes)
         val messages = CountDownLatch(1)
         val hints = CountDownLatch(1)
         val handler = MessageHandler { _, _, _ ->

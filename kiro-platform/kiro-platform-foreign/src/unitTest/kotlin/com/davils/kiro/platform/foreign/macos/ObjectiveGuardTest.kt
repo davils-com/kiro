@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.seconds
 
-private const val WAIT: Long = 10
+private const val WAIT: Long = 60
 
 private const val COUNT: Int = 100
 

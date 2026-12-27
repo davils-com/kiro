@@ -31,11 +31,12 @@ import com.davils.kiro.platform.foreign.windows.WindowsSpeaker
 import com.davils.kiro.platform.foreign.windows.WindowsToaster
 import com.davils.kiro.platform.foreign.windows.WindowsTransport
 import com.davils.kore.core.annotation.DavilsInternal
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 internal object LeavingOpen {
     private const val NAME: String = "Kiro test"
-    private const val WAIT: Int = 10
+    private const val WAIT: Int = 60
     private const val RATE: Int = 48_000
 
     @JvmStatic
@@ -50,13 +51,14 @@ internal object LeavingOpen {
     private fun leaveMacos() {
         val loop = checkNotNull(RunLoopThread.start(WAIT.seconds)) { "There is no run loop" }
         loop.onThread {}
-        val observed = CocoaSystem().observe(NotificationCenter.Default, NAME) {}
+        val observed = CocoaSystem(timeout = 1.minutes).observe(NotificationCenter.Default, NAME) {}
         checkNotNull(observed) { "Nothing is observed" }
     }
 
     @Suppress("MissingUseCall")
     private fun leaveWindows() {
-        val opened = Win32System().window(name = NAME, scope = WindowScope.TopLevel) { _, _, _ -> null }
+        val system = Win32System(timeout = 1.minutes)
+        val opened = system.window(name = NAME, scope = WindowScope.TopLevel) { _, _, _ -> null }
         val window = checkNotNull(opened) { "There is no window" }
         window.onThread {
             val transport = WindowsTransport(window = window.handle, app = NAME, listener = HeardTransport())

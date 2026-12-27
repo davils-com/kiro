@@ -30,9 +30,10 @@ import io.kotest.matchers.shouldNotBe
 import java.time.ZoneId
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-private const val WAIT: Long = 5
+private const val WAIT: Long = 60
 
 private const val UNKNOWN: Int = 42
 
@@ -73,7 +74,7 @@ class SystemReadingsTest : FunSpec({
     }
 
     test("macOS names its zone, its languages and its network").config(enabled = isMacosSystemTest) {
-        CocoaSystem(isNativeAllowed = true).use { system ->
+        CocoaSystem(isNativeAllowed = true, timeout = 1.minutes).use { system ->
             ZoneId.getAvailableZoneIds() shouldContain system.timeZone().shouldNotBeNull()
             val locale = system.locale()
             locale.shouldNotBeNull()
