@@ -23,18 +23,21 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 import kotlin.coroutines.CoroutineContext
 
-internal class LateDispatcher(private val isLate: () -> Boolean) : CoroutineDispatcher() {
+internal class LateDispatcher(
+    private val delegate: CoroutineDispatcher = Dispatchers.Default,
+    private val isLate: () -> Boolean,
+) : CoroutineDispatcher() {
     private val lock: ReentrantLock = ReentrantLock()
     private val held: MutableList<Runnable> = mutableListOf()
     private var isReleased: Boolean = false
 
     override fun dispatch(context: CoroutineContext, block: Runnable) {
         val isHeld = lock.withLock { !isReleased && isLate() && held.add(block) }
-        if (!isHeld) Dispatchers.Default.dispatch(context, block)
+        if (!isHeld) delegate.dispatch(context, block)
     }
 
     fun release() {
         lock.withLock { isReleased = true }
-        held.forEach { block -> Dispatchers.Default.dispatch(this, block) }
+        held.forEach { block -> delegate.dispatch(this, block) }
     }
 }
