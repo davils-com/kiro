@@ -16,6 +16,7 @@
 
 package com.davils.kiro.platform.foreign
 
+import com.davils.kiro.platform.foreign.windows.SystemDirectory
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.Arena
@@ -53,7 +54,7 @@ public object Foreign {
             Double::class to ValueLayout.JAVA_DOUBLE,
         )
 
-    private val failure: String = "GetLastError".takeIf { "Windows" in System.getProperty("os.name") } ?: "errno"
+    private val failure: String = "GetLastError".takeIf { SystemDirectory.isWindows } ?: "errno"
 
     private val errorOffset: Long =
         Linker.Option.captureStateLayout().byteOffset(MemoryLayout.PathElement.groupElement(failure))
@@ -74,14 +75,18 @@ public object Foreign {
     public val isAllowed: Boolean get() = Foreign::class.java.module.isNativeAccessEnabled
 
     /**
-     * Opens a native library for as long as the process runs.
+     * Opens a native library for as long as the process runs. On Windows a name without a path is a library of the
+     * system and is loaded from the system directory only, never from the current directory or the `PATH`.
      *
      * @param name the name or the path of the library.
      * @return its symbols.
      * @throws IllegalArgumentException if there is no such library.
      * @since 1.0.0
      */
-    public fun library(name: String): SymbolLookup = SymbolLookup.libraryLookup(name, Arena.global())
+    public fun library(name: String): SymbolLookup {
+        if (SystemDirectory.isWindows && SystemDirectory.isBare(name)) return SystemDirectory.open(name)
+        return SymbolLookup.libraryLookup(name, Arena.global())
+    }
 
     /**
      * Calls a function without a result.

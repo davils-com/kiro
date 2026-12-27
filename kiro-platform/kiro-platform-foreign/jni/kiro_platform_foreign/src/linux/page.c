@@ -32,6 +32,9 @@
 
 typedef gboolean (*PageCommand)(Reader* reader);
 
+static const char* const page_closed[] = {"LinkPreconnect", "LinkPreconnectEarlyHints", "ScreenCapture",
+                                          "SpeculationRulesPrefetch", NULL};
+
 static Page page = {.zoom = 1, .scale = 1, .lock = -1};
 
 void page_fail(Failure failure, const char* detail) {
@@ -45,11 +48,15 @@ static void page_magnify(void) {
     webkit_web_view_set_zoom_level(page.view, page.zoom * page.scale);
 }
 
-static void page_close_transport(WebKitSettings* settings) {
+static gboolean page_is_closed(const char* feature, gboolean is_peering) {
+    return g_strv_contains(page_closed, feature) || (!is_peering && g_str_equal(feature, TRANSPORT));
+}
+
+static void page_close_features(WebKitSettings* settings, gboolean is_peering) {
     WebKitFeatureList* features = webkit_settings_get_all_features();
     for (gsize place = 0; place < webkit_feature_list_get_length(features); place++) {
         WebKitFeature* feature = webkit_feature_list_get(features, place);
-        if (g_str_equal(webkit_feature_get_identifier(feature), TRANSPORT)) {
+        if (page_is_closed(webkit_feature_get_identifier(feature), is_peering)) {
             webkit_settings_set_feature_enabled(settings, feature, FALSE);
         }
     }
@@ -72,9 +79,7 @@ static WebKitSettings* page_settings(guint32 flags) {
     webkit_settings_set_enable_write_console_messages_to_stdout(settings, FALSE);
     webkit_settings_set_enable_fullscreen(settings, FALSE);
     webkit_settings_set_enable_page_cache(settings, FALSE);
-    if (!is_peering) {
-        page_close_transport(settings);
-    }
+    page_close_features(settings, is_peering);
     return settings;
 }
 
@@ -134,9 +139,10 @@ static gboolean page_open(Reader* reader) {
     if (!reader_is_done(reader) || page.view != NULL) {
         return FALSE;
     }
-    page.lock = profile_lock(folder);
-    if (page.lock == PROFILE_IN_USE) {
-        page_fail(FAILURE_IN_USE, NULL);
+    const char* problem = NULL;
+    page.lock = profile_lock(folder, &problem);
+    if (problem != NULL) {
+        page_fail(page.lock == PROFILE_IN_USE ? FAILURE_IN_USE : FAILURE_NOT_LOADED, problem);
         return TRUE;
     }
     page.context = profile_context(folder);

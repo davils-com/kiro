@@ -23,6 +23,12 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
+private const val SPLIT: String = "a\u0000b"
+
+private const val ENDED: String = "a\u0000"
+
+private const val ACCESS_DENIED: Int = 5
+
 private const val KEY: String = """Software\Davils\Kiro"""
 
 private const val NUMBER: Int = -2
@@ -77,15 +83,34 @@ class RegistryTest : FunSpec({
         test("is refused when it breaks the format") {
             val tooLarge = ByteArray(RegistryFormat.MAX_DATA + 1)
 
-            shouldThrow<IllegalArgumentException> { RegistryFormat.encoded(RegistryValue.Text("a\u0000b")) }
+            shouldThrow<IllegalArgumentException> { RegistryFormat.encoded(RegistryValue.Text(SPLIT)) }
             shouldThrow<IllegalArgumentException> { RegistryFormat.encoded(RegistryValue.Binary(tooLarge)) }
             shouldThrow<IllegalStateException> { RegistryFormat.decoded(RegistryFormat.TEXT, byteArrayOf(LETTER)) }
             shouldThrow<IllegalStateException> {
-                RegistryFormat.decoded(RegistryFormat.TEXT, "a\u0000b".toByteArray(Charsets.UTF_16LE))
+                RegistryFormat.decoded(RegistryFormat.TEXT, SPLIT.toByteArray(Charsets.UTF_16LE))
             }
             shouldThrow<IllegalStateException> { RegistryFormat.decoded(RegistryFormat.NUMBER, byteArrayOf(1)) }
             shouldThrow<IllegalStateException> { RegistryFormat.decoded(UNKNOWN_TYPE, byteArrayOf()) }
             shouldThrow<IllegalStateException> { RegistryFormat.decoded(RegistryFormat.BINARY, tooLarge) }
+        }
+    }
+
+    context("an answer of the registry") {
+        test("is a value, nothing, a value that cannot be read or a failure") {
+            val text = ENDED.toByteArray(Charsets.UTF_16LE)
+            val found = { status: Int, bytes: ByteArray ->
+                RegistryFormat.found(status = status, type = RegistryFormat.TEXT) { bytes }
+            }
+
+            found(RegistryFormat.SUCCESS, text) shouldBe RegistryValue.Text("a")
+            found(RegistryFormat.NOT_FOUND, text) shouldBe null
+            found(RegistryFormat.SUCCESS, byteArrayOf(LETTER)) shouldBe RegistryValue.Unreadable
+            found(RegistryFormat.SUCCESS, SPLIT.toByteArray(Charsets.UTF_16LE)) shouldBe RegistryValue.Unreadable
+            found(RegistryFormat.MORE_DATA, text) shouldBe RegistryValue.Unreadable
+            found(RegistryFormat.UNSUPPORTED_TYPE, text) shouldBe RegistryValue.Unreadable
+            shouldThrow<IllegalStateException> { found(ACCESS_DENIED, text) }
+            shouldThrow<IllegalArgumentException> { RegistryFormat.encoded(RegistryValue.Unreadable) }
+            "${RegistryValue.Unreadable}" shouldBe "Unreadable"
         }
     }
 
@@ -94,7 +119,7 @@ class RegistryTest : FunSpec({
             val keys = listOf(
                 "",
                 """a\\b""",
-                "a\u0000",
+                ENDED,
                 "a".repeat(RegistryFormat.MAX_KEY_PART + 1),
                 """a\""".repeat(PARTS),
             )
@@ -102,7 +127,7 @@ class RegistryTest : FunSpec({
             keys.forEach { key ->
                 shouldThrow<IllegalArgumentException> { RegistryFormat.check(key = key, name = NAME) }
             }
-            shouldThrow<IllegalArgumentException> { RegistryFormat.check(key = KEY, name = "a\u0000") }
+            shouldThrow<IllegalArgumentException> { RegistryFormat.check(key = KEY, name = ENDED) }
             shouldThrow<IllegalArgumentException> {
                 RegistryFormat.check(key = KEY, name = "a".repeat(RegistryFormat.MAX_NAME + 1))
             }

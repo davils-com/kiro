@@ -17,6 +17,7 @@
 #include "toaster.h"
 
 #include "base/runtime.h"
+#include "base/shelf.h"
 
 #include <utility>
 #include <windows.data.xml.dom.h>
@@ -63,11 +64,12 @@ std::int32_t Toaster::setting() const {
 }
 
 void Toaster::show(const std::wstring& tag, const std::wstring& content) const {
-    auto const toast = std::make_shared<Shown>(toastOf(tag, content), fateOf(tag));
-    recent->keep(tag, toast);
+    auto const number = nextId();
+    auto const toast = std::make_shared<Shown>(toastOf(tag, content), fateOf(tag, number));
+    recent->keep(tag, number, toast);
     HRESULT const result = notifier->Show(toast->get());
     if (FAILED(result)) {
-        recent->drop(tag);
+        static_cast<void>(recent->drop(number));
     }
     must(result);
 }
@@ -81,29 +83,34 @@ void Toaster::remove(const std::wstring& tag) const {
     must(history->RemoveGroupedTagWithId(textOf(tag).get(), textOf(GROUP).get(), textOf(application).get()));
 }
 
-Fate Toaster::fateOf(const std::wstring& tag) const {
-    auto const forget = [known = std::weak_ptr(recent), tag] {
-        if (auto const toasts = known.lock()) {
-            toasts->drop(tag);
-        }
+Fate Toaster::fateOf(const std::wstring& tag, std::int64_t number) const {
+    auto const isLast = [known = std::weak_ptr(recent), number] {
+        auto const toasts = known.lock();
+        return toasts && toasts->drop(number);
+    };
+    auto const isShown = [known = std::weak_ptr(recent), number] {
+        auto const toasts = known.lock();
+        return toasts && toasts->holds(number);
     };
     return {
         .onActivated =
-            [forget, tag, tell = reactions.onActivated](const std::wstring& arguments) {
-                forget();
-                tell(tag, arguments);
+            [isLast, tag, tell = reactions.onActivated](const std::wstring& arguments) {
+                if (isLast()) {
+                    tell(tag, arguments);
+                }
             },
         .onDismissed =
-            [forget, tag, tell = reactions.onDismissed](std::int32_t reason) {
-                if (reason == ToastDismissalReason_UserCanceled) {
-                    forget();
+            [isLast, isShown, tag, tell = reactions.onDismissed](std::int32_t reason) {
+                auto const isClosed = reason == ToastDismissalReason_UserCanceled;
+                if (isClosed ? isLast() : isShown()) {
+                    tell(tag, reason);
                 }
-                tell(tag, reason);
             },
         .onFailed =
-            [forget, tag, tell = reactions.onFailed](std::int32_t code) {
-                forget();
-                tell(tag, code);
+            [isLast, tag, tell = reactions.onFailed](std::int32_t code) {
+                if (isLast()) {
+                    tell(tag, code);
+                }
             },
     };
 }

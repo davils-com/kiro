@@ -40,7 +40,12 @@ function(kiro_harden target)
         -fno-strict-aliasing
         -ftrivial-auto-var-init=zero
     )
-    target_compile_definitions(${target} PRIVATE _GNU_SOURCE $<$<CONFIG:Release>:_FORTIFY_SOURCE=3>)
+    target_compile_definitions(${target} PRIVATE
+        _GNU_SOURCE
+        GLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_70
+        GLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_70
+        $<$<CONFIG:Release>:_FORTIFY_SOURCE=3>
+    )
     target_link_options(${target} PRIVATE -pie -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack -Wl,-z,separate-code)
     kiro_harden_branches(${target})
     kiro_strip(${target})

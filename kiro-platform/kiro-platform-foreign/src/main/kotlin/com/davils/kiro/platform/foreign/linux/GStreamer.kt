@@ -38,6 +38,8 @@ public object GStreamer {
     private const val LARGEST: Long = 1L shl 24
     private const val CALLBACKS: Long = 8L
     private const val RANDOM_ACCESS: Int = 2
+    private const val PULLED_BUFFERS: Int = 0x2010
+    private const val PASS: Int = 1
 
     private val core: SymbolLookup by lazy { Foreign.library("libgstreamer-1.0.so.0") }
     private val app: SymbolLookup by lazy { Foreign.library("libgstapp-1.0.so.0") }
@@ -73,6 +75,15 @@ public object GStreamer {
         table
     }
 
+    private val renewal: MemorySegment by lazy {
+        Foreign.callback(listOf(pointer, pointer, pointer), ValueLayout.JAVA_INT, PASS) { arguments ->
+            val pulled = PulledBytes(segmentOf(arguments[1]))
+            val place = SourcePlace.of(segmentOf(arguments[2]))
+            if (place != null && !pulled.isCurrent) renew(pulled, place)
+            PASS
+        }
+    }
+
     private fun give(source: MemorySegment, place: SourcePlace?, size: Long) {
         var isGiven = false
         try {
@@ -85,19 +96,48 @@ public object GStreamer {
     private fun isGiven(source: MemorySegment, place: SourcePlace, size: Long): Boolean =
         Arena.ofConfined().use { arena ->
             val data = arena.allocate(size)
-            place.give(data) { count -> push(source = source, data = data, size = count.toLong()) }
+            place.give(data) { at, count ->
+                val piece = data.asSlice(0L, count.toLong())
+                integer("gst_app_src_push_buffer", source, bufferOf(piece, at)) == 0
+            }
         }
 
     private fun end(source: MemorySegment) {
         val _ = integer("gst_app_src_end_of_stream", source)
     }
 
-    private fun push(source: MemorySegment, data: MemorySegment, size: Long): Boolean {
+    private fun bufferOf(piece: MemorySegment, at: Long): MemorySegment {
         val none = MemorySegment.NULL
+        val size = piece.byteSize()
         val buffer = pointer("gst_buffer_new_allocate", none, size, none)
         check(buffer.address() != 0L) { "GStreamer has no room for the bytes" }
-        val _ = long("gst_buffer_fill", buffer, 0L, data, size)
-        return integer("gst_app_src_push_buffer", source, buffer) == 0
+        val _ = long("gst_buffer_fill", buffer, 0L, piece, size)
+        PulledBytes.mark(buffer, at)
+        return buffer
+    }
+
+    private fun renew(pulled: PulledBytes, place: SourcePlace) {
+        Arena.ofConfined().use { arena ->
+            val data = arena.allocate(pulled.size.coerceIn(minimumValue = 1L, maximumValue = LARGEST))
+            val count = place.read(at = pulled.offset, into = data)
+            if (count > 0) replace(pulled, bufferOf(data.asSlice(0L, count.toLong()), pulled.offset), place)
+        }
+    }
+
+    private fun replace(pulled: PulledBytes, renewed: MemorySegment, place: SourcePlace) {
+        val former = pulled.buffer
+        pulled.buffer = renewed
+        place.move(pulled.offset + long("gst_buffer_get_size", former))
+        run("gst_mini_object_unref", former)
+    }
+
+    private fun watch(element: MemorySegment, bytes: NativeBytes) {
+        val none = MemorySegment.NULL
+        val pad = Arena.ofConfined().use { arena ->
+            pointer("gst_element_get_static_pad", element, arena.allocateFrom("src"))
+        }
+        val _ = long("gst_pad_add_probe", pad, PULLED_BUFFERS, renewal, bytes.handle, none)
+        run("gst_object_unref", pad)
     }
 
     private fun segmentOf(argument: Any?): MemorySegment = argument as? MemorySegment ?: MemorySegment.NULL
@@ -114,6 +154,7 @@ public object GStreamer {
         run("gst_app_src_set_stream_type", element, RANDOM_ACCESS)
         run("gst_app_src_set_size", element, bytes.size)
         run("gst_app_src_set_callbacks", element, callbacks, bytes.handle, MemorySegment.NULL)
+        watch(element, bytes)
         run("gst_object_unref", element)
     }
 

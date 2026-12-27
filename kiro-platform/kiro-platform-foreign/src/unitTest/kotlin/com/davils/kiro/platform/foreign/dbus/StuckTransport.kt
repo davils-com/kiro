@@ -19,6 +19,9 @@ package com.davils.kiro.platform.foreign.dbus
 
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import java.util.concurrent.CountDownLatch
 
 class StuckTransport : DbusTransport {
@@ -36,6 +39,10 @@ class StuckTransport : DbusTransport {
         val _ = reached.complete(Unit)
         awaitUninterruptibly()
         throw DbusException("closed")
+    }
+
+    suspend fun closed(dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+        runInterruptible(dispatcher) { closed.await() }
     }
 
     override fun takeFds(count: Int): List<UnixFd> = emptyList()

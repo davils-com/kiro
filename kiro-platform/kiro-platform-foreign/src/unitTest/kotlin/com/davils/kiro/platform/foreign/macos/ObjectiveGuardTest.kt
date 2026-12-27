@@ -135,6 +135,25 @@ class ObjectiveGuardTest : FunSpec({
         }
     }
 
+    test("a parent is told as well, without an answer").config(enabled = isMacosSystemTest) {
+        val heard = AtomicInteger()
+        val hearing = Foreign.callback(receiving) { _ ->
+            val _ = heard.incrementAndGet()
+            null
+        }
+        val parent = typeOf(name = "KiroGuardTold", methods = mapOf("ring" to hearing))
+        val silence = Foreign.callback(receiving) { _ -> null }
+        val silent = ObjectiveMethod(message = "ring", types = METHOD, function = silence)
+        val type = ObjectiveC.extend(name = "KiroGuardSilent", parent = parent, methods = listOf(silent))
+        ObjectiveC.pooled {
+            val child = ObjectiveC.autoreleased(ObjectiveC.ask(type, "new"))
+            ObjectiveC.tell(child, "ring")
+            heard.get() shouldBe 0
+            ObjectiveC.tell(child, "ring", parent = parent)
+            heard.get() shouldBe 1
+        }
+    }
+
     test("a block gets its arguments, and its exception is a failure as well").config(enabled = isMacosSystemTest) {
         val heard = mutableListOf<Any?>()
         val parameters = listOf(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_DOUBLE)

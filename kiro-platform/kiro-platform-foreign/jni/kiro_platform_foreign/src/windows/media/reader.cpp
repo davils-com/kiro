@@ -18,8 +18,13 @@
 
 #include "base/variant.h"
 
+#include <algorithm>
+#include <array>
 #include <mferror.h>
 #include <propvarutil.h>
+#include <ranges>
+#include <string_view>
+#include <utility>
 
 namespace kiro::media {
 
@@ -27,6 +32,10 @@ namespace {
 
 constexpr std::int64_t UNKNOWN = -1;
 constexpr UINT32 PIXEL = 4;
+constexpr DWORD MOST_STREAMS = 256;
+constexpr ULONG BOX = 8;
+constexpr std::size_t BOX_NAME = 4;
+constexpr std::array<std::string_view, 7> BOXES{"ftyp", "moov", "mdat", "wide", "free", "skip", "pnot"};
 constexpr auto SOURCE = static_cast<DWORD>(MF_SOURCE_READER_MEDIASOURCE);
 constexpr DWORD LAST = DWORD{MF_SOURCE_READERF_ENDOFSTREAM} | DWORD{MF_SOURCE_READERF_ERROR};
 constexpr DWORD CHANGES =
@@ -41,6 +50,20 @@ DWORD streamOf(Kind kind) {
                                                  : MF_SOURCE_READER_FIRST_AUDIO_STREAM);
 }
 
+bool isMpeg4(IStream* source) {
+    constexpr LARGE_INTEGER START{};
+    std::array<char, BOX> head{};
+    ULONG count = 0;
+    must(source->Seek(START, STREAM_SEEK_SET, nullptr));
+    HRESULT const result = source->Read(head.data(), BOX, &count);
+    must(source->Seek(START, STREAM_SEEK_SET, nullptr));
+    if (FAILED(result) || count != BOX) {
+        return false;
+    }
+    auto const name = std::string_view(head.data(), head.size()).substr(BOX_NAME);
+    return std::ranges::find(BOXES, name) != BOXES.end();
+}
+
 ComPtr<IMFByteStream> bytesOf(IStream* source, const std::optional<std::wstring>& type) {
     ComPtr<IMFByteStream> bytes;
     must(MFCreateMFByteStreamOnStream(source, &bytes));
@@ -52,9 +75,10 @@ ComPtr<IMFByteStream> bytesOf(IStream* source, const std::optional<std::wstring>
 
 ComPtr<IMFAttributes> optionsOf(Kind kind) {
     ComPtr<IMFAttributes> options;
-    must(MFCreateAttributes(&options, 1));
+    must(MFCreateAttributes(&options, 2));
     if (kind == Kind::FILM) {
         must(options->SetUINT32(MF_SOURCE_READER_ENABLE_ADVANCED_VIDEO_PROCESSING, TRUE));
+        must(options->SetUINT32(MF_XVP_DISABLE_FRC, TRUE));
     }
     return options;
 }
@@ -65,6 +89,12 @@ ComPtr<IMFMediaType> typeOf(REFGUID major, REFGUID minor) {
     must(type->SetGUID(MF_MT_MAJOR_TYPE, major));
     must(type->SetGUID(MF_MT_SUBTYPE, minor));
     return type;
+}
+
+std::optional<SIZE> seenIn(IMFMediaType* type, REFGUID aperture) {
+    MFVideoArea area{};
+    bool const isKnown = SUCCEEDED(type->GetBlob(aperture, reinterpret_cast<UINT8*>(&area), sizeof(area), nullptr));
+    return isKnown && area.Area.cx > 0 && area.Area.cy > 0 ? std::optional(area.Area) : std::nullopt;
 }
 
 Sound soundOf(IMFMediaType* type) {
@@ -95,8 +125,49 @@ bool isReady() {
 Reader::Reader(IStream* source, const std::optional<std::wstring>& type, Kind kind)
     : kind(kind), stream(streamOf(kind)) {
     must(isReady() ? S_OK : MF_E_PLATFORM_NOT_INITIALIZED);
+    bool const isBackward = isMpeg4(source);
     must(MFCreateSourceReaderFromByteStream(bytesOf(source, type).Get(), optionsOf(kind).Get(), &reader));
     must(reader->SetStreamSelection(static_cast<DWORD>(MF_SOURCE_READER_ALL_STREAMS), FALSE));
+    select(isBackward);
+}
+
+std::vector<DWORD> Reader::streamsOf(bool isBackward) const {
+    GUID const wanted = kind == Kind::FILM ? MFMediaType_Video : MFMediaType_Audio;
+    std::vector<DWORD> found;
+    for (DWORD index = 0; index < MOST_STREAMS; ++index) {
+        ComPtr<IMFMediaType> type;
+        HRESULT const result = reader->GetNativeMediaType(index, 0, &type);
+        if (result == MF_E_INVALIDSTREAMNUMBER) {
+            break;
+        }
+        GUID major{};
+        if (SUCCEEDED(result) && SUCCEEDED(type->GetMajorType(&major)) && major == wanted) {
+            found.push_back(index);
+        }
+    }
+    if (isBackward) {
+        std::ranges::reverse(found);
+    }
+    return found;
+}
+
+bool Reader::isPlayable(DWORD candidate) const {
+    auto const wanted = kind == Kind::FILM ? typeOf(MFMediaType_Video, MFVideoFormat_RGB32)
+                                           : typeOf(MFMediaType_Audio, MFAudioFormat_Float);
+    must(reader->SetStreamSelection(candidate, TRUE));
+    bool const isSet = SUCCEEDED(reader->SetCurrentMediaType(candidate, nullptr, wanted.Get()));
+    if (!isSet) {
+        must(reader->SetStreamSelection(candidate, FALSE));
+    }
+    return isSet;
+}
+
+void Reader::select(bool isBackward) {
+    auto const streams = streamsOf(isBackward);
+    auto const playable = std::ranges::find_if(streams, [this](DWORD candidate) { return isPlayable(candidate); });
+    if (!streams.empty()) {
+        stream = playable == streams.end() ? streams.front() : *playable;
+    }
     must(reader->SetStreamSelection(stream, TRUE));
 }
 
@@ -114,6 +185,11 @@ Shape Reader::shape() const {
     must(type->GetGUID(MF_MT_SUBTYPE, &codec));
     Shape shape{.codec = codec.Data1, .degrees = MFGetAttributeUINT32(type.Get(), MF_MT_VIDEO_ROTATION, 0)};
     must(MFGetAttributeSize(type.Get(), MF_MT_FRAME_SIZE, &shape.width, &shape.height));
+    auto const seen = seenIn(type.Get(), MF_MT_MINIMUM_DISPLAY_APERTURE);
+    if (auto const area = seen ? seen : seenIn(type.Get(), MF_MT_GEOMETRIC_APERTURE)) {
+        shape.width = std::min(shape.width, static_cast<UINT32>(area->cx));
+        shape.height = std::min(shape.height, static_cast<UINT32>(area->cy));
+    }
     MFGetAttributeRatio(type.Get(), MF_MT_PIXEL_ASPECT_RATIO, &shape.across, &shape.down);
     MFGetAttributeRatio(type.Get(), MF_MT_FRAME_RATE, &shape.frames, &shape.seconds);
     return shape;
@@ -160,7 +236,23 @@ Step Reader::take() {
 void Reader::agree(ComPtr<IMFMediaType> type) {
     requireWhole();
     must(reader->SetCurrentMediaType(stream, nullptr, type.Get()));
+    keepRate();
     wish = std::move(type);
+}
+
+void Reader::keepRate() const {
+    ComPtr<IMFSourceReaderEx> transforms;
+    bool isLeft = kind == Kind::FILM && SUCCEEDED(reader.As(&transforms));
+    for (DWORD index = 0; isLeft; ++index) {
+        GUID category{};
+        ComPtr<IMFTransform> transform;
+        ComPtr<IMFAttributes> options;
+        isLeft = SUCCEEDED(transforms->GetTransformForStream(stream, index, &category, &transform));
+        bool const isProcessor = isLeft && category == MFT_CATEGORY_VIDEO_PROCESSOR;
+        if (isProcessor && SUCCEEDED(transform->GetAttributes(&options))) {
+            static_cast<void>(options->SetUINT32(MF_XVP_DISABLE_FRC, TRUE));
+        }
+    }
 }
 
 Step Reader::first() {
@@ -181,6 +273,7 @@ Step Reader::read() {
     must(result);
     if (!isBroken && (step.flags & MF_SOURCE_READERF_NATIVEMEDIATYPECHANGED) != 0) {
         must(reader->SetCurrentMediaType(stream, nullptr, wish.Get()));
+        keepRate();
     }
     if (sample) {
         step.sample = std::make_shared<Sample>(std::move(sample));

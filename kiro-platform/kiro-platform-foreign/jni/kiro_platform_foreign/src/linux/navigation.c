@@ -176,10 +176,11 @@ static void navigation_ask(WebKitPolicyDecision* decision, Stage stage, guint8 f
     channel_send(message);
 }
 
-static void navigation_offer(const char* address, const char* name) {
+static void navigation_offer(const char* address, const char* name, gboolean is_page) {
     GByteArray* message = message_new(EVENT_OFFERED);
     message_text(message, address);
     message_text(message, name);
+    message_flag(message, is_page);
     channel_send(message);
 }
 
@@ -207,7 +208,8 @@ static void navigation_show(WebKitPolicyDecision* decision, WebKitResponsePolicy
     WebKitURIResponse* response = webkit_response_policy_decision_get_response(shown);
     const char* address = webkit_uri_response_get_uri(response);
     if (navigation_is_file(shown)) {
-        navigation_offer(address, webkit_uri_response_get_suggested_filename(response));
+        navigation_offer(address, webkit_uri_response_get_suggested_filename(response),
+                         webkit_response_policy_decision_is_main_frame_main_resource(shown));
         webkit_policy_decision_ignore(decision);
         return;
     }
@@ -249,7 +251,7 @@ static void navigation_downloaded(WebKitWebContext* context, WebKitDownload* dow
     (void)context;
     (void)data;
     const char* address = webkit_uri_request_get_uri(webkit_download_get_request(download));
-    navigation_offer(address, NULL);
+    navigation_offer(address, NULL, FALSE);
     webkit_download_cancel(download);
 }
 

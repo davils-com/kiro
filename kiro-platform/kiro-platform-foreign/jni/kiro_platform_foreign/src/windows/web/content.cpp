@@ -29,7 +29,11 @@ constexpr int FORBIDDEN = 403;
 constexpr int MISSING = 404;
 constexpr std::size_t LONGEST_ESCAPE = 6;
 constexpr std::size_t QUOTES = 2;
-constexpr std::size_t LONGEST_CALL = (LONGEST_ESCAPE * 1'048'576) + QUOTES;
+constexpr std::size_t SECRET = 32;
+constexpr std::size_t ENVELOPE = 1'024;
+constexpr std::size_t LONGEST_WRITTEN = LONGEST_ESCAPE * 1'048'576;
+constexpr std::size_t LONGEST_CALL = LONGEST_WRITTEN + SECRET + QUOTES;
+constexpr std::size_t LONGEST_ANSWER = LONGEST_WRITTEN + ENVELOPE;
 constexpr std::string_view OWN = "kiro://";
 
 bool isPlain(char letter) {
@@ -157,7 +161,7 @@ void Content::evaluate(std::uint32_t id, std::string_view request) {
     auto const done =
         handle<ICoreWebView2CallDevToolsProtocolMethodCompletedHandler>([this, id](HRESULT result, LPCWSTR written) {
             std::string const text = toNarrow(written != nullptr ? written : L"");
-            bool const isGood = SUCCEEDED(result) && text.size() < LARGEST_TEXT;
+            bool const isGood = SUCCEEDED(result) && text.size() <= LONGEST_ANSWER;
             line.tell(Writer(Event::Evaluated).number(id).flag(isGood).text(isGood ? text : ""));
         });
     must(view->CallDevToolsProtocolMethod(L"Runtime.evaluate", toWide(request).c_str(), done.Get()));

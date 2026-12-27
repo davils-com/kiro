@@ -21,10 +21,11 @@
 
 #define PROFILE_NONE (-1)
 #define PROFILE_IN_USE (-2)
+#define PROFILE_BROKEN (-3)
 
 typedef void (*ProfileFiltered)(WebKitUserContentFilter* filter, const char* problem);
 
-int profile_lock(const char* folder);
+int profile_lock(const char* folder, const char** problem);
 gboolean profile_is_locked_up(void);
 WebKitWebContext* profile_context(const char* folder);
 void profile_filter(const char* rules, ProfileFiltered done);

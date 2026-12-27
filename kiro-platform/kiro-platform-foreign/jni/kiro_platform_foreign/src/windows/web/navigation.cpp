@@ -171,7 +171,7 @@ void Navigation::onDownload(ICoreWebView2DownloadStartingEventArgs* args) {
     must(args->get_DownloadOperation(&download));
     std::string const address = narrowOf(download.Get(), &ICoreWebView2DownloadOperation::get_Uri);
     std::filesystem::path const file = wideOf(args, &ICoreWebView2DownloadStartingEventArgs::get_ResultFilePath);
-    line.tell(Writer(Event::Offered).words(address).words(toNarrow(file.filename().wstring())));
+    line.tell(Writer(Event::Offered).words(address).words(toNarrow(file.filename().wstring())).flag(false));
 }
 
 void Navigation::onProcess(ICoreWebView2ProcessFailedEventArgs* args) {

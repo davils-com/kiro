@@ -137,4 +137,20 @@ public sealed interface RegistryValue {
          */
         override fun toString(): String = "Binary(size=${content.size})"
     }
+
+    /**
+     * A value that is there but that no binding of Kiro writes: it is of another kind, larger than
+     * [RegistryFormat.MAX_DATA], or its bytes do not fit its kind. It can be read and never written.
+     *
+     * @since 1.0.0
+     */
+    public object Unreadable : RegistryValue {
+        /**
+         * Names the kind only.
+         *
+         * @return the value as text.
+         * @since 1.0.0
+         */
+        override fun toString(): String = "Unreadable"
+    }
 }

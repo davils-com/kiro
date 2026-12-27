@@ -18,21 +18,27 @@
 
 #include "shown.h"
 
+#include <cstdint>
 #include <deque>
 #include <memory>
 #include <mutex>
 #include <string>
-#include <utility>
 
 namespace kiro::toast {
 
 class Recent {
 public:
-    void keep(const std::wstring& tag, std::shared_ptr<Shown> toast);
+    void keep(const std::wstring& tag, std::int64_t number, std::shared_ptr<Shown> toast);
     void drop(const std::wstring& tag);
+    [[nodiscard]] bool drop(std::int64_t number);
+    [[nodiscard]] bool holds(std::int64_t number);
 
 private:
-    using Entry = std::pair<std::wstring, std::shared_ptr<Shown>>;
+    struct Entry {
+        std::wstring tag;
+        std::int64_t number = 0;
+        std::shared_ptr<Shown> toast;
+    };
 
     std::mutex lock;
     std::deque<Entry> entries;

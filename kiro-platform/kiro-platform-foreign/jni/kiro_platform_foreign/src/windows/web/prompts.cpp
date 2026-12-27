@@ -50,6 +50,15 @@ void Prompts::connect(ICoreWebView2* page) {
     listen<ICoreWebView2PermissionRequestedEventHandler>(
         page, &ICoreWebView2::add_PermissionRequested,
         [this](ICoreWebView2*, ICoreWebView2PermissionRequestedEventArgs* args) { onWish(args); });
+    ComPtr<ICoreWebView2_27> screen;
+    if (SUCCEEDED(page->QueryInterface(IID_PPV_ARGS(&screen)))) {
+        listen<ICoreWebView2ScreenCaptureStartingEventHandler>(
+            screen.Get(), &ICoreWebView2_27::add_ScreenCaptureStarting,
+            [](ICoreWebView2*, ICoreWebView2ScreenCaptureStartingEventArgs* args) {
+                must(args->put_Cancel(TRUE));
+                must(args->put_Handled(TRUE));
+            });
+    }
 }
 
 void Prompts::onDialog(ICoreWebView2ScriptDialogOpeningEventArgs* args) {

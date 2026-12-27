@@ -92,39 +92,39 @@ public class Win32System(
     }
 
     override fun followSessions(window: MessageWindow): AutoCloseable? {
-        val isRegistered = isNativeAllowed &&
-            Foreign.integer(wts("WTSRegisterSessionNotification"), listOf(window.handle, THIS_SESSION)) != 0
-        val unregister = AutoCloseable { Foreign.run(wts("WTSUnRegisterSessionNotification"), listOf(window.handle)) }
-        return unregister.takeIf { isRegistered }
+        val end = answered { wts("WTSUnRegisterSessionNotification") } ?: return null
+        val status = answered {
+            Foreign.integer(wts("WTSRegisterSessionNotification"), listOf(window.handle, THIS_SESSION))
+        }
+        return AutoCloseable { Foreign.run(end, listOf(window.handle)) }.takeIf { status != null && status != 0 }
     }
 
     override fun followSuspend(window: MessageWindow): AutoCloseable? {
-        if (!isNativeAllowed) return null
-        val arguments = listOf(window.handle, WINDOW_HANDLE)
-        val registration = Foreign.pointer(user("RegisterSuspendResumeNotification"), arguments)
-        val unregister = AutoCloseable {
-            Foreign.run(user("UnregisterSuspendResumeNotification"), listOf(registration))
+        val end = answered { user("UnregisterSuspendResumeNotification") } ?: return null
+        val registration = answered {
+            Foreign.pointer(user("RegisterSuspendResumeNotification"), listOf(window.handle, WINDOW_HANDLE))
         }
-        return unregister.takeIf { registration.address() != 0L }
+        val found = registration?.takeIf { handle -> handle.address() != 0L }
+        return found?.let { handle -> AutoCloseable { Foreign.run(end, listOf(handle)) } }
     }
 
     override fun powerRequest(reason: String): PowerRequest? {
         WindowsSystem.checkReason(reason)
-        if (!isNativeAllowed) return null
-        val request = Arena.ofConfined().use { arena ->
-            val context = arena.allocate(REASON_SIZE, ValueLayout.ADDRESS.byteAlignment())
-            context.set(ValueLayout.JAVA_INT, Int.SIZE_BYTES.toLong(), SIMPLE_STRING)
-            context.set(ValueLayout.ADDRESS, REASON_TEXT, arena.allocateFrom(reason, Charsets.UTF_16LE))
-            Foreign.pointer(kernel("PowerCreateRequest"), listOf(context))
-        }
+        val request = answered {
+            Arena.ofConfined().use { arena ->
+                val context = arena.allocate(REASON_SIZE, ValueLayout.ADDRESS.byteAlignment())
+                context.set(ValueLayout.JAVA_INT, Int.SIZE_BYTES.toLong(), SIMPLE_STRING)
+                context.set(ValueLayout.ADDRESS, REASON_TEXT, arena.allocateFrom(reason, Charsets.UTF_16LE))
+                Foreign.pointer(kernel("PowerCreateRequest"), listOf(context))
+            }
+        } ?: return null
         val isCreated = request.address() != INVALID_HANDLE && request.address() != 0L
         return request.takeIf { isCreated }?.let(::Win32PowerRequest)
     }
 
     override fun blockShutdown(window: MessageWindow, reason: String): AutoCloseable? {
         WindowsSystem.checkReason(reason)
-        if (!isNativeAllowed) return null
-        val created = isolated {
+        val created = answered {
             window.onThread {
                 Arena.ofConfined().use { arena ->
                     val text = arena.allocateFrom(reason, Charsets.UTF_16LE)
@@ -132,7 +132,7 @@ public class Win32System(
                 }
             }
         }
-        val isCreated = created.getOrNull()?.let { status -> status != 0 } == true
+        val isCreated = created?.let { status -> status != 0 } == true
         val destroy = AutoCloseable {
             val function = user("ShutdownBlockReasonDestroy")
             val _ = isolated { window.onThread { Foreign.integer(function, listOf(window.handle)) } }
@@ -141,14 +141,15 @@ public class Win32System(
     }
 
     override fun followNetwork(listener: (NetworkHint) -> Unit): AutoCloseable? {
-        if (!isNativeAllowed) return null
         val id = ids.incrementAndGet()
         listeners[id] = listener
-        val handle = Arena.ofConfined().use { arena ->
-            val target = arena.allocate(ValueLayout.ADDRESS)
-            val arguments = listOf(changed, MemorySegment.ofAddress(id), TRUE, target)
-            val status = Foreign.integer(network("NotifyNetworkConnectivityHintChange"), arguments)
-            target.get(ValueLayout.ADDRESS, 0).takeIf { status == NO_ERROR }
+        val handle = answered {
+            Arena.ofConfined().use { arena ->
+                val target = arena.allocate(ValueLayout.ADDRESS)
+                val arguments = listOf(changed, MemorySegment.ofAddress(id), TRUE, target)
+                val status = Foreign.integer(network("NotifyNetworkConnectivityHintChange"), arguments)
+                target.get(ValueLayout.ADDRESS, 0).takeIf { status == NO_ERROR }
+            }
         }
         if (handle == null) {
             val _ = listeners.remove(id)
@@ -162,13 +163,12 @@ public class Win32System(
     }
 
     override fun allowForeground(processId: Int): Boolean {
-        if (!isNativeAllowed) return false
-        return Foreign.integer(user("AllowSetForegroundWindow"), listOf(processId)) != 0
+        val status = answered { Foreign.integer(user("AllowSetForegroundWindow"), listOf(processId)) }
+        return status != null && status != 0
     }
 
-    override fun timeZone(): String? {
-        if (!isNativeAllowed) return null
-        return Arena.ofConfined().use { arena ->
+    override fun timeZone(): String? = answered {
+        Arena.ofConfined().use { arena ->
             val info = arena.allocate(ZONE_SIZE, Int.SIZE_BYTES.toLong())
             val found = Foreign.integer(kernel("GetDynamicTimeZoneInformation"), listOf(info))
             val key = info.asSlice(ZONE_KEY, ZONE_KEY_SIZE).getString(0, Charsets.UTF_16LE)
@@ -177,9 +177,8 @@ public class Win32System(
         }
     }
 
-    override fun locale(): SystemLocale? {
-        if (!isNativeAllowed) return null
-        return Arena.ofConfined().use { arena ->
+    override fun locale(): SystemLocale? = answered {
+        Arena.ofConfined().use { arena ->
             val name = arena.allocate(LOCALE_NAME_MAX_LENGTH * WIDE)
             val length = Foreign.integer(kernel("GetUserDefaultLocaleName"), listOf(name, LOCALE_NAME_MAX_LENGTH))
             val locale = name.getString(0, Charsets.UTF_16LE).takeIf { length > 0 }
@@ -191,6 +190,11 @@ public class Win32System(
     }
 
     override fun toString(): String = "Win32System(listeners=${listeners.size})"
+
+    private fun <T : Any> answered(call: () -> T?): T? {
+        if (!isNativeAllowed) return null
+        return isolated(call).getOrNull()
+    }
 
     private fun languagesOf(arena: Arena): List<String> {
         val count = arena.allocate(ValueLayout.JAVA_INT)

@@ -50,6 +50,7 @@ public class DispatchQueue private constructor(public val queue: MemorySegment) 
      * @return whether the action was queued, `false` once the queue is closed or too many actions wait.
      * @since 1.0.0
      */
+    @Synchronized
     public fun async(isRequired: Boolean = false, action: () -> Unit): Boolean {
         val isFull = pending.size >= MAX_PENDING && !isRequired
         if (isClosed || isFull) return false

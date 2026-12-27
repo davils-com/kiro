@@ -32,7 +32,7 @@ public class PortalResponse(public val code: Int, public val results: Map<String
     override fun toString(): String = "PortalResponse(code=$code)"
 
     /**
-     * The codes of a response and the one that stands for no portal.
+     * The codes of a response and the ones that stand for no portal and for no answer.
      *
      * @since 1.0.0
      */
@@ -57,5 +57,13 @@ public class PortalResponse(public val code: Int, public val results: Map<String
          * @since 1.0.0
          */
         public val Missing: PortalResponse = PortalResponse(code = -1, results = emptyMap())
+
+        /**
+         * The answer when the portal took the request, but the connection ended or the answer was unreadable or larger
+         * than the connection takes. The person may have decided already, so nobody should ask again another way.
+         *
+         * @since 1.0.0
+         */
+        public val Lost: PortalResponse = PortalResponse(code = -2, results = emptyMap())
     }
 }

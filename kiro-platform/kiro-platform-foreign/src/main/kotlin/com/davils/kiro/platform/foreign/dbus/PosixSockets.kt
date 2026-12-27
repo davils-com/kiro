@@ -56,23 +56,29 @@ private const val NO_SIGNAL: Int = 0x1022
 
 private const val MAX_RETRIES: Int = 64
 
+private const val CONNECT_SECONDS: Long = 3
+
+private const val TIME_SIZE: Long = 16
+
 @DavilsPlatformBinding
 internal object PosixSockets {
     val layout: SocketLayout? = SocketLayout.of(System.getProperty("os.name"))
 
     private val lookup: SymbolLookup by lazy { Linker.nativeLinker().defaultLookup() }
 
-    fun connect(path: String): Int {
+    fun connect(path: String, seconds: Long = CONNECT_SECONDS): Int {
         val layout = required()
         val fd = opened(layout)
+        limitSending(layout, fd, seconds)
         val connected = Arena.ofConfined().use { arena ->
             val address = addressOf(arena, layout, path)
-            retried { Foreign.checked(function("connect"), listOf(fd, address, layout.addressSize.toInt())) }
+            connected { Foreign.checked(function("connect"), listOf(fd, address, layout.addressSize.toInt())) }
         }
         if (connected.value != 0) {
             close(fd)
             throw DbusException("The socket refused the connection")
         }
+        limitSending(layout, fd, 0)
         return fd
     }
 
@@ -187,6 +193,15 @@ internal object PosixSockets {
         }
     }
 
+    private fun limitSending(layout: SocketLayout, fd: Int, seconds: Long) {
+        Arena.ofConfined().use { arena ->
+            val time = arena.allocate(TIME_SIZE, Long.SIZE_BYTES.toLong())
+            time.set(ValueLayout.JAVA_LONG, 0, seconds)
+            val arguments = listOf(fd, layout.socketLevel, layout.sendTimeout, time, TIME_SIZE.toInt())
+            val _ = Foreign.integer(function("setsockopt"), arguments)
+        }
+    }
+
     private fun addressOf(arena: Arena, layout: SocketLayout, path: String): MemorySegment {
         val bytes = path.encodeToByteArray()
         val isFitting = bytes.size < layout.pathSize && 0.toByte() !in bytes
@@ -230,10 +245,12 @@ internal object PosixSockets {
         return message.get(ValueLayout.JAVA_INT, offset).toLong()
     }
 
-    private fun retried(call: () -> ForeignResult): ForeignResult {
-        val results = generateSequence(call()) { found -> found.takeIf(::isRetried)?.let { call() } }
+    private fun connected(call: () -> ForeignResult): ForeignResult {
+        val results = generateSequence(call()) { found -> found.takeIf(::isInterrupted)?.let { call() } }
         return results.take(MAX_RETRIES).last()
     }
+
+    private fun isInterrupted(result: ForeignResult): Boolean = result.value < 0 && result.error == INTERRUPTED
 
     private fun required(): SocketLayout = layout ?: throw DbusException("This system has no sockets of Unix")
 

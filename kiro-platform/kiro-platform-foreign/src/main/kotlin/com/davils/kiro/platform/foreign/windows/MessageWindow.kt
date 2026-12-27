@@ -20,6 +20,8 @@ package com.davils.kiro.platform.foreign.windows
 
 import com.davils.kore.core.annotation.DavilsInternal
 import java.lang.foreign.MemorySegment
+import java.util.concurrent.CompletableFuture
+import kotlin.time.Duration
 
 /**
  * A window that only receives messages, with a thread of its own that runs its message loop.
@@ -52,6 +54,16 @@ public interface MessageWindow : AutoCloseable {
      * @since 1.0.0
      */
     public fun <T> onThread(action: () -> T): T
+
+    /**
+     * Waits on the thread of the window within a message until something is done, and meanwhile runs the actions of
+     * [onThread], so that nobody waits for a thread that waits itself.
+     *
+     * @param done what is waited for.
+     * @param limit how long to wait at most.
+     * @since 1.0.0
+     */
+    public fun serveUntil(done: CompletableFuture<*>, limit: Duration)
 
     /**
      * Ends the message loop, destroys the window and unregisters its class, waiting a bounded time for the thread.

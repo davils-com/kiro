@@ -29,6 +29,8 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 namespace kiro::web {
 
@@ -42,6 +44,8 @@ public:
     void clean();
 
 private:
+    using Key = std::pair<std::uint32_t, std::uint32_t>;
+
     using Action = void (Browser::*)(Reader& reader);
 
     [[nodiscard]] static const std::unordered_map<Command, Action>& actions();
@@ -63,6 +67,7 @@ private:
     void granted(Reader& reader);
     void attach(Reader& reader);
     void place(Reader& reader);
+    void keep(Reader& reader);
 
     template <class Interface, class Function> [[nodiscard]] ComPtr<Interface> awaited(Function function);
 
@@ -74,6 +79,7 @@ private:
     void connect();
     void onChange();
     void onWatch(HRESULT result);
+    void onKey(ICoreWebView2AcceleratorKeyPressedEventArgs* args);
     void fail(HRESULT result);
 
     Line& line;
@@ -86,6 +92,7 @@ private:
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2> view;
     std::wstring script;
+    std::vector<Key> kept;
     std::uint32_t flags = 0;
     int awaiting = 0;
     bool isReady = false;

@@ -37,10 +37,12 @@ internal class SourcePlace(private val bytes: NativeBytes) {
         place.set(to)
     }
 
-    fun give(into: MemorySegment, taking: (Int) -> Boolean): Boolean {
+    fun read(at: Long, into: MemorySegment): Int = bytes.read(at = at, into = into)
+
+    fun give(into: MemorySegment, taking: (Long, Int) -> Boolean): Boolean {
         val at = place.get()
-        val count = bytes.read(at = at, into = into)
-        val isTaken = count > 0 && taking(count)
+        val count = read(at = at, into = into)
+        val isTaken = count > 0 && taking(at, count)
         if (isTaken) place.compareAndSet(at, at + count)
         return count > 0
     }

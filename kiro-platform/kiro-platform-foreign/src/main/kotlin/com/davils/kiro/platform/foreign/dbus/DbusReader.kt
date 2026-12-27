@@ -32,18 +32,6 @@ private const val BYTE_MASK: Int = 0xFF
 
 private const val MAX_VARIANTS: Int = 4
 
-private val HeaderTypes: Map<Int, String> = mapOf(
-    DbusMessage.PATH to "o",
-    DbusMessage.INTERFACE to "s",
-    DbusMessage.MEMBER to "s",
-    DbusMessage.ERROR_NAME to "s",
-    DbusMessage.REPLY_SERIAL to "u",
-    DbusMessage.DESTINATION to "s",
-    DbusMessage.SENDER to "s",
-    DbusMessage.SIGNATURE to "g",
-    DbusMessage.UNIX_FDS to "u",
-)
-
 /**
  * Reads values in the order and the alignment of the bus. A length that leaves the message is refused, and so is a
  * value that lies deeper than [DbusSignature.MAX_DEPTH] containers.
@@ -235,7 +223,8 @@ public class DbusReader(bytes: ByteArray, order: ByteOrder) {
     }
 
     /**
-     * Reads the fields of a header. A field Kiro does not know is skipped, a known one of another type is refused.
+     * Reads the fields of a header. A field Kiro does not know is passed over without a look at its value, a
+     * known one of another type is refused.
      *
      * @return the known fields by their code.
      * @throws DbusException if a field breaks the protocol.
@@ -245,18 +234,7 @@ public class DbusReader(bytes: ByteArray, order: ByteOrder) {
         val length = int()
         align(STRUCT)
         val end = endOf(length)
-        return buildMap {
-            while (buffer.position() < end) {
-                align(STRUCT)
-                val code = byte() and BYTE_MASK
-                val type = signature()
-                val expected = HeaderTypes[code]
-                if (expected != null && expected != type) throw DbusException("A header field has another type")
-                if (!DbusSignature.isSingle(type)) throw DbusException("A header field has no complete type")
-                val value = typed(type, 1)
-                if (expected != null && value != null) this[code] = value
-            }
-        }
+        return DbusFields(source = Buffered(buffer), order = buffer.order()).read(end.toLong())
     }
 
     /**
@@ -353,6 +331,31 @@ public class DbusReader(bytes: ByteArray, order: ByteOrder) {
 
     private fun ensure(count: Int) {
         if (count > buffer.remaining()) throw DbusException("A message ends too early")
+    }
+
+    private class Buffered(private val buffer: ByteBuffer) : DbusSource {
+        override val position: Long get() = buffer.position().toLong()
+
+        override fun byte(): Int {
+            ensure(1)
+            return buffer.get().toInt() and BYTE_MASK
+        }
+
+        override fun take(count: Int): ByteArray {
+            ensure(count.toLong())
+            val bytes = ByteArray(count)
+            buffer.get(bytes)
+            return bytes
+        }
+
+        override fun pass(count: Long) {
+            ensure(count)
+            buffer.position(buffer.position() + count.toInt())
+        }
+
+        private fun ensure(count: Long) {
+            if (count > buffer.remaining()) throw DbusException("A header field is longer than its message")
+        }
     }
 
     private enum class Container(val code: Char) {

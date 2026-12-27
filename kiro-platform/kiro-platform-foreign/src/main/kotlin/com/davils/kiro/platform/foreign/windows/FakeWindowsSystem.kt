@@ -27,11 +27,12 @@ import java.util.concurrent.CopyOnWriteArrayList
 /**
  * A [WindowsSystem] for tests that records what was asked and lets a test send what Windows would.
  *
+ * @param hasThreads whether its windows run on threads of their own, as those of Windows do.
  * @constructor Creates the system; it allows everything until [isRefusing] is set.
  * @since 1.0.0
  */
 @DavilsInternal
-public class FakeWindowsSystem : WindowsSystem {
+public class FakeWindowsSystem(private val hasThreads: Boolean = false) : WindowsSystem {
     private val opened: MutableList<FakeMessageWindow> = CopyOnWriteArrayList()
     private val requests: MutableList<FakePowerRequest> = CopyOnWriteArrayList()
     private val networks: MutableSet<(NetworkHint) -> Unit> = ConcurrentHashMap.newKeySet()
@@ -47,6 +48,14 @@ public class FakeWindowsSystem : WindowsSystem {
      */
     @Volatile
     public var isRefusing: Boolean = false
+
+    /**
+     * Whether [followNetwork] works, which it does not before Windows 10 version 2004.
+     *
+     * @since 1.0.0
+     */
+    @Volatile
+    public var isTellingNetwork: Boolean = true
 
     /**
      * The name of the time zone [timeZone] answers.
@@ -127,7 +136,8 @@ public class FakeWindowsSystem : WindowsSystem {
     override fun window(name: String, scope: WindowScope, handler: MessageHandler): MessageWindow? {
         WindowsSystem.checkReason(name)
         if (isRefusing) return null
-        return FakeMessageWindow(name = name, scope = scope, handler = handler).also(opened::add)
+        val window = FakeMessageWindow(name = name, scope = scope, handler = handler, hasThread = hasThreads)
+        return window.also(opened::add)
     }
 
     override fun followSessions(window: MessageWindow): AutoCloseable? = followed(window, sessionWindows)
@@ -144,12 +154,12 @@ public class FakeWindowsSystem : WindowsSystem {
     override fun blockShutdown(window: MessageWindow, reason: String): AutoCloseable? {
         WindowsSystem.checkReason(reason)
         if (isRefusing || window.scope() != WindowScope.TopLevel || !window.isOpen) return null
-        blocks[window] = reason
-        return AutoCloseable { val _ = blocks.remove(window) }
+        window.onThread { blocks[window] = reason }
+        return AutoCloseable { val _ = isolated { window.onThread { blocks.remove(window) } } }
     }
 
     override fun followNetwork(listener: (NetworkHint) -> Unit): AutoCloseable? {
-        if (isRefusing) return null
+        if (isRefusing || !isTellingNetwork) return null
         networks += listener
         return AutoCloseable { networks -= listener }
     }

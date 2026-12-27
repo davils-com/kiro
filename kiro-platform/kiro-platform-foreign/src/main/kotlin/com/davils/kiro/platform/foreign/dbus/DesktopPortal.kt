@@ -37,6 +37,7 @@ private const val REQUEST: String = "org.freedesktop.portal.Request"
 private const val RESPONSE: String = "Response"
 private const val TOKEN: String = "handle_token"
 private const val INBOX: Int = 16
+private const val MAX_ANSWER: Int = 16_777_216
 private const val MATCH: String = "type='signal',sender='$PORTAL',interface='$REQUEST',member='$RESPONSE'"
 
 private val absences: Set<String> = setOf(
@@ -71,18 +72,23 @@ public class DesktopPortal(
      * Asks the person and waits for the answer.
      *
      * @param request what to ask for.
-     * @return the answer, [PortalResponse.Missing] without a portal for it, or `null` when the bus cannot be reached,
-     * the request is refused, the connection ends or the time runs out.
+     * @return the answer, [PortalResponse.Missing] without a portal for it, [PortalResponse.Lost] when the portal took
+     * the request but its answer never arrived whole, or `null` when the bus cannot be reached, the request is refused
+     * or the time runs out.
      * @since 1.0.0
      */
     public suspend fun ask(request: PortalRequest): PortalResponse? {
-        val connection = DbusConnection.open(path = bus, dispatcher = dispatcher, timeout = busTimeout) ?: return null
+        val opened = DbusConnection.open(path = bus, dispatcher = dispatcher, timeout = busTimeout, limit = MAX_ANSWER)
+        val connection = opened ?: return null
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
         val signals = Channel<DbusMessage>(INBOX, onUndeliveredElement = DbusMessage::closeFds)
         try {
-            connection.listen(scope = scope, onClosed = { val _ = signals.close() }) { message ->
-                if (!signals.trySend(message).isSuccess) message.closeFds()
+            val hear = { message: DbusMessage ->
+                val isTaken = isResponse(message) && signals.trySend(message).isSuccess
+                if (!isTaken) message.closeFds()
             }
+            val close = { val _ = signals.close() }
+            connection.listen(scope = scope, onClosed = close, onSkipped = hear, onSignal = hear)
             val answer = attempted { asked(connection = connection, signals = signals, request = request) }
             return answer.getOrNull()
         } finally {
@@ -118,15 +124,18 @@ public class DesktopPortal(
         return withTimeoutOrNull(responseTimeout) { awaited(signals = signals, paths = paths, portal = portal) }
     }
 
-    private suspend fun awaited(signals: Channel<DbusMessage>, paths: Set<String>, portal: String): PortalResponse? {
+    private suspend fun awaited(signals: Channel<DbusMessage>, paths: Set<String>, portal: String): PortalResponse {
         for (message in signals) {
-            val isAnswer = message.sender == portal && message.path in paths && message.member == RESPONSE
-            val answer = responseOf(message).takeIf { isAnswer && message.interfaceName == REQUEST }
+            val isAnswer = message.sender == portal && message.path in paths
+            val answer = message.takeIf { isAnswer }?.let { found -> responseOf(found) ?: PortalResponse.Lost }
             message.closeFds()
             if (answer != null) return answer
         }
-        return null
+        return PortalResponse.Lost
     }
+
+    private fun isResponse(message: DbusMessage): Boolean =
+        message.interfaceName == REQUEST && message.member == RESPONSE
 
     private suspend fun responseOf(message: DbusMessage): PortalResponse? = read(message) {
         val reader = reader()

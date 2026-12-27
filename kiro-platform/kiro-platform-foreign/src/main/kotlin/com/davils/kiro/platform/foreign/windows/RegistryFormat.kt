@@ -19,6 +19,7 @@
 package com.davils.kiro.platform.foreign.windows
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.failure.isolated
 
 /**
  * The bounds and the encoding of keys, names and values of the registry, as `winreg.h` and the limits of the
@@ -84,11 +85,21 @@ public object RegistryFormat {
      */
     public const val MAX_NAME: Int = 16_383
 
+    internal const val SUCCESS: Int = 0
+
+    internal const val NOT_FOUND: Int = 2
+
+    internal const val MORE_DATA: Int = 234
+
+    internal const val UNSUPPORTED_TYPE: Int = 1_630
+
     private const val NUMBER_SIZE: Int = 4
 
     private const val BYTE_BITS: Int = 8
 
     private const val BYTE_MASK: Int = 0xFF
+
+    private val Unfit: Set<Int> = setOf(MORE_DATA, UNSUPPORTED_TYPE)
 
     private val decoders: Map<Int, (ByteArray) -> RegistryValue> = mapOf(
         TEXT to { bytes -> RegistryValue.Text(decodedText(bytes)) },
@@ -117,7 +128,8 @@ public object RegistryFormat {
      *
      * @param value the value.
      * @return the kind and the bytes.
-     * @throws IllegalArgumentException if a text holds a null character or the bytes are larger than [MAX_DATA].
+     * @throws IllegalArgumentException if a text holds a null character, the bytes are larger than [MAX_DATA] or the
+     *   value is [RegistryValue.Unreadable].
      * @since 1.0.0
      */
     public fun encoded(value: RegistryValue): Pair<Int, ByteArray> {
@@ -125,6 +137,7 @@ public object RegistryFormat {
             is RegistryValue.Text -> TEXT to textOf(value.value)
             is RegistryValue.Number -> NUMBER to bytesOf(value.value)
             is RegistryValue.Binary -> BINARY to value.bytes
+            RegistryValue.Unreadable -> throw IllegalArgumentException("A value of the registry cannot be read")
         }
         require(encoded.second.size <= MAX_DATA) { "A value of the registry is too large" }
         return encoded
@@ -143,6 +156,13 @@ public object RegistryFormat {
         check(bytes.size <= MAX_DATA) { "A value of the registry is too large" }
         val decode = decoders[type] ?: error("A value of the registry has another kind")
         return decode(bytes)
+    }
+
+    internal fun found(status: Int, type: Int, bytes: () -> ByteArray): RegistryValue? {
+        if (status == NOT_FOUND) return null
+        check(status == SUCCESS || status in Unfit) { "The registry refused to read a value" }
+        val read = isolated { bytes.takeIf { status == SUCCESS }?.let { found -> decoded(type, found()) } }
+        return read.getOrNull() ?: RegistryValue.Unreadable
     }
 
     private fun bytesOf(number: Int): ByteArray =

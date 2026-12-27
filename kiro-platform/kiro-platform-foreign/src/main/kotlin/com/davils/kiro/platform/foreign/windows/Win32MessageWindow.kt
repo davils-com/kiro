@@ -28,9 +28,6 @@ import java.lang.foreign.SymbolLookup
 import java.lang.foreign.ValueLayout
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ExecutionException
-import java.util.concurrent.FutureTask
-import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -60,8 +57,6 @@ private const val NO_ACTIVATE: Int = 0x0800_0000
 
 private const val POPUP: Int = Int.MIN_VALUE
 
-private const val MAX_ACTIONS: Int = 64
-
 @DavilsInternal
 @DavilsPlatformBinding
 internal class Win32MessageWindow private constructor(
@@ -72,7 +67,7 @@ internal class Win32MessageWindow private constructor(
 ) : MessageWindow {
     private val className: String = "Kiro.MessageWindow.${counter.incrementAndGet()}"
     private val started: CompletableFuture<MemorySegment> = CompletableFuture()
-    private val actions: LinkedBlockingQueue<FutureTask<*>> = LinkedBlockingQueue(MAX_ACTIONS)
+    private val actions: WindowActions = WindowActions()
     private val closing: AtomicBoolean = AtomicBoolean(false)
     private val thread: Thread = Thread(::loop, "kiro-message-window").apply { isDaemon = true }
 
@@ -89,20 +84,14 @@ internal class Win32MessageWindow private constructor(
     override fun <T> onThread(action: () -> T): T {
         if (Thread.currentThread() == thread) return action()
         check(isOpen) { "The window is closed" }
-        val task = FutureTask(action)
-        check(actions.offer(task)) { "The window has too many actions waiting" }
-        val posted = Foreign.integer(user("PostMessageW"), listOf(window, RUN, 0L, 0L))
-        if (posted == 0) {
-            val _ = actions.remove(task)
-            error("The window refused an action")
-        }
-        val done = runCatching { task.get(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS) }
-        val failure = done.exceptionOrNull() ?: return done.getOrThrow()
-        val _ = task.cancel(false)
-        val cause = (failure as? ExecutionException)?.cause
-        if (cause != null) throw cause
-        error("The window did not run an action in time")
+        return actions.run(
+            limit = timeout,
+            wake = { Foreign.integer(user("PostMessageW"), listOf(window, RUN, 0L, 0L)) != 0 },
+            action = action,
+        )
     }
+
+    override fun serveUntil(done: CompletableFuture<*>, limit: Duration) = actions.serveUntil(done, limit)
 
     override fun close() {
         if (!closing.compareAndSet(false, true)) return
@@ -115,7 +104,7 @@ internal class Win32MessageWindow private constructor(
 
     private fun answer(message: Int, wParam: Long, lParam: Long): Long? {
         if (message != RUN) return handler.handle(message, wParam, lParam)
-        generateSequence { actions.poll() }.forEach(FutureTask<*>::run)
+        actions.serve()
         return 0L
     }
 
@@ -138,7 +127,7 @@ internal class Win32MessageWindow private constructor(
             val _ = Foreign.integer(user("UnregisterClassW"), listOf(wideClass, module))
         }
         closing.set(true)
-        generateSequence { actions.poll() }.forEach { task -> task.cancel(false) }
+        actions.cancel()
     }
 
     private fun register(arena: Arena, module: MemorySegment, wideClass: MemorySegment): Boolean {

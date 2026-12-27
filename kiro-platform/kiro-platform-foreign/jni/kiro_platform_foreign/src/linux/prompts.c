@@ -41,6 +41,7 @@ static WebKitWebView* page;
 static Pending* dialogs;
 static Pending* wishes;
 static WebKitOptionMenu* menu;
+static guint32 menus;
 static gboolean is_leaving;
 
 static void prompts_dismiss(gpointer data) {
@@ -103,6 +104,9 @@ static guint8 prompts_wish(WebKitPermissionRequest* request) {
         return 0;
     }
     WebKitUserMediaPermissionRequest* media = WEBKIT_USER_MEDIA_PERMISSION_REQUEST(request);
+    if (webkit_user_media_permission_is_for_display_device(media)) {
+        return 0;
+    }
     const int camera = webkit_user_media_permission_is_for_video_device(media) ? WISH_CAMERA : 0;
     const int microphone = webkit_user_media_permission_is_for_audio_device(media) ? WISH_MICROPHONE : 0;
     return (guint8)(camera | microphone);
@@ -169,7 +173,9 @@ static gboolean prompts_opened(WebKitWebView* view, WebKitOptionMenu* opened, Gd
     g_set_object(&menu, opened);
     g_signal_connect(opened, "close", G_CALLBACK(prompts_closed), NULL);
     const guint count = MIN(webkit_option_menu_get_n_items(opened), OPTIONS_MOST);
+    menus += 1;
     GByteArray* message = message_new(EVENT_MENU);
+    message_number(message, menus);
     message_number(message, (guint32)area->x);
     message_number(message, (guint32)area->y);
     message_number(message, (guint32)area->width);
@@ -183,8 +189,9 @@ static gboolean prompts_opened(WebKitWebView* view, WebKitOptionMenu* opened, Gd
 }
 
 gboolean prompts_chosen(Reader* reader) {
+    const guint32 id = reader_number(reader);
     const guint32 index = reader_number(reader);
-    if (menu == NULL) {
+    if (menu == NULL || id != menus) {
         return TRUE;
     }
     if (index != NOTHING && index < webkit_option_menu_get_n_items(menu)) {

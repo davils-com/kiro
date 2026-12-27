@@ -26,10 +26,6 @@ import java.lang.foreign.MemorySegment
 import java.lang.foreign.SymbolLookup
 import java.lang.foreign.ValueLayout
 
-private const val SUCCESS: Int = 0
-
-private const val NOT_FOUND: Int = 2
-
 private const val TYPES: Int = 0x0000_001E
 
 private const val VIEW_64: Int = 0x0001_0000
@@ -57,7 +53,7 @@ public object WindowsRegistry : Registry {
             val arguments = listOf(currentUser(), arena.wide(key), arena.wide(name), type, data, bytes.size)
             Foreign.integer(function("RegSetKeyValueW"), arguments)
         }
-        check(status == SUCCESS) { "The registry refused to write a value" }
+        check(status == RegistryFormat.SUCCESS) { "The registry refused to write a value" }
     }
 
     override fun delete(key: String, name: String): Boolean {
@@ -65,8 +61,9 @@ public object WindowsRegistry : Registry {
         val status = Arena.ofConfined().use { arena ->
             Foreign.integer(function("RegDeleteKeyValueW"), listOf(currentUser(), arena.wide(key), arena.wide(name)))
         }
-        check(status == SUCCESS || status == NOT_FOUND) { "The registry refused to delete a value" }
-        return status == SUCCESS
+        val isGone = status == RegistryFormat.SUCCESS || status == RegistryFormat.NOT_FOUND
+        check(isGone) { "The registry refused to delete a value" }
+        return status == RegistryFormat.SUCCESS
     }
 
     private fun readIn(arena: Arena, root: RegistryRoot, key: String, name: String): RegistryValue? {
@@ -76,11 +73,10 @@ public object WindowsRegistry : Registry {
         val data = arena.allocate(RegistryFormat.MAX_DATA.toLong())
         val arguments = listOf(rootOf(root), arena.wide(key), arena.wide(name), TYPES or VIEW_64, type, data, size)
         val status = Foreign.integer(function("RegGetValueW"), arguments)
-        if (status == NOT_FOUND) return null
-        check(status == SUCCESS) { "The registry refused to read a value" }
-        val length = size.get(ValueLayout.JAVA_INT, 0).toLong()
-        val bytes = data.asSlice(0, length).toArray(ValueLayout.JAVA_BYTE)
-        return RegistryFormat.decoded(type.get(ValueLayout.JAVA_INT, 0), bytes)
+        return RegistryFormat.found(status = status, type = type.get(ValueLayout.JAVA_INT, 0)) {
+            val length = size.get(ValueLayout.JAVA_INT, 0).toLong()
+            data.asSlice(0, length).toArray(ValueLayout.JAVA_BYTE)
+        }
     }
 
     private fun currentUser(): MemorySegment = rootOf(RegistryRoot.CurrentUser)

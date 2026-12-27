@@ -17,9 +17,11 @@
 #include "browser.h"
 
 #include <WebView2EnvironmentOptions.h>
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cmath>
+#include <utility>
 
 namespace kiro::web {
 
@@ -29,6 +31,14 @@ constexpr std::uint32_t SCRIPT = 1;
 constexpr std::uint32_t INSPECTABLE = 2;
 constexpr double LARGEST_ZOOM = 32;
 constexpr const wchar_t* OLDEST = L"125.0.2535.41";
+constexpr std::uint32_t MOST_KEYS = 256;
+constexpr auto HELD = std::to_array<std::pair<int, std::uint32_t>>({
+    {VK_SHIFT, 1},
+    {VK_CONTROL, 2},
+    {VK_MENU, 4},
+    {VK_LWIN, 8},
+    {VK_RWIN, 8},
+});
 constexpr const wchar_t* SCHEME = L"kiro";
 
 BOOL toBool(bool value) {
@@ -55,10 +65,31 @@ ComPtr<ICoreWebView2EnvironmentOptions> optionsOf(const std::wstring& arguments)
 }
 
 Failure failureOf(HRESULT result) {
-    bool const isInUse = result == HRESULT_FROM_WIN32(ERROR_INVALID_STATE) ||
-                         result == HRESULT_FROM_WIN32(ERROR_BUSY) ||
-                         result == HRESULT_FROM_WIN32(ERROR_SHARING_VIOLATION);
-    return isInUse ? Failure::InUse : Failure::Broken;
+    std::array const taken{
+        HRESULT_FROM_WIN32(ERROR_INVALID_STATE),
+        HRESULT_FROM_WIN32(ERROR_BUSY),
+        HRESULT_FROM_WIN32(ERROR_SHARING_VIOLATION),
+    };
+    std::array const missing{
+        HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND),
+        HRESULT_FROM_WIN32(ERROR_PRODUCT_UNINSTALLED),
+        HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED),
+        REGDB_E_CLASSNOTREG,
+        E_NOINTERFACE,
+        E_NOTIMPL,
+    };
+    if (std::ranges::find(taken, result) != taken.end()) {
+        return Failure::InUse;
+    }
+    return std::ranges::find(missing, result) != missing.end() ? Failure::Broken : Failure::Crashed;
+}
+
+std::uint32_t held() {
+    std::uint32_t mask = 0;
+    for (auto const& [key, value] : HELD) {
+        mask |= GetKeyState(key) < 0 ? value : 0;
+    }
+    return mask;
 }
 
 Area areaOf(Reader& reader) {
@@ -82,7 +113,7 @@ const std::unordered_map<Command, Browser::Action>& Browser::actions() {
         {Command::Focus, &Browser::focus},       {Command::Decided, &Browser::decided},
         {Command::Answered, &Browser::answered}, {Command::Served, &Browser::served},
         {Command::Granted, &Browser::granted},   {Command::Attach, &Browser::attach},
-        {Command::Place, &Browser::place},
+        {Command::Place, &Browser::place},       {Command::Keep, &Browser::keep},
     };
     return known;
 }
@@ -132,7 +163,13 @@ void Browser::open(Reader& reader) {
     if (isRelayed || !reader.isDone()) {
         throw Broken(E_INVALIDARG);
     }
-    create(arguments, folder.emplace(stored).path());
+    try {
+        folder.emplace(stored);
+    } catch (const Broken& problem) {
+        line.fail(Failure::NotLoaded, "The folder of the profile: Windows result " + std::to_string(problem.code()));
+        return;
+    }
+    create(arguments, folder->path());
 }
 
 void Browser::create(const std::wstring& arguments, const std::filesystem::path& place) {
@@ -231,6 +268,7 @@ void Browser::configure(ICoreWebView2* page) const {
 
 void Browser::connect() {
     ICoreWebView2Controller* const frame = controller.Get();
+    must(as<ICoreWebView2Controller4>(controller)->put_AllowExternalDrop(FALSE));
     listen<ICoreWebView2MoveFocusRequestedEventHandler>(
         frame, &ICoreWebView2Controller::add_MoveFocusRequested,
         [this](ICoreWebView2Controller*, ICoreWebView2MoveFocusRequestedEventArgs* args) {
@@ -243,10 +281,33 @@ void Browser::connect() {
                                                   [this](ICoreWebView2Controller*, IUnknown*) { onWatch(S_OK); });
     listen<ICoreWebView2FocusChangedEventHandler>(frame, &ICoreWebView2Controller::add_LostFocus,
                                                   [this](ICoreWebView2Controller*, IUnknown*) { onWatch(S_FALSE); });
+    listen<ICoreWebView2AcceleratorKeyPressedEventHandler>(
+        frame, &ICoreWebView2Controller::add_AcceleratorKeyPressed,
+        [this](ICoreWebView2Controller*, ICoreWebView2AcceleratorKeyPressedEventArgs* args) { onKey(args); });
 }
 
 void Browser::onWatch(HRESULT result) {
     line.tell(Writer(Event::Focused).flag(result == S_OK));
+}
+
+void Browser::onKey(ICoreWebView2AcceleratorKeyPressedEventArgs* args) {
+    COREWEBVIEW2_KEY_EVENT_KIND kind = COREWEBVIEW2_KEY_EVENT_KIND_KEY_UP;
+    must(args->get_KeyEventKind(&kind));
+    if (kind != COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN && kind != COREWEBVIEW2_KEY_EVENT_KIND_SYSTEM_KEY_DOWN) {
+        return;
+    }
+    UINT code = 0;
+    must(args->get_VirtualKey(&code));
+    Key const key{code, held()};
+    if (std::ranges::find(kept, key) == kept.end()) {
+        return;
+    }
+    must(args->put_Handled(TRUE));
+    COREWEBVIEW2_PHYSICAL_KEY_STATUS status{};
+    must(args->get_PhysicalKeyStatus(&status));
+    if (status.WasKeyDown == FALSE) {
+        line.tell(Writer(Event::Pressed).number(key.first).number(key.second));
+    }
 }
 
 void Browser::onChange() {
@@ -342,6 +403,18 @@ void Browser::attach(Reader& reader) {
 void Browser::place(Reader& reader) {
     Area const bounds = areaOf(reader);
     window->place(bounds, areaOf(reader));
+}
+
+void Browser::keep(Reader& reader) {
+    std::uint32_t const count = reader.number();
+    if (count > MOST_KEYS) {
+        throw Broken(E_INVALIDARG);
+    }
+    kept.clear();
+    for (std::uint32_t index = 0; index < count; index += 1) {
+        std::uint32_t const code = reader.number();
+        kept.emplace_back(code, reader.number());
+    }
 }
 
 void Browser::close() {

@@ -26,7 +26,6 @@ namespace kiro::web {
 
 using Bytes = std::vector<std::byte>;
 
-inline constexpr std::size_t LARGEST_TEXT = std::size_t{4} * 1'024 * 1'024;
 inline constexpr std::size_t LARGEST_MESSAGE = std::size_t{65} * 1'024 * 1'024;
 inline constexpr std::size_t LARGEST_WORDS = 65'535;
 
@@ -48,6 +47,7 @@ enum class Command : std::uint8_t {
     Granted = 23,
     Attach = 25,
     Place = 26,
+    Keep = 27,
 };
 
 enum class Event : std::uint8_t {
@@ -69,6 +69,7 @@ enum class Event : std::uint8_t {
     Left = 19,
     Focused = 23,
     Renamed = 24,
+    Pressed = 25,
 };
 
 enum class Failure : std::uint8_t { NotLoaded = 0, NotTrusted = 1, Crashed = 2, Broken = 3, InUse = 4 };

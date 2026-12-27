@@ -27,6 +27,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace kiro::media {
 
@@ -84,6 +85,10 @@ private:
     [[nodiscard]] Step first();
     [[nodiscard]] Step read();
     void agree(ComPtr<IMFMediaType> type);
+    void keepRate() const;
+    [[nodiscard]] bool isPlayable(DWORD candidate) const;
+    [[nodiscard]] std::vector<DWORD> streamsOf(bool isBackward) const;
+    void select(bool isBackward);
     void requireWhole() const;
 
     Kind kind;

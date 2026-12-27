@@ -34,6 +34,7 @@ internal sealed class SocketLayout {
     abstract val sendFlags: Int
     abstract val receiveFlags: Int
     abstract val again: Int
+    abstract val sendTimeout: Int
 
     val lengthSize: Long get() = Long.SIZE_BYTES.toLong().takeIf { isLong } ?: Int.SIZE_BYTES.toLong()
 
@@ -51,6 +52,7 @@ internal sealed class SocketLayout {
         override val sendFlags: Int = 0x4000
         override val receiveFlags: Int = 0x4000_0000
         override val again: Int = 11
+        override val sendTimeout: Int = 21
     }
 
     object Darwin : SocketLayout() {
@@ -67,6 +69,7 @@ internal sealed class SocketLayout {
         override val sendFlags: Int = 0
         override val receiveFlags: Int = 0
         override val again: Int = 35
+        override val sendTimeout: Int = 0x1005
     }
 
     companion object {

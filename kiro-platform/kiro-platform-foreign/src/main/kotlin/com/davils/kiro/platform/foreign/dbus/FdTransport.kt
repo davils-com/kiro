@@ -65,8 +65,9 @@ internal class FdTransport(private val fd: Int) : DbusTransport {
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
         PosixSockets.shutdown(fd)
-        val isRead = reading.tryLock(CLOSE_WAIT, TimeUnit.SECONDS)
-        val isWritten = writing.tryLock(CLOSE_WAIT, TimeUnit.SECONDS)
+        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(CLOSE_WAIT)
+        val isRead = isLocked(reading, until)
+        val isWritten = isLocked(writing, until)
         if (isRead && isWritten) PosixSockets.close(fd)
         if (isWritten) writing.unlock()
         if (isRead) reading.unlock()
@@ -77,6 +78,15 @@ internal class FdTransport(private val fd: Int) : DbusTransport {
     }
 
     override fun toString(): String = "FdTransport(isOpen=${!closed.get()}, queued=${queued.size})"
+
+    private fun isLocked(lock: ReentrantLock, until: Long): Boolean {
+        val tried = runCatching { lock.tryLock(until - System.nanoTime(), TimeUnit.NANOSECONDS) }
+        val isTaken = tried.getOrNull()
+        if (isTaken != null) return isTaken
+        val isTakenLater = isLocked(lock, until)
+        Thread.currentThread().interrupt()
+        return isTakenLater
+    }
 
     private tailrec fun sent(bytes: ByteArray, offset: Int, fds: IntArray, retries: Int) {
         if (offset >= bytes.size && fds.isEmpty()) return

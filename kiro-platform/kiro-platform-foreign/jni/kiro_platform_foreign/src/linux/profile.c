@@ -16,6 +16,7 @@
 
 #include "profile.h"
 
+#include <errno.h>
 #include <fcntl.h>
 #include <glib/gstdio.h>
 #include <string.h>
@@ -34,21 +35,29 @@ typedef struct Filtering {
     ProfileFiltered done;
 } Filtering;
 
-int profile_lock(const char* folder) {
+int profile_lock(const char* folder, const char** problem) {
     if (strlen(folder) == 0) {
         return PROFILE_NONE;
     }
-    if (!g_path_is_absolute(folder) || g_mkdir_with_parents(folder, PRIVATE) != 0) {
-        return PROFILE_IN_USE;
+    if (!g_path_is_absolute(folder)) {
+        *problem = "The folder of the profile has no whole path";
+        return PROFILE_BROKEN;
+    }
+    if (g_mkdir_with_parents(folder, PRIVATE) != 0) {
+        *problem = g_strerror(errno);
+        return PROFILE_BROKEN;
     }
     g_autofree char* path = g_build_filename(folder, "lock", NULL);
     const int descriptor = open(path, O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, PRIVATE_FILE);
     if (descriptor < 0) {
-        return PROFILE_IN_USE;
+        *problem = g_strerror(errno);
+        return PROFILE_BROKEN;
     }
     if (flock(descriptor, LOCK_EX | LOCK_NB) != 0) {
+        const int error = errno;
         close(descriptor);
-        return PROFILE_IN_USE;
+        *problem = error == EWOULDBLOCK ? "Another page uses this profile" : g_strerror(error);
+        return error == EWOULDBLOCK ? PROFILE_IN_USE : PROFILE_BROKEN;
     }
     return descriptor;
 }

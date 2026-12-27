@@ -35,6 +35,10 @@ private const val REQUEST: String = "org.freedesktop.portal.Request"
 private const val OPEN: String = "OpenFile"
 private const val PORTAL_CODE: Int = 2
 private const val RESPONSE: String = "Response"
+private const val URIS: String = "uris"
+private const val FILES: Int = 10_000
+private const val NAME: Int = 110
+private const val TOO_MANY: Int = 160_000
 
 private val opening: PortalRequest = PortalRequest(
     interfaceName = "org.freedesktop.portal.FileChooser",
@@ -74,6 +78,14 @@ private suspend fun asked(
     }
 }
 
+private fun DbusMock.answer(count: Int) {
+    val files = List(count) { index -> "file:///${"$index".padStart(NAME, 'a')}" }
+    signal(path = HANDLE, interfaceName = REQUEST, member = RESPONSE) {
+        int(PortalResponse.GRANTED)
+        dictionary(mapOf(URIS to ("as" to { strings(files) })))
+    }
+}
+
 class DesktopPortalTest : FunSpec({
     test("asks with its arguments and options and hands the answer of the portal over") {
         val [answer, bus] = asked { call ->
@@ -84,13 +96,13 @@ class DesktopPortalTest : FunSpec({
             }
             signal(path = HANDLE, interfaceName = REQUEST, member = RESPONSE) {
                 int(PortalResponse.GRANTED)
-                dictionary(mapOf("uris" to ("as" to { strings(listOf("file:///a")) })))
+                dictionary(mapOf(URIS to ("as" to { strings(listOf("file:///a")) })))
             }
         }
 
         val response = checkNotNull(answer)
         response.code shouldBe PortalResponse.GRANTED
-        response.results shouldBe mapOf("uris" to listOf("file:///a"))
+        response.results shouldBe mapOf(URIS to listOf("file:///a"))
         "$response" shouldBe "PortalResponse(code=0)"
         val call = bus.callsOf(OPEN).single()
         val reader = call.reader()
@@ -106,11 +118,32 @@ class DesktopPortalTest : FunSpec({
         asked { call -> refuse(call) }.first shouldBe null
     }
 
-    test("ends without an answer when the time runs out or the bus leaves") {
-        asked(timeout = 50.milliseconds) { call -> reply(call) { string(HANDLE) } }.first shouldBe null
+    test("hands over the answer of a person who chose thousands of files") {
+        val answer = asked { call ->
+            reply(call) { string(HANDLE) }
+            answer(FILES)
+        }.first
+
+        val uris = answer?.run { results[URIS] as? List<*> }
+        uris?.size shouldBe FILES
+    }
+
+    test("tells an answer that was lost from a portal that is missing") {
+        asked(timeout = Duration.INFINITE) { call ->
+            reply(call) { string(HANDLE) }
+            answer(TOO_MANY)
+        }.first shouldBe PortalResponse.Lost
+        asked(timeout = Duration.INFINITE) { call ->
+            reply(call) { string(HANDLE) }
+            signal(path = HANDLE, interfaceName = REQUEST, member = RESPONSE)
+        }.first shouldBe PortalResponse.Lost
         asked(timeout = Duration.INFINITE) { call ->
             reply(call) { string(HANDLE) }
             close()
-        }.first shouldBe null
+        }.first shouldBe PortalResponse.Lost
+    }
+
+    test("ends without an answer when the time runs out") {
+        asked(timeout = 50.milliseconds) { call -> reply(call) { string(HANDLE) } }.first shouldBe null
     }
 })

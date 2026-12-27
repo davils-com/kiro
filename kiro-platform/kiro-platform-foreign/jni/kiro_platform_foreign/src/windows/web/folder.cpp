@@ -20,7 +20,6 @@
 #include "places.h"
 
 #include <array>
-#include <fstream>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -44,12 +43,30 @@ std::wstring unique() {
     return written.data();
 }
 
-Handle locked(const std::filesystem::path& place, DWORD disposition) {
+std::error_code last() {
+    return {static_cast<int>(GetLastError()), std::system_category()};
+}
+
+struct Opening {
+    DWORD access;
+    DWORD disposition;
+    DWORD flags;
+};
+
+Handle opened(const std::filesystem::path& name, const Opening& how, std::error_code& problem) {
+    void* const file = CreateFileW(name.c_str(), how.access, 0, nullptr, how.disposition, how.flags, nullptr);
+    if (file == INVALID_HANDLE_VALUE) {
+        problem = last();
+        return {};
+    }
+    return Handle(file);
+}
+
+Handle locked(const std::filesystem::path& place, DWORD disposition, std::error_code& problem) {
     std::filesystem::path name = place;
     name += L".lock";
     DWORD const flags = FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE;
-    void* const lock = CreateFileW(name.c_str(), DELETE, 0, nullptr, disposition, flags, nullptr);
-    return Handle(lock == INVALID_HANDLE_VALUE ? nullptr : lock);
+    return opened(name, {.access = DELETE, .disposition = disposition, .flags = flags}, problem);
 }
 
 void check(const std::error_code& problem) {
@@ -63,6 +80,27 @@ void erase(const std::filesystem::path& place) {
     std::filesystem::remove_all(place, problem);
 }
 
+void write(const std::filesystem::path& name) {
+    std::error_code problem;
+    Opening const fresh{.access = GENERIC_WRITE, .disposition = CREATE_NEW, .flags = FILE_ATTRIBUTE_NORMAL};
+    Handle const file = opened(name, fresh, problem);
+    check(problem);
+    DWORD count = 0;
+    if (WriteFile(file.get(), NOTHING_AHEAD.data(), static_cast<DWORD>(NOTHING_AHEAD.size()), &count, nullptr) ==
+        FALSE) {
+        check(last());
+    }
+}
+
+void publish(const std::filesystem::path& draft, const std::filesystem::path& settings) {
+    if (MoveFileExW(draft.c_str(), settings.c_str(), 0) != FALSE) {
+        return;
+    }
+    std::error_code const problem = last();
+    bool const isThere = problem.value() == ERROR_ALREADY_EXISTS || problem.value() == ERROR_FILE_EXISTS;
+    check(isThere ? std::error_code() : problem);
+}
+
 void prepare(const std::filesystem::path& place) {
     std::filesystem::path const profile = place / L"EBWebView" / L"Default";
     std::filesystem::path const settings = profile / L"Preferences";
@@ -72,15 +110,15 @@ void prepare(const std::filesystem::path& place) {
     if (std::filesystem::exists(settings, problem)) {
         return;
     }
-    std::filesystem::path const draft = profile / L"Preferences.kiro";
-    std::ofstream file(draft, std::ios::binary | std::ios::trunc);
-    file << NOTHING_AHEAD;
-    file.close();
-    if (file.fail()) {
-        throw Broken(E_ACCESSDENIED);
+    std::filesystem::path const draft = profile / (L"Preferences-" + unique());
+    try {
+        write(draft);
+        publish(draft, settings);
+    } catch (...) {
+        erase(draft);
+        throw;
     }
-    std::filesystem::rename(draft, settings, problem);
-    check(problem);
+    erase(draft);
 }
 
 bool isLeft(const std::filesystem::directory_entry& entry) {
@@ -98,7 +136,8 @@ void sweep(const std::filesystem::path& root) {
         if (!isLeft(*entry)) {
             continue;
         }
-        if (Handle const lock = locked(entry->path(), OPEN_ALWAYS)) {
+        std::error_code taken;
+        if (Handle const lock = locked(entry->path(), OPEN_ALWAYS, taken)) {
             erase(entry->path());
             left -= 1;
         }
@@ -124,8 +163,9 @@ void Folder::create() {
     check(problem);
     sweep(root);
     place = root / (L"kiro-web-" + unique());
-    lock = locked(place, CREATE_NEW);
-    bool const isMade = lock && std::filesystem::create_directory(place, problem);
+    lock = locked(place, CREATE_NEW, problem);
+    check(problem);
+    bool const isMade = std::filesystem::create_directory(place, problem);
     check(problem);
     if (!isMade) {
         throw Broken(E_ACCESSDENIED);

@@ -18,7 +18,7 @@ enable_language(C)
 include("${PROJECT_SOURCE_DIR}/cmake/HardeningLinux.cmake")
 
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(KIRO_WEBKIT REQUIRED IMPORTED_TARGET webkit2gtk-4.1>=2.42)
+pkg_check_modules(KIRO_WEBKIT REQUIRED IMPORTED_TARGET webkit2gtk-4.1>=2.42 glib-2.0>=2.70)
 
 add_executable(kiro-web-view
     channel.c

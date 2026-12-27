@@ -136,16 +136,23 @@ public object ObjectiveC {
      * @param receiver the object or the class.
      * @param message the selector.
      * @param arguments the arguments.
+     * @param parent the class whose method runs, as `super` does; without one the method of the receiver runs.
      * @throws IllegalStateException if the message raised an exception.
      * @throws IllegalArgumentException if the receiver does not know the message or takes other arguments.
      * @since 1.0.0
      */
-    public fun tell(receiver: MemorySegment, message: String, vararg arguments: Any) {
+    public fun tell(
+        receiver: MemorySegment,
+        message: String,
+        vararg arguments: Any,
+        parent: MemorySegment = MemorySegment.NULL,
+    ) {
         val _ = ObjectiveCalls.send(
             receiver = receiver,
             message = message,
             arguments = arguments.asList(),
             answer = ObjectiveGuard.NOTHING,
+            parent = parent,
         )
     }
 

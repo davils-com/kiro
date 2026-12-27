@@ -36,6 +36,8 @@ private const val PAIR: String = "pair"
 
 private const val WAIT: Int = 5_000
 
+private const val BAD_DESCRIPTOR: Int = 9
+
 private val isPosix: Boolean = PosixSockets.layout != null
 
 private fun callOf(member: String, fds: List<UnixFd> = emptyList(), write: DbusWriter.() -> Unit = {}): DbusCall =
@@ -100,6 +102,20 @@ class DbusSocketTest : FunSpec({
             }
             held.forEach(UnixFd::close)
             listOf(far, server).forEach(PosixSockets::close)
+        }
+    }
+
+    test("a socket of the C library is closed even by a thread that was interrupted").config(enabled = isPosix) {
+        withSockets { path, _, _ ->
+            val server = PosixSockets.listen(path)
+            val near = PosixSockets.connect(path)
+            FdTransport(near).use { _ -> Thread.currentThread().interrupt() }
+            val isStillInterrupted = Thread.interrupted()
+            val sent = PosixSockets.send(fd = near, bytes = ByteArray(1), offset = 0, fds = IntArray(0))
+            PosixSockets.close(server)
+
+            isStillInterrupted shouldBe true
+            sent.error shouldBe BAD_DESCRIPTOR
         }
     }
 

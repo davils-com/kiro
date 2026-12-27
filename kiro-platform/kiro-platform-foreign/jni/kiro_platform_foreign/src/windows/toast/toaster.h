@@ -42,7 +42,7 @@ public:
     void remove(const std::wstring& tag) const;
 
 private:
-    [[nodiscard]] Fate fateOf(const std::wstring& tag) const;
+    [[nodiscard]] Fate fateOf(const std::wstring& tag, std::int64_t number) const;
 
     std::wstring application;
     Reactions reactions;

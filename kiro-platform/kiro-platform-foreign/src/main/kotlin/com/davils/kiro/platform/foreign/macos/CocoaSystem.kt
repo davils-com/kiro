@@ -331,11 +331,10 @@ public class CocoaSystem(
             if (!isClosed.compareAndSet(false, true)) return
             registrations.remove(id)
             val ended = CountDownLatch(1)
-            val isQueued = queue.async {
+            val _ = queue.async(isRequired = true) {
                 release()
                 ended.countDown()
             }
-            if (!isQueued) release()
             val _ = ended.await(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS)
             queue.close()
         }

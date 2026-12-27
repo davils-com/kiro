@@ -50,6 +50,15 @@ public class GStreamerPipeline(script: String, private val bytes: NativeBytes) {
      */
     public val isOver: Boolean get() = GStreamer.integer("gst_app_sink_is_eos", sink) != 0
 
+    /**
+     * Whether the pipeline failed because this GStreamer has nothing that reads such media, instead of because the
+     * media are damaged.
+     *
+     * @since 1.0.0
+     */
+    public var isUnknown: Boolean = false
+        private set
+
     init {
         val fed = isolated { GStreamer.feed(element = elementOf("in"), bytes = bytes) }
         if (fed.isFailure) drop()
@@ -107,10 +116,21 @@ public class GStreamerPipeline(script: String, private val bytes: NativeBytes) {
         try {
             val kind = message.reinterpret(KIND_PLACE + Int.SIZE_BYTES).get(ValueLayout.JAVA_INT, KIND_PLACE)
             isBroken = isBroken || kind == ERROR
+            if (kind == ERROR) isUnknown = isUnknown || isForeign(message)
             if (kind == TAG) codec = codecOf(message) ?: codec
         } finally {
             GStreamer.run(DROP, message)
         }
+    }
+
+    private fun isForeign(message: MemorySegment): Boolean = Arena.ofConfined().use { arena ->
+        val place = arena.allocate(ValueLayout.ADDRESS)
+        GStreamer.run("gst_message_parse_error", message, place, MemorySegment.NULL)
+        val failure = place.get(ValueLayout.ADDRESS, 0L).reinterpret(FAILURE_SIZE)
+        val family = failure.get(ValueLayout.JAVA_INT, 0L)
+        val code = failure.get(ValueLayout.JAVA_INT, CODE_PLACE)
+        GStreamer.run(CLEAR, place)
+        foreign.toList().any { [name, codes] -> family == GStreamer.integer(name) && code in codes }
     }
 
     /**
@@ -134,6 +154,31 @@ public class GStreamerPipeline(script: String, private val bytes: NativeBytes) {
         val found = Foreign.text(text)
         GStreamer.run("g_free", text)
         found
+    }
+
+    /**
+     * Reads what kind of media an element takes in at the moment.
+     *
+     * @param T the type of what the block returns.
+     * @param element the name of the element.
+     * @param block receives the caps, which are only valid within it.
+     * @return what the block returned, or `null` while the element has taken in nothing yet.
+     * @since 1.0.0
+     */
+    public fun <T : Any> capsOf(element: String, block: (MemorySegment) -> T): T? {
+        val found = elementOf(element)
+        val pad = Arena.ofConfined().use { arena ->
+            GStreamer.pointer("gst_element_get_static_pad", found, arena.allocateFrom("sink"))
+        }
+        val caps = GStreamer.pointer("gst_pad_get_current_caps", pad)
+        val isKnown = caps.address() != 0L
+        try {
+            return caps.takeIf { isKnown }?.let(block)
+        } finally {
+            if (isKnown) GStreamer.run(DROP, caps)
+            GStreamer.run(FORGET, pad)
+            GStreamer.run(FORGET, found)
+        }
     }
 
     /**
@@ -212,12 +257,25 @@ public class GStreamerPipeline(script: String, private val bytes: NativeBytes) {
         const val PATIENCE: Long = 100_000_000L
         const val KIND_PLACE: Long = 64L
         const val MESSAGES: Int = 1_024
+        const val CLEAR: String = "g_clear_error"
+        const val FAILURE_SIZE: Long = 16L
+        const val CODE_PLACE: Long = 4L
+        const val NOT_IMPLEMENTED: Int = 3
+        const val TYPE_NOT_FOUND: Int = 4
+        const val WRONG_TYPE: Int = 5
+        const val CODEC_NOT_FOUND: Int = 6
+        const val MISSING_PLUGIN: Int = 12
+
+        val foreign: Map<String, Set<Int>> = mapOf(
+            "gst_stream_error_quark" to setOf(NOT_IMPLEMENTED, TYPE_NOT_FOUND, WRONG_TYPE, CODEC_NOT_FOUND),
+            "gst_core_error_quark" to setOf(MISSING_PLUGIN),
+        )
 
         fun launched(script: String): MemorySegment = Arena.ofConfined().use { arena ->
             val failure = arena.allocate(ValueLayout.ADDRESS)
             val pipeline = GStreamer.pointer("gst_parse_launch", arena.allocateFrom(script), failure)
             val isWhole = failure.get(ValueLayout.ADDRESS, 0L).address() == 0L
-            if (!isWhole) GStreamer.run("g_clear_error", failure)
+            if (!isWhole) GStreamer.run(CLEAR, failure)
             if (!isWhole && pipeline.address() != 0L) GStreamer.run(FORGET, pipeline)
             check(isWhole) { "GStreamer lacks an element of the pipeline" }
             pipeline

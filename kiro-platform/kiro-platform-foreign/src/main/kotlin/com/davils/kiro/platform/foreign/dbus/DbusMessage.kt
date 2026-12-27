@@ -278,11 +278,17 @@ public class DbusMessage(
          * @since 1.0.0
          */
         public const val PREFIX: Int = 16
+
+        /**
+         * How many bytes the arguments, and how many the header, of a message may take unless a connection asks for
+         * more. A larger message is left out.
+         *
+         * @since 1.0.0
+         */
+        public const val MAX_SIZE: Int = 1_048_576
         private const val NONE: String = ""
         private const val HEADER_ALIGNMENT: Int = 8
-        private const val MAX_SIZE: Int = 1_048_576
         private const val LITTLE: Int = 'l'.code
-        private const val BIG: Int = 'B'.code
         private const val VERSION: Int = 1
         private const val BODY_OFFSET: Int = 4
         private const val SERIAL_OFFSET: Int = 8
@@ -293,16 +299,13 @@ public class DbusMessage(
          *
          * @param prefix the first bytes.
          * @return the number of bytes.
-         * @throws DbusException if the message is too large or its byte order is unknown.
+         * @throws DbusException if the message is larger than [MAX_SIZE] or its byte order is unknown.
          * @since 1.0.0
          */
         public fun remainderOf(prefix: ByteArray): Int {
-            val buffer = ByteBuffer.wrap(prefix).order(orderOf(prefix))
-            val body = buffer.getInt(BODY_OFFSET)
-            val fields = buffer.getInt(FIELDS_OFFSET)
-            val isSized = body in 0..MAX_SIZE && fields in 0..MAX_SIZE
-            if (!isSized) throw DbusException("A message is too large")
-            return aligned(fields) + body
+            val frame = DbusFrame(prefix)
+            if (!frame.isWithin(MAX_SIZE)) throw DbusException("A message is too large")
+            return (frame.header + frame.body).toInt()
         }
 
         /**
@@ -315,7 +318,7 @@ public class DbusMessage(
          * @since 1.0.0
          */
         public fun decoded(bytes: ByteArray, fds: List<UnixFd> = emptyList()): DbusMessage {
-            val order = orderOf(bytes)
+            val order = DbusFrame.orderOf(bytes)
             val buffer = ByteBuffer.wrap(bytes).order(order)
             val [fields, size] = headerOf(bytes)
             val named = fields[UNIX_FDS] as? Int ?: 0
@@ -347,7 +350,7 @@ public class DbusMessage(
         }
 
         private fun headerOf(bytes: ByteArray): Pair<Map<Int, Any>, Int> {
-            val order = orderOf(bytes)
+            val order = DbusFrame.orderOf(bytes)
             val buffer = ByteBuffer.wrap(bytes).order(order)
             val length = buffer.getInt(BODY_OFFSET)
             if (length !in 0..bytes.size) throw DbusException("A message is shorter than its body")
@@ -355,13 +358,6 @@ public class DbusMessage(
             val reader = DbusReader(bytes = header, order = order)
             repeat(FIELDS_OFFSET) { val _ = reader.byte() }
             return reader.fields() to header.size
-        }
-
-        private fun aligned(size: Int): Int = (size + HEADER_ALIGNMENT - 1) / HEADER_ALIGNMENT * HEADER_ALIGNMENT
-
-        private fun orderOf(bytes: ByteArray): ByteOrder {
-            val order = mapOf(LITTLE to ByteOrder.LITTLE_ENDIAN, BIG to ByteOrder.BIG_ENDIAN)
-            return order[bytes.first().toInt()] ?: throw DbusException("A message has an unknown byte order")
         }
     }
 }

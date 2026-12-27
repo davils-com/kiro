@@ -31,6 +31,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -48,6 +49,10 @@ private const val CHANGED: String = "Changed"
 
 private const val UNKNOWN: String = "Unknown"
 
+private const val SILENT: String = "Silent"
+
+private const val QUIET: String = "Quiet"
+
 private const val ENDLESS: Int = 2_000
 
 private val Nowhere: FilePath = FilePath.parse("/nowhere/bus", PathStyle.Posix)
@@ -63,8 +68,16 @@ private fun callOf(member: String, signature: String = "", write: DbusWriter.() 
     write = write,
 )
 
-private suspend fun unanswered(path: FilePath, dispatcher: CoroutineDispatcher = Dispatchers.IO): DbusConnection? =
-    DbusConnection.open(path = path, dispatcher = dispatcher, timeout = 50.milliseconds)
+private suspend fun unanswered(
+    path: FilePath,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    connector: DbusConnector = DbusConnectors.channel,
+): DbusConnection? = DbusConnection.open(
+    path = path,
+    dispatcher = dispatcher,
+    timeout = 50.milliseconds,
+    connector = connector,
+)
 
 private suspend fun connected(
     timeout: Duration = 5.seconds,
@@ -170,7 +183,7 @@ class DbusConnectionTest : FunSpec({
             connected(timeout = 50.milliseconds) { _, opened, scope ->
                 val connection = checkNotNull(opened)
                 connection.listen(scope) {}
-                connection.call(callOf("Silent")) shouldBe null
+                connection.call(callOf(SILENT)) shouldBe null
                 connection.close()
             }
         }
@@ -260,6 +273,38 @@ class DbusConnectionTest : FunSpec({
                     withTimeout(5.seconds) { opening.cancelAndJoin() }
                     transport.isClosed shouldBe true
                 }
+            }
+        }
+
+        test("is given up in time while the socket still connects, and the socket is closed when it does") {
+            StuckTransport().use { transport ->
+                val connector = BlockedConnector(transport)
+                withTimeout(5.seconds) { unanswered(path = Nowhere, connector = connector) } shouldBe null
+                connector.reached.isCompleted shouldBe true
+                transport.isClosed shouldBe false
+                connector.open()
+
+                withTimeout(5.seconds) { transport.closed() }
+            }
+        }
+
+        test("hands on an answer that comes after its caller left") {
+            connected(timeout = 200.milliseconds) { bus, opened, scope ->
+                val connection = checkNotNull(opened)
+                val late = Channel<DbusMessage>(Channel.UNLIMITED)
+                connection.listen(scope) {}
+                connection.call(callOf(SILENT)) { found -> late.trySend(found) } shouldBe null
+                val leaving = scope.launch {
+                    val _ = connection.call(callOf(QUIET)) { found -> late.trySend(found) }
+                }
+                withTimeout(5.seconds) { while (bus.callsOf(QUIET).isEmpty()) delay(10.milliseconds) }
+                leaving.cancelAndJoin()
+                bus.reply(bus.callsOf(SILENT).single()) { string("first") }
+                bus.reply(bus.callsOf(QUIET).single()) { string("second") }
+
+                val heard = withTimeout(5.seconds) { List(2) { late.receive().reader() } }
+                heard.map(DbusReader::string) shouldBe listOf("first", "second")
+                connection.close()
             }
         }
 
