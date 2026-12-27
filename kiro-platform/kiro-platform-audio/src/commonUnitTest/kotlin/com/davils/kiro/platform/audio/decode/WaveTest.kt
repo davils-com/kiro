@@ -56,9 +56,10 @@ class WaveTest : FunSpec({
             little(value = 0x7FFFFFFFL, size = Bytes.WORD)
         }
         val unknown = file(shape = shape(code = 85, bits = DEPTH), data = data)
+        val own = AudioDecoders(isAskingSystem = false)
         Waves.reasonOf(riff(Bytes.littleChunk(DATA, data))) shouldBe AudioFailureReason.Damaged
         Waves.reasonOf(riff(Bytes.littleChunk(SHAPE, shape))) shouldBe AudioFailureReason.Damaged
-        Waves.reasonOf(unknown) shouldBe AudioFailureReason.Unsupported
+        Waves.reasonOf(Waves.sourceOf(unknown), own) shouldBe AudioFailureReason.Unsupported
         Waves.reasonOf(riff(endless)) shouldBe AudioFailureReason.TooLarge
     }
 }) {
