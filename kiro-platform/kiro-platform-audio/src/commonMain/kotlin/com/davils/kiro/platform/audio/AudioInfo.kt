@@ -27,7 +27,8 @@ import kotlin.time.Duration.Companion.seconds
  * @property codec how the samples are written.
  * @property format the shape of the sound.
  * @property frames the number of frames, or `null` when the file does not say it exactly.
- * @property length how long the sound lasts, estimated when [frames] is `null`, or `null` when nothing tells it.
+ * @property length how long the sound lasts, estimated when [frames] is `null`, or `null` when nothing tells it, as
+ *   for many a recording that broke off.
  * @property bitDepth the bits of one sample before it was encoded, or `null` for a codec that has none.
  * @property tags the title, the artist and whatever else the file says about the sound.
  * @since 1.0.0

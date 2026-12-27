@@ -22,6 +22,7 @@ import com.davils.kiro.platform.audio.AudioFormat
 import com.davils.kiro.platform.audio.AudioInfo
 import com.davils.kiro.platform.audio.decode.internal.RawDecoder
 import com.davils.kiro.platform.audio.decode.internal.formatOf
+import com.davils.kiro.platform.audio.decode.internal.system.Approach
 import com.davils.kiro.platform.audio.decode.internal.system.SystemSound
 import com.davils.kiro.platform.audio.decode.internal.system.watched
 import com.davils.kiro.platform.foreign.NativeBytes
@@ -37,6 +38,7 @@ import java.lang.foreign.Arena
 import java.lang.foreign.MemorySegment
 import java.lang.foreign.ValueLayout
 import kotlin.math.round
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.DurationUnit
 
@@ -55,7 +57,7 @@ internal class GstDecoder private constructor(
     private suspend fun prepare(sound: SystemSound): Boolean {
         pipeline.start()
         val format = pull() ?: return false
-        val length = pipeline.length()
+        val length = sound.lengthOf(pipeline.length())
         known = AudioInfo(
             container = sound.container,
             codec = sound.codec ?: AudioCodec.Other,
@@ -80,9 +82,15 @@ internal class GstDecoder private constructor(
 
     private fun formatAndKeep(sample: MemorySegment): AudioFormat {
         val buffer = GStreamer.pointer("gst_sample_get_buffer", sample)
-        waitingTime = buffer.reinterpret(TIME_PLACE + Long.SIZE_BYTES).get(ValueLayout.JAVA_LONG, TIME_PLACE)
+        waitingTime = timeOf(sample = sample, buffer = buffer)
         waiting = samplesOf(buffer)
         return formatOf(GStreamer.pointer("gst_sample_get_caps", sample))
+    }
+
+    private fun timeOf(sample: MemorySegment, buffer: MemorySegment): Long {
+        val shown = buffer.reinterpret(TIME_PLACE + Long.SIZE_BYTES).get(ValueLayout.JAVA_LONG, TIME_PLACE)
+        val segment = GStreamer.pointer("gst_sample_get_segment", sample)
+        return GStreamer.long("gst_segment_to_stream_time", segment, TIME, shown)
     }
 
     private fun samplesOf(buffer: MemorySegment): FloatArray = Arena.ofConfined().use { arena ->
@@ -112,11 +120,15 @@ internal class GstDecoder private constructor(
     }
 
     override suspend fun seek(frame: Long): Long = source.watched {
-        val near = (frame * NANOS / info.format.sampleRate - EARLIER).coerceAtLeast(0L)
-        val time = near.takeIf { info.container != AudioContainer.Other } ?: 0L
-        pipeline.seek(position = time.nanoseconds, isExact = false)
-        val _ = pull()
+        val near = Approach.of(frame = frame, format = info.format, first = Duration.ZERO, length = null)
+        go(near.takeIf { info.container != AudioContainer.Other } ?: Duration.ZERO)
+        if (waiting == null) go(Duration.ZERO)
         waiting?.let { first -> startOf(first) } ?: frame
+    }
+
+    private suspend fun go(position: Duration) {
+        pipeline.seek(position = position, isExact = false)
+        val _ = pull()
     }
 
     private suspend fun startOf(first: FloatArray): Long {
@@ -142,8 +154,7 @@ internal class GstDecoder private constructor(
         private const val OUTPUT: String = "audioconvert ! audio/x-raw,format=F32LE,layout=interleaved ! " +
             "appsink name=out sync=false max-buffers=8"
         private const val TIME_PLACE: Long = 72L
-        private const val NANOS: Long = 1_000_000_000L
-        private const val EARLIER: Long = 100_000_000L
+        private const val TIME: Int = 3
 
         suspend fun open(sound: SystemSound, source: NativeBytes): RawDecoder? {
             val pipeline = pipelineOf(sound = sound, source = source) ?: return null
