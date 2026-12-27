@@ -17,11 +17,13 @@
 package com.davils.kiro.ui.audio
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.davils.kiro.ui.components.primitive.number.fraction
 import kotlin.math.sign
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -121,8 +123,16 @@ public class AudioPlayerState(
 
     private var order: List<TrackId> by mutableStateOf(queue.map { track -> track.id })
 
-    internal val ordered: List<Track>
-        get() = order.mapNotNull { id -> queue.firstOrNull { track -> track.id == id } }
+    internal var loads: Int by mutableIntStateOf(0)
+        private set
+
+    private val known: Map<TrackId, Track> by derivedStateOf {
+        this.queue.asReversed().associateBy { track -> track.id }
+    }
+
+    internal val ordered: List<Track> by derivedStateOf { order.mapNotNull(known::get) }
+
+    internal val place: Int by derivedStateOf { order.indexOf(current) }
 
     /**
      * The current track, or `null` when the queue is empty.
@@ -130,7 +140,7 @@ public class AudioPlayerState(
      * @since 1.0.0
      */
     public val track: Track?
-        get() = queue.firstOrNull { track -> track.id == current }
+        get() = current?.let(known::get)
 
     /**
      * The position in the current track as a fraction between `0` and `1`.
@@ -187,8 +197,9 @@ public class AudioPlayerState(
      * @since 1.0.0
      */
     public fun follow(current: TrackId, position: Duration, buffered: Duration, isPlaying: Boolean) {
-        val step = order.indexOf(current) - order.indexOf(this.current)
-        if (current !in order) return
+        val index = place.takeIf { current == this.current } ?: order.indexOf(current)
+        val step = index - place
+        if (index < 0) return
         if (step != 0) direction = step.sign
         this.current = current
         this.position = clamped(position)
@@ -219,6 +230,7 @@ public class AudioPlayerState(
         this.current = current
         position = Duration.ZERO
         buffered = Duration.ZERO
+        loads++
     }
 
     private fun play() {
@@ -241,7 +253,7 @@ public class AudioPlayerState(
     }
 
     private fun back() {
-        val isFirst = order.indexOf(current) <= 0 && repeat != RepeatMode.All
+        val isFirst = place <= 0 && repeat != RepeatMode.All
         if (position > restartThreshold || isFirst) {
             position = Duration.ZERO
             return
@@ -250,7 +262,7 @@ public class AudioPlayerState(
     }
 
     private fun skip(step: Int) {
-        val index = order.indexOf(current) + step
+        val index = place + step
         val isWrapping = repeat == RepeatMode.All && order.isNotEmpty()
         val target = order.getOrNull(index.mod(order.size.coerceAtLeast(1)).takeIf { isWrapping } ?: index)
         if (target == null) {
@@ -262,7 +274,7 @@ public class AudioPlayerState(
     }
 
     private fun select(id: TrackId, step: Int) {
-        if (queue.none { track -> track.id == id }) return
+        if (id !in known) return
         direction = step
         current = id
         position = Duration.ZERO
@@ -271,7 +283,7 @@ public class AudioPlayerState(
     }
 
     private fun changeVolume(level: Float) {
-        volume = level.coerceIn(minimumValue = 0f, maximumValue = 1f)
+        volume = level.fraction()
         isMuted = false
     }
 

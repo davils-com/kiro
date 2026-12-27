@@ -50,6 +50,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import com.davils.kiro.ui.audio.beginningOf
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -133,7 +134,7 @@ private fun rememberClipMarks(isSelected: Boolean): ClipMarks {
 
 private fun spokenOf(clip: Clip, isSelected: Boolean, style: AudioClipStyle, act: (TimelineAction) -> Unit): Modifier =
     Modifier.semantics {
-        contentDescription = clip.name
+        contentDescription = beginningOf(clip.name)
         role = Role.Button
         if (isSelected) stateDescription = style.selectedLabel
         onClick {
@@ -152,7 +153,7 @@ private fun ClipHeader(name: String, color: Color, style: AudioClipStyle, badges
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(
-            text = name,
+            text = beginningOf(name),
             modifier = Modifier.weight(weight = 1f, fill = true).clearAndSetSemantics {},
             style = style.nameStyle.copy(color = color),
             maxLines = 1,

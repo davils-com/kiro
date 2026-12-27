@@ -32,6 +32,7 @@ import com.davils.kiro.ui.audio.fixture.THIRD
 import com.davils.kiro.ui.audio.fixture.ToneDecoder
 import com.davils.kiro.ui.audio.fixture.tracks
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.datatest.withTests
 import io.kotest.matchers.longs.shouldBeInRange
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -133,6 +134,44 @@ class AudioPlaybackTest : FunSpec({
         }
     }
 
+    context("a loaded queue starts at the track it names, whatever is asked for with it") {
+        withTests(nameFn = { [action, isPlaying] -> "$action, playing: $isPlaying" }, loadings) { [action, isPlaying] ->
+            playing { playback ->
+                playback.does(AudioAction.Play.takeIf { isPlaying } ?: AudioAction.Pause)
+                playback.state.load(queue = tracks.reversed(), current = TrackId(SECOND))
+                playback.does(action)
+                playback.heard shouldBe SECOND
+                playback.state.current shouldBe TrackId(SECOND)
+                playback.state.isPlaying shouldBe (action != AudioAction.Pause)
+                playback.player.state.value.status shouldBe playback.wanted
+            }
+        }
+    }
+
+    context("the same queue goes on at another track") {
+        withTests(AudioAction.Play, AudioAction.Pause) { action ->
+            playing { playback ->
+                playback.does(action)
+                playback.state.load(queue = tracks, current = TrackId(THIRD))
+                pass()
+                playback.heard shouldBe THIRD
+                playback.state.current shouldBe TrackId(THIRD)
+                playback.player.state.value.status shouldBe playback.wanted
+            }
+        }
+    }
+
+    test("what the player says about the old queue does not touch a new one") {
+        playing { playback ->
+            playback.does(AudioAction.Play)
+            playback.state.load(queue = tracks.reversed(), current = TrackId(SECOND))
+            delay(PASS)
+            playback.state.current shouldBe TrackId(SECOND)
+            pass()
+            playback.heard shouldBe SECOND
+        }
+    }
+
     test("a track that cannot be read stops the player with its reason") {
         val sources = { track: Track -> ToneDecoder.broken.takeIf { track.title == FIRST } ?: ToneDecoder.source(1) }
         playing(sources) { playback ->
@@ -154,6 +193,14 @@ class AudioPlaybackTest : FunSpec({
             get() {
                 val now = player.state.value
                 return now.item?.id
+            }
+
+        val AudioPlayback.wanted: PlayerStatus
+            get() = PlayerStatus.Playing.takeIf { state.isPlaying } ?: PlayerStatus.Paused
+
+        val loadings: List<Pair<AudioAction, Boolean>> =
+            listOf(AudioAction.Play, AudioAction.Pause, AudioAction.Select(TrackId(SECOND))).flatMap { action ->
+                listOf(action to true, action to false)
             }
 
         suspend fun pass() {

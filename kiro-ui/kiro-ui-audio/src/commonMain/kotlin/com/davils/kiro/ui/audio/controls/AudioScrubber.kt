@@ -67,8 +67,12 @@ import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.audioControlsStyle
 import com.davils.kiro.ui.audio.progressOf
 import com.davils.kiro.ui.audio.springing
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.interaction.isLeaving
+import com.davils.kiro.ui.components.primitive.number.fraction
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.time.Duration
 
 private const val IDLE: Float = -1f
@@ -160,7 +164,7 @@ public fun AudioScrubber(
 }
 
 private fun steppingKeys(onStep: (Int) -> Unit): Modifier = Modifier.onKeyEvent { event ->
-    val step = stepKeys[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
+    val step = stepKeys[event.key]?.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
     step?.let(onStep)
     step != null
 }
@@ -168,30 +172,33 @@ private fun steppingKeys(onStep: (Int) -> Unit): Modifier = Modifier.onKeyEvent 
 private fun gesturesOf(duration: Duration, dragged: MutableFloatState, seekTo: (Float) -> Unit): Modifier {
     val tapping = Modifier.pointerInput(duration) { detectTapGestures { offset -> seekTo(offset.x / size.width) } }
     val dragging = Modifier.pointerInput(duration) {
-        detectHorizontalDragGestures(
-            onDragStart = { offset -> dragged.floatValue = offset.x / size.width },
-            onDragEnd = {
-                seekTo(dragged.floatValue)
-                dragged.floatValue = IDLE
-            },
-            onDragCancel = { dragged.floatValue = IDLE },
-        ) { change, amount ->
-            change.consume()
-            val moved = dragged.floatValue + amount / size.width
-            dragged.floatValue = moved.coerceIn(minimumValue = 0f, maximumValue = 1f)
+        try {
+            detectHorizontalDragGestures(
+                onDragStart = { offset -> dragged.floatValue = offset.x / size.width },
+                onDragEnd = {
+                    seekTo(dragged.floatValue)
+                    dragged.floatValue = IDLE
+                },
+                onDragCancel = { dragged.floatValue = IDLE },
+            ) { change, amount ->
+                change.consume()
+                val moved = dragged.floatValue + amount / size.width
+                dragged.floatValue = moved.fraction()
+            }
+        } finally {
+            dragged.floatValue = IDLE
         }
     }
     return tapping.then(dragging)
 }
 
-private fun seekOf(duration: Duration, fraction: Float): AudioAction {
-    val clamped = fraction.coerceIn(minimumValue = 0f, maximumValue = 1f)
-    return AudioAction.Seek(duration * clamped.toDouble())
-}
+private fun seekOf(duration: Duration, fraction: Float): AudioAction =
+    AudioAction.Seek(duration * fraction.fraction().toDouble())
 
+@OptIn(DavilsInternal::class)
 private fun fractionOf(event: PointerEvent, width: Float): Float {
     val change = event.changes.firstOrNull()
-    if (change == null || event.type == PointerEventType.Exit) return IDLE
+    if (change == null || event.isLeaving()) return IDLE
     return change.position.x / width
 }
 

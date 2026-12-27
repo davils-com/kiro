@@ -16,7 +16,6 @@
 
 package com.davils.kiro.ui.audio.meter
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.size
@@ -42,7 +41,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import com.davils.kiro.ui.audio.following
 import com.davils.kiro.ui.audio.signal.AudioLevels
 import com.davils.kiro.ui.audio.signal.ChannelLevel
 import com.davils.kiro.ui.components.Orientation
@@ -56,8 +54,8 @@ import kotlin.math.min
  * marks the held peak, an indicator beside each bar lights when the channel clipped, a scale names the levels, and a
  * readout shows the peak of each channel. A tap on the meter asks to reset the clip indicators.
  *
- * Kiro measures nothing: the caller hands in the levels it measured, held and clipped, as often as it likes, and the
- * bars follow them within the response of the style.
+ * Kiro measures nothing: the caller hands in the levels it measured, held and clipped, as often as it likes. A bar
+ * rises to a louder level at once and falls to a quieter one within the response of the style.
  *
  * @param levels the levels of the channels to show.
  * @param modifier the modifier of the meter.
@@ -120,13 +118,15 @@ public fun LevelMeter(
 
 @Composable
 private fun meterLevelOf(level: ChannelLevel, style: LevelMeterStyle): MeterLevel {
-    val peak by animateFloatAsState(
-        targetValue = style.range.fractionOf(level.peak),
-        animationSpec = style.motion.following(style.response),
+    val peak = fallingTo(
+        target = style.range.fractionOf(level.peak),
+        response = style.response,
+        motion = style.motion,
     )
-    val rms by animateFloatAsState(
-        targetValue = style.range.fractionOf(level.rms),
-        animationSpec = style.motion.following(style.response),
+    val rms = fallingTo(
+        target = style.range.fractionOf(level.rms),
+        response = style.response,
+        motion = style.motion,
     )
     val hold = level.hold?.let { held -> style.range.fractionOf(held) }
     return MeterLevel(peak = peak, rms = min(a = rms, b = peak), hold = hold, isClipping = level.isClipping)

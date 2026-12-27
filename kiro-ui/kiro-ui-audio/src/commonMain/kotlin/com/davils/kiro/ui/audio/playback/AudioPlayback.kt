@@ -59,7 +59,9 @@ public class AudioPlayback(
     private var asked = 0
     private var done = 0
     private var tracks: List<Track>? = null
+    private var loads = 0
     private var repetition = Repetition.Off
+    private val isOutdated: Boolean get() = tracks == null || loads != state.loads
 
     /**
      * Why the current track cannot be played, or `null` when it can.
@@ -80,10 +82,11 @@ public class AudioPlayback(
         val position = state.position
         val hasPlayed = state.isPlaying
         state.apply(action)
+        if (tracks != null && isOutdated) return load()
         arrange()
         shape()
         when {
-            state.current != track -> player.select(state.ordered.indexOf(state.track))
+            state.current != track -> player.select(state.place)
             state.position != position -> player.seek(state.position)
         }
         when {
@@ -100,7 +103,7 @@ public class AudioPlayback(
      */
     public suspend fun follow() {
         coroutineScope {
-            launch { snapshotFlow { state.ordered }.collect { load() } }
+            launch { snapshotFlow { state.loads to state.ordered }.collect { load() } }
             launch { player.state.collect(::take) }
             for (request in requests) {
                 player.settle()
@@ -120,10 +123,12 @@ public class AudioPlayback(
 
     private fun load() {
         val ordered = state.ordered
-        if (tracks == ordered) return
+        if (!isOutdated && tracks == ordered) return
         tracks = ordered
+        loads = state.loads
+        if (!state.isPlaying) player.pause()
         shape()
-        val index = ordered.indexOf(state.track).coerceAtLeast(0)
+        val index = state.place.coerceAtLeast(0)
         player.load(items = itemsOf(ordered), index = index, position = state.position)
         if (state.isPlaying) player.play()
         ask()
@@ -149,7 +154,7 @@ public class AudioPlayback(
     }
 
     private fun take(now: PlayerState) {
-        if (done != asked) return
+        if (done != asked || isOutdated) return
         failure = now.failure
         val item = now.item ?: return
         val length = state.track?.duration ?: Duration.ZERO

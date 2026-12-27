@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
+import com.davils.kiro.ui.audio.beginningOf
 import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 
 /**
@@ -123,7 +124,7 @@ private fun TrackHeader(name: String, style: ClipTrackStyle, controls: @Composab
         verticalArrangement = Arrangement.spacedBy(style.headerGap),
     ) {
         BasicText(
-            text = name,
+            text = beginningOf(name),
             style = style.nameStyle.copy(color = style.nameColor),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

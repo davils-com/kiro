@@ -58,8 +58,7 @@ import kotlin.time.Duration
  * @property scaleStyle the text style of the levels of the scale.
  * @property labelStyle the text style of the names of the channels and of the readouts.
  * @property labelColor the color of the texts of the meter.
- * @property response how long a bar takes to follow a new level, for levels that arrive less often than the screen is
- * drawn.
+ * @property response how long a bar takes to fall from the top to the bottom. It rises to a louder level at once.
  * @property motion the motion tokens; when they are reduced the bars follow at once.
  * @property scaleLabel the text of a level of the scale, such as `-12`.
  * @property readout the text of the readout of a peak, such as `-12.3`.

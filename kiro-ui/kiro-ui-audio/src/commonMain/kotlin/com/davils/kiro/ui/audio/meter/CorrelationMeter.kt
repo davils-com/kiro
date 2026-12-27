@@ -16,11 +16,9 @@
 
 package com.davils.kiro.ui.audio.meter
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -32,9 +30,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import com.davils.kiro.ui.audio.following
 import kotlin.math.abs
 import kotlin.math.min
+
+private const val WAY: Float = 2f
 
 /**
  * A phase correlation meter as editing programs show it beside a goniometer: a bar from the middle of a track to the
@@ -53,7 +52,7 @@ public fun CorrelationMeter(
     style: CorrelationMeterStyle = correlationMeterStyle(),
 ) {
     val target = correlation.takeUnless { it.isNaN() }?.coerceIn(minimumValue = -1f, maximumValue = 1f) ?: 0f
-    val shown by animateFloatAsState(targetValue = target, animationSpec = style.motion.following(style.response))
+    val shown = movingTo(target = target, way = WAY, response = style.response, motion = style.motion)
     val measurer = rememberTextMeasurer()
     val labels = remember(style, measurer) {
         val look = style.labelStyle.copy(color = style.labelColor)

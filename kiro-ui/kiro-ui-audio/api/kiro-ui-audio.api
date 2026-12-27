@@ -763,8 +763,16 @@ public final class com/davils/kiro/ui/audio/playback/AudioSignalsKt {
 	public static final fun rememberAudioLevels (Lcom/davils/kiro/ui/audio/playback/AudioPlayback;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
 	public static final fun rememberAudioScope (Lcom/davils/kiro/ui/audio/playback/AudioPlayback;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
 	public static final fun rememberAudioSpectrum (Lcom/davils/kiro/ui/audio/playback/AudioPlayback;ILandroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+	public static final fun rememberHeldAudioLevels (Lcom/davils/kiro/ui/audio/playback/AudioPlayback;Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/audio/playback/HeldAudioLevels;
 	public static final fun toAudioLevels (Ljava/util/List;)Lcom/davils/kiro/ui/audio/signal/AudioLevels;
 	public static final fun toWaveformPeaks (Lcom/davils/kiro/platform/audio/analyze/SoundOutline;)Lcom/davils/kiro/ui/audio/signal/WaveformPeaks;
+}
+
+public final class com/davils/kiro/ui/audio/playback/HeldAudioLevels : androidx/compose/runtime/State {
+	public static final field $stable I
+	public fun getValue ()Lcom/davils/kiro/ui/audio/signal/AudioLevels;
+	public synthetic fun getValue ()Ljava/lang/Object;
+	public final fun resetClip ()V
 }
 
 public final class com/davils/kiro/ui/audio/scope/GoniometerKt {

@@ -21,13 +21,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.skiaCanvas
 import com.davils.kiro.ui.audio.signal.Samples
+import com.davils.kiro.ui.components.primitive.number.fraction
 import kotlin.math.floor
 import kotlin.math.max
 
 internal class HeatMap(private val state: SpectrogramState, private val style: SpectrogramStyle) {
     private val paint = Paint()
     private var image: ImageBitmap? = null
+    private var brush: Canvas? = null
     private var painted: Long = 0L
     private var generation: Int = state.generation
 
@@ -36,10 +39,10 @@ internal class HeatMap(private val state: SpectrogramState, private val style: S
         val bands = newest.size.coerceAtLeast(minimumValue = 1)
         val isCurrent = generation == state.generation && painted <= count
         val current = image?.takeIf { it.height == bands && isCurrent } ?: fresh(bands = bands, count = count)
-        val canvas = Canvas(current)
         for (index in max(a = painted, b = count - state.capacity) until count) {
             val column = state.columnAt(index) ?: continue
-            paintColumn(canvas = canvas, column = column, x = state.slotOf(index), bands = bands)
+            val x = state.slotOf(index)
+            brush?.let { canvas -> paintColumn(canvas = canvas, column = column, x = x, bands = bands) }
         }
         painted = count
         return current
@@ -48,9 +51,10 @@ internal class HeatMap(private val state: SpectrogramState, private val style: S
     private fun fresh(bands: Int, count: Long): ImageBitmap {
         val created = ImageBitmap(width = state.capacity, height = bands)
         paint.color = style.ramp.first()
-        Canvas(
-            created,
-        ).drawRect(left = 0f, top = 0f, right = state.capacity.toFloat(), bottom = bands.toFloat(), paint = paint)
+        val canvas = Canvas(created)
+        canvas.drawRect(left = 0f, top = 0f, right = state.capacity.toFloat(), bottom = bands.toFloat(), paint = paint)
+        brush?.run { skiaCanvas.close() }
+        brush = canvas
         image = created
         generation = state.generation
         painted = max(a = 0L, b = count - state.capacity)
@@ -60,7 +64,8 @@ internal class HeatMap(private val state: SpectrogramState, private val style: S
     private fun paintColumn(canvas: Canvas, column: Samples, x: Int, bands: Int) {
         val left = x.toFloat()
         for (row in 0 until bands) {
-            paint.color = colorOf(column = column, band = (bands - 1 - row) * column.size / bands)
+            val band = (bands - 1L - row) * column.size / bands
+            paint.color = colorOf(column = column, band = band.toInt())
             canvas.drawRect(left = left, top = row.toFloat(), right = left + 1f, bottom = row + 1f, paint = paint)
         }
     }
@@ -73,7 +78,7 @@ internal class HeatMap(private val state: SpectrogramState, private val style: S
 }
 
 internal fun rampAt(fraction: Float, ramp: List<Color>): Color {
-    val position = fraction.coerceIn(minimumValue = 0f, maximumValue = 1f) * (ramp.size - 1)
+    val position = fraction.fraction() * (ramp.size - 1)
     val index = floor(position).toInt()
     val next = ramp.getOrNull(index + 1) ?: return ramp[index]
     return lerp(start = ramp[index], stop = next, fraction = position - index)

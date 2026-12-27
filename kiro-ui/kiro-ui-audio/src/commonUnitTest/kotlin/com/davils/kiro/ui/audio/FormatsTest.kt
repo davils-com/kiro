@@ -45,6 +45,14 @@ class FormatsTest : FunSpec({
         hertzOf(frequency = 20_000f) shouldBe "20k"
     }
 
+    test("writes the beginning of a long name and never half a letter") {
+        beginningOf("Overture") shouldBe "Overture"
+        val letters = "a".repeat(1_999)
+        beginningOf(letters + "b") shouldBe letters + "b"
+        beginningOf(letters + "bc") shouldBe letters + "b"
+        beginningOf(letters + "\uD83C\uDFB5") shouldBe letters
+    }
+
     test("writes a timecode with frames") {
         timecodeOf(time = 1.minutes + 5.seconds + 500.milliseconds, framesPerSecond = 30) shouldBe "00:01:05:15"
         timecodeOf(time = (-1).seconds, framesPerSecond = 25) shouldBe "00:00:00:00"

@@ -52,6 +52,17 @@ private fun actions(): List<Pair<TimelineAction, TimelineAction>> = listOf(
 )
 
 class TimelineStateTest : FunSpec({
+    test("keeps a zoom it can draw when the wish is no number or no zoom is allowed") {
+        val state = TimelineState(lanes = lanesOf())
+        state.apply(TimelineAction.Zoom(Float.NaN, 1.seconds))
+        state.zoom.isFinite() shouldBe true
+        state.scroll.isFinite() shouldBe true
+
+        val narrow = TimelineState(lanes = lanesOf(), zoom = DOUBLE, zooms = DOUBLE..1f)
+        narrow.apply(TimelineAction.Zoom(DOUBLE, Duration.ZERO))
+        narrow.zoom shouldBe DOUBLE
+    }
+
     test("compares and describes its models and actions") {
         val clip = clipOf()
         val lane = lanesOf().first()

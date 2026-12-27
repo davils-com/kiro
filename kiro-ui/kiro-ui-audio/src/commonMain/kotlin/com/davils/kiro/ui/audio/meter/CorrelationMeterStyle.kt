@@ -41,7 +41,7 @@ import kotlin.time.Duration
  * @property negative the name of the left end.
  * @property center the name of the middle.
  * @property positive the name of the right end.
- * @property response how long the bar takes to follow a new correlation.
+ * @property response how long the bar takes from one end to the other.
  * @property motion the motion tokens; when they are reduced the bar follows at once.
  * @property readout the text a correlation is announced with, such as `+0.8`.
  * @property description what the meter announces to accessibility services.

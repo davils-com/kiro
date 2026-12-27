@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.audio.playback
 
+import androidx.compose.runtime.mutableStateOf
 import com.davils.kiro.platform.audio.analyze.ChannelOutline
 import com.davils.kiro.platform.audio.analyze.SoundLevel
 import com.davils.kiro.platform.audio.analyze.SoundOutline
@@ -33,6 +34,28 @@ class AudioSignalsTest : FunSpec({
         val loud = ChannelLevel(peak = Decibels(0f), rms = Decibels(-20f), isClipping = true)
         val quiet = ChannelLevel(peak = silence, rms = silence)
         levels.channels shouldBe listOf(loud, quiet)
+    }
+
+    test("the largest sample of 16 bits counts as clipping, on both sides of zero") {
+        val top = Short.MAX_VALUE / 32_768f
+        val levels = listOf(top, 1f, 0.99f).map { peak -> SoundLevel(peak = peak, mean = 0f) }
+        val shown = levels.toAudioLevels()
+        shown.channels.map { channel -> channel.isClipping } shouldBe listOf(true, true, false)
+    }
+
+    test("a clip indicator stays lit until it is reset") {
+        val hold = ClipHold()
+        val quiet = SoundLevel(peak = 0f, mean = 0f)
+        val clipped = listOf(quiet, SoundLevel(peak = 1f, mean = 1f)).toAudioLevels()
+        val signal = mutableStateOf(hold.take(clipped))
+        val held = HeldAudioLevels(measured = signal, hold = hold)
+        signal.value = hold.take(listOf(quiet, quiet).toAudioLevels())
+        held.value.channels.map { channel -> channel.isClipping } shouldBe listOf(false, true)
+        val last = held.value.channels.last()
+        val quietest = signal.value.channels.last()
+        last.peak shouldBe quietest.peak
+        held.resetClip()
+        held.value shouldBe signal.value
     }
 
     test("an outline becomes the peaks of a waveform") {

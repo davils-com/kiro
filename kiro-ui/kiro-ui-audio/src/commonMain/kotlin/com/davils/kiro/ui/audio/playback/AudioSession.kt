@@ -94,14 +94,13 @@ private fun AudioPlayback.actionsOf(command: MediaCommand): List<AudioAction> = 
 private fun AudioPlayback.sessionState(cover: (Track) -> AudioCover?): SessionState {
     val track = state.track
     val last = state.ordered.lastIndex
-    val index = state.ordered.indexOf(track)
     val isEndless = state.repeat == RepeatMode.All
     return SessionState(
         now = track?.let { found -> nowPlayingOf(track = found, cover = cover(found)) },
         isPlaying = state.isPlaying,
         position = state.position,
         speed = player.settings.value.speed,
-        hasNext = isEndless || index < last,
+        hasNext = isEndless || state.place < last,
         hasPrevious = track != null,
     )
 }

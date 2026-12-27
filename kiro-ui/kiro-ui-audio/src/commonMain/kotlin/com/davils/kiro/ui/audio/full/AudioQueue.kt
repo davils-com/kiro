@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,10 +40,11 @@ import com.davils.kiro.ui.audio.AudioAction
 import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.Track
+import com.davils.kiro.ui.audio.beginningOf
 import com.davils.kiro.ui.audio.controls.AudioCover
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.surface.surface
-import com.davils.kiro.ui.components.scrollarea.ScrollArea
+import com.davils.kiro.ui.components.scrollarea.LazyScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -54,14 +56,16 @@ internal fun AudioQueue(
     style: AudioPlayerFullStyle,
     controlsStyle: AudioControlsStyle,
 ) {
-    ScrollArea(modifier = Modifier.width(style.queueWidth).fillMaxHeight()) {
-        Column(verticalArrangement = Arrangement.spacedBy(style.queueGap)) {
+    LazyScrollArea(modifier = Modifier.width(style.queueWidth).fillMaxHeight()) {
+        item {
             Text(
                 text = controlsStyle.labels.queue,
                 style = controlsStyle.titleStyle,
                 modifier = Modifier.padding(style.queueRowPadding),
             )
-            state.queue.forEach { track ->
+        }
+        items(state.queue) { track ->
+            Box(modifier = Modifier.padding(top = style.queueGap)) {
                 QueueRow(
                     track = track,
                     isCurrent = track.id == state.current,
@@ -110,8 +114,13 @@ private fun QueueRow(
         )
         Box(modifier = Modifier.weight(1f)) {
             Column {
-                Text(text = track.title, style = controlsStyle.titleStyle, maxLines = 1)
-                Text(text = track.artist, style = controlsStyle.artistStyle, color = secondary, maxLines = 1)
+                Text(text = beginningOf(track.title), style = controlsStyle.titleStyle, maxLines = 1)
+                Text(
+                    text = beginningOf(track.artist),
+                    style = controlsStyle.artistStyle,
+                    color = secondary,
+                    maxLines = 1,
+                )
             }
         }
         Text(text = controlsStyle.time(track.duration), style = controlsStyle.timeStyle, color = secondary)

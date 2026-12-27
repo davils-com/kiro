@@ -28,17 +28,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.audioControlsStyle
+import com.davils.kiro.ui.audio.beginningOf
 import com.davils.kiro.ui.audio.resizing
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
 
+private const val RESTING_LINES: Int = 3
+
 /**
  * The title and the artist of the current track, sliding in the direction of the playback when the track changes and
- * scrolling when they are too long.
+ * scrolling when they are too long. With reduced motion they stand still and take up to three lines, so that they can
+ * still be read with a large font.
  *
  * @param state the state of the player.
  * @param modifier the modifier of the track information.
@@ -71,20 +76,25 @@ public fun TrackInfo(
     ) { track ->
         val alignment = Alignment.CenterHorizontally.takeIf { isCentered } ?: Alignment.Start
         val textAlign = TextAlign.Center.takeIf { isCentered } ?: TextAlign.Start
+        val scrolling = Modifier.basicMarquee().takeUnless { style.motion.isReduced } ?: Modifier
+        val overflow = TextOverflow.Ellipsis.takeIf { style.motion.isReduced } ?: TextOverflow.Clip
+        val lines = RESTING_LINES.takeIf { style.motion.isReduced } ?: 1
         Column(horizontalAlignment = alignment) {
             Text(
-                text = track?.title ?: style.labels.nothingPlaying,
-                modifier = Modifier.basicMarquee(),
+                text = track?.run { beginningOf(title) } ?: style.labels.nothingPlaying,
+                modifier = scrolling,
                 style = style.titleStyle.copy(textAlign = textAlign),
-                maxLines = 1,
+                overflow = overflow,
+                maxLines = lines,
             )
             if (isArtistShown && track != null) {
                 Text(
-                    text = track.artist,
-                    modifier = Modifier.basicMarquee(),
+                    text = beginningOf(track.artist),
+                    modifier = scrolling,
+                    overflow = overflow,
                     style = style.artistStyle.copy(textAlign = textAlign),
                     color = LocalContentColor.current.copy(alpha = style.secondaryAlpha),
-                    maxLines = 1,
+                    maxLines = lines,
                 )
             }
         }

@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.audio.signal.FrequencyRange
 import kotlin.math.roundToInt
 
+private const val HALF: Float = 0.5f
+
 /**
  * A spectrogram as restoration and editing programs show it: the history of the bands of a signal as a heat map that
  * scrolls from right to left, the newest spectrum at the right edge, its levels colored along a ramp from quiet to
@@ -90,19 +92,27 @@ public fun Spectrogram(
             val image = heatMap.update(count)
             if (image != null) drawRing(image = image, count = count, left = left, capacity = state.capacity)
         }
-        val range = state.range
-        if (range != null) drawMarks(range = range, labels = labels, left = left, style = style)
+        state.range?.let { range ->
+            val bands = state.columnAt(count - 1)?.size ?: 0
+            drawMarks(range = range, bands = bands, labels = labels, left = left, style = style)
+        }
     }
+}
+
+internal fun heightOf(frequency: Float, range: FrequencyRange, bands: Int): Float {
+    val fraction = range.fractionOf(frequency)
+    return ((fraction * (bands - 1) + HALF) / bands).takeIf { bands > 1 } ?: fraction
 }
 
 private fun DrawScope.drawMarks(
     range: FrequencyRange,
+    bands: Int,
     labels: List<TextLayoutResult>,
     left: Float,
     style: SpectrogramStyle,
 ) {
     style.frequencyMarks.forEachIndexed { index, frequency ->
-        val fraction = range.fractionOf(frequency)
+        val fraction = heightOf(frequency = frequency, range = range, bands = bands)
         if (fraction in 0f..1f) {
             val y = size.height * (1f - fraction)
             drawLine(

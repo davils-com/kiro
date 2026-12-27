@@ -21,6 +21,7 @@ import kotlin.math.roundToLong
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+private const val LETTERS: Int = 2_000
 private const val TENTHS: Float = 10f
 private const val KILO: Float = 1000f
 private const val SILENCE: String = "-∞"
@@ -39,6 +40,12 @@ internal fun tenthsOf(level: Float, signed: Boolean = false): String {
 internal fun wholeDecibelsOf(level: Float): String {
     if (level.isNaN() || level == Float.NEGATIVE_INFINITY) return SILENCE
     return level.roundToLong().toString()
+}
+
+internal fun beginningOf(text: String): String {
+    val beginning = text.take(LETTERS)
+    val isHalf = beginning.length < text.length && beginning.last().isHighSurrogate()
+    return beginning.dropLast(1).takeIf { isHalf } ?: beginning
 }
 
 internal fun hertzOf(frequency: Float): String {

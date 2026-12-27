@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.Track
 import com.davils.kiro.ui.audio.audioControlsStyle
+import com.davils.kiro.ui.audio.beginningOf
 import com.davils.kiro.ui.audio.fading
 import com.davils.kiro.ui.audio.palette.CoverPalette
 import com.davils.kiro.ui.audio.palette.rememberCoverPalette
@@ -91,7 +92,7 @@ private fun CoverImage(track: Track?, palette: CoverPalette, style: AudioControl
     if (cover != null) {
         Image(
             bitmap = cover,
-            contentDescription = track.title,
+            contentDescription = beginningOf(track.title),
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
         )

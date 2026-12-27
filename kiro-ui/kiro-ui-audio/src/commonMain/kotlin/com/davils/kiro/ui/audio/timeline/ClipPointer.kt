@@ -23,12 +23,14 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import com.davils.kiro.ui.components.primitive.interaction.isLeaving
+import com.davils.kore.core.annotation.DavilsInternal
 
+@OptIn(DavilsInternal::class)
 internal class ClipPointer(
     private val geometryOf: (IntSize, Density) -> ClipGeometry,
     private val window: ClipWindow,
@@ -42,7 +44,7 @@ internal class ClipPointer(
                     val event = awaitPointerEvent()
                     val position = event.changes.firstOrNull()?.position ?: Offset.Zero
                     val zone = geometryOf(size, this).zoneAt(window.pointOf(position))
-                    marks.hovered = zone.takeIf { event.type != PointerEventType.Exit }
+                    marks.hovered = zone.takeUnless { event.isLeaving() }
                 }
             }
         }
@@ -54,16 +56,19 @@ internal class ClipPointer(
                 val zone = geometry.zoneAt(window.pointOf(down.position))
                 val slop = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
                 if (slop != null) {
-                    marks.dragged = zone
-                    act(TimelineAction.Select(id()))
                     var total = slop.position - down.position
-                    geometry.actionOf(zone = zone, drag = total)?.let(act)
-                    drag(slop.id) { change ->
-                        total += change.positionChange()
-                        change.consume()
+                    try {
+                        marks.dragged = zone
+                        act(TimelineAction.Select(id()))
                         geometry.actionOf(zone = zone, drag = total)?.let(act)
+                        drag(slop.id) { change ->
+                            total += change.positionChange()
+                            change.consume()
+                            geometry.actionOf(zone = zone, drag = total)?.let(act)
+                        }
+                    } finally {
+                        marks.dragged = null
                     }
-                    marks.dragged = null
                 }
             }
         }

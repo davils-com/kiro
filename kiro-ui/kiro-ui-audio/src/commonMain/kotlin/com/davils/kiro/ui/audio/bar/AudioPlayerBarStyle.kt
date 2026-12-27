@@ -26,7 +26,7 @@ import com.davils.kiro.ui.core.style.Border
  * How an [AudioPlayerBar] looks: a full-width bar with the track on the start, the playback in the center and the
  * volume on the end, tinted by the cover.
  *
- * @property height the height of the bar.
+ * @property height the height of the bar, more only where a long title needs it with reduced motion.
  * @property padding the horizontal padding of the bar.
  * @property gap the space between the three parts of the bar and their items.
  * @property shape the shape of the bar.

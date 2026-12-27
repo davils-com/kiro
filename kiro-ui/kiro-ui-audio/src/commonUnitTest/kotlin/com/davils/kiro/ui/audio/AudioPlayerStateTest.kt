@@ -22,11 +22,14 @@ import com.davils.kiro.ui.audio.fixture.THIRD
 import com.davils.kiro.ui.audio.fixture.tracks
 import com.davils.kiro.ui.core.typography.clockOf
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 private const val HALF: Float = 0.5f
 private const val LOUD: Float = 2f
@@ -35,6 +38,13 @@ private fun stateOf(): AudioPlayerState = AudioPlayerState(queue = tracks, shuff
 
 class AudioPlayerStateTest : FunSpec({
     context("playback") {
+        test("turns the sound off for a volume that is no number") {
+            val state = stateOf()
+
+            state.apply(AudioAction.Volume(Float.NaN))
+            state.volume shouldBe 0f
+        }
+
         test("plays, pauses, seeks within the track and reports its progress") {
             val state = stateOf()
             state.apply(AudioAction.Play)
@@ -127,6 +137,26 @@ class AudioPlayerStateTest : FunSpec({
             state.isPlaying shouldBe false
             state.apply(AudioAction.Next)
             state.position shouldBe Duration.ZERO
+        }
+    }
+
+    context("a long queue") {
+        test("is put in order once, and not anew for every position") {
+            val long = List(size = 10_000) { index -> tracks.first().copy(id = TrackId("$index")) }
+            val state = AudioPlayerState(queue = long)
+            val last = long.last().id
+            val ordered = state.ordered
+            val time = measureTime {
+                repeat(500) { step ->
+                    state.follow(current = last, position = step.seconds, buffered = Duration.ZERO, isPlaying = true)
+                    state.ordered shouldBeSameInstanceAs ordered
+                    state.track shouldBe long.last()
+                }
+            }
+            time shouldBeLessThan 2.seconds
+            state.apply(AudioAction.Shuffle)
+            state.ordered.first().id shouldBe last
+            state.ordered.size shouldBe long.size
         }
     }
 

@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.davils.kiro.ui.audio.signal.DecibelRange
 import com.davils.kiro.ui.audio.signal.Decibels
+import com.davils.kiro.ui.components.primitive.number.within
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -88,7 +89,7 @@ public class TimelineState(
      *
      * @since 1.0.0
      */
-    public var zoom: Float by mutableFloatStateOf(zoom.coerceIn(zooms))
+    public var zoom: Float by mutableFloatStateOf(zoom.within(zooms))
         private set
 
     /**
@@ -244,7 +245,7 @@ public class TimelineState(
         Decibels(gain.value.coerceIn(minimumValue = gains.floor.value, maximumValue = gains.ceiling.value))
 
     private fun zoomTo(zoom: Float, anchor: Duration) {
-        val next = zoom.coerceIn(zooms)
+        val next = zoom.within(zooms)
         val offset = (anchor - scroll) * (this.zoom / next).toDouble()
         this.zoom = next
         scroll = (anchor - offset).coerceAtLeast(Duration.ZERO)

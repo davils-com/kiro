@@ -44,7 +44,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
@@ -59,7 +58,11 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import com.davils.kiro.ui.audio.signal.WaveformChannel
 import com.davils.kiro.ui.audio.signal.WaveformPeaks
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.interaction.isLeaving
+import com.davils.kiro.ui.components.primitive.number.fraction
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.time.Duration
 
 private const val IDLE: Float = -1f
@@ -89,17 +92,15 @@ public fun Waveform(
     style: WaveformStyle = waveformStyle(),
 ) {
     val seek by rememberUpdatedState(onSeek)
-    val played = rememberUpdatedState(progress.coerceIn(minimumValue = 0f, maximumValue = 1f))
+    val played = rememberUpdatedState(progress.fraction())
     val hovered = remember { mutableFloatStateOf(IDLE) }
     val measurer = rememberTextMeasurer()
     val source = remember { MutableInteractionSource() }
     val seekTo = { fraction: Float ->
-        seek(
-            peaks.duration * fraction.coerceIn(minimumValue = 0f, maximumValue = 1f).toDouble(),
-        )
+        seek(peaks.duration * fraction.fraction().toDouble())
     }
     val keys = Modifier.onKeyEvent { event ->
-        val step = stepKeys[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
+        val step = stepKeys[event.key]?.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
         step?.let { direction ->
             val target = peaks.duration * played.value.toDouble() + style.seekStep * direction
             seek(target.coerceIn(minimumValue = Duration.ZERO, maximumValue = peaks.duration))
@@ -132,12 +133,13 @@ public fun Waveform(
     )
 }
 
+@OptIn(DavilsInternal::class)
 private fun hoverOf(hovered: MutableFloatState): Modifier = Modifier.pointerInput(hovered) {
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent()
             val position = event.changes.firstOrNull()?.run { position.x }
-            val isOver = event.type != PointerEventType.Exit && position != null
+            val isOver = !event.isLeaving() && position != null
             hovered.floatValue = (position ?: 0f).div(size.width).takeIf { isOver } ?: IDLE
         }
     }
@@ -149,7 +151,7 @@ private fun gesturesOf(peaks: WaveformPeaks, hovered: MutableFloatState, seekTo:
         detectHorizontalDragGestures { change, _ ->
             change.consume()
             val fraction = change.position.x / size.width
-            hovered.floatValue = fraction.coerceIn(minimumValue = 0f, maximumValue = 1f)
+            hovered.floatValue = fraction.fraction()
             seekTo(fraction)
         }
     }

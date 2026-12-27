@@ -20,8 +20,10 @@ import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import com.davils.kiro.platform.audio.AudioBlock
 import com.davils.kiro.platform.audio.analyze.AudioAnalyzer
 import com.davils.kiro.platform.audio.analyze.SoundLevel
@@ -41,9 +43,14 @@ private const val WINDOW: Int = 2_048
 private const val LOWEST: Float = 20f
 private const val HIGHEST: Float = 20_000f
 private const val AMPLITUDE: Float = 20f
+private const val FULL_SCALE: Float = 0.9999f
+private const val HALF: Float = 0.5f
 
 /**
  * Remembers how loud the channels of a playback are, for a level meter.
+ *
+ * The levels are those of what is heard, behind the volume of the player. They hold nothing: a channel counts as
+ * clipping only while it does, and only at full volume. [rememberHeldAudioLevels] keeps that until it is reset.
  *
  * @param playback what is heard.
  * @return the levels, which change with every frame while it plays.
@@ -55,6 +62,26 @@ public fun rememberAudioLevels(playback: AudioPlayback): State<AudioLevels> {
     return rememberHeard(playback = playback, silence = AudioLevels(emptyList())) { block ->
         analyzer.levels(block).toAudioLevels()
     }
+}
+
+/**
+ * Remembers how loud the channels of a playback are, and which of them clipped until somebody resets it.
+ *
+ * Pass the value to a level meter as its levels and [HeldAudioLevels.resetClip] as what it calls on a tap. The levels
+ * are those of what is heard, behind the volume of the player, so only a sound at full volume counts as clipping.
+ *
+ * @param playback what is heard.
+ * @return the levels, which change with every frame while it plays.
+ * @since 1.0.0
+ */
+@Composable
+public fun rememberHeldAudioLevels(playback: AudioPlayback): HeldAudioLevels {
+    val analyzer = remember { AudioAnalyzer(WINDOW) }
+    val hold = remember(playback) { ClipHold() }
+    val measured = rememberHeard(playback = playback, silence = AudioLevels(emptyList())) { block ->
+        hold.take(analyzer.levels(block).toAudioLevels())
+    }
+    return remember(measured, hold) { HeldAudioLevels(measured = measured, hold = hold) }
 }
 
 /**
@@ -70,7 +97,7 @@ public fun rememberAudioLevels(playback: AudioPlayback): State<AudioLevels> {
 public fun rememberAudioSpectrum(playback: AudioPlayback, bands: Int): State<AudioSpectrum> {
     require(bands > 0) { "A spectrum needs a band, not $bands" }
     val analyzer = remember { AudioAnalyzer(WINDOW) }
-    val range = remember { FrequencyRange(lowest = LOWEST, highest = HIGHEST) }
+    val range = remember(bands) { rangeOf(bands) }
     val silence = remember(bands) {
         AudioSpectrum(magnitudes = Samples(FloatArray(bands) { AudioAnalyzer.SILENCE }), range = range)
     }
@@ -78,6 +105,13 @@ public fun rememberAudioSpectrum(playback: AudioPlayback, bands: Int): State<Aud
         val magnitudes = analyzer.spectrum(block = block, bands = bands, lowest = LOWEST, highest = HIGHEST)
         AudioSpectrum(magnitudes = Samples(magnitudes), range = range)
     }
+}
+
+private fun rangeOf(bands: Int): FrequencyRange {
+    val edges = FrequencyRange(lowest = LOWEST, highest = HIGHEST)
+    if (bands == 1) return edges
+    val half = HALF / bands
+    return FrequencyRange(lowest = edges.frequencyAt(half), highest = edges.frequencyAt(1f - half))
 }
 
 /**
@@ -104,11 +138,12 @@ public fun rememberAudioScope(playback: AudioPlayback): State<AudioScope> {
 @Composable
 private fun <T> rememberHeard(playback: AudioPlayback, silence: T, read: (AudioBlock) -> T): State<T> {
     val signal = remember(playback) { mutableStateOf(silence) }
+    val current by rememberUpdatedState(read)
     val isPlaying = playback.state.isPlaying
-    LaunchedEffect(playback, isPlaying) {
+    LaunchedEffect(playback, isPlaying, silence) {
         while (isPlaying) {
             withInfiniteAnimationFrameNanos { }
-            playback.player.heard(WINDOW)?.let { block -> signal.value = read(block) }
+            playback.player.heard(WINDOW)?.let { block -> signal.value = current(block) }
         }
         signal.value = silence
     }
@@ -118,6 +153,8 @@ private fun <T> rememberHeard(playback: AudioPlayback, silence: T, read: (AudioB
 /**
  * Turns the levels of an analyzer into what a level meter shows.
  *
+ * A channel counts as clipping when its peak is the largest value a sound of 16 bits holds, or beyond it.
+ *
  * @return the levels in decibels.
  * @since 1.0.0
  */
@@ -126,7 +163,7 @@ public fun List<SoundLevel>.toAudioLevels(): AudioLevels = AudioLevels(
         ChannelLevel(
             peak = decibelsOf(level.peak),
             rms = decibelsOf(level.mean),
-            isClipping = level.peak >= 1f,
+            isClipping = level.peak >= FULL_SCALE,
         )
     },
 )
