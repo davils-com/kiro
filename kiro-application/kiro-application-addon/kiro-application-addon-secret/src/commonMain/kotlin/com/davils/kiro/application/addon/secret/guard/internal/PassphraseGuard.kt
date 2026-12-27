@@ -20,6 +20,7 @@ import com.davils.kiro.application.addon.secret.Protection
 import com.davils.kiro.application.addon.secret.SecretFailure
 import com.davils.kiro.application.addon.secret.document.internal.ByteReader
 import com.davils.kiro.application.addon.secret.document.internal.ByteWriter
+import com.davils.kiro.application.addon.secret.document.internal.VaultHeader
 import com.davils.kiro.application.addon.secret.internal.refuse
 import com.davils.kiro.application.core.passphrase.PassphraseAnswer
 import com.davils.kiro.application.core.passphrase.PassphrasePrompt
@@ -58,7 +59,7 @@ internal class PassphraseGuard(
 
     override suspend fun isKnown(): Boolean = false
 
-    override suspend fun create(): Guarded {
+    override suspend fun create(vaultId: ByteString): Guarded {
         val parameters = parametersOf(crypto.environment.random.bytes(SALT_BYTES))
         repeat(MAX_ATTEMPTS) { attempt ->
             val passphrase = asked(PassphrasePurpose.Create, attempt + 1)
@@ -69,7 +70,12 @@ internal class PassphraseGuard(
         refuse(SecretFailure.Denied)
     }
 
-    override suspend fun open(parameters: ByteString, isOpening: suspend (KeyManagementService) -> Boolean): Guarded {
+    override suspend fun open(
+        header: VaultHeader,
+        isHeld: Boolean,
+        isOpening: suspend (KeyManagementService) -> Boolean,
+    ): Guarded {
+        val parameters = header.parameters
         val _ = derivationOf(parameters)
         repeat(MAX_ATTEMPTS) { attempt ->
             if (failures > 0) delay(firstWait * (1 shl minOf(a = failures, b = MAX_ATTEMPTS) - 1))
@@ -85,8 +91,6 @@ internal class PassphraseGuard(
         }
         refuse(SecretFailure.Denied)
     }
-
-    override suspend fun forget() = Unit
 
     private suspend fun asked(purpose: PassphrasePurpose, attempt: Int): SecretText {
         val request = PassphraseRequest(purpose = purpose, minimumLength = minimumLength, attempt = attempt)

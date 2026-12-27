@@ -16,20 +16,35 @@
 package com.davils.kiro.application.addon.secret.guard.internal
 
 import com.davils.kiro.application.addon.secret.Protection
+import com.davils.kiro.application.addon.secret.document.internal.VaultHeader
 import com.davils.krypt.keyset.kms.KeyManagementService
+import com.davils.krypt.keyset.store.RevisionLedger
 import kotlinx.io.bytestring.ByteString
 
-internal class KeyServiceGuard(private val service: KeyManagementService) : KeyGuard {
+internal class KeyServiceGuard(
+    private val service: KeyManagementService,
+    revisions: RevisionLedger?,
+    naming: ServiceName,
+) : KeyGuard {
+    private val ledger: Ledger? = revisions?.let { found -> ServiceLedger(found, naming) }
+
     override val protection: Protection get() = Protection.KeyService
 
     override val isRenewable: Boolean get() = true
 
     override suspend fun isKnown(): Boolean = false
 
-    override suspend fun create(): Guarded = Guarded(service = service, parameters = ByteString())
+    override suspend fun create(vaultId: ByteString): Guarded = guarded()
 
-    override suspend fun open(parameters: ByteString, isOpening: suspend (KeyManagementService) -> Boolean): Guarded =
-        create()
+    override suspend fun open(
+        header: VaultHeader,
+        isHeld: Boolean,
+        isOpening: suspend (KeyManagementService) -> Boolean,
+    ): Guarded = guarded()
 
-    override suspend fun forget() = Unit
+    override suspend fun forget(vaultId: ByteString) {
+        ledger?.record(vaultId, Ledger.FINAL)
+    }
+
+    private fun guarded(): Guarded = Guarded(service = service, parameters = ByteString(), ledger = ledger)
 }

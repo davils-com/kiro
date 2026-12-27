@@ -23,6 +23,7 @@ internal class PlatformKeys(
     val browser: KeyGuard? = null,
     val console: PassphrasePrompt? = null,
     val isObstructed: Boolean = false,
+    val isRoaming: Boolean = false,
 )
 
 internal expect fun platformKeys(service: String): PlatformKeys

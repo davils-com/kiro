@@ -18,24 +18,33 @@ package com.davils.kiro.application.addon.secret.guard.internal
 import com.davils.kiro.application.addon.secret.Protection
 import com.davils.kiro.application.addon.secret.SecretFailure
 import com.davils.kiro.application.addon.secret.SecretsConfiguration
+import com.davils.kiro.application.addon.secret.document.internal.VaultHeader
+import com.davils.kiro.application.addon.secret.document.internal.VaultMark
+import com.davils.kiro.application.addon.secret.internal.FormerVault
 import com.davils.kiro.application.addon.secret.internal.refuse
 import com.davils.kiro.application.core.passphrase.PassphraseAnswer
 import com.davils.kiro.application.core.passphrase.PassphrasePrompt
 import com.davils.krypt.primitive.Crypto
+import kotlinx.io.bytestring.ByteString
 
 internal class KeyGuards(
     private val configuration: SecretsConfiguration,
     platform: PlatformKeys,
     prompt: PassphrasePrompt,
     crypto: Crypto,
-    service: String,
+    private val naming: ServiceName,
 ) {
-    private val keyService: KeyGuard? = configuration.keyService?.let(::KeyServiceGuard)
+    private val sources: KeySources = configuration.keys
 
-    private val keychain: KeychainGuard? =
-        (configuration.keychain ?: platform.keychain)?.let { found -> KeychainGuard(found, crypto, service) }
+    private val keyService: KeyGuard? = sources.service?.let { found ->
+        KeyServiceGuard(service = found, revisions = sources.ledger, naming = naming)
+    }
 
-    private val browser: KeyGuard? = platform.browser.takeIf { configuration.keychain == null }
+    private val keychain: KeychainGuard? = (sources.keychain ?: platform.keychain)
+        ?.takeIf { keyService == null }
+        ?.let { found -> KeychainGuard(found, crypto, naming) }
+
+    private val browser: KeyGuard? = platform.browser.takeIf { sources.keychain == null && keyService == null }
 
     private val passphrase: KeyGuard = PassphraseGuard(
         prompt = { request ->
@@ -47,15 +56,44 @@ internal class KeyGuards(
     )
 
     suspend fun forNew(): KeyGuard {
-        val found = keyService ?: browser ?: keychain?.takeUnless { guard -> guard.isAbsent() } ?: passphrase
+        val found = keyService ?: browser ?: reachable() ?: passphrase
         return permitted(found)
     }
 
     suspend fun trusted(protection: Protection): KeyGuard {
         val guard = of(protection)
         val stronger = keychain?.takeIf { protection < Protection.Keychain }
-        val isPlanted = stronger != null && !stronger.isAbsent() && stronger.isKnown()
+        val isPlanted = stronger != null && !stronger.isAbsent() && stronger.isKnowingAny()
         return guard.takeUnless { isPlanted } ?: refuse(SecretFailure.Refused)
+    }
+
+    fun follow(mark: VaultMark?) {
+        naming.follow(mark)
+    }
+
+    fun markOf(header: VaultHeader): VaultMark =
+        VaultMark(vaultId = header.vaultId, protection = header.protection, service = naming.current)
+
+    fun isMarked(mark: VaultMark?, header: VaultHeader): Boolean = mark?.isOf(header, naming.current) ?: false
+
+    suspend fun isCutOff(): Boolean = keychain?.isAbsent() ?: false
+
+    suspend fun isCrowded(): Boolean = reachable()?.isKnowingAny() ?: false
+
+    suspend fun strangerOf(header: VaultHeader): SecretFailure {
+        val isUnknown = header.protection == Protection.Keychain && keychain?.isKnowing(header.vaultId) == false
+        return SecretFailure.KeyUnknown.takeIf { isUnknown } ?: SecretFailure.Rollback
+    }
+
+    suspend fun isOurs(vault: FormerVault): Boolean {
+        val isElsewhere = vault.protection == Protection.Keychain && reachable()?.isOurs(vault.vaultId) == false
+        return !isElsewhere
+    }
+
+    suspend fun forget(vaultId: ByteString, successor: KeyGuard) {
+        reachable()?.forget(vaultId)
+        keyService?.forget(vaultId)
+        browser?.takeUnless { guard -> guard === successor }?.forget(vaultId)
     }
 
     fun of(protection: Protection): KeyGuard {
@@ -68,6 +106,8 @@ internal class KeyGuards(
         val isOther = keyService != null && protection != Protection.KeyService
         return permitted(found.takeUnless { isOther } ?: refuse(SecretFailure.Refused))
     }
+
+    private suspend fun reachable(): KeychainGuard? = keychain?.takeUnless { guard -> guard.isAbsent() }
 
     private fun permitted(guard: KeyGuard): KeyGuard =
         guard.takeIf { found -> found.protection >= configuration.minimumProtection } ?: refuse(SecretFailure.Refused)

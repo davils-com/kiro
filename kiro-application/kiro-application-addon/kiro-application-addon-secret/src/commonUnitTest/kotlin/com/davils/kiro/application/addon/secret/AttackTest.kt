@@ -15,6 +15,7 @@
  */
 package com.davils.kiro.application.addon.secret
 
+import com.davils.kiro.application.addon.secret.document.internal.VaultDocument
 import com.davils.kiro.application.addon.secret.fixture.AUDIT_PATH
 import com.davils.kiro.application.addon.secret.fixture.MemoryKeychain
 import com.davils.kiro.application.addon.secret.fixture.PASSWORD
@@ -39,10 +40,13 @@ private val refusals: List<SecretFailure> = listOf(
     SecretFailure.Damaged,
     SecretFailure.Refused,
     SecretFailure.KeyLost,
+    SecretFailure.KeyUnknown,
     SecretFailure.Rollback,
 )
 
 private const val GOOD: String = "correct horse battery"
+
+private const val DISCARDED: String = "discarded"
 
 private const val FLIPPED: Int = 0x01
 
@@ -111,6 +115,30 @@ class AttackTest : FunSpec({
             }
         }
 
+        test("does not take a value of the discarded state after a restore") {
+            scoped { scope ->
+                val studio = Studio()
+                studio.opened(scope) { vault -> vault.put("old") }
+                val old = studio.file(scope)
+                studio.opened(scope) { vault -> vault.put(DISCARDED) }
+                val discarded = VaultDocument.read(studio.file(scope))
+                studio.write(scope, VAULT_PATH, old)
+                studio.opened(scope) { vault ->
+                    vault.maintenance.acceptRestored().failureOrNull() shouldBe null
+                    vault.put("again")
+                }
+                val current = VaultDocument.read(studio.file(scope))
+                val mixed = VaultDocument(
+                    header = current.header,
+                    keyset = current.keyset,
+                    directory = current.directory,
+                    values = mapOf(current.values.keys.single() to discarded.values.values.single()),
+                )
+                studio.write(scope, VAULT_PATH, mixed.encoded())
+                studio.opened(scope) { vault -> vault.text().failureOrNull() shouldBe SecretFailure.Damaged }
+            }
+        }
+
         test("is noticed when it is replaced while the vault is open") {
             scoped { scope ->
                 val studio = Studio()
@@ -152,7 +180,7 @@ class AttackTest : FunSpec({
                 studio.opened(scope) { vault -> vault.put("a") }
                 other.opened(scope) { vault -> vault.put("b") }
                 studio.write(scope, VAULT_PATH, other.file(scope))
-                studio.opened(scope) { vault -> vault.text().failureOrNull() shouldBe SecretFailure.KeyLost }
+                studio.opened(scope) { vault -> vault.text().failureOrNull() shouldBe SecretFailure.KeyUnknown }
             }
         }
     }

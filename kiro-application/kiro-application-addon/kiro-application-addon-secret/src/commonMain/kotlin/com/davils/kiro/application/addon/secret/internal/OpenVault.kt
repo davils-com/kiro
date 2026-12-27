@@ -17,9 +17,11 @@ package com.davils.kiro.application.addon.secret.internal
 
 import com.davils.kiro.application.addon.secret.document.internal.Directory
 import com.davils.kiro.application.addon.secret.document.internal.VaultDocument
+import com.davils.kiro.application.addon.secret.document.internal.VaultHeader
 import com.davils.kiro.application.addon.secret.guard.internal.Guarded
 import com.davils.kiro.application.addon.secret.guard.internal.KeyGuard
 import com.davils.krypt.keyset.Keyset
+import kotlinx.io.bytestring.ByteString
 
 internal class OpenVault(
     val document: VaultDocument,
@@ -28,4 +30,21 @@ internal class OpenVault(
     val guard: KeyGuard,
     val guarded: Guarded,
     val stamp: FileStamp?,
-)
+) {
+    val header: VaultHeader get() = document.header
+
+    val vaultId: ByteString get() = header.vaultId
+
+    val revision: Long get() = header.revision
+
+    fun with(document: VaultDocument, directory: Directory, stamp: FileStamp?): OpenVault = OpenVault(
+        document = document,
+        directory = directory,
+        keyset = keyset,
+        guard = guard,
+        guarded = guarded,
+        stamp = stamp,
+    )
+
+    fun placed(stamp: FileStamp?): OpenVault = with(document = document, directory = directory, stamp = stamp)
+}

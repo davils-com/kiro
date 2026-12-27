@@ -23,12 +23,17 @@ import kotlin.js.JsString
 import kotlin.js.Promise
 
 internal object BrowserKeys {
-    suspend fun create(store: String, slot: String): String = textOf(created(store, slot))
+    suspend fun create(store: String): String = textOf(created(store))
 
-    suspend fun slotOf(store: String, id: String): String = textOf(found(store, id))
+    suspend fun placeOf(store: String, id: String): KeyPlace {
+        val code = textOf(found(store, id))
+        return KeyPlace.entries.first { place -> place.code == code }
+    }
 
-    suspend fun promote(store: String, id: String, from: String, to: String) {
-        val _ = textOf(moved(store, id, from, to))
+    suspend fun isPromoted(store: String, id: String): Boolean = textOf(moved(store, id)).isNotEmpty()
+
+    suspend fun discard(store: String, id: String) {
+        val _ = textOf(dropped(store, id))
     }
 
     suspend fun forget(store: String) {
@@ -48,7 +53,7 @@ internal object BrowserKeys {
 }
 
 @JsFun(
-    """(store, slot) => globalThis.crypto.subtle
+    """(store) => globalThis.crypto.subtle
         .generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
         .then((key) => {
             const id = globalThis.crypto.randomUUID();
@@ -58,14 +63,14 @@ internal object BrowserKeys {
                 opening.onerror = () => failed(opening.error);
                 opening.onsuccess = () => {
                     const change = opening.result.transaction('keys', 'readwrite');
-                    change.objectStore('keys').put({ id, key }, slot);
+                    change.objectStore('keys').put({ id, key }, 'next-' + id);
                     change.oncomplete = () => { opening.result.close(); done(id); };
                     change.onabort = () => { opening.result.close(); failed(change.error); };
                 };
             });
         })""",
 )
-private external fun created(store: String, slot: String): Promise<JsString>
+private external fun created(store: String): Promise<JsString>
 
 @JsFun(
     """(store, id) => new Promise((done, failed) => {
@@ -75,12 +80,14 @@ private external fun created(store: String, slot: String): Promise<JsString>
         opening.onsuccess = () => {
             const reading = opening.result.transaction('keys', 'readonly');
             const keys = reading.objectStore('keys');
-            let slot = '';
-            for (const name of ['next', 'current']) {
+            let place = '';
+            for (const name of ['next', 'next-' + id, 'current']) {
                 const asked = keys.get(name);
-                asked.onsuccess = () => { if (asked.result && asked.result.id === id) slot = name; };
+                asked.onsuccess = () => {
+                    if (asked.result && asked.result.id === id) place = name === 'current' ? name : 'waiting';
+                };
             }
-            reading.oncomplete = () => { opening.result.close(); done(slot); };
+            reading.oncomplete = () => { opening.result.close(); done(place); };
             reading.onabort = () => { opening.result.close(); failed(reading.error); };
         };
     })""",
@@ -88,25 +95,45 @@ private external fun created(store: String, slot: String): Promise<JsString>
 private external fun found(store: String, id: String): Promise<JsString>
 
 @JsFun(
-    """(store, id, from, to) => new Promise((done, failed) => {
+    """(store, id) => new Promise((done, failed) => {
         const opening = globalThis.indexedDB.open('kiro-keys-' + store, 1);
         opening.onupgradeneeded = () => opening.result.createObjectStore('keys');
         opening.onerror = () => failed(opening.error);
         opening.onsuccess = () => {
             const change = opening.result.transaction('keys', 'readwrite');
             const keys = change.objectStore('keys');
-            const asked = keys.get(from);
-            asked.onsuccess = () => {
-                if (!asked.result || asked.result.id !== id) return;
-                keys.put(asked.result, to);
-                keys.delete(from);
-            };
-            change.oncomplete = () => { opening.result.close(); done(to); };
+            let place = '';
+            for (const name of ['next', 'next-' + id, 'current']) {
+                const asked = keys.get(name);
+                asked.onsuccess = () => {
+                    if (!asked.result || asked.result.id !== id) return;
+                    place = 'current';
+                    if (name === place) return;
+                    keys.put(asked.result, place);
+                    keys.delete(name);
+                };
+            }
+            change.oncomplete = () => { opening.result.close(); done(place); };
             change.onabort = () => { opening.result.close(); failed(change.error); };
         };
     })""",
 )
-private external fun moved(store: String, id: String, from: String, to: String): Promise<JsString>
+private external fun moved(store: String, id: String): Promise<JsString>
+
+@JsFun(
+    """(store, id) => new Promise((done, failed) => {
+        const opening = globalThis.indexedDB.open('kiro-keys-' + store, 1);
+        opening.onupgradeneeded = () => opening.result.createObjectStore('keys');
+        opening.onerror = () => failed(opening.error);
+        opening.onsuccess = () => {
+            const change = opening.result.transaction('keys', 'readwrite');
+            change.objectStore('keys').delete('next-' + id);
+            change.oncomplete = () => { opening.result.close(); done(''); };
+            change.onabort = () => { opening.result.close(); failed(change.error); };
+        };
+    })""",
+)
+private external fun dropped(store: String, id: String): Promise<JsString>
 
 @JsFun(
     """(store) => new Promise((done, failed) => {

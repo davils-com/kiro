@@ -15,14 +15,22 @@
  */
 package com.davils.kiro.application.addon.secret.keychain.macos.internal
 
+import com.davils.kiro.application.addon.secret.fixture.scoped
 import com.davils.kiro.application.addon.secret.keychain.KeychainEntry
 import com.davils.kiro.application.addon.secret.keychain.KeychainFailure
 import com.davils.kiro.application.addon.secret.keychain.keepsItsContract
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.SecretBytes
+import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import java.util.concurrent.CountDownLatch
+import kotlin.time.Duration.Companion.seconds
 
 private val Entry: KeychainEntry = KeychainEntry(service = "s", account = "a")
 
@@ -42,6 +50,29 @@ class MacosKeychainTest : FunSpec({
             signed.protected.keys shouldBe setOf("a")
             keychain.load(Entry).getOrNull() shouldBe SecretBytes.copyOf(byteArrayOf(2))
             "$keychain" shouldBe "MacosKeychain"
+        }
+
+        test("can be left while the system asks the user, and wipes what comes too late") {
+            val asked = CompletableDeferred<Unit>()
+            val answered = CountDownLatch(1)
+            val items = FakeItems(
+                isSigned = true,
+                onRead = {
+                    val _ = asked.complete(Unit)
+                    answered.await()
+                },
+            )
+            items.protected["a"] = byteArrayOf(1)
+            scoped { scope ->
+                val loading = scope.launch { val _ = MacosKeychain(items).load(Entry) }
+                asked.await()
+                withTimeout(10.seconds) { loading.cancelAndJoin() }
+                answered.countDown()
+                eventually(10.seconds) {
+                    val wiped = items.answers.map { value -> value.toList() }
+                    wiped shouldBe listOf(listOf<Byte>(0))
+                }
+            }
         }
 
         test("tells why it does not answer") {

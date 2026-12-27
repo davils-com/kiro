@@ -15,93 +15,108 @@
  */
 package com.davils.kiro.application.addon.secret.internal
 
+import com.davils.kiro.application.addon.secret.Protection
 import com.davils.kiro.application.addon.secret.SecretFailure
+import com.davils.kiro.application.addon.secret.audit.internal.AuditAnchor
+import com.davils.kiro.application.addon.secret.audit.internal.AuditLog
 import com.davils.kiro.application.addon.secret.document.internal.Directory
-import com.davils.kiro.application.addon.secret.document.internal.VaultDocument
-import com.davils.kiro.application.addon.secret.document.internal.VaultHeader
 import com.davils.kiro.application.addon.secret.guard.internal.Guarded
+import com.davils.kiro.application.addon.secret.guard.internal.KeyGuard
 import com.davils.kiro.application.addon.secret.guard.internal.KeyGuards
-import com.davils.kore.core.outcome.Outcome
-import com.davils.krypt.core.RandomSource
-import com.davils.krypt.core.SecretBytes
-import com.davils.krypt.keyset.Keyset
+import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.bytestring.ByteString
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+private val patience: Duration = 5.seconds
 
 internal class VaultStore(
     private val files: VaultFiles,
     private val cipher: VaultCipher,
     private val guards: KeyGuards,
-    private val random: RandomSource,
+    private val drafts: VaultDrafts,
+    private val audit: AuditLog,
     private val telemetry: SecretTelemetry,
 ) {
-    tailrec suspend fun open(isRestored: Boolean = false, isHeld: Boolean = false): OpenVault {
-        val kept = files.read()
-        val opened = kept?.let { found -> opened(kept = found, isRestored = isRestored, isHeld = isHeld) }
-        val found = opened ?: ::created.takeIf { kept == null }?.let { create -> held(isHeld) { create() } }
-        return found ?: open(isRestored = isRestored, isHeld = isHeld)
-    }
+    private val keeper: VaultKeeper = VaultKeeper(files, guards, telemetry)
 
-    suspend fun refreshed(vault: OpenVault, isForced: Boolean = false): OpenVault? {
-        val found = files.stamp() ?: refuse(SecretFailure.Vanished)
-        if (found == vault.stamp && !isForced) return vault
-        val kept = files.read() ?: refuse(SecretFailure.Vanished)
-        val document = kept.document
-        val known = vault.document
-        val isSame = document.header.vaultId == known.header.vaultId && document.keyset == known.keyset
-        return vault.takeIf { isSame }?.let { same -> followed(same, document, kept.stamp) }
-    }
+    private val opener: VaultOpener = VaultOpener(
+        files = files,
+        cipher = cipher,
+        guards = guards,
+        drafts = drafts,
+        keeper = keeper,
+        audit = audit,
+        telemetry = telemetry,
+    )
+
+    val isUntold: Boolean get() = keeper.isUntold
+
+    suspend fun open(isRestored: Boolean = false, isHeld: Boolean = false): OpenVault = opener.open(isRestored, isHeld)
+
+    suspend fun refreshed(vault: OpenVault, isHeld: Boolean = false): OpenVault? = opener.refreshed(vault, isHeld)
 
     suspend fun save(
         vault: OpenVault,
         directory: Directory = vault.directory,
         values: Map<ByteString, ByteString> = vault.document.values,
-    ): OpenVault {
-        val header = vault.document.header.next()
-        val document = VaultDocument(
-            header = header,
-            keyset = vault.document.keyset,
-            directory = cipher.sealDirectory(directory = directory, header = header, keyset = vault.keyset),
-            values = values,
-        )
-        return written(vault, document, directory)
-    }
+    ): OpenVault = keeper.written(
+        drafts.changed(vault = vault, header = vault.header.next(), directory = directory, values = values),
+    )
 
     suspend fun <T> exclusively(block: suspend () -> T): T = files.exclusively(block)
 
     suspend fun rotated(vault: OpenVault): OpenVault {
         vault.guarded.commit()
-        val guarded = vault.guarded.takeUnless { vault.guard.isRenewable } ?: vault.guard.create()
-        val keyset = cipher.createKeyset()
-        val next = keeping(vault, guarded, keyset) {
-            rekeyed(vault = vault, guarded = guarded, keyset = keyset, values = resealed(vault, keyset))
-        }
-        if (vault.guard.isRenewable) vault.guarded.wipe()
-        cipher.wipe(vault.keyset)
-        return next
+        val guarded = vault.guarded.takeUnless { vault.guard.isRenewable } ?: vault.guard.create(vault.vaultId)
+        return rekeyed(vault, guarded)
+    }
+
+    fun assure() {
+        keeper.assure()
     }
 
     suspend fun reprotected(vault: OpenVault): OpenVault {
-        val document = vault.document
-        val checked = vault.guard.open(document.header.parameters) { service ->
-            cipher.isOpening(wrapped = document.keyset, service = service, vaultId = document.header.vaultId)
+        val checked = vault.guard.open(vault.header, isHeld = true) { service ->
+            cipher.isOpening(wrapped = vault.document.keyset, service = service, vaultId = vault.vaultId)
         }
-        checked.wipe()
-        val guarded = vault.guard.create()
-        val next = keeping(vault, guarded, vault.keyset) {
-            rekeyed(vault = vault, guarded = guarded, keyset = vault.keyset, values = document.values)
-        }
-        vault.guarded.wipe()
-        return next
+        checked?.wipe()
+        return rekeyed(vault, vault.guard.create(vault.vaultId))
     }
 
-    suspend fun forget() {
+    suspend fun renewed(isCutOffAccepted: Boolean, onReady: suspend () -> Unit): OpenVault {
+        val isCutOff = formerOf()?.protection == Protection.Keychain && guards.isCutOff()
+        if (isCutOff && !isCutOffAccepted) refuse(SecretFailure.Unavailable)
         val guard = guards.forNew()
-        files.exclusively {
-            guard.forget()
-            files.delete()
+        val vaultId = drafts.newId()
+        val guarded = guard.create(vaultId)
+        return replacing(guard = guard, guarded = guarded, vaultId = vaultId, onReady = onReady)
+    }
+
+    suspend fun anchorOf(vault: OpenVault): AuditAnchor? {
+        val told = vault.guarded.ledger?.sealOf(vault.vaultId)
+        return anchorOf(vault, told)
+    }
+
+    suspend fun seal(vault: OpenVault): OpenVault? {
+        var anchored: OpenVault? = null
+        val sealed = guarded {
+            withTimeoutOrNull(patience) { files.exclusively { isAnchored(vault) { next -> anchored = next } } }
         }
+        if (sealed.getOrNull() != true) sealAlone(vault)
+        return anchored
+    }
+
+    suspend fun tell(vault: OpenVault) {
+        keeper.tell(vault)
+    }
+
+    suspend fun sealAlone(vault: OpenVault) {
+        val _ = audit.seal(vault.directory.auditKey, anchor = null)
     }
 
     fun wipe(vault: OpenVault) {
@@ -110,213 +125,85 @@ internal class VaultStore(
         cipher.wipe(vault.keyset)
     }
 
-    private suspend fun followed(vault: OpenVault, document: VaultDocument, stamp: FileStamp): OpenVault {
-        val known = vault.document
-        if (document.header.revision < known.header.revision) refuse(SecretFailure.Rollback)
-        val directory = directoryOf(document, vault.keyset)
-        vault.directory.auditKey.destroy()
-        return OpenVault(
-            document = document,
-            directory = directory,
-            keyset = vault.keyset,
-            guard = vault.guard,
-            guarded = vault.guarded,
-            stamp = stamp,
-        )
-    }
-
-    private suspend fun <T> held(isHeld: Boolean, block: suspend () -> T): T {
-        if (isHeld) return block()
-        return files.exclusively(block)
-    }
-
-    private suspend fun created(): OpenVault? {
-        if (files.stamp() != null) return null
-        val guard = guards.forNew()
-        if (guard.isKnown()) refuse(SecretFailure.Vanished)
-        val guarded = guard.create()
-        val keyset = cipher.createKeyset()
-        val directory = Directory(
-            auditKey = SecretBytes.random(size = Directory.AUDIT_KEY_BYTES, random = random),
-            entries = emptyMap(),
-        )
-        val header = VaultHeader(
-            vaultId = ByteString(random.bytes(VaultHeader.ID_BYTES)),
-            protection = guard.protection,
-            parameters = guarded.parameters,
-            revision = 1,
-        )
-        val document = VaultDocument(
-            header = header,
-            keyset = cipher.wrap(keyset = keyset, service = guarded.service, vaultId = header.vaultId),
-            directory = cipher.sealDirectory(directory = directory, header = header, keyset = keyset),
-            values = emptyMap(),
-        )
-        val draft = OpenVault(
-            document = document,
-            directory = directory,
-            keyset = keyset,
-            guard = guard,
-            guarded = guarded,
-            stamp = null,
-        )
-        return written(draft, document, directory)
-    }
-
-    private suspend fun opened(kept: KeptVault, isRestored: Boolean, isHeld: Boolean): OpenVault? {
-        val document = kept.document
-        val header = document.header
-        val guard = guards.trusted(header.protection)
-        val guarded = guard.open(header.parameters) { service ->
-            cipher.isOpening(wrapped = document.keyset, service = service, vaultId = header.vaultId)
-        }
-        var keyset: Keyset? = null
-        var accepted: OpenVault? = null
+    private suspend fun isAnchored(vault: OpenVault, onAnchored: (OpenVault) -> Unit): Boolean {
+        val current = refreshed(vault, isHeld = true) ?: return false
         try {
-            val found = cipher.unwrap(wrapped = document.keyset, service = guarded.service, vaultId = header.vaultId)
-            keyset = found
-            val vault = OpenVault(
-                document = document,
-                directory = directoryOf(document, found),
-                keyset = found,
-                guard = guard,
-                guarded = guarded,
-                stamp = kept.stamp,
-            )
-            accepted = accepted(vault = vault, isRestored = isRestored, isHeld = isHeld)
-            return accepted
+            val known = anchorOf(current, keeper.toldOf(current))
+            val anchor = audit.seal(current.directory.auditKey, known)
+            if (anchor != null) {
+                val directory = current.directory.anchored(anchor)
+                val header = current.header.next().takeIf { current.header.isFormer } ?: current.header.same()
+                val next = drafts.changed(vault = current, header = header, directory = directory)
+                keeper.sealed(next)
+                onAnchored(next)
+            }
+            return true
         } finally {
-            if (accepted == null) {
-                guarded.wipe()
-                keyset?.let(cipher::wipe)
-            }
+            if (current.directory.auditKey !== vault.directory.auditKey) current.directory.auditKey.destroy()
         }
     }
 
-    private tailrec suspend fun accepted(vault: OpenVault, isRestored: Boolean, isHeld: Boolean): OpenVault? {
-        val isCurrent = recordedOf(vault, isRestored) == vault.document.header.revision
-        val settled = vault.takeIf { isCurrent } ?: held(isHeld) { settled(vault, isRestored) }
-        val current = settled ?: refreshed(vault, isForced = true)
-        if (settled != null || current == null) return settled
-        return accepted(vault = current, isRestored = isRestored, isHeld = isHeld)
+    private fun anchorOf(vault: OpenVault, told: String?): AuditAnchor? {
+        val kept = vault.directory.audit ?: told?.let { _ -> AuditAnchor(start = null, seal = null) }
+        return kept?.with(told)
     }
 
-    private suspend fun settled(vault: OpenVault, isRestored: Boolean): OpenVault? {
-        if (files.stamp() != vault.stamp) return null
-        val recorded = recordedOf(vault, isRestored)
-        val isBehind = recorded > vault.document.header.revision
-        if (isBehind && !isRestored) refuse(SecretFailure.Rollback)
-        if (!isBehind) remember(vault)
-        return vault.takeUnless { isBehind } ?: overtaking(vault, recorded)
-    }
-
-    private suspend fun recordedOf(vault: OpenVault, isRestored: Boolean): Long {
-        val header = vault.document.header
-        val ledger = vault.guarded.ledger ?: return header.revision
-        val found = guarded { ledger.current(header.vaultId) }
-        val failure = (found as? Outcome.Failure)?.failure
-        val isOther = failure == SecretFailure.Rollback && isRestored
-        if (failure != null && !isOther) refuse(failure)
-        return (found as? Outcome.Success)?.value ?: 0
-    }
-
-    private suspend fun overtaking(vault: OpenVault, recorded: Long): OpenVault {
-        val old = vault.document.header
-        val header = VaultHeader(
-            vaultId = old.vaultId,
-            protection = old.protection,
-            parameters = old.parameters,
-            revision = recorded + 1,
-        )
-        val document = VaultDocument(
-            header = header,
-            keyset = vault.document.keyset,
-            directory = cipher.sealDirectory(directory = vault.directory, header = header, keyset = vault.keyset),
-            values = vault.document.values,
-        )
-        return written(vault, document, vault.directory)
-    }
-
-    private suspend fun resealed(vault: OpenVault, keyset: Keyset): Map<ByteString, ByteString> {
-        val vaultId = vault.document.header.vaultId
-        return vault.directory.entries.values.associate { entry ->
-            val sealed = checkNotNull(vault.document.values[entry.id]) { "The directory was checked" }
-            val secret = cipher.openValue(sealed = sealed, entry = entry, vaultId = vaultId, keyset = vault.keyset)
-            entry.id to secret.use { plain ->
-                cipher.sealValue(secret = plain, entry = entry, vaultId = vaultId, keyset = keyset)
-            }
-        }
-    }
-
-    private suspend fun keeping(
-        vault: OpenVault,
-        guarded: Guarded,
-        keyset: Keyset,
-        block: suspend () -> OpenVault,
-    ): OpenVault {
-        var isKept = false
+    private suspend fun rekeyed(vault: OpenVault, guarded: Guarded): OpenVault {
+        var draft: OpenVault? = null
+        var next: OpenVault? = null
+        val isReplaced = guarded !== vault.guarded
         try {
-            val next = block()
-            isKept = true
+            val drafted = drafts.rekeyed(vault, guarded)
+            draft = drafted
+            next = keeper.written(drafted)
             return next
         } finally {
-            if (!isKept && guarded !== vault.guarded) guarded.wipe()
-            if (!isKept && keyset !== vault.keyset) cipher.wipe(keyset)
+            val left = vault.takeIf { next != null } ?: draft
+            left?.let { found -> cipher.wipe(found.keyset) }
+            if (isReplaced) (vault.guarded.takeIf { next != null } ?: guarded).wipe()
         }
     }
 
-    private suspend fun rekeyed(
-        vault: OpenVault,
+    private suspend fun replacing(
+        guard: KeyGuard,
         guarded: Guarded,
-        keyset: Keyset,
-        values: Map<ByteString, ByteString>,
+        vaultId: ByteString,
+        onReady: suspend () -> Unit,
     ): OpenVault {
-        val header = vault.document.header.next(parameters = guarded.parameters)
-        val document = VaultDocument(
-            header = header,
-            keyset = cipher.wrap(keyset = keyset, service = guarded.service, vaultId = header.vaultId),
-            directory = cipher.sealDirectory(directory = vault.directory, header = header, keyset = keyset),
-            values = values,
-        )
-        val draft = OpenVault(
-            document = document,
-            directory = vault.directory,
-            keyset = keyset,
-            guard = vault.guard,
-            guarded = guarded,
-            stamp = null,
-        )
-        return written(draft, document, vault.directory)
+        var isBegun = false
+        var next: OpenVault? = null
+        try {
+            onReady()
+            next = files.exclusively {
+                audit.startOver()
+                isBegun = true
+                val leaving = leavingOf()
+                files.unmark()
+                opener.released(opener.begun(guard = guard, guarded = guarded, vaultId = vaultId, leaving = leaving))
+            }
+            return next
+        } finally {
+            if (!isBegun) withContext(NonCancellable) { opener.discard(guard, vaultId) }
+            if (next == null) guarded.wipe()
+        }
     }
 
-    private suspend fun written(vault: OpenVault, document: VaultDocument, directory: Directory): OpenVault =
-        withContext(NonCancellable) {
-            val stamp = files.write(document.encoded())
-            val next = OpenVault(
-                document = document,
-                directory = directory,
-                keyset = vault.keyset,
-                guard = vault.guard,
-                guarded = vault.guarded,
-                stamp = stamp,
-            )
-            remember(next)
-            next
-        }
-
-    private suspend fun remember(vault: OpenVault) {
-        val header = vault.document.header
-        val remembered = guarded {
-            vault.guarded.commit()
-            vault.guarded.ledger?.record(vaultId = header.vaultId, revision = header.revision)
-        }
-        if (remembered is Outcome.Failure) telemetry.unremembered(remembered.failure)
+    private suspend fun formerOf(): FormerVault? {
+        val mark = files.mark()
+        guards.follow(mark)
+        val read = guarded { files.read() }
+        val failure = read.failureOrNull()
+        if (failure != null && failure != SecretFailure.Damaged) refuse(failure)
+        val header = read.getOrNull()?.run { document.header }
+        val isAgreed = mark == null || header == null || mark.vaultId == header.vaultId
+        val kept = header?.let { found -> FormerVault(found.vaultId, found.protection, isAgreed) }
+        return kept ?: mark?.let { found -> FormerVault(found.vaultId, found.protection, isAgreed) }
     }
 
-    private suspend fun directoryOf(document: VaultDocument, keyset: Keyset): Directory {
-        val directory = cipher.openDirectory(sealed = document.directory, header = document.header, keyset = keyset)
-        val ids = directory.entries.values.mapTo(HashSet()) { entry -> entry.id }
-        if (ids != document.values.keys) refuse(SecretFailure.Damaged)
-        return directory
+    private suspend fun leavingOf(): ByteString? {
+        val old = formerOf() ?: return null
+        if (!old.isAgreed) telemetry.disagreed()
+        val isLeaving = old.isAgreed && guards.isOurs(old)
+        return old.vaultId.takeIf { isLeaving }
     }
 }

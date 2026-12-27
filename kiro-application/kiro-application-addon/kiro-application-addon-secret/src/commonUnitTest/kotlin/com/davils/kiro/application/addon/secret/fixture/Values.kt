@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.secret.read
 import com.davils.kiro.application.addon.secret.write
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.SecretText
 import io.kotest.matchers.shouldBe
 
@@ -35,3 +36,13 @@ internal suspend fun SecretVault.put(text: String, name: SecretName = Database) 
 
 internal suspend fun SecretVault.text(name: SecretName = Database): Outcome<String, SecretFailure> =
     read(name) { secret -> secret.reveal { characters -> characters.concatToString() } }
+
+internal suspend fun SecretVault.isAuditIntact(): Boolean {
+    val report = maintenance.verifyAudit()
+    return report.getOrNull()?.isIntact ?: false
+}
+
+internal suspend fun SecretVault.rotate() {
+    val rotated = maintenance.rotate()
+    rotated.failureOrNull() shouldBe null
+}

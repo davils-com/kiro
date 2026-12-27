@@ -29,9 +29,11 @@ private const val ID: String = "com.davils.kiro.secret"
  * The secrets of an application, configured by [SecretsBuilder] and installed next to `FileSystem` with
  * `install(Secrets)`; its id is `com.davils.kiro.secret`. Its instance is the [SecretVault].
  *
- * The secrets lie encrypted in one file, `data://secrets/vault.krypt`. Its root key lies in the keychain of macOS, in
- * the Credential Manager of Windows or in the Secret Service of a Linux desktop, which remembers the last state of
- * the file as well, so that an old one is refused.
+ * The secrets lie encrypted in one file, `data://secrets/vault.krypt`; on Windows a vault behind the keychain lies in
+ * `state://secrets/vault.krypt`, because its key does not move with the profile. Its root key lies in the keychain of
+ * macOS, in the Credential Manager of Windows or in the Secret Service of a Linux desktop, which remembers the last
+ * state of the file as well, so that an old one is refused. A mark beside the file, `vault.mark`, tells that there was
+ * a vault, so that a deleted one is missed.
  *
  * - **Without a keychain** a new vault asks for a passphrase, through the prompt another addon brings, such as
  *   `Desktop`, or through the console. In a browser a key of WebCrypto that cannot be read protects it. Both are
@@ -43,8 +45,9 @@ private const val ID: String = "com.davils.kiro.secret"
  * - **Configurations** refer to a secret with `${secret:database/password}` once `secretVault()` stands in the
  *   block of `Config`.
  *
- * A vault that cannot be opened does not keep the application from its start: [SecretVault.state] tells why, the
- * health is down, and every access answers with the failure, so that the application can offer
+ * A keychain that waits for the user holds the start up for [SecretsBuilder.openWithin] at most, and the vault opens
+ * once it answers. A vault that cannot be opened does not keep the application from its start: [SecretVault.state]
+ * tells why, the health is down, and every access answers with the failure, so that the application can offer
  * [VaultMaintenance.acceptRestored] or [VaultMaintenance.reset]. A configuration that refers to a secret refuses the
  * start then.
  *

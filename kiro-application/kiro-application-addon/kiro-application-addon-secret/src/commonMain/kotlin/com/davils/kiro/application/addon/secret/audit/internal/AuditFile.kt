@@ -32,9 +32,11 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val TAIL: Long = 8_192
 
-private val directory: Path = Path.parse("logs://secrets")
+private const val PREFIX: String = "audit-"
 
-private val log: Path = Path.parse("logs://secrets/audit.log")
+private const val SUFFIX: String = ".log"
+
+private val directory: Path = Path.parse("logs://secrets")
 
 private val guard: Path = Path.parse("logs://secrets/audit.lock")
 
@@ -44,29 +46,48 @@ internal class AuditFile(private val files: FileSystem) {
     private val exclusion: FileExclusion =
         FileExclusion(files = files, directory = directory, guard = guard, timeout = patience)
 
-    suspend fun size(): Long = files.stat(log).getOrNull()?.size ?: 0
+    suspend fun size(name: String = CURRENT): Long = files.stat(pathOf(name)).getOrNull()?.size ?: 0
 
-    suspend fun lastLine(): String? {
-        val size = size()
+    suspend fun lastLine(name: String = CURRENT): String? {
+        val size = size(name)
         if (size == 0L) return null
-        val bytes = files.readBytes(path = log, offset = maxOf(a = 0, b = size - TAIL)).getOrThrow()
+        val bytes = files.readBytes(path = pathOf(name), offset = maxOf(a = 0, b = size - TAIL)).getOrThrow()
         val text = bytes.decodeToString()
         return text.trimEnd('\n').substringAfterLast('\n')
     }
 
     suspend fun append(line: String) {
-        val _ = files.writeText(path = log, text = "$line\n", mode = WriteMode.Append).getOrThrow()
+        val _ = files.writeText(path = pathOf(CURRENT), text = "$line\n", mode = WriteMode.Append).getOrThrow()
     }
 
-    suspend fun archive(number: Long) {
-        val target = Path.parse("logs://secrets/audit-$number.log")
-        val _ = files.move(source = log, target = target).getOrThrow()
+    suspend fun archive(name: String) {
+        val _ = files.move(source = pathOf(CURRENT), target = pathOf(name)).getOrThrow()
     }
 
-    fun lines(): Flow<FileResult<String>> = files.lines(log)
+    suspend fun archives(): List<String> {
+        val entries = files.list(directory).getOrThrow()
+        val names = entries.mapNotNull { entry -> entry.path.name }
+        val numbers = names.mapNotNull(::numberOf).sortedDescending()
+        return numbers.map(::archiveOf)
+    }
+
+    fun archiveOf(number: Long): String = "$PREFIX$number$SUFFIX"
+
+    fun lines(name: String): Flow<FileResult<String>> = files.lines(pathOf(name))
 
     suspend fun <T> exclusively(block: suspend () -> T): T = exclusion.run(
         onFailure = { failure -> throw IllegalStateException("The audit trail is out of reach: ${failure.failure}") },
         block = block,
     )
+
+    private fun numberOf(name: String): Long? {
+        val number = name.removeSurrounding(prefix = PREFIX, suffix = SUFFIX)
+        return number.takeUnless { found -> found == name }?.toLongOrNull()
+    }
+
+    private fun pathOf(name: String): Path = Path.parse("logs://secrets/$name")
+
+    companion object {
+        const val CURRENT: String = "audit.log"
+    }
 }

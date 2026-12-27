@@ -44,6 +44,8 @@ private const val ITEM: String = "org.freedesktop.Secret.Item"
 
 private const val PROMPT: String = "org.freedesktop.Secret.Prompt"
 
+private const val PROPERTIES: String = "org.freedesktop.DBus.Properties"
+
 private const val RULE: String = "type='signal',sender='$NAME',interface='$PROMPT',member='Completed'"
 
 private const val NOTHING: String = "/"
@@ -58,6 +60,7 @@ private val absences: Set<String> = setOf(
 internal class SecretServiceClient(
     private val connection: DbusConnection,
     private val random: SecureRandom,
+    private val timeout: Duration,
     private val promptTimeout: Duration,
 ) {
     private val completed: Channel<DbusMessage> = Channel(Channel.BUFFERED)
@@ -69,6 +72,10 @@ internal class SecretServiceClient(
         if (signal.member == "Completed") {
             val _ = completed.trySend(signal)
         }
+    }
+
+    fun ended() {
+        val _ = completed.close()
     }
 
     suspend fun begin() {
@@ -91,11 +98,13 @@ internal class SecretServiceClient(
     }
 
     suspend fun read(entry: KeychainEntry): ByteArray? {
-        val item = found(entry)
+        val home = standardCollection()
+        val item = newestOf(itemsOf(entry, home))
         if (item == null) {
-            val _ = defaultCollection()
+            if (home == null) refuse(KeychainFailure.Absent)
             return null
         }
+        val _ = isUnlocked(item)
         val answer = called(path = item, interfaceName = ITEM, member = "GetSecret", signature = "o") {
             string(session)
         }
@@ -107,8 +116,11 @@ internal class SecretServiceClient(
     }
 
     suspend fun write(entry: KeychainEntry, value: ByteArray) {
-        val collection = defaultCollection()
-        unlock(collection)
+        val home = standardCollection()
+        val items = itemsOf(entry, home)
+        val newest = newestOf(items)
+        val collection = newest?.substringBeforeLast('/') ?: home ?: refuse(KeychainFailure.Absent)
+        val _ = isUnlocked(collection)
         val parameters = ByteArray(TransferKey.PARAMETER_BYTES)
         random.nextBytes(parameters)
         val encrypted = checkNotNull(key) { CLOSED }.encrypted(value = value, parameters = parameters)
@@ -129,12 +141,20 @@ internal class SecretServiceClient(
         val item = answer.string()
         val prompt = answer.string()
         if (item == NOTHING) confirmed(prompt)
+        val written = item.takeUnless { path -> path == NOTHING } ?: newestOf(itemsOf(entry, home))
+        if (written != null) items.filter { former -> former != written }.forEach { former -> remove(former) }
     }
 
     suspend fun delete(entry: KeychainEntry) {
-        val item = found(entry) ?: return
-        val answer = called(path = item, interfaceName = ITEM, member = "Delete")
-        confirmed(answer.string())
+        itemsOf(entry, standardCollection()).forEach { item -> remove(item) }
+    }
+
+    suspend fun isHiding(): Boolean {
+        val collections = pathsOf(path = ROOT, interfaceName = SERVICE, name = "Collections")
+        return collections.any { collection ->
+            val isLocked = property(path = collection, interfaceName = COLLECTION, name = "Locked") == true
+            isLocked && pathsOf(path = collection, interfaceName = COLLECTION, name = "Items").isEmpty()
+        }
     }
 
     fun wipe() {
@@ -142,24 +162,62 @@ internal class SecretServiceClient(
         key = null
     }
 
-    private suspend fun found(entry: KeychainEntry): String? {
-        val answer = service(member = "SearchItems", signature = "a{ss}") { pairs(attributesOf(entry)) }
-        val unlocked = answer.strings()
-        val locked = answer.strings()
-        unlocked.firstOrNull()?.let { item -> return item }
-        return locked.firstOrNull()?.also { item -> unlock(item) }
+    private suspend fun remove(item: String) {
+        val answer = called(path = item, interfaceName = ITEM, member = "Delete")
+        confirmed(answer.string())
     }
 
-    private suspend fun defaultCollection(): String {
+    private suspend fun itemsOf(entry: KeychainEntry, home: String?): List<String> {
+        val found = search(entry)
+        if (home == null) return found
+        val isAt = { item: String -> item.startsWith("$home/") }
+        val isComplete = found.any(isAt) || isUnlocked(home)
+        val items = found.takeIf { isComplete } ?: search(entry)
+        return items.sortedByDescending(isAt)
+    }
+
+    private suspend fun search(entry: KeychainEntry): List<String> {
+        val call = callOf(path = ROOT, interfaceName = SERVICE, member = "SearchItems", signature = "a{ss}") {
+            pairs(attributesOf(entry))
+        }
+        val answer = withTimeoutOrNull(promptTimeout) { connection.answer(call) } ?: refuse(KeychainFailure.Locked)
+        if (answer.type != DbusMessage.REPLY) refuse(KeychainFailure.Unavailable)
+        val reader = answer.reader()
+        return reader.strings() + reader.strings()
+    }
+
+    private suspend fun newestOf(items: List<String>): String? {
+        if (items.size <= 1) return items.firstOrNull()
+        val changes = items.associateWith { item ->
+            val _ = isUnlocked(item)
+            property(path = item, interfaceName = ITEM, name = "Modified") as? Long ?: 0L
+        }
+        return items.maxByOrNull { item -> changes.getValue(item) }
+    }
+
+    private suspend fun standardCollection(): String? {
         val answer = service(member = "ReadAlias", signature = "s") { string("default") }
-        return answer.string().takeUnless { path -> path == NOTHING } ?: refuse(KeychainFailure.Absent)
+        return answer.string().takeUnless { path -> path == NOTHING }
     }
 
-    private suspend fun unlock(path: String) {
+    private suspend fun isUnlocked(path: String): Boolean {
         val answer = service(member = "Unlock", signature = "ao") { strings(listOf(path)) }
-        val unlocked = answer.strings()
-        val prompt = answer.string()
-        if (path !in unlocked) confirmed(prompt, KeychainFailure.Locked)
+        val isOpen = path in answer.strings()
+        if (!isOpen) confirmed(answer.string(), KeychainFailure.Locked)
+        return isOpen
+    }
+
+    private suspend fun property(path: String, interfaceName: String, name: String): Any? {
+        val answer = called(path = path, interfaceName = PROPERTIES, member = "Get", signature = "ss") {
+            string(interfaceName)
+            string(name)
+        }
+        return answer.value()
+    }
+
+    private suspend fun pathsOf(path: String, interfaceName: String, name: String): List<String> {
+        val found = property(path = path, interfaceName = interfaceName, name = name) as? List<*>
+        return found.orEmpty().filterIsInstance<String>()
     }
 
     private suspend fun confirmed(prompt: String, failure: KeychainFailure = KeychainFailure.Denied) {
@@ -197,7 +255,7 @@ internal class SecretServiceClient(
             signature = signature,
             write = write,
         )
-        val answer = connection.answer(call) ?: refuse(KeychainFailure.Unavailable)
+        val answer = withTimeoutOrNull(timeout) { connection.answer(call) } ?: refuse(KeychainFailure.Unavailable)
         if (answer.type == DbusMessage.REPLY) return answer
         val isAbsent = answer.errorName in absences
         refuse(KeychainFailure.Absent.takeIf { isAbsent } ?: KeychainFailure.Unavailable)
@@ -213,17 +271,31 @@ internal class SecretServiceClient(
         signature: String = "",
         write: DbusWriter.() -> Unit = {},
     ): DbusReader {
-        val call = DbusCall(
-            destination = NAME,
+        val call = callOf(
             path = path,
             interfaceName = interfaceName,
             member = member,
             signature = signature,
             write = write,
         )
-        val answer = connection.call(call) ?: refuse(KeychainFailure.Unavailable)
+        val answer = withTimeoutOrNull(timeout) { connection.call(call) } ?: refuse(KeychainFailure.Unavailable)
         return answer.reader()
     }
+
+    private fun callOf(
+        path: String,
+        interfaceName: String,
+        member: String,
+        signature: String,
+        write: DbusWriter.() -> Unit,
+    ): DbusCall = DbusCall(
+        destination = NAME,
+        path = path,
+        interfaceName = interfaceName,
+        member = member,
+        signature = signature,
+        write = write,
+    )
 
     private fun refuse(failure: KeychainFailure): Nothing = throw SecretServiceRefusal(failure)
 

@@ -19,30 +19,52 @@ import com.davils.kiro.application.addon.secret.Limits
 import com.davils.kiro.application.addon.secret.SecretDescription
 import com.davils.kiro.application.addon.secret.SecretFailure
 import com.davils.kiro.application.addon.secret.SecretName
+import com.davils.kiro.application.addon.secret.audit.internal.AuditAnchor
 import com.davils.kiro.application.addon.secret.internal.refuse
 import com.davils.krypt.core.SecretBytes
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.decodeToString
 import kotlinx.io.bytestring.encodeToByteString
+import kotlinx.io.bytestring.isNotEmpty
+import kotlinx.io.bytestring.toHexString
 import kotlin.time.Instant
 
 private const val NEVER: Long = Long.MIN_VALUE
 
-internal class Directory(val auditKey: SecretBytes, val entries: Map<SecretName, DirectoryEntry>) {
-    fun with(entry: DirectoryEntry): Directory =
-        Directory(auditKey = auditKey, entries = entries + (entry.description.name to entry))
+private const val HASH_BYTES: Int = 48
 
-    fun without(name: SecretName): Directory = Directory(auditKey = auditKey, entries = entries - name)
+internal class Directory(
+    val auditKey: SecretBytes,
+    val entries: Map<SecretName, DirectoryEntry>,
+    val audit: AuditAnchor? = null,
+    val leaving: ByteString? = null,
+) {
+    fun with(entry: DirectoryEntry): Directory = changed(entries = entries + (entry.description.name to entry))
+
+    fun without(name: SecretName): Directory = changed(entries = entries - name)
+
+    fun anchored(audit: AuditAnchor): Directory = changed(audit = audit)
+
+    fun released(): Directory = changed(leaving = null)
 
     fun encoded(): ByteString {
         val writer = ByteWriter()
         auditKey.reveal { bytes -> writer.raw(bytes) }
         writer.int(entries.size)
         entries.values.forEach { entry -> write(writer, entry) }
+        val anchor = audit ?: leaving?.let { _ -> AuditAnchor(start = null, seal = null) }
+        anchor?.let { found -> write(writer, found) }
+        leaving?.let { vaultId -> writer.raw(vaultId) }
         val written = writer.written()
         writer.wipe()
         return written
     }
+
+    private fun changed(
+        entries: Map<SecretName, DirectoryEntry> = this.entries,
+        audit: AuditAnchor? = this.audit,
+        leaving: ByteString? = this.leaving,
+    ): Directory = Directory(auditKey = auditKey, entries = entries, audit = audit, leaving = leaving)
 
     private fun write(writer: ByteWriter, entry: DirectoryEntry) {
         val description = entry.description
@@ -54,6 +76,13 @@ internal class Directory(val auditKey: SecretBytes, val entries: Map<SecretName,
         writer.long(description.expiresAt?.toEpochMilliseconds() ?: NEVER)
     }
 
+    private fun write(writer: ByteWriter, anchor: AuditAnchor) {
+        listOf(anchor.start, anchor.seal).forEach { hash ->
+            val bytes = hash?.hexToByteArray() ?: ByteArray(0)
+            writer.block(ByteString(bytes))
+        }
+    }
+
     companion object {
         const val AUDIT_KEY_BYTES: Int = 48
 
@@ -63,10 +92,23 @@ internal class Directory(val auditKey: SecretBytes, val entries: Map<SecretName,
             val count = reader.int()
             if (count !in 0..Limits.MAX_SECRETS) refuse(SecretFailure.Damaged)
             val entries = List(count) { entryOf(reader) }
+            val anchor = anchorOf(reader)
+            val leaving = reader.takeUnless { found -> found.isAtEnd }?.raw(VaultHeader.ID_BYTES)
             val byName = entries.associateBy { entry -> entry.description.name }
             val isSound = reader.isAtEnd && byName.size == count
             if (!isSound) refuse(SecretFailure.Damaged)
-            return Directory(auditKey = auditKey, entries = byName)
+            return Directory(auditKey = auditKey, entries = byName, audit = anchor, leaving = leaving)
+        }
+
+        private fun anchorOf(reader: ByteReader): AuditAnchor? {
+            if (reader.isAtEnd) return null
+            return AuditAnchor(start = hashOf(reader), seal = hashOf(reader))
+        }
+
+        private fun hashOf(reader: ByteReader): String? {
+            val bytes = reader.block(HASH_BYTES)
+            if (bytes.size != HASH_BYTES && bytes.isNotEmpty()) refuse(SecretFailure.Damaged)
+            return bytes.takeIf { found -> found.isNotEmpty() }?.toHexString()
         }
 
         private fun endOf(time: Long): Instant? =

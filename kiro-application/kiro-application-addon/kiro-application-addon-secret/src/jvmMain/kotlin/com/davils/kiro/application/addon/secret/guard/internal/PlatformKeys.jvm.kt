@@ -45,5 +45,6 @@ internal fun keysOf(system: OperatingSystem?, isNativeAllowed: Boolean, service:
         keychain = keychain,
         console = ConsolePrompt.of(service),
         isObstructed = isNative && !isNativeAllowed,
+        isRoaming = system == OperatingSystem.Windows,
     )
 }

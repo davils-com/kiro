@@ -16,5 +16,8 @@
 package com.davils.kiro.application.addon.secret.internal
 
 import com.davils.kiro.application.addon.secret.document.internal.VaultDocument
+import kotlinx.io.bytestring.ByteString
 
-internal class KeptVault(val document: VaultDocument, val stamp: FileStamp)
+internal class KeptVault(val document: VaultDocument, val stamp: FileStamp) {
+    val vaultId: ByteString get() = document.header.vaultId
+}

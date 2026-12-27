@@ -16,7 +16,9 @@
 package com.davils.kiro.application.addon.secret.fixture
 
 import com.davils.kaddon.core.HostBuilder
+import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.createAddon
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.katalog.core.FileSystemBuilder
 import com.davils.katalog.core.file.getOrNull
 import com.davils.katalog.core.file.getOrThrow
@@ -29,6 +31,9 @@ import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.secret.SecretVault
 import com.davils.kiro.application.addon.secret.Secrets
 import com.davils.kiro.application.addon.secret.SecretsBuilder
+import com.davils.kiro.application.addon.secret.SecretsConfiguration
+import com.davils.kiro.application.addon.secret.guard.internal.PlatformKeys
+import com.davils.kiro.application.addon.secret.internal.SecretSession
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kiro
 import com.davils.kiro.application.core.logging.ApplicationLoggings
@@ -38,22 +43,69 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.version.SemanticVersion
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.decodeToString
 
 internal const val VAULT_PATH: String = "data://secrets/vault.krypt"
 
+internal const val MARK_PATH: String = "data://secrets/vault.mark"
+
 internal const val AUDIT_PATH: String = "logs://secrets/audit.log"
 
-internal class Studio(val keychain: MemoryKeychain = MemoryKeychain(), private val prompt: PassphrasePrompt? = null) {
-    private val providers: Map<String, KeptProvider> =
-        listOf("config", "state", "data", "logs").associateWith { _ -> KeptProvider() }
+private fun providersOf(power: Power): Map<String, KeptProvider> =
+    listOf("config", "state", "data", "logs").associateWith { _ -> KeptProvider(power) }
+
+private fun secretsOf(keys: PlatformKeys): Addon<SecretsBuilder, SecretsConfiguration, SecretVault> =
+    createAddon(id = "com.davils.kiro.secret", configuration = ::SecretsBuilder) {
+        val settings = configuration
+        val files = requires(FileSystem)
+        val running = MutableStateFlow<SecretSession?>(null)
+        health { _ -> running.value?.health() ?: HealthStatus.Down }
+        start {
+            val session = SecretSession.of(context = this, files = files.get(), configuration = settings, keys = keys)
+            running.value = session
+            session.begin()
+        }
+        stop { _ -> running.value?.close() }
+    }
+
+internal class Studio(
+    val keychain: MemoryKeychain = MemoryKeychain(),
+    private val prompt: PassphrasePrompt? = null,
+    private val name: String = "studio",
+    private val power: Power = Power(),
+    private val providers: Map<String, KeptProvider> = providersOf(power),
+    isRoaming: Boolean = false,
+) {
+    private val secrets: Addon<SecretsBuilder, SecretsConfiguration, SecretVault> =
+        Secrets.takeUnless { isRoaming } ?: secretsOf(PlatformKeys(isRoaming = true))
 
     val logging: RecordingLogging = RecordingLogging()
 
     fun breakDisk(isBroken: Boolean, scheme: String = "data") {
         providers.getValue(scheme).isBroken = isBroken
     }
+
+    fun fillDisk(isFull: Boolean, scheme: String) {
+        providers.getValue(scheme).isFull = isFull
+    }
+
+    fun onLock(scheme: String, block: () -> Unit) {
+        providers.getValue(scheme).onLock = block
+    }
+
+    fun renamed(name: String): Studio =
+        Studio(keychain = keychain, prompt = prompt, name = name, power = power, providers = providers)
+
+    fun roaming(): Studio = Studio(
+        keychain = keychain,
+        prompt = prompt,
+        name = name,
+        power = power,
+        providers = providers,
+        isRoaming = true,
+    )
 
     suspend fun read(scope: CoroutineScope, path: String): ByteString? {
         val files = fileSystem(scope) { mounted() }
@@ -81,6 +133,13 @@ internal class Studio(val keychain: MemoryKeychain = MemoryKeychain(), private v
         files.close()
     }
 
+    suspend fun names(scope: CoroutineScope, path: String): List<String> {
+        val files = fileSystem(scope) { mounted() }
+        val entries = files.list(Path.parse(path)).getOrThrow()
+        files.close()
+        return entries.mapNotNull { entry -> entry.path.name }
+    }
+
     fun application(
         scope: CoroutineScope,
         more: HostBuilder.() -> Unit = {},
@@ -93,7 +152,7 @@ internal class Studio(val keychain: MemoryKeychain = MemoryKeychain(), private v
         }
         return kiro(scope) {
             identity {
-                name = "studio"
+                name = this@Studio.name
                 version = SemanticVersion(major = 1, minor = 0, patch = 0)
             }
             kaddon {
@@ -102,7 +161,7 @@ internal class Studio(val keychain: MemoryKeychain = MemoryKeychain(), private v
                     isStorageMounted = false
                     katalog { mounted() }
                 }
-                install(Secrets) {
+                install(secrets) {
                     keychain = this@Studio.keychain
                     describe()
                 }
@@ -137,4 +196,5 @@ internal class Studio(val keychain: MemoryKeychain = MemoryKeychain(), private v
     }
 }
 
-internal val Application.vault: SecretVault get() = checkNotNull(host.addons.find(Secrets))
+internal val Application.vault: SecretVault
+    get() = checkNotNull(host.addons.find(Secrets.id, SecretVault::class))

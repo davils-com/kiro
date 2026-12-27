@@ -16,6 +16,7 @@
 package com.davils.kiro.application.addon.secret.guard.internal
 
 import com.davils.kiro.application.addon.secret.Protection
+import com.davils.kiro.application.addon.secret.document.internal.VaultHeader
 import com.davils.krypt.keyset.kms.KeyManagementService
 import kotlinx.io.bytestring.ByteString
 
@@ -26,9 +27,15 @@ internal interface KeyGuard {
 
     suspend fun isKnown(): Boolean
 
-    suspend fun create(): Guarded
+    suspend fun create(vaultId: ByteString): Guarded
 
-    suspend fun open(parameters: ByteString, isOpening: suspend (KeyManagementService) -> Boolean): Guarded
+    suspend fun open(
+        header: VaultHeader,
+        isHeld: Boolean,
+        isOpening: suspend (KeyManagementService) -> Boolean,
+    ): Guarded?
 
-    suspend fun forget()
+    suspend fun discard(vaultId: ByteString) = Unit
+
+    suspend fun forget(vaultId: ByteString) = Unit
 }

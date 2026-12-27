@@ -20,49 +20,51 @@ import com.davils.kiro.application.addon.secret.SecretFailure
 import com.davils.kiro.application.addon.secret.internal.refuse
 import kotlinx.io.bytestring.ByteString
 
-private const val FORMAT: Int = 1
-
 private const val MAX_PARAMETERS: Int = 1_024
 
 private val magic: ByteArray = "KIRV".encodeToByteArray()
-
-private val codes: Map<Protection, Int> = mapOf(
-    Protection.Passphrase to 1,
-    Protection.Browser to 2,
-    Protection.Keychain to 3,
-    Protection.KeyService to 4,
-)
 
 internal class VaultHeader(
     val vaultId: ByteString,
     val protection: Protection,
     val parameters: ByteString,
     val revision: Long,
+    private val format: Int = FORMAT,
 ) {
+    val isFormer: Boolean get() = format < FORMAT
+
     fun encoded(): ByteString {
         val writer = ByteWriter()
         writer.raw(magic)
-        writer.byte(FORMAT)
+        writer.byte(format)
         writer.raw(vaultId)
-        writer.byte(codes.getValue(protection))
+        writer.byte(ProtectionCodes.of(protection))
         writer.block(parameters)
         writer.long(revision)
         return writer.written()
     }
 
-    fun next(protection: Protection = this.protection, parameters: ByteString = this.parameters): VaultHeader =
-        VaultHeader(vaultId = vaultId, protection = protection, parameters = parameters, revision = revision + 1)
+    fun next(parameters: ByteString = this.parameters): VaultHeader =
+        at(revision = revision + 1, parameters = parameters)
+
+    fun at(revision: Long, parameters: ByteString = this.parameters): VaultHeader =
+        VaultHeader(vaultId = vaultId, protection = protection, parameters = parameters, revision = revision)
+
+    fun same(): VaultHeader = at(revision = revision)
 
     companion object {
         const val ID_BYTES: Int = 16
 
+        const val FORMAT: Int = 2
+
+        private const val FIRST_FORMAT: Int = 1
+
         fun read(reader: ByteReader): VaultHeader {
             reader.expect(magic)
             val format = reader.byte()
-            if (format != FORMAT) refuse(SecretFailure.Damaged)
+            if (format !in FIRST_FORMAT..FORMAT) refuse(SecretFailure.Damaged)
             val vaultId = reader.raw(ID_BYTES)
-            val code = reader.byte()
-            val protection = codes.entries.firstOrNull { entry -> entry.value == code }?.key
+            val protection = ProtectionCodes.protectionOf(reader.byte())
             val parameters = reader.block(MAX_PARAMETERS)
             val revision = reader.long()
             if (protection == null || revision < 1) refuse(SecretFailure.Damaged)
@@ -71,6 +73,7 @@ internal class VaultHeader(
                 protection = protection,
                 parameters = parameters,
                 revision = revision,
+                format = format,
             )
         }
     }

@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.secret.VaultState
 import com.davils.kiro.application.addon.secret.audit.internal.AuditEntries
 import com.davils.kiro.application.addon.secret.audit.internal.AuditLog
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.failureOrNull
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.audit.AuditAction
 import com.davils.krypt.core.audit.AuditOutcome
@@ -36,9 +37,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.Volatile
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 internal const val VAULT: String = "vault"
+
+private val patience: Duration = 3.seconds
 
 private val broken: Set<SecretFailure> = setOf(
     SecretFailure.Damaged,
@@ -57,7 +63,15 @@ internal class VaultSession(
     private val current: MutableStateFlow<VaultState> = MutableStateFlow(VaultState.Locked)
     private var vault: OpenVault? = null
     private var locking: Job? = null
+
+    @Volatile
     private var isClosed: Boolean = false
+
+    @Volatile
+    private var isBlind: Boolean = false
+
+    @Volatile
+    private var isWaiting: Boolean = false
 
     val state: StateFlow<VaultState> = current.asStateFlow()
 
@@ -65,16 +79,16 @@ internal class VaultSession(
         private set
 
     fun health(): HealthStatus {
-        val isWeak = protection?.let { found -> found < Protection.Keychain } ?: false
         if (current.value is VaultState.Unusable) return HealthStatus.Down
-        return HealthStatus.Degraded.takeIf { isWeak || audit.isFailing } ?: HealthStatus.Up
+        val isImpaired = isBlind || store.isUntold || audit.isFailing || audit.isTorn
+        return HealthStatus.Degraded.takeIf { isImpaired } ?: HealthStatus.Up
     }
 
     suspend fun <T> reading(
         action: AuditAction,
         subject: String = VAULT,
         block: suspend (OpenVault) -> T,
-    ): Outcome<T, SecretFailure> = using.withLock {
+    ): Outcome<T, SecretFailure> = answered {
         val result = guarded { block(opened()) }
         val isRecorded = recorded(action, subject, result)
         if (isRecorded) return result
@@ -86,11 +100,11 @@ internal class VaultSession(
         action: AuditAction,
         subject: String = VAULT,
         block: suspend Change.(OpenVault) -> T,
-    ): Outcome<T, SecretFailure> = using.withLock {
+    ): Outcome<T, SecretFailure> = answered {
         val change = Change(action, subject)
         val result = guarded {
             val _ = opened()
-            store.exclusively { change.block(opened(isForced = true)) }
+            store.exclusively { change.block(opened(isHeld = true)) }
         }
         if (result is Outcome.Failure) {
             val _ = recorded(action, subject, result)
@@ -98,30 +112,42 @@ internal class VaultSession(
         result
     }
 
-    suspend fun reopening(action: AuditAction, block: suspend () -> OpenVault): Outcome<Unit, SecretFailure> =
-        using.withLock {
-            dismiss()
+    suspend fun reopening(action: AuditAction, block: suspend Change.() -> OpenVault): Outcome<Unit, SecretFailure> =
+        answered {
+            val change = Change(action, VAULT)
             val result = guarded {
                 if (isClosed) refuse(SecretFailure.Closed)
-                val _ = adopt(block())
+                val _ = adopt(change.block())
             }
-            val isRecorded = recorded(action, VAULT, result)
-            result.takeIf { isRecorded } ?: Outcome.Failure(SecretFailure.AuditUnavailable)
+            val failure = result.failureOrNull()
+            if (failure != null) {
+                val _ = recorded(action, VAULT, result)
+                if (change.isReleased) show(failure)
+            }
+            result
         }
 
-    suspend fun opening(): Outcome<Unit, SecretFailure> = using.withLock {
-        guarded { val _ = opened() }
+    suspend fun opening(): Outcome<Unit, SecretFailure> = exclusively {
+        try {
+            guarded { val _ = opened() }
+        } finally {
+            isWaiting = false
+        }
+    }
+
+    fun waitOn() {
+        val waiting = VaultState.Unusable(SecretFailure.Locked)
+        isWaiting = current.compareAndSet(expect = VaultState.Locked, update = waiting)
+        if (isWaiting) telemetry.waiting()
     }
 
     suspend fun lock() {
-        using.withLock { dismiss() }
+        exclusively { dismiss() }
     }
 
     suspend fun close() {
-        using.withLock {
-            isClosed = true
-            dismiss()
-        }
+        isClosed = true
+        val _ = withTimeoutOrNull(patience) { exclusively { } }
     }
 
     fun abandon() {
@@ -131,67 +157,92 @@ internal class VaultSession(
         vault = null
     }
 
-    private suspend fun opened(isForced: Boolean = false): OpenVault {
-        if (isClosed) refuse(SecretFailure.Closed)
-        val known = vault
-        val found = known?.let { open -> store.refreshed(open, isForced) }
-        if (known != null && found == null) dismiss()
-        if (found != null) return adopt(found)
-        val result = guarded { store.open(isHeld = isForced) }
-        val isRecorded = recorded(AuditEntries.OPEN, VAULT, result)
-        return when (result) {
-            is Outcome.Success -> admitted(result.value, isRecorded)
-            is Outcome.Failure -> unusable(result.failure)
+    private suspend inline fun <T> answered(block: () -> Outcome<T, SecretFailure>): Outcome<T, SecretFailure> {
+        if (isWaiting) return Outcome.Failure(SecretFailure.Locked)
+        return exclusively(block)
+    }
+
+    private suspend inline fun <T> exclusively(block: () -> T): T = using.withLock {
+        try {
+            block()
+        } finally {
+            if (isClosed) withContext(NonCancellable) { dismiss() }
         }
     }
 
-    private fun admitted(opened: OpenVault, isRecorded: Boolean): OpenVault {
-        if (!isRecorded) {
-            store.wipe(opened)
-            unusable(SecretFailure.AuditUnavailable)
+    private suspend fun opened(isHeld: Boolean = false): OpenVault {
+        if (isClosed) refuse(SecretFailure.Closed)
+        val known = vault
+        val refreshed = guarded { known?.let { open -> store.refreshed(open, isHeld) } }
+        val found = when (refreshed) {
+            is Outcome.Success -> refreshed.value
+            is Outcome.Failure -> unusable(refreshed.failure)
         }
-        return adopt(opened)
+        if (known != null && found == null) dismiss(isAnchoring = false)
+        return adopt(found ?: unlocked(isHeld))
+    }
+
+    private suspend fun unlocked(isHeld: Boolean): OpenVault {
+        val result = guarded { store.open(isHeld = isHeld) }
+        val isRecorded = recorded(AuditEntries.OPEN, VAULT, result)
+        val opened = when (result) {
+            is Outcome.Success -> result.value
+            is Outcome.Failure -> unusable(result.failure)
+        }
+        if (isRecorded) return opened
+        store.wipe(opened)
+        unusable(SecretFailure.AuditUnavailable)
     }
 
     private fun unusable(failure: SecretFailure): Nothing {
+        show(failure)
+        refuse(failure)
+    }
+
+    private fun show(failure: SecretFailure) {
         val state = VaultState.Unusable(failure)
         val isNew = current.value != state
         current.value = state
         if (isNew) telemetry.unusable(failure)
-        refuse(failure)
     }
 
     private fun adopt(opened: OpenVault): OpenVault {
-        val isNew = vault == null
+        val former = vault?.run { directory.auditKey }
+        if (former !== opened.directory.auditKey) former?.destroy()
         vault = opened
+        if (isClosed) refuse(SecretFailure.Closed)
         protection = opened.guard.protection
+        isBlind = opened.guarded.ledger == null
+        val isNew = current.value != VaultState.Open
         current.value = VaultState.Open
-        if (isNew) telemetry.opened(protection = opened.guard.protection, secrets = opened.directory.entries.size)
+        if (isNew) telemetry.opened(vault = opened, isWatched = !isBlind)
         locking?.cancel()
         locking = scope.launch {
             delay(lockAfter)
-            using.withLock { withContext(NonCancellable) { wipe() } }
+            exclusively { withContext(NonCancellable) { wipe(isAnchoring = true) } }
         }
         return opened
     }
 
-    private suspend fun dismiss() {
+    private suspend fun dismiss(isAnchoring: Boolean = true) {
         locking?.cancel()
-        withContext(NonCancellable) { wipe() }
+        withContext(NonCancellable) { wipe(isAnchoring) }
     }
 
-    private suspend fun wipe() {
+    private suspend fun wipe(isAnchoring: Boolean) {
         val open = vault ?: return
         vault = null
         val _ = audit.isRecorded(action = AuditEntries.LOCK, subject = VAULT, outcome = AuditOutcome.Succeeded)
-        audit.seal(open.directory.auditKey)
+        val anchored = open.takeIf { isAnchoring }?.let { found -> store.seal(found) }
+        if (!isAnchoring) store.sealAlone(open)
         store.wipe(open)
         current.value = VaultState.Locked
         telemetry.locked()
+        anchored?.let { found -> store.tell(found) }
     }
 
     private suspend fun recorded(action: AuditAction, subject: String, result: Outcome<*, SecretFailure>): Boolean {
-        val failure = (result as? Outcome.Failure)?.failure
+        val failure = result.failureOrNull()
         val refused = AuditOutcome.Failed.takeIf { failure in broken } ?: AuditOutcome.Refused
         val outcome = refused.takeIf { failure != null } ?: AuditOutcome.Succeeded
         telemetry.accessed(action = action.value, outcome = outcome.name)
@@ -199,6 +250,9 @@ internal class VaultSession(
     }
 
     inner class Change(private val action: AuditAction, private val subject: String) {
+        var isReleased: Boolean = false
+            private set
+
         suspend fun announce() {
             val isRecorded = recorded(action, subject, Outcome.Success(Unit))
             if (!isRecorded) refuse(SecretFailure.AuditUnavailable)
@@ -206,6 +260,11 @@ internal class VaultSession(
 
         fun replace(vault: OpenVault) {
             val _ = adopt(vault)
+        }
+
+        suspend fun release() {
+            isReleased = true
+            dismiss()
         }
     }
 }

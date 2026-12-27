@@ -13,12 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.secret.audit.internal
 
 import com.davils.katalog.core.FileSystem
-import com.davils.katalog.core.file.getOrThrow
 import com.davils.kiro.application.addon.secret.audit.AuditConfiguration
 import com.davils.kiro.application.addon.secret.audit.AuditReport
+import com.davils.kiro.application.core.patience.Patience
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.audit.AuditAction
@@ -26,10 +29,8 @@ import com.davils.krypt.core.audit.AuditEntry
 import com.davils.krypt.core.audit.AuditOutcome
 import com.davils.krypt.core.audit.AuditSink
 import com.davils.krypt.primitive.Crypto
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -37,12 +38,6 @@ import kotlin.time.Duration.Companion.seconds
 private const val MAX_BYTES: Long = 8_388_608
 
 private const val MAX_SUBJECT: Int = 300
-
-private const val PARTS: Int = 5
-
-private const val ACTION: Int = 1
-
-private const val SUBJECT: Int = 2
 
 private val sinkTimeout: Duration = 5.seconds
 
@@ -54,12 +49,18 @@ internal class AuditLog(
     private val clock: Clock,
     private val configuration: AuditConfiguration,
     private val onChange: (isFailing: Boolean) -> Unit,
+    private val onTorn: () -> Unit,
 ) {
     private val file: AuditFile = AuditFile(files)
     private val chain: AuditChain = AuditChain(crypto)
+    private val trail: AuditTrail = AuditTrail(file, chain)
     private val writing: Mutex = Mutex()
+    private val sinks: Map<AuditSink, Patience> = configuration.sinks.associateWith { Patience() }
 
     var isFailing: Boolean = false
+        private set
+
+    var isTorn: Boolean = false
         private set
 
     suspend fun isRecorded(action: AuditAction, subject: String, outcome: AuditOutcome): Boolean =
@@ -67,65 +68,67 @@ internal class AuditLog(
 
     suspend fun isRecorded(entry: AuditEntry): Boolean = writing.withLock {
         val written = attempted { file.exclusively { append(bodyOf(entry)) } }
-        val results = configuration.sinks.map { sink -> isTaken(sink, entry) }
+        val results = sinks.map { [sink, patience] -> isTaken(sink, patience, entry) }
         settle(written.isSuccess && results.all { isTaken -> isTaken })
     }
 
-    suspend fun seal(key: SecretBytes): Unit = writing.withLock {
-        val sealed = attempted {
-            file.exclusively {
-                val mac = chain.sealOf(previous = chain.hashOf(file.lastLine()), key = key)
-                append("${clock.now()} ${AuditEntries.SEAL.value} $mac ${AuditOutcome.Succeeded}")
-            }
-        }
+    suspend fun head(): String? = writing.withLock {
+        val found = attempted { file.exclusively { chain.hashOf(file.lastLine()) } }
+        val _ = settle(found.isSuccess)
+        found.getOrNull()
+    }
+
+    suspend fun seal(key: SecretBytes, anchor: AuditAnchor?): AuditAnchor? = writing.withLock {
+        val sealed = attempted { file.exclusively { sealed(key, anchor) } }
         val _ = settle(sealed.isSuccess)
+        sealed.getOrNull()
     }
 
     suspend fun startOver(): Unit = writing.withLock {
-        val archived = attempted { file.exclusively { if (file.size() > 0) archive() } }
+        val archived = attempted { file.exclusively { archive() } }
         val _ = settle(archived.isSuccess)
+        isTorn = false
     }
 
-    suspend fun verify(key: SecretBytes): AuditReport = writing.withLock {
-        val lines = file.exclusively { file.lines().toList() }
-        var previous = AuditChain.GENESIS
-        var seals = 0
-        lines.forEachIndexed { index, found ->
-            val line = found.getOrThrow()
-            val parts = line.split(' ')
-            val isLinked = parts.size == PARTS && chain.linked(line.substringBeforeLast(' '), previous) == line
-            val isSeal = isLinked && parts[ACTION] == AuditEntries.SEAL.value
-            val isForged = isSeal && parts[SUBJECT] != chain.sealOf(previous, key)
-            val isBroken = !isLinked || isForged
-            if (isBroken) return AuditReport(entries = lines.size, seals = seals, brokenAt = index + 1)
-            if (isSeal) seals++
-            previous = chain.hashOf(line)
-        }
-        AuditReport(entries = lines.size, seals = seals, brokenAt = null)
+    suspend fun verify(key: SecretBytes, anchor: AuditAnchor?): AuditReport =
+        writing.withLock { file.exclusively { trail.report(key, anchor) } }
+
+    private suspend fun sealed(key: SecretBytes, anchor: AuditAnchor?): AuditAnchor? {
+        val isWhole = anchor?.let { known -> trail.isWhole(known) } ?: true
+        val mac = chain.sealOf(previous = chain.hashOf(file.lastLine()), key = key)
+        append("${clock.now()} ${AuditEntries.SEAL.value} $mac ${AuditOutcome.Succeeded}")
+        if (!isWhole) return torn()
+        isTorn = false
+        return AuditAnchor(start = anchor?.start, seal = chain.hashOf(file.lastLine()))
+    }
+
+    private fun torn(): AuditAnchor? {
+        if (!isTorn) onTorn()
+        isTorn = true
+        return null
     }
 
     private suspend fun append(body: String) {
         if (file.size() > MAX_BYTES) archive()
+        if (file.size() == 0L) continued()
         file.append(chain.linked(body = body, previous = chain.hashOf(file.lastLine())))
     }
 
     private suspend fun archive() {
         val now = clock.now()
-        val last = chain.hashOf(file.lastLine())
-        file.archive(now.toEpochMilliseconds())
-        val body = "$now ${AuditEntries.CONTINUE.value} $last ${AuditOutcome.Succeeded}"
+        if (file.size() > 0) file.archive(file.archiveOf(now.toEpochMilliseconds()))
+        continued()
+    }
+
+    private suspend fun continued() {
+        val name = file.archives().firstOrNull() ?: return
+        val origin = AuditOrigin(hash = chain.hashOf(file.lastLine(name)), name = name)
+        val body = "${clock.now()} ${AuditEntries.CONTINUE.value} $origin ${AuditOutcome.Succeeded}"
         file.append(chain.linked(body = body, previous = AuditChain.GENESIS))
     }
 
-    private suspend fun isTaken(sink: AuditSink, entry: AuditEntry): Boolean {
-        val taken = attempted {
-            withTimeoutOrNull(sinkTimeout) {
-                sink.record(entry)
-                true
-            }
-        }
-        return taken.getOrNull() ?: false
-    }
+    private suspend fun isTaken(sink: AuditSink, patience: Patience, entry: AuditEntry): Boolean =
+        patience.wait(sinkTimeout) { sink.record(entry) }?.isSuccess == true
 
     private fun settle(isRecorded: Boolean): Boolean {
         val isChanged = isFailing == isRecorded

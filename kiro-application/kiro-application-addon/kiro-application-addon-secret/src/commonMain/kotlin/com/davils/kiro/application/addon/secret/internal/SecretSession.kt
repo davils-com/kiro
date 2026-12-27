@@ -24,37 +24,66 @@ import com.davils.kiro.application.addon.secret.SecretsConfiguration
 import com.davils.kiro.application.addon.secret.audit.internal.AuditLog
 import com.davils.kiro.application.addon.secret.guard.internal.KeyGuards
 import com.davils.kiro.application.addon.secret.guard.internal.PlatformKeys
+import com.davils.kiro.application.addon.secret.guard.internal.ServiceName
 import com.davils.kiro.application.core.passphrase.PassphraseAnswer
 import com.davils.kiro.application.core.passphrase.PassphrasePrompt
 import com.davils.krypt.core.Environment
 import com.davils.krypt.core.environment
 import com.davils.krypt.keyset.Keysets
 import com.davils.krypt.primitive.Crypto
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration
 
 private val APPLICATION: AddonId = AddonId("com.davils.kiro.application")
 
 internal class SecretSession private constructor(
     private val vault: SecretVault,
     private val session: VaultSession,
-    private val isOpenedAtStart: Boolean,
+    private val scope: CoroutineScope,
+    private val openWithin: Duration?,
+    private val asked: StateFlow<Boolean>,
 ) {
+    private var opening: Job? = null
+
     suspend fun begin(): SecretVault {
         var isBegun = false
         try {
-            if (isOpenedAtStart) {
-                val _ = vault.unlock()
-            }
+            openWithin?.let { patience -> open(patience) }
             isBegun = true
             return vault
         } finally {
-            if (!isBegun) session.abandon()
+            if (!isBegun) abandon()
         }
     }
 
     fun health(): HealthStatus = session.health()
 
     suspend fun close() {
+        opening?.cancel()
         session.close()
+    }
+
+    private suspend fun open(patience: Duration) {
+        val opened = scope.launch {
+            val _ = vault.unlock()
+        }
+        opening = opened
+        val isAnswered = withTimeoutOrNull(patience) {
+            opened.join()
+            true
+        }
+        if (isAnswered == null && asked.value) opened.join()
+        if (opened.isActive) session.waitOn()
+    }
+
+    private fun abandon() {
+        opening?.cancel()
+        session.abandon()
     }
 
     companion object {
@@ -65,6 +94,7 @@ internal class SecretSession private constructor(
             keys: PlatformKeys,
         ): SecretSession {
             val telemetry = SecretTelemetry(context)
+            val asking = MutableStateFlow(false)
             if (keys.isObstructed) telemetry.obstructed()
             val audit = AuditLog(
                 files = files,
@@ -72,22 +102,24 @@ internal class SecretSession private constructor(
                 clock = context.clock,
                 configuration = configuration.audit,
                 onChange = telemetry::auditChanged,
+                onTorn = telemetry::torn,
             )
             val crypto = Crypto(environmentOf(context, configuration, audit))
             val cipher = VaultCipher(Keysets(crypto))
             val guards = KeyGuards(
                 configuration = configuration,
                 platform = keys,
-                prompt = promptOf(context, telemetry),
+                prompt = promptOf(context, telemetry, asking),
                 crypto = crypto,
-                service = configuration.service ?: "kiro.${context.host.name}",
+                naming = ServiceName(configuration.service ?: "kiro.${context.host.name}"),
             )
             val random = crypto.environment.random
             val store = VaultStore(
-                files = VaultFiles(files),
+                files = VaultFiles(files, keys.isRoaming),
                 cipher = cipher,
                 guards = guards,
-                random = random,
+                drafts = VaultDrafts(cipher, random),
+                audit = audit,
                 telemetry = telemetry,
             )
             val session = VaultSession(
@@ -109,7 +141,9 @@ internal class SecretSession private constructor(
             return SecretSession(
                 vault = vault,
                 session = session,
-                isOpenedAtStart = configuration.isOpenedAtStart,
+                scope = context.scope,
+                openWithin = configuration.openWithin.takeIf { configuration.isOpenedAtStart },
+                asked = asking,
             )
         }
 
@@ -130,11 +164,15 @@ internal class SecretSession private constructor(
             })
         }
 
-        private fun promptOf(context: AddonContext, telemetry: SecretTelemetry): PassphrasePrompt =
-            PassphrasePrompt { request ->
-                telemetry.asking()
-                val prompt = context.addons.find(APPLICATION, PassphrasePrompt::class)
-                prompt?.ask(request) ?: PassphraseAnswer.Unavailable
-            }
+        private fun promptOf(
+            context: AddonContext,
+            telemetry: SecretTelemetry,
+            asking: MutableStateFlow<Boolean>,
+        ): PassphrasePrompt = PassphrasePrompt { request ->
+            telemetry.asking()
+            asking.value = true
+            val prompt = context.addons.find(APPLICATION, PassphrasePrompt::class)
+            prompt?.ask(request) ?: PassphraseAnswer.Unavailable
+        }
     }
 }

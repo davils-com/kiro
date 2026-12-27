@@ -24,6 +24,7 @@ internal class Guarded(
     val parameters: ByteString,
     val ledger: Ledger? = null,
     private val key: SecretKey? = null,
+    val isPending: Boolean = false,
     private val onCommit: suspend () -> Unit = {},
 ) {
     suspend fun commit() {

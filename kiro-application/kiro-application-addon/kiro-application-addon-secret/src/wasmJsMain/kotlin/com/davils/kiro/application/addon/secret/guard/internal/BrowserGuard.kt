@@ -17,6 +17,7 @@ package com.davils.kiro.application.addon.secret.guard.internal
 
 import com.davils.kiro.application.addon.secret.Protection
 import com.davils.kiro.application.addon.secret.SecretFailure
+import com.davils.kiro.application.addon.secret.document.internal.VaultHeader
 import com.davils.kiro.application.addon.secret.internal.refuse
 import com.davils.kore.core.failure.attempted
 import com.davils.krypt.keyset.kms.KeyManagementService
@@ -24,36 +25,46 @@ import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.decodeToString
 import kotlinx.io.bytestring.encodeToByteString
 
-private const val CURRENT: String = "current"
-
-private const val NEXT: String = "next"
-
 internal class BrowserGuard(private val service: String) : KeyGuard {
+    private val waiting: MutableMap<ByteString, String> = mutableMapOf()
+
     override val protection: Protection get() = Protection.Browser
 
     override val isRenewable: Boolean get() = true
 
     override suspend fun isKnown(): Boolean = false
 
-    override suspend fun create(): Guarded {
-        val id = answered { BrowserKeys.create(store = service, slot = NEXT) }
+    override suspend fun create(vaultId: ByteString): Guarded {
+        val id = answered { BrowserKeys.create(service) }
+        waiting[vaultId] = id
         return Guarded(service = serviceOf(id), parameters = id.encodeToByteString(), onCommit = { promote(id) })
     }
 
-    override suspend fun open(parameters: ByteString, isOpening: suspend (KeyManagementService) -> Boolean): Guarded {
-        val id = parameters.decodeToString()
-        val slot = answered { BrowserKeys.slotOf(store = service, id = id) }
-        if (slot.isEmpty()) refuse(SecretFailure.KeyLost)
-        if (slot == NEXT) promote(id)
-        return Guarded(service = serviceOf(id), parameters = parameters)
+    override suspend fun open(
+        header: VaultHeader,
+        isHeld: Boolean,
+        isOpening: suspend (KeyManagementService) -> Boolean,
+    ): Guarded? {
+        val id = header.parameters.decodeToString()
+        val place = answered { BrowserKeys.placeOf(store = service, id = id) }
+        if (place == KeyPlace.Nowhere && isHeld) refuse(SecretFailure.KeyLost)
+        if (place == KeyPlace.Waiting && isHeld) promote(id)
+        val isReady = place == KeyPlace.Current || isHeld
+        return Guarded(service = serviceOf(id), parameters = header.parameters).takeIf { isReady }
     }
 
-    override suspend fun forget() {
+    override suspend fun discard(vaultId: ByteString) {
+        val id = waiting.remove(vaultId) ?: return
+        answered { BrowserKeys.discard(store = service, id = id) }
+    }
+
+    override suspend fun forget(vaultId: ByteString) {
         answered { BrowserKeys.forget(service) }
     }
 
     private suspend fun promote(id: String) {
-        answered { BrowserKeys.promote(store = service, id = id, from = NEXT, to = CURRENT) }
+        val isPromoted = answered { BrowserKeys.isPromoted(store = service, id = id) }
+        if (!isPromoted) refuse(SecretFailure.KeyLost)
     }
 
     private fun serviceOf(id: String): KeyManagementService = BrowserKeyService(store = service, id = id)

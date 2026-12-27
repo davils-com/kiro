@@ -28,13 +28,18 @@ import com.davils.katalog.core.provider.LinkProvider
 import com.davils.katalog.core.provider.LockableProvider
 import com.davils.katalog.core.provider.MovableProvider
 import com.davils.katalog.core.provider.PermissionProvider
+import com.davils.katalog.core.provider.ProviderLock
 import com.davils.katalog.core.provider.ProviderResult
 import com.davils.katalog.core.provider.WatchableProvider
 import com.davils.katalog.core.provider.WritableProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.io.bytestring.ByteString
+import kotlin.time.Duration
 
-internal class KeptProvider(private val provider: MemoryProvider = memoryProvider()) :
+internal class KeptProvider(
+    private val power: Power = Power(),
+    private val provider: MemoryProvider = memoryProvider(),
+) :
     WritableProvider by provider,
     AppendableProvider by provider,
     MovableProvider by provider,
@@ -44,10 +49,15 @@ internal class KeptProvider(private val provider: MemoryProvider = memoryProvide
     LinkProvider by provider {
     var isBroken: Boolean = false
 
+    var isFull: Boolean = false
+
+    var onLock: () -> Unit = {}
+
     override suspend fun attributes(path: RelativePath): ProviderResult<FileAttributes> =
         broken() ?: provider.attributes(path)
 
-    override suspend fun list(path: RelativePath): ProviderResult<List<DirectoryEntry>> = provider.list(path)
+    override suspend fun list(path: RelativePath): ProviderResult<List<DirectoryEntry>> =
+        broken() ?: provider.list(path)
 
     override fun read(
         path: RelativePath,
@@ -63,15 +73,26 @@ internal class KeptProvider(private val provider: MemoryProvider = memoryProvide
         mode: WriteMode,
         maxSize: Long,
     ): ProviderResult<FileAttributes> =
-        broken() ?: provider.write(path = path, chunks = chunks, mode = mode, maxSize = maxSize)
+        full(mode) ?: provider.write(path = path, chunks = chunks, mode = mode, maxSize = maxSize)
 
     override suspend fun createDirectory(path: RelativePath): ProviderResult<FileAttributes> =
         broken() ?: provider.createDirectory(path)
 
-    override suspend fun delete(path: RelativePath): ProviderResult<Unit> = provider.delete(path)
+    override suspend fun delete(path: RelativePath): ProviderResult<Unit> = broken() ?: provider.delete(path)
+
+    override suspend fun lock(path: RelativePath, isShared: Boolean, timeout: Duration): ProviderResult<ProviderLock> {
+        val locked = provider.lock(path, isShared, timeout)
+        onLock()
+        return locked
+    }
 
     override suspend fun close() = Unit
 
+    private fun full(mode: WriteMode): ProviderResult.Failure? {
+        val isRefusing = isFull && mode != WriteMode.CreateNew
+        return broken() ?: ProviderResult.Failure(FileFailure.Unavailable("The disk is full")).takeIf { isRefusing }
+    }
+
     private fun broken(): ProviderResult.Failure? =
-        ProviderResult.Failure(FileFailure.Unavailable("The disk is gone")).takeIf { isBroken }
+        ProviderResult.Failure(FileFailure.Unavailable("The disk is gone")).takeIf { isBroken || !power.isOn() }
 }

@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.secret.audit
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kiro.application.addon.secret.SecretFailure
 import com.davils.kiro.application.addon.secret.SecretVault
+import com.davils.kiro.application.addon.secret.audit.internal.AuditChain
 import com.davils.kiro.application.addon.secret.fixture.AUDIT_PATH
 import com.davils.kiro.application.addon.secret.fixture.Database
 import com.davils.kiro.application.addon.secret.fixture.Studio
@@ -29,6 +30,7 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.audit.AuditEntry
 import com.davils.krypt.core.audit.AuditOutcome
+import com.davils.krypt.primitive.Crypto
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainInOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -37,6 +39,12 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.io.bytestring.encodeToByteString
+
+private const val FILLED: Int = 2_100
+
+private val FILLER: String = "2026-01-01T00:00:00Z secret.read ${"x".repeat(n = 4_000)} Succeeded"
+
+private val chain: AuditChain = AuditChain(Crypto())
 
 private const val WRITE: String = "secret.write"
 
@@ -173,8 +181,13 @@ class AuditTest : FunSpec({
             scoped { scope ->
                 val studio = Studio()
                 studio.opened(scope) { vault -> vault.put("a") }
-                val filler = "x".repeat(n = 8_400_000)
-                studio.write(scope, AUDIT_PATH, filler.encodeToByteString())
+                val lines = linesOf(studio.textOf(scope, AUDIT_PATH)).toMutableList()
+                repeat(FILLED) {
+                    val previous = chain.hashOf(lines.last())
+                    lines += chain.linked(FILLER, previous)
+                }
+                val filled = lines.joinToString(separator = "\n", postfix = "\n")
+                studio.write(scope, AUDIT_PATH, filled.encodeToByteString())
                 studio.opened(scope) { vault ->
                     vault.text().getOrNull() shouldBe "a"
                     vault.report().isIntact shouldBe true

@@ -20,51 +20,119 @@ import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.file.getOrNull
 import com.davils.katalog.core.path.Path
+import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.readBytes
 import com.davils.katalog.core.write
 import com.davils.kiro.application.addon.secret.Limits
+import com.davils.kiro.application.addon.secret.Protection
 import com.davils.kiro.application.addon.secret.SecretFailure
 import com.davils.kiro.application.addon.secret.document.internal.VaultDocument
+import com.davils.kiro.application.addon.secret.document.internal.VaultHeader
+import com.davils.kiro.application.addon.secret.document.internal.VaultMark
+import com.davils.kore.core.outcome.getOrNull
 import kotlinx.io.bytestring.ByteString
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private val directory: Path = Path.parse("data://secrets")
+private const val ROAMING: String = "data"
 
-private val vault: Path = Path.parse("data://secrets/vault.krypt")
-
-private val guard: Path = Path.parse("data://secrets/vault.lock")
+private const val LOCAL: String = "state"
 
 private val patience: Duration = 10.seconds
 
-internal class VaultFiles(private val files: FileSystem) {
-    private val exclusion: FileExclusion =
-        FileExclusion(files = files, directory = directory, guard = guard, timeout = patience)
+internal class VaultFiles(private val files: FileSystem, isRoaming: Boolean = false) {
+    private val isMoving: Boolean = isRoaming && files.mount(Scheme.of(LOCAL)) != null
+    private val place: VaultPlace = VaultPlace(LOCAL.takeIf { isMoving } ?: ROAMING)
+    private val former: VaultPlace? = VaultPlace(ROAMING).takeIf { isMoving }
 
-    suspend fun stamp(): FileStamp? = when (val found = files.stat(vault)) {
+    suspend fun stamp(): FileStamp? = stampOf(home().vault)
+
+    suspend fun read(): KeptVault? = readAt(home().vault)
+
+    suspend fun isMarked(): Boolean = stampOf(place.mark) != null
+
+    suspend fun mark(): VaultMark? {
+        val stamp = stampOf(place.mark)
+        val isReadable = stamp != null && stamp.size <= VaultMark.MAX_BYTES
+        if (!isReadable) return null
+        val bytes = answered(files.readBytes(place.mark))
+        return guarded { VaultMark.read(bytes) }.getOrNull()
+    }
+
+    suspend fun mark(mark: VaultMark) {
+        val _ = answered(files.write(path = place.mark, bytes = mark.encoded()))
+    }
+
+    suspend fun unmark() {
+        delete(place.mark)
+    }
+
+    suspend fun write(bytes: ByteString): FileStamp = writeAt(home(), bytes)
+
+    suspend fun begin(bytes: ByteString): FileStamp = writeAt(place, bytes)
+
+    suspend fun isStray(header: VaultHeader): Boolean {
+        val old = former?.takeIf { _ -> header.protection == Protection.Keychain } ?: return false
+        return isAt(old, header.vaultId)
+    }
+
+    suspend fun house(vault: VaultDocument): FileStamp? {
+        val old = former ?: return null
+        return exclusively(old) {
+            val stamp = stampOf(place.vault) ?: begin(vault.encoded())
+            delete(old.vault)
+            stamp
+        }
+    }
+
+    suspend fun abandon(vaultId: ByteString) {
+        val old = former?.takeIf { found -> isAt(found, vaultId) } ?: return
+        exclusively(old) { delete(old.vault) }
+    }
+
+    suspend fun <T> exclusively(block: suspend () -> T): T = exclusively(place, block)
+
+    private suspend fun home(): VaultPlace {
+        val old = former?.takeIf { found -> stampOf(place.vault) == null && stampOf(found.vault) != null }
+        return old ?: place
+    }
+
+    private suspend fun isAt(old: VaultPlace, vaultId: ByteString): Boolean {
+        val found = guarded { readAt(old.vault) }
+        return found.getOrNull()?.vaultId == vaultId
+    }
+
+    private suspend fun writeAt(place: VaultPlace, bytes: ByteString): FileStamp {
+        if (bytes.size > Limits.MAX_VAULT_BYTES) refuse(SecretFailure.TooLarge)
+        return FileStamp.of(answered(files.write(path = place.vault, bytes = bytes)))
+    }
+
+    private suspend fun <T> exclusively(place: VaultPlace, block: suspend () -> T): T {
+        val exclusion = FileExclusion(
+            files = files,
+            directory = place.directory,
+            guard = place.lock,
+            timeout = patience,
+        )
+        return exclusion.run(onFailure = { _ -> refuse(SecretFailure.Unavailable) }, block = block)
+    }
+
+    private suspend fun readAt(path: Path): KeptVault? {
+        val stamp = stampOf(path) ?: return null
+        if (stamp.size > Limits.MAX_VAULT_BYTES) refuse(SecretFailure.Damaged)
+        val bytes = answered(files.readBytes(path))
+        return KeptVault(document = VaultDocument.read(bytes), stamp = stamp)
+    }
+
+    private suspend fun stampOf(path: Path): FileStamp? = when (val found = files.stat(path)) {
         is FileResult.Success -> FileStamp.of(found.value)
         is FileResult.Failure -> missing(found.failure)
     }
 
-    suspend fun read(): KeptVault? {
-        val stamp = stamp() ?: return null
-        if (stamp.size > Limits.MAX_VAULT_BYTES) refuse(SecretFailure.Damaged)
-        val bytes = answered(files.readBytes(vault))
-        return KeptVault(document = VaultDocument.read(bytes), stamp = stamp)
-    }
-
-    suspend fun write(bytes: ByteString): FileStamp {
-        if (bytes.size > Limits.MAX_VAULT_BYTES) refuse(SecretFailure.TooLarge)
-        return FileStamp.of(answered(files.write(path = vault, bytes = bytes)))
-    }
-
-    suspend fun delete() {
-        val deleted = files.delete(vault)
+    private suspend fun delete(path: Path) {
+        val deleted = files.delete(path)
         if (deleted is FileResult.Failure) missing(deleted.failure)
     }
-
-    suspend fun <T> exclusively(block: suspend () -> T): T =
-        exclusion.run(onFailure = { _ -> refuse(SecretFailure.Unavailable) }, block = block)
 
     private fun <T> answered(result: FileResult<T>): T = result.getOrNull() ?: refuse(SecretFailure.Unavailable)
 

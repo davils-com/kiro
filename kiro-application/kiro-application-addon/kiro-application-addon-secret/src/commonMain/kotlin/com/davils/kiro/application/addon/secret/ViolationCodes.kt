@@ -31,6 +31,13 @@ public object ViolationCodes {
     public val INVALID_LOCK_AFTER: ViolationCode = ViolationCode("kiro.application.secret.invalid-lock-after")
 
     /**
+     * The time the start waits for the keychain is out of its range.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_OPEN_WITHIN: ViolationCode = ViolationCode("kiro.application.secret.invalid-open-within")
+
+    /**
      * The shortest length of a passphrase is out of range.
      *
      * @since 1.0.0

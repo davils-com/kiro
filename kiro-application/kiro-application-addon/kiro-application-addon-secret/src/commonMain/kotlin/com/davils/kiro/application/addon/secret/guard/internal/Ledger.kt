@@ -21,4 +21,12 @@ internal interface Ledger {
     suspend fun current(vaultId: ByteString): Long?
 
     suspend fun record(vaultId: ByteString, revision: Long)
+
+    suspend fun sealOf(vaultId: ByteString): String? = null
+
+    suspend fun seal(vaultId: ByteString, seal: String) = Unit
+
+    companion object {
+        const val FINAL: Long = Long.MAX_VALUE
+    }
 }

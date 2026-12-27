@@ -45,7 +45,8 @@ public enum class Protection {
     Keychain,
 
     /**
-     * A key service of the application, such as an HSM, set with [SecretsBuilder.keyService].
+     * A key service of the application, such as an HSM, set with [SecretsBuilder.keyService]. An old file that is put
+     * back goes unnoticed, unless the application passes a ledger along with the service.
      *
      * @since 1.0.0
      */

@@ -70,7 +70,8 @@ internal class SecretVaultImpl(
                 keyset = vault.keyset,
             )
             announce()
-            val values = vault.document.values + (entry.id to sealed)
+            val others = known?.let { found -> vault.document.values - found.id } ?: vault.document.values
+            val values = others + (entry.id to sealed)
             replace(store.save(vault = vault, directory = vault.directory.with(entry), values = values))
             entry.description
         }
@@ -139,7 +140,6 @@ internal class SecretVaultImpl(
             changedAt = now,
             expiresAt = expiresAt?.let { end -> Instant.fromEpochMilliseconds(end.toEpochMilliseconds()) },
         )
-        val id = known?.id ?: ByteString(random.bytes(VaultHeader.ID_BYTES))
-        return DirectoryEntry(id = id, description = description)
+        return DirectoryEntry(id = ByteString(random.bytes(VaultHeader.ID_BYTES)), description = description)
     }
 }

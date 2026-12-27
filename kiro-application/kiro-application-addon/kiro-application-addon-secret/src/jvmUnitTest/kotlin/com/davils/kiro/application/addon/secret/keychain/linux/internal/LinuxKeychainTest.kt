@@ -24,12 +24,16 @@ import com.davils.kiro.application.addon.secret.keychain.keepsItsContract
 import com.davils.kiro.platform.foreign.dbus.DbusConnectors
 import com.davils.kiro.platform.foreign.dbus.DbusMock
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.SecretBytes
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 private const val ERROR: String = "org.freedesktop.DBus.Error"
 
@@ -39,15 +43,30 @@ private val Entry: KeychainEntry = KeychainEntry(service = "s", account = "a")
 
 private val Value: SecretBytes = SecretBytes.copyOf(byteArrayOf(1, 2, 3))
 
-private suspend fun withService(service: SecretServiceMock, test: suspend (LinuxKeychain) -> Unit) {
-    withBus(service.bus, test)
+private val Newer: SecretBytes = SecretBytes.copyOf(byteArrayOf(4))
+
+private suspend fun withService(
+    service: SecretServiceMock,
+    promptTimeout: Duration = 2.minutes,
+    test: suspend (LinuxKeychain) -> Unit,
+) {
+    withBus(bus = service.bus, promptTimeout = promptTimeout, test = test)
 }
 
-private suspend fun withBus(bus: DbusMock, test: suspend (LinuxKeychain) -> Unit) {
+private suspend fun withBus(
+    bus: DbusMock,
+    promptTimeout: Duration = 2.minutes,
+    test: suspend (LinuxKeychain) -> Unit,
+) {
     scoped { scope ->
         bus.use { open ->
             open.start(scope)
-            test(LinuxKeychain(environment = open.environment, timeout = 500.milliseconds))
+            val keychain = LinuxKeychain(
+                environment = open.environment,
+                timeout = 500.milliseconds,
+                promptTimeout = promptTimeout,
+            )
+            test(keychain)
         }
     }
 }
@@ -96,6 +115,97 @@ class LinuxKeychainTest : FunSpec({
             withService(SecretServiceMock(isLocked = true)) { keychain ->
                 keychain.store(Entry, Value).failureOrNull() shouldBe null
                 keychain.load(Entry).getOrNull() shouldBe Value
+            }
+        }
+
+        test("asks for a locked collection even when the service does not name what lies in it") {
+            val service = SecretServiceMock().apply { isNaming = false }
+            withService(service) { keychain ->
+                keychain.store(Entry, Value).failureOrNull() shouldBe null
+                service.lock(LOGIN)
+                keychain.load(Entry).getOrNull() shouldBe Value
+                service.prompts shouldBe 1
+                service.lock(LOGIN)
+                service.isDismissing = true
+                keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Locked
+                keychain.delete(Entry).failureOrNull() shouldBe KeychainFailure.Locked
+            }
+        }
+
+        test("says when another collection may hold what it does not find") {
+            val service = SecretServiceMock().apply { isNaming = false }
+            withService(service) { keychain ->
+                keychain.store(Entry, Value).failureOrNull() shouldBe null
+                keychain.isHiding() shouldBe false
+                service.standard = OTHER
+                service.lock(LOGIN)
+                keychain.load(Entry) shouldBe Outcome.Success(null)
+                keychain.isHiding() shouldBe true
+                service.prompts shouldBe 0
+            }
+            LinuxKeychain(environment = { null }).isHiding() shouldBe true
+        }
+
+        test("keeps a value where it lies when another collection becomes the standard one") {
+            val service = SecretServiceMock()
+            withService(service) { keychain ->
+                keychain.store(Entry, Value).failureOrNull() shouldBe null
+                service.standard = OTHER
+                keychain.store(Entry, Newer).failureOrNull() shouldBe null
+                service.paths.size shouldBe 1
+                keychain.load(Entry).getOrNull() shouldBe Newer
+                service.standard = LOGIN
+                keychain.load(Entry).getOrNull() shouldBe Newer
+            }
+        }
+
+        test("reads the value written last when two collections have one, and leaves one") {
+            val service = SecretServiceMock()
+            withService(service) { keychain ->
+                keychain.store(Entry, Value).failureOrNull() shouldBe null
+                service.duplicate(OTHER)
+                service.forget(LOGIN)
+                keychain.store(Entry, Newer).failureOrNull() shouldBe null
+                service.restore()
+                service.standard = LOGIN
+                keychain.load(Entry).getOrNull() shouldBe Newer
+                keychain.store(Entry, Value).failureOrNull() shouldBe null
+                service.paths.size shouldBe 1
+                keychain.load(Entry).getOrNull() shouldBe Value
+                service.duplicate(LOGIN)
+                keychain.delete(Entry).failureOrNull() shouldBe null
+                service.paths shouldBe emptySet()
+            }
+        }
+
+        test("keeps the value it wrote when a collection has it twice") {
+            val service = SecretServiceMock()
+            withService(service) { keychain ->
+                keychain.store(Entry, Value).failureOrNull() shouldBe null
+                service.repeatLast()
+                keychain.store(Entry, Newer).failureOrNull() shouldBe null
+                service.paths.size shouldBe 1
+                keychain.load(Entry).getOrNull() shouldBe Newer
+                service.repeatLast()
+                service.isConfirming = true
+                service.standard = LOGIN
+                keychain.store(Entry, Value).failureOrNull() shouldBe null
+                service.paths.size shouldBe 1
+                keychain.load(Entry).getOrNull() shouldBe Value
+            }
+        }
+
+        test("does not wait for the user when the bus is gone").config(timeout = 20.seconds) {
+            val service = SecretServiceMock(isLocked = true).apply { isLeaving = true }
+            withService(service) { keychain ->
+                keychain.store(Entry, Value).failureOrNull() shouldBe KeychainFailure.Unavailable
+            }
+        }
+
+        test("waits longer for a search, during which the service may ask the user itself") {
+            val service = SecretServiceMock().apply { isSearching = true }
+            withService(service, promptTimeout = 200.milliseconds) { keychain ->
+                keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Locked
             }
         }
 

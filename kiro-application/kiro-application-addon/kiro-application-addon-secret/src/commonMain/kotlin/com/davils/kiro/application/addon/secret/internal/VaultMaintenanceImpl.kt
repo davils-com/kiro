@@ -32,6 +32,7 @@ internal class VaultMaintenanceImpl(
     override suspend fun rotate(): Outcome<Unit, SecretFailure> = session.changing(AuditEntries.ROTATE) { vault ->
         announce()
         replace(store.rotated(vault))
+        store.assure()
     }
 
     override suspend fun changePassphrase(): Outcome<Unit, SecretFailure> =
@@ -41,20 +42,29 @@ internal class VaultMaintenanceImpl(
             replace(store.reprotected(vault))
         }
 
-    override suspend fun acceptRestored(): Outcome<Unit, SecretFailure> =
-        session.reopening(AuditEntries.RESTORE) { store.open(isRestored = true) }
-
-    override suspend fun reset(): Outcome<Unit, SecretFailure> = session.reopening(AuditEntries.RESET) {
-        store.forget()
-        audit.startOver()
-        store.open()
+    override suspend fun acceptRestored(): Outcome<Unit, SecretFailure> = session.reopening(AuditEntries.RESTORE) {
+        announce()
+        release()
+        store.open(isRestored = true)
     }
+
+    override suspend fun reset(): Outcome<Unit, SecretFailure> = renewed(isCutOffAccepted = false)
+
+    override suspend fun resetWithoutKeychain(): Outcome<Unit, SecretFailure> = renewed(isCutOffAccepted = true)
 
     override suspend fun verifyAudit(): Outcome<AuditReport, SecretFailure> =
         session.reading(AuditEntries.VERIFY) { vault ->
-            val report = attempted { audit.verify(vault.directory.auditKey) }
+            val report = attempted { audit.verify(vault.directory.auditKey, store.anchorOf(vault)) }
             report.getOrElse { _ -> refuse(SecretFailure.Unavailable) }
         }
 
     override fun toString(): String = "VaultMaintenance"
+
+    private suspend fun renewed(isCutOffAccepted: Boolean): Outcome<Unit, SecretFailure> =
+        session.reopening(AuditEntries.RESET) {
+            store.renewed(isCutOffAccepted) {
+                announce()
+                release()
+            }
+        }
 }

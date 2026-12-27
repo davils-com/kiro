@@ -25,7 +25,9 @@ import java.security.SecureRandom
 
 private const val ROOT: String = "/org/freedesktop/secrets"
 
-private const val COLLECTION: String = "$ROOT/collection/login"
+internal const val LOGIN: String = "$ROOT/collection/login"
+
+internal const val OTHER: String = "$ROOT/collection/other"
 
 private const val PROMPT: String = "$ROOT/prompt/1"
 
@@ -36,8 +38,8 @@ private const val PAIR: Int = 8
 internal class SecretServiceMock(
     private val hasService: Boolean = true,
     private val hasCollection: Boolean = true,
-    private var isLocked: Boolean = false,
-    private val isDismissing: Boolean = false,
+    isLocked: Boolean = false,
+    var isDismissing: Boolean = false,
     private val peer: ByteArray? = null,
     private val isSilent: Boolean = false,
     private val isConfused: Boolean = false,
@@ -45,10 +47,61 @@ internal class SecretServiceMock(
     private val isForged: Boolean = false,
 ) {
     private val random: SecureRandom = SecureRandom()
-    private val kept: MutableMap<String, Pair<Map<String, String>, ByteArray>> = linkedMapOf()
+    private val kept: MutableMap<String, Item> = linkedMapOf()
+    private val locked: MutableSet<String> = mutableSetOf()
+    private var requested: List<String> = emptyList()
+    private var forgotten: Map<String, Item> = emptyMap()
+    private var changes: Long = 0
     private var key: TransferKey? = null
 
+    var standard: String = LOGIN
+
+    var isNaming: Boolean = true
+
+    var isSearching: Boolean = false
+
+    var isConfirming: Boolean = false
+
+    var isLeaving: Boolean = false
+
+    val paths: Set<String> get() = kept.keys
+
     val bus: DbusMock = DbusMock { call -> answer(call) }
+
+    val prompts: Int get() = bus.callsOf("Prompt").size
+
+    init {
+        if (isLocked) lock(LOGIN)
+    }
+
+    fun lock(collection: String) {
+        locked += collection
+    }
+
+    fun unlock(collection: String) {
+        locked -= collection
+    }
+
+    fun duplicate(collection: String) {
+        val items = kept.toMap()
+        items.forEach { [path, item] -> kept["$collection/${path.substringAfterLast('/')}"] = item }
+    }
+
+    fun repeatLast() {
+        val [path, item] = kept.entries.last()
+        kept["$path-again"] = Item(attributes = item.attributes, value = item.value, modified = item.modified + 1)
+    }
+
+    fun forget(collection: String) {
+        forgotten = kept.filterKeys { path -> isIn(path, collection) }
+        kept -= forgotten.keys
+    }
+
+    fun restore() {
+        val items = forgotten + kept
+        kept.clear()
+        kept += items
+    }
 
     private fun DbusMock.answer(call: DbusMessage) {
         val reader = call.reader()
@@ -57,13 +110,14 @@ internal class SecretServiceMock(
             "StartServiceByName" -> start(call)
             "GetNameOwner" -> reply(call) { string(":1.7") }
             "OpenSession" -> session(call, reader)
-            "ReadAlias" -> reply(call) { string(COLLECTION.takeIf { hasCollection } ?: NOTHING) }
+            "ReadAlias" -> reply(call) { string(standard.takeIf { hasCollection } ?: NOTHING) }
             "SearchItems" -> search(call, reader)
             "Unlock" -> unlock(call, reader)
             "Prompt" -> prompt(call)
             "GetSecret" -> secret(call)
             "CreateItem" -> create(call, reader)
             "Delete" -> delete(call)
+            "Get" -> property(call, reader)
         }
     }
 
@@ -91,25 +145,49 @@ internal class SecretServiceMock(
     }
 
     private fun DbusMock.search(call: DbusMessage, reader: DbusReader) {
+        if (isSearching) return
         val wanted = reader.pairs()
-        val found = kept.filterValues { [attributes, _] -> attributes == wanted }.keys.toList()
+        val found = kept.filterValues { item -> item.attributes == wanted }.keys
+        val [closed, open] = found.partition(::isClosed)
         reply(call) {
-            strings(found.takeUnless { isLocked }.orEmpty())
-            strings(found.takeIf { isLocked }.orEmpty())
+            strings(open)
+            strings(closed.takeIf { isNaming }.orEmpty())
         }
     }
 
     private fun DbusMock.unlock(call: DbusMessage, reader: DbusReader) {
-        val paths = reader.strings()
+        val [closed, open] = reader.strings().partition(::isClosed)
+        requested = closed
         reply(call) {
-            strings(paths.takeUnless { isLocked }.orEmpty())
-            string(PROMPT.takeIf { isLocked } ?: NOTHING)
+            strings(open)
+            string(PROMPT.takeIf { closed.isNotEmpty() } ?: NOTHING)
         }
     }
 
+    private fun DbusMock.property(call: DbusMessage, reader: DbusReader) {
+        val path = checkNotNull(call.path)
+        val _ = reader.string()
+        val name = reader.string()
+        val isHidden = path in locked && !isNaming
+        val items = kept.keys.filter { item -> isIn(path = item, collection = path) }
+        reply(call) {
+            when (name) {
+                "Collections" -> variant("ao") { strings(listOf(LOGIN, OTHER)) }
+                "Items" -> variant("ao") { strings(items.takeUnless { isHidden }.orEmpty()) }
+                "Locked" -> variant("b") { boolean(path in locked) }
+                "Modified" -> variant("t") { long(kept.getValue(path).modified) }
+            }
+        }
+    }
+
+    private fun isClosed(path: String): Boolean = locked.any { collection -> isIn("$path/", collection) }
+
+    private fun isIn(path: String, collection: String): Boolean = path.startsWith("$collection/")
+
     private fun DbusMock.prompt(call: DbusMessage) {
         reply(call)
-        isLocked = isDismissing
+        if (isLeaving) return close()
+        if (!isDismissing) locked.removeAll { collection -> requested.any { path -> path.startsWith(collection) } }
         if (isForged) {
             completed(path = "$PROMPT/other", isDismissed = false)
             completed(path = PROMPT, isDismissed = false, sender = ":1.66")
@@ -125,7 +203,7 @@ internal class SecretServiceMock(
     }
 
     private fun DbusMock.secret(call: DbusMessage) {
-        val [_, value] = kept.getValue(checkNotNull(call.path))
+        val value = kept.getValue(checkNotNull(call.path)).value
         val parameters = ByteArray(TransferKey.PARAMETER_BYTES)
         random.nextBytes(parameters)
         reply(call) {
@@ -143,12 +221,16 @@ internal class SecretServiceMock(
         val _ = reader.string()
         val parameters = reader.bytes()
         val value = checkNotNull(key).decrypted(reader.bytes(), parameters)
-        val known = kept.entries.firstOrNull { [_, item] -> item.first == attributes }?.key
-        val path = known ?: "$COLLECTION/${kept.size + 1}"
-        kept[path] = attributes to value
+        val collection = checkNotNull(call.path)
+        val known = kept.entries.firstOrNull { [path, item] ->
+            isIn(path, collection) && item.attributes == attributes
+        }
+        changes += 1
+        val path = known?.key ?: "$collection/$changes"
+        kept[path] = Item(attributes = attributes, value = value, modified = changes)
         reply(call) {
-            string(path)
-            string(NOTHING)
+            string(path.takeUnless { isConfirming } ?: NOTHING)
+            string(PROMPT.takeIf { isConfirming } ?: NOTHING)
         }
     }
 
@@ -163,4 +245,6 @@ internal class SecretServiceMock(
         val _ = reader.signature()
         return reader.pairs()
     }
+
+    private class Item(val attributes: Map<String, String>, val value: ByteArray, val modified: Long)
 }

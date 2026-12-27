@@ -42,6 +42,8 @@ private const val KEY: String = "vault-key"
 
 private const val REVISION: String = "vault-revision"
 
+private const val VAULTS: String = "vaults"
+
 private val Token: SecretName = SecretName("api/token")
 
 private suspend fun SecretVault.described(): List<SecretDescription> {
@@ -219,9 +221,9 @@ class SecretVaultTest : FunSpec({
                 studio.opened(scope) { vault ->
                     vault.put("a")
                     vault.put(text = "t", name = Token)
-                    val before = studio.keychain.kept.getValue(KEY)
+                    val before = studio.keychain.valueOf(KEY)
                     vault.maintenance.rotate().failureOrNull() shouldBe null
-                    (studio.keychain.kept.getValue(KEY) == before) shouldBe false
+                    (studio.keychain.valueOf(KEY) == before) shouldBe false
                     vault.text().getOrNull() shouldBe "a"
                     vault.maintenance.changePassphrase().failureOrNull() shouldBe SecretFailure.Refused
                 }
@@ -229,7 +231,7 @@ class SecretVaultTest : FunSpec({
                     vault.text().getOrNull() shouldBe "a"
                     vault.text(Token).getOrNull() shouldBe "t"
                 }
-                studio.keychain.kept.keys shouldBe setOf(KEY, REVISION)
+                studio.keychain.names shouldBe setOf(KEY, REVISION, VAULTS)
             }
         }
 
@@ -243,7 +245,7 @@ class SecretVaultTest : FunSpec({
                     studio.keychain.refused = null
                 }
                 studio.opened(scope) { vault -> vault.text().getOrNull() shouldBe "a" }
-                studio.keychain.kept.keys shouldBe setOf(KEY, REVISION)
+                studio.keychain.names shouldBe setOf(KEY, REVISION, VAULTS)
                 studio.logging.messages shouldContain
                     "The keychain did not take the revision of the vault and is told again the next time"
             }

@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.secret.guard.internal
 import com.davils.kiro.application.addon.secret.Protection
 import com.davils.kiro.application.addon.secret.SecretFailure
 import com.davils.kiro.application.addon.secret.SecretsBuilder
+import com.davils.kiro.application.addon.secret.document.internal.VaultHeader
 import com.davils.kiro.application.addon.secret.fixture.MemoryKeychain
 import com.davils.kiro.application.addon.secret.fixture.ScriptedPrompt
 import com.davils.kiro.application.addon.secret.internal.VaultRefusal
@@ -46,7 +47,7 @@ private fun guardsOf(
         platform = platform,
         prompt = prompt,
         crypto = Crypto(),
-        service = "studio",
+        naming = ServiceName("studio"),
     )
 }
 
@@ -74,14 +75,15 @@ class KeyGuardsTest : FunSpec({
         test("asks the console when no addon can ask") {
             val console = ScriptedPrompt(GOOD)
             val guard = guardsOf(PlatformKeys(console = console)).forNew()
-            guard.create().parameters shouldNotBe ByteString()
+            guard.create(ByteString(ByteArray(VaultHeader.ID_BYTES))).parameters shouldNotBe ByteString()
             console.requests.size shouldBe 1
         }
 
         test("gives up after five passphrases that are too short or cannot be encoded") {
             val prompt = ScriptedPrompt("a", "b", "c", "d", "\uD800".repeat(n = 12))
             val guard = guardsOf(PlatformKeys(), prompt).forNew()
-            shouldThrow<VaultRefusal> { guard.create() }.failure shouldBe SecretFailure.Denied
+            val refused = shouldThrow<VaultRefusal> { guard.create(ByteString(ByteArray(VaultHeader.ID_BYTES))) }
+            refused.failure shouldBe SecretFailure.Denied
         }
     }
 })

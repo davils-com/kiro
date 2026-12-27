@@ -17,6 +17,7 @@ package com.davils.kiro.application.addon.secret.config
 
 import com.davils.kiro.application.addon.config.ConfigBuilder
 import com.davils.kiro.application.addon.secret.config.internal.SecretConnector
+import com.davils.konfig.core.ConfigurationLimits
 
 /**
  * The scheme of a reference to a secret of the vault, as in `${secret:database/password}`.
@@ -30,8 +31,14 @@ public const val SECRET_SCHEME: String = "secret"
  * with the addon [com.davils.kiro.application.addon.secret.Secrets].
  *
  * The vault opens before the configurations. A secret that is not there, has ended or cannot be read leaves its
- * reference
-
+ * reference unresolved: at the start, the configuration then refuses the start of the application; while the
+ * application runs, it keeps its last good values. A vault that has to ask the user has a minute to answer, which a
+ * later `secrets { timeout = … }` changes.
+ *
+ * A configuration that changes while the application runs never asks for the passphrase. When the vault is locked then,
+ * such as after `lockAfter`, the change waits, which the log tells, and applies as soon as the vault is open again. A
+ * change the application makes itself with `update` is refused until then, so open the vault first with
+ * [com.davils.kiro.application.addon.secret.SecretVault.unlock].
  *
  * Konfig hands the value to the model as a `String`, which nobody can overwrite in memory. Where that matters, read the
  * secret from the [com.davils.kiro.application.addon.secret.SecretVault] at the moment it is used.
@@ -41,5 +48,8 @@ public const val SECRET_SCHEME: String = "secret"
 public fun ConfigBuilder.secretVault() {
     val connector = SecretConnector()
     connect(connector)
-    secrets { resolver(connector) }
+    secrets {
+        timeout = ConfigurationLimits.MAX_SECRET_TIMEOUT
+        resolver(connector)
+    }
 }

@@ -23,9 +23,14 @@ import com.davils.katalog.core.file.WriteMode
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.write
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.io.bytestring.ByteString
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+private val turn: Duration = 1.seconds
 
 internal class FileExclusion(
     private val files: FileSystem,
@@ -34,22 +39,30 @@ internal class FileExclusion(
     private val timeout: Duration,
 ) {
     suspend fun <T> run(onFailure: (FileResult.Failure) -> Nothing, block: suspend () -> T): T {
-        val lock = when (val acquired = acquired()) {
+        val lock = when (val acquired = prepared() ?: acquired(timeout)) {
             is FileResult.Success -> acquired.value
             is FileResult.Failure -> onFailure(acquired)
         }
         try {
+            currentCoroutineContext().ensureActive()
             return block()
         } finally {
             withContext(NonCancellable) { lock.release() }
         }
     }
 
-    private suspend fun acquired(): FileResult<FileLock> {
+    private suspend fun prepared(): FileResult.Failure? {
         val created = files.createDirectory(directory)
         if (created is FileResult.Failure) return created
         val placed = files.write(path = guard, bytes = ByteString(), mode = WriteMode.CreateNew)
-        val isMissing = placed is FileResult.Failure && placed.failure != FileFailure.AlreadyExists
-        return placed.takeIf { isMissing } as? FileResult.Failure ?: files.lock(path = guard, timeout = timeout)
+        return (placed as? FileResult.Failure)?.takeUnless { found -> found.failure == FileFailure.AlreadyExists }
+    }
+
+    private tailrec suspend fun acquired(left: Duration): FileResult<FileLock> {
+        currentCoroutineContext().ensureActive()
+        val acquired = withContext(NonCancellable) { files.lock(path = guard, timeout = minOf(a = turn, b = left)) }
+        val isBusy = acquired is FileResult.Failure && acquired.failure == FileFailure.Locked
+        if (!isBusy || left <= turn) return acquired
+        return acquired(left - turn)
     }
 }

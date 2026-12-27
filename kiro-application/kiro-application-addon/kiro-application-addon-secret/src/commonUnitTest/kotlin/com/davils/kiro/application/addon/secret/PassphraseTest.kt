@@ -16,6 +16,7 @@
 package com.davils.kiro.application.addon.secret
 
 import com.davils.kaddon.core.health.HealthStatus
+import com.davils.kiro.application.addon.secret.document.internal.VaultDocument
 import com.davils.kiro.application.addon.secret.fixture.MemoryKeychain
 import com.davils.kiro.application.addon.secret.fixture.ScriptedPrompt
 import com.davils.kiro.application.addon.secret.fixture.Studio
@@ -24,10 +25,16 @@ import com.davils.kiro.application.addon.secret.fixture.put
 import com.davils.kiro.application.addon.secret.fixture.scoped
 import com.davils.kiro.application.addon.secret.fixture.text
 import com.davils.kiro.application.addon.secret.fixture.vault
+import com.davils.kiro.application.addon.secret.guard.internal.PassphraseGuard
+import com.davils.kiro.application.addon.secret.internal.VaultCipher
+import com.davils.kiro.application.addon.secret.internal.VaultRefusal
 import com.davils.kiro.application.addon.secret.keychain.KeychainFailure
 import com.davils.kiro.application.core.passphrase.PassphrasePurpose
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
+import com.davils.krypt.keyset.Keysets
+import com.davils.krypt.primitive.Crypto
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
@@ -124,6 +131,31 @@ class PassphraseTest : FunSpec({
                     vault.maintenance.rotate().failureOrNull() shouldBe null
                     vault.text().getOrNull() shouldBe "a"
                 }
+            }
+        }
+
+        test("gets new keys with the new passphrase, so the old one and an old file open nothing written later") {
+            scoped { scope ->
+                val [studio, prompt] = studioWith(GOOD)
+                studio.opened(scope) { vault -> vault.put("a") }
+                listOf(GOOD, GOOD, OTHER).forEach(prompt::add)
+                val old = VaultDocument.read(studio.file(scope))
+                studio.opened(scope) { vault ->
+                    vault.maintenance.changePassphrase().failureOrNull() shouldBe null
+                    vault.put("b")
+                }
+                val new = VaultDocument.read(studio.file(scope))
+                val crypto = Crypto()
+                val guard = PassphraseGuard(prompt = ScriptedPrompt(GOOD), crypto = crypto, minimumLength = 12)
+                val guarded = guard.open(old.header, isHeld = true) { _ -> true }
+                val cipher = VaultCipher(Keysets(crypto))
+                val vaultId = old.header.vaultId
+                val keyset = cipher.unwrap(wrapped = old.keyset, service = guarded.service, vaultId = vaultId)
+                val _ = cipher.openDirectory(sealed = old.directory, header = old.header, keyset = keyset)
+                val refused = shouldThrow<VaultRefusal> {
+                    cipher.openDirectory(sealed = new.directory, header = new.header, keyset = keyset)
+                }
+                refused.failure shouldBe SecretFailure.Damaged
             }
         }
 

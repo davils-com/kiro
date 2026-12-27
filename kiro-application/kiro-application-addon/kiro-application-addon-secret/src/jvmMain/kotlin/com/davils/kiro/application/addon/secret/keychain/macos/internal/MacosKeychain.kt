@@ -20,9 +20,15 @@ import com.davils.kiro.application.addon.secret.keychain.KeychainEntry
 import com.davils.kiro.application.addon.secret.keychain.KeychainFailure
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.SecretBytes
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val absent: Set<Int> = setOf(ItemStatus.NOT_AVAILABLE, ItemStatus.NO_DEFAULT)
@@ -33,16 +39,24 @@ private val elsewhere: Set<Int> = setOf(ItemStatus.NO_ENTITLEMENT, ItemStatus.NO
 
 private val gone: Set<Int> = setOf(ItemStatus.SUCCESS, ItemStatus.NOT_FOUND)
 
+private val unanswered: Outcome<Nothing, KeychainFailure> = Outcome.Failure(KeychainFailure.Unavailable)
+
 internal class MacosKeychain(
     private val items: KeychainItems,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : Keychain {
-    override suspend fun load(entry: KeychainEntry): Outcome<SecretBytes?, KeychainFailure> = answering {
-        val protected = items.read(entry = entry, isProtected = true)
-        val found = protected.takeUnless { answer -> answer.status in elsewhere }
-            ?: items.read(entry = entry, isProtected = false)
-        val isFine = found.status in gone
-        Outcome.Success(found.value?.let(SecretBytes::adopt)).takeIf { isFine } ?: refused(found.status)
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher)
+
+    override suspend fun load(entry: KeychainEntry): Outcome<SecretBytes?, KeychainFailure> {
+        val asked = scope.async { attempted { found(entry) }.getOrElse { _ -> unanswered } }
+        var isTaken = false
+        try {
+            val answer = asked.await()
+            isTaken = true
+            return answer
+        } finally {
+            if (!isTaken) discard(asked)
+        }
     }
 
     override suspend fun store(entry: KeychainEntry, secret: SecretBytes): Outcome<Unit, KeychainFailure> = answering {
@@ -63,6 +77,21 @@ internal class MacosKeychain(
 
     override fun toString(): String = "MacosKeychain"
 
+    private fun found(entry: KeychainEntry): Outcome<SecretBytes?, KeychainFailure> {
+        val protected = items.read(entry = entry, isProtected = true)
+        val found = protected.takeUnless { answer -> answer.status in elsewhere }
+            ?: items.read(entry = entry, isProtected = false)
+        val isFine = found.status in gone
+        return Outcome.Success(found.value?.let(SecretBytes::adopt)).takeIf { isFine } ?: refused(found.status)
+    }
+
+    private fun discard(asked: Deferred<Outcome<SecretBytes?, KeychainFailure>>) {
+        val _ = scope.launch {
+            val late = asked.await()
+            late.getOrNull()?.destroy()
+        }
+    }
+
     private fun written(entry: KeychainEntry, value: ByteArray, isProtected: Boolean): Int {
         val status = items.update(entry = entry, value = value, isProtected = isProtected)
         if (status != ItemStatus.NOT_FOUND) return status
@@ -79,6 +108,6 @@ internal class MacosKeychain(
     private suspend fun <T> answering(block: () -> Outcome<T, KeychainFailure>): Outcome<T, KeychainFailure> =
         withContext(dispatcher) {
             val answer = attempted { block() }
-            answer.getOrElse { _ -> Outcome.Failure(KeychainFailure.Unavailable) }
+            answer.getOrElse { _ -> unanswered }
         }
 }

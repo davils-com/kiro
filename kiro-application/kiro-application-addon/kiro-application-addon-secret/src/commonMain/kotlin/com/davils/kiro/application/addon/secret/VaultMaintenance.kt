@@ -37,7 +37,9 @@ public interface VaultMaintenance {
     public suspend fun rotate(): Outcome<Unit, SecretFailure>
 
     /**
-     * Asks for the passphrase and for a new one. Only a vault behind [Protection.Passphrase] has one.
+     * Asks for the passphrase and for a new one, replaces the keys of the secrets and encrypts every secret again, so
+     * that the old passphrase and an old file open nothing that is written later. Only a vault behind
+     * [Protection.Passphrase] has one.
      *
      * @return nothing, or why it was not changed; [SecretFailure.Refused] if the vault has no passphrase.
      * @since 1.0.0
@@ -48,6 +50,8 @@ public interface VaultMaintenance {
      * Opens a vault that was refused with [SecretFailure.Rollback], because its file was restored from a backup on
      * purpose. Everything that was changed after the backup is gone.
      *
+     * With a required audit nothing changes when the call cannot be recorded, and the vault stays refused.
+     *
      * @return nothing, or why it could not be opened.
      * @since 1.0.0
      */
@@ -56,13 +60,33 @@ public interface VaultMaintenance {
     /**
      * Deletes the vault with every secret and its keys, and begins an empty one. Nothing brings the secrets back.
      *
-     * @return nothing, or why it could not be done.
+     * The new vault is ready before the old one is touched. When the keychain is locked, nobody enters a passphrase or
+     * a required audit does not take the entry, the old vault stays as it is. Only the keys of this vault are deleted;
+     * those of another installation stay, and a copy of the vault with its files has the same keys. Keys the keychain
+     * does not give up now are deleted with the next start. They stay, and the log tells it, when the file and the mark
+     * beside it name different vaults.
+     *
+     * @return nothing, or why it could not be done; [SecretFailure.Unavailable] also if the vault stands behind the
+     * keychain and there is none now, see [resetWithoutKeychain].
      * @since 1.0.0
      */
     public suspend fun reset(): Outcome<Unit, SecretFailure>
 
     /**
-     * Checks that no one changed the local audit trail.
+     * Does what [reset] does, also when the vault stands behind the keychain and there is none now. The new vault then
+     * takes the protection that is left, which is a passphrase.
+     *
+     * It is a decision for good: the entries of the old vault stay in the keychain, because nothing can delete them,
+     * and when the keychain comes back, the new vault is [SecretFailure.Refused], because a vault never gives way to a
+     * weaker one. [reset] begins one behind the keychain then.
+     *
+     * @return nothing, or why it could not be done.
+     * @since 1.0.0
+     */
+    public suspend fun resetWithoutKeychain(): Outcome<Unit, SecretFailure> = reset()
+
+    /**
+     * Checks that no one changed the local audit trail, in the current file and in every archive of the vault.
      *
      * @return what was found, or why it could not be checked.
      * @since 1.0.0

@@ -16,14 +16,22 @@
 package com.davils.kiro.application.addon.secret.keychain.macos.internal
 
 import com.davils.kiro.application.addon.secret.keychain.KeychainEntry
+import java.util.concurrent.CopyOnWriteArrayList
 
-internal class FakeItems(private val isSigned: Boolean, private val failure: Int? = null) : KeychainItems {
+internal class FakeItems(
+    private val isSigned: Boolean,
+    private val failure: Int? = null,
+    private val onRead: () -> Unit = {},
+) : KeychainItems {
+    val answers: MutableList<ByteArray> = CopyOnWriteArrayList()
     val protected: MutableMap<String, ByteArray> = mutableMapOf()
     val login: MutableMap<String, ByteArray> = mutableMapOf()
 
     override fun read(entry: KeychainEntry, isProtected: Boolean): ItemAnswer {
-        val found = placeOf(isProtected)[entry.account]
-        return ItemAnswer(status = statusOf(isProtected, found != null), value = found?.copyOf())
+        onRead()
+        val found = placeOf(isProtected)[entry.account]?.copyOf()
+        found?.let(answers::add)
+        return ItemAnswer(status = statusOf(isProtected, found != null), value = found)
     }
 
     override fun add(entry: KeychainEntry, value: ByteArray, isProtected: Boolean): Int {

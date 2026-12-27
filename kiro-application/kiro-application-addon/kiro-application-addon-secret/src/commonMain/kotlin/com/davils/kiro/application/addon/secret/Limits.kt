@@ -17,6 +17,7 @@ package com.davils.kiro.application.addon.secret
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -74,6 +75,27 @@ public object Limits {
      * @since 1.0.0
      */
     public val MAX_LOCK_AFTER: Duration = 1.days
+
+    /**
+     * How long the start waits for the keychain when the application sets nothing.
+     *
+     * @since 1.0.0
+     */
+    public val DEFAULT_OPEN_WITHIN: Duration = 20.seconds
+
+    /**
+     * The shortest time the start waits for the keychain.
+     *
+     * @since 1.0.0
+     */
+    public val MIN_OPEN_WITHIN: Duration = 100.milliseconds
+
+    /**
+     * The longest time the start waits for the keychain.
+     *
+     * @since 1.0.0
+     */
+    public val MAX_OPEN_WITHIN: Duration = 1.days
 
     /**
      * The time [SecretsBuilder.lockAfter] has by default.

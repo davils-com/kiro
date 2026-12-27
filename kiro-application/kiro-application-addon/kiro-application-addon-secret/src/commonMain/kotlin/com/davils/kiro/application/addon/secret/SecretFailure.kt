@@ -50,7 +50,8 @@ public enum class SecretFailure {
     TooLarge,
 
     /**
-     * The keychain of the system is locked.
+     * The keychain of the system is locked, a part of it that may hold the root key is, or it still waits for an
+     * answer of the user. An access after it was unlocked opens the vault.
      *
      * @since 1.0.0
      */
@@ -71,31 +72,51 @@ public enum class SecretFailure {
     NoPrompt,
 
     /**
-     * The protection of the vault is weaker than [SecretsBuilder.minimumProtection] or not the one that is set.
+     * The protection of the vault is weaker than [SecretsBuilder.minimumProtection] or not the one that is set, or it
+     * is weaker than a keychain although the keychain of this computer is there and knows a vault of the application.
+     * The last happens to a vault that was begun with [VaultMaintenance.resetWithoutKeychain] when the keychain is
+     * back: [VaultMaintenance.reset] begins a new one behind the keychain.
      *
      * @since 1.0.0
      */
     Refused,
 
     /**
-     * The root key of the vault is gone, such as after the keychain was reset. Nothing opens the vault any more;
-     * [VaultMaintenance.reset] begins a new one.
+     * The root key of the vault is gone although this installation has opened the vault before, such as after the
+     * keychain was reset or replaced by an empty one, or the file is older than the last change of the keys. Nothing on
+     * this computer opens the file any more. A copy of the files on another computer fails like this too, and the vault
+     * still opens where they came from. [VaultMaintenance.reset] begins a new one.
      *
      * @since 1.0.0
      */
     KeyLost,
 
     /**
-     * The file of the vault is gone although the keychain still knows the vault. [VaultMaintenance.reset] begins a
-     * new one.
+     * The keychain of this computer does not know the vault, and this installation has never opened it. Its file came
+     * from another computer, another user or another installation, such as with a profile that moves between computers
+     * or a backup.
+     *
+     * Where the keychain that knows the vault still exists, the vault opens there, so nothing should be deleted before
+     * that was tried. [VaultMaintenance.reset] begins a new vault on this computer.
+     *
+     * @since 1.0.0
+     */
+    KeyUnknown,
+
+    /**
+     * The file of the vault is gone although there was one, which the mark beside it, `vault.mark`, tells.
+     *
+     * Where the file can be restored from a backup, restore it and call [VaultMaintenance.acceptRestored];
+     * [VaultMaintenance.reset] begins a new vault.
      *
      * @since 1.0.0
      */
     Vanished,
 
     /**
-     * The file of the vault is older than the keychain remembers, such as after a backup was restored or someone put
-     * an old file back. [VaultMaintenance.acceptRestored] accepts it.
+     * The file of the vault is older than the keychain or the ledger remembers, or it belongs to another vault than the
+     * one that was here, such as after a backup was restored or someone put an old file back.
+     * [VaultMaintenance.acceptRestored] accepts it.
      *
      * @since 1.0.0
      */

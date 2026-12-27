@@ -18,30 +18,36 @@ package com.davils.kiro.application.addon.secret.audit
 /**
  * What the check of the local audit trail of a vault found.
  *
- * The check proves that no entry between two seals was changed, removed or put in. It cannot prove that entries after
- * the last seal are complete, nor that someone with the rights of the user did not cut the end off; only a sink that
- * hands the entries on to another machine does.
+ * The check reads the current file and every archive of the vault, `audit-<time>.log`, in their order. The vault keeps
+ * its last seal in its own encrypted file, so the check proves that no entry before that seal was changed, removed or
+ * put in, also when every seal behind the change was removed. It cannot prove that entries after it are complete; only
+ * a sink that hands the entries on to another machine does. In a trail that an earlier version began, this holds from
+ * the first lock of the vault with this one on.
  *
  * Immutable and thread-safe.
  *
- * @property entries how many entries the current file has.
+ * @property entries how many entries the trail of the vault has, in all its files.
  * @property seals how many of them are seals that fit.
- * @property brokenAt the number of the first line that does not fit, starting at 1, or `null` if all do.
+ * @property brokenAt the number of the first line that does not fit in the file [brokenIn], starting at 1, or `null` if
+ * all do.
+ * @property brokenIn the name of the file with that line, or of the one that is missing or has lost the last seal the
+ * vault remembers, or `null` if the trail is whole.
  * @since 1.0.0
  */
 public class AuditReport internal constructor(
     public val entries: Int,
     public val seals: Int,
     public val brokenAt: Int?,
+    public val brokenIn: String? = null,
 ) {
     /**
-     * Whether every line fits.
+     * Whether every line fits and nothing is missing.
      *
      * @since 1.0.0
      */
-    public val isIntact: Boolean get() = brokenAt == null
+    public val isIntact: Boolean get() = brokenAt == null && brokenIn == null
 
-    private val facts: List<Any?> get() = listOf(entries, seals, brokenAt)
+    private val facts: List<Any?> get() = listOf(entries, seals, brokenAt, brokenIn)
 
     /**
      * Compares the values.
@@ -66,5 +72,8 @@ public class AuditReport internal constructor(
      * @return the report as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "AuditReport(entries=$entries, seals=$seals, brokenAt=${brokenAt ?: "none"})"
+    override fun toString(): String {
+        val place = brokenIn?.let { name -> ", brokenIn=$name" }.orEmpty()
+        return "AuditReport(entries=$entries, seals=$seals, brokenAt=${brokenAt ?: "none"}$place)"
+    }
 }
