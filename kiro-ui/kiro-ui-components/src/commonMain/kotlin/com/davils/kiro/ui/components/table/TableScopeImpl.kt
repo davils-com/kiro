@@ -25,30 +25,35 @@ internal class TableScopeImpl : TableScope {
     val caption: String? get() = captions.lastOrNull()
 
     override fun header(content: TableRowScope.() -> Unit) {
-        add(kind = TableRowKind.Head, isSelected = false, onClick = null, content = content)
+        collected += fixed(kind = TableRowKind.Head, content = content)
     }
 
-    override fun row(isSelected: Boolean, onClick: (() -> Unit)?, content: TableRowScope.() -> Unit) {
-        add(kind = TableRowKind.Body, isSelected = isSelected, onClick = onClick, content = content)
+    override fun row(isSelected: Boolean, onClick: (() -> Unit)?, key: Any?, content: TableRowScope.() -> Unit) {
+        collected += TableRowSpec(
+            id = TableRowIdentity(kind = TableRowKind.Body, key = key),
+            isSelected = isSelected,
+            onClick = onClick,
+            cells = cellsOf(content),
+        )
     }
 
     override fun footer(content: TableRowScope.() -> Unit) {
-        add(kind = TableRowKind.Foot, isSelected = false, onClick = null, content = content)
+        collected += fixed(kind = TableRowKind.Foot, content = content)
     }
 
     override fun caption(text: String) {
         captions += text
     }
 
-    private fun add(
-        kind: TableRowKind,
-        isSelected: Boolean,
-        onClick: (() -> Unit)?,
-        content: TableRowScope.() -> Unit,
-    ) {
-        val cells = TableRowScopeImpl().apply(content).cells
-        collected += TableRowSpec(kind = kind, isSelected = isSelected, onClick = onClick, cells = cells)
-    }
+    private fun fixed(kind: TableRowKind, content: TableRowScope.() -> Unit): TableRowSpec = TableRowSpec(
+        id = TableRowIdentity(kind = kind, key = null),
+        isSelected = false,
+        onClick = null,
+        cells = cellsOf(content),
+    )
+
+    private fun cellsOf(content: TableRowScope.() -> Unit): List<TableCellSpec> =
+        TableRowScopeImpl().apply(content).cells
 }
 
 private fun bordered(rows: List<TableRowSpec>): List<TableRowSpec> {

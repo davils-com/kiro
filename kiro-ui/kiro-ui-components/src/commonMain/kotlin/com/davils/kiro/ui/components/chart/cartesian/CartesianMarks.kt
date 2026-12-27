@@ -50,6 +50,7 @@ internal fun DrawScope.drawBars(
     bars.forEachIndexed { slot, [mark, bar] ->
         val shift = 0.takeIf { geometry.frame.isStacked } ?: slot
         geometry.spans[mark].forEachIndexed { index, span ->
+            if (!span.isKnown) return@forEachIndexed
             val offset = geometry.categories.center(index) - inner / 2 + shift * (thickness + gap)
             val start = geometry.values.map(span.start)
             val end = geometry.values.map(span.at(progress))
@@ -78,22 +79,18 @@ internal fun DrawScope.drawLines(
 ) {
     clipRect(right = geometry.plot.left + (size.width - geometry.plot.left) * progress) {
         lines.forEach { [mark, line] ->
-            val points = geometry.spans[mark].mapIndexed { index, span -> geometry.pointOf(index, span.end) }
             val stroke = Stroke(
                 width = line.strokeWidth.toPx(),
                 cap = StrokeCap.Round,
                 join = StrokeJoin.Round,
                 pathEffect = dashOf(mark = mark, style = style),
             )
-            drawPath(path = ChartCurves.path(points, line.curve), color = colors[mark], style = stroke)
-            if (line.isDotShown) {
-                points.forEach { point ->
-                    drawCircle(
-                        color = colors[mark],
-                        radius = style.dotRadius.toPx(),
-                        center = point,
-                    )
-                }
+            geometry.spans[mark].runs().forEach { run ->
+                val points = run.map { [index, span] -> geometry.pointOf(index, span.end) }
+                val radius = style.dotRadius.toPx().takeIf { line.isDotShown } ?: (stroke.width / 2)
+                val dotted = points.takeIf { line.isDotShown || points.size == 1 }.orEmpty()
+                drawPath(path = ChartCurves.path(points, line.curve), color = colors[mark], style = stroke)
+                dotted.forEach { point -> drawCircle(color = colors[mark], radius = radius, center = point) }
             }
         }
     }
@@ -109,18 +106,19 @@ internal fun DrawScope.drawAreas(
     val plot = geometry.plot
     clipRect(right = plot.left + (size.width - plot.left) * progress) {
         areas.forEach { [mark, area] ->
-            val spans = geometry.spans[mark]
-            val tops = spans.mapIndexed { index, span -> geometry.pointOf(index, span.end) }
-            val bases = spans.mapIndexed { index, span -> geometry.pointOf(index, span.start) }.reversed()
-            val outline = ChartCurves.path(tops, area.curve)
-            val fill = ChartCurves.path(tops, area.curve)
-            bases.firstOrNull()?.let { base -> fill.lineTo(x = base.x, y = base.y) }
-            ChartCurves.extend(fill, bases, area.curve)
-            fill.close()
             val color = colors[mark]
             val edge = Stroke(width = area.strokeWidth.toPx(), pathEffect = dashOf(mark = mark, style = style))
-            drawPath(path = fill, brush = fillOf(color = color, area = area, top = plot.top, bottom = plot.bottom))
-            drawPath(path = outline, color = color, style = edge)
+            geometry.spans[mark].runs().forEach { run ->
+                val tops = run.map { [index, span] -> geometry.pointOf(index, span.end) }
+                val bases = run.map { [index, span] -> geometry.pointOf(index, span.start) }.reversed()
+                val outline = ChartCurves.path(tops, area.curve)
+                val fill = ChartCurves.path(tops, area.curve)
+                bases.firstOrNull()?.let { base -> fill.lineTo(x = base.x, y = base.y) }
+                ChartCurves.extend(fill, bases, area.curve)
+                fill.close()
+                drawPath(path = fill, brush = fillOf(color = color, area = area, top = plot.top, bottom = plot.bottom))
+                drawPath(path = outline, color = color, style = edge)
+            }
         }
     }
 }
@@ -132,7 +130,7 @@ internal fun DrawScope.drawActiveDots(
     index: Int,
     style: ChartStyle,
 ) {
-    marks.forEach { mark ->
+    marks.filter { mark -> geometry.spans[mark][index].isKnown }.forEach { mark ->
         val point: Offset = geometry.pointOf(index, geometry.spans[mark][index].end)
         drawCircle(color = colors[mark], radius = style.activeDotRadius.toPx(), center = point)
     }

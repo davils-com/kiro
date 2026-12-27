@@ -32,6 +32,8 @@ public interface TableRowScope {
      * @param alignment the horizontal alignment of the content in the cell.
      * @param header the header of the column, which a screen reader says before the texts of the cell, or `null` for a
      *   cell that says enough by itself.
+     * @param key identifies the cell among those of its row while columns come and go, or `null` for a cell that is
+     * known by its place.
      * @param content the content of the cell.
      * @throws IllegalArgumentException if [span] is less than one.
      * @since 1.0.0
@@ -40,6 +42,7 @@ public interface TableRowScope {
         span: Int = 1,
         alignment: Alignment.Horizontal = Alignment.Start,
         header: String? = null,
+        key: Any? = null,
         content: @Composable () -> Unit,
     )
 }

@@ -52,6 +52,7 @@ import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.announcing
 import com.davils.kiro.ui.components.fixture.findings
 import com.davils.kiro.ui.components.fixture.formatsOf
+import com.davils.kiro.ui.components.fixture.pressChord
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -161,6 +162,8 @@ class SortableListTest : FunSpec({
                 handle.assertIsNotSelected()
                 press(name = BETA, key = Key.Spacebar)
                 handle.assertIsSelected()
+                handle.pressChord(Key.DirectionDown)
+                waitForIdle()
                 press(name = BETA, key = Key.DirectionDown)
                 handle.assertIsFocused()
                 press(name = BETA, key = Key.DirectionDown)
@@ -201,6 +204,28 @@ class SortableListTest : FunSpec({
             }
 
             moves shouldBe listOf(BETA_FIRST, "Beta Gamma Alpha", "Alpha Beta Gamma")
+        }
+
+        test("put a row back below the row it came from when others came in the meantime") {
+            var letters by mutableStateOf(listOf(ALPHA, BETA, GAMMA))
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        SortableList(onMove = { from, to -> letters = letters.moved(from = from, to = to) }) {
+                            letters.forEach { letter -> item(key = letter, label = letter) { Text(text = letter) } }
+                        }
+                    }
+                }
+
+                onNodeWithContentDescription(REORDER_BETA).requestFocus()
+                press(name = BETA, key = Key.Spacebar)
+                press(name = BETA, key = Key.DirectionDown)
+                letters = listOf(DELTA) + letters
+                waitForIdle()
+                press(name = BETA, key = Key.Escape)
+            }
+
+            letters shouldBe listOf(DELTA, ALPHA, BETA, GAMMA)
         }
 
         test("keep a row within its group") {

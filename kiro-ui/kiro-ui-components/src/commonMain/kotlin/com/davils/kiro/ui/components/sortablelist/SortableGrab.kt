@@ -29,17 +29,23 @@ internal class SortableGrab {
 
     var origin: Int = -1
 
+    var previous: Any? = null
+
     var awaited: Int = -1
 
-    fun take(key: Any, origin: Int) {
+    var isDragged: Boolean = false
+
+    fun take(key: Any, origin: Int, previous: Any?) {
         this.key = key
         this.origin = origin
+        this.previous = previous
         awaited = -1
     }
 
     fun clear() {
         key = null
         origin = -1
+        previous = null
         awaited = -1
     }
 }

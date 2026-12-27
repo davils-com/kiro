@@ -28,10 +28,12 @@ internal class ResizableScopeImpl : ResizableScope {
         maxSize: Float,
         isCollapsible: Boolean,
         collapsedSize: Float,
+        key: Any?,
         content: @Composable () -> Unit,
     ) {
         require(minSize <= maxSize) { "A panel needs a minimum size below its maximum, not $minSize > $maxSize." }
         collected += ResizablePanel(
+            key = key,
             limits = minSize..maxSize,
             isCollapsible = isCollapsible,
             collapsedSize = collapsedSize,

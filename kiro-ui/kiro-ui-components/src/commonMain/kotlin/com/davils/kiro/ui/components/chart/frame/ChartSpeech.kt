@@ -18,6 +18,7 @@ package com.davils.kiro.ui.components.chart.frame
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.davils.kiro.ui.components.chart.scale.ChartFormat
 import com.davils.kiro.ui.components.chart.spec.TooltipSpec
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.accessibility.LocalAnnouncer
@@ -52,7 +53,7 @@ internal fun HoverAnnouncement(target: ChartTarget, hover: ChartHover?, spec: To
 
 private fun spokenOf(model: TooltipModel, spec: TooltipSpec?): String {
     val format = spec?.format ?: Double::toString
-    val values = model.rows.map { row -> "${row.name} ${format(row.value)}" }
+    val values = model.rows.map { row -> "${row.name} ${ChartFormat.reading(value = row.value, format = format)}" }
     return (listOfNotNull(model.label) + values).joinToString(separator = SEPARATOR)
 }
 

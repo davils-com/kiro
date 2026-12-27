@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.expandable
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
+import com.davils.kiro.ui.components.primitive.item.rememberPerItem
 import com.davils.kiro.ui.components.primitive.roving.rovingMoveOf
 import com.davils.kiro.ui.components.primitive.roving.rovingTarget
 import com.davils.kiro.ui.components.primitive.selection.toggledIn
@@ -89,28 +93,33 @@ public fun <T> Accordion(
     content: AccordionScope<T>.() -> Unit,
 ) {
     val entries = AccordionScopeImpl<T>().apply(content).entries
-    val requesters = remember(entries.size) { List(entries.size) { FocusRequester() } }
+    val places = itemKeysOf(entries.map { entry -> entry.value })
+    val requesters = rememberPerItem(places) { FocusRequester() }
     val enabled = entries.map { entry -> entry.isEnabled }
     Column(modifier = modifier.fillMaxWidth()) {
         entries.forEachIndexed { index, entry ->
-            AccordionItem(
-                entry = entry,
-                isExpanded = entry.value in expanded,
-                isLast = index == entries.lastIndex,
-                focusRequester = requesters[index],
-                onToggle = {
-                    onExpandedChange(
-                        toggledIn(selected = expanded, value = entry.value, isMultiple = isMultiple),
-                    )
-                },
-                onMove = { key ->
-                    val move = rovingMoveOf(key = key, orientation = Orientation.Vertical, isReversed = false)
-                    val target = move?.let { step -> rovingTarget(move = step, current = index, isEnabled = enabled) }
-                    target?.let { focused -> requesters[focused].requestFocus() }
-                    target != null
-                },
-                style = style,
-            )
+            key(places[index]) {
+                AccordionItem(
+                    entry = entry,
+                    isExpanded = entry.value in expanded,
+                    isLast = index == entries.lastIndex,
+                    focusRequester = requesters[index],
+                    onToggle = {
+                        onExpandedChange(
+                            toggledIn(selected = expanded, value = entry.value, isMultiple = isMultiple),
+                        )
+                    },
+                    onMove = { pressed ->
+                        val move = rovingMoveOf(key = pressed, orientation = Orientation.Vertical, isReversed = false)
+                        val target = move?.let { step ->
+                            rovingTarget(move = step, current = index, isEnabled = enabled)
+                        }
+                        target?.let { focused -> requesters[focused].requestFocus() }
+                        target != null
+                    },
+                    style = style,
+                )
+            }
         }
     }
 }
@@ -130,7 +139,9 @@ private fun <T> AccordionItem(
     val isFocusVisible by source.collectIsFocusVisibleAsState()
     val border = animateColor(focusColorOf(isFocusVisible, style.focusBorder), style.colorAnimation)
     val ring = animateColor(focusColorOf(isFocusVisible, style.focusRing), style.colorAnimation)
-    val keys = Modifier.onKeyEvent { event -> event.type == KeyEventType.KeyDown && onMove(event.key) }
+    val keys = Modifier.onKeyEvent { event ->
+        event.type == KeyEventType.KeyDown && !event.isChord && onMove(event.key)
+    }
     val face = Modifier.surface(
         shape = style.triggerShape,
         color = Color.Transparent,

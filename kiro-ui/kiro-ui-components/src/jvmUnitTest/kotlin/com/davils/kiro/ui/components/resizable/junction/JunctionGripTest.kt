@@ -35,6 +35,7 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.fixture.RightToLeft
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.pressChord
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.resizable.ResizablePanelGroup
 import com.davils.kiro.ui.components.resizable.ResizableState
@@ -42,6 +43,7 @@ import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.shouldBe
 import kotlin.math.abs
 
 private const val QUARTER: Float = 25f
@@ -93,6 +95,9 @@ class JunctionGripTest : FunSpec({
                 right.sizes.first() shouldBeGreaterThan HALF
                 val moved = columns.sizes.first()
                 grip.requestFocus()
+                grip.pressChord(Key.DirectionLeft)
+                waitForIdle()
+                columns.sizes.first() shouldBe moved
                 grip.performKeyInput { pressKey(Key.DirectionLeft) }
                 grip.performKeyInput { pressKey(Key.DirectionUp) }
                 waitForIdle()

@@ -51,10 +51,17 @@ import com.davils.kiro.ui.icons.IconGraphic
  * hidden columns of the state are left out. Paging, filtering and hiding columns are controlled through [state],
  * for example by a search field and buttons around the table.
  *
+ * What a row holds stays with the [key] of the row and with the key of the column: the focus, an open menu, a half
+ * typed text and every value a cell remembers move along when rows come, go or change their order, and go with the row
+ * when it leaves the page. A text field that is left that way, such as an
+ * [com.davils.kiro.ui.components.editable.Editable], still reports its text to the callback of its own row, never to
+ * that of the row that takes the place.
+ *
  * @param T the type of a row.
  * @param data every row, before filtering, sorting and paging.
  * @param columns the columns of the table, in order.
- * @param key returns the stable key of a row, which the selection of [state] holds.
+ * @param key returns the stable key of a row, which the selection of [state] holds and which keeps what the cells of
+ * the row remember with it.
  * @param modifier the modifier of the table.
  * @param state the sorting, filter, page, hidden columns and selection of the table.
  * @param isSelectable whether the table shows a column of checkboxes to select rows, with one in the header that
@@ -86,7 +93,7 @@ public fun <T> DataTable(
         }
         view.rows.forEachIndexed { index, row ->
             val rowKey = keys[index]
-            row(isSelected = rowKey in state.selected) {
+            row(isSelected = rowKey in state.selected, key = rowKey) {
                 if (isSelectable) {
                     cell {
                         val label = ComponentTexts.dataTable.selectRow(index + 1L).text()
@@ -98,12 +105,7 @@ public fun <T> DataTable(
                     }
                 }
                 view.columns.forEach { column ->
-                    cell(alignment = column.alignment, header = column.header) {
-                        column
-                            .cell(
-                                row,
-                            )
-                    }
+                    cell(alignment = column.alignment, header = column.header, key = column.key) { column.cell(row) }
                 }
             }
         }
@@ -149,10 +151,10 @@ private fun <T> TableRowScope.selectAll(keys: List<Any>, state: DataTableState<T
 private fun <T> TableRowScope.head(column: DataTableColumn<T>, state: DataTableState<T>, style: DataTableStyle) {
     val comparator = column.comparator
     if (comparator == null) {
-        cell(alignment = column.alignment) { Text(column.header) }
+        cell(alignment = column.alignment, key = column.key) { Text(column.header) }
         return
     }
-    cell(alignment = column.alignment) {
+    cell(alignment = column.alignment, key = column.key) {
         val label = listOfNotNull(column.header, orderOf(column = column, sort = state.sort)).joinToString(", ")
         Button(
             onClick = { state.sortBy(column) },

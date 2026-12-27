@@ -16,23 +16,43 @@
 
 package com.davils.kiro.ui.components.chart.scale
 
-import kotlin.math.absoluteValue
+import kotlin.math.abs
 import kotlin.math.roundToLong
 
 private const val HUNDRED: Double = 100.0
-
 private const val CENTS: Long = 100L
+private const val WHOLE_FROM: Double = 1e15
+private const val MAX_DIGITS: Int = 21
+private const val POINT: Char = '.'
+private const val EXPONENT: Char = 'E'
 
 internal object ChartFormat {
+    const val MISSING: String = "–"
+
     fun number(value: Double): String {
-        val cents = (value * HUNDRED).roundToLong()
-        val sign = "-".takeIf { cents < 0 }.orEmpty()
-        val whole = cents.absoluteValue / CENTS
-        val fraction = cents.absoluteValue % CENTS
-        val padded = fraction.toString().padStart(length = 2, padChar = '0')
-        val decimals = padded.trimEnd { char -> char == '0' }
-        if (decimals.isEmpty()) return "$sign$whole"
-        return "$sign$whole.$decimals"
+        if (!value.isFinite()) return MISSING
+        val size = abs(value)
+        val written = centsOf(size).takeIf { size < WHOLE_FROM } ?: wholeOf(size)
+        val isNegative = value < 0.0 && written != "0"
+        return "-".takeIf { isNegative }.orEmpty() + written
+    }
+
+    fun reading(value: Double?, format: (Double) -> String): String = value?.let(format) ?: MISSING
+
+    private fun centsOf(size: Double): String {
+        val cents = (size * HUNDRED).roundToLong()
+        val decimals = (cents % CENTS).toString().padStart(length = 2, padChar = '0')
+        return "${cents / CENTS}$POINT$decimals".trimEnd('0').trimEnd(POINT)
+    }
+
+    private fun wholeOf(size: Double): String {
+        val written = size.toString().uppercase()
+        val mantissa = written.substringBefore(EXPONENT)
+        val exponent = written.substringAfter(delimiter = EXPONENT, missingDelimiterValue = "0").toInt()
+        val places = mantissa.substringBefore(POINT).length + exponent
+        val digits = mantissa.filter { char -> char != POINT }
+        if (places <= MAX_DIGITS) return digits.padEnd(length = places, padChar = '0').take(places)
+        return "${mantissa.trimEnd('0').trimEnd(POINT)}$EXPONENT$exponent"
     }
 }
 

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.pressChord
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.sidebar.Sidebar
@@ -123,6 +124,9 @@ class SidebarTreeTest : FunSpec({
 
                 val archive = onNodeWithText(ARCHIVE)
                 archive.requestFocus()
+                archive.pressChord(Key.DirectionLeft)
+                waitForIdle()
+                state.isExpanded(ARCHIVE) shouldBe false
                 archive.performKeyInput { pressKey(Key.DirectionLeft) }
                 waitForIdle()
                 val isOpened = state.isExpanded(ARCHIVE)

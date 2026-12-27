@@ -20,12 +20,17 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.davils.kiro.ui.components.primitive.slot.Slot
 
 @Stable
 internal class CodeBlockSlots(val style: CodeBlockStyle) : CodeBlockScope {
-    var hasHeader: Boolean by mutableStateOf(false)
+    val headers: Slot<Unit> = Slot()
 
-    var hasFooter: Boolean by mutableStateOf(false)
+    val hasHeader: Boolean get() = headers.isTaken
+
+    val footers: Slot<Unit> = Slot()
+
+    val hasFooter: Boolean get() = footers.isTaken
 
     var isFocusVisible: Boolean by mutableStateOf(false)
 }

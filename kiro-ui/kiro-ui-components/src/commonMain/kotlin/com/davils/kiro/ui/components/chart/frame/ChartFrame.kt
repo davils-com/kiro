@@ -57,6 +57,8 @@ import com.davils.kiro.ui.components.chart.spec.ChartSpec
 import com.davils.kiro.ui.components.chart.spec.LegendSpec
 import com.davils.kiro.ui.components.chart.spec.TooltipSpec
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.interaction.isLeaving
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.focusAnchor
 import kotlin.math.roundToInt
@@ -88,7 +90,8 @@ internal fun ChartFrame(
     HoverAnnouncement(target = target, hover = active, spec = tooltip)
     val pointer = Modifier.hoverInput { position -> hover = position?.let { point -> hoverAt(current, point) } }
     val keys = Modifier.onKeyEvent { event ->
-        val step = steps[event.key].takeIf { event.type == KeyEventType.KeyDown && current.count > 0 }
+        val isPlain = event.type == KeyEventType.KeyDown && !event.isChord
+        val step = steps[event.key].takeIf { isPlain && current.count > 0 }
         step?.let { delta -> hover = moved(hover = hover, delta = delta, target = current) }
         step != null
     }
@@ -167,7 +170,7 @@ private fun Modifier.hoverInput(onHover: (Offset?) -> Unit): Modifier = pointerI
             val event = awaitPointerEvent()
             val change = event.changes.firstOrNull()
             val isResting = event.type == PointerEventType.Move && change?.position == change?.previousPosition
-            if (!isResting) onHover(change?.position.takeIf { event.type != PointerEventType.Exit })
+            if (!isResting) onHover(change?.position.takeIf { !event.isLeaving() })
         }
     }
 }

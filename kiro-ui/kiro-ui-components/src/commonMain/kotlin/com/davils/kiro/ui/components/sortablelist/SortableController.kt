@@ -50,6 +50,7 @@ internal class SortableController(
     fun dragStart(key: Any) {
         val index = indexOf(key)
         if (index < 0) return
+        grab.isDragged = true
         glide.hold(key)
         pickUp(index)
     }
@@ -69,6 +70,8 @@ internal class SortableController(
     }
 
     fun dragEnd() {
+        if (!grab.isDragged) return
+        grab.isDragged = false
         glide.release(style.glide)
         drop()
     }
@@ -80,7 +83,8 @@ internal class SortableController(
 
     private fun pickUp(index: Int) {
         val entry = entries[index]
-        grab.take(key = entry.key, origin = index)
+        val previous = entries.getOrNull(index - 1)?.takeIf { index > order.bounds(index).first }
+        grab.take(key = entry.key, origin = index, previous = previous?.key)
         grab.spoken = style.grabbedText(entry.label, order.position(index), order.count(index))
     }
 
@@ -107,11 +111,20 @@ internal class SortableController(
     private fun cancel(): Boolean {
         val index = indexOf(grab.key)
         if (index < 0) return false
-        val origin = grab.origin.takeIf { place -> place in entries.indices } ?: index
+        val origin = originOf(index)
         if (origin != index) onMove(index, origin)
         grab.spoken = style.cancelledText(entries[index].label, order.position(origin), order.count(origin))
         grab.clear()
         return true
+    }
+
+    private fun originOf(index: Int): Int {
+        val bounds = order.bounds(index)
+        val before = indexOf(grab.previous)
+        val known = (before + 1).takeIf { before < index } ?: before
+        val counted = grab.origin.takeIf { grab.previous != null } ?: bounds.first
+        val place = known.takeIf { before in bounds } ?: counted
+        return place.coerceIn(bounds)
     }
 
     private fun indexOf(key: Any?): Int = entries.indexOfFirst { entry -> entry.key == key }

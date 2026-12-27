@@ -48,6 +48,7 @@ import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.primitive.layout.GlideLabelKey
 import com.davils.kiro.ui.components.primitive.layout.GlidingColumn
 import com.davils.kiro.ui.components.primitive.layout.rememberGlideState
@@ -196,19 +197,23 @@ private fun Handle(
         selected = isGrabbed
     }
     val keys = Modifier.onPreviewKeyEvent { event ->
-        event.type == KeyEventType.KeyDown && controller.value.key(key = event.key, row = entry.key)
+        event.type == KeyEventType.KeyDown && !event.isChord && controller.value.key(key = event.key, row = entry.key)
     }
     val dragging = Modifier.pointerInput(key1 = entry.key, key2 = isEnabled) {
         if (isEnabled) {
-            detectDragGestures(
-                onDragStart = { controller.value.dragStart(entry.key) },
-                onDragEnd = { controller.value.dragEnd() },
-                onDragCancel = { controller.value.dragEnd() },
-                onDrag = { change, amount ->
-                    change.consume()
-                    controller.value.dragBy(amount.y)
-                },
-            )
+            try {
+                detectDragGestures(
+                    onDragStart = { controller.value.dragStart(entry.key) },
+                    onDragEnd = { controller.value.dragEnd() },
+                    onDragCancel = { controller.value.dragEnd() },
+                    onDrag = { change, amount ->
+                        change.consume()
+                        controller.value.dragBy(amount.y)
+                    },
+                )
+            } finally {
+                controller.value.dragEnd()
+            }
         }
     }
     Button(

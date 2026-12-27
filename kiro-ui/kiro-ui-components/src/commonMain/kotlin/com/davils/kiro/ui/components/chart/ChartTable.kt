@@ -19,6 +19,7 @@ package com.davils.kiro.ui.components.chart
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.davils.kiro.ui.components.chart.scale.ChartFormat
 import com.davils.kiro.ui.components.chart.scale.chartNumbers
 import com.davils.kiro.ui.components.table.Table
 import com.davils.kiro.ui.components.table.TableStyle
@@ -53,7 +54,9 @@ public fun ChartTable(
             row {
                 cell(header = label) { Text(point.label) }
                 config.series.forEach { series ->
-                    cell(alignment = Alignment.End, header = series.label) { Text(numbers(point.valueOf(series.key))) }
+                    cell(alignment = Alignment.End, header = series.label) {
+                        Text(ChartFormat.reading(value = point.readingOf(series.key), format = numbers))
+                    }
                 }
             }
         }

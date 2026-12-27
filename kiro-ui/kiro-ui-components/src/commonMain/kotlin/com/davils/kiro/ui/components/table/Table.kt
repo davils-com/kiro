@@ -24,6 +24,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,13 +42,17 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.item.ItemKey
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.scrollarea.ScrollDirection
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.layout.boundedNaturalSize
 import com.davils.kiro.ui.core.translation.text
 
 private const val MAX_COLUMNS: Float = 1_000f
@@ -67,6 +75,9 @@ public fun Table(modifier: Modifier = Modifier, style: TableStyle = tableStyle()
     val rows = scope.rows
     val headHeight = with(LocalDensity.current) { style.headHeight.roundToPx() }
     val bodies = rows.indices.filter { index -> rows[index].kind == TableRowKind.Body }
+    val keys = itemKeysOf(rows.map { row -> row.id })
+    val extents = remember { mutableStateMapOf<ItemKey, IntSize>() }
+    SideEffect { extents.keys.retainAll(keys.toSet()) }
     val minimums = rows.map { row -> headHeight.takeIf { row.kind == TableRowKind.Head } ?: 0 }
     Column(modifier = modifier.fillMaxWidth()) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -80,16 +91,19 @@ public fun Table(modifier: Modifier = Modifier, style: TableStyle = tableStyle()
                     Layout(
                         content = {
                             rows.forEachIndexed { index, row ->
-                                TableRowContent(
-                                    index = index,
-                                    row = row,
-                                    style = style,
-                                    place = placeOf(index = index, bodies = bodies),
-                                )
+                                key(keys[index]) {
+                                    TableRowContent(
+                                        index = index,
+                                        row = row,
+                                        style = style,
+                                        place = placeOf(index = index, bodies = bodies),
+                                        extent = { extents[keys[index]] },
+                                    )
+                                }
                             }
                         },
                         modifier = Modifier.widthIn(min = viewport).semantics { isTraversalGroup = true },
-                        measurePolicy = TableMeasurePolicy(minRowHeights = minimums),
+                        measurePolicy = TableMeasurePolicy(keys = keys, minRowHeights = minimums, extents = extents),
                     )
                 }
             }
@@ -106,29 +120,33 @@ public fun Table(modifier: Modifier = Modifier, style: TableStyle = tableStyle()
 }
 
 @Composable
-private fun TableRowContent(index: Int, row: TableRowSpec, style: TableStyle, place: String?) {
-    TableRowBackground(index = index, row = row, style = style, place = place)
+private fun TableRowContent(index: Int, row: TableRowSpec, style: TableStyle, place: String?, extent: () -> IntSize?) {
+    TableRowBackground(index = index, row = row, style = style, place = place, extent = extent)
     val starts = row.cells.runningFold(0) { column, cell -> column + cell.span }
+    val keys = itemKeysOf(row.cells.map { cell -> cell.key })
     row.cells.forEachIndexed { position, cell ->
-        Box(
-            modifier = Modifier
-                .layoutId(TableSlot.Cell(row = index, column = starts[position], span = cell.span))
-                .headed(cell = cell, order = orderOf(row = index, column = starts[position]))
-                .padding(
-                    horizontal = horizontalPaddingOf(row = row, style = style),
-                    vertical = verticalPaddingOf(row, style),
-                ),
-            contentAlignment = alignmentOf(cell.alignment),
-        ) {
-            CompositionLocalProvider(
-                LocalTextStyle provides textStyleOf(row = row, style = style),
-                LocalContentColor provides contentColorOf(
-                    row = row,
-                    style = style,
-                    current = LocalContentColor.current,
-                ),
-                content = cell.content,
-            )
+        key(keys[position]) {
+            Box(
+                modifier = Modifier
+                    .layoutId(TableSlot.Cell(row = index, column = starts[position], span = cell.span))
+                    .headed(cell = cell, order = orderOf(row = index, column = starts[position]))
+                    .boundedNaturalSize()
+                    .padding(
+                        horizontal = horizontalPaddingOf(row = row, style = style),
+                        vertical = verticalPaddingOf(row, style),
+                    ),
+                contentAlignment = alignmentOf(cell.alignment),
+            ) {
+                CompositionLocalProvider(
+                    LocalTextStyle provides textStyleOf(row = row, style = style),
+                    LocalContentColor provides contentColorOf(
+                        row = row,
+                        style = style,
+                        current = LocalContentColor.current,
+                    ),
+                    content = cell.content,
+                )
+            }
         }
     }
 }

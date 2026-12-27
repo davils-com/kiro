@@ -25,6 +25,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.layout.boundedNaturalSize
 
 /**
  * Shows a text in the current text style and content color.
@@ -53,7 +54,7 @@ public fun Text(
     val resolved = color.takeOrElse { style.color.takeOrElse { contentColor } }
     BasicText(
         text = text,
-        modifier = modifier,
+        modifier = modifier.boundedNaturalSize(),
         style = style.copy(color = resolved),
         overflow = overflow,
         maxLines = maxLines,

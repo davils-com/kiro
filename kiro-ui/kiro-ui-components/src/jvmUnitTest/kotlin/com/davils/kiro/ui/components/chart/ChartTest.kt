@@ -36,6 +36,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -44,6 +45,7 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.chart.frame.ChartPalette
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.pressChord
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -153,6 +155,24 @@ class ChartTest : FunSpec({
                 hover(fractionX = 0.5f, fractionY = 0.5f)
                 onNodeWithText(FEBRUARY).assertExists()
                 onNodeWithText("305").assertExists()
+            }
+        }
+
+        test("takes the tooltip away when a finger is lifted") {
+            runComposeUiTest {
+                chart {
+                    BarChart(data = months) {
+                        tooltip()
+                        bar(desktop)
+                    }
+                }
+
+                onNodeWithTag(TAG).performTouchInput { down(center) }
+                waitForIdle()
+                onNodeWithText(FEBRUARY).assertExists()
+                onNodeWithTag(TAG).performTouchInput { up() }
+                waitForIdle()
+                onNodeWithText(FEBRUARY).assertDoesNotExist()
             }
         }
 
@@ -268,10 +288,12 @@ class ChartTest : FunSpec({
 
                 onNodeWithText("Chrome").assertExists()
                 onNodeWithText(SAFARI).assertExists()
-                onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus)).requestFocus()
-                onNode(
-                    SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus),
-                ).performKeyInput { pressKey(Key.DirectionLeft) }
+                val chart = onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus))
+                chart.requestFocus()
+                chart.pressChord(Key.DirectionLeft)
+                waitForIdle()
+                onNodeWithText("200").assertDoesNotExist()
+                chart.performKeyInput { pressKey(Key.DirectionLeft) }
                 waitForIdle()
                 onNodeWithText("200").assertExists()
             }

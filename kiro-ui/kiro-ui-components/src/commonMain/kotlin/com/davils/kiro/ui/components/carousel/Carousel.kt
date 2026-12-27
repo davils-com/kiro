@@ -54,6 +54,7 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.button.buttonStyle
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -98,7 +99,7 @@ public fun Carousel(
     )
     val step = stepOf(state)
     val keys = Modifier.onKeyEvent { event ->
-        val delta = keyDeltas[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
+        val delta = keyDeltas[event.key]?.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
         delta?.let { amount -> step(amount * sign) }
         delta != null
     }

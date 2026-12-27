@@ -110,7 +110,7 @@ public fun RadarChart(data: List<ChartPoint>, modifier: Modifier = Modifier, con
             )
         }
         spec.marks.forEachIndexed { mark, radar ->
-            val values = data.map { point -> point.valueOf(radar.key) * progress }
+            val values = data.map { point -> point.readingOf(radar.key)?.let { point.valueOf(radar.key) * progress } }
             drawRadar(
                 geometry = geometry,
                 radar = radar,
@@ -126,12 +126,13 @@ public fun RadarChart(data: List<ChartPoint>, modifier: Modifier = Modifier, con
 private fun DrawScope.drawRadar(
     geometry: RadarGeometry,
     radar: RadarMark,
-    values: List<Double>,
+    values: List<Double?>,
     color: Color,
     style: ChartStyle,
     active: Int?,
 ) {
-    val points = values.mapIndexed { index, value -> geometry.pointOf(index, value) }
+    val corners = values.mapIndexed { index, value -> value?.let { reading -> geometry.pointOf(index, reading) } }
+    val points = corners.filterNotNull()
     val path = polygonOf(points)
     drawPath(path = path, color = color.copy(alpha = radar.fillAlpha))
     if (radar.strokeWidth.value > 0f) {
@@ -150,7 +151,8 @@ private fun DrawScope.drawRadar(
             )
         }
     }
-    active?.let { index -> drawCircle(color = color, radius = style.activeDotRadius.toPx(), center = points[index]) }
+    val pointed = active?.let(corners::getOrNull)
+    pointed?.let { point -> drawCircle(color = color, radius = style.activeDotRadius.toPx(), center = point) }
 }
 
 private fun DrawScope.drawRadarGrid(geometry: RadarGeometry, grid: PolarGridSpec, color: Color) {

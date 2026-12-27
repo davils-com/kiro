@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -28,6 +29,8 @@ import kotlin.math.sin
 private const val HALF_TURN_DEGREES: Double = 180.0
 
 private const val FULL: Float = 360f
+
+private const val CLOSED_FROM: Float = 359.9f
 
 internal object PolarMath {
     fun degreesOf(center: Offset, position: Offset): Float {
@@ -42,6 +45,11 @@ internal object PolarMath {
     }
 
     fun sector(center: Offset, inner: Float, outer: Float, start: Float, sweep: Float): Path {
+        if (sweep >= CLOSED_FROM) return ring(center = center, inner = inner, outer = outer)
+        return slice(center = center, inner = inner, outer = outer, start = start, sweep = sweep)
+    }
+
+    private fun slice(center: Offset, inner: Float, outer: Float, start: Float, sweep: Float): Path {
         val path = Path()
         path.arcTo(
             rect = square(center, outer),
@@ -61,6 +69,14 @@ internal object PolarMath {
             forceMoveTo = false,
         )
         path.close()
+        return path
+    }
+
+    private fun ring(center: Offset, inner: Float, outer: Float): Path {
+        val path = Path()
+        path.fillType = PathFillType.EvenOdd
+        path.addOval(square(center, outer))
+        if (inner > 0f) path.addOval(square(center, inner))
         return path
     }
 

@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.number.Decimal
+import com.davils.kiro.ui.components.primitive.number.fraction
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
@@ -70,7 +71,8 @@ private const val SLIDE_PERIODS: Int = 4
  *
  * The indicator fills the track from the start edge, following the layout direction, and animates between values.
  *
- * @param value the progress as a fraction from `0` to `1`, clamped to that range, or `null` if it is unknown, which
+ * @param value the progress as a fraction from `0` to `1`, clamped to that range, or `null` or `Float.NaN` if it is
+ * unknown, which
  * slides the indicator through the track and announces the progress as indeterminate.
  * @param modifier the modifier of the progress.
  * @param label the text above the start of the bar, or `null` for none.
@@ -87,7 +89,7 @@ public fun Progress(
     isValueShown: Boolean = false,
     style: ProgressStyle = progressStyle(),
 ) {
-    val fraction = value?.coerceIn(minimumValue = 0f, maximumValue = 1f)
+    val fraction = value?.takeUnless(Float::isNaN)?.fraction()
     val animated = animateFloatAsState(targetValue = fraction ?: 0f, animationSpec = style.animation)
     val slide = slideOf(isSliding = fraction == null, style = style)
     Column(modifier = modifier.semanticsOf(fraction), verticalArrangement = Arrangement.spacedBy(style.gap)) {

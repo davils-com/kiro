@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +64,7 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.slot.Held
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.text.ShimmerText
 import com.davils.kiro.ui.components.text.Text
@@ -182,10 +182,7 @@ public fun AttachmentMedia(
 ) {
     val context = requireNotNull(LocalAttachment.current) { "An attachment media needs its attachment." }
     val style = context.style
-    DisposableEffect(context) {
-        context.hasMedia = true
-        onDispose { context.hasMedia = false }
-    }
+    Held(slot = context.media, value = Unit)
     val isError = context.state == AttachmentState.Error
     val isVertical = context.orientation == Orientation.Vertical
     val isDim = variant == AttachmentMediaVariant.Image && context.state !in settled
@@ -222,10 +219,7 @@ public fun AttachmentMedia(
 @Composable
 public fun AttachmentContent(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val context = requireNotNull(LocalAttachment.current) { "An attachment content needs its attachment." }
-    DisposableEffect(context) {
-        context.hasContent = true
-        onDispose { context.hasContent = false }
-    }
+    Held(slot = context.contents, value = Unit)
     val inset = context.style.verticalContentInset.takeIf { context.orientation == Orientation.Vertical } ?: 0.dp
     Column(modifier = modifier.layoutId(AttachmentSlot.Content).padding(horizontal = inset), content = content)
 }

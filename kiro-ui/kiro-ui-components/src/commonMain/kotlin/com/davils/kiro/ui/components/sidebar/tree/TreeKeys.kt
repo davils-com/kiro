@@ -21,6 +21,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 
 internal class TreeKeys<T>(
     private val items: List<TreeItem<T>>,
@@ -41,7 +42,7 @@ internal class TreeKeys<T>(
     )
 
     fun handle(event: KeyEvent): Boolean {
-        val move = moves[event.key]?.takeIf { event.type == KeyEventType.KeyDown } ?: return false
+        val move = moves[event.key]?.takeIf { event.type == KeyEventType.KeyDown && !event.isChord } ?: return false
         val visible = visibleOf(items = items, expanded = state.expanded)
         val index = visible.indexOfFirst { node -> node.value == focused }
         return index >= 0 && move(index, visible)

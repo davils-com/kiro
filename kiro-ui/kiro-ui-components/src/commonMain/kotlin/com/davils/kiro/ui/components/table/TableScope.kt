@@ -33,12 +33,22 @@ public interface TableScope {
     /**
      * Adds a body row.
      *
+     * What a row holds, such as the focus, an open menu or a value a cell remembers, stays with its [key] while other
+     * rows come, go or change their order. A row without a key is known by its place: its state goes to the row that
+     * takes the place. Give the rows of a list that can change a key each.
+     *
      * @param isSelected whether the row is selected, which its background shows.
      * @param onClick called when the row is clicked, or `null` for a row that cannot be clicked.
+     * @param key identifies the row among the body rows, or `null` for a row that is known by its place.
      * @param content declares the cells of the row.
      * @since 1.0.0
      */
-    public fun row(isSelected: Boolean = false, onClick: (() -> Unit)? = null, content: TableRowScope.() -> Unit)
+    public fun row(
+        isSelected: Boolean = false,
+        onClick: (() -> Unit)? = null,
+        key: Any? = null,
+        content: TableRowScope.() -> Unit,
+    )
 
     /**
      * Adds a footer row on the footer background, in the footer text style, with a line above the first footer row.

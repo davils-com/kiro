@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.resizable.ResizableStyle
 import com.davils.kiro.ui.components.resizable.moveCursor
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -78,23 +79,27 @@ private fun JunctionGrip(junction: Junction, isGripShown: Boolean, style: Resiza
     val hit = maxOf(a = style.hitArea, b = style.gripThickness) * 2
     val drag = Modifier.pointerInput(Unit) {
         var total = Offset.Zero
-        detectDragGestures(
-            onDragStart = {
-                total = Offset.Zero
-                latest.columns.forEach { actions -> actions.begin() }
-                latest.rows.forEach { actions -> actions.begin() }
-            },
-            onDragEnd = { endAll(latest) },
-            onDragCancel = { endAll(latest) },
-        ) { change, amount ->
-            change.consume()
-            total += amount
-            latest.columns.forEach { actions -> actions.dragTo(total.x) }
-            latest.rows.forEach { actions -> actions.dragTo(total.y) }
+        try {
+            detectDragGestures(
+                onDragStart = {
+                    total = Offset.Zero
+                    latest.columns.forEach { actions -> actions.begin() }
+                    latest.rows.forEach { actions -> actions.begin() }
+                },
+                onDragEnd = { endAll(latest) },
+                onDragCancel = { endAll(latest) },
+            ) { change, amount ->
+                change.consume()
+                total += amount
+                latest.columns.forEach { actions -> actions.dragTo(total.x) }
+                latest.rows.forEach { actions -> actions.dragTo(total.y) }
+            }
+        } finally {
+            endAll(latest)
         }
     }
     val keys = Modifier.onKeyEvent { event ->
-        val isDown = event.type == KeyEventType.KeyDown
+        val isDown = event.type == KeyEventType.KeyDown && !event.isChord
         val column = columnKeys[event.key]?.takeIf { isDown }
         val row = rowKeys[event.key]?.takeIf { isDown }
         column?.let { step -> latest.columns.forEach { actions -> actions.nudge(step) } }

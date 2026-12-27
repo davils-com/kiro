@@ -26,6 +26,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
 import com.davils.kiro.ui.components.primitive.motion.spatialSpring
 import com.davils.kiro.ui.components.resizable.junction.HandleActions
 import com.davils.kiro.ui.components.resizable.junction.JunctionGrips
@@ -76,6 +78,7 @@ public fun ResizablePanelGroup(
     val panels = ResizableScopeImpl().apply(content).panels
     require(panels.size == state.sizes.size) { "The group has ${panels.size} panels but ${state.sizes.size} sizes." }
     SideEffect { state.panels = panels }
+    val places = itemKeysOf(panels.map { panel -> panel.key })
     val parent = LocalResizableCoordinator.current
     val coordinator = parent ?: remember { ResizableCoordinator() }
     val isHorizontal = orientation == Orientation.Horizontal
@@ -97,7 +100,9 @@ public fun ResizablePanelGroup(
             Layout(
                 content = {
                     panels.forEachIndexed { index, panel ->
-                        Box(modifier = Modifier.fillMaxSize().clipToBounds()) { panel.content() }
+                        key(places[index]) {
+                            Box(modifier = Modifier.fillMaxSize().clipToBounds()) { panel.content() }
+                        }
                         actions.getOrNull(index)?.let { handle ->
                             ResizableHandle(
                                 orientation = orientation,

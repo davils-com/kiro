@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,12 +37,15 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.chart.ChartTooltipIndicator
 import com.davils.kiro.ui.components.chart.ChartTooltipStyle
+import com.davils.kiro.ui.components.chart.scale.ChartFormat
 import com.davils.kiro.ui.components.chart.spec.TooltipSpec
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.layout.naturalHeight
+import com.davils.kiro.ui.core.layout.naturalWidth
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.Icon
@@ -69,7 +71,7 @@ internal fun ChartTooltipPanel(
                 .boxShadow(shape = style.shape, shadow = style.shadow)
                 .surface(shape = style.shape, color = style.container, border = edge)
                 .padding(style.padding)
-                .width(IntrinsicSize.Max),
+                .naturalWidth(),
         ),
         verticalArrangement = Arrangement.spacedBy(style.gap),
     ) {
@@ -85,7 +87,7 @@ private fun TooltipLine(row: TooltipRow, label: String?, spec: TooltipSpec, styl
     val isDot = spec.indicator == ChartTooltipIndicator.Dot
     val gap = theme.spacing(steps = 2f)
     Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        modifier = Modifier.fillMaxWidth().naturalHeight(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalAlignment = Alignment.CenterVertically.takeIf { isDot } ?: Alignment.Top,
     ) {
@@ -100,7 +102,7 @@ private fun TooltipLine(row: TooltipRow, label: String?, spec: TooltipSpec, styl
                 Text(text = row.name, style = style.nameStyle, color = style.nameColor)
             }
             Text(
-                text = spec.format(row.value),
+                text = ChartFormat.reading(value = row.value, format = spec.format),
                 modifier = Modifier.padding(start = gap),
                 style = style.valueStyle,
                 color = style.valueColor,

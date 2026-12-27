@@ -18,6 +18,8 @@ package com.davils.kiro.ui.components.chart
 
 import androidx.compose.runtime.Immutable
 
+private const val LARGEST: Double = 1e300
+
 /**
  * One category of a chart, such as a month, with the value of each series in it.
  *
@@ -26,7 +28,9 @@ import androidx.compose.runtime.Immutable
  * the [ChartConfig], so a category keeps its color in every chart of the configuration, whatever the order of the data.
  *
  * @property label the label of the category.
- * @property values the value of each series, by its key; a missing key counts as zero.
+ * @property values the value of each series, by its key; a missing key counts as zero. A value that is not finite, such
+ * as the mean of a time without measurements, is unknown: a line and an area have a gap there, a bar, a slice, a ring
+ * and the corner of a radar are left out, a table and a tooltip show a dash, and the other values keep their scale.
  * @property key the key of the category, by default its label. Set it when the label is shown to people and can change,
  * such as with the language.
  * @since 1.0.0
@@ -72,4 +76,10 @@ public class ChartPoint(
     )
 }
 
-internal fun ChartPoint.valueOf(key: ChartKey): Double = values[key] ?: 0.0
+internal fun ChartPoint.readingOf(key: ChartKey): Double? {
+    val value = values[key] ?: return 0.0
+    return value.takeIf { reading -> reading.isFinite() }
+}
+
+internal fun ChartPoint.valueOf(key: ChartKey): Double =
+    (readingOf(key) ?: 0.0).coerceIn(minimumValue = -LARGEST, maximumValue = LARGEST)

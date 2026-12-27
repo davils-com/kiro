@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import com.davils.kiro.ui.components.button.ButtonStyle
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconGraphic
 import kotlin.time.Duration
@@ -59,6 +60,11 @@ import kotlin.time.Duration
  * @property copyLabel the text that describes a [CodeBlockCopyButton] to assistive technologies.
  * @property copiedLabel the text that describes a [CodeBlockCopyButton] after it copied.
  * @property copiedDuration how long a [CodeBlockCopyButton] shows that it copied.
+ * @property rowLimit how many rows of a long code show at first, and how many more each press of the button below
+ * them adds.
+ * @property rowLength the number of characters after which a very long line continues in the next row.
+ * @property moreStyle the style of the button that shows more rows.
+ * @property moreLabel the text of that button for the number of hidden rows.
  * @since 1.0.0
  */
 @Immutable
@@ -93,6 +99,10 @@ public class CodeBlockStyle(
     public val copyLabel: String,
     public val copiedLabel: String,
     public val copiedDuration: Duration,
+    public val rowLimit: Int,
+    public val rowLength: Int,
+    public val moreStyle: ButtonStyle,
+    public val moreLabel: (hidden: Long) -> String,
 ) {
     /**
      * Returns a copy of this [CodeBlockStyle] with the given values replaced and every other value kept.
@@ -130,6 +140,10 @@ public class CodeBlockStyle(
         copyLabel: String = this.copyLabel,
         copiedLabel: String = this.copiedLabel,
         copiedDuration: Duration = this.copiedDuration,
+        rowLimit: Int = this.rowLimit,
+        rowLength: Int = this.rowLength,
+        moreStyle: ButtonStyle = this.moreStyle,
+        moreLabel: (hidden: Long) -> String = this.moreLabel,
     ): CodeBlockStyle = CodeBlockStyle(
         shape = shape,
         border = border,
@@ -161,6 +175,10 @@ public class CodeBlockStyle(
         copyLabel = copyLabel,
         copiedLabel = copiedLabel,
         copiedDuration = copiedDuration,
+        rowLimit = rowLimit,
+        rowLength = rowLength,
+        moreStyle = moreStyle,
+        moreLabel = moreLabel,
     )
 
     override fun equals(other: Any?): Boolean = other is CodeBlockStyle && values() == other.values()
@@ -197,7 +215,11 @@ public class CodeBlockStyle(
         "copiedIcon=$copiedIcon, " +
         "copyLabel=$copyLabel, " +
         "copiedLabel=$copiedLabel, " +
-        "copiedDuration=$copiedDuration)"
+        "copiedDuration=$copiedDuration, " +
+        "rowLimit=$rowLimit, " +
+        "rowLength=$rowLength, " +
+        "moreStyle=$moreStyle, " +
+        "moreLabel=$moreLabel)"
 
     private fun values(): List<Any?> = listOf(
         shape,
@@ -230,5 +252,9 @@ public class CodeBlockStyle(
         copyLabel,
         copiedLabel,
         copiedDuration,
+        rowLimit,
+        rowLength,
+        moreStyle,
+        moreLabel,
     )
 }

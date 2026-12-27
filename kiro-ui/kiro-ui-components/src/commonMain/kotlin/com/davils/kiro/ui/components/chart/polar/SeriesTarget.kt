@@ -25,7 +25,7 @@ import com.davils.kiro.ui.components.chart.frame.ChartTarget
 import com.davils.kiro.ui.components.chart.frame.LegendItem
 import com.davils.kiro.ui.components.chart.frame.TooltipModel
 import com.davils.kiro.ui.components.chart.frame.TooltipRow
-import com.davils.kiro.ui.components.chart.valueOf
+import com.davils.kiro.ui.components.chart.readingOf
 
 internal class SeriesTarget(
     private val data: List<ChartPoint>,
@@ -48,7 +48,7 @@ internal class SeriesTarget(
             TooltipRow(
                 color = colors[mark],
                 name = palette.labelOf(key),
-                value = point.valueOf(key),
+                value = point.readingOf(key),
                 icon = palette.iconOf(key),
             )
         }

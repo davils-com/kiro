@@ -19,15 +19,17 @@ package com.davils.kiro.ui.components.message
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.davils.kiro.ui.components.primitive.slot.Slot
 
 internal val LocalMessage = staticCompositionLocalOf<MessageContext?> { null }
 
 @Stable
 internal class MessageContext(val align: MessageAlign, val style: MessageStyle) {
-    var hasFooter: Boolean by mutableStateOf(false)
+    val footers: Slot<Unit> = Slot()
+
+    val hasFooter: Boolean get() = footers.isTaken
 
     var ghosts: Int by mutableIntStateOf(0)
 }

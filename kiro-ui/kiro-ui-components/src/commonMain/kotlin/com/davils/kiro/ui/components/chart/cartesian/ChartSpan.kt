@@ -16,6 +16,15 @@
 
 package com.davils.kiro.ui.components.chart.cartesian
 
-internal data class ChartSpan(val start: Double, val end: Double)
+internal data class ChartSpan(val start: Double, val end: Double, val isKnown: Boolean = true)
 
 internal fun ChartSpan.at(progress: Float): Double = start + (end - start) * progress
+
+internal fun List<ChartSpan>.runs(): List<List<IndexedValue<ChartSpan>>> {
+    val runs = mutableListOf(mutableListOf<IndexedValue<ChartSpan>>())
+    withIndex().forEach { found ->
+        if (found.value.isKnown) runs.last() += found
+        if (!found.value.isKnown) runs += mutableListOf<IndexedValue<ChartSpan>>()
+    }
+    return runs.filter { run -> run.isNotEmpty() }
+}

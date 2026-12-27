@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
 import com.davils.kiro.ui.components.message.MessageAlign
+import com.davils.kiro.ui.core.layout.fittingConstraints
 import kotlin.math.roundToInt
 
 internal class BubbleMeasurePolicy(private val isEnd: Boolean, private val style: BubbleStyle) : MeasurePolicy {
@@ -49,7 +50,7 @@ internal class BubbleMeasurePolicy(private val isEnd: Boolean, private val style
         val left = (width - bubbleWidth).takeIf { isEnd } ?: 0
         val badges = reactions.map { (measurable, slot) ->
             measurable.measure(
-                Constraints(maxWidth = bubbleWidth),
+                fittingConstraints(maxWidth = bubbleWidth),
             ) to slot
         }
         val inset = style.reactions.inset.roundToPx()

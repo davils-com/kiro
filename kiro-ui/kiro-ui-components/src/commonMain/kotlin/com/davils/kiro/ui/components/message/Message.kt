@@ -28,12 +28,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.slot.Held
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
@@ -127,10 +127,7 @@ public fun MessageHeader(modifier: Modifier = Modifier, content: @Composable Row
 @Composable
 public fun MessageFooter(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     val context = requireNotNull(LocalMessage.current) { "A message footer needs its message." }
-    DisposableEffect(context) {
-        context.hasFooter = true
-        onDispose { context.hasFooter = false }
-    }
+    Held(slot = context.footers, value = Unit)
     val arrangement = Arrangement.End.takeIf { context.align == MessageAlign.End } ?: Arrangement.Start
     MessageLabel(modifier = modifier, context = context, horizontalArrangement = arrangement, content = content)
 }

@@ -18,10 +18,10 @@ package com.davils.kiro.ui.components.attachment
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.slot.Slot
 
 internal val LocalAttachment = staticCompositionLocalOf<AttachmentContext?> { null }
 
@@ -31,7 +31,11 @@ internal class AttachmentContext(
     val orientation: Orientation,
     val style: AttachmentStyle,
 ) {
-    var hasMedia: Boolean by mutableStateOf(false)
+    val media: Slot<Unit> = Slot()
 
-    var hasContent: Boolean by mutableStateOf(false)
+    val hasMedia: Boolean get() = media.isTaken
+
+    val contents: Slot<Unit> = Slot()
+
+    val hasContent: Boolean get() = contents.isTaken
 }

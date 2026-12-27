@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 
 @Immutable
 internal data class TableCellSpec(
+    val key: Any?,
     val span: Int,
     val alignment: Alignment.Horizontal,
     val header: String?,

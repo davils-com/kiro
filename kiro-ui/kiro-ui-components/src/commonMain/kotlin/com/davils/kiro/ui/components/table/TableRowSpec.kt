@@ -20,10 +20,12 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 internal data class TableRowSpec(
-    val kind: TableRowKind,
+    val id: TableRowIdentity,
     val isSelected: Boolean,
     val onClick: (() -> Unit)?,
     val cells: List<TableCellSpec>,
     val hasTopBorder: Boolean = false,
     val hasBottomBorder: Boolean = true,
-)
+) {
+    val kind: TableRowKind get() = id.kind
+}

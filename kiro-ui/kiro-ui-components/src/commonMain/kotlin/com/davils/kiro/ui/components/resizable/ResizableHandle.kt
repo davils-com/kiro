@@ -23,6 +23,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -43,6 +44,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Constraints
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.resizable.junction.HandleActions
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -55,7 +57,7 @@ internal fun ResizableHandle(
     onPlaced: (LayoutCoordinates) -> Unit,
     style: ResizableStyle,
 ) {
-    val latest by rememberUpdatedState(actions)
+    val latest = rememberUpdatedState(actions)
     val source = remember { MutableInteractionSource() }
     val isFocusVisible by source.collectIsFocusVisibleAsState()
     val isHorizontal = orientation == Orientation.Horizontal
@@ -68,34 +70,14 @@ internal fun ResizableHandle(
             ?: Offset(x = size.width, y = size.height / 2)
         drawLine(color = line, start = start, end = end, strokeWidth = stroke)
     }
-    val drag = Modifier.pointerInput(orientation) {
-        var total = 0f
-        detectDragGestures(
-            onDragStart = {
-                total = 0f
-                latest.begin()
-            },
-            onDragEnd = { latest.end() },
-            onDragCancel = { latest.end() },
-        ) { change, amount ->
-            change.consume()
-            total += amount.x.takeIf { isHorizontal } ?: amount.y
-            latest.dragTo(total)
-        }
-    }
-    val keys = Modifier.onKeyEvent { event ->
-        val step = keyStepOf(key = event.key, isHorizontal = isHorizontal).takeIf { event.type == KeyEventType.KeyDown }
-        step?.let(latest.nudge)
-        step != null
-    }
     Box(
         modifier = Modifier
             .onGloballyPositioned(onPlaced)
             .expandedHitArea(isHorizontal = isHorizontal, style = style)
             .then(divider)
             .pointerHoverIcon(cursor)
-            .then(drag)
-            .then(keys)
+            .handleDrag(isHorizontal = isHorizontal, actions = latest)
+            .handleKeys(isHorizontal = isHorizontal, actions = latest)
             .focusAnchor()
             .focusable(interactionSource = source),
         contentAlignment = Alignment.Center,
@@ -109,6 +91,34 @@ internal fun ResizableHandle(
             )
         }
     }
+}
+
+private fun Modifier.handleDrag(isHorizontal: Boolean, actions: State<HandleActions>): Modifier =
+    pointerInput(isHorizontal) {
+        var total = 0f
+        try {
+            detectDragGestures(
+                onDragStart = {
+                    total = 0f
+                    actions.value.begin()
+                },
+                onDragEnd = { actions.value.end() },
+                onDragCancel = { actions.value.end() },
+            ) { change, amount ->
+                change.consume()
+                total += amount.x.takeIf { isHorizontal } ?: amount.y
+                actions.value.dragTo(total)
+            }
+        } finally {
+            actions.value.end()
+        }
+    }
+
+private fun Modifier.handleKeys(isHorizontal: Boolean, actions: State<HandleActions>): Modifier = onKeyEvent { event ->
+    val step = keyStepOf(key = event.key, isHorizontal = isHorizontal)
+        .takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
+    step?.let(actions.value.nudge)
+    step != null
 }
 
 private fun Modifier.expandedHitArea(isHorizontal: Boolean, style: ResizableStyle): Modifier = layout {

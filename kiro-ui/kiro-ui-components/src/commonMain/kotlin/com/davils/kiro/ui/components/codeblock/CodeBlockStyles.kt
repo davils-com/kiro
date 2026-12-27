@@ -21,6 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import com.davils.kiro.ui.components.button.ButtonSize
+import com.davils.kiro.ui.components.button.ButtonStyleKey
+import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.primitive.inputTint
 import com.davils.kiro.ui.components.primitive.ringColor
 import com.davils.kiro.ui.components.texts.ComponentTexts
@@ -42,6 +45,8 @@ private const val SOFT: Float = 0.1f
 private const val BORDER_LIGHT: Float = 0.3f
 private const val BORDER_DARK: Float = 0.4f
 private const val COPIED_SECONDS: Int = 2
+private const val ROW_LIMIT: Int = 1_000
+private const val ROW_LENGTH: Int = 10_000
 
 private val known: Set<CodeBlockVariant> = setOf(CodeBlockVariant.Default, CodeBlockVariant.Destructive)
 private val sizes: Set<CodeBlockSize> = setOf(CodeBlockSize.Default, CodeBlockSize.Sm)
@@ -105,6 +110,7 @@ internal fun defaultCodeBlockStyle(theme: Theme, variant: CodeBlockVariant, size
     val scale = theme.typography.scale
     val text = scale.xs.takeIf { isSmall } ?: scale.sm
     val critical = colors.status.critical.content
+    val buttons = theme.components.resolve(ButtonStyleKey, theme)
     val destructiveBorder = critical.copy(alpha = theme.darkAware(light = BORDER_LIGHT, dark = BORDER_DARK))
     return CodeBlockStyle(
         shape = RoundedCornerShape(theme.radii.lg),
@@ -145,6 +151,10 @@ internal fun defaultCodeBlockStyle(theme: Theme, variant: CodeBlockVariant, size
         copyLabel = ComponentTexts.codeBlock.copy.text(theme.formats),
         copiedLabel = ComponentTexts.codeBlock.copied.text(theme.formats),
         copiedDuration = COPIED_SECONDS.seconds,
+        rowLimit = ROW_LIMIT,
+        rowLength = ROW_LENGTH,
+        moreStyle = buttons.resolve(theme = theme, variant = ButtonVariant.Ghost, size = ButtonSize.Sm),
+        moreLabel = CodeBlockText(theme.formats)::more,
     )
 }
 

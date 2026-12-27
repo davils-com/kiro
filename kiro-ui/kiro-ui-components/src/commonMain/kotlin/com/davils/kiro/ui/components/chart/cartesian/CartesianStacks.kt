@@ -18,6 +18,7 @@ package com.davils.kiro.ui.components.chart.cartesian
 
 import com.davils.kiro.ui.components.chart.ChartKey
 import com.davils.kiro.ui.components.chart.ChartPoint
+import com.davils.kiro.ui.components.chart.readingOf
 import com.davils.kiro.ui.components.chart.valueOf
 
 internal object CartesianStacks {
@@ -28,6 +29,7 @@ internal object CartesianStacks {
                     ChartSpan(
                         start = 0.0,
                         end = point.valueOf(key),
+                        isKnown = point.readingOf(key) != null,
                     )
                 }
             }
@@ -37,7 +39,7 @@ internal object CartesianStacks {
             data.mapIndexed { index, point ->
                 val start = bases[index]
                 bases[index] = start + point.valueOf(key)
-                ChartSpan(start = start, end = bases[index])
+                ChartSpan(start = start, end = bases[index], isKnown = point.readingOf(key) != null)
             }
         }
     }

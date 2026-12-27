@@ -180,12 +180,11 @@ class DefaultButtonStylesTest : FunSpec({
     }
 
     context("states") {
-        test("show a ring of half the ring color around a keyboard focused button") {
+        test("show a ring of the opaque ring color around a keyboard focused button") {
             val colors = style().colors
 
             colors.border.focusVisible shouldBe light.colors.stroke.focus
             colors.ring.focusVisible shouldBe light.colors.stroke.focus
-                .copy(alpha = 0.5f)
             colors.ring.default shouldBe Color.Transparent
         }
 

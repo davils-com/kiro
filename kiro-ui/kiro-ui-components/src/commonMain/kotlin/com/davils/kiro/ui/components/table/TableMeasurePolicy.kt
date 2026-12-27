@@ -23,8 +23,17 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntSize
+import com.davils.kiro.ui.components.primitive.item.ItemKey
+import com.davils.kiro.ui.core.layout.drawableLength
+import com.davils.kiro.ui.core.layout.fittingConstraints
+import com.davils.kiro.ui.core.layout.isDrawable
 
-internal class TableMeasurePolicy(private val minRowHeights: List<Int>) : MeasurePolicy {
+internal class TableMeasurePolicy(
+    private val keys: List<ItemKey>,
+    private val minRowHeights: List<Int>,
+    private val extents: MutableMap<ItemKey, IntSize>,
+) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val cells = measurables.mapNotNull { measurable ->
             (measurable.layoutId as? TableSlot.Cell)?.let { slot -> slot to measurable }
@@ -37,7 +46,7 @@ internal class TableMeasurePolicy(private val minRowHeights: List<Int>) : Measur
         val tableWidth = starts.last()
         val placedCells = cells.map { [slot, measurable] ->
             val width = starts[slot.column + slot.span] - starts[slot.column]
-            slot to measurable.measure(Constraints(minWidth = width, maxWidth = width))
+            slot to measurable.measure(fittingConstraints(minWidth = width, maxWidth = width))
         }
         val rows = placedCells.groupBy { [slot, _] -> slot.row }
         val heights = minRowHeights.mapIndexed { row, minimum ->
@@ -45,9 +54,11 @@ internal class TableMeasurePolicy(private val minRowHeights: List<Int>) : Measur
         }
         val tops = heights.runningFold(0) { top, height -> top + height }
         val placedBackgrounds = backgrounds.map { [slot, measurable] ->
-            slot to measurable.measure(Constraints.fixed(width = tableWidth, height = heights[slot.row]))
+            val size = IntSize(width = tableWidth, height = heights[slot.row])
+            slot to measurable.measure(rowConstraints(row = slot.row, size = size))
         }
-        return layout(width = tableWidth, height = tops.last()) {
+        val height = drawableLength(heights.sumOf(Int::toLong))
+        return layout(width = drawableLength(tableWidth.toLong()), height = height) {
             placedBackgrounds.forEach { [slot, placeable] -> placeable.placeRelative(x = 0, y = tops[slot.row]) }
             placedCells.forEach { [slot, placeable] ->
                 placeable.placeRelative(
@@ -56,6 +67,14 @@ internal class TableMeasurePolicy(private val minRowHeights: List<Int>) : Measur
                 )
             }
         }
+    }
+
+    private fun rowConstraints(row: Int, size: IntSize): Constraints {
+        if (isDrawable(width = size.width, height = size.height)) {
+            return Constraints.fixed(width = size.width, height = size.height)
+        }
+        extents[keys[row]] = size
+        return Constraints()
     }
 
     private fun centered(placeable: Placeable, height: Int): Int = (height - placeable.height) / 2

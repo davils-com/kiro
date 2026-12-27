@@ -96,7 +96,7 @@ public fun PieChart(
         indexAt = geometry::indexAt,
         anchorAt = geometry::anchorOf,
     )
-    val labels = data.map { point -> numbers(point.valueOf(key)) }.takeIf { isLabelShown }
+    val labels = data.map { point -> point.readingOf(key)?.let(numbers) }.takeIf { isLabelShown }
     ChartFrame(
         modifier = modifier,
         spec = spec,
@@ -131,17 +131,18 @@ private fun DrawScope.drawSlices(geometry: PieGeometry, colors: List<Color>, pro
 
 private fun DrawScope.drawPieLabels(
     geometry: PieGeometry,
-    values: List<String>,
+    values: List<String?>,
     colors: List<Color>,
     measurer: TextMeasurer,
     style: ChartStyle,
 ) {
     val reach = geometry.outer + style.labelOffset.toPx()
     geometry.slices.forEachIndexed { index, slice ->
+        val text = values[index] ?: return@forEachIndexed
         val start = PolarMath.pointOf(center = geometry.center, radius = geometry.outer, degrees = slice.middle)
         val end = PolarMath.pointOf(center = geometry.center, radius = reach, degrees = slice.middle)
         drawLine(color = colors[index], start = start, end = end)
-        val label = measurer.measure(values[index], style.textStyle)
+        val label = measurer.measure(text, style.textStyle)
         val isRight = end.x >= geometry.center.x
         drawLabel(
             label = label,

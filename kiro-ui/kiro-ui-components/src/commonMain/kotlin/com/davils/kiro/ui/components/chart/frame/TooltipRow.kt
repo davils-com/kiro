@@ -19,4 +19,4 @@ package com.davils.kiro.ui.components.chart.frame
 import androidx.compose.ui.graphics.Color
 import com.davils.kiro.ui.icons.IconGraphic
 
-internal data class TooltipRow(val color: Color, val name: String, val value: Double, val icon: IconGraphic?)
+internal data class TooltipRow(val color: Color, val name: String, val value: Double?, val icon: IconGraphic?)

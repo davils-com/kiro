@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.translation.core.number.Decimal
+import com.davils.kiro.ui.components.primitive.number.fraction
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -62,7 +63,8 @@ private const val THICKNESS_DIVISOR: Int = 8
  * The ring announces its value as a progress bar. Its centre is a slot, which shows the rounded percentage when
  * [isValueShown] is set and the ring is large enough for it.
  *
- * @param value the progress as a fraction from `0` to `1`, clamped to that range, or `null` if it is unknown, which
+ * @param value the progress as a fraction from `0` to `1`, clamped to that range, or `null` or `Float.NaN` if it is
+ * unknown, which
  * turns a short arc and announces the progress as indeterminate.
  * @param modifier the modifier of the progress.
  * @param isValueShown whether the default centre shows the value as a rounded percentage; an unknown value shows none.
@@ -78,7 +80,7 @@ public fun CircularProgress(
     style: CircularProgressStyle = circularProgressStyle(),
     content: @Composable () -> Unit = { CircularProgressValue(value = value, isShown = isValueShown) },
 ) {
-    val fraction = value?.coerceIn(minimumValue = 0f, maximumValue = 1f)
+    val fraction = value?.takeUnless(Float::isNaN)?.fraction()
     val animated = animateFloatAsState(targetValue = fraction ?: 0f, animationSpec = style.animation)
     val turn = turnOf(isSpinning = fraction == null, style = style)
     Box(
@@ -107,14 +109,15 @@ public fun CircularProgress(
  * The percentage in the centre of a [CircularProgress], rounded and written as the language of the theme writes it, in
  * the text style and color the ring hands down.
  *
- * @param value the progress as a fraction from `0` to `1`, or `null` if it is unknown, which shows nothing.
+ * @param value the progress as a fraction from `0` to `1`, or `null` or `Float.NaN` if it is unknown, which shows
+ * nothing.
  * @param modifier the modifier of the text.
  * @param isShown whether the percentage is shown.
  * @since 1.0.0
  */
 @Composable
 public fun CircularProgressValue(value: Float?, modifier: Modifier = Modifier, isShown: Boolean = true) {
-    val fraction = value?.coerceIn(minimumValue = 0f, maximumValue = 1f)
+    val fraction = value?.takeUnless(Float::isNaN)?.fraction()
     val shown = fraction?.takeIf { isShown } ?: return
     val ratio = Decimal.of(value = (shown * PERCENT).roundToInt() / PERCENT.toDouble())
     Text(text = theme.formats.percent(ratio), modifier = modifier)

@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -37,13 +38,21 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.state.pressableCursor
 
 @Composable
-internal fun TableRowBackground(index: Int, row: TableRowSpec, style: TableStyle, place: String?) {
+internal fun TableRowBackground(
+    index: Int,
+    row: TableRowSpec,
+    style: TableStyle,
+    place: String?,
+    extent: () -> IntSize?,
+) {
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
     val color = animateColor(colorOf(row = row, isHovered = isHovered, style = style), style.colorAnimation)
@@ -62,8 +71,16 @@ internal fun TableRowBackground(index: Int, row: TableRowSpec, style: TableStyle
             .drawBehind { drawRow(fill = color.value, row = row, style = style) }
             .semantics { described(row = row, index = index, place = place) }
             .hoverable(interactionSource = source)
-            .then(click),
+            .then(click)
+            .extended(extent),
     )
+}
+
+private fun Modifier.extended(extent: () -> IntSize?): Modifier = layout { measurable, constraints ->
+    val least = IntSize(width = constraints.minWidth, height = constraints.minHeight)
+    val size = least.takeIf { constraints.hasFixedHeight } ?: extent() ?: least
+    val placeable = measurable.measure(Constraints())
+    layout(width = size.width, height = size.height) { placeable.place(x = 0, y = 0) }
 }
 
 private fun SemanticsPropertyReceiver.described(row: TableRowSpec, index: Int, place: String?) {

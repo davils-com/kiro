@@ -31,6 +31,8 @@ public interface ResizableScope {
      * @param maxSize the largest size of the panel, in percent.
      * @param isCollapsible whether [ResizableState.collapse] can shrink the panel to [collapsedSize].
      * @param collapsedSize the size of the collapsed panel, in percent.
+     * @param key identifies the panel among the others while they change, or `null` for a panel that is known by its
+     * place.
      * @param content the content of the panel, clipped to its bounds.
      * @since 1.0.0
      */
@@ -39,6 +41,7 @@ public interface ResizableScope {
         maxSize: Float = 100f,
         isCollapsible: Boolean = false,
         collapsedSize: Float = 0f,
+        key: Any? = null,
         content: @Composable () -> Unit,
     )
 }

@@ -25,7 +25,7 @@ import com.davils.kiro.ui.components.chart.frame.ChartTarget
 import com.davils.kiro.ui.components.chart.frame.LegendItem
 import com.davils.kiro.ui.components.chart.frame.TooltipModel
 import com.davils.kiro.ui.components.chart.frame.TooltipRow
-import com.davils.kiro.ui.components.chart.valueOf
+import com.davils.kiro.ui.components.chart.readingOf
 
 internal class PieTarget(
     private val data: List<ChartPoint>,
@@ -47,7 +47,7 @@ internal class PieTarget(
         val row = TooltipRow(
             color = colors[index],
             name = palette.labelOf(point),
-            value = point.valueOf(key),
+            value = point.readingOf(key),
             icon = palette.iconOf(point.key),
         )
         return TooltipModel(label = palette.labelOf(key), rows = listOf(row))

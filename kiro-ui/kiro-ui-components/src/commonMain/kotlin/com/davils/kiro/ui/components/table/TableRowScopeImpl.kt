@@ -24,8 +24,20 @@ internal class TableRowScopeImpl : TableRowScope {
 
     val cells: List<TableCellSpec> get() = collected.toList()
 
-    override fun cell(span: Int, alignment: Alignment.Horizontal, header: String?, content: @Composable () -> Unit) {
+    override fun cell(
+        span: Int,
+        alignment: Alignment.Horizontal,
+        header: String?,
+        key: Any?,
+        content: @Composable () -> Unit,
+    ) {
         require(span >= 1) { "A table cell spans at least one column, not $span." }
-        collected += TableCellSpec(span = span, alignment = alignment, header = header, content = content)
+        collected += TableCellSpec(
+            key = key,
+            span = span,
+            alignment = alignment,
+            header = header,
+            content = content,
+        )
     }
 }

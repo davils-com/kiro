@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +38,7 @@ import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.primitive.slot.Held
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
@@ -66,10 +66,7 @@ internal val LocalCodeBlock = staticCompositionLocalOf<CodeBlockSlots?> { null }
 @Composable
 public fun CodeBlockScope.CodeBlockHeader(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     val slots = this as CodeBlockSlots
-    DisposableEffect(slots) {
-        slots.hasHeader = true
-        onDispose { slots.hasHeader = false }
-    }
+    Held(slot = slots.headers, value = Unit)
     Edge(
         slots = slots,
         modifier = modifier.padding(start = slots.style.padding, top = slots.style.padding, end = slots.style.padding),
@@ -87,10 +84,7 @@ public fun CodeBlockScope.CodeBlockHeader(modifier: Modifier = Modifier, content
 @Composable
 public fun CodeBlockScope.CodeBlockFooter(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     val slots = this as CodeBlockSlots
-    DisposableEffect(slots) {
-        slots.hasFooter = true
-        onDispose { slots.hasFooter = false }
-    }
+    Held(slot = slots.footers, value = Unit)
     Edge(
         slots = slots,
         modifier = modifier.padding(
