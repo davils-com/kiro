@@ -19,7 +19,6 @@
 package com.davils.kiro.application.addon.system.internal
 
 import com.davils.kiro.platform.foreign.dbus.DbusBus
-import com.davils.kiro.platform.foreign.dbus.DbusConnectors
 import com.davils.kiro.platform.foreign.dbus.DbusMock
 import com.davils.kiro.platform.foreign.linux.FakeLinuxSystem
 import com.davils.kore.core.annotation.DavilsInternal
@@ -50,15 +49,11 @@ internal class LinuxBuses(
     val sink: RecordingSink = RecordingSink(isReleasing = false)
 
     suspend fun open(): PlatformSource {
-        system.start(scope)
         session.start(scope)
-        val environment = { name: String ->
-            system.environment(name) ?: session.environment(name) ?: variables[name]
-        }
         val platform = LinuxPlatform(
             system = clock,
-            environment = environment,
-            connector = DbusConnectors.descriptors(isNativeAllowed = true),
+            environment = { name -> session.environment(name) ?: variables[name] },
+            connector = system.connector(scope),
             processId = PROCESS,
             firstWait = 50.milliseconds,
         )

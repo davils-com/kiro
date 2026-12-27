@@ -21,6 +21,7 @@ import com.davils.kiro.application.addon.secret.fixture.scoped
 import com.davils.kiro.application.addon.secret.keychain.KeychainEntry
 import com.davils.kiro.application.addon.secret.keychain.KeychainFailure
 import com.davils.kiro.application.addon.secret.keychain.keepsItsContract
+import com.davils.kiro.platform.foreign.dbus.DbusConnectors
 import com.davils.kiro.platform.foreign.dbus.DbusMock
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.failureOrNull
@@ -31,6 +32,8 @@ import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val ERROR: String = "org.freedesktop.DBus.Error"
+
+private val isPosix: Boolean = DbusConnectors.descriptors(isNativeAllowed = true) != null
 
 private val Entry: KeychainEntry = KeychainEntry(service = "s", account = "a")
 
@@ -71,7 +74,7 @@ class LinuxKeychainTest : FunSpec({
             }
         }
 
-        test("that is there but does not start is unavailable, never absent") {
+        test("that is there but does not start is unavailable, never absent").config(enabled = isPosix) {
             withService(SecretServiceMock(hasService = false, refusal = "$ERROR.TimedOut")) { keychain ->
                 keychain.load(Entry).failureOrNull() shouldBe KeychainFailure.Unavailable
             }

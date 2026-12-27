@@ -29,6 +29,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.nio.channels.ClosedChannelException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -43,12 +44,14 @@ private const val FIRST_SERIAL: Int = 1_000
 
 /**
  * A bus for tests that listens on a socket of its own and takes one connection after the other. It acts as the
- * session bus or as the system bus, and passes descriptors when it is asked to, through a socket of the C library.
+ * session bus or as the system bus, and passes descriptors when it is asked to. A [connector] leads to it without a
+ * socket.
  *
  * @param greeting what it answers to the authentication, such as `OK 1234`.
  * @param dispatcher runs what blocks.
  * @param bus the bus whose variable [environment] answers.
- * @param isPassingFds whether it agrees to `NEGOTIATE_UNIX_FD` and passes descriptors, on Linux and macOS only.
+ * @param isPassingFds whether it agrees to `NEGOTIATE_UNIX_FD` and passes descriptors: over its socket on Linux and
+ *   macOS only, over its [connector] on every system.
  * @param answer answers a call with [reply] or [refuse], or with nothing at all.
  * @constructor Creates the bus; [start] begins to listen.
  * @since 1.0.0
@@ -130,6 +133,22 @@ public class DbusMock(
             val _ = bound.completeExceptionally(cause ?: ClosedChannelException())
         }
         socket = bound.await()
+    }
+
+    /**
+     * Leads to this bus within the process, without a socket. When the bus passes descriptors, it does so on every
+     * system. A new connection takes the place of the one before.
+     *
+     * @param scope the scope the bus runs in.
+     * @return the connector, for [DbusConnection.open].
+     * @since 1.0.0
+     */
+    @Suppress("MissingUseCall")
+    public fun connector(scope: CoroutineScope): DbusConnector = DbusConnector { _ ->
+        val toBus = LinkedBlockingQueue<PipeChunk>()
+        val toClient = LinkedBlockingQueue<PipeChunk>()
+        serveOn(scope, PipeTransport(isPassingFds = isPassingFds, inbox = toBus, outbox = toClient) {})
+        PipeTransport(isPassingFds = isPassingFds, inbox = toClient, outbox = toBus) {}
     }
 
     /**

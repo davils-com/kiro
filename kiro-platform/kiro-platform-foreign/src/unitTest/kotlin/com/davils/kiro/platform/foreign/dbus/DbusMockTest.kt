@@ -17,6 +17,8 @@
 
 package com.davils.kiro.platform.foreign.dbus
 
+import com.davils.katalog.files.FilePath
+import com.davils.katalog.files.PathStyle
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -35,6 +37,16 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.seconds
 
 private const val ROUNDS: Int = 200
+
+private const val STDERR: Int = 2
+
+private const val CONNECTIONS: Int = 2
+
+private const val SERVICE: String = "com.davils.kiro.test"
+
+private const val LOCK: String = "Lock"
+
+private val Nowhere: FilePath = FilePath.parse("/nowhere/bus", PathStyle.Posix)
 
 private suspend fun visited(
     leaks: MutableList<Throwable>,
@@ -72,6 +84,39 @@ private suspend fun endedWithItsScope(dispatcher: CoroutineDispatcher = Dispatch
     return ended != null
 }
 
+@Suppress("MissingUseCall")
+private fun descriptorOf(call: DbusMessage, bus: DbusMock) {
+    bus.reply(call, fds = listOf(UnixFd(STDERR) {})) { fd(0) }
+}
+
+@Suppress("MissingUseCall")
+private suspend fun lockedWithin(bus: DbusMock, scope: CoroutineScope, dispatcher: CoroutineDispatcher): Int? {
+    val connection = DbusConnection.open(
+        path = Nowhere,
+        dispatcher = dispatcher,
+        timeout = 5.seconds,
+        connector = bus.connector(scope),
+    )
+    val opened = checkNotNull(connection)
+    opened.listen(scope) {}
+    val call = DbusCall(destination = SERVICE, path = "/", interfaceName = SERVICE, member = LOCK)
+    val reply = checkNotNull(opened.call(call))
+    val number = reply.fd(reply.reader().fd())?.number
+    reply.closeFds()
+    opened.close()
+    return number
+}
+
+private suspend fun withinTheProcess(dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    DbusMock(dispatcher = dispatcher, isPassingFds = true) { call -> descriptorOf(call, this) }.use { bus ->
+        val numbers = List(CONNECTIONS) { lockedWithin(bus = bus, scope = scope, dispatcher = dispatcher) }
+        numbers shouldBe List(CONNECTIONS) { STDERR }
+        bus.callsOf(LOCK).size shouldBe CONNECTIONS
+    }
+    scope.cancel()
+}
+
 class DbusMockTest : FunSpec({
     context("a bus for tests") {
         test("leaves no failure behind when it is closed") {
@@ -83,6 +128,10 @@ class DbusMockTest : FunSpec({
 
         test("loses the connection whose scope ends") {
             endedWithItsScope() shouldBe true
+        }
+
+        test("passes a descriptor within the process, to one connection after the other") {
+            withinTheProcess()
         }
     }
 })

@@ -15,7 +15,7 @@
  */
 package com.davils.kiro.platform.foreign.dbus
 
-class PipeChunk(val bytes: ByteArray, val fds: List<Int>) {
+internal class PipeChunk(val bytes: ByteArray, val fds: List<Int>) {
     companion object {
         val End: PipeChunk = PipeChunk(ByteArray(0), emptyList())
     }

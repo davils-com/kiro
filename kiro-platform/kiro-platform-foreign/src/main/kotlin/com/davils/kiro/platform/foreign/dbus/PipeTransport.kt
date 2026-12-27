@@ -20,7 +20,7 @@ package com.davils.kiro.platform.foreign.dbus
 import com.davils.kore.core.annotation.DavilsInternal
 import java.util.concurrent.LinkedBlockingQueue
 
-class PipeTransport(
+internal class PipeTransport(
     override val isPassingFds: Boolean,
     private val inbox: LinkedBlockingQueue<PipeChunk>,
     private val outbox: LinkedBlockingQueue<PipeChunk>,

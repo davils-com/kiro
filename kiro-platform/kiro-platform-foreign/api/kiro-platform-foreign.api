@@ -197,6 +197,7 @@ public final class com/davils/kiro/platform/foreign/dbus/DbusMock : java/lang/Au
 	public static synthetic fun call-Tu6dINM$default (Lcom/davils/kiro/platform/foreign/dbus/DbusMock;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJLjava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun callsOf (Ljava/lang/String;)Ljava/util/List;
 	public fun close ()V
+	public final fun connector (Lkotlinx/coroutines/CoroutineScope;)Lcom/davils/kiro/platform/foreign/dbus/DbusConnector;
 	public final fun getCalls ()Ljava/util/List;
 	public final fun getEnvironment ()Lkotlin/jvm/functions/Function1;
 	public final fun getSignals ()Ljava/util/List;

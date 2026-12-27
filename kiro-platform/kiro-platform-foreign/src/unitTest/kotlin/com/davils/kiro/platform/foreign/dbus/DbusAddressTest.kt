@@ -65,7 +65,7 @@ class DbusAddressTest : FunSpec({
             DbusAddress.system { null } shouldBe posix(SYSTEM_SOCKET)
             DbusAddress.system(blank::get) shouldBe posix(SYSTEM_SOCKET)
             DbusAddress.system(abstract::get) shouldBe null
-            DbusConnectors.descriptors() shouldBe null
+            DbusConnectors.descriptors(isNativeAllowed = false) shouldBe null
         }
     }
 })
