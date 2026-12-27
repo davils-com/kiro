@@ -69,6 +69,7 @@ class DateLayoutTest : FunSpec({
         layout.digits(segment = DateSegment.Day, value = 5) shouldBe "05"
         layout.digits(segment = DateSegment.Year, value = 26) shouldBe "0026"
         layout.digits(segment = DateSegment.Year, value = 2026) shouldBe "2026"
+        layout.digits(segment = DateSegment.Year, value = -5) shouldBe "-0005"
     }
 
     test("falls back to year, month and day when the written date can not be read") {

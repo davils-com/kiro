@@ -33,18 +33,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
@@ -128,7 +126,7 @@ public fun TagsInput(
         ring = Border(width = style.ringWidth, color = colors.ring),
     )
     val tap = Modifier.pointerInput(focus, enabled) { if (enabled) detectTapGestures { focus.requestFocus() } }
-    HighlightAnnouncement(text = session.highlighted?.let(tags::getOrNull), isPointed = false)
+    TagAnnouncement(session = session, tags = tags)
     Row(
         modifier = modifier.then(
             Modifier
@@ -171,6 +169,15 @@ public fun TagsInput(
 }
 
 @Composable
+private fun TagAnnouncement(session: TagSession, tags: List<String>) {
+    HighlightAnnouncement(
+        text = session.highlighted?.let(tags::getOrNull),
+        isPointed = false,
+        subject = session.highlightedKey,
+    )
+}
+
+@Composable
 private fun RowScope.TagFlow(
     tags: List<String>,
     session: TagSession,
@@ -187,13 +194,15 @@ private fun RowScope.TagFlow(
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         tags.forEachIndexed { index, tag ->
-            TagsInputTag(
-                text = tag,
-                onRemove = { session.remove(index) },
-                isHighlighted = index == session.highlighted,
-                enabled = control.isEnabled,
-                style = style.tag,
-            )
+            key(session.keys[index]) {
+                TagsInputTag(
+                    text = tag,
+                    onRemove = { session.remove(index) },
+                    isHighlighted = index == session.highlighted,
+                    enabled = control.isEnabled,
+                    style = style.tag,
+                )
+            }
         }
         TagEntry(
             session = session,
@@ -218,11 +227,10 @@ private fun TagEntry(
     modifier: Modifier,
 ) {
     val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val handlers = remember(session, isReversed) { handlersOf(session = session, isReversed = isReversed) }
-    val keys = Modifier.onPreviewKeyEvent { event ->
-        val handler = handlers[event.key]?.takeIf { control.isEnabled && event.type == KeyEventType.KeyDown }
-        handler?.invoke() == true
-    }
+    val handlers = remember(session, isReversed) { TagKeys(session = session, isReversed = isReversed) }
+    val keys = Modifier
+        .onFocusChanged { state -> handlers.press.follow(state.isFocused) }
+        .onPreviewKeyEvent { event -> control.isEnabled && handlers.handle(event) }
     val onTyped = remember(session, session.commits) { { typed: String -> session.typed(typed) } }
     TextFieldCore(
         text = FieldText(value = session.text, onValueChange = onTyped, placeholder = placeholder),
@@ -243,20 +251,6 @@ private fun TagEntry(
         padding = PaddingValues(horizontal = style.inputPadding),
         style = style.text,
         interactionSource = source,
-    )
-}
-
-private fun handlersOf(session: TagSession, isReversed: Boolean): Map<Key, () -> Boolean> {
-    val forward = Key.DirectionLeft.takeIf { isReversed } ?: Key.DirectionRight
-    val backward = Key.DirectionRight.takeIf { isReversed } ?: Key.DirectionLeft
-    return mapOf(
-        Key.Enter to session::submit,
-        Key.NumPadEnter to session::submit,
-        Key.Backspace to session::erase,
-        Key.Delete to session::delete,
-        Key.Escape to session::release,
-        forward to { session.step(isForward = true) },
-        backward to { session.step(isForward = false) },
     )
 }
 

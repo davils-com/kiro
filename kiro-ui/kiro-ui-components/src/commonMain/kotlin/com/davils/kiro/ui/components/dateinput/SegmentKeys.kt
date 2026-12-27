@@ -22,6 +22,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+
+private const val UNDEFINED: Char = '\uFFFF'
 
 private val digitRow: List<Key> = listOf(
     Key.Zero,
@@ -57,33 +60,38 @@ internal class SegmentKeys(
     private val segment: DateSegment,
     private val entry: DateEntry,
     private val focus: SegmentFocus,
-    isReversed: Boolean,
+    private val separators: Set<Char>,
 ) {
-    private val forward: Key = Key.DirectionLeft.takeIf { isReversed } ?: Key.DirectionRight
-    private val backward: Key = Key.DirectionRight.takeIf { isReversed } ?: Key.DirectionLeft
-
     private val actions: Map<Key, () -> Unit> = mapOf(
         Key.DirectionUp to { entry.step(segment = segment, count = 1) },
         Key.DirectionDown to { entry.step(segment = segment, count = -1) },
-        forward to { move(count = 1) },
-        backward to { move(count = -1) },
+        Key.DirectionRight to { go(count = 1) },
+        Key.DirectionLeft to { go(count = -1) },
         Key.Backspace to ::erase,
         Key.Delete to ::erase,
     )
 
     fun handle(event: KeyEvent): Boolean {
-        val action = actionOf(event).takeIf { event.type == KeyEventType.KeyDown }
+        val action = actionOf(event).takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
         action?.invoke()
         return action != null
     }
 
     private fun actionOf(event: KeyEvent): (() -> Unit)? {
-        val digit = digitKeys[event.key] ?: event.utf16CodePoint.toChar().digitToIntOrNull()
-        return digit?.let { number -> { type(number) } } ?: actions[event.key]
+        val sign = event.utf16CodePoint.toChar()
+        val digit = sign.digitToIntOrNull() ?: digitKeys[event.key]?.takeUnless { isWritten(sign) }
+        val typed = digit?.let { number -> { type(number) } }
+        return typed ?: ::separate.takeIf { sign in separators } ?: actions[event.key]
     }
+
+    private fun isWritten(sign: Char): Boolean = !sign.isISOControl() && sign.isDefined() && sign != UNDEFINED
 
     private fun type(digit: Int) {
         if (entry.type(segment = segment, digit = digit)) move(count = 1)
+    }
+
+    private fun separate() {
+        if (entry.close(segment)) move(count = 1)
     }
 
     private fun erase() {
@@ -92,5 +100,9 @@ internal class SegmentKeys(
 
     private fun move(count: Int) {
         val _ = focus.move(from = segment, count = count)
+    }
+
+    private fun go(count: Int) {
+        val _ = focus.moveRight(from = segment, count = count)
     }
 }

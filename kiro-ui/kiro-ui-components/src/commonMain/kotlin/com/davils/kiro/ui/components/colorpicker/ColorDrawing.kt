@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import com.davils.kiro.ui.components.primitive.interaction.TouchClaim
+import com.davils.kiro.ui.components.primitive.interaction.awaitGrip
 import kotlin.math.ceil
 
 internal fun DrawScope.drawChecker(style: ColorPickerStyle) {
@@ -73,6 +75,7 @@ internal fun Modifier.colorFill(color: Color, shape: Shape, style: ColorPickerSt
 internal fun Modifier.colorDrag(
     key: Any?,
     enabled: Boolean,
+    claim: TouchClaim,
     onPress: () -> Unit,
     onMove: (position: Offset, size: IntSize) -> Unit,
     onRelease: () -> Unit,
@@ -81,13 +84,18 @@ internal fun Modifier.colorDrag(
     return pointerInput(key) {
         awaitEachGesture {
             val down = awaitFirstDown()
-            onPress()
-            onMove(down.position, size)
-            drag(down.id) { moving ->
-                onMove(moving.position, size)
-                moving.consume()
+            awaitGrip(down = down, claim = claim)?.let { grip ->
+                try {
+                    onPress()
+                    onMove(grip.position, size)
+                    drag(down.id) { moving ->
+                        onMove(moving.position, size)
+                        moving.consume()
+                    }
+                } finally {
+                    onRelease()
+                }
             }
-            onRelease()
         }
     }
 }

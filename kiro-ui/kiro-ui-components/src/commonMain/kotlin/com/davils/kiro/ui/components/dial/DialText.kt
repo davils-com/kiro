@@ -39,9 +39,10 @@ internal class DialText(private val formats: Formats) {
 }
 
 private fun decimalOf(value: Float): Decimal {
-    val thousandths = (value.toDouble() * SCALE).roundToLong()
-    val written = abs(thousandths).toString()
-    val digits = written.padStart(length = FRACTION_DIGITS + 1, padChar = '0')
+    val known = value.takeIf { written -> written.isFinite() } ?: 0f
+    val thousandths = (known.toDouble() * SCALE).roundToLong()
+    val figures = abs(thousandths).toString()
+    val digits = figures.padStart(length = FRACTION_DIGITS + 1, padChar = '0')
     val fraction = digits.takeLast(FRACTION_DIGITS).trimEnd('0')
     val sign = "-".takeIf { thousandths < 0 }.orEmpty()
     val point = ".".takeIf { fraction.isNotEmpty() }.orEmpty()

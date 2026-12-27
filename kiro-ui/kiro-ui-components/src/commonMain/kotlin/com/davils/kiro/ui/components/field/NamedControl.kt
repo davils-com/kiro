@@ -33,6 +33,6 @@ import androidx.compose.runtime.remember
 @Composable
 public fun NamedControl(name: String, control: @Composable () -> Unit) {
     val bond = remember { FieldBond() }
-    bond.label = name
+    bond.given = name
     CompositionLocalProvider(LocalField provides FieldState(bond = bond), content = control)
 }

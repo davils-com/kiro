@@ -26,10 +26,11 @@ private const val DEFAULT_MAX: Float = 100f
  * Shows a slider with one thumb for choosing a value from a range, by dragging, by clicking on the track or with the
  * keyboard.
  *
- * @param value the value of the slider.
+ * @param value the value of the slider; one that is no number is shown as the start of [valueRange].
  * @param onValueChange called with the new value when the user moves the thumb.
  * @param modifier the modifier of the slider.
- * @param valueRange the range of the values.
+ * @param valueRange the range of the values. A range whose start lies above its end holds no value: the slider then
+ * rests and shows the start.
  * @param step the distance between two values the slider can take, or zero for any value in [valueRange]. The arrow
  * keys move by one step, or by a hundredth of [valueRange] without steps, and the page keys by ten times as much.
  * @param enabled whether the slider accepts input; a disabled slider is drawn with the disabled alpha of its style.
@@ -56,7 +57,7 @@ public fun Slider(
         track = SliderTrack(
             range = valueRange,
             step = step,
-            isEnabled = enabled,
+            isEnabled = enabled && !valueRange.isEmpty(),
             geometry = rememberSliderGeometry(orientation),
         ),
         isRange = false,
@@ -71,7 +72,8 @@ public fun Slider(
  * @param value the chosen range.
  * @param onValueChange called with the new range when the user moves a thumb.
  * @param modifier the modifier of the slider.
- * @param valueRange the range of the values.
+ * @param valueRange the range of the values. A range whose start lies above its end holds no value: the slider then
+ * rests and shows the start.
  * @param step the distance between two values the slider can take, or zero for any value in [valueRange]. The arrow
  * keys move by one step, or by a hundredth of [valueRange] without steps, and the page keys by ten times as much.
  * @param enabled whether the slider accepts input; a disabled slider is drawn with the disabled alpha of its style.
@@ -98,7 +100,7 @@ public fun RangeSlider(
         track = SliderTrack(
             range = valueRange,
             step = step,
-            isEnabled = enabled,
+            isEnabled = enabled && !valueRange.isEmpty(),
             geometry = rememberSliderGeometry(orientation),
         ),
         isRange = true,

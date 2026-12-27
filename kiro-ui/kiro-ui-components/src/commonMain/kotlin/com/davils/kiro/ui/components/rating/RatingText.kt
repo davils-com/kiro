@@ -18,11 +18,13 @@ package com.davils.kiro.ui.components.rating
 
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.number.Decimal
+import com.davils.kiro.ui.components.primitive.number.within
 import com.davils.kiro.ui.components.texts.ComponentTexts
 
 internal class RatingText(private val formats: Formats) {
     fun of(value: Float, max: Int): String {
-        val message = ComponentTexts.rating.value(value = Decimal.of(value.toDouble()), max = max.toLong())
+        val score = value.within(0f..max.toFloat())
+        val message = ComponentTexts.rating.value(value = Decimal.of(score.toDouble()), max = max.toLong())
         return message.text(formats)
     }
 

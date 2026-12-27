@@ -22,5 +22,5 @@ import androidx.compose.ui.input.pointer.pointerInput
 
 internal fun Modifier.activating(bond: FieldBond?): Modifier {
     if (bond == null) return this
-    return pointerInput(bond) { detectTapGestures { bond.onActivate?.invoke() } }
+    return pointerInput(bond) { detectTapGestures { bond.controls.current?.invoke() } }
 }

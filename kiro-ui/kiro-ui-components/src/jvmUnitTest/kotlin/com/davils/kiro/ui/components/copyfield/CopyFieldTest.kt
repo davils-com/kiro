@@ -17,6 +17,9 @@
 package com.davils.kiro.ui.components.copyfield
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -47,6 +50,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val LABEL: String = "Token"
@@ -58,6 +62,8 @@ private const val ANNOUNCED: String = "Copied to clipboard"
 private const val BEFORE_RESET_MILLIS: Long = 2500
 private const val AFTER_RESET_MILLIS: Long = 1000
 private const val FEEDBACK_STEPS: Int = 20
+private const val HELD_MILLIS: Int = 500
+private const val PATIENCE_MILLIS: Long = 10_000
 
 @OptIn(ExperimentalTestApi::class)
 class CopyFieldTest : FunSpec({
@@ -87,6 +93,29 @@ class CopyFieldTest : FunSpec({
             style.labelColor shouldBe light.colors.content.subtle
             style.disabledAlpha shouldBe light.disabledAlpha
             style.button.copyLabel shouldBe COPY
+        }
+    }
+
+    context("a secret") {
+        test("is marked for the clipboard and taken away again, also after the field has gone") {
+            val clipboard = TransferClipboardMock()
+            var isShown by mutableStateOf(true)
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalTransferClipboard provides clipboard) {
+                            if (isShown) CopyField(value = TOKEN, secretDuration = HELD_MILLIS.milliseconds)
+                        }
+                    }
+                }
+                onNodeWithContentDescription(COPY).performClick()
+                waitForIdle()
+                clipboard.isSensitive shouldBe true
+                clipboard.content?.text shouldBe TOKEN
+                isShown = false
+                waitUntil(timeoutMillis = PATIENCE_MILLIS) { clipboard.content == null }
+            }
         }
     }
 

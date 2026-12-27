@@ -36,8 +36,11 @@ internal class DateEntry(private var frame: DateFrame) {
     val value: LocalDateTime?
         get() = parts.value(frame.segments)?.takeIf(frame::accepts)
 
+    private val isWritingYear: Boolean
+        get() = focused == DateSegment.Year && !parts.hasWholeYear
+
     val isRefused: Boolean
-        get() = parts.isComplete(frame.segments) && value == null
+        get() = parts.isFilled(frame.segments) && value == null && !isWritingYear
 
     val firstOpen: DateSegment?
         get() = frame.segments.firstOrNull { segment -> parts[segment] == null } ?: frame.segments.firstOrNull()
@@ -67,13 +70,13 @@ internal class DateEntry(private var frame: DateFrame) {
 
     fun put(segment: DateSegment, number: Int) {
         typing = null
-        change(parts.with(segment = segment, value = number.coerceIn(parts.rangeOf(segment)), isFinal = true))
+        change(parts.put(segment = segment, value = number.coerceIn(parts.rangeOf(segment))))
     }
 
     fun clear(segment: DateSegment): Boolean {
         typing = null
         val isFilled = parts[segment] != null
-        change(parts.with(segment = segment, value = null, isFinal = true))
+        change(parts.with(segment = segment, value = null))
         return isFilled
     }
 
@@ -81,15 +84,22 @@ internal class DateEntry(private var frame: DateFrame) {
         val started = typing ?: DigitEntry(buffer = "", range = parts.typingRangeOf(segment))
         val entry = started.typed(digit)
         typing = entry.takeUnless { typed -> typed.isDone }
-        change(parts.with(segment = segment, value = entry.value, isFinal = entry.isDone))
+        change(parts.with(segment = segment, value = entry.value))
         return entry.isDone
+    }
+
+    fun close(segment: DateSegment): Boolean {
+        val isWritten = typing != null && parts[segment] != null
+        if (isWritten) typing = null
+        return isWritten
     }
 
     private fun change(next: DateParts) {
         val before = value
         parts = next
         val after = value
-        if (after == before) return
+        val isEmptied = settled != null && !next.isFilled(frame.segments)
+        if (after == before && !isEmptied) return
         settled = after
         frame.onValueChange(after)
     }

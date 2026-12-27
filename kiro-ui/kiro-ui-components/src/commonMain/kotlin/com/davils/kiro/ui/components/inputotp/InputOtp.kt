@@ -33,6 +33,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
@@ -43,6 +45,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.davils.kiro.ui.components.Orientation
@@ -50,6 +56,7 @@ import com.davils.kiro.ui.components.buttongroup.GroupItem
 import com.davils.kiro.ui.components.buttongroup.LocalGroupItem
 import com.davils.kiro.ui.components.buttongroup.joinedTo
 import com.davils.kiro.ui.components.buttongroup.shapeOr
+import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
@@ -78,8 +85,9 @@ private const val SHOWN_FROM: Int = 70
  * by [layout].
  *
  * The characters are typed into a hidden text field. While the field has the focus, the slot that receives the next
- * character, or the last slot when every slot is filled, shows the focus ring and, while empty, a caret. Text longer
- * than [length] is cut to [length] characters before it reaches [onValueChange].
+ * character, or the last slot when the cursor stands behind it, shows the focus ring and, while empty, a caret. A click
+ * goes on behind the last character, and the arrow keys move the cursor. Text longer than [length] is cut to [length]
+ * characters before it reaches [onValueChange]. The slots run from left to right in every language, as a code is read.
  *
  * @param value the characters typed so far.
  * @param onValueChange called with the new characters when the user types or deletes.
@@ -105,27 +113,32 @@ public fun InputOtp(
     val parts = InputOtpScopeImpl().apply(layout).parts
     val source = remember { MutableInteractionSource() }
     val isFocused by source.collectIsFocusedAsState()
-    val active = minOf(a = value.length, b = length - 1).takeIf { isFocused }
-    val slots = OtpSlots(value = value, active = active, isInvalid = isWrongInField(isInvalid))
     val field = rememberValueField(value = value, onValueChange = onValueChange, maxLength = length)
+    val active = minOf(a = field.state.selection.min, b = length - 1).takeIf { isFocused }
+    val slots = OtpSlots(value = value, active = active, isInvalid = isWrongInField(isInvalid))
     val decorator = TextFieldDecorator { innerTextField ->
-        Row(horizontalArrangement = Arrangement.spacedBy(style.gap), verticalAlignment = Alignment.CenterVertically) {
-            parts.forEach { part ->
-                when (part) {
-                    is InputOtpPart.Group -> {
-                        OtpGroup(slots = part.slots, state = slots, style = style)
-                    }
+        Direction(LayoutDirection.Ltr) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(style.gap),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                parts.forEach { part ->
+                    when (part) {
+                        is InputOtpPart.Group -> {
+                            OtpGroup(slots = part.slots, state = slots, style = style)
+                        }
 
-                    InputOtpPart.Separator -> {
-                        CompositionLocalProvider(
-                            LocalIconStyle provides IconStyle(size = style.separatorSize),
-                        ) {
-                            Icon(icon = style.separatorIcon, contentDescription = null)
+                        InputOtpPart.Separator -> {
+                            CompositionLocalProvider(
+                                LocalIconStyle provides IconStyle(size = style.separatorSize),
+                            ) {
+                                Icon(icon = style.separatorIcon, contentDescription = null)
+                            }
                         }
                     }
                 }
+                Box(modifier = Modifier.size(0.dp)) { innerTextField() }
             }
-            Box(modifier = Modifier.size(0.dp)) { innerTextField() }
         }
     }
     BasicTextField(
@@ -135,6 +148,7 @@ public fun InputOtp(
                 .alpha(disabledAlphaOf(isDisabled = !enabled, alpha = style.disabledAlpha))
                 .fieldControl(isInvalid = isInvalid)
                 .textInput()
+                .goingOnAtTheEnd(field.state)
                 .focusAnchor(),
         ),
         enabled = enabled,
@@ -145,6 +159,16 @@ public fun InputOtp(
         cursorBrush = SolidColor(Color.Transparent),
         decorator = decorator,
     )
+}
+
+private fun Modifier.goingOnAtTheEnd(state: TextFieldState): Modifier = pointerInput(state) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Final)
+            val isPlaced = event.type == PointerEventType.Release && state.selection.collapsed
+            if (isPlaced) state.edit { placeCursorAtEnd() }
+        }
+    }
 }
 
 @Composable

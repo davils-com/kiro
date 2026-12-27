@@ -31,17 +31,26 @@ internal class EditSession {
 
     var draft: String by mutableStateOf("")
 
+    private var start: String = ""
+
     fun begin(value: String) {
+        start = value
         draft = value
         isReturning = false
         isEditing = true
     }
 
-    fun finish(current: String, isKept: Boolean, isReturning: Boolean): String? {
+    fun follow(value: String) {
+        if (!isEditing || value == start) return
+        start = value
+        draft = value
+    }
+
+    fun finish(isKept: Boolean, isReturning: Boolean): String? {
         if (!isEditing) return null
         isEditing = false
         this.isReturning = isReturning
-        return draft.takeIf { typed -> isKept && typed != current }
+        return draft.takeIf { typed -> isKept && typed != start }
     }
 
     fun returned() {

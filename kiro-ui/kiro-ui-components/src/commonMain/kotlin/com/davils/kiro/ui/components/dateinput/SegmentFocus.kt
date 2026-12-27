@@ -18,7 +18,11 @@ package com.davils.kiro.ui.components.dateinput
 
 import androidx.compose.ui.focus.FocusRequester
 
-internal class SegmentFocus(private val segments: List<DateSegment>) {
+internal class SegmentFocus(layout: DateLayout, isReversed: Boolean) {
+    private val segments: List<DateSegment> = layout.segments
+
+    private val shown: List<DateSegment> = shownOf(layout.runs.asReversed().takeIf { isReversed } ?: layout.runs)
+
     private val requesters: Map<DateSegment, FocusRequester> = segments.associateWith { FocusRequester() }
 
     fun requester(segment: DateSegment): FocusRequester = requesters.getValue(segment)
@@ -26,4 +30,9 @@ internal class SegmentFocus(private val segments: List<DateSegment>) {
     fun request(segment: DateSegment?): Boolean = requesters[segment]?.requestFocus() == true
 
     fun move(from: DateSegment, count: Int): Boolean = request(segments.getOrNull(segments.indexOf(from) + count))
+
+    fun moveRight(from: DateSegment, count: Int): Boolean = request(shown.getOrNull(shown.indexOf(from) + count))
+
+    private fun shownOf(runs: List<List<DatePiece>>): List<DateSegment> =
+        runs.flatten().mapNotNull { piece -> (piece as? DatePiece.Field)?.segment }
 }

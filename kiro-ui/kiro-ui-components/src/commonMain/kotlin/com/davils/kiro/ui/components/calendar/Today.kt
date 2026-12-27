@@ -42,7 +42,9 @@ public val LocalTimeZone: ProvidableCompositionLocal<TimeZone> =
     staticCompositionLocalOf { TimeZoneContext.System.currentTimeZone() }
 
 /**
- * Returns the current date of [LocalClock] in [LocalTimeZone].
+ * Returns the current date of [LocalClock] in [LocalTimeZone], read when the caller is composed.
+ *
+ * The date does not follow the clock past midnight on its own; the calendars do.
  *
  * @return the current date.
  * @since 1.0.0

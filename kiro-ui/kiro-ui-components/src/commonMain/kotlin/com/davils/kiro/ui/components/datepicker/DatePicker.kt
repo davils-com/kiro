@@ -18,14 +18,13 @@ package com.davils.kiro.ui.components.datepicker
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.components.calendar.Calendar
 import com.davils.kiro.ui.components.calendar.CalendarOptions
 import com.davils.kiro.ui.components.calendar.CalendarSelection
 import com.davils.kiro.ui.components.calendar.settled
+import com.davils.kiro.ui.components.primitive.overlay.rememberOpening
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.translation.text
 import kotlinx.datetime.LocalDate
@@ -59,7 +58,7 @@ public fun DatePicker(
     style: DatePickerStyle = datePickerStyle(),
 ) {
     val formatter = options.settled().formatter
-    var isOpen by remember { mutableStateOf(false) }
+    var isOpen by rememberOpening(isEnabled = enabled)
     PickerFrame(
         text = date?.let(formatter::date),
         placeholder = placeholder,
@@ -72,7 +71,7 @@ public fun DatePicker(
         Calendar(
             selection = CalendarSelection.Single(date),
             onSelectionChange = { selection ->
-                onDateChange(selection.date)
+                if (enabled) onDateChange(selection.date)
                 isOpen = false
             },
             options = options,

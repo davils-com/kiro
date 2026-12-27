@@ -16,15 +16,16 @@
 
 package com.davils.kiro.ui.components.numberinput
 
-import com.davils.kiro.ui.components.fixture.formatsOf
+import com.davils.kiro.ui.components.fixture.Cldr
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
 class NumberTextTest : FunSpec({
-    val english = NumberText(formatsOf("en"))
-    val german = NumberText(decimal = ',', grouping = '.')
-    val french = NumberText(decimal = ',', grouping = '\u202F')
+    val formats = Cldr.formatsOf("en")
+    val english = NumberText(formats)
+    val german = NumberText(Cldr.formatsOf("de"))
+    val french = NumberText(Cldr.formatsOf("fr"))
 
     test("writes a whole number without a fraction and a fraction with the separator of the language") {
         english.format(value = 3.0) shouldBe "3"
@@ -42,16 +43,35 @@ class NumberTextTest : FunSpec({
         english.parse("\u0663.\u0665").shouldBe(expected = 3.5)
     }
 
+    test("reads a number with a sign or an exponent") {
+        english.parse("+12").shouldBe(expected = 12.0)
+        english.parse("\u22125.2").shouldBe(expected = -5.2)
+        english.parse("- 5").shouldBe(expected = -5.0)
+        english.parse("1.5E-3").shouldBe(expected = 0.0015)
+        german.parse("1,5e+3").shouldBe(expected = 1500.0)
+    }
+
+    test("writes a number that is not finite as it is") {
+        english.format(Double.NaN) shouldBe "NaN"
+        english.format(Double.POSITIVE_INFINITY) shouldBe "Infinity"
+        english.format(value = -0.0) shouldBe "0"
+    }
+
     test("reads nothing from a text that is no number") {
         english.parse("") shouldBe null
         english.parse("abc") shouldBe null
         english.parse("NaN") shouldBe null
         english.parse("Infinity") shouldBe null
+        english.parse("-") shouldBe null
+        english.parse(".") shouldBe null
+        english.parse("1e") shouldBe null
+        english.parse("1e999") shouldBe null
+        english.parse("--1") shouldBe null
     }
 
-    test("equals a text with the same separators") {
-        NumberText(formatsOf("en")) shouldBe english
-        NumberText(formatsOf("en")).hashCode() shouldBe english.hashCode()
+    test("equals a text of the same formats") {
+        NumberText(formats) shouldBe english
+        NumberText(formats).hashCode() shouldBe english.hashCode()
         english shouldNotBe german
         german shouldNotBe french
         english shouldNotBe Any()

@@ -16,27 +16,32 @@
 
 package com.davils.kiro.ui.components.rating
 
+import com.davils.kiro.ui.components.primitive.number.within
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
 private const val HALF: Float = 0.5f
 
-internal class RatingScale(val max: Int, val isHalfAllowed: Boolean) {
+internal class RatingScale(max: Int, val isHalfAllowed: Boolean) {
+    val max: Int = max.coerceAtLeast(minimumValue = 0)
+
     val step: Float get() = HALF.takeIf { isHalfAllowed } ?: 1f
 
-    val steps: Int get() = (max / step).roundToInt() - 1
+    val steps: Int get() = ((max / step).roundToInt() - 1).coerceAtLeast(minimumValue = 0)
 
     fun snapped(value: Float): Float {
-        val stepped = (value / step).roundToInt() * step
-        return stepped.coerceIn(minimumValue = 0f, maximumValue = max.toFloat())
+        val stepped = (limited(value) / step).roundToInt() * step
+        return limited(stepped)
     }
+
+    fun limited(value: Float): Float = value.within(0f..max.toFloat())
 
     fun at(position: Float, star: Float, gap: Float): Float {
         val pitch = star + gap
         val index = floor(position / pitch)
         val within = (position - index * pitch) / star
         val part = HALF.takeIf { isHalfAllowed && within < HALF } ?: 1f
-        return snapped(index + part).coerceAtLeast(minimumValue = step)
+        return limited(snapped(index + part).coerceAtLeast(minimumValue = step))
     }
 
     fun chosen(current: Float, target: Float, isClearable: Boolean): Float {

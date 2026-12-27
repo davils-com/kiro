@@ -23,6 +23,7 @@ import com.davils.kiro.translation.core.format.HourCycle
 import com.davils.kiro.translation.core.format.TimePrecision
 import com.davils.kiro.translation.core.format.TimeStyle
 import kotlinx.datetime.LocalDateTime
+import kotlin.math.absoluteValue
 
 private const val SAMPLE_YEAR: Int = 3333
 private const val SAMPLE_MONTH: Int = 11
@@ -67,6 +68,12 @@ private val isoSeparators: Map<DateSegment, String> = mapOf(
     DateSegment.Minute to ":",
 )
 
+private const val HYPHEN: Char = '-'
+
+private val joiningSigns: Set<Char> = setOf('.', ',', '/', ':', '\u00A0', '\u202F', '\u060C')
+
+private val commonSeparators: Set<Char> = setOf('.', ',', '/', ':', HYPHEN, ' ', '\u060C')
+
 private fun isoOrderOf(segment: DateSegment): Int = when (segment) {
     DateSegment.Year -> 0
     DateSegment.Month -> 1
@@ -78,10 +85,23 @@ private fun isoOrderOf(segment: DateSegment): Int = when (segment) {
 internal class DateLayout(val pieces: List<DatePiece>, private val zero: Char) {
     val segments: List<DateSegment> = pieces.mapNotNull { piece -> (piece as? DatePiece.Field)?.segment }
 
+    val runs: List<List<DatePiece>> = pieces.fold(emptyList()) { runs, piece ->
+        val last = runs.lastOrNull().orEmpty()
+        val joined = last.takeIf { piece.isJoining || last.lastOrNull()?.isJoining == true }
+        joined?.let { run -> runs.dropLast(1).plusElement(run + piece) } ?: runs.plusElement(listOf(piece))
+    }
+
+    val separators: Set<Char>
+        get() {
+            val written = pieces.flatMap { piece -> (piece as? DatePiece.Literal)?.text.orEmpty().toList() }
+            return commonSeparators + written.filterNot(Char::isLetterOrDigit)
+        }
+
     fun digits(segment: DateSegment, value: Int): String {
         val width = YEAR_WIDTH.takeIf { segment == DateSegment.Year } ?: PART_WIDTH
-        val plain = value.toString().padStart(length = width, padChar = '0')
-        return plain.map { digit -> zero + (digit - '0') }.joinToString(separator = "")
+        val plain = "${value.absoluteValue}".padStart(length = width, padChar = '0')
+        val sign = "$HYPHEN".takeIf { value < 0 }.orEmpty()
+        return plain.map { digit -> zero + (digit - '0') }.joinToString(separator = "", prefix = sign)
     }
 
     override fun equals(other: Any?): Boolean = other is DateLayout && pieces == other.pieces && zero == other.zero
@@ -97,11 +117,10 @@ internal class DateLayout(val pieces: List<DatePiece>, private val zero: Char) {
         }
 
         fun parse(text: String, wanted: List<DateSegment>): DateLayout {
-            val shown = text.filterNot { sign -> sign.category == CharCategory.FORMAT }
-            val pieces = piecesOf(shown).filterNot { piece -> piece is DatePiece.Field && piece.segment !in wanted }
+            val pieces = piecesOf(text).filterNot { piece -> piece is DatePiece.Field && piece.segment !in wanted }
             val found = pieces.mapNotNull { piece -> (piece as? DatePiece.Field)?.segment }
             val isUsable = found.size == wanted.size && found.toSet() == wanted.toSet()
-            val zero = shown.firstOrNull { sign -> sign.digitToIntOrNull() != null }
+            val zero = text.firstOrNull { sign -> sign.digitToIntOrNull() != null }
             if (!isUsable || zero == null) return DateLayout(pieces = isoPieces(wanted), zero = '0')
             return DateLayout(pieces = trimmed(pieces), zero = zero - zero.digitToInt())
         }
@@ -121,13 +140,23 @@ internal class DateLayout(val pieces: List<DatePiece>, private val zero: Char) {
                 if (isJoined) runs[runs.lastIndex] = last + sign
                 if (!isJoined) runs += sign.toString()
             }
-            return runs.map(::pieceOf)
+            val isEuropean = text.any { sign -> sign in '0'..'9' }
+            val pieces = runs.map { run -> pieceOf(run = run, isEuropean = isEuropean) }
+            return pieces.filterNot { piece -> piece is DatePiece.Literal && piece.text.isEmpty() }
         }
 
-        private fun pieceOf(run: String): DatePiece {
+        private fun pieceOf(run: String, isEuropean: Boolean): DatePiece {
             val number = run.mapNotNull { sign -> sign.digitToIntOrNull() }
             val segment = segmentsByNumber[number.joinToString(separator = "")]?.takeIf { number.size == run.length }
-            return segment?.let(DatePiece::Field) ?: DatePiece.Literal(run)
+            return segment?.let(DatePiece::Field) ?: literalOf(run = run, isEuropean = isEuropean)
+        }
+
+        private fun literalOf(run: String, isEuropean: Boolean): DatePiece {
+            val sign = run.singleOrNull()
+            return DatePiece.Literal(
+                text = run.filterNot { shown -> shown.category == CharCategory.FORMAT },
+                isJoining = sign in joiningSigns || (isEuropean && sign == HYPHEN),
+            )
         }
 
         private fun isDigit(sign: Char): Boolean = sign.digitToIntOrNull() != null
@@ -142,7 +171,8 @@ internal class DateLayout(val pieces: List<DatePiece>, private val zero: Char) {
         private fun isoPieces(wanted: List<DateSegment>): List<DatePiece> {
             val ordered = wanted.sortedBy(::isoOrderOf)
             return ordered.flatMap { segment ->
-                listOfNotNull(isoSeparators[segment]?.let(DatePiece::Literal), DatePiece.Field(segment))
+                val separator = isoSeparators[segment]?.let { sign -> literalOf(run = sign, isEuropean = true) }
+                listOfNotNull(separator, DatePiece.Field(segment))
             }
         }
     }

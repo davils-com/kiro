@@ -48,6 +48,7 @@ import com.davils.kiro.ui.transfer.clipboard.LocalTransferClipboard
 import com.davils.kiro.ui.transfer.content.transferContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
 
 /**
  * An icon button that copies a text to the clipboard and shows for a while whether the clipboard took it.
@@ -60,6 +61,8 @@ import kotlinx.coroutines.launch
  * @param modifier the modifier of the button.
  * @param enabled whether the button can be pressed.
  * @param style the look, the icons and the texts of the button.
+ * @param secretDuration how long the clipboard keeps the text of a secret, which is also marked so that clipboard
+ * managers leave it out, or `null` for a text that is no secret.
  * @param onResult called after every attempt with whether the clipboard took the text.
  * @since 1.0.0
  */
@@ -69,6 +72,7 @@ public fun CopyButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     style: CopyButtonStyle = copyButtonStyle(),
+    secretDuration: Duration? = null,
     onResult: (isCopied: Boolean) -> Unit = {},
 ) {
     val clipboard = LocalTransferClipboard.current
@@ -86,7 +90,11 @@ public fun CopyButton(
     Button(
         onClick = {
             scope.launch {
-                val written = clipboard.write(transferContent { text(value) })
+                val content = transferContent { text(value) }
+                val hidden = secretDuration?.let { duration ->
+                    secretCopies.write(clipboard = clipboard, content = content, duration = duration)
+                }
+                val written = hidden ?: clipboard.write(content)
                 phase = CopyPhase.Copied.takeIf { written.isSuccess } ?: CopyPhase.Failed
                 attempts += 1
                 onResult(written.isSuccess)

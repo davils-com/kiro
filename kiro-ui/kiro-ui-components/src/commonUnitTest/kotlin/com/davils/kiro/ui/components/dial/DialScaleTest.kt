@@ -94,4 +94,13 @@ class DialScaleTest : FunSpec({
         shouldThrow<IllegalArgumentException> { DialScale(range = 0f..1f, step = 0f) }
         shouldThrow<IllegalArgumentException> { DialScale(range = 1f..1f, step = 1f) }
     }
+
+    test("shows the start of its range for a value that is no number") {
+        val ending = DialScale(range = 10f..20f, step = 1f)
+        val turning = DialScale(range = 0f..20f, step = 1f, isWrapping = true)
+
+        ending.snapped(Float.NaN).shouldBe(expected = 10f)
+        ending.snapped(Float.POSITIVE_INFINITY).shouldBe(expected = 20f)
+        turning.snapped(Float.POSITIVE_INFINITY).shouldBe(expected = 0f)
+    }
 })

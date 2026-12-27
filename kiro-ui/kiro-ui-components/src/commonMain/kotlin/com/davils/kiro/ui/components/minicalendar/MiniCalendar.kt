@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -56,12 +55,15 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.calendar.formatterOf
+import com.davils.kiro.ui.components.calendar.rememberCurrentDay
 import com.davils.kiro.ui.components.calendar.today
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.interaction.rememberFocusGate
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
@@ -116,7 +118,7 @@ public fun MiniCalendar(
     enabled: Boolean = true,
     style: MiniCalendarStyle = miniCalendarStyle(),
 ) {
-    val today = today()
+    val today = rememberCurrentDay()
     val window = MiniCalendarWindow(start = state.start, days = state.days, min = min, max = max)
     val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
     var focused by remember { mutableStateOf<LocalDate?>(null) }
@@ -205,6 +207,8 @@ private fun Day(
 ) {
     val source = remember { MutableInteractionSource() }
     val requester = remember { FocusRequester() }
+    val gate = rememberFocusGate()
+    val toggle = gate.first(onToggle)
     LaunchedEffect(cell.isFocusRequested) { if (cell.isFocusRequested) requester.requestFocus() }
     val state = source.collectInteractionState(isDisabled = !cell.isEnabled)
     val palette = style.selected.takeIf { cell.isSelected } ?: style.day
@@ -223,7 +227,7 @@ private fun Day(
         indication = null,
         enabled = cell.isEnabled,
         role = Role.Button,
-        onValueChange = { onToggle() },
+        onValueChange = { toggle() },
     )
     val day = Modifier
         .width(style.dayWidth.scaledWithText())
@@ -233,8 +237,8 @@ private fun Day(
         .semantics { contentDescription = names.joinToString(separator = SEPARATOR) }
         .focusRequester(requester)
         .onFocusChanged { focus -> if (focus.isFocused) onFocused() }
-        .onKeyEvent { event -> event.type == KeyEventType.KeyDown && onKey(event.key) }
-        .focusProperties { canFocus = cell.isTabbable }
+        .onKeyEvent { event -> event.type == KeyEventType.KeyDown && !event.isChord && onKey(event.key) }
+        .then(gate.item(cell.isTabbable))
         .hoverable(interactionSource = source, enabled = cell.isEnabled)
         .pressableCursor(enabled = cell.isEnabled)
         .focusAnchor()

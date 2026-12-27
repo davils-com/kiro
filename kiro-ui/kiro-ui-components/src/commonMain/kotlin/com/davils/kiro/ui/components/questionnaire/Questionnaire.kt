@@ -23,17 +23,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.components.primitive.item.KeyPress
+import com.davils.kiro.ui.components.primitive.slot.Held
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.focus.LocalInputModality
 
@@ -42,10 +44,11 @@ import com.davils.kiro.ui.core.focus.LocalInputModality
  *
  * Each part, such as [QuestionnaireItem], [QuestionnaireChoice] and [QuestionnaireNext], reads the questionnaire it is
  * placed in. When the questionnaire is submitted with every required question answered, [onSubmit] receives the
- * answers.
+ * answers. A double click on a button counts once, so that it does not answer for the question that comes next.
  *
  * @param state the state of the questionnaire, which holds its questions, answers and current question.
- * @param onSubmit called with the answers by key when the questionnaire is submitted.
+ * @param onSubmit called with the answers by key when the questionnaire is submitted, once until an answer changes or
+ * [QuestionnaireState.reopen] is called.
  * @param modifier the modifier of the questionnaire, which fills the available width.
  * @param style the style of the questionnaire.
  * @param content the parts of the questionnaire.
@@ -65,17 +68,21 @@ public fun Questionnaire(
         onSubmit,
     ) { QuestionnaireContext(state = state, style = style, onSubmit = onSubmit) }
     val modality = LocalInputModality.current
+    val press = remember { KeyPress() }
     val shortcuts = Modifier.onKeyEvent { event ->
+        if (event.type == KeyEventType.KeyUp) press.clear()
         val value = context.shortcuts[event.utf16CodePoint.toChar().lowercaseChar()]
         val isTyped = modality?.isTextInput(event) == true
         val isChord = event.isCtrlPressed || event.isAltPressed || event.isMetaPressed
         val isShortcut = event.type == KeyEventType.KeyDown && value != null && !isTyped && !isChord
-        value?.takeIf { isShortcut }?.let { chosen -> state.select(chosen) }
+        val isPressed = isShortcut && press.press(key = event.key, target = null)
+        value?.takeIf { isPressed }?.let(state::select)
         isShortcut
     }
+    val input = Modifier.countingOnce { state.index }.then(shortcuts)
     CompositionLocalProvider(LocalQuestionnaire provides context) {
         Column(
-            modifier = modifier.fillMaxWidth().then(shortcuts),
+            modifier = modifier.fillMaxWidth().then(input),
             verticalArrangement = Arrangement.spacedBy(style.gap),
             content = content,
         )
@@ -159,10 +166,7 @@ public fun QuestionnaireTitle(text: String, modifier: Modifier = Modifier) {
 public fun QuestionnaireDescription(text: String, modifier: Modifier = Modifier) {
     val style = questionnaire().style
     val item = LocalQuestionnaireItem.current
-    DisposableEffect(item) {
-        item?.hasDescription = true
-        onDispose { item?.hasDescription = false }
-    }
+    Held(slot = item?.descriptions, value = Unit)
     Text(text = text, modifier = modifier, style = style.descriptionStyle, color = style.descriptionColor)
 }
 

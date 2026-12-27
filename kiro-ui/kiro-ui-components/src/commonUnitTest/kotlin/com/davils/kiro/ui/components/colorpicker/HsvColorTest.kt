@@ -31,6 +31,12 @@ private const val GREEN_HUE: Float = 120f
 private fun near(value: Float) = value plusOrMinus TOLERANCE
 
 class HsvColorTest : FunSpec({
+    test("makes a color out of parts that are no numbers") {
+        val color = HsvColor(hue = Float.NaN, saturation = Float.NaN, value = Float.NaN, alpha = 1f)
+
+        color.toColor() shouldBe Color.Black
+    }
+
     test("reads the hue, the saturation and the brightness of a color") {
         val orange = HsvColor.of(Color(red = 1f, green = 0.5f, blue = 0f))
         val teal = HsvColor.of(Color(red = 0f, green = 0.5f, blue = 0.5f, alpha = 0.25f))

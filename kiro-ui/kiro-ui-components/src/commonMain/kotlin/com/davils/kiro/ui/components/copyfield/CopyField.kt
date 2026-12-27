@@ -56,6 +56,7 @@ import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.typography.textStyleOf
+import kotlin.time.Duration
 
 private const val END_STEPS: Float = 1f
 
@@ -72,6 +73,8 @@ private const val END_STEPS: Float = 1f
  * none.
  * @param enabled whether the value can be selected and copied.
  * @param style the look of the field and of its copy button.
+ * @param secretDuration how long the clipboard keeps the text of a secret, which is also marked so that clipboard
+ * managers leave it out, or `null` for a text that is no secret.
  * @since 1.0.0
  */
 @Composable
@@ -81,6 +84,7 @@ public fun CopyField(
     label: String? = null,
     enabled: Boolean = true,
     style: CopyFieldStyle = copyFieldStyle(),
+    secretDuration: Duration? = null,
 ) {
     val source = remember { MutableInteractionSource() }
     val state = source.collectFieldState(isDisabled = !enabled, isInvalid = false)
@@ -121,7 +125,7 @@ public fun CopyField(
                 interactionSource = source,
             )
         }
-        CopyButton(value = value, enabled = enabled, style = style.button)
+        CopyButton(value = value, enabled = enabled, style = style.button, secretDuration = secretDuration)
     }
 }
 

@@ -21,10 +21,11 @@ import kotlinx.datetime.LocalDateTime
 internal class DateEntryHarness(
     origin: LocalDateTime,
     options: DateTimeInputOptions = DateTimeInputOptions(granularity = DateGranularity.Day),
+    private val segments: List<DateSegment> = listOf(DateSegment.Year, DateSegment.Month, DateSegment.Day),
 ) {
     val changes: MutableList<LocalDateTime?> = mutableListOf()
     val frame: DateFrame = DateFrame(
-        segments = listOf(DateSegment.Year, DateSegment.Month, DateSegment.Day),
+        segments = segments,
         options = options,
         origin = origin,
     ) { value -> changes += value }
@@ -32,4 +33,19 @@ internal class DateEntryHarness(
 
     fun type(segment: DateSegment, digits: List<Int>): List<Boolean> =
         digits.map { digit -> entry.type(segment = segment, digit = digit) }
+
+    fun write(text: String) {
+        var index = 0
+        text.forEach { sign ->
+            val segment = segments[index]
+            val digit = sign.digitToIntOrNull()
+            val isDone = digit?.let { number -> entry.type(segment = segment, digit = number) } ?: entry.close(segment)
+            if (isDone) index = minOf(a = index + 1, b = segments.lastIndex)
+        }
+        entry.leave()
+    }
+
+    private fun DateEntry.leave() {
+        DateSegment.entries.forEach { segment -> focus(segment = segment, isFocused = false) }
+    }
 }

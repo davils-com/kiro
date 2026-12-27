@@ -17,13 +17,13 @@
 package com.davils.kiro.ui.components.rating
 
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -53,26 +54,32 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 private const val DEFAULT_MAX: Int = 5
+
+private val pointingTypes: Set<PointerEventType> = setOf(PointerEventType.Enter, PointerEventType.Move)
 
 /**
  * A row of stars that takes a score.
  *
  * The stars are one control: it takes the focus once, the arrow keys change the score by one step, Home clears it and
- * End gives the highest. A click on a star gives its score, and with [isHalfAllowed] a click on its first half gives
- * half a star. While the pointer is over the stars they show the score a click would give. Use [RatingDisplay] to show
- * a score that cannot be changed.
+ * End gives the highest. A click or a tap on a star gives its score, and with [isHalfAllowed] one on its first half
+ * gives half a star. While the pointer is over the stars they show the score a click would give. Use [RatingDisplay]
+ * to show a score that cannot be changed.
  *
- * @param value the score, from `0` for none to [max]; it is shown rounded to a step.
+ * @param value the score, from `0` for none to [max]; it is shown rounded to a step, and as `0` when it is no number.
  * @param onValueChange called with the new score when one is chosen.
  * @param modifier the modifier of the rating.
- * @param max the highest score, which is the number of stars.
+ * @param max the highest score, which is the number of stars; with `0` or less there is no star to choose.
  * @param isHalfAllowed whether half a star can be given.
  * @param isClearable whether choosing the current score again clears it to `0`.
  * @param enabled whether the score can be changed.
@@ -100,13 +107,14 @@ public fun Rating(
     }
     val keys = Modifier.onKeyEvent { event ->
         val target = keyTarget(key = event.key, score = score, scale = scale, isReversed = isReversed)
-            ?.takeIf { event.type == KeyEventType.KeyDown }
+            ?.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
         target?.let { next -> onValueChange(next) }
         target != null
     }
     val semantics = Modifier.semantics {
-        stateDescription = style.label(score, max)
-        progressBarRangeInfo = ProgressBarRangeInfo(current = score, range = 0f..max.toFloat(), steps = scale.steps)
+        val range = 0f..scale.max.toFloat()
+        stateDescription = style.label(score, scale.max)
+        progressBarRangeInfo = ProgressBarRangeInfo(current = score, range = range, steps = scale.steps)
         setProgress { target ->
             onValueChange(scale.snapped(target))
             true
@@ -114,10 +122,14 @@ public fun Rating(
         if (!enabled) disabled()
     }
     val pointer = Modifier.pointerInput(max, isHalfAllowed, isReversed, style.size, style.gap, enabled) {
+        val scoreAt = { x: Float ->
+            val position = (this.size.width - x).takeIf { isReversed } ?: x
+            scale.at(position = position, star = style.size.toPx(), gap = style.gap.toPx())
+        }
         if (enabled) {
-            trackScore(preview = preview, choose = choose) { x ->
-                val position = (this.size.width - x).takeIf { isReversed } ?: x
-                scale.at(position = position, star = style.size.toPx(), gap = style.gap.toPx())
+            coroutineScope {
+                launch(start = CoroutineStart.UNDISPATCHED) { trackPreview(preview = preview, scoreAt = scoreAt) }
+                detectTapGestures { position -> choose.value(scoreAt(position.x)) }
             }
         }
     }
@@ -140,31 +152,18 @@ public fun Rating(
     )
 }
 
-private suspend fun PointerInputScope.trackScore(
-    preview: MutableState<Float?>,
-    choose: State<(Float) -> Unit>,
-    scoreAt: (x: Float) -> Float,
-) {
-    awaitPointerEventScope {
-        while (true) {
-            val event = awaitPointerEvent()
-            val change = event.changes.first()
-            val score = scoreAt(change.position.x)
-            when (event.type) {
-                PointerEventType.Enter, PointerEventType.Move -> {
-                    preview.value = score
-                }
-
-                PointerEventType.Exit -> {
-                    preview.value = null
-                }
-
-                PointerEventType.Release -> {
-                    preview.value = null
-                    choose.value(score)
-                }
+private suspend fun PointerInputScope.trackPreview(preview: MutableState<Float?>, scoreAt: (x: Float) -> Float) {
+    try {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent()
+                val change = event.changes.first()
+                val isPointing = event.type in pointingTypes && change.type != PointerType.Touch
+                preview.value = scoreAt(change.position.x).takeIf { isPointing }
             }
         }
+    } finally {
+        preview.value = null
     }
 }
 
@@ -186,7 +185,7 @@ public fun RatingDisplay(
     max: Int = DEFAULT_MAX,
     style: RatingStyle = ratingStyle(),
 ) {
-    val score = value.coerceIn(minimumValue = 0f, maximumValue = max.toFloat())
+    val score = RatingScale(max = max, isHalfAllowed = true).limited(value)
     val described = Modifier.clearAndSetSemantics {
         contentDescription = style.label(score, max)
         role = Role.Image

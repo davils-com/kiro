@@ -60,7 +60,24 @@ class TagSessionTest : FunSpec({
 
         subject.held shouldContainExactly listOf(JVM, JS)
         subject.session.text shouldBe WASM
-        subject.session.said shouldBe "Added: js"
+        subject.session.said shouldBe "Added: js. Not added: wasm"
+    }
+
+    test("keeps every tag of a pasted text that found no place and lets it be corrected") {
+        val subject = TagHarness(initial = listOf(JVM), options = TagsInputOptions(max = 2))
+
+        subject.act { typed("jvm,js,wasm,native") }
+        subject.held shouldContainExactly listOf(JVM, JS)
+        subject.session.text shouldBe "wasm,native"
+        subject.session.said shouldBe "Added: js. Not added: jvm, wasm, native"
+        subject.act { remove(index = 0) }
+        subject.act { typed("wasm,nativ") }
+        subject.held shouldContainExactly listOf(JS)
+        subject.session.text shouldBe "wasm,nativ"
+        subject.act { submit() } shouldBe true
+
+        subject.held shouldContainExactly listOf(JS, WASM)
+        subject.session.text shouldBe "nativ"
     }
 
     test("highlights the last tag on Backspace in the empty input and removes it on the next one") {

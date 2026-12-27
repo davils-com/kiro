@@ -17,6 +17,8 @@
 package com.davils.kiro.ui.components.dial
 
 import androidx.compose.ui.input.key.Key
+import com.davils.kiro.ui.components.primitive.number.fraction
+import com.davils.kiro.ui.components.primitive.number.within
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -57,16 +59,17 @@ internal class DialScale(
     }
 
     fun snapped(value: Float): Float {
-        val turned = (range.start + (value - range.start).mod(span)).takeIf { isWrapping } ?: value
+        val known = value.takeIf { it.isFinite() } ?: value.within(range)
+        val turned = (range.start + (known - range.start).mod(span)).takeIf { isWrapping } ?: known
         val count = ((turned - range.start) / step).roundToInt()
         val stepped = range.start + count * step
         val first = range.start.takeIf { isWrapping && stepped > last } ?: stepped
-        return first.coerceIn(minimumValue = range.start, maximumValue = last)
+        return first.within(range.start..last)
     }
 
     fun fractionOf(value: Float): Float {
         val fraction = (value - range.start) / span
-        return fraction.coerceIn(minimumValue = 0f, maximumValue = 1f)
+        return fraction.fraction()
     }
 
     fun valueAt(fraction: Float): Float = snapped(range.start + fraction * span)

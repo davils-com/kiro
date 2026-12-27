@@ -151,7 +151,7 @@ class AngleSliderTest : FunSpec({
             }
 
             events.joinToString(separator = ", ") shouldBe
-                "change 90.0, commit 90.0, change 180.0, change 270.0, commit 270.0"
+                "change 90.0, commit 90.0, change 270.0, commit 270.0"
         }
 
         test("turns with the keys, by ten steps with Shift and the Page keys, and goes around") {

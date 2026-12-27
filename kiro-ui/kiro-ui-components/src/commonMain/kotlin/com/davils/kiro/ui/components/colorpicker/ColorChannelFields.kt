@@ -21,10 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -39,6 +36,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.davils.kiro.ui.components.field.NamedControl
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.input.InputOptions
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.interaction.isSubmit
+import com.davils.kiro.ui.components.primitive.textfield.BoundDraft
 import com.davils.kiro.ui.components.text.Text
 
 private val steps: Map<Key, Int> = mapOf(Key.DirectionUp to 1, Key.DirectionDown to -1)
@@ -90,34 +90,39 @@ private fun ColorChannelField(
     enabled: Boolean,
     style: ColorPickerStyle,
 ) {
-    var typed by remember { mutableStateOf<String?>(null) }
+    val draft = remember { BoundDraft<Int>() }
+    draft.bind(value = number, isEnabled = enabled)
+    val typed = draft.text
     val taken = { text: String ->
         val entered = text.trim().toIntOrNull()
         entered?.takeIf { count -> count in 0..highest }
     }
     val settle = {
-        if (typed != null) onCommit()
-        typed = null
+        if (draft.text != null) onCommit()
+        draft.drop()
     }
     val step = { count: Int ->
-        typed = null
+        draft.drop()
         onChange((number + count).coerceIn(minimumValue = 0, maximumValue = highest))
         onCommit()
     }
     val keys = Modifier.onPreviewKeyEvent { event ->
-        val isPressed = enabled && event.type == KeyEventType.KeyDown
+        val isPressed = enabled && event.type == KeyEventType.KeyDown && !event.isChord
         val count = steps[event.key]?.takeIf { isPressed }
         val size = style.largeSteps.takeIf { event.isShiftPressed } ?: 1
         count?.let { direction -> step(direction * size) }
-        if (isPressed && event.key == Key.Enter) settle()
+        if (enabled && event.isSubmit) settle()
         count != null
     }
     val settling = Modifier.onFocusChanged { focus -> if (!focus.hasFocus) settle() }
     Input(
         value = typed ?: "$number",
         onValueChange = { entered ->
-            typed = entered
-            taken(entered)?.let(onChange)
+            draft.type(entered)
+            taken(entered)?.let { count ->
+                draft.expect(count)
+                onChange(count)
+            }
         },
         modifier = settling.then(keys),
         enabled = enabled,

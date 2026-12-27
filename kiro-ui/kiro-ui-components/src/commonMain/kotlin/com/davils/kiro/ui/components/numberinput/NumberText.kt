@@ -18,43 +18,26 @@ package com.davils.kiro.ui.components.numberinput
 
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.number.Decimal
-import kotlin.math.abs
-import kotlin.math.floor
 
-private const val SAMPLE: String = "1234.5"
-private const val WHOLE_LIMIT: Double = 1e15
+private const val POINT: String = "."
 
-internal class NumberText(private val decimal: Char, private val grouping: Char?) {
-    constructor(formats: Formats) : this(signs = signsOf(formats))
-
-    private constructor(signs: String) : this(
-        decimal = signs.lastOrNull() ?: '.',
-        grouping = signs.firstOrNull()?.takeIf { signs.length > 1 },
-    )
+internal class NumberText(private val formats: Formats) {
+    private val signs: NumberSigns by lazy { NumberSigns.of(formats) }
 
     fun format(value: Double): String {
-        val isWhole = floor(value) == value && abs(value) < WHOLE_LIMIT
-        val whole = value.toLong()
-        val plain = whole.toString().takeIf { isWhole } ?: value.toString()
-        return plain.replace(oldChar = '.', newChar = decimal)
+        val shown = value.takeUnless { number -> number == 0.0 } ?: 0.0
+        val written = Decimal.ofOrNull("$shown")?.toString() ?: "$shown"
+        return shortened(written).replace(oldValue = POINT, newValue = signs.decimal)
     }
 
-    fun parse(text: String): Double? {
-        val kept = text.filterNot { sign -> sign == grouping || sign.isWhitespace() }
-        val ascii = kept.map { sign -> sign.digitToIntOrNull()?.digitToChar() ?: sign }
-        val plain = ascii.joinToString(separator = "")
-        val number = plain.replace(oldChar = decimal, newChar = '.').toDoubleOrNull()
-        return number?.takeIf { parsed -> parsed.isFinite() }
+    fun parse(text: String): Double? = NumberReader(signs).read(text)
+
+    override fun equals(other: Any?): Boolean = other is NumberText && formats == other.formats
+
+    override fun hashCode(): Int = formats.hashCode()
+
+    private fun shortened(written: String): String {
+        if (POINT !in written || written.any(Char::isLetter)) return written
+        return written.trimEnd('0').removeSuffix(POINT)
     }
-
-    override fun equals(other: Any?): Boolean = other is NumberText && values() == other.values()
-
-    override fun hashCode(): Int = values().hashCode()
-
-    private fun values(): List<Any?> = listOf(decimal, grouping)
-}
-
-private fun signsOf(formats: Formats): String {
-    val sample = formats.number(Decimal.of(SAMPLE))
-    return sample.filterNot { sign -> sign.isDigit() }
 }

@@ -18,21 +18,16 @@ package com.davils.kiro.ui.components.colorpicker
 
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.input.InputOptions
+import com.davils.kiro.ui.components.primitive.interaction.isSubmit
+import com.davils.kiro.ui.components.primitive.textfield.BoundDraft
 
 @Composable
 internal fun ColorHexField(
@@ -44,25 +39,29 @@ internal fun ColorHexField(
     style: ColorPickerStyle,
     modifier: Modifier,
 ) {
-    var typed by remember { mutableStateOf<String?>(null) }
+    val draft = remember { BoundDraft<String>() }
+    draft.bind(value = text.format(color), isEnabled = enabled)
+    val take = { taken: Color ->
+        draft.expect(text.format(taken))
+        onChange(taken)
+    }
     val settle = {
-        val parsed = typed?.let { entered -> text.parse(entered) }
-        parsed?.let(onChange)
+        val typed = draft.text
+        typed?.let { entered -> text.parse(entered) }?.let(take)
         if (typed != null) onCommit()
-        typed = null
+        draft.drop()
     }
     val keys = Modifier.onPreviewKeyEvent { event ->
-        val isEnter = event.key == Key.Enter && event.type == KeyEventType.KeyDown
-        if (isEnter && enabled) settle()
+        if (event.isSubmit && enabled) settle()
         false
     }
     val settling = Modifier.onFocusChanged { focus -> if (!focus.hasFocus) settle() }
     val keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)
     Input(
-        value = typed ?: text.format(color),
+        value = draft.text ?: text.format(color),
         onValueChange = { entered ->
-            typed = entered
-            text.parse(text = entered, isShortAllowed = false)?.let(onChange)
+            draft.type(entered)
+            text.parse(text = entered, isShortAllowed = false)?.let(take)
         },
         modifier = modifier.then(settling).then(keys),
         enabled = enabled,

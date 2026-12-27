@@ -29,24 +29,32 @@ private const val LAST_HOUR: Int = 23
 private const val LAST_MINUTE: Int = 59
 
 internal class DateParts(private val values: Map<DateSegment, Int> = emptyMap()) {
+    val hasWholeYear: Boolean get() = values[DateSegment.Year]?.let { year -> year >= FIRST_YEAR } == true
+
     operator fun get(segment: DateSegment): Int? = values[segment]
 
-    fun with(segment: DateSegment, value: Int?, isFinal: Boolean): DateParts {
+    fun with(segment: DateSegment, value: Int?): DateParts {
         val changed = value?.let { number -> values + (segment to number) } ?: values - segment
-        return DateParts(settled(values = changed, isExact = isFinal))
+        return DateParts(changed)
+    }
+
+    fun put(segment: DateSegment, value: Int): DateParts {
+        val changed = values + (segment to value)
+        val day = changed[DateSegment.Day] ?: return DateParts(changed)
+        return DateParts(changed + (DateSegment.Day to minOf(a = day, b = daysOf(changed))))
     }
 
     fun stepped(segment: DateSegment, count: Int, origin: LocalDateTime): DateParts {
-        val current = values[segment] ?: return with(segment = segment, value = partOf(origin, segment), isFinal = true)
         val range = rangeOf(segment)
+        val current = values[segment]?.coerceIn(range) ?: return put(segment = segment, value = partOf(origin, segment))
         val size = range.last - range.first + 1
         val wrapped = range.first + (current - range.first + count).mod(size)
         val next = (current + count).coerceIn(range).takeIf { segment == DateSegment.Year } ?: wrapped
-        return with(segment = segment, value = next, isFinal = true)
+        return put(segment = segment, value = next)
     }
 
     fun rangeOf(segment: DateSegment): IntRange = when (segment) {
-        DateSegment.Day -> 1..daysOf(values = values, isExact = true)
+        DateSegment.Day -> 1..daysOf(values)
         DateSegment.Month -> 1..MONTHS
         DateSegment.Year -> 1..LAST_YEAR
         DateSegment.Hour -> 0..LAST_HOUR
@@ -58,18 +66,17 @@ internal class DateParts(private val values: Map<DateSegment, Int> = emptyMap())
         return rangeOf(segment)
     }
 
-    fun isComplete(segments: List<DateSegment>): Boolean {
-        val year = values[DateSegment.Year] ?: return false
-        return year >= FIRST_YEAR && segments.all { segment -> segment in values }
-    }
+    fun isFilled(segments: List<DateSegment>): Boolean = segments.all { segment -> segment in values }
+
+    fun isComplete(segments: List<DateSegment>): Boolean = isFilled(segments) && hasWholeYear
 
     fun value(segments: List<DateSegment>): LocalDateTime? {
-        val longest = daysOf(values = values, isExact = true)
-        val day = values[DateSegment.Day]?.takeIf { number -> isComplete(segments) && number <= longest } ?: return null
+        val isInside = values.all { (segment, number) -> number in rangeOf(segment) }
+        if (!isInside || !isComplete(segments)) return null
         return LocalDateTime(
             year = values.getValue(DateSegment.Year),
             month = values.getValue(DateSegment.Month),
-            day = day,
+            day = values.getValue(DateSegment.Day),
             hour = values[DateSegment.Hour] ?: 0,
             minute = values[DateSegment.Minute] ?: 0,
         )
@@ -95,15 +102,9 @@ internal class DateParts(private val values: Map<DateSegment, Int> = emptyMap())
             DateSegment.Minute -> value.minute
         }
 
-        private fun settled(values: Map<DateSegment, Int>, isExact: Boolean): Map<DateSegment, Int> {
-            val day = values[DateSegment.Day] ?: return values
-            val longest = daysOf(values = values, isExact = isExact)
-            return values + (DateSegment.Day to minOf(a = day, b = longest))
-        }
-
-        private fun daysOf(values: Map<DateSegment, Int>, isExact: Boolean): Int {
-            val month = values[DateSegment.Month] ?: return LONGEST_MONTH
-            val year = values[DateSegment.Year]?.takeIf { isExact } ?: LEAP_YEAR
+        private fun daysOf(values: Map<DateSegment, Int>): Int {
+            val month = values[DateSegment.Month]?.takeIf { number -> number in 1..MONTHS } ?: return LONGEST_MONTH
+            val year = values[DateSegment.Year] ?: LEAP_YEAR
             return YearMonth(year = year, month = month).lastDay.day
         }
     }

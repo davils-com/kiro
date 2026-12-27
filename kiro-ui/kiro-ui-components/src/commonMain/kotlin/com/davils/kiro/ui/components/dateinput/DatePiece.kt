@@ -20,9 +20,13 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 internal sealed interface DatePiece {
-    @Immutable
-    data class Field(val segment: DateSegment) : DatePiece
+    val isJoining: Boolean
 
     @Immutable
-    data class Literal(val text: String) : DatePiece
+    data class Field(val segment: DateSegment) : DatePiece {
+        override val isJoining: Boolean get() = false
+    }
+
+    @Immutable
+    data class Literal(val text: String, override val isJoining: Boolean = false) : DatePiece
 }

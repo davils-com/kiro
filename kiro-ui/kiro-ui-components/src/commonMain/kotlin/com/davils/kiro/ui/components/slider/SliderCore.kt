@@ -43,6 +43,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.interaction.TouchClaim
+import com.davils.kiro.ui.components.primitive.interaction.awaitGrip
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 
 @Composable
@@ -116,17 +118,24 @@ private fun Modifier.sliderGestures(
     if (!track.isEnabled) return this
     return pointerInput(track.range, track.step, track.geometry) {
         val thumb = thumbSize.toPx()
+        val claim = TouchClaim(orientation = track.geometry.orientation, isUnclaimedTaken = false)
         awaitEachGesture {
             val down = awaitFirstDown()
-            val target = valueAtPointer(track = track, position = down.position, size = size, thumb = thumb)
-            val index = nearestIndex(values = current(), value = target)
-            onActive(index)
-            onMove(index, target)
-            drag(down.id) { moving ->
-                onMove(index, valueAtPointer(track = track, position = moving.position, size = size, thumb = thumb))
-                moving.consume()
+            awaitGrip(down = down, claim = claim)?.let { grip ->
+                val target = valueAtPointer(track = track, position = grip.position, size = size, thumb = thumb)
+                val index = nearestIndex(values = current(), value = target)
+                try {
+                    onActive(index)
+                    onMove(index, target)
+                    drag(down.id) { moving ->
+                        val next = valueAtPointer(track = track, position = moving.position, size = size, thumb = thumb)
+                        onMove(index, next)
+                        moving.consume()
+                    }
+                } finally {
+                    onActive(null)
+                }
             }
-            onActive(null)
         }
     }
 }

@@ -17,6 +17,8 @@
 package com.davils.kiro.ui.components.slider
 
 import androidx.compose.ui.input.key.Key
+import com.davils.kiro.ui.components.primitive.number.fraction
+import com.davils.kiro.ui.components.primitive.number.within
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -40,16 +42,16 @@ private val mirroredKeys: Map<Key, Key> = mapOf(
 )
 
 internal fun snap(value: Float, range: ClosedFloatingPointRange<Float>, step: Float): Float {
-    val clamped = value.coerceIn(range)
+    val clamped = value.within(range)
     if (step <= 0f) return clamped
     val steps = ((clamped - range.start) / step).roundToInt()
-    return (range.start + steps * step).coerceIn(range)
+    return (range.start + steps * step).within(range)
 }
 
 internal fun fractionOf(value: Float, range: ClosedFloatingPointRange<Float>): Float {
     val span = range.endInclusive - range.start
-    if (span <= 0f) return 0f
-    return ((value - range.start) / span).coerceIn(minimumValue = 0f, maximumValue = 1f)
+    if (!(span > 0f)) return 0f
+    return ((value.within(range) - range.start) / span).fraction()
 }
 
 internal fun valueAt(fraction: Float, range: ClosedFloatingPointRange<Float>): Float =
@@ -65,10 +67,10 @@ internal fun nearestIndex(values: List<Float>, value: Float): Int {
 }
 
 internal fun moved(values: List<Float>, index: Int, value: Float, range: ClosedFloatingPointRange<Float>): List<Float> {
-    val lower = values.getOrNull(index - 1)?.coerceIn(range) ?: range.start
-    val upper = values.getOrNull(index + 1)?.coerceIn(range) ?: range.endInclusive
+    val lower = values.getOrNull(index - 1)?.within(range) ?: range.start
+    val upper = values.getOrNull(index + 1)?.within(range) ?: range.endInclusive
     val updated = values.toMutableList()
-    updated[index] = value.coerceIn(minimumValue = lower, maximumValue = maxOf(a = lower, b = upper))
+    updated[index] = value.within(lower..maxOf(a = lower, b = upper))
     return updated.toList()
 }
 
@@ -86,7 +88,7 @@ internal fun keyTarget(
 internal fun fractionAt(position: Float, length: Float, thumb: Float): Float {
     val travel = length - thumb
     if (travel <= 0f) return 0f
-    return ((position - thumb / 2) / travel).coerceIn(minimumValue = 0f, maximumValue = 1f)
+    return ((position - thumb / 2) / travel).fraction()
 }
 
 private fun keyStepOf(range: ClosedFloatingPointRange<Float>, step: Float): Float {

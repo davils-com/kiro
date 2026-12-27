@@ -17,7 +17,9 @@
 package com.davils.kiro.ui.components.tagsinput
 
 internal class TagEditor(private val options: TagsInputOptions) {
-    fun isSplit(text: String): Boolean = text.any(::isDelimiter)
+    fun isSplit(text: String, before: String): Boolean = text.count(::isDelimiter) > before.count(::isDelimiter)
+
+    fun joined(pieces: List<String>): String = pieces.joinToString(separator = "${options.delimiter}")
 
     fun pieces(text: String): List<String> {
         val parts = text.split(options.delimiter, '\n', '\r')

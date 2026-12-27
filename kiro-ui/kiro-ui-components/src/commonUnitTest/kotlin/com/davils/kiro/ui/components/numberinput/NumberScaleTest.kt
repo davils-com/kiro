@@ -65,4 +65,22 @@ class NumberScaleTest : FunSpec({
         tenths.canStep(value = 0.0, count = -1) shouldBe false
         tenths.canStep(value = null, count = 1) shouldBe true
     }
+
+    test("leaves a number alone while there is none to choose") {
+        val empty = NumberScale(range = 0.0..-1.0)
+        val unknown = NumberScale(range = Double.NaN..1.0)
+
+        empty.settled(value = 5.0).shouldBe(expected = 5.0)
+        empty.canStep(value = 5.0, count = 1) shouldBe false
+        empty.canStep(value = null, count = 1) shouldBe false
+        unknown.canStep(value = 5.0, count = -1) shouldBe false
+    }
+
+    test("starts at the beginning for a value that is no number and stays finite at the ends") {
+        val scale = NumberScale(range = 1.0..Double.POSITIVE_INFINITY, step = 0.1)
+
+        scale.stepped(value = Double.NaN, count = 1).shouldBe(expected = 1.1)
+        scale.settled(value = Double.MAX_VALUE).shouldBe(expected = Double.MAX_VALUE)
+        "${NumberScale(step = 1.0).settled(value = -0.2)}" shouldBe "0.0"
+    }
 })

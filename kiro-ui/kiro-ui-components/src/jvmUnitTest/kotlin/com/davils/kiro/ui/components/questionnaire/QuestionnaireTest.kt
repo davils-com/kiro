@@ -56,6 +56,7 @@ private const val INDICATOR: Float = 0.3f
 private const val TOTAL: Int = 3
 private const val TOOLS: String = "Your tools"
 private const val ROLE: String = "Your role"
+private const val THANKS: String = "Thanks"
 
 private val role = Question(key = QuestionKey("role"), kind = QuestionKind.Single, isRequired = true)
 private val tools = Question(key = QuestionKey("tools"), kind = QuestionKind.Multiple)
@@ -154,15 +155,34 @@ class QuestionnaireTest : FunSpec({
 
                 onNodeWithText("Anything else").assertExists()
                 onNodeWithTag(TAG).performClick()
-                onNodeWithTag(TAG).performTextInput("Thanks")
+                onNodeWithTag(TAG).performTextInput(THANKS)
                 onNodeWithTag(TAG).performKeyInput { pressKey(Key.Enter) }
             }
 
             submitted shouldBe mapOf(
                 role.key to Answer.Single("admin"),
                 tools.key to Answer.Skipped,
-                note.key to Answer.Text("Thanks"),
+                note.key to Answer.Text(THANKS),
             )
+        }
+
+        test("submits a text with the Enter key of the number pad") {
+            val submitted = runRecordingComposeUiTest<Map<QuestionKey, Answer>>(initial = emptyMap()) { record ->
+                setContent {
+                    Themed {
+                        val state = rememberQuestionnaireState(note)
+                        Questionnaire(state = state, onSubmit = { answers -> record(answers) }) {
+                            QuestionnaireItem(key = note.key) { QuestionnaireInput(modifier = Modifier.testTag(TAG)) }
+                            QuestionnaireActions { QuestionnaireSubmit() }
+                        }
+                    }
+                }
+
+                onNodeWithTag(TAG).performTextInput(THANKS)
+                onNodeWithTag(TAG).performKeyInput { pressKey(Key.NumPadEnter) }
+            }
+
+            submitted shouldBe mapOf(note.key to Answer.Text(THANKS))
         }
 
         test("submits from the submit button on the last question") {

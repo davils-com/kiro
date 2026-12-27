@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.number.within
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -54,6 +56,7 @@ internal fun SliderThumb(
     onChange: (Float) -> Unit,
     style: SliderStyle,
 ) {
+    val known = value.within(track.range)
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
     val isFocusVisible by source.collectIsFocusVisibleAsState()
@@ -65,16 +68,16 @@ internal fun SliderThumb(
     val keys = Modifier.onKeyEvent { event ->
         val target = keyTarget(
             key = event.key,
-            value = value,
+            value = known,
             range = track.range,
             step = track.step,
             isReversed = track.geometry.isReversed,
-        )?.takeIf { event.type == KeyEventType.KeyDown }
+        )?.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
         target?.let { next -> onChange(snap(value = next, range = track.range, step = track.step)) }
         target != null
     }
     val semantics = Modifier.semantics {
-        progressBarRangeInfo = ProgressBarRangeInfo(current = value, range = track.range)
+        progressBarRangeInfo = ProgressBarRangeInfo(current = known, range = track.range)
         setProgress { target ->
             onChange(snap(value = target, range = track.range, step = track.step))
             true

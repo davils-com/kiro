@@ -21,15 +21,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.davils.kiro.ui.components.primitive.item.ItemKey
+import com.davils.kiro.ui.components.primitive.item.ItemPlace
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
 
 private const val SEPARATOR: String = ", "
+private const val SENTENCE: String = ". "
 
 @Stable
 internal class TagSession(private var style: TagsInputStyle) {
+    private val marked = ItemPlace()
+
     var text: String by mutableStateOf("")
         private set
 
-    var highlighted: Int? by mutableStateOf(null)
+    var highlighted: Int? by marked::index
+        private set
+
+    val highlightedKey: ItemKey? get() = marked.key
+
+    var keys: List<ItemKey> = emptyList()
         private set
 
     var said: String by mutableStateOf("")
@@ -43,7 +54,7 @@ internal class TagSession(private var style: TagsInputStyle) {
     private var onTagsChange: (List<String>) -> Unit = {}
 
     fun bind(tags: List<String>, editor: TagEditor, style: TagsInputStyle, onTagsChange: (List<String>) -> Unit) {
-        this.tags = tags
+        hold(tags)
         this.editor = editor
         this.style = style
         this.onTagsChange = onTagsChange
@@ -51,7 +62,7 @@ internal class TagSession(private var style: TagsInputStyle) {
 
     fun typed(value: String) {
         highlighted = null
-        if (!editor.isSplit(value)) {
+        if (!editor.isSplit(text = value, before = text)) {
             text = value
             return
         }
@@ -111,7 +122,8 @@ internal class TagSession(private var style: TagsInputStyle) {
         val (next, refused) = editor.merged(tags = tags, pieces = editor.pieces(value))
         val added = next.drop(tags.size)
         commits += 1
-        text = refused.lastOrNull().orEmpty()
+        val missing = refused.filterNot { piece -> piece in next }
+        text = editor.joined(missing.ifEmpty { refused.takeIf { added.isEmpty() }.orEmpty() })
         said = spoken(added = added, refused = refused)
         if (added.isNotEmpty()) change(next)
     }
@@ -119,12 +131,20 @@ internal class TagSession(private var style: TagsInputStyle) {
     private fun spoken(added: List<String>, refused: List<String>): String {
         val taken = style.added(added.joinToString(separator = SEPARATOR)).takeIf { added.isNotEmpty() }
         val denied = style.refused(refused.joinToString(separator = SEPARATOR)).takeIf { refused.isNotEmpty() }
-        return taken ?: denied ?: said
+        val parts = listOfNotNull(taken, denied)
+        return parts.joinToString(separator = SENTENCE).ifEmpty { said }
     }
 
     private fun change(next: List<String>) {
-        tags = next
+        hold(next)
         onTagsChange(next)
+    }
+
+    private fun hold(next: List<String>) {
+        if (next == tags) return
+        tags = next.toList()
+        keys = itemKeysOf(next)
+        marked.bind(keys)
     }
 
     override fun toString(): String = "TagSession(isHighlighting=${highlighted != null})"

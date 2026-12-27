@@ -56,7 +56,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.primitive.interaction.TouchClaim
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
+import com.davils.kiro.ui.components.primitive.interaction.awaitGrip
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
@@ -143,7 +146,7 @@ private fun DialCenter(spec: DialSpec, content: @Composable () -> Unit) {
 }
 
 private fun Modifier.dialKeys(spec: DialSpec, current: Float, onSet: (Float) -> Unit): Modifier = onKeyEvent { event ->
-    val pressed = event.key.takeIf { event.type == KeyEventType.KeyDown }
+    val pressed = event.key.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
     val target = pressed?.let { key ->
         spec.scale.keyTarget(key = key, value = current, largeSteps = spec.largeSteps, isLarge = event.isShiftPressed)
     }
@@ -171,16 +174,21 @@ private suspend fun PointerInputScope.trackDial(
 ) {
     awaitEachGesture {
         val down = awaitFirstDown()
-        val center = Offset(x = size.width / 2f, y = size.height / 2f)
-        var fraction = spec.geometry.fractionAt(position = down.position, center = center)
-        onDrag(true)
-        onMove(spec.scale.valueAt(fraction))
-        drag(down.id) { moving ->
-            val next = spec.geometry.fractionAt(position = moving.position, center = center)
-            fraction = spec.scale.dragged(previous = fraction, next = next)
-            onMove(spec.scale.valueAt(fraction))
-            moving.consume()
+        awaitGrip(down = down, claim = TouchClaim.Plane)?.let { grip ->
+            val center = Offset(x = size.width / 2f, y = size.height / 2f)
+            var fraction = spec.geometry.fractionAt(position = grip.position, center = center)
+            try {
+                onDrag(true)
+                onMove(spec.scale.valueAt(fraction))
+                drag(down.id) { moving ->
+                    val next = spec.geometry.fractionAt(position = moving.position, center = center)
+                    fraction = spec.scale.dragged(previous = fraction, next = next)
+                    onMove(spec.scale.valueAt(fraction))
+                    moving.consume()
+                }
+            } finally {
+                onDrag(false)
+            }
         }
-        onDrag(false)
     }
 }

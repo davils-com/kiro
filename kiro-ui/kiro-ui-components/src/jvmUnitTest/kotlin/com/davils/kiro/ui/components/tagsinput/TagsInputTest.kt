@@ -155,6 +155,17 @@ class TagsInputTest : FunSpec({
             tags shouldContainExactly listOf(listOf(KOTLIN), listOf(KOTLIN, WASM))
         }
 
+        test("turns what is typed into a tag on the Enter key of the number pad") {
+            val tags = runLoggingComposeUiTest<List<String>> { log ->
+                setContent { Themed { Subject(log = log) } }
+
+                type(KOTLIN)
+                press(listOf(Key.NumPadEnter))
+            }
+
+            tags.single() shouldContainExactly listOf(KOTLIN)
+        }
+
         test("splits a pasted text at the delimiter and at line breaks") {
             val tags = runLoggingComposeUiTest<List<String>> { log ->
                 setContent {

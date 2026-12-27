@@ -20,7 +20,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +45,7 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.accessibility.scaledWithText
+import com.davils.kiro.ui.core.layout.naturalWidth
 import com.davils.kiro.ui.icons.IconGraphic
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -82,7 +82,7 @@ public fun <S : CalendarSelection<S>> Calendar(
 ) {
     val month = state.month
     val settings = options.settled()
-    val today = today()
+    val today = rememberCurrentDay()
     val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
     var focused by remember { mutableStateOf<LocalDate?>(null) }
     var requested by remember { mutableStateOf<LocalDate?>(null) }
@@ -96,7 +96,7 @@ public fun <S : CalendarSelection<S>> Calendar(
         }
         target != null
     }
-    val frame = Modifier.width(IntrinsicSize.Max).background(style.container).padding(style.padding)
+    val frame = Modifier.naturalWidth().background(style.container).padding(style.padding)
     Column(
         modifier = modifier.then(frame).semantics { isTraversalGroup = true },
         verticalArrangement = Arrangement.spacedBy(style.sectionGap),

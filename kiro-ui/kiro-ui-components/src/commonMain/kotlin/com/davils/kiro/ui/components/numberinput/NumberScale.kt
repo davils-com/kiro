@@ -29,6 +29,9 @@ private const val TEN: Double = 10.0
  * A number is brought into [range] and onto the nearest step, counted from the start of the range, or from zero when
  * the range has no start.
  *
+ * A range whose start lies above its end, or one with an end that is no number, holds no number at all: a [NumberInput]
+ * with it shows its value and rests until the range holds one again.
+ *
  * @property range the lowest and the highest number; open by default.
  * @property step how far a button or an arrow key changes the number, and the grid a typed number is brought onto.
  * @since 1.0.0
@@ -38,6 +41,8 @@ public class NumberScale(
     public val range: ClosedFloatingPointRange<Double> = Double.NEGATIVE_INFINITY..Double.POSITIVE_INFINITY,
     public val step: Double = 1.0,
 ) {
+    internal val isEmpty: Boolean get() = range.isEmpty()
+
     private val origin: Double get() = range.start.takeIf { start -> start.isFinite() } ?: 0.0
 
     private val decimals: Int get() = maxOf(a = decimalsOf(step), b = decimalsOf(origin))
@@ -55,19 +60,21 @@ public class NumberScale(
         NumberScale(range = range, step = step)
 
     internal fun settled(value: Double): Double {
+        if (isEmpty || value.isNaN()) return value
         val steps = round((value - origin) / step)
         val scale = TEN.pow(decimals)
         val snapped = round((origin + steps * step) * scale) / scale
-        return snapped.coerceIn(minimumValue = range.start, maximumValue = range.endInclusive)
+        val known = snapped.takeIf { number -> number.isFinite() } ?: value
+        return known.coerceIn(minimumValue = range.start, maximumValue = range.endInclusive) + 0.0
     }
 
     internal fun stepped(value: Double?, count: Int): Double {
-        val base = value ?: 0.0.coerceIn(minimumValue = range.start, maximumValue = range.endInclusive)
+        val base = value?.takeUnless { number -> number.isNaN() } ?: settled(value = 0.0)
         return settled(base + step * count)
     }
 
     internal fun canStep(value: Double?, count: Int): Boolean =
-        value == null || stepped(value = value, count = count) != value
+        !isEmpty && (value == null || stepped(value = value, count = count) != value)
 
     override fun equals(other: Any?): Boolean = other is NumberScale && range == other.range && step == other.step
 

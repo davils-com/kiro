@@ -30,9 +30,10 @@ class TagEditorTest : FunSpec({
     val editor = TagEditor(TagsInputOptions())
 
     test("splits a text at the delimiter and at line breaks and drops what is blank") {
-        editor.isSplit(KOTLIN) shouldBe false
-        editor.isSplit("kotlin,") shouldBe true
-        editor.isSplit("kotlin\ncompose") shouldBe true
+        editor.isSplit(text = KOTLIN, before = "") shouldBe false
+        editor.isSplit(text = "kotlin,", before = KOTLIN) shouldBe true
+        editor.isSplit(text = "kotlin\ncompose", before = "") shouldBe true
+        editor.isSplit(text = "wasm,jv", before = "wasm,j") shouldBe false
         editor.pieces(" kotlin, compose ,,\nwasm\r\n") shouldContainExactly listOf(KOTLIN, "compose", WASM)
         TagEditor(TagsInputOptions(delimiter = ';')).pieces("a,b; c") shouldContainExactly listOf("a,b", "c")
     }

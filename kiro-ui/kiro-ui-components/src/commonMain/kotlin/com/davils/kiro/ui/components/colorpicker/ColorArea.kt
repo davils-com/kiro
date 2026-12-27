@@ -50,6 +50,9 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.primitive.interaction.TouchClaim
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.number.fraction
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -82,6 +85,7 @@ internal fun ColorArea(
     val drag = Modifier.colorDrag(
         key = requester,
         enabled = enabled,
+        claim = TouchClaim.Plane,
         onPress = { requester.requestFocus() },
         onMove = { position, area -> change(current.movedTo(position = position, area = area)) },
         onRelease = { commit() },
@@ -108,15 +112,15 @@ private fun HsvColor.movedTo(position: Offset, area: IntSize): HsvColor {
     val saturation = position.x / area.width
     val brightness = 1f - position.y / area.height
     return copy(
-        saturation = saturation.coerceIn(minimumValue = 0f, maximumValue = 1f),
-        value = brightness.coerceIn(minimumValue = 0f, maximumValue = 1f),
+        saturation = saturation.fraction(),
+        value = brightness.fraction(),
     )
 }
 
 private fun Modifier.areaKeys(largeSteps: Int, color: () -> HsvColor, onSet: (HsvColor) -> Unit): Modifier {
     val keys = ColorAreaKeys(largeSteps = largeSteps)
     return onKeyEvent { event ->
-        val pressed = event.key.takeIf { event.type == KeyEventType.KeyDown }
+        val pressed = event.key.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
         val target = pressed?.let { key -> keys.target(key = key, color = color(), isLarge = event.isShiftPressed) }
         target?.let(onSet)
         target != null
@@ -132,7 +136,7 @@ private fun Modifier.areaSemantics(
     stateDescription = style.areaValue(color.saturation, color.value)
     progressBarRangeInfo = ProgressBarRangeInfo(current = color.saturation, range = 0f..1f)
     setProgress { target ->
-        onSet(color.copy(saturation = target.coerceIn(minimumValue = 0f, maximumValue = 1f)))
+        onSet(color.copy(saturation = target.fraction()))
         true
     }
     if (!enabled) disabled()

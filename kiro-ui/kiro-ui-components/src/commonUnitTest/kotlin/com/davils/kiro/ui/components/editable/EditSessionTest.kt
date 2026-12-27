@@ -21,6 +21,7 @@ import io.kotest.matchers.shouldBe
 
 private const val DRAFT: String = "Draft"
 private const val FINAL: String = "Final"
+private const val OTHER: String = "Other"
 
 class EditSessionTest : FunSpec({
     test("starts from the value and hands back a changed draft that is kept") {
@@ -31,7 +32,7 @@ class EditSessionTest : FunSpec({
         session.draft shouldBe DRAFT
         session.draft = FINAL
 
-        session.finish(current = DRAFT, isKept = true, isReturning = true) shouldBe FINAL
+        session.finish(isKept = true, isReturning = true) shouldBe FINAL
         session.isEditing shouldBe false
         session.isReturning shouldBe true
     }
@@ -40,25 +41,41 @@ class EditSessionTest : FunSpec({
         val session = EditSession()
 
         session.begin(DRAFT)
-        session.draft = "Other"
-        session.finish(current = DRAFT, isKept = false, isReturning = false) shouldBe null
+        session.draft = OTHER
+        session.finish(isKept = false, isReturning = false) shouldBe null
         session.isReturning shouldBe false
 
         session.begin(DRAFT)
-        session.finish(current = DRAFT, isKept = true, isReturning = true) shouldBe null
+        session.finish(isKept = true, isReturning = true) shouldBe null
     }
 
     test("ends only once and forgets that the focus returns") {
         val session = EditSession()
 
-        session.finish(current = DRAFT, isKept = true, isReturning = true) shouldBe null
+        session.finish(isKept = true, isReturning = true) shouldBe null
         session.isReturning shouldBe false
 
         session.begin(DRAFT)
         session.draft = FINAL
-        session.finish(current = DRAFT, isKept = true, isReturning = true) shouldBe FINAL
-        session.finish(current = DRAFT, isKept = true, isReturning = true) shouldBe null
+        session.finish(isKept = true, isReturning = true) shouldBe FINAL
+        session.finish(isKept = true, isReturning = true) shouldBe null
         session.returned()
         session.isReturning shouldBe false
+    }
+
+    test("follows a new value and drops what was typed over the old one") {
+        val session = EditSession()
+
+        session.follow(FINAL)
+        session.draft shouldBe ""
+        session.begin(DRAFT)
+        session.follow(FINAL)
+        session.draft shouldBe FINAL
+        session.draft = OTHER
+        session.follow(FINAL)
+        session.draft shouldBe OTHER
+        session.follow(DRAFT)
+        session.draft shouldBe DRAFT
+        session.finish(isKept = true, isReturning = false) shouldBe null
     }
 })

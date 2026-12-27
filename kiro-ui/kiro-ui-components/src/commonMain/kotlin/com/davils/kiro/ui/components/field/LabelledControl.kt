@@ -49,7 +49,7 @@ public fun LabelledControl(
     control: @Composable () -> Unit,
 ) {
     val bond = remember { FieldBond() }
-    bond.label = label
+    bond.given = label
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(style.gap),

@@ -61,6 +61,7 @@ import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.input.InputOptions
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.isSubmit
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.FieldText
 import com.davils.kiro.ui.components.primitive.textfield.TextFieldCore
@@ -74,7 +75,6 @@ import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconGraphic
 
 private val editKeys: Set<Key> = setOf(Key.Enter, Key.NumPadEnter, Key.F2)
-private val submitKeys: Set<Key> = setOf(Key.Enter, Key.NumPadEnter)
 
 /**
  * A text that becomes an input in place, such as the title of a document or the name of a row.
@@ -84,6 +84,10 @@ private val submitKeys: Set<Key> = setOf(Key.Enter, Key.NumPadEnter)
  * same height, padding and text style, so nothing around them moves, and after Enter or Escape the focus is back on the
  * text. With `hasControls` a button beside the text starts editing and two buttons keep and drop it; they are reached
  * with the pointer, the keys above do the same.
+ *
+ * What is typed belongs to the [value] it was typed over: when [value] changes while the text is edited, the input
+ * shows the new text and what was typed is dropped. Give an editable that shows one record after another a `key` of the
+ * record.
  *
  * @param value the text.
  * @param onValueChange called with the new text when an edit is kept and changed it.
@@ -105,11 +109,12 @@ public fun Editable(
     style: EditableStyle = editableStyle(),
 ) {
     val session = remember { EditSession() }
+    session.follow(value)
     val focus = remember { FocusRequester() }
     var width by remember { mutableIntStateOf(0) }
     val begin = { session.begin(value) }
     val leave = { isKept: Boolean, isReturning: Boolean ->
-        val kept = session.finish(current = value, isKept = isKept, isReturning = isReturning)
+        val kept = session.finish(isKept = isKept, isReturning = isReturning)
         if (kept != null) onValueChange(kept)
     }
     LaunchedEffect(key1 = session.isEditing, key2 = session.isReturning) {
@@ -239,7 +244,7 @@ private fun EditableInput(
     LaunchedEffect(Unit) { focus.requestFocus() }
     val keys = Modifier.onPreviewKeyEvent { event ->
         val isDown = event.type == KeyEventType.KeyDown
-        val isSubmit = isDown && event.key in submitKeys
+        val isSubmit = event.isSubmit
         val isCancel = isDown && event.key == Key.Escape
         if (isSubmit || isCancel) onLeave(isSubmit, true)
         isSubmit || isCancel

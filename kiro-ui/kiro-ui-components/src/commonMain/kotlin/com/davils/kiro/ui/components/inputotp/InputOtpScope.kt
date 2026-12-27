@@ -18,7 +18,7 @@ package com.davils.kiro.ui.components.inputotp
 
 /**
  * The scope in which the layout of an [InputOtp] declares its groups of slots and the separators between them, from
- * start to end.
+ * left to right in every language.
  *
  * @since 1.0.0
  */

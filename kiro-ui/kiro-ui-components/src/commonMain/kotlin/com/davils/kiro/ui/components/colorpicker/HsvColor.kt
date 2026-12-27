@@ -19,6 +19,8 @@ package com.davils.kiro.ui.components.colorpicker
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.toArgb
+import com.davils.kiro.ui.components.primitive.number.fraction
+import com.davils.kiro.ui.components.primitive.number.within
 
 private const val FULL_TURN: Float = 360f
 private const val SECTOR: Float = 60f
@@ -28,10 +30,10 @@ private const val BLUE_SECTOR: Float = 4f
 
 internal class HsvColor(val hue: Float, val saturation: Float, val value: Float, val alpha: Float = 1f) {
     fun toColor(): Color = Color.hsv(
-        hue = hue.coerceIn(minimumValue = 0f, maximumValue = FULL_TURN),
-        saturation = saturation.coerceIn(minimumValue = 0f, maximumValue = 1f),
-        value = value.coerceIn(minimumValue = 0f, maximumValue = 1f),
-        alpha = alpha.coerceIn(minimumValue = 0f, maximumValue = 1f),
+        hue = hue.within(0f..FULL_TURN),
+        saturation = saturation.fraction(),
+        value = value.fraction(),
+        alpha = alpha.fraction(),
     )
 
     fun copy(

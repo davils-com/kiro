@@ -212,7 +212,7 @@ class ColorPickerTest : FunSpec({
             }
 
             events.joinToString(separator = ", ") shouldBe
-                "change ff804040, commit ff804040, change ff804040, change ffffffff, commit ffffffff"
+                "change ff804040, commit ff804040, change ffffffff, commit ffffffff"
         }
 
         test("moves the thumb of the area with the keys") {
@@ -377,6 +377,113 @@ class ColorPickerTest : FunSpec({
             }
 
             committed.last() shouldBe Color.Blue
+        }
+    }
+
+    context("typed digits") {
+        test("belong to the color they were typed for") {
+            var color by mutableStateOf(Color.Red)
+            runComposeUiTest {
+                setContent { Themed { ColorPicker(value = color, onValueChange = { next -> color = next }) } }
+
+                val field = onNode(hasSetTextAction())
+                field.performTextReplacement("#0af")
+                color = Color.Blue
+                waitForIdle()
+                field.assert(hasText("#0000FF"))
+                field.performKeyInput { pressKey(Key.Enter) }
+                waitForIdle()
+            }
+
+            color shouldBe Color.Blue
+        }
+
+        test("give way to a swatch that is chosen after them") {
+            var color by mutableStateOf(Color.Red)
+            runComposeUiTest {
+                setContent {
+                    Themed { ColorPicker(value = color, onValueChange = { next -> color = next }, swatches = swatches) }
+                }
+
+                onNode(hasSetTextAction()).performTextReplacement("#0af")
+                onNodeWithContentDescription(BLUE).performClick()
+                waitForIdle()
+                onNode(hasSetTextAction()).assert(hasText("#0000FF"))
+                onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Enter) }
+                waitForIdle()
+            }
+
+            color shouldBe Color.Blue
+        }
+
+        test("are taken with the Enter key of the number pad and dropped when the picker is locked") {
+            var isEnabled by mutableStateOf(true)
+            val events = runLoggingComposeUiTest<Color> { log ->
+                setContent {
+                    Themed {
+                        var color by remember { mutableStateOf(Color.Red) }
+                        ColorPicker(
+                            value = color,
+                            onValueChange = { next -> color = next },
+                            onValueCommit = log,
+                            enabled = isEnabled,
+                            style = colorPickerStyle().copy(channels = ColorChannels.Rgb),
+                        )
+                    }
+                }
+
+                val fields = onAllNodes(hasSetTextAction())
+                fields[0].performTextReplacement("#00f")
+                fields[0].performKeyInput { pressKey(Key.NumPadEnter) }
+                fields[1].performTextReplacement("255")
+                fields[1].performKeyInput { pressKey(Key.NumPadEnter) }
+                fields[1].requestFocus()
+                fields[1].performTextReplacement("7x")
+                isEnabled = false
+                waitForIdle()
+                isEnabled = true
+                waitForIdle()
+                fields[1].assert(hasText("255"))
+                fields[0].requestFocus()
+                fields[0].performTextReplacement("#0f0")
+                isEnabled = false
+                waitForIdle()
+                isEnabled = true
+                waitForIdle()
+                fields[0].assert(hasText("#FF00FF"))
+            }
+
+            events shouldBe listOf(Color.Blue, Color.Magenta)
+        }
+
+        test("leave the arrow keys with Control to the application") {
+            var color by mutableStateOf(Color.Red)
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        ColorPicker(
+                            value = color,
+                            onValueChange = { next -> color = next },
+                            style = colorPickerStyle().copy(channels = ColorChannels.Rgb),
+                        )
+                    }
+                }
+
+                val channel = onAllNodes(hasSetTextAction())[1]
+                val planes = listOf(AREA, HUE).map(::onNodeWithContentDescription)
+                (planes + channel).forEach { node ->
+                    node.requestFocus()
+                    node.performKeyInput {
+                        withKeyDown(Key.CtrlLeft) {
+                            pressKey(Key.DirectionDown)
+                            pressKey(Key.DirectionUp)
+                            pressKey(Key.DirectionLeft)
+                        }
+                    }
+                }
+            }
+
+            color shouldBe Color.Red
         }
     }
 

@@ -50,13 +50,19 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.dial.DialScale
 import com.davils.kiro.ui.components.field.fieldControl
+import com.davils.kiro.ui.components.primitive.interaction.TouchClaim
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.slider.fractionAt
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
 import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
+
+private val trackClaim: TouchClaim =
+    TouchClaim(orientation = Orientation.Horizontal, isUnclaimedTaken = false)
 
 @Composable
 internal fun ColorTrack(
@@ -88,6 +94,7 @@ internal fun ColorTrack(
     val drag = Modifier.colorDrag(
         key = listOf(scale, thumb),
         enabled = enabled,
+        claim = trackClaim,
         onPress = { requester.requestFocus() },
         onMove = { position, area ->
             val fraction = fractionAt(position = position.x, length = area.width.toFloat(), thumb = thumb)
@@ -117,7 +124,7 @@ private fun Modifier.trackKeys(
     value: () -> Float,
     onSet: (Float) -> Unit,
 ): Modifier = onKeyEvent { event ->
-    val pressed = event.key.takeIf { event.type == KeyEventType.KeyDown }
+    val pressed = event.key.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
     val target = pressed?.let { key ->
         scale.keyTarget(key = key, value = value(), largeSteps = largeSteps, isLarge = event.isShiftPressed)
     }

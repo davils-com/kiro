@@ -31,7 +31,10 @@ internal class QuestionnaireContext(
 ) {
     val shortcuts: SnapshotStateMap<Char, String> = mutableStateMapOf()
 
-    fun advance(step: QuestionnaireStep) {
-        if (step is QuestionnaireStep.Submitted) onSubmit(step.answers)
+    fun advance(move: QuestionnaireState.() -> QuestionnaireStep) {
+        val before = state.submissions
+        val step = state.move()
+        val isNew = state.submissions != before
+        if (step is QuestionnaireStep.Submitted && isNew) onSubmit(step.answers)
     }
 }

@@ -17,7 +17,6 @@
 package com.davils.kiro.ui.components.field
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -27,6 +26,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import com.davils.kiro.ui.components.primitive.slot.Held
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.translation.text
 
@@ -58,13 +58,13 @@ public fun Modifier.fieldControl(
     val bond = field.bond
     val activate by rememberUpdatedState(onActivate)
     val focus = remember { FocusRequester() }
-    DisposableEffect(bond) {
-        bond?.onActivate = {
+    val control = remember(focus) {
+        {
             val _ = focus.requestFocus()
             activate()
         }
-        onDispose { bond?.onActivate = null }
     }
+    Held(slot = bond?.controls, value = control)
     val isWrong = isInvalid || field.isInvalid
     val problem = problemOf(isWrong = isWrong, errors = bond?.errors.orEmpty())
     val name = bond?.name ?: fallback
@@ -74,7 +74,7 @@ public fun Modifier.fieldControl(
         value,
         requirement.takeIf { field.isRequired },
         problem,
-        bond?.description,
+        bond?.run { descriptions.current },
     )
     val joined = texts.filterNotNull().joinToString(separator = SEPARATOR)
     val spoken = joined.takeIf { name != null }

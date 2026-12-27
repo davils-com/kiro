@@ -56,11 +56,15 @@ public class QuestionnaireState(public val questions: List<Question>) {
         private set
 
     /**
-     * Whether the questionnaire was submitted with every required question answered.
+     * Whether the questionnaire was submitted with every required question answered. It is taken back by an answer that
+     * changes and by [reopen]; until then the questionnaire does not call its `onSubmit` again.
      *
      * @since 1.0.0
      */
     public var isSubmitted: Boolean by mutableStateOf(false)
+        private set
+
+    internal var submissions: Int = 0
         private set
 
     /**
@@ -112,13 +116,14 @@ public class QuestionnaireState(public val questions: List<Question>) {
 
     /**
      * Gives the answer to a question, replacing an earlier one. An answer that is not empty clears [invalid] for that
-     * question.
+     * question, and one that differs from the earlier one makes a submitted questionnaire ready to be submitted again.
      *
      * @param key the key of the question.
      * @param answer the answer.
      * @since 1.0.0
      */
     public fun answer(key: QuestionKey, answer: Answer) {
+        if (given[key] != answer) isSubmitted = false
         given[key] = answer
         if (invalid == key && !answer.isEmpty) invalid = null
     }
@@ -187,13 +192,14 @@ public class QuestionnaireState(public val questions: List<Question>) {
     public fun skip(): QuestionnaireStep {
         val question = current
         if (question.isRequired) return reject(question)
-        given[question.key] = Answer.Skipped
+        answer(question.key, Answer.Skipped)
         return advance()
     }
 
     /**
      * Submits the questionnaire if every required question has an answer that is not empty. Otherwise the first missing
-     * question becomes the current one and [invalid].
+     * question becomes the current one and [invalid]. Submitting again without a change gives the same step again,
+     * without another call of the `onSubmit` of the questionnaire.
      *
      * @return [QuestionnaireStep.Submitted] with the answers, or [QuestionnaireStep.Invalid] with the missing question.
      * @since 1.0.0
@@ -204,8 +210,19 @@ public class QuestionnaireState(public val questions: List<Question>) {
             index = questions.indexOf(missing)
             return reject(missing)
         }
+        if (!isSubmitted) submissions += 1
         isSubmitted = true
         return QuestionnaireStep.Submitted(answers)
+    }
+
+    /**
+     * Makes a submitted questionnaire ready to be submitted again with the same answers, such as after sending them
+     * failed. Its answers and its current question stay.
+     *
+     * @since 1.0.0
+     */
+    public fun reopen() {
+        isSubmitted = false
     }
 
     private fun isMissing(question: Question): Boolean {

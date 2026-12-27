@@ -43,12 +43,14 @@ class DigitEntryTest : FunSpec({
         full.isDone shouldBe true
     }
 
-    test("starts over with a digit that does not fit behind the ones before") {
+    test("keeps every digit that was typed, inside of the range or not") {
         val entry = entryOf(range = days, digits = thirtyFive)
+        val zeros = entryOf(range = days, digits = listOf(0, 0))
 
-        entry.buffer shouldBe "5"
-        entry.value.shouldBe(expected = 5)
+        entry.value.shouldBe(expected = 35)
         entry.isDone shouldBe true
+        zeros.value shouldBe 0
+        zeros.isDone shouldBe true
     }
 
     test("holds no number for a zero below the range and takes a leading zero") {

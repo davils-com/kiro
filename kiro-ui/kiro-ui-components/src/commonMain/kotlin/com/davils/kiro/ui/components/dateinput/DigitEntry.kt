@@ -19,21 +19,20 @@ package com.davils.kiro.ui.components.dateinput
 private const val BASE: Int = 10
 
 internal class DigitEntry(val buffer: String, private val range: IntRange) {
-    private val number: Int? get() = buffer.toIntOrNull()
+    private val width: Int get() = range.last.toString().length
 
-    val value: Int? get() = number?.takeIf { typed -> typed in range }
+    private val number: Int? get() = buffer.toIntOrNull()
 
     val isDone: Boolean
         get() {
-            val typed = value ?: return false
-            return buffer.length == widthOf(range) || typed * BASE > range.last
+            val typed = number ?: return false
+            return buffer.length == width || typed * BASE > range.last
         }
+
+    val value: Int? get() = number?.takeIf { typed -> typed in range || isDone }
 
     fun typed(digit: Int): DigitEntry {
         val joined = buffer + digit
-        val isFitting = joined.length <= widthOf(range) && joined.toInt() <= range.last
-        return DigitEntry(buffer = joined.takeIf { isFitting } ?: digit.toString(), range = range)
+        return DigitEntry(buffer = joined.takeIf { joined.length <= width } ?: digit.toString(), range = range)
     }
-
-    private fun widthOf(range: IntRange): Int = range.last.toString().length
 }

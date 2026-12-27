@@ -26,15 +26,12 @@ private val origin: LocalDateTime = LocalDateTime(year = 2026, month = 12, day =
 private fun partsOf(year: Int?, month: Int?, day: Int?): DateParts {
     val values = listOf(DateSegment.Year to year, DateSegment.Month to month, DateSegment.Day to day)
     return values.fold(DateParts()) { parts, (segment, value) ->
-        parts.with(segment = segment, value = value, isFinal = true)
+        parts.with(segment = segment, value = value)
     }
 }
 
 private fun DateParts.after(segment: DateSegment, count: Int): Int? =
     stepped(segment = segment, count = count, origin = origin)[segment]
-
-private fun DateParts.dayAfter(day: Int, isFinal: Boolean): Int? =
-    with(segment = DateSegment.Day, value = day, isFinal = isFinal)[DateSegment.Day]
 
 class DatePartsTest : FunSpec({
     test("holds no value until every part is filled") {
@@ -80,21 +77,31 @@ class DatePartsTest : FunSpec({
         val february = partsOf(year = 2026, month = 2, day = null)
         val leap = partsOf(year = 2028, month = 2, day = null)
         val january = partsOf(year = 2026, month = 1, day = 31)
-        val april = january.with(segment = DateSegment.Month, value = 4, isFinal = true)
+        val april = january.put(segment = DateSegment.Month, value = 4)
+        val typed = january.with(segment = DateSegment.Month, value = 4)
 
         february.rangeOf(DateSegment.Day) shouldBe IntRange(start = 1, endInclusive = 28)
         leap.rangeOf(DateSegment.Day).last.shouldBe(expected = 29)
-        february.dayAfter(day = 31, isFinal = true).shouldBe(expected = 28)
-        february.dayAfter(day = 31, isFinal = false).shouldBe(expected = 29)
         april[DateSegment.Day].shouldBe(expected = 30)
+        typed[DateSegment.Day].shouldBe(expected = 31)
+        typed.value(date) shouldBe null
+        typed.after(segment = DateSegment.Day, count = -1).shouldBe(expected = 29)
         february.typingRangeOf(DateSegment.Day) shouldBe IntRange(start = 1, endInclusive = 31)
         february.typingRangeOf(DateSegment.Month) shouldBe IntRange(start = 1, endInclusive = 12)
+    }
+
+    test("holds no date with a month that does not exist") {
+        val parts = partsOf(year = 2026, month = 13, day = 31)
+
+        parts.value(date) shouldBe null
+        parts.rangeOf(DateSegment.Day).last.shouldBe(expected = 31)
+        parts.after(segment = DateSegment.Month, count = -1).shouldBe(expected = 11)
     }
 
     test("empties a part and limits hours and minutes") {
         val parts = partsOf(year = 2026, month = 12, day = 24)
 
-        parts.with(segment = DateSegment.Day, value = null, isFinal = true)[DateSegment.Day] shouldBe null
+        parts.with(segment = DateSegment.Day, value = null)[DateSegment.Day] shouldBe null
         parts.rangeOf(DateSegment.Hour) shouldBe IntRange(start = 0, endInclusive = 23)
         parts.rangeOf(DateSegment.Minute) shouldBe IntRange(start = 0, endInclusive = 59)
         parts.rangeOf(DateSegment.Year) shouldBe IntRange(start = 1, endInclusive = 9999)

@@ -23,9 +23,10 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -34,6 +35,9 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.input.Input
+import com.davils.kiro.ui.components.primitive.interaction.submitKeys
+import com.davils.kiro.ui.components.primitive.item.ItemKey
+import com.davils.kiro.ui.components.primitive.item.KeyPress
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 
@@ -56,11 +60,17 @@ public fun QuestionnaireInput(modifier: Modifier = Modifier, placeholder: String
     val state = context.state
     val key = state.current.key
     val text = (state.answerOf(key) as? Answer.Text)?.text.orEmpty()
-    val submit = Modifier.onPreviewKeyEvent { event ->
-        val isEnter = event.type == KeyEventType.KeyDown && event.key == Key.Enter
-        if (isEnter) context.advance(state.next())
-        isEnter
-    }
+    val press = remember { KeyPress() }
+    val submit = Modifier
+        .onFocusChanged { focus -> press.follow(focus.hasFocus) }
+        .onPreviewKeyEvent { event ->
+            val isEnter = event.key in submitKeys
+            val question = ItemKey(value = key, occurrence = 0)
+            if (isEnter && event.type == KeyEventType.KeyDown) press.press(key = event.key, target = question)
+            val isReleased = isEnter && event.type == KeyEventType.KeyUp && press.release(event.key) == question
+            if (isReleased) context.advance(QuestionnaireState::next)
+            isEnter
+        }
     Input(
         value = text,
         onValueChange = { typed -> state.answer(key, Answer.Text(typed)) },
@@ -145,7 +155,7 @@ public fun QuestionnaireSkip(
     val context = questionnaire()
     if (context.state.current.isRequired) return
     Button(
-        onClick = { context.advance(context.state.skip()) },
+        onClick = { context.advance(QuestionnaireState::skip) },
         modifier = modifier,
         variant = variant,
         size = size,
@@ -173,7 +183,7 @@ public fun QuestionnaireNext(
     val context = questionnaire()
     if (context.state.isLast) return
     Button(
-        onClick = { context.advance(context.state.next()) },
+        onClick = { context.advance(QuestionnaireState::next) },
         modifier = modifier,
         variant = variant,
         size = size,
@@ -182,7 +192,8 @@ public fun QuestionnaireNext(
 
 /**
  * Shows a button that submits a [Questionnaire] and hands its answers to its `onSubmit`, or moves to the first required
- * question that is missing its answer. It is only shown on the last question.
+ * question that is missing its answer. It is only shown on the last question, and disabled once the questionnaire is
+ * submitted, until an answer changes or [QuestionnaireState.reopen] is called.
  *
  * @param modifier the modifier of the button.
  * @param text the text of the button; its default comes from the labels of the theme's questionnaire style.
@@ -201,8 +212,9 @@ public fun QuestionnaireSubmit(
     val context = questionnaire()
     if (!context.state.isLast) return
     Button(
-        onClick = { context.advance(context.state.submit()) },
+        onClick = { context.advance(QuestionnaireState::submit) },
         modifier = modifier,
+        enabled = !context.state.isSubmitted,
         variant = variant,
         size = size,
     ) { Text(text) }

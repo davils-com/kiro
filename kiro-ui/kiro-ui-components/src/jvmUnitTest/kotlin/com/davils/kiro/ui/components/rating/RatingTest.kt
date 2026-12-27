@@ -18,6 +18,7 @@ package com.davils.kiro.ui.components.rating
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
@@ -202,6 +204,34 @@ class RatingTest : FunSpec({
             }
 
             scores shouldBe emptyList()
+        }
+
+        test("shows its own score again when it is disabled under the pointer") {
+            runComposeUiTest {
+                var isEnabled by mutableStateOf(true)
+                setContent {
+                    Themed {
+                        val plain = ratingStyle(RatingSize.Default)
+                        val changed = plain.copy(size = 40.dp, gap = 0.dp, filledColor = Color.Red, disabledAlpha = 1f)
+                        Rating(
+                            value = 0f,
+                            onValueChange = {},
+                            modifier = Modifier.testTag(TAG),
+                            max = 2,
+                            enabled = isEnabled,
+                            style = changed,
+                        )
+                    }
+                }
+                val node = onNodeWithTag(TAG)
+                node.performMouseInput { moveTo(Offset(x = FIRST_HEART.toFloat(), y = MIDDLE)) }
+                node.captureToImage().toPixelMap()[FIRST_HEART, ROW] shouldBe Color.Red
+
+                isEnabled = false
+                waitForIdle()
+
+                node.captureToImage().toPixelMap()[FIRST_HEART, ROW].alpha shouldBe 0f
+            }
         }
 
         test("draws a changed style: icon, size and colors") {

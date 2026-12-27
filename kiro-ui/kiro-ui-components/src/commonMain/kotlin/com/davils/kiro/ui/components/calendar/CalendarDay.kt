@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -42,6 +41,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.interaction.rememberFocusGate
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
@@ -62,6 +63,7 @@ internal fun CalendarDay(
 ) {
     val source = remember { MutableInteractionSource() }
     val requester = remember { FocusRequester() }
+    val gate = rememberFocusGate()
     LaunchedEffect(cell.isFocusRequested) { if (cell.isFocusRequested) requester.requestFocus() }
     val state = source.collectInteractionState(isDisabled = cell.isDisabled)
     val colors = dayColorsOf(cell = cell, style = style.day).animate(state = state, animation = style.colorAnimation)
@@ -72,7 +74,9 @@ internal fun CalendarDay(
             color = style.day.rangeContainer,
         )
     } ?: Modifier
-    val keys = Modifier.onKeyEvent { event -> event.type == KeyEventType.KeyDown && onKey(event.key) }
+    val keys = Modifier.onKeyEvent { event ->
+        event.type == KeyEventType.KeyDown && !event.isChord && onKey(event.key)
+    }
     val described = Modifier.semantics {
         contentDescription = label
         selected = cell.role != DayRole.None
@@ -93,7 +97,7 @@ internal fun CalendarDay(
                 .focusRequester(requester)
                 .onFocusChanged { focus -> if (focus.isFocused) onFocused() }
                 .then(keys)
-                .focusProperties { canFocus = cell.isTabbable }
+                .then(gate.item(cell.isTabbable))
                 .hoverable(interactionSource = source, enabled = !cell.isDisabled)
                 .pressableCursor(enabled = !cell.isDisabled)
                 .focusAnchor()
@@ -102,7 +106,7 @@ internal fun CalendarDay(
                     indication = null,
                     enabled = !cell.isDisabled,
                     role = Role.Button,
-                    onClick = onSelect,
+                    onClick = gate.first(onSelect),
                 ),
             contentAlignment = Alignment.Center,
         ) {

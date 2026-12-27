@@ -20,6 +20,8 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val NIGHT: String = "Night shift"
+private const val SUBMISSIONS: Int = 3
 private const val ADMIN: String = "admin"
 
 private val role = Question(key = QuestionKey("role"), kind = QuestionKind.Single, isRequired = true)
@@ -118,6 +120,23 @@ class QuestionnaireStateTest : FunSpec({
             state.invalid shouldBe role.key
             state.answer(QuestionKey("other"), Answer.Text("x"))
             state.invalid shouldBe role.key
+        }
+
+        test("are submitted again after a change or once the questionnaire is reopened") {
+            val state = QuestionnaireState(listOf(role.copy(kind = QuestionKind.Text, isRequired = false)))
+
+            state.submit()
+            state.submit()
+            state.submissions shouldBe 1
+            state.answer(role.key, Answer.Text(NIGHT))
+            state.isSubmitted shouldBe false
+            state.submit()
+            state.answer(role.key, Answer.Text(NIGHT))
+            state.isSubmitted shouldBe true
+            state.reopen()
+            state.isSubmitted shouldBe false
+            state.submit() shouldBe QuestionnaireStep.Submitted(mapOf(role.key to Answer.Text(NIGHT)))
+            state.submissions shouldBe SUBMISSIONS
         }
     }
 })

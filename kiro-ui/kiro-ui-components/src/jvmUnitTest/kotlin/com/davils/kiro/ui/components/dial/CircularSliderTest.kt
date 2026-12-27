@@ -164,7 +164,7 @@ class CircularSliderTest : FunSpec({
             }
 
             events.joinToString(separator = ", ") shouldBe
-                "change 50.0, commit 50.0, change 83.0, change 100.0, commit 100.0"
+                "change 50.0, commit 50.0, change 100.0, commit 100.0"
         }
 
         test("changes the value with the keys in the steps of its scale") {

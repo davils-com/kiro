@@ -18,13 +18,15 @@ package com.davils.kiro.ui.components.questionnaire
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.davils.kiro.ui.components.primitive.slot.Slot
 
 internal val LocalQuestionnaireItem = staticCompositionLocalOf<QuestionnaireItemContext?> { null }
 
 @Stable
 internal class QuestionnaireItemContext(val question: Question) {
-    var hasDescription: Boolean by mutableStateOf(false)
+    val descriptions: Slot<Unit> = Slot()
+
+    val hasDescription: Boolean get() = descriptions.isTaken
 }

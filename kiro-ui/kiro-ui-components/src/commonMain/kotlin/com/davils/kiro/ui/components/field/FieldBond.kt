@@ -20,16 +20,20 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.davils.kiro.ui.components.primitive.slot.Slot
 
 @Stable
 internal class FieldBond {
-    var label: String? by mutableStateOf(null)
-    var title: String? by mutableStateOf(null)
-    var description: String? by mutableStateOf(null)
-    var errors: List<String> by mutableStateOf(emptyList())
-    var onActivate: (() -> Unit)? by mutableStateOf(null)
+    var given: String? by mutableStateOf(null)
+    val labels: Slot<String> = Slot()
+    val titles: Slot<String> = Slot()
+    val descriptions: Slot<String> = Slot()
+    val problems: Slot<List<String>> = Slot()
+    val controls: Slot<() -> Unit> = Slot()
 
-    val name: String? get() = label ?: title
+    val name: String? get() = labels.current ?: given ?: titles.current
 
-    override fun toString(): String = "FieldBond(isBound=${onActivate != null})"
+    val errors: List<String> get() = problems.all.flatten().distinct()
+
+    override fun toString(): String = "FieldBond(isBound=${controls.isTaken})"
 }

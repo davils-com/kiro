@@ -334,5 +334,50 @@ class EditableTest : FunSpec({
 
             titles shouldBe emptyList()
         }
+
+        test("follows a new text of the caller and reports nothing for what nobody typed") {
+            var title by mutableStateOf(TITLE)
+            val titles = runLoggingComposeUiTest<String> { log ->
+                setContent {
+                    Themed {
+                        Column {
+                            Editable(value = title, onValueChange = log, modifier = Modifier.testTag(TAG))
+                            Box(modifier = Modifier.size(24.dp).testTag(OTHER).focusable())
+                        }
+                    }
+                }
+
+                onNodeWithTag(TAG).performClick()
+                waitForIdle()
+                title = RENAMED
+                waitForIdle()
+                onNode(hasSetTextAction()).assertTextEquals(RENAMED)
+                onNodeWithTag(OTHER).requestFocus()
+                waitForIdle()
+                onNodeWithTag(TAG).performClick()
+                waitForIdle()
+                title = TITLE
+                waitForIdle()
+                press(Key.Enter)
+            }
+
+            titles.shouldBeEmpty()
+        }
+
+        test("drops what was typed over another text") {
+            var title by mutableStateOf(TITLE)
+            val titles = runLoggingComposeUiTest<String> { log ->
+                setContent { Themed { Editable(value = title, onValueChange = log, modifier = Modifier.testTag(TAG)) } }
+
+                onNodeWithTag(TAG).performClick()
+                type("Draft")
+                title = RENAMED
+                waitForIdle()
+                onNode(hasSetTextAction()).assertTextEquals(RENAMED)
+                press(Key.Enter)
+            }
+
+            titles.shouldBeEmpty()
+        }
     }
 })

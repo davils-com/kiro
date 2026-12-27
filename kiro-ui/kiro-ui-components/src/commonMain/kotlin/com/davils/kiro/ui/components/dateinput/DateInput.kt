@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.calendar.LocalClock
 import com.davils.kiro.ui.components.calendar.LocalTimeZone
+import com.davils.kiro.ui.components.direction.Direction
 import com.davils.kiro.ui.components.field.LocalField
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.field.isWrongInField
@@ -75,13 +76,21 @@ private val midnight: LocalTime = LocalTime(hour = 0, minute = 0)
  * A field for a date that is typed part by part: the day, the month and the year.
  *
  * Every part is a spin button of its own. The arrow keys up and down step a part and start over at its end, a digit
- * fills it and moves on to the next part once no further digit fits, Backspace empties it, and the arrow keys left and
- * right move between the parts. The order of the parts and what stands between them follow the language of the theme.
- * The value is `null` until every part is filled; a date outside of [min] and [max] is `null` as well and shows the
- * invalid state. To pick a date from a calendar use a date picker.
+ * fills it and moves on to the next part once no further digit fits, a separator such as `.`, `/` or `-` moves on from
+ * a part that is begun, Backspace empties a part, and the arrow keys left and right move between the parts. The order
+ * of the parts, what stands between them and the side they are on follow the language of the theme.
+ *
+ * What is typed is never changed: the value is `null` until every part is filled, and a date that does not exist, such
+ * as the 31st of February, one before the year 1000 or one outside of [min] and [max] stays as it was typed, is `null`
+ * as well and shows the invalid state. A year has four digits, so `26` is the year 26 and not 2026.
+ *
+ * The parts belong to the [value]: another one than the field reported replaces what is typed. Two records that both
+ * have no date look alike to the field, so give a field that shows one record after another a `key` of the record. To
+ * pick a date from a calendar use a date picker.
  *
  * @param value the date, or `null` while it is not complete.
- * @param onValueChange called with the date once every part is filled, and with `null` when a part is emptied.
+ * @param onValueChange called with the date once every part is filled, and with `null` when a part is emptied or the
+ * parts are no date the field takes.
  * @param modifier the modifier of the field.
  * @param min the earliest date the field takes, or `null` for no limit.
  * @param max the latest date the field takes, or `null` for no limit.
@@ -156,7 +165,8 @@ public fun DateTimeInput(
     )
     val entry = remember { DateEntry(frame) }
     entry.bind(value = value, frame = frame)
-    val focus = remember(layout) { SegmentFocus(layout.segments) }
+    val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val focus = remember(layout, isReversed) { SegmentFocus(layout = layout, isReversed = isReversed) }
     val source = remember { MutableInteractionSource() }
     val isWrong = isWrongInField(isInvalid) || entry.isRefused
     val state = source.collectFieldState(isDisabled = !enabled, isInvalid = isWrong)
@@ -185,11 +195,36 @@ public fun DateTimeInput(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.content) {
-            layout.pieces.forEach { piece ->
+            layout.runs.forEach { run ->
+                DateRunView(
+                    run = run,
+                    entry = entry,
+                    look = SegmentLook(layout = layout, style = style, isInvalid = isWrong),
+                    focus = focus,
+                    enabled = enabled,
+                    source = source,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DateRunView(
+    run: List<DatePiece>,
+    entry: DateEntry,
+    look: SegmentLook,
+    focus: SegmentFocus,
+    enabled: Boolean,
+    source: MutableInteractionSource,
+) {
+    Direction(LayoutDirection.Ltr) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            run.forEach { piece ->
                 DatePieceView(
                     piece = piece,
                     entry = entry,
-                    look = SegmentLook(layout = layout, style = style, isInvalid = isWrong),
+                    look = look,
                     focus = focus,
                     enabled = enabled,
                     source = source,
@@ -243,9 +278,8 @@ private fun DateSegmentView(
     val style = look.style
     val number = entry.parts[segment]
     val isFocused = entry.focused == segment
-    val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val keys = remember(segment, entry, focus, isReversed) {
-        SegmentKeys(segment = segment, entry = entry, focus = focus, isReversed = isReversed)
+    val keys = remember(segment, entry, focus) {
+        SegmentKeys(segment = segment, entry = entry, focus = focus, separators = look.layout.separators)
     }
     val name = listOfNotNull(LocalField.current.bond?.name, style.segmentLabel(segment))
     val range = entry.parts.rangeOf(segment)
