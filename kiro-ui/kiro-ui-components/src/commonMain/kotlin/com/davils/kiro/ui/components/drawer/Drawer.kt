@@ -45,6 +45,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -84,9 +85,10 @@ private const val ANSWER_FRAMES: Int = 2
  *
  * A drawer at the top or bottom edge opens to the first snap point of the style, a fraction of the height of the window
  * less the edge inset, and can be dragged between the snap points; dragged far enough below the first one, it asks to
- * be closed. A drawer at the start or end edge takes a fraction of the width of the window and asks to be closed when
- * it is dragged further than the dismiss fraction of its width. With a [size] the drawer has only that one. A click on
- * the scrim and the Escape key ask to close it too.
+ * be closed. With more than one snap point its handle takes the focus: the arrow keys, Home and End move the drawer
+ * between them, and a screen reader does the same. A drawer at the start or end edge takes a fraction of the width of
+ * the window and asks to be closed when it is dragged further than the dismiss fraction of its width. With a [size] the
+ * drawer has only that one. A click on the scrim and the Escape key ask to close it too.
  *
  * @param open whether the drawer is shown.
  * @param onOpenChange called with `false` when the drawer asks to be closed.
@@ -201,7 +203,10 @@ private fun EdgeDrawer(
         },
     )
     LaunchedEffect(isOpen) { if (isOpen && snaps.isAway) snaps.rest(spring) }
-    val handle: @Composable () -> Unit = { DrawerHandle(isVertical = true, style = style) }
+    val handle: @Composable () -> Unit = {
+        if (snaps.isAdjustable) DrawerSnapHandle(snaps = snaps, physical = physical, style = style)
+        if (!snaps.isAdjustable) DrawerHandle(isVertical = true, style = style, color = style.handleColor)
+    }
     Column(
         modifier = modifier.then(
             Modifier
@@ -248,7 +253,9 @@ private fun SideDrawer(
     )
     LaunchedEffect(isOpen) { if (isOpen) rest() }
     val isFirst = isHandleFirst(physical) != (LocalLayoutDirection.current == LayoutDirection.Rtl)
-    val handle: @Composable () -> Unit = { DrawerHandle(isVertical = false, style = style) }
+    val handle: @Composable () -> Unit = {
+        DrawerHandle(isVertical = false, style = style, color = style.handleColor)
+    }
     Row(
         modifier = modifier.then(
             Modifier
@@ -281,11 +288,11 @@ private fun Modifier.snapped(snaps: DrawerSnaps, inset: Dp): Modifier = layout {
 }
 
 @Composable
-private fun DrawerHandle(isVertical: Boolean, style: DrawerStyle) {
+internal fun DrawerHandle(isVertical: Boolean, style: DrawerStyle, color: Color, modifier: Modifier = Modifier) {
     val area = handleAreaOf(isVertical = isVertical, style = style)
     val bar = handleBarOf(isVertical = isVertical, style = style)
-    Box(modifier = area, contentAlignment = Alignment.Center) {
-        Box(modifier = bar.background(color = style.handleColor, shape = CircleShape))
+    Box(modifier = modifier.then(area), contentAlignment = Alignment.Center) {
+        Box(modifier = bar.background(color = color, shape = CircleShape))
     }
 }
 

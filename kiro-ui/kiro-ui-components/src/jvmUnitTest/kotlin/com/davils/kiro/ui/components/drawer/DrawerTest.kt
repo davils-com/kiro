@@ -65,6 +65,7 @@ class DrawerTest : FunSpec({
             style.handleLength shouldBe light.spacing(steps = 24f)
             style.handleThickness shouldBe light.spacing(steps = 1f)
             style.handleColor shouldBe light.colors.fill.soft
+            style.handleFocusColor shouldBe light.colors.stroke.focus
             style.dismissFraction shouldBe QUARTER
             style.snapPoints shouldBe listOf(HALF, 1f)
         }

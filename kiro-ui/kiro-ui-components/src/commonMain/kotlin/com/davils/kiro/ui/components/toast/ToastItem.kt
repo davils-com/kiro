@@ -43,7 +43,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,6 +54,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.motion.turnBy
+import com.davils.kiro.ui.components.primitive.overlay.inputGate
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
@@ -72,7 +72,6 @@ import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconGraphic
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
-import kotlinx.coroutines.delay
 import kotlin.time.Duration
 
 private const val FULL_TURN: Float = 360f
@@ -80,13 +79,13 @@ private const val FULL_TURN: Float = 360f
 @Composable
 internal fun ToastItem(
     toast: Toast,
-    isPaused: Boolean,
+    life: ToastLife,
+    isLeaving: () -> Boolean,
     options: ToastOptions,
     onDismiss: () -> Unit,
     style: ToastStyle,
     modifier: Modifier,
 ) {
-    val remaining = rememberTimer(toast = toast, isPaused = isPaused, style = style, onDone = onDismiss)
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
     var hasFocus by remember { mutableStateOf(false) }
@@ -103,20 +102,25 @@ internal fun ToastItem(
                     .onFocusChanged { focus -> hasFocus = focus.hasFocus }
                     .focusAnchor()
                     .focusable(interactionSource = source)
-                    .announced(text = spokenOf(toast), urgency = urgencyOf(toast.type)),
+                    .then(speechOf(toast = toast, life = life))
+                    .inputGate(isClosed = isLeaving()),
             ),
         ) {
-            ToastBody(toast = toast, status = status, onDismiss = onDismiss, style = style)
+            ToastBody(toast = toast, status = status, style = style) { action ->
+                if (!isLeaving()) {
+                    action.onClick()
+                    onDismiss()
+                }
+            }
             val isCloseShown = toast.isDismissible && (options.isCloseButtonShown || isHovered || hasFocus)
             if (isCloseShown) {
                 CloseButton(style = style, modifier = Modifier.align(Alignment.TopEnd), onClick = onDismiss)
             }
-            val duration = toast.duration
-            if (options.isTimerShown && duration != null) {
-                ToastTimerBar(
-                    remaining = remaining.value.toFloat() / duration.inWholeMilliseconds,
-                    height = style.timerHeight,
-                    color = style.timerColor,
+            toast.duration?.takeIf { options.isTimerShown }?.let { duration ->
+                RemainingTime(
+                    duration = duration,
+                    life = life,
+                    style = style,
                     modifier = Modifier.align(Alignment.BottomStart),
                 )
             }
@@ -125,7 +129,17 @@ internal fun ToastItem(
 }
 
 @Composable
-private fun ToastBody(toast: Toast, status: StatusColor?, onDismiss: () -> Unit, style: ToastStyle) {
+private fun RemainingTime(duration: Duration, life: ToastLife, style: ToastStyle, modifier: Modifier) {
+    ToastTimerBar(
+        remaining = life.remaining.toFloat() / duration.inWholeMilliseconds,
+        height = style.timerHeight,
+        color = style.timerColor,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun ToastBody(toast: Toast, status: StatusColor?, style: ToastStyle, onAct: (ToastAction) -> Unit) {
     Row(
         modifier = Modifier.padding(style.padding),
         horizontalArrangement = Arrangement.spacedBy(style.gap),
@@ -144,25 +158,16 @@ private fun ToastBody(toast: Toast, status: StatusColor?, onDismiss: () -> Unit,
             toast.description?.let { description -> Text(text = description, style = style.descriptionStyle) }
             toast.progress?.let { progress -> ToastProgressBar(progress = progress, style = style) }
         }
-        toast.action?.let { action -> ToastActionButton(action = action, style = style.action, onDismiss = onDismiss) }
+        toast.action?.let { action -> ToastActionButton(action = action, style = style.action) { onAct(action) } }
     }
 }
 
 @Composable
-private fun rememberTimer(toast: Toast, isPaused: Boolean, style: ToastStyle, onDone: () -> Unit): State<Long> {
-    val remaining = remember(toast.id, toast.duration) {
-        mutableLongStateOf(toast.duration?.inWholeMilliseconds ?: Long.MAX_VALUE)
-    }
-    val hasTimer = toast.duration != null
-    LaunchedEffect(toast.id, toast.duration, isPaused) {
-        val tick = style.tick.inWholeMilliseconds
-        while (hasTimer && !isPaused && remaining.longValue > 0) {
-            delay(tick)
-            remaining.longValue -= tick
-        }
-        if (hasTimer && remaining.longValue <= 0) onDone()
-    }
-    return remaining
+private fun speechOf(toast: Toast, life: ToastLife): Modifier {
+    val text = spokenOf(toast)
+    val isNews = remember(life, text) { life.isNews(text) }
+    if (!isNews) return Modifier
+    return Modifier.announced(text = text, urgency = urgencyOf(toast.type))
 }
 
 private fun spokenOf(toast: Toast): String = listOfNotNull(toast.title, toast.description).joinToString(separator = " ")
@@ -238,14 +243,11 @@ private fun spinning(period: Duration): State<Float> {
 }
 
 @Composable
-private fun ToastActionButton(action: ToastAction, style: ToastActionStyle, onDismiss: () -> Unit) {
+private fun ToastActionButton(action: ToastAction, style: ToastActionStyle, onClick: () -> Unit) {
     val click = Modifier
         .pressableCursor()
         .focusAnchor()
-        .clickable(role = Role.Button) {
-            action.onClick()
-            onDismiss()
-        }
+        .clickable(role = Role.Button, onClick = onClick)
     Box(
         modifier = Modifier
             .heightIn(min = style.height.scaledWithText())

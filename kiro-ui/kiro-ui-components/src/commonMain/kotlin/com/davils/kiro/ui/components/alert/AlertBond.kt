@@ -18,15 +18,15 @@ package com.davils.kiro.ui.components.alert
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.davils.kiro.ui.components.primitive.slot.Slot
 
 @Stable
 internal class AlertBond {
-    var title: String? by mutableStateOf(null)
-    var description: String? by mutableStateOf(null)
+    val titles: Slot<String> = Slot()
+    val descriptions: Slot<String> = Slot()
 
-    val text: String get() = listOfNotNull(title, description).joinToString(separator = " ")
+    val text: String get() = listOfNotNull(titles.current, descriptions.current).joinToString(separator = " ")
 
-    override fun toString(): String = "AlertBond(isTitled=${title != null})"
+    override fun toString(): String = "AlertBond(isTitled=${titles.isTaken})"
 }

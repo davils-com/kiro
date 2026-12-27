@@ -37,6 +37,7 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.transfer.content.TransferContent
 import com.davils.kiro.ui.transfer.drag.DropFilter
+import com.davils.kiro.ui.transfer.drag.TransferAction
 import com.davils.kiro.ui.transfer.drag.dropTarget
 import kotlinx.coroutines.delay
 
@@ -46,6 +47,9 @@ import kotlinx.coroutines.delay
  * Nobody has to drag: the area takes the focus, pastes the clipboard with the keys of the system, offers the same to a
  * screen reader and opens a choice, such as the file dialog of the application, when it is clicked and [onBrowse] is
  * set.
+ *
+ * The area only copies: the source of a drag never hears that its content was moved, so that it keeps what the
+ * application may still refuse or fail to read.
  *
  * @param accepts what the area takes.
  * @param onTransfer called with what was dropped or pasted, on the thread of the user interface; it returns whether
@@ -96,7 +100,7 @@ public fun DropZone(
         state = state.target,
         isEnabled = enabled,
         onRefuse = { state.refuse() },
-        onDrop = { drop -> take(drop.content) },
+        onDrop = { drop -> take(drop.content) && drop.action != TransferAction.Move },
     )
     Column(
         modifier = modifier.then(

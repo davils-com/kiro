@@ -17,8 +17,8 @@
 package com.davils.kiro.ui.components.alert
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
+import com.davils.kiro.ui.components.primitive.slot.Held
 import com.davils.kiro.ui.components.text.Text
 
 /**
@@ -30,7 +30,7 @@ import com.davils.kiro.ui.components.text.Text
  */
 @Composable
 public fun AlertScope.AlertTitle(text: String, modifier: Modifier = Modifier) {
-    Announced(text) { spoken -> title = spoken }
+    Held(slot = bond?.titles, value = text)
     Text(text = text, modifier = modifier, style = style.titleStyle)
 }
 
@@ -43,15 +43,8 @@ public fun AlertScope.AlertTitle(text: String, modifier: Modifier = Modifier) {
  */
 @Composable
 public fun AlertScope.AlertDescription(text: String, modifier: Modifier = Modifier) {
-    Announced(text) { spoken -> description = spoken }
+    Held(slot = bond?.descriptions, value = text)
     Text(text = text, modifier = modifier, style = style.descriptionStyle, color = style.descriptionColor)
 }
 
-@Composable
-private fun AlertScope.Announced(text: String, speak: AlertBond.(String?) -> Unit) {
-    val bond = (this as? AlertScopeImpl)?.bond ?: return
-    DisposableEffect(bond, text) {
-        bond.speak(text)
-        onDispose { bond.speak(null) }
-    }
-}
+private val AlertScope.bond: AlertBond? get() = (this as? AlertScopeImpl)?.bond

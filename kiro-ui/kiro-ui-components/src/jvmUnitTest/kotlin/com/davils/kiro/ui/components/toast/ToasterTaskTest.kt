@@ -52,6 +52,7 @@ class ToasterTaskTest : FunSpec({
             toast.type shouldBe ToastType.Success
             toast.progress shouldBe null
             toast.isDismissible shouldBe true
+            toast.duration shouldBe ToasterState.DefaultDuration
         }
 
         test("turns into an error and hands the failure back") {
@@ -69,6 +70,18 @@ class ToasterTaskTest : FunSpec({
 
             toaster.toasts.single().title shouldBe "Disk full"
             toaster.toasts.single().type shouldBe ToastType.Error
+            toaster.toasts.single().duration shouldBe null
+        }
+
+        test("shows an unknown progress for a report without a number") {
+            val toaster = ToasterState()
+
+            runTest {
+                val _ = toaster.task(loading = UPLOADING, success = { DONE }, error = { DONE }) { report ->
+                    report(Float.NaN)
+                    toaster.toasts.single().progress shouldBe ToastProgress.Indeterminate
+                }
+            }
         }
 
         test("leaves quietly when the task is cancelled") {

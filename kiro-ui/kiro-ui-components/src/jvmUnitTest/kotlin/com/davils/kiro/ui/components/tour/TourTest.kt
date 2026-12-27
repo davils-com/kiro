@@ -56,6 +56,7 @@ import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.announcing
 import com.davils.kiro.ui.components.fixture.findings
+import com.davils.kiro.ui.components.fixture.pressChord
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.primitive.overlay.Side
@@ -217,6 +218,9 @@ class TourTest : FunSpec({
 
                 onNodeWithText(START).performClick()
                 waitForIdle()
+                onNodeWithText(NEXT).pressChord(Key.DirectionRight)
+                waitForIdle()
+                state.index shouldBe 0
                 onNodeWithText(NEXT).performKeyInput { pressKey(Key.DirectionRight) }
                 waitForIdle()
                 state.index shouldBe 1

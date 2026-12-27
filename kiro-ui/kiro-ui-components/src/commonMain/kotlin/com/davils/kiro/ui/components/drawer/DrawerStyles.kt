@@ -19,6 +19,7 @@ package com.davils.kiro.ui.components.drawer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.ui.components.sheet.defaultSheetStyle
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -82,6 +83,8 @@ internal fun defaultDrawerStyle(theme: Theme): DrawerStyle {
         handleLength = theme.spacing(steps = 24f),
         handleThickness = theme.spacing(steps = 1f),
         handleColor = theme.colors.fill.soft,
+        handleFocusColor = theme.colors.stroke.focus,
+        handleLabel = ComponentTexts.drawer.resize.text(theme.formats),
         textStyle = sheet.textStyle,
         sideFraction = SIDE_FRACTION,
         minSize = sheet.minSize,

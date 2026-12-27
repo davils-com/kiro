@@ -18,17 +18,22 @@ package com.davils.kiro.ui.components.drawer
 
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animate
+import androidx.compose.foundation.MutatorMutex
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.abs
 
+private const val TOLERANCE: Float = 0.5f
+
 @Stable
 internal class DrawerSnaps(private val points: List<Float>, private val size: Float? = null) {
     init {
         require(points.isNotEmpty()) { "A drawer needs at least one snap point." }
     }
+
+    private val mutex: MutatorMutex = MutatorMutex()
 
     var available: Float by mutableFloatStateOf(0f)
         private set
@@ -43,6 +48,15 @@ internal class DrawerSnaps(private val points: List<Float>, private val size: Fl
 
     val shown: Float
         get() = fraction * available
+
+    val share: Float
+        get() = fraction
+
+    val shares: ClosedFloatingPointRange<Float>
+        get() = points.min()..points.max()
+
+    val isAdjustable: Boolean
+        get() = size == null && points.min() < points.max()
 
     val isAway: Boolean
         get() = shown < stops.first()
@@ -62,8 +76,19 @@ internal class DrawerSnaps(private val points: List<Float>, private val size: Fl
         return stops.minBy { stop -> abs(stop - shown) }
     }
 
+    fun stopNear(share: Float): Float = stops.minBy { stop -> abs(stop - share * available) }
+
+    fun stopAfter(isTaller: Boolean): Float {
+        val taller = stops.filter { stop -> stop > shown + TOLERANCE }
+        val lower = stops.filter { stop -> stop < shown - TOLERANCE }
+        val next = taller.minOrNull().takeIf { isTaller } ?: lower.maxOrNull().takeIf { !isTaller }
+        return next ?: stopNear(share)
+    }
+
     suspend fun settle(target: Float, spec: FiniteAnimationSpec<Float>) {
-        animate(initialValue = shown, targetValue = target, animationSpec = spec) { value, _ -> hold(value) }
+        mutex.mutate {
+            animate(initialValue = shown, targetValue = target, animationSpec = spec) { value, _ -> hold(value) }
+        }
     }
 
     suspend fun rest(spec: FiniteAnimationSpec<Float>) {

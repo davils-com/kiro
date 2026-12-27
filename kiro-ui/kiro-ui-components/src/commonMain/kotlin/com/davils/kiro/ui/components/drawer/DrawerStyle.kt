@@ -33,6 +33,8 @@ import com.davils.kiro.ui.core.style.Border
  * @property handleLength the length of the handle.
  * @property handleThickness the thickness of the handle.
  * @property handleColor the color of the handle.
+ * @property handleFocusColor the color of the handle while it has a visible focus.
+ * @property handleLabel what a screen reader says for a handle that changes the height of the drawer.
  * @property textStyle the text style of the content.
  * @property sideFraction the width of a drawer at the start or end edge, as a fraction of the width of the window.
  * @property minSize the smallest width of a drawer at the start or end edge.
@@ -61,6 +63,8 @@ public class DrawerStyle(
     public val handleLength: Dp,
     public val handleThickness: Dp,
     public val handleColor: Color,
+    public val handleFocusColor: Color,
+    public val handleLabel: String,
     public val textStyle: TextStyle,
     public val sideFraction: Float,
     public val minSize: Dp,
@@ -87,6 +91,8 @@ public class DrawerStyle(
      * @param handleLength the new value of [handleLength].
      * @param handleThickness the new value of [handleThickness].
      * @param handleColor the new value of [handleColor].
+     * @param handleFocusColor the new value of [handleFocusColor].
+     * @param handleLabel the new value of [handleLabel].
      * @param textStyle the new value of [textStyle].
      * @param sideFraction the new value of [sideFraction].
      * @param minSize the new value of [minSize].
@@ -113,6 +119,8 @@ public class DrawerStyle(
         handleLength: Dp = this.handleLength,
         handleThickness: Dp = this.handleThickness,
         handleColor: Color = this.handleColor,
+        handleFocusColor: Color = this.handleFocusColor,
+        handleLabel: String = this.handleLabel,
         textStyle: TextStyle = this.textStyle,
         sideFraction: Float = this.sideFraction,
         minSize: Dp = this.minSize,
@@ -136,6 +144,8 @@ public class DrawerStyle(
         handleLength = handleLength,
         handleThickness = handleThickness,
         handleColor = handleColor,
+        handleFocusColor = handleFocusColor,
+        handleLabel = handleLabel,
         textStyle = textStyle,
         sideFraction = sideFraction,
         minSize = minSize,
@@ -165,6 +175,8 @@ public class DrawerStyle(
         "handleLength=$handleLength, " +
         "handleThickness=$handleThickness, " +
         "handleColor=$handleColor, " +
+        "handleFocusColor=$handleFocusColor, " +
+        "handleLabel=$handleLabel, " +
         "textStyle=$textStyle, " +
         "sideFraction=$sideFraction, " +
         "minSize=$minSize, " +
@@ -189,6 +201,8 @@ public class DrawerStyle(
         handleLength,
         handleThickness,
         handleColor,
+        handleFocusColor,
+        handleLabel,
         textStyle,
         sideFraction,
         minSize,

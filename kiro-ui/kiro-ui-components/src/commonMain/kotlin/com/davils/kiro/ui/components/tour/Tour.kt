@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -57,6 +58,7 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.primitive.overlay.popoverPanel
 import com.davils.kiro.ui.components.text.Text
@@ -229,7 +231,7 @@ private fun StepPanel(
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val keys = Modifier.onKeyEvent { event ->
-        event.type == KeyEventType.KeyDown && state.pressed(key = event.key, isRtl = isRtl)
+        event.type == KeyEventType.KeyDown && !event.isChord && state.pressed(key = event.key, isRtl = isRtl)
     }
     CompositionLocalProvider(LocalContentColor provides style.panel.content, LocalTextStyle provides style.textStyle) {
         Column(
@@ -240,7 +242,7 @@ private fun StepPanel(
                 .then(keys)
                 .focusScope(state = rememberFocusScopeState(), isEntered = true),
             verticalArrangement = Arrangement.spacedBy(style.gap),
-        ) { panel(step) }
+        ) { key(step.key) { panel(step) } }
     }
 }
 

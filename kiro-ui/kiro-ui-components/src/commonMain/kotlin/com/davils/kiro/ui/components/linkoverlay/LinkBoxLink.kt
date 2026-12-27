@@ -18,11 +18,13 @@ package com.davils.kiro.ui.components.linkoverlay
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.davils.kiro.ui.components.primitive.slot.Slot
 
 internal class LinkBoxLink {
     val source: MutableInteractionSource = MutableInteractionSource()
 
-    var action: (() -> Unit)? by mutableStateOf(null)
+    val actions: Slot<() -> Unit> = Slot()
+
+    val action: (() -> Unit)? get() = actions.current
 }

@@ -18,10 +18,12 @@ package com.davils.kiro.ui.components.toast
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.updateAndGet
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -32,23 +34,24 @@ private val lasting: Set<ToastType> = setOf(ToastType.Loading, ToastType.Error)
 /**
  * Holds the toasts of a [Toaster] and shows, updates and dismisses them.
  *
- * Create it with [rememberToaster] and hand it to a [Toaster]. Its functions may be called from any code that holds
- * it, such as event handlers and coroutines.
+ * Create it with [rememberToaster] and hand it to a [Toaster]. Its functions may be called from any thread and from
+ * several at once, such as from event handlers and from coroutines that work in the background; no toast gets lost and
+ * every toast has an id of its own.
  *
  * @since 1.0.0
  */
 @Stable
 public class ToasterState {
-    private var next: Long = 0
-    private var leaving: Set<ToastId> by mutableStateOf(emptySet())
+    private val content = MutableStateFlow(ToasterContent())
+    private val lives = mutableMapOf<ToastId, ToastLife>()
+    private val changes = mutableStateOf(value = Unit, policy = neverEqualPolicy())
 
     /**
      * The toasts of the toaster, the oldest first, including toasts that are leaving.
      *
      * @since 1.0.0
      */
-    public var toasts: List<Toast> by mutableStateOf(emptyList())
-        private set
+    public val toasts: List<Toast> get() = observed().toasts
 
     /**
      * Shows a new toast.
@@ -76,10 +79,8 @@ public class ToasterState {
         isDismissible: Boolean = type != ToastType.Loading,
         onDismiss: (() -> Unit)? = null,
     ): ToastId {
-        next += 1
-        val id = ToastId(next)
         val toast = Toast(
-            id = id,
+            id = ToastId(0),
             title = title,
             description = description,
             type = type,
@@ -89,21 +90,24 @@ public class ToasterState {
             isDismissible = isDismissible,
             onDismiss = onDismiss,
         )
-        toasts = toasts + toast
-        return id
+        return change { current ->
+            val id = ToastId(current.latest + 1)
+            current.copy(latest = id.value, toasts = current.toasts + toast.copy(id = id))
+        }.toasts.last().id
     }
 
     /**
      * Replaces a toast with the result of [change]; the toast keeps its id. Nothing happens if there is no toast with
-     * the
-     * id.
+     * the id. When another thread changes the toasts meanwhile, [change] is called again with the toast as it is then.
      *
      * @param id the id of the toast.
      * @param change returns the new toast from the current one, such as with [Toast.copy].
      * @since 1.0.0
      */
     public fun update(id: ToastId, change: Toast.() -> Toast) {
-        toasts = toasts.map { toast -> changed(toast = toast, id = id, change = change) }
+        val _ = change { current ->
+            current.copy(toasts = current.toasts.map { toast -> changed(toast = toast, id = id, change = change) })
+        }
     }
 
     /**
@@ -115,17 +119,19 @@ public class ToasterState {
      * @since 1.0.0
      */
     public fun dismiss(id: ToastId) {
-        if (toasts.none { toast -> toast.id == id }) return
-        leaving = leaving + id
+        val _ = change { current ->
+            val isHeld = current.toasts.any { toast -> toast.id == id }
+            current.takeUnless { isHeld } ?: current.copy(leaving = current.leaving + id)
+        }
     }
 
     /**
-     * Lets every toast leave with its exit animation.
+     * Lets every toast leave: those that are shown with their exit animation, the others at once.
      *
      * @since 1.0.0
      */
     public fun dismissAll() {
-        leaving = toasts.map { toast -> toast.id }.toSet()
+        val _ = change { current -> current.copy(leaving = current.toasts.map { toast -> toast.id }.toSet()) }
     }
 
     private fun changed(toast: Toast, id: ToastId, change: Toast.() -> Toast): Toast {
@@ -134,13 +140,27 @@ public class ToasterState {
         return updated.copy(id = id)
     }
 
-    internal fun isLeaving(id: ToastId): Boolean = id in leaving
+    internal fun isLeaving(id: ToastId): Boolean = id in observed().leaving
+
+    internal fun lifeOf(id: ToastId): ToastLife = lives.getOrPut(id) { ToastLife() }
 
     internal fun remove(id: ToastId) {
-        val toast = toasts.firstOrNull { candidate -> candidate.id == id } ?: return
-        toasts = toasts - toast
-        leaving = leaving - id
-        toast.onDismiss?.invoke()
+        val before = content.getAndUpdate { current -> current.without(id) }
+        changes.value = Unit
+        val _ = lives.remove(id)
+        val toast = before.toasts.firstOrNull { candidate -> candidate.id == id }
+        toast?.onDismiss?.invoke()
+    }
+
+    private fun observed(): ToasterContent {
+        changes.value
+        return content.value
+    }
+
+    private fun change(next: (ToasterContent) -> ToasterContent): ToasterContent {
+        val changed = content.updateAndGet(next)
+        changes.value = Unit
+        return changed
     }
 
     /**

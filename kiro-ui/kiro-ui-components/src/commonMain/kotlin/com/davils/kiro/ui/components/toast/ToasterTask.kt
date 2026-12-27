@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.components.toast
 
+import com.davils.kiro.ui.components.primitive.number.fraction
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.CancellationException
 
@@ -24,14 +25,16 @@ import kotlinx.coroutines.CancellationException
  *
  * The toast starts with an indeterminate progress bar; each report of [block] makes it determinate. When [block]
  * returns, the toast shows [success] with the default duration; when it throws an exception, the toast shows [error]
- * and the exception is the failure of the outcome, so a click can launch the work without catching anything. When the
- * coroutine is cancelled, the toast is dismissed and the cancellation goes on.
+ * until it is dismissed, and the exception is the failure of the outcome, so a click can launch the work without
+ * catching anything. When the coroutine is cancelled, the toast is dismissed and the cancellation goes on. [block] may
+ * report from any thread.
  *
  * @param T the type of the result of [block].
  * @param loading the title of the toast while [block] runs.
  * @param success returns the title of the toast from the result of [block].
  * @param error returns the title of the toast from the exception of [block].
- * @param block the work, which may report its progress as a fraction from `0` to `1`; values outside are clamped.
+ * @param block the work, which may report its progress as a fraction from `0` to `1`; values outside are clamped
+ * and `Float.NaN` stands for an unknown progress.
  * @return the result of [block], or the exception that it threw.
  * @throws CancellationException if the coroutine is cancelled.
  * @since 1.0.0
@@ -44,9 +47,8 @@ public suspend fun <T> ToasterState.task(
 ): Outcome<T, Exception> {
     val id = show(title = loading, type = ToastType.Loading, progress = ToastProgress.Indeterminate)
     val report = { value: Float ->
-        update(
-            id,
-        ) { copy(progress = ToastProgress.Determinate(value.coerceIn(minimumValue = 0f, maximumValue = 1f))) }
+        val known = value.takeUnless(Float::isNaN)?.fraction()
+        update(id) { copy(progress = known?.let(ToastProgress::Determinate) ?: ToastProgress.Indeterminate) }
     }
     var isSettled = false
     try {
@@ -67,6 +69,12 @@ public suspend fun <T> ToasterState.task(
 
 private fun ToasterState.finish(id: ToastId, title: String, type: ToastType) {
     update(id) {
-        copy(title = title, type = type, progress = null, duration = ToasterState.DefaultDuration, isDismissible = true)
+        copy(
+            title = title,
+            type = type,
+            progress = null,
+            duration = ToasterState.durationOf(type),
+            isDismissible = true,
+        )
     }
 }

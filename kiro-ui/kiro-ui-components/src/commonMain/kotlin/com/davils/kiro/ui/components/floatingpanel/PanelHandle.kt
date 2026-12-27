@@ -37,6 +37,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -81,7 +83,8 @@ internal fun PanelHandle(state: FloatingPanelState, title: String, style: Floati
     val towardsEnd = towardsEnd()
     val label = style.handleLabel(title)
     val keys = Modifier.onKeyEvent { event ->
-        val arrow = arrows[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
+        val isPlain = !event.isCtrlPressed && !event.isMetaPressed
+        val arrow = arrows[event.key]?.takeIf { isPlain && event.type == KeyEventType.KeyDown }
         val direction = arrow?.run { copy(x = x * towardsEnd) }
         direction?.let { towards -> state.nudge(direction = towards, event = event, style = style) }
         arrow != null
@@ -152,17 +155,21 @@ private fun towardsEnd(): Float {
 private fun Modifier.dragged(key: Any, state: FloatingPanelState, onDrag: (Offset) -> Unit): Modifier =
     pointerInput(key1 = key, key2 = state) {
         var total = Offset.Zero
-        detectDragGestures(
-            onDragStart = {
-                total = Offset.Zero
-                state.begin()
-            },
-            onDragEnd = state::end,
-            onDragCancel = state::end,
-        ) { change, amount ->
-            change.consume()
-            total += amount
-            onDrag(Offset(x = total.x.toDp().value, y = total.y.toDp().value))
+        try {
+            detectDragGestures(
+                onDragStart = {
+                    total = Offset.Zero
+                    state.begin()
+                },
+                onDragEnd = state::end,
+                onDragCancel = state::end,
+            ) { change, amount ->
+                change.consume()
+                total += amount
+                onDrag(Offset(x = total.x.toDp().value, y = total.y.toDp().value))
+            }
+        } finally {
+            state.end()
         }
     }
 

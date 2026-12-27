@@ -24,10 +24,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -40,6 +38,7 @@ import com.davils.kiro.ui.components.primitive.colorTransition
 import com.davils.kiro.ui.components.primitive.controlColors
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.slot.Held
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -126,11 +125,7 @@ private fun Cover(link: LinkBoxLink, modifier: Modifier) {
 public fun LinkBoxScope.LinkOverlay(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val link = (this as LinkBoxScopeImpl).link
     val look = style
-    val click by rememberUpdatedState(onClick)
-    DisposableEffect(link) {
-        link.action = { click() }
-        onDispose { link.action = null }
-    }
+    Held(slot = link.actions, value = onClick)
     val state = link.source.collectInteractionState()
     Box(
         modifier = modifier.then(

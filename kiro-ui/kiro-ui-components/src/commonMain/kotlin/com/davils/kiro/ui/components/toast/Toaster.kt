@@ -68,9 +68,12 @@ private const val EXIT_SHIFT: Float = 0.5f
  * the focus on its own. The stack is one of the [com.davils.kiro.ui.core.focus.FocusRegions] of the window, so that the
  * keyboard reaches the buttons of a toast; Escape gives the focus back.
  *
- * The newest toast is in front and the older ones peek out behind it, smaller with each step. While the pointer is
- * over the stack or the focus is in it, it expands to show every toast and the timers of the toasts pause. A
- * dismissible toast can be swiped away horizontally.
+ * The newest toast is in front and the older ones peek out behind it, smaller with each step. The stack holds as many
+ * toasts as the style shows; while the pointer is over it or the focus is in it, it expands to show each of them in
+ * full and the timers of all toasts pause. A dismissible toast can be swiped away horizontally.
+ *
+ * A toast that newer ones push out of the stack comes back when there is room again, without being announced a second
+ * time. Its time runs on meanwhile, so that a toast with a duration does not come back after its time is over.
  *
  * @param toaster the state that holds the toasts.
  * @param modifier the modifier of the stack.
@@ -109,6 +112,7 @@ public fun Toaster(
         style = style,
         density = density,
     )
+    ToastTimers(toaster = toaster, shown = shown, isPaused = isExpanded, tick = style.tick)
     val height = animateDpAsState(
         targetValue = with(density) { layout.height.toDp() },
         animationSpec = theme.spatialSpring(),
@@ -139,7 +143,6 @@ public fun Toaster(
                             scale = scaleOf(depth = newestFirst.indexOf(toast), isExpanded = isExpanded, style = style),
                             isTopEdge = isTopEdge,
                         ),
-                        isPaused = isExpanded,
                         heights = heights,
                         toaster = toaster,
                         options = options,
@@ -178,7 +181,6 @@ private fun ToastPopup(
 private fun StackedToast(
     toast: Toast,
     placement: StackPlacement,
-    isPaused: Boolean,
     heights: MutableMap<ToastId, Int>,
     toaster: ToasterState,
     options: ToastOptions,
@@ -189,12 +191,14 @@ private fun StackedToast(
     val entrance = rememberEntrance(spec = theme.tweenOf(theme.motion.durations.long, theme.motion.easings.emphasized))
     val exit = remember { Animatable(0f) }
     val swiped = remember { mutableFloatStateOf(0f) }
+    var isGone by remember { mutableStateOf(false) }
     val isLeaving = toaster.isLeaving(toast.id)
     val leave = theme.tweenOf<Float>(theme.motion.durations.medium, theme.motion.easings.exit)
     val settle = theme.spatialSpring<Float>()
     val density = LocalDensity.current
     val width = with(density) { style.width.toPx() }
     val fling = with(density) { style.flingVelocity.toPx() }
+    ToastHeight(id = toast.id, heights = heights)
     LaunchedEffect(isLeaving) { leaveIf(isLeaving = isLeaving, exit = exit, spec = leave) { toaster.remove(toast.id) } }
     val drag = Modifier.draggable(
         state = rememberDraggableState { delta -> swiped.floatValue += delta },
@@ -210,16 +214,16 @@ private fun StackedToast(
                 threshold = style.swipeThreshold,
                 fling = fling,
             )
-            release(
-                outcome = outcome,
-                spec = settle.takeUnless { outcome.isGone } ?: leave,
-            ) { value -> swiped.floatValue = value }
+            isGone = outcome.isGone
+            val spec = settle.takeUnless { outcome.isGone } ?: leave
+            release(outcome = outcome, spec = spec) { value -> swiped.floatValue = value }
             if (outcome.isGone) toaster.remove(toast.id)
         },
     )
     ToastItem(
         toast = toast,
-        isPaused = isPaused,
+        life = toaster.lifeOf(toast.id),
+        isLeaving = { isGone || toaster.isLeaving(toast.id) },
         options = options,
         onDismiss = { toaster.dismiss(toast.id) },
         style = style,

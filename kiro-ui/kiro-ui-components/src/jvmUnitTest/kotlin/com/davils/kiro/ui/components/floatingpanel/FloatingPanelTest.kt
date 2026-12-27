@@ -57,6 +57,7 @@ import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.fixture.RightToLeft
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.findings
+import com.davils.kiro.ui.components.fixture.pressChord
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.floating.FloatPlacement
@@ -168,6 +169,8 @@ class FloatingPanelTest : FunSpec({
 
                 val handle = onNodeWithContentDescription(HANDLE)
                 handle.requestFocus()
+                handle.pressChord(key = Key.DirectionRight, held = listOf(Key.CtrlLeft, Key.MetaLeft))
+                state.offset shouldBe DpOffset(x = 40.dp, y = 40.dp)
                 handle.performKeyInput { pressKey(Key.DirectionRight) }
                 handle.performKeyInput { pressKey(Key.DirectionDown) }
                 state.offset shouldBe DpOffset(x = 48.dp, y = 48.dp)
