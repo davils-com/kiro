@@ -42,7 +42,9 @@ class DesktopEnginesTest : FunSpec({
         val shown = DesktopEngines.current(system = MAC, isNativeAllowed = true, isHeadless = false)
         val hidden = DesktopEngines.current(system = MAC, isNativeAllowed = true, isHeadless = true)
 
-        shown.capabilities.engine shouldBe "WebKit"
+        val isHere = System.getProperty("os.name").startsWith("Mac")
+        shown.capabilities.isAvailable shouldBe isHere
+        shown.capabilities.engine shouldBe "WebKit".takeIf { isHere }.orEmpty()
         hidden.capabilities.isAvailable shouldBe false
     }
 

@@ -16,7 +16,6 @@
 
 plugins {
     id("kiro.kotlin-library")
-    id("kiro.webview2")
 }
 
 kreate {
@@ -40,13 +39,6 @@ dependencies {
     commonMainApi(libs.kotlinx.coroutines.core)
     commonMainApi(libs.kotlinx.io.bytestring)
     jvmMainImplementation(project(":kiro-platform:kiro-platform-foreign"))
-    webview2(libs.webview2) {
-        artifact {
-            name = "microsoft.web.webview2"
-            type = "nupkg"
-            extension = "nupkg"
-        }
-    }
 
     constraints {
         commonMainApi(libs.kotlinx.atomicfu)

@@ -15,13 +15,22 @@
  */
 
 plugins {
-    id("kiro.jvm-library")
+    id("kiro.native-library")
 }
 
 kreate {
     project {
         description = "The way of Kiro to the operating system on the JVM: native functions through the foreign " +
-            "function API of the JDK and the session bus of a Linux desktop. It serves the modules of Kiro only."
+            "function API of the JDK, a native library for what needs C, C++ or Objective-C, and the session bus of " +
+            "a Linux desktop. It serves the modules of Kiro only."
+
+        tests {
+            suites {
+                named("unitTest") {
+                    jvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
+                }
+            }
+        }
     }
 }
 
@@ -29,4 +38,11 @@ dependencies {
     api(libs.kore.core)
     api(libs.katalog.files)
     api(libs.kotlinx.coroutines.core)
+    webview2(libs.webview2) {
+        artifact {
+            name = "microsoft.web.webview2"
+            type = "nupkg"
+            extension = "nupkg"
+        }
+    }
 }

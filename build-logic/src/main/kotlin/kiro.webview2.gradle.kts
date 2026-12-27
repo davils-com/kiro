@@ -37,6 +37,12 @@ val unpackWebview2 = tasks.register<Sync>("unpackWebview2") {
     into(unpacked)
 }
 
+tasks.withType<Jar>().named { name -> name.startsWith("kreateJniNativeJarWindows") }.configureEach {
+    from(layout.projectDirectory.file("src/main/resources/META-INF/licenses/webview2.txt")) {
+        into("META-INF/licenses")
+    }
+}
+
 val isWindows: Boolean = providers.systemProperty("os.name").get().startsWith("Windows")
 
 if (isWindows) {

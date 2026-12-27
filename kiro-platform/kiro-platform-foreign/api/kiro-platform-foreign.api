@@ -60,6 +60,11 @@ public final class com/davils/kiro/platform/foreign/NativeBytes$Companion {
 	public final fun of (Ljava/lang/foreign/MemorySegment;)Lcom/davils/kiro/platform/foreign/NativeBytes;
 }
 
+public final class com/davils/kiro/platform/foreign/NativeLibrary {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/NativeLibrary;
+	public final fun isPresent ()Z
+}
+
 public final class com/davils/kiro/platform/foreign/SystemLocale {
 	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -655,6 +660,16 @@ public final class com/davils/kiro/platform/foreign/macos/SleepAssertion : java/
 	public final fun getType ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;
 	public static fun values ()[Lcom/davils/kiro/platform/foreign/macos/SleepAssertion;
+}
+
+public final class com/davils/kiro/platform/foreign/windows/ChromiumLibrary {
+	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/windows/ChromiumLibrary;
+	public final fun close (J)V
+	public final fun isPresent ()Z
+	public final fun open ()J
+	public final fun receive (J)[B
+	public final fun send (J[B)Z
+	public final fun version ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/platform/foreign/windows/ComObject {

@@ -19,10 +19,11 @@
 package com.davils.kiro.platform.web.drive.internal
 
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.NativeLibrary
+import com.davils.kiro.platform.foreign.windows.ChromiumLibrary
 import com.davils.kiro.platform.web.drive.internal.linux.GtkOpener
 import com.davils.kiro.platform.web.drive.internal.linux.HelperMemory
 import com.davils.kiro.platform.web.drive.internal.macos.WebKitOpener
-import com.davils.kiro.platform.web.drive.internal.windows.ChromiumLibrary
 import com.davils.kiro.platform.web.drive.internal.windows.ChromiumOpener
 import com.davils.kiro.platform.web.engine.WebCapabilities
 import com.davils.kiro.platform.web.engine.WebEngine
@@ -46,17 +47,21 @@ internal object DesktopEngines {
         isHeadless: Boolean = GraphicsEnvironment.isHeadless(),
         dispatcher: CoroutineDispatcher = Dispatchers.IO,
     ): WebEngine {
-        val name = names.entries.firstOrNull { [start, _] -> system.startsWith(start) }?.value
-        val opener = name?.takeIf { isNativeAllowed && !isHeadless }?.let(::openerOf)
+        val name = nameOf(system)
+        val isHere = name == nameOf(System.getProperty("os.name"))
+        val opener = name?.takeIf { isHere && isNativeAllowed && !isHeadless }?.let(::openerOf)
         val reason = WebFailureReason.EngineMissing.takeIf { isNativeAllowed } ?: WebFailureReason.NativeAccessDenied
         if (opener == null) return missing(dispatcher = dispatcher, reason = reason)
         val capabilities = WebCapabilities(isAvailable = true, engine = name, isLayered = name != WINDOWS)
         return DrivenEngine(capabilities = capabilities, dispatcher = dispatcher, opener = opener)
     }
 
+    private fun nameOf(system: String): String? =
+        names.entries.firstOrNull { [start, _] -> system.startsWith(start) }?.value
+
     private fun openerOf(name: String): DriverOpener? {
         val openers: Map<String, () -> DriverOpener?> = mapOf(
-            MAC to { WebKitOpener },
+            MAC to { WebKitOpener.takeIf { NativeLibrary.isPresent } },
             LINUX to { GtkOpener.takeIf { HelperMemory.isPresent } },
             WINDOWS to { ChromiumOpener.takeIf { ChromiumLibrary.isPresent } },
         )

@@ -14,7 +14,13 @@
  * limitations under the License.
  */
 
+@file:Suppress("UnstableApiUsage")
+
+import com.davils.kreate.jni.JniTaskNames
+import org.gradle.api.component.AdhocComponentWithVariants
+
 plugins {
+    id("org.jetbrains.kotlin.jvm")
     id("kiro.base")
 }
 
@@ -22,7 +28,14 @@ val loaderPackage: String = "$group.$name.jni".lowercase().replace("-", "")
 
 val nativeProject: Provider<Directory> = provider { layout.projectDirectory.dir("jni/${name.replace("-", "_")}") }
 
-val nativePlatforms: List<String> = listOf("linux-x86_64", "linux-aarch64", "windows-x86_64", "windows-aarch64")
+val nativePlatforms: List<String> = listOf(
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-x86_64",
+    "macos-aarch64",
+    "windows-x86_64",
+    "windows-aarch64",
+)
 
 kreate {
     platform {
@@ -62,19 +75,33 @@ kreate {
     }
 }
 
-val nativeLibraries: NamedDomainObjectProvider<Configuration> = configurations.register("nativeLibraries") {
-    description = "The native parts of every platform, which the consumers of this module receive at runtime on the JVM."
-    isCanBeConsumed = false
-    isCanBeResolved = false
+tasks.named { name -> name == JniTaskNames.INITIALIZE }.configureEach {
+    enabled = false
 }
+
+val nativeLibraries: NamedDomainObjectProvider<DependencyScopeConfiguration> =
+    configurations.dependencyScope("nativeLibraries") {
+        description = "The native parts of every platform, which an application receives at runtime."
+    }
 
 nativePlatforms.forEach { platform ->
     val coordinates = provider { "${project.group}:${project.name}-$platform:${project.version}" }
     dependencies.addProvider(nativeLibraries.name, coordinates)
 }
 
-val publishedRuntime: String = "jvmRuntimeElements-published"
+val runtimeElements: NamedDomainObjectProvider<Configuration> = configurations.named("runtimeElements")
 
-configurations.matching { configuration -> configuration.name == publishedRuntime }.configureEach {
-    extendsFrom(nativeLibraries.get())
+val publishedRuntimeElements: NamedDomainObjectProvider<Configuration> =
+    configurations.register("publishedRuntimeElements") {
+        description = "What an application outside of this build receives at runtime: the module and its native parts."
+        isCanBeConsumed = false
+        isCanBeResolved = false
+        extendsFrom(configurations["implementation"], configurations["runtimeOnly"], nativeLibraries.get())
+        attributes.addAllLater(runtimeElements.get().attributes)
+        outgoing.artifact(tasks.named("jar"))
+    }
+
+components.named<AdhocComponentWithVariants>("java") {
+    withVariantsFromConfiguration(runtimeElements.get()) { skip() }
+    addVariantsFromConfiguration(publishedRuntimeElements.get()) { mapToMavenScope("runtime") }
 }

@@ -41,7 +41,7 @@ lucide = "1.94.0"
 cldr = "49.0.0"
 icu4j = "79.1"
 
-# webview2, the headers and the loader of the system engine kiro-platform-web is built with on Windows
+# webview2, the headers and the loader of the web engine kiro-platform-foreign is built with on Windows
 webview2 = "1.0.4402.50"
 
 # generators of build-logic

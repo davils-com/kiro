@@ -100,6 +100,7 @@ io.opentelemetry:opentelemetry-context:1.69.1=detekt
 io.vavr:vavr-match:0.10.4=detekt,detektPlugins
 io.vavr:vavr:0.10.4=detekt,detektPlugins
 javax.inject:javax.inject:1=detekt,detektPlugins
+microsoft:microsoft.web.webview2:1.0.4402.50=webview2Archive
 net.bytebuddy:byte-buddy-agent:1.17.6=unitTestRuntimeClasspath
 net.bytebuddy:byte-buddy:1.17.6=unitTestRuntimeClasspath
 net.java.dev.jna:jna-platform:5.9.0=unitTestCompileClasspath,unitTestRuntimeClasspath
