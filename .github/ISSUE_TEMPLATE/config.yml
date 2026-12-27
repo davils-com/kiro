@@ -18,7 +18,7 @@ blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
     url: https://github.com/davils-com/kiro/security/advisories/new
-    about: Report privately. Never open a public issue for a security problem.
-  - name: Question or idea
-    url: https://github.com/davils-com/kiro/discussions
-    about: For usage questions and ideas that are not yet a concrete request.
+    about: Report privately, or by email to development@davils.com. Never open a public issue for a security problem.
+  - name: Question about the use
+    url: https://github.com/davils-com/kiro#readme
+    about: The README explains every module with examples; for an idea, open a feature request.

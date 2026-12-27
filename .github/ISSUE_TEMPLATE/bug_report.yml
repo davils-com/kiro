@@ -21,7 +21,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Never report a security problem here. Use the private vulnerability reporting instead.
+        Never report a security problem here. Use the
+        [private vulnerability reporting](https://github.com/davils-com/kiro/security/advisories/new) or write to
+        development@davils.com instead.
 
   - type: textarea
     id: what-happened
@@ -44,7 +46,7 @@ body:
     id: kiro-version
     attributes:
       label: Kiro version and module
-      description: Such as kiro-ui-components 0.1.0.
+      description: Such as kiro-ui-components 1.0.0.
     validations:
       required: true
 

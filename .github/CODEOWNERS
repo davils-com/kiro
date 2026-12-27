@@ -1,14 +1,21 @@
+# GitHub ignores an entry whose team does not exist, is hidden or cannot write to the repository. After a change here,
+# https://github.com/davils-com/kiro/blob/develop/.github/CODEOWNERS shows whether every owner was found.
+
 # Default owner for everything in the repository.
-*                             @davils-com/maintainers
+*                             @davils-com/development
 
 # The build's own logic and the published API surface change what consumers get.
-/build-logic/                 @davils-com/maintainers
-/gradle/                      @davils-com/maintainers
-/kiro-ui/*/api/               @davils-com/maintainers
+/build-logic/                 @davils-com/development
+/gradle/                      @davils-com/development
+/gradle.properties            @davils-com/development
+/settings.gradle.kts          @davils-com/development
+**/api/                       @davils-com/development
+
+# The native code runs outside of the checks of the JVM.
+/kiro-platform/*/jni/         @davils-com/development
 
 # Anything that decides what CI trusts or what leaves the build.
-/.github/workflows/           @davils-com/maintainers
-/.github/kotlin-workflow.yml  @davils-com/maintainers
-/detekt.yaml                  @davils-com/maintainers
-/trivy-secret.yaml            @davils-com/maintainers
-/SECURITY.md                  @davils-com/maintainers
+/.github/                     @davils-com/development
+/detekt.yaml                  @davils-com/development
+/trivy-secret.yaml            @davils-com/development
+/SECURITY.md                  @davils-com/development

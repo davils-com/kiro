@@ -33,11 +33,13 @@ tools:
     apt: [clang-tidy, libwebkit2gtk-4.1-dev, pkg-config]
 
 # COM, WinRT and WebView2 on Windows, the exceptions of Objective-C on macOS and WebKitGTK on Linux need a native part,
-# built where it is native and published per platform. A snapshot and a release wait for all of these runners.
+# built where it is native and published per platform. A snapshot and a release wait for all of these runners. The runners
+# of Linux are pinned: what the helper of the web view asks of the libraries of a computer comes from the image it is built
+# on, and `ubuntu-latest` would raise that without a change here.
 native:
   stage-task: kreateJniStage
   runners:
-    - { platform: linux-x86_64, runs-on: ubuntu-latest }
+    - { platform: linux-x86_64, runs-on: ubuntu-24.04 }
     - { platform: linux-aarch64, runs-on: ubuntu-24.04-arm }
     - { platform: macos-x86_64, runs-on: macos-26-intel }
     - { platform: macos-aarch64, runs-on: macos-latest }
@@ -52,8 +54,10 @@ timeout:
     macos-latest: 90
   snapshot: 45
 
+# The check goes on after a failure, so that every module leaves its report: code scanning takes a finding that is missing
+# from the upload for fixed. The option belongs to the check alone, never to `gradle.args`, which reach the publishing too.
 check:
-  tasks: [check]
+  tasks: [check, "--continue"]
   reproducible:
     clean-tasks:
       - ":kiro-ui:kiro-ui-core:clean"
