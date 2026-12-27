@@ -118,7 +118,7 @@ internal class MovieReader(
             memory = memory.reinterpret(stride * height),
             stride = stride,
             size = VideoSize(width = width.toInt(), height = height.toInt()),
-            turns = movie.turns,
+            turn = movie.turn,
         )
     }
 

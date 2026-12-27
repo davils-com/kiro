@@ -27,7 +27,12 @@ import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 
-internal class FoundationFormat(shape: MediaShape, length: Duration?, container: VideoContainer) {
+internal class FoundationFormat(
+    shape: MediaShape,
+    length: Duration?,
+    container: VideoContainer,
+    shown: VideoSize? = null,
+) {
     val degrees: Int = shape.degrees
 
     val turns: Int = degrees.mod(CIRCLE) / QUARTER
@@ -36,12 +41,14 @@ internal class FoundationFormat(shape: MediaShape, length: Duration?, container:
 
     init {
         val pixel = shape.run { fractionOf(over = across, under = down) } ?: 1.0
-        val stored = VideoSize(width = (shape.width * pixel).roundToInt(), height = shape.height)
+        val whole = VideoSize(width = shape.width, height = shape.height)
+        val seen = shown?.takeIf { size -> isPadded(whole = whole, shown = size) } ?: whole
+        val stored = seen.copy(width = (seen.width * pixel).roundToInt())
         info = VideoInfo(
             container = container,
             codec = codecs[lettersOf(shape.codec)] ?: VideoCodec.Other,
             size = lying(stored),
-            frameRate = shape.run { fractionOf(over = frames, under = seconds) },
+            frameRate = shape.run { fractionOf(over = frames, under = seconds) }.takeUnless { container in unsure },
             length = length,
         )
     }
@@ -49,6 +56,11 @@ internal class FoundationFormat(shape: MediaShape, length: Duration?, container:
     fun lying(size: VideoSize): VideoSize {
         val isLying = turns % 2 == 1
         return VideoSize(width = size.height, height = size.width).takeIf { isLying } ?: size
+    }
+
+    private fun isPadded(whole: VideoSize, shown: VideoSize): Boolean {
+        val padding = 0..<BLOCK
+        return whole.width - shown.width in padding && whole.height - shown.height in padding
     }
 
     private fun fractionOf(over: Int, under: Int): Double? {
@@ -63,6 +75,8 @@ internal class FoundationFormat(shape: MediaShape, length: Duration?, container:
         const val QUARTER: Int = 90
         const val CIRCLE: Int = 360
         const val BYTE: Int = 0xFF
+        const val BLOCK: Int = 64
+        val unsure: Set<VideoContainer> = setOf(VideoContainer.Matroska)
         val codecs: Map<String, VideoCodec> = mapOf(
             "H264" to VideoCodec.H264,
             "avc1" to VideoCodec.H264,

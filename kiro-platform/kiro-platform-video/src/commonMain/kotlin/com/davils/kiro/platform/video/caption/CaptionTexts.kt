@@ -27,12 +27,13 @@ import com.davils.kiro.platform.video.decode.internal.guarded
 import com.davils.kiro.platform.video.decode.internal.orThrow
 import com.davils.kiro.platform.video.decode.internal.readable
 import com.davils.kore.core.outcome.Outcome
+import kotlinx.coroutines.yield
 
 private const val PIECE: Int = 64 * 1024
 
 /**
  * Reads captions in WebVTT or SubRip, which it tells apart by their first line. A caption that breaks the rules is left
- * out, as a browser does.
+ * out, as a browser does, and the text of one ends after 2000 letters.
  *
  * @param text the whole text, at most 8 million characters and 100000 captions.
  * @return the captions, or why the text has none.
@@ -49,7 +50,8 @@ public fun captionsOf(text: String): Outcome<Captions, VideoFailure> = CaptionBl
  */
 public suspend fun captionsOf(source: MediaSource): Outcome<Captions, VideoFailure> = guarded {
     val bytes = readable(source::open).use { reader -> bytesOf(reader) }
-    captionsOf(bytes.decodeToString(throwOnInvalidSequence = true)).orThrow()
+    yield()
+    CaptionBlocks.readSharing(bytes.decodeToString(throwOnInvalidSequence = true)).orThrow()
 }
 
 private suspend fun bytesOf(reader: MediaReader): ByteArray {

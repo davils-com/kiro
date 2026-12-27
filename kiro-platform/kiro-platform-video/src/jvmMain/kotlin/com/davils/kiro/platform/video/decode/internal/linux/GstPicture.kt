@@ -29,10 +29,12 @@ import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.Arena
 import java.lang.foreign.MemorySegment
 import java.lang.foreign.ValueLayout
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.nanoseconds
 
 @DavilsPlatformBinding
 internal object GstPicture {
+    private const val FRACTION: String = "gst_structure_get_fraction"
     private const val TIME: Int = 3
     private const val TIME_PLACE: Long = 72L
     private const val READ: Int = 1
@@ -40,16 +42,25 @@ internal object GstPicture {
     private const val DATA_PLACE: Long = 16L
     private const val SIZE_PLACE: Long = 24L
 
+    fun sizeOf(caps: MemorySegment): VideoSize {
+        val [width, height] = sidesOf(caps)
+        val [across, down] = numbersOf(caps = caps, function = FRACTION, name = "pixel-aspect-ratio")
+        val pixel = (across.toDouble() / down).takeIf { across > 0 && down > 0 } ?: 1.0
+        return VideoSize(width = (width * pixel).roundToInt(), height = height)
+    }
+
+    private fun sidesOf(caps: MemorySegment): List<Int> = listOf("width", "height").map { name ->
+        numbersOf(caps = caps, function = "gst_structure_get_int", name = name).first()
+    }
+
     fun rateOf(sample: MemorySegment): Double? {
-        val [count, seconds] = numbersOf(sample = sample, function = "gst_structure_get_fraction", name = "framerate")
+        val [count, seconds] = numbersOf(caps = capsOf(sample), function = FRACTION, name = "framerate")
         return (count.toDouble() / seconds).takeIf { count > 0 && seconds > 0 }
     }
 
     fun frameOf(sample: MemorySegment, pool: FramePool): VideoFrame {
-        val sides = listOf("width", "height").map { name ->
-            numbersOf(sample = sample, function = "gst_structure_get_int", name = name).first()
-        }
-        val size = VideoSize(width = sides[0], height = sides[1])
+        val [width, height] = sidesOf(capsOf(sample))
+        val size = VideoSize(width = width, height = height)
         val buffer = GStreamer.pointer("gst_sample_get_buffer", sample)
         val shown = buffer.reinterpret(TIME_PLACE + Long.SIZE_BYTES).get(ValueLayout.JAVA_LONG, TIME_PLACE)
         val segment = GStreamer.pointer("gst_sample_get_segment", sample)
@@ -74,9 +85,10 @@ internal object GstPicture {
         )
     }
 
-    private fun numbersOf(sample: MemorySegment, function: String, name: String): List<Int> =
+    private fun capsOf(sample: MemorySegment): MemorySegment = GStreamer.pointer("gst_sample_get_caps", sample)
+
+    private fun numbersOf(caps: MemorySegment, function: String, name: String): List<Int> =
         Arena.ofConfined().use { arena ->
-            val caps = GStreamer.pointer("gst_sample_get_caps", sample)
             val structure = GStreamer.pointer("gst_caps_get_structure", caps, 0)
             val found = List(2) { arena.allocate(ValueLayout.JAVA_INT) }
             val _ = GStreamer.integer(function, structure, arena.allocateFrom(name), found[0], found[1])

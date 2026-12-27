@@ -22,15 +22,23 @@ import com.davils.kiro.platform.video.VideoFailureReason
 import com.davils.kiro.platform.video.caption.Caption
 import com.davils.kiro.platform.video.caption.Captions
 import com.davils.kore.core.outcome.Outcome
+import kotlinx.coroutines.yield
+
+private fun failed(reason: VideoFailureReason): Outcome<Captions, VideoFailure> = Outcome.Failure(VideoFailure(reason))
 
 internal class CaptionBlocks private constructor(private val lines: Iterator<String>) {
     private val captions = mutableListOf<Caption>()
     private val block = mutableListOf<String>()
 
-    private fun read(): Outcome<Captions, VideoFailure> {
+    private inline fun read(onLine: (count: Int) -> Unit): Outcome<Captions, VideoFailure> {
         val first = lines.next()
+        var count = 1
         take(first)
-        while (lines.hasNext() && captions.size <= Limits.CAPTIONS) take(lines.next())
+        while (lines.hasNext() && captions.size <= Limits.CAPTIONS) {
+            take(lines.next())
+            count++
+            onLine(count)
+        }
         finish()
         val isTooLong = captions.size > Limits.CAPTIONS
         val isKnown = isMark(first) || captions.isNotEmpty()
@@ -65,15 +73,20 @@ internal class CaptionBlocks private constructor(private val lines: Iterator<Str
 
     companion object {
         private const val MARK: String = "WEBVTT"
+        private const val LINES: Int = 1_000
         private const val BYTE_ORDER: String = "\uFEFF"
 
-        fun read(text: String): Outcome<Captions, VideoFailure> {
-            if (text.length > Limits.TEXT) return failed(VideoFailureReason.TooLarge)
-            val lines = text.removePrefix(BYTE_ORDER).lineSequence()
-            return CaptionBlocks(lines.iterator()).read()
+        fun read(text: String): Outcome<Captions, VideoFailure> =
+            blocksOf(text)?.read {} ?: failed(VideoFailureReason.TooLarge)
+
+        suspend fun readSharing(text: String): Outcome<Captions, VideoFailure> {
+            val blocks = blocksOf(text) ?: return failed(VideoFailureReason.TooLarge)
+            return blocks.read { count -> if (count % LINES == 0) yield() }
         }
 
-        private fun failed(reason: VideoFailureReason): Outcome<Captions, VideoFailure> =
-            Outcome.Failure(VideoFailure(reason))
+        private fun blocksOf(text: String): CaptionBlocks? {
+            val lines = text.removePrefix(BYTE_ORDER).lineSequence()
+            return CaptionBlocks(lines.iterator()).takeIf { text.length <= Limits.TEXT }
+        }
     }
 }

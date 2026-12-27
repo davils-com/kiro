@@ -30,6 +30,7 @@ internal class SystemFilm private constructor(
     val size: Long,
     val kind: MediaKind,
     val container: VideoContainer,
+    val facts: FilmFacts,
 ) {
     companion object {
         private val containers: Map<MediaKind, VideoContainer> = mapOf(
@@ -44,12 +45,18 @@ internal class SystemFilm private constructor(
             MediaKind.TransportStream to VideoContainer.Other,
         )
 
-        fun of(reader: MediaReader, head: ByteString): SystemFilm {
+        suspend fun of(reader: MediaReader, head: ByteString): SystemFilm {
             val size = reader.size ?: throw VideoException(VideoFailureReason.Unsupported)
             val kind = MediaKind.of(head)
             val container = containers[kind]
             if (kind == null || container == null) throw VideoException(VideoFailureReason.UnknownFormat)
-            return SystemFilm(reader = reader, size = size, kind = kind, container = container)
+            return SystemFilm(
+                reader = reader,
+                size = size,
+                kind = kind,
+                container = container,
+                facts = FilmFacts.of(reader = reader, kind = kind),
+            )
         }
     }
 }

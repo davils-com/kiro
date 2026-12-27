@@ -29,15 +29,15 @@ internal class NativePicture(
     private val memory: MemorySegment,
     private val stride: Long,
     private val size: VideoSize,
-    private val turns: Int = 0,
+    private val turn: PictureTurn = PictureTurn(),
 ) {
-    private val isLying = turns % 2 == 1
-    private val upright = VideoSize(width = size.height, height = size.width).takeIf { isLying } ?: size
+    private val isStraight = turn.turns == 0 && !turn.isMirrored
+    private val upright = VideoSize(width = size.height, height = size.width).takeIf { turn.isLying } ?: size
 
     fun frame(time: Duration, pool: FramePool): VideoFrame {
         val bytes = pool.take(upright.width * upright.height * Limits.PIXEL)
-        if (turns == 0) copy(bytes)
-        if (turns != 0) turn(bytes)
+        if (isStraight) copy(bytes)
+        if (!isStraight) turn(bytes)
         cover(bytes)
         return VideoFrame(size = upright, time = time, pixels = HeapPixels(content = bytes, pool = pool))
     }
@@ -58,7 +58,7 @@ internal class NativePicture(
     private fun turn(bytes: ByteArray) {
         val target = MemorySegment.ofArray(bytes)
         val pixel = ValueLayout.JAVA_INT_UNALIGNED
-        val path = pathOf(turns)
+        val path = path()
         repeat(size.height) { row ->
             val line = memory.asSlice(rowAt(row), size.width.toLong() * Limits.PIXEL)
             val start = path.start + row * path.row
@@ -72,7 +72,7 @@ internal class NativePicture(
         for (index in OPACITY until bytes.size step Limits.PIXEL) bytes[index] = FULL
     }
 
-    private fun pathOf(turns: Int): Path {
+    private fun path(): Path {
         val width = upright.width.toLong()
         val lastRow = size.height - 1L
         val lastColumn = size.width - 1L
@@ -82,10 +82,12 @@ internal class NativePicture(
             Path(start = lastRow * width + lastColumn, row = -width, column = -1L),
             Path(start = lastColumn * width, row = 1L, column = -width),
         )
-        return paths[turns]
+        return paths[turn.turns].run { mirrored(lastColumn).takeIf { turn.isMirrored } ?: this }
     }
 
-    private class Path(val start: Long, val row: Long, val column: Long)
+    private class Path(val start: Long, val row: Long, val column: Long) {
+        fun mirrored(last: Long): Path = Path(start = start + last * column, row = row, column = -column)
+    }
 
     private companion object {
         const val OPACITY: Int = 3

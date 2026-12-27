@@ -16,6 +16,8 @@
 
 package com.davils.kiro.platform.video.play.internal
 
+import com.davils.kiro.platform.audio.AudioFailure
+import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.play.AudioPlayer
 import com.davils.kiro.platform.audio.play.PlayerItem
 import com.davils.kiro.platform.audio.play.PlayerState
@@ -35,6 +37,8 @@ internal class Timekeeper(track: SoundTrack, source: MediaSource) {
     private var isWanted = false
     private var isSilent = false
     private var isLost = false
+    private var isMissing = false
+    private var target: Duration? = null
 
     var speed: Double = 1.0
         private set
@@ -57,12 +61,19 @@ internal class Timekeeper(track: SoundTrack, source: MediaSource) {
 
     private fun take(now: PlayerState) {
         when (now.status) {
-            PlayerStatus.Playing -> move(now.position)
-            PlayerStatus.Paused, PlayerStatus.Loading -> hold(now.position)
+            PlayerStatus.Playing -> arrive(now.position)
+            PlayerStatus.Paused, PlayerStatus.Loading -> hold(target ?: now.position)
             PlayerStatus.Ended -> goSilent()
-            PlayerStatus.Failed -> lose()
+            PlayerStatus.Failed -> lose(now.failure)
             PlayerStatus.Idle -> Unit
         }
+    }
+
+    private fun arrive(heard: Duration) {
+        val place = target ?: heard
+        if (heard < place - SLACK) return
+        target = null
+        move(maxOf(a = heard, b = place))
     }
 
     private fun move(heard: Duration) {
@@ -77,13 +88,15 @@ internal class Timekeeper(track: SoundTrack, source: MediaSource) {
         since = null
     }
 
-    private fun lose() {
-        isLost = true
+    private fun lose(failure: AudioFailure?) {
+        isMissing = failure?.reason == AudioFailureReason.NoDevice
+        isLost = !isMissing
         goSilent()
     }
 
     private fun goSilent() {
         base = estimate
+        target = null
         isSilent = true
         since = time.markNow().takeIf { isWanted }
     }
@@ -91,6 +104,7 @@ internal class Timekeeper(track: SoundTrack, source: MediaSource) {
     suspend fun play() {
         val _ = position()
         isWanted = true
+        if (isMissing) return seek(estimate)
         if (isSilent) return run { since = since ?: time.markNow() }
         player.play()
         player.settle()
@@ -107,6 +121,8 @@ internal class Timekeeper(track: SoundTrack, source: MediaSource) {
         val _ = position()
         hold(position)
         if (isLost) return run { since = time.markNow().takeIf { isWanted } }
+        isMissing = false
+        target = position
         player.seek(position)
         player.settle()
         val isHeld = player.state.value.status == PlayerStatus.Paused

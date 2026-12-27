@@ -20,26 +20,29 @@ import com.davils.kiro.platform.audio.play.PlayerStatus
 import com.davils.kiro.platform.audio.play.SoundSettings
 import com.davils.kiro.platform.audio.source.MediaSource
 import com.davils.kiro.platform.video.VideoFailure
+import com.davils.kiro.platform.video.VideoFailureReason
 import com.davils.kiro.platform.video.VideoSize
+import com.davils.kiro.platform.video.decode.internal.VideoException
 import com.davils.kiro.platform.video.decode.internal.guarded
 import com.davils.kiro.platform.video.decode.internal.orThrow
 import com.davils.kiro.platform.video.frame.VideoFrame
 import com.davils.kiro.platform.video.play.VideoState
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration
 
@@ -80,9 +83,18 @@ internal class VideoEngine(private val opener: StageOpener, private val settings
                 withContext(NonCancellable) { clear() }
             }
         }
-        running.invokeOnCompletion { commands.close() }
+        running.invokeOnCompletion(::end)
         job = running
     }
+
+    private fun end(error: Throwable?) {
+        commands.close()
+        val isBroken = error != null && error !is CancellationException
+        if (isBroken) current.value = failed(VideoFailure(VideoFailureReason.Damaged))
+    }
+
+    private fun failed(failure: VideoFailure): VideoState =
+        VideoState(status = PlayerStatus.Failed, info = current.value.info, failure = failure)
 
     private suspend fun step() {
         val open = stage
@@ -125,10 +137,9 @@ internal class VideoEngine(private val opener: StageOpener, private val settings
     }
 
     private suspend fun fail(failure: VideoFailure) {
-        val info = current.value.info
         clear()
         isWanted = false
-        current.value = VideoState(status = PlayerStatus.Failed, info = info, failure = failure)
+        current.value = failed(failure)
     }
 
     private suspend fun clear() {
@@ -163,7 +174,7 @@ internal class VideoEngine(private val opener: StageOpener, private val settings
         var made: Stage? = null
         var opened: Outcome<Unit, VideoFailure>? = null
         try {
-            opened = coroutineScope {
+            opened = supervisorScope {
                 val opening = async { guarded { made = opener.open(source) } }
                 val watching = launch {
                     turns.first { last -> last != turn }
@@ -176,6 +187,8 @@ internal class VideoEngine(private val opener: StageOpener, private val settings
         } finally {
             if (opened == null) withContext(NonCancellable) { made?.close() }
         }
+        val isLost = opened == null && turns.value == turn
+        if (isLost) throw VideoException(VideoFailureReason.Damaged)
         opened?.orThrow()
         return made.takeIf { opened != null }
     }

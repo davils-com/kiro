@@ -25,9 +25,10 @@ internal class CaptionMarkup private constructor(private val text: String) {
     private val open = mutableListOf<CaptionTag>()
     private val lastEnd = text.lastIndexOf('>')
     private var place = 0
+    private var left = Limits.LETTERS
 
     private fun read(): List<CaptionSpan> {
-        while (place < text.length) step()
+        while (place < text.length && left > 0) step()
         finish()
         return spans
     }
@@ -41,11 +42,14 @@ internal class CaptionMarkup private constructor(private val text: String) {
         } ?: return keep(letter)
         piece.append(meaning)
         place += name.length
+        left--
     }
 
     private fun keep(letter: Char) {
-        piece.append(letter)
+        val isCut = left == 1 && letter.isHighSurrogate()
+        if (!isCut) piece.append(letter)
         place++
+        left--
     }
 
     private fun tag(end: Int) {
@@ -54,9 +58,10 @@ internal class CaptionMarkup private constructor(private val text: String) {
         val isFull = spans.size == Limits.SPANS - 1
         if (isFull) return
         finish()
-        val letters = name.removePrefix("/").takeWhile(Char::isLetter)
-        val kind = letters.lowercase()
         val isClosing = name.startsWith('/')
+        val letters = name.drop(1).takeIf { isClosing } ?: name
+        val word = letters.take(KIND).takeWhile(Char::isLetter)
+        val kind = word.lowercase()
         if (isClosing) return close(kind)
         val isKept = kind in kinds && open.size < Limits.SPANS
         if (isKept) open += CaptionTag(kind = kind, voice = voiceOf(name).takeIf { kind == VOICE })
@@ -88,6 +93,7 @@ internal class CaptionMarkup private constructor(private val text: String) {
 
     companion object {
         private const val VOICE: String = "v"
+        private const val KIND: Int = 2
         private val kinds: Set<String> = setOf("b", "i", "u", VOICE)
 
         private val entities: Map<String, String> = mapOf(

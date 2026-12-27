@@ -68,7 +68,7 @@ internal class MovieLoader(private val bytes: NativeBytes, private val type: Str
     }
 
     private fun ahead(request: MemorySegment, place: Long, end: Long) {
-        val isQueued = queue?.async {
+        val isQueued = queue?.async(isRequired = true) {
             val given = isolated { ObjectiveC.pooled { give(request = request, place = place, end = end) } }
             val next = given.getOrDefault(LOST)
             if (next in 0 until end) ahead(request = request, place = next, end = end)

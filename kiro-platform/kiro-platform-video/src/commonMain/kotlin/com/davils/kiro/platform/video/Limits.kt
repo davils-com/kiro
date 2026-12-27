@@ -26,4 +26,7 @@ internal object Limits {
     const val SPANS: Int = 200
     const val VOICE: Int = 1_000
     const val SHOWN: Int = 16
+    const val LETTERS: Int = 2_000
+    const val PARTS: Int = 10_000
+    const val EDITS: Int = 16
 }

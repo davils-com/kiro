@@ -17,6 +17,7 @@
 package com.davils.kiro.platform.video.fixture
 
 import com.davils.kiro.platform.audio.decode.AudioDecoders
+import com.davils.kiro.platform.video.decode.VideoDecoderFactory
 import com.davils.kiro.platform.video.decode.VideoDecoders
 import com.davils.kiro.platform.video.frame.VideoFrame
 import com.davils.kiro.platform.video.play.VideoPlayer
@@ -41,15 +42,17 @@ internal fun Duration.near(other: Duration, slack: Duration = 60.milliseconds) {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun playing(
-    film: FakeFilm?,
+    film: VideoDecoderFactory?,
     lines: MutableList<FakeLine> = mutableListOf(),
+    sounds: AudioDecoders = AudioDecoders(isAskingSystem = false),
+    isMissing: () -> Boolean = { false },
     block: suspend TestScope.(VideoPlayer) -> Unit,
 ) = runTest {
     val decoders = VideoDecoders(factories = listOfNotNull(film), isAskingSystem = false)
     VideoPlayer(
-        output = FakeOutput(time = testTimeSource, lines = lines),
+        output = FakeOutput(time = testTimeSource, lines = lines, isMissing = isMissing),
         decoders = decoders,
-        sounds = AudioDecoders(isAskingSystem = false),
+        sounds = sounds,
         context = StandardTestDispatcher(testScheduler),
         time = testTimeSource,
     ).use { player -> block(player) }

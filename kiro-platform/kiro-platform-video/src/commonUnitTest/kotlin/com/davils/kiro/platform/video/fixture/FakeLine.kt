@@ -31,6 +31,8 @@ internal class FakeLine(override val format: AudioFormat, private val time: Time
     private var since: TimeMark? = time.markNow()
     var isClosed: Boolean = false
         private set
+    var loud: Long? = null
+        private set
 
     override val played: Long
         get() {
@@ -41,6 +43,8 @@ internal class FakeLine(override val format: AudioFormat, private val time: Time
     override suspend fun write(samples: FloatArray) {
         if (played == written) restart()
         while (written - played > format.sampleRate / PARTS) delay(1.milliseconds)
+        val first = samples.indexOfFirst { sample -> sample > QUIET }
+        loud = loud ?: (written + first / format.channels).takeIf { first >= 0 }
         written += samples.size / format.channels
     }
 
@@ -62,6 +66,7 @@ internal class FakeLine(override val format: AudioFormat, private val time: Time
     override fun flush() {
         written = 0L
         done = 0L
+        loud = null
         since = since?.let { time.markNow() }
     }
 
@@ -71,5 +76,6 @@ internal class FakeLine(override val format: AudioFormat, private val time: Time
 
     private companion object {
         const val PARTS: Int = 5
+        const val QUIET: Float = 0.1f
     }
 }

@@ -35,8 +35,8 @@ class NativePictureTest : FunSpec({
         return MemorySegment.ofArray(bytes.toByteArray())
     }
 
-    fun picture(memory: MemorySegment, stride: Long, turns: Int): List<String> {
-        val native = NativePicture(memory = memory, stride = stride, size = size, turns = turns)
+    fun picture(memory: MemorySegment, stride: Long, turn: PictureTurn = PictureTurn()): List<String> {
+        val native = NativePicture(memory = memory, stride = stride, size = size, turn = turn)
         val frame = native.frame(time = 1.seconds, pool = FramePool())
         frame.time shouldBe 1.seconds
         val pixels = frame.read { bytes -> bytes.toList().chunked(colors + 1) }.shouldNotBeNull()
@@ -47,17 +47,34 @@ class NativePictureTest : FunSpec({
     }
 
     test("the rows are copied without the space between them, and every pixel is covered") {
-        picture(memory = memoryOf(rows), stride = 16, turns = 0) shouldBe rows
+        picture(memory = memoryOf(rows), stride = 16) shouldBe rows
     }
 
     test("a picture that lies on its side or on its head is turned") {
         val turned = listOf(rows, listOf("da", "eb", "fc"), listOf("fed", "cba"), listOf("cf", "be", "ad"))
         turned.forEachIndexed { turns, expected ->
-            picture(memory = memoryOf(rows), stride = 16, turns = turns) shouldBe expected
+            picture(memory = memoryOf(rows), stride = 16, turn = PictureTurn(turns)) shouldBe expected
+        }
+    }
+
+    test("a picture lies as the matrix of its track says, in all eight ways") {
+        val lying = mapOf(
+            listOf(1, 0, 0, 1) to rows,
+            listOf(0, 1, -1, 0) to listOf("da", "eb", "fc"),
+            listOf(-1, 0, 0, -1) to listOf("fed", "cba"),
+            listOf(0, -1, 1, 0) to listOf("cf", "be", "ad"),
+            listOf(-1, 0, 0, 1) to listOf("cba", "fed"),
+            listOf(1, 0, 0, -1) to listOf("def", "abc"),
+            listOf(0, 1, 1, 0) to listOf("ad", "be", "cf"),
+            listOf(0, -1, -1, 0) to listOf("fc", "eb", "da"),
+        )
+        lying.forEach { [matrix, expected] ->
+            val turn = PictureTurn.of(matrix.map(Int::toDouble))
+            picture(memory = memoryOf(rows), stride = 16, turn = turn) shouldBe expected
         }
     }
 
     test("a picture whose last row comes first is read from below") {
-        picture(memory = memoryOf(rows), stride = -16, turns = 0) shouldBe rows.reversed()
+        picture(memory = memoryOf(rows), stride = -16) shouldBe rows.reversed()
     }
 })

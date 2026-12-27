@@ -19,6 +19,7 @@ package com.davils.kiro.platform.video.play.internal
 import com.davils.kiro.platform.audio.decode.AudioDecoders
 import com.davils.kiro.platform.audio.output.AudioOutput
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 internal class SoundTrack(
@@ -26,4 +27,11 @@ internal class SoundTrack(
     val decoders: AudioDecoders,
     val context: CoroutineContext,
     val time: TimeSource,
-)
+) {
+    fun beginningAt(start: Duration): SoundTrack = SoundTrack(
+        output = output,
+        decoders = LateSound.of(sounds = decoders, start = start),
+        context = context,
+        time = time,
+    )
+}

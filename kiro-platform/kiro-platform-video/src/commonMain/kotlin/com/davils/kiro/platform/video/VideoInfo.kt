@@ -24,8 +24,9 @@ import kotlin.time.Duration
  * @property container the kind of file.
  * @property codec how the pictures are written.
  * @property size the size at which the video is shown, upright and with square pixels.
- * @property frameRate the frames of a second, or `null` when nothing tells it.
- * @property length how long the video lasts, or `null` when nothing tells it.
+ * @property frameRate the frames of a second, or `null` when nothing tells it, such as for Matroska on Windows.
+ * @property length how long the video lasts, or `null` when nothing tells it, such as for a film in fragments that does
+ * not name its length.
  * @since 1.0.0
  */
 public class VideoInfo(

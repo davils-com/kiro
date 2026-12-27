@@ -28,6 +28,8 @@ import kotlin.time.Duration
 internal object Films {
     const val FILM: String = "film.mp4"
     const val TURNED: String = "turned.mp4"
+    const val LARGE: String = "large.mp4"
+    const val PIECES: String = "pieces.mp4"
     private const val PIXEL: Int = 4
     private const val LAST: Int = 3
     private const val STRONG: Int = 128

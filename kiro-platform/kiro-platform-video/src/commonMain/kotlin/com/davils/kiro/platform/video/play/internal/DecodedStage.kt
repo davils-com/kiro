@@ -26,10 +26,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.DurationUnit
 
 internal class DecodedStage(
     decoder: VideoDecoder,
@@ -44,6 +44,10 @@ internal class DecodedStage(
     private var isWanted = false
     private var isStarted = false
     private var dropped = 0
+    private var origin = Duration.ZERO
+    private var newest: Duration? = null
+    private var gap: Duration? = null
+    private var left: Duration? = null
 
     override val info: VideoInfo = decoder.info
 
@@ -77,28 +81,50 @@ internal class DecodedStage(
     private suspend fun next(ready: VideoFrame): VideoFrame {
         waiting = null
         isFresh = false
+        left?.let { before -> dropped += countBetween(before = before, after = ready.time) }
+        left = null
         val shown = latest(ready)
         catchUp(shown)
         return shown
     }
 
+    private fun countBetween(before: Duration, after: Duration): Int {
+        val step = gap ?: (1.0 / (info.frameRate ?: USUAL_RATE)).seconds
+        val steps = ((after - before) / step).roundToInt()
+        return maxOf(a = steps - 1, b = 0)
+    }
+
     private suspend fun catchUp(shown: VideoFrame) {
-        val lag = keeper.position() - shown.time
+        val reached = maxOf(a = shown.time, b = origin)
+        val lag = keeper.position() - reached
         val isLost = isWanted && keeper.isRunning && lag > MOST * keeper.speed
-        val place = shown.time + lag + AHEAD * keeper.speed
+        val place = reached + lag + AHEAD * keeper.speed
         if (!isLost || place >= end) return
-        dropped += ((info.frameRate ?: USUAL_RATE) * (place - shown.time).toDouble(DurationUnit.SECONDS)).toInt()
+        left = shown.time
+        start(place)
+    }
+
+    private suspend fun start(place: Duration?) {
         waiting?.release()
         waiting = null
         isDrained = false
+        origin = place ?: origin
+        newest = null
         reader.start(place)
+    }
+
+    private fun meet(frame: VideoFrame) {
+        latest = maxOf(a = latest, b = frame.time)
+        val step = newest?.let { before -> frame.time - before }
+        gap = step?.takeIf(Duration::isPositive) ?: gap
+        newest = frame.time
     }
 
     private suspend fun receive() {
         if (isDrained) return delay(WAIT)
         val found = reader.frames.tryReceive()
         waiting = found.getOrNull()
-        waiting?.let { frame -> latest = maxOf(a = latest, b = frame.time) }
+        waiting?.let(::meet)
         isDrained = found.isClosed
         reader.failure?.takeIf { isDrained }?.let { failure -> throw VideoException(failure) }
         if (waiting == null) delay(BLINK)
@@ -117,7 +143,7 @@ internal class DecodedStage(
         var shown = ready
         while (waiting == null) {
             val newer = reader.frames.tryReceive().getOrNull() ?: return shown
-            latest = maxOf(a = latest, b = newer.time)
+            meet(newer)
             val isLate = isWanted && newer.time <= now
             if (!isLate) waiting = newer
             if (isLate) shown = replaced(old = shown, by = newer)
@@ -150,12 +176,10 @@ internal class DecodedStage(
 
     private suspend fun go(place: Duration?) {
         isStarted = true
-        waiting?.release()
-        waiting = null
         isFresh = true
-        isDrained = false
+        left = null
         latest = place ?: latest
-        reader.start(place)
+        start(place)
     }
 
     override suspend fun fit(bounds: VideoSize) {

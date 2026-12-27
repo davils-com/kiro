@@ -22,6 +22,7 @@ import com.davils.kiro.platform.video.VideoSize
 import com.davils.kiro.platform.video.decode.VideoDecoder
 import com.davils.kiro.platform.video.decode.internal.guarded
 import com.davils.kiro.platform.video.decode.internal.orThrow
+import com.davils.kiro.platform.video.decode.internal.pictureAt
 import com.davils.kiro.platform.video.frame.VideoFrame
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
@@ -39,6 +40,7 @@ internal class FrameReader(private val decoder: VideoDecoder, private val scope:
 
     @Volatile
     private var bounds: VideoSize? = null
+    private var fitted: VideoSize? = null
 
     var frames: Channel<VideoFrame> = channel()
         private set
@@ -63,7 +65,8 @@ internal class FrameReader(private val decoder: VideoDecoder, private val scope:
         var ended: VideoFailure? = VideoFailure(VideoFailureReason.Damaged)
         try {
             val read: Outcome<Unit, VideoFailure> = guarded {
-                position?.let { place -> decoder.seek(place).orThrow() }
+                fit()
+                position?.let { place -> decoder.pictureAt(place) }?.let { frame -> open.send(frame) }
                 pump(open)
             }
             ended = read.failureOrNull()
@@ -73,11 +76,16 @@ internal class FrameReader(private val decoder: VideoDecoder, private val scope:
         }
     }
 
+    private suspend fun fit() {
+        val wanted = bounds?.takeUnless { space -> space == fitted } ?: return
+        fitted = null
+        decoder.fit(wanted).orThrow()
+        fitted = wanted
+    }
+
     private suspend fun pump(open: Channel<VideoFrame>) {
         while (true) {
-            val wanted = bounds
-            bounds = null
-            wanted?.let { space -> decoder.fit(space).orThrow() }
+            fit()
             open.send(decoder.read().orThrow() ?: return)
         }
     }

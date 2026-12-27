@@ -28,6 +28,7 @@ import com.davils.kiro.platform.video.VideoInfo
 import com.davils.kiro.platform.video.VideoSize
 import com.davils.kiro.platform.video.decode.internal.CheckedDecoder
 import com.davils.kiro.platform.video.decode.internal.NativePicture
+import com.davils.kiro.platform.video.decode.internal.PictureTurn
 import com.davils.kiro.platform.video.decode.internal.RawVideo
 import com.davils.kiro.platform.video.decode.internal.SystemFilm
 import com.davils.kiro.platform.video.decode.internal.VideoException
@@ -75,7 +76,7 @@ internal class FoundationVideo private constructor(
                 memory = content,
                 stride = stride,
                 size = format.lying(size),
-                turns = format.turns,
+                turn = PictureTurn(format.turns),
             )
             picture.frame(time = time, pool = pool)
         }
@@ -124,8 +125,12 @@ internal class FoundationVideo private constructor(
         }
 
         private fun videoOf(film: SystemFilm, source: NativeBytes, reader: MediaFoundationReader): RawVideo {
-            val format =
-                FoundationFormat(shape = reader.shape(), length = reader.length(), container = film.container)
+            val format = FoundationFormat(
+                shape = reader.shape(),
+                length = film.facts.lengthOf(reader.length()),
+                container = film.container,
+                shown = film.facts.size,
+            )
             val video = FoundationVideo(source = source, reader = reader, format = format)
             val chosen = isolated { video.choose(format.info.size.within(CheckedDecoder.LARGEST)) }
             if (chosen.isFailure) throw VideoException(VideoFailureReason.Unsupported)

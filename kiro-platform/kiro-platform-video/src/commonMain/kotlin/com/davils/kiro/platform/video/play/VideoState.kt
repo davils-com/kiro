@@ -28,7 +28,8 @@ import kotlin.time.Duration
  * @property info what the file says about the video, or `null` until it is open.
  * @property position how far the video played.
  * @property buffered up to where the pictures are ready.
- * @property dropped how many pictures of this video came too late and were left out.
+ * @property dropped how many pictures of this video came too late and were left out, reckoned from the time between
+ * the pictures around them.
  * @property failure why the video cannot be played, when [status] says so.
  * @since 1.0.0
  */

@@ -23,15 +23,22 @@ import com.davils.kiro.platform.video.VideoFailureReason
 import com.davils.kiro.platform.video.VideoSize
 import com.davils.kiro.platform.video.fixture.FakeFilm
 import com.davils.kiro.platform.video.fixture.FakeSource
+import com.davils.kiro.platform.video.fixture.LateFit
+import com.davils.kiro.platform.video.fixture.OtherFilm
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.io.bytestring.ByteString
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+private const val MANY: Int = 1_000
+
+@Suppress("MissingUseCall")
 class VideoDecodersTest : FunSpec({
     test("the decoder of the application comes first and sees the head of the file") {
         val film = FakeFilm()
@@ -63,6 +70,20 @@ class VideoDecodersTest : FunSpec({
         failure shouldBe VideoFailure(VideoFailureReason.Damaged)
     }
 
+    listOf(Duration.ZERO, 1.seconds).forEach { place ->
+        test("a still picture at $place keeps its bounds, although the decoder needs a moment for them") {
+            val film = OtherFilm { decoder -> LateFit(decoder) }
+            val bounds = VideoSize(width = 16, height = 8)
+            val decoders = VideoDecoders(listOf(film))
+            val still = decoders.still(source = FakeSource(ByteArray(9)), position = place, bounds = bounds)
+            val frame = still.getOrNull().shouldNotBeNull()
+            frame.size shouldBe bounds
+            frame.time shouldBe place
+            val frames = film.decoders.single().frames
+            frames.count { left -> left.read { left } != null } shouldBe 1
+        }
+    }
+
     test("a still picture is taken from the place asked for") {
         val film = FakeFilm()
         val decoders = VideoDecoders(listOf(film))
@@ -74,6 +95,11 @@ class VideoDecodersTest : FunSpec({
         film.decoders.single().isClosed shouldBe true
         val first = decoders.still(source).getOrNull()
         first?.time shouldBe 0.milliseconds
+        listOf(film.length, film.length * 2, film.length * MANY).forEach { place ->
+            val last = decoders.still(source = source, position = place).getOrNull()
+            last?.time shouldBe film.length - FakeFilm.STEP
+        }
+        shouldThrow<IllegalArgumentException> { decoders.still(source = source, position = (-1).seconds) }
         val empty = VideoDecoders(listOf(FakeFilm(length = 0.seconds)))
         empty.still(source).failureOrNull() shouldBe VideoFailure(VideoFailureReason.Damaged)
     }

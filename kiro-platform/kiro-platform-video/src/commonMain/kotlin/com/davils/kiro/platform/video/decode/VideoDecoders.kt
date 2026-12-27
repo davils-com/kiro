@@ -27,6 +27,7 @@ import com.davils.kiro.platform.video.decode.internal.VideoException
 import com.davils.kiro.platform.video.decode.internal.guarded
 import com.davils.kiro.platform.video.decode.internal.headOf
 import com.davils.kiro.platform.video.decode.internal.orThrow
+import com.davils.kiro.platform.video.decode.internal.pictureAt
 import com.davils.kiro.platform.video.decode.internal.readable
 import com.davils.kiro.platform.video.decode.internal.systemDecoderOf
 import com.davils.kiro.platform.video.frame.VideoFrame
@@ -93,7 +94,7 @@ public class VideoDecoders(
      * Takes one picture out of a video, such as for a preview.
      *
      * @param source where the bytes come from.
-     * @param position the place of the picture, from the start of the video.
+     * @param position the place of the picture, from the start of the video. Behind the end it is the last one.
      * @param bounds the space there is. The picture keeps its shape and is never enlarged.
      * @return the picture, or why there is none.
      * @throws IllegalArgumentException if [position] lies before the start.
@@ -103,16 +104,36 @@ public class VideoDecoders(
         source: MediaSource,
         position: Duration = Duration.ZERO,
         bounds: VideoSize? = null,
-    ): Outcome<VideoFrame, VideoFailure> = guarded {
-        val opened = open(source).orThrow()
-        opened.use { decoder ->
-            bounds?.let { space -> decoder.fit(space).orThrow() }
-            if (position != Duration.ZERO) decoder.seek(position).orThrow()
-            decoder.read().orThrow() ?: throw VideoException(VideoFailureReason.Damaged)
+    ): Outcome<VideoFrame, VideoFailure> {
+        require(position >= Duration.ZERO) { "A video has no picture at $position" }
+        return guarded {
+            val opened = open(source).orThrow()
+            opened.use { decoder ->
+                bounds?.let { space -> decoder.fit(space).orThrow() }
+                val frame = stillOf(decoder = decoder, position = position, bounds = bounds)
+                frame ?: throw VideoException(VideoFailureReason.Damaged)
+            }
         }
     }
 
+    private suspend fun first(decoder: VideoDecoder, position: Duration): VideoFrame? {
+        if (position == Duration.ZERO) return decoder.read().orThrow()
+        return decoder.pictureAt(position)
+    }
+
+    private suspend fun stillOf(decoder: VideoDecoder, position: Duration, bounds: VideoSize?): VideoFrame? {
+        var frame = first(decoder = decoder, position = position)
+        var left = TRIES
+        while (left > 0 && frame != null && frame.size != frame.size.within(bounds ?: frame.size)) {
+            left--
+            frame.release()
+            frame = decoder.pictureAt(position)
+        }
+        return frame
+    }
+
     private companion object {
+        const val TRIES: Int = 4
         val asking: suspend (VideoDecoderFactory, MediaSource, ByteString) -> VideoDecoder? = VideoDecoderFactory::open
     }
 }

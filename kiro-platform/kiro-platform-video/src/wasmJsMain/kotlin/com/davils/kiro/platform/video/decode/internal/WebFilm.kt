@@ -28,6 +28,7 @@ import com.davils.kiro.platform.video.VideoSize
 import com.davils.kiro.platform.video.frame.VideoFrame
 import com.davils.kiro.platform.video.frame.internal.WebPixels
 import kotlinx.coroutines.await
+import kotlinx.coroutines.yield
 import kotlin.js.Promise
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -125,6 +126,7 @@ internal class WebFilm private constructor(private val film: JsAny, container: V
                 val letters = CharArray(count) { index -> (bytes[index].toInt() and BYTE).toChar() }
                 add(film = film, latin = letters.concatToString())
                 place += count
+                yield()
             }
         }
     }

@@ -28,7 +28,7 @@ import com.davils.kore.core.outcome.Outcome
 import kotlin.time.Duration
 
 internal class CheckedDecoder(private val raw: RawVideo, private val reader: MediaReader) : VideoDecoder {
-    private var size = raw.info.size.within(LARGEST)
+    private var size: VideoSize? = raw.info.size.within(LARGEST)
     private var isClosed = false
 
     override val info: VideoInfo get() = raw.info
@@ -42,7 +42,9 @@ internal class CheckedDecoder(private val raw: RawVideo, private val reader: Med
 
     override suspend fun fit(bounds: VideoSize): Outcome<Unit, VideoFailure> = checked {
         val wanted = info.size.within(bounds).within(LARGEST)
-        if (wanted != size) raw.fit(wanted)
+        val isOther = wanted != size
+        size = null
+        if (isOther) raw.fit(wanted)
         size = wanted
     }
 

@@ -47,6 +47,8 @@ private const val SLACK: Double = 0.03
 private const val HEAD: Int = 64
 private const val HALVES: Double = 4.0
 
+private val PIECES: Duration = 6.seconds
+
 class SystemVideoTest : FunSpec({
     val quarters = listOf("red", "green", "blue", "white")
     val step = 40.milliseconds
@@ -103,6 +105,31 @@ class SystemVideoTest : FunSpec({
             frame.size shouldBe decoder.info.size
             Films.colorsOf(frame) shouldBe listOf("blue", "red", "white", "green")
         }
+    }
+
+    test("a film larger than any player shows is small from its first picture on").config(enabled = isCodecTest) {
+        Films.open(Films.LARGE).use { decoder ->
+            decoder.info.size shouldBe VideoSize(width = 3_840, height = 2_160)
+            Films.next(decoder).shouldNotBeNull().size shouldBe VideoSize(width = 1_920, height = 1_080)
+            decoder.fit(VideoSize(width = 320, height = 320)) shouldBe done
+            decoder.seek(Duration.ZERO) shouldBe done
+            val frames = Films.rest(decoder)
+            frames.last().size shouldBe VideoSize(width = 320, height = 180)
+            Films.colorsOf(frames.last()).distinct() shouldBe listOf("red")
+        }
+    }
+
+    test("a film in fragments goes on to its last picture").config(enabled = isCodecTest) {
+        val source = Films.sourceOf(Films.PIECES)
+        Films.open(source).use { decoder ->
+            Films.distance(time = decoder.info.length ?: PIECES, other = PIECES) shouldBeLessThan step * 2
+            decoder.seek(PIECES - 1.seconds) shouldBe done
+            val times = Films.rest(decoder).map { frame -> frame.time }
+            Films.distance(time = times.first(), other = PIECES - 1.seconds) shouldBeLessThan step * 2
+            Films.distance(time = times.last(), other = PIECES) shouldBeLessThan step * 2
+        }
+        val end = VideoDecoders().still(source = source, position = PIECES * 2)
+        Films.distance(time = end.getOrNull()?.time, other = PIECES) shouldBeLessThan step * 2
     }
 
     test("a still picture is taken out of the middle").config(enabled = isCodecTest) {

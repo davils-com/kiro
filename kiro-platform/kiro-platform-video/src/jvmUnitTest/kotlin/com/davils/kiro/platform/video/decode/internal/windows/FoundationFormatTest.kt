@@ -50,6 +50,8 @@ private fun formatOf(
     rate: Pair<Int, Int> = 0 to 0,
     codec: String = "H264",
     degrees: Int = 0,
+    container: VideoContainer = VideoContainer.Mp4,
+    shown: VideoSize? = null,
 ): FoundationFormat {
     val shape = MediaShape(
         width = WIDTH,
@@ -61,7 +63,7 @@ private fun formatOf(
         codec = codeOf(codec),
         degrees = degrees,
     )
-    return FoundationFormat(shape = shape, length = 5.seconds, container = VideoContainer.Mp4)
+    return FoundationFormat(shape = shape, length = 5.seconds, container = container, shown = shown)
 }
 
 class FoundationFormatTest : FunSpec({
@@ -82,6 +84,21 @@ class FoundationFormatTest : FunSpec({
         formatOf(pixel = 1 to 0).info.size shouldBe VideoSize(width = WIDTH, height = HEIGHT)
         formatOf(rate = 25 to 0).info.frameRate shouldBe null
         formatOf(codec = "abcd").info.codec shouldBe VideoCodec.Other
+    }
+
+    test("the rows a codec adds to a picture are no part of the film") {
+        val film = VideoSize(width = WIDTH, height = HEIGHT - 8)
+        formatOf(shown = film).info.size shouldBe film
+        formatOf(shown = film, degrees = QUARTER).info.size shouldBe VideoSize(width = film.height, height = WIDTH)
+        formatOf(shown = film, pixel = 64 to 45).info.size shouldBe film.copy(width = 1_024)
+        val whole = VideoSize(width = WIDTH, height = HEIGHT)
+        listOf(whole.copy(height = HEIGHT + 8), whole.copy(width = WIDTH / 2)).forEach { other ->
+            formatOf(shown = other).info.size shouldBe whole
+        }
+    }
+
+    test("the rate Windows makes up for Matroska is not handed on") {
+        formatOf(rate = FRAMES to SECONDS, container = VideoContainer.Matroska).info.frameRate shouldBe null
     }
 
     test("a film that lies on its side stands up") {

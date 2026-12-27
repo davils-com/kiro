@@ -22,8 +22,8 @@ import com.davils.kiro.platform.foreign.NativeBytes
 import com.davils.kiro.platform.foreign.builtOn
 import com.davils.kiro.platform.foreign.linux.GStreamer
 import com.davils.kiro.platform.foreign.linux.GStreamerPipeline
+import com.davils.kiro.platform.video.Limits
 import com.davils.kiro.platform.video.VideoCodec
-import com.davils.kiro.platform.video.VideoContainer
 import com.davils.kiro.platform.video.VideoFailureReason
 import com.davils.kiro.platform.video.VideoInfo
 import com.davils.kiro.platform.video.VideoSize
@@ -53,19 +53,17 @@ internal class GstVideo private constructor(
 
     override val info: VideoInfo get() = checkNotNull(known) { "The video is not open" }
 
-    private suspend fun prepare(container: VideoContainer) {
+    private suspend fun prepare(film: SystemFilm) {
         pipeline.start()
         val [first, rate] = firstOf() ?: throw VideoException(VideoFailureReason.Unsupported)
         waiting = first
-        val found = VideoInfo(
-            container = container,
+        known = VideoInfo(
+            container = film.container,
             codec = codecOf(pipeline.videoCodec().orEmpty()),
-            size = first.size,
+            size = pipeline.capsOf(element = SCALE, block = GstPicture::sizeOf) ?: first.size,
             frameRate = rate,
-            length = pipeline.length(),
+            length = film.facts.lengthOf(pipeline.length()),
         )
-        known = found
-        shrink(found.size)
     }
 
     private suspend fun firstOf(): Pair<VideoFrame, Double?>? {
@@ -82,18 +80,6 @@ internal class GstVideo private constructor(
             isOpen = taken.isSuccess && !pipeline.isOver && !source.isOverdue
         }
         return found
-    }
-
-    private fun shrink(size: VideoSize) {
-        val small = size.within(CheckedDecoder.LARGEST)
-        if (small == size) return
-        resize(small)
-        go(Duration.ZERO)
-    }
-
-    private fun resize(size: VideoSize) {
-        val caps = "$CAPS,width=${size.width},height=${size.height}"
-        pipeline.change(element = LAST, property = "caps", value = caps)
     }
 
     private fun go(position: Duration) {
@@ -122,7 +108,10 @@ internal class GstVideo private constructor(
     }
 
     override suspend fun fit(size: VideoSize) {
-        source.watched { resize(size) }
+        source.watched {
+            pipeline.change(element = LAST, property = "caps", value = "$PIXELS,${sidesWithin(size)}")
+            if (waiting != null) go(Duration.ZERO)
+        }
     }
 
     override fun close() {
@@ -131,11 +120,15 @@ internal class GstVideo private constructor(
     }
 
     companion object {
-        private const val CAPS: String = "video/x-raw,format=BGRx,pixel-aspect-ratio=1/1"
+        private const val PIXELS: String = "video/x-raw,format=BGRx,pixel-aspect-ratio=1/1"
+        private const val ANY: String = "video/x-raw(ANY)"
         private val LAST: String = "size-${UUID.randomUUID()}"
-        private const val INPUT: String = "appsrc name=in ! decodebin caps=video/x-raw(ANY) expose-all-streams=false"
-        private val OUTPUT: String = "videoconvert ! videoflip video-direction=auto ! videoscale ! videoconvert ! " +
-            "capsfilter name=$LAST caps=$CAPS ! appsink name=out sync=false max-buffers=2"
+        private val SCALE: String = "scale-${UUID.randomUUID()}"
+        private const val INPUT: String = "appsrc name=in ! decodebin caps=$ANY expose-all-streams=false"
+        private val OUTPUT: String = "capsfilter caps=$ANY,${sidesWithin(VideoSize(Limits.SIDE, Limits.SIDE))} ! " +
+            "videoconvert ! videoflip video-direction=auto ! videoscale name=$SCALE ! videoconvert ! " +
+            "capsfilter name=$LAST caps=$PIXELS,${sidesWithin(CheckedDecoder.LARGEST)} ! " +
+            "appsink name=out sync=false max-buffers=2"
 
         private val codecs: Map<String, VideoCodec> = mapOf(
             "264" to VideoCodec.H264,
@@ -157,8 +150,13 @@ internal class GstVideo private constructor(
                 source = source,
                 pipeline = pipeline.getOrElse { throw VideoException(VideoFailureReason.NoCodecs) },
             )
-            builtOn(video::close) { video.prepare(film.container) }
+            builtOn(video::close) { video.prepare(film) }
             return video
         }
+
+        private fun sidesWithin(size: VideoSize): String =
+            "width=${sideWithin(size.width)},height=${sideWithin(size.height)}"
+
+        private fun sideWithin(most: Int): String = "[1,$most]".takeIf { most > 1 } ?: "$most"
     }
 }

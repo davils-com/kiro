@@ -24,6 +24,7 @@ import com.davils.kiro.platform.video.VideoCodec
 import com.davils.kiro.platform.video.VideoContainer
 import com.davils.kiro.platform.video.VideoInfo
 import com.davils.kiro.platform.video.VideoSize
+import com.davils.kiro.platform.video.decode.internal.PictureTurn
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.MemorySegment
@@ -33,14 +34,13 @@ import kotlin.math.roundToInt
 
 @DavilsPlatformBinding
 internal class MovieTrack(asset: MemorySegment, val track: MemorySegment, container: VideoContainer) {
-    val turns: Int
+    val turn: PictureTurn
     val info: VideoInfo
 
     init {
         val transform = Movies.structure(owner = track, name = "preferredTransform", words = TRANSFORM)
-        turns = turnsOf(
-            across = transform.get(ValueLayout.JAVA_DOUBLE, 0L),
-            down = transform.get(ValueLayout.JAVA_DOUBLE, Double.SIZE_BYTES.toLong()),
+        turn = PictureTurn.of(
+            List(AXES) { index -> transform.getAtIndex(ValueLayout.JAVA_DOUBLE, index.toLong()) },
         )
         val shape = Movies.structure(owner = track, name = "naturalSize", words = 2)
         val sides = List(2) { index -> abs(shape.getAtIndex(ValueLayout.JAVA_DOUBLE, index.toLong())).roundToInt() }
@@ -56,15 +56,8 @@ internal class MovieTrack(asset: MemorySegment, val track: MemorySegment, contai
         )
     }
 
-    fun lying(size: VideoSize): VideoSize {
-        val isLying = turns % 2 == 1
-        return VideoSize(width = size.height, height = size.width).takeIf { isLying } ?: size
-    }
-
-    private fun turnsOf(across: Double, down: Double): Int {
-        val directions = listOf(across, down, -across, -down)
-        return directions.indexOf(directions.max())
-    }
+    fun lying(size: VideoSize): VideoSize =
+        VideoSize(width = size.height, height = size.width).takeIf { turn.isLying } ?: size
 
     private fun codeOf(): String? {
         val description = ObjectiveC.ask(ObjectiveC.ask(track, "formatDescriptions"), "firstObject")
@@ -76,6 +69,7 @@ internal class MovieTrack(asset: MemorySegment, val track: MemorySegment, contai
 
     private companion object {
         const val TRANSFORM: Int = 6
+        const val AXES: Int = 4
         const val TIME: Int = 3
         const val LETTER: Int = 24
         const val BYTE: Int = 0xFF

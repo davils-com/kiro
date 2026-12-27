@@ -20,6 +20,7 @@ import com.davils.kiro.platform.video.Limits
 import com.davils.kiro.platform.video.VideoFailureReason
 import com.davils.kiro.platform.video.fixture.CaptionFiles
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
@@ -30,6 +31,13 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 
 private const val MANY: Int = 300_000
+
+private const val LONG: Int = 2_100
+
+private fun textOf(file: String): String {
+    val captions = CaptionFiles.read(file).all
+    return captions.single().text
+}
 
 class CaptionAttackTest : FunSpec({
     listOf("<", "<b>", "<b>x</b>", "&", ">", "x\n").forEach { piece ->
@@ -43,6 +51,20 @@ class CaptionAttackTest : FunSpec({
         CaptionFiles.single("<b>x</b>".repeat(MANY)).spans.size shouldBe Limits.SPANS
         val text = "WEBVTT\n\n" + "${CaptionFiles.TIME}\n\n".repeat(MANY)
         CaptionFiles.reasonOf(text) shouldBe VideoFailureReason.TooLarge
+    }
+
+    listOf("WEBVTT\n\n" to "00:01.000 --> 00:02.000", "" to "00:00:01,000 --> 00:00:02,000").forEach { [head, time] ->
+        test("the text of a caption with the time $time has a limited length") {
+            val letters = "\uD83D\uDE00a".repeat(MANY)
+            val text = textOf("$head$time\nx$letters")
+            text.length shouldBeLessThan LONG
+            text.length shouldBeGreaterThan LONG / 2
+            text.last().isHighSurrogate() shouldBe false
+            val pieces = "<b>${"x".repeat(LONG)}</b>".repeat(9)
+            textOf("$head$time\n$pieces").length shouldBeLessThan LONG
+            val usual = "A usual line of a film".repeat(9)
+            textOf("$head$time\n$usual") shouldBe usual
+        }
     }
 
     test("a voice with a name without end is cut and kept once for all its spans") {

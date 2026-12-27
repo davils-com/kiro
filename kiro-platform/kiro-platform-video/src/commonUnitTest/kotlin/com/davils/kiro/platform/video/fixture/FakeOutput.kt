@@ -25,10 +25,12 @@ import kotlin.time.TimeSource
 internal class FakeOutput(
     private val time: TimeSource,
     private val lines: MutableList<FakeLine> = mutableListOf(),
+    private val isMissing: () -> Boolean = { false },
 ) : AudioOutput {
     override suspend fun devices(): List<AudioDevice> = emptyList()
 
     override suspend fun open(format: AudioFormat, device: AudioDevice?): AudioLine {
+        check(!isMissing()) { "No device" }
         val line = FakeLine(format = format, time = time)
         lines += line
         return line
