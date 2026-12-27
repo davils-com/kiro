@@ -63,6 +63,12 @@ timeout:
 # from the upload for fixed. The option belongs to the check alone, never to `gradle.args`, which reach the publishing too.
 check:
   tasks: [check, "--continue", "-Dorg.gradle.jvmargs=-Xmx5G", "-Pkotlin.daemon.jvmargs=-Xmx3G"]
+  # Windows and macOS run the tests alone. They go on after a failure as well, or one module would hide the others.
+  secondary-tasks:
+    - kotlinWorkflowHostTests
+    - "--continue"
+    - "-Dorg.gradle.jvmargs=-Xmx5G"
+    - "-Pkotlin.daemon.jvmargs=-Xmx3G"
   reproducible:
     clean-tasks:
       - ":kiro-ui:kiro-ui-core:clean"
