@@ -328,7 +328,7 @@ public class DbusConnection private constructor(
     private suspend fun write(message: DbusMessage) {
         val bytes = message.encoded()
         withContext(NonCancellable + dispatcher) {
-            val watchdog = launch {
+            val watchdog = launch(start = CoroutineStart.UNDISPATCHED) {
                 delay(timeout)
                 transport.close()
             }

@@ -26,9 +26,11 @@ import io.kotest.matchers.shouldNotBe
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
@@ -127,7 +129,7 @@ private suspend fun stuck(
 @Suppress("MissingUseCall")
 private suspend fun jammed(
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    timeout: Duration = 200.milliseconds,
+    timeout: Duration = 1.seconds,
     test: suspend (JammedTransport, DbusConnection) -> Unit,
 ) {
     val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -143,6 +145,11 @@ private suspend fun jammed(
     }
     scope.cancel()
 }
+
+private fun echoed(
+    connection: DbusConnection,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+): Deferred<DbusMessage?> = CoroutineScope(dispatcher).async { connection.call(callOf("Echo")) }
 
 private suspend fun DbusConnection.changed(text: String): Boolean =
     emit(path = PATH, interfaceName = SERVICE, member = CHANGED, signature = "s") { string(text) }
@@ -180,7 +187,7 @@ class DbusConnectionTest : FunSpec({
         }
 
         test("gives up on a service that never answers") {
-            connected(timeout = 50.milliseconds) { _, opened, scope ->
+            connected(timeout = 1.seconds) { _, opened, scope ->
                 val connection = checkNotNull(opened)
                 connection.listen(scope) {}
                 connection.call(callOf(SILENT)) shouldBe null
@@ -289,7 +296,7 @@ class DbusConnectionTest : FunSpec({
         }
 
         test("hands on an answer that comes after its caller left") {
-            connected(timeout = 200.milliseconds) { bus, opened, scope ->
+            connected(timeout = 1.seconds) { bus, opened, scope ->
                 val connection = checkNotNull(opened)
                 val late = Channel<DbusMessage>(Channel.UNLIMITED)
                 connection.listen(scope) {}
@@ -314,6 +321,18 @@ class DbusConnectionTest : FunSpec({
 
                 withTimeout(5.seconds) { connection.call(callOf("Echo")) } shouldBe null
                 connection.changed("late") shouldBe false
+            }
+        }
+
+        test("ends such a write although no other thread takes what its thread was handed") {
+            jammed(dispatcher = OwnThreadFirst()) { transport, connection ->
+                transport.isJammed = true
+                val calling = echoed(connection)
+                try {
+                    withTimeout(5.seconds) { calling.await() } shouldBe null
+                } finally {
+                    connection.close()
+                }
             }
         }
 
