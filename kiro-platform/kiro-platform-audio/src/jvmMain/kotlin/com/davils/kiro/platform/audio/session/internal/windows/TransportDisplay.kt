@@ -36,6 +36,7 @@ import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.isolated
 import java.util.concurrent.CompletableFuture
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @DavilsPlatformBinding
 internal class TransportDisplay private constructor(
@@ -81,9 +82,14 @@ internal class TransportDisplay private constructor(
     }
 
     companion object {
-        fun open(app: SessionApp, clock: SessionClock, onCommand: (MediaCommand) -> Unit): SessionDisplay? {
+        fun open(
+            app: SessionApp,
+            clock: SessionClock,
+            timeout: Duration = 5.seconds,
+            onCommand: (MediaCommand) -> Unit,
+        ): SessionDisplay? {
             if (!NativeLibrary.isPresent) return null
-            return window()?.let { window ->
+            return window(timeout)?.let { window ->
                 val transport = builtOn(window::close) {
                     transportOf(window = window, app = app, listener = TransportCommands(onCommand))
                 }
@@ -91,8 +97,8 @@ internal class TransportDisplay private constructor(
             }
         }
 
-        private fun window(): MessageWindow? =
-            Win32System().window(name = "Kiro Media", scope = WindowScope.TopLevel) { _, _, _ -> null }
+        private fun window(timeout: Duration): MessageWindow? =
+            Win32System(timeout).window(name = "Kiro Media", scope = WindowScope.TopLevel) { _, _, _ -> null }
 
         private fun transportOf(
             window: MessageWindow,
