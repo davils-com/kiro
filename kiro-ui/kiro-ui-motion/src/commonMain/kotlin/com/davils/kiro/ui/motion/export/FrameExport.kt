@@ -16,9 +16,12 @@
 
 package com.davils.kiro.ui.motion.export
 
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.skiaCanvas
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
@@ -37,7 +40,10 @@ import kotlin.time.Duration
 /**
  * Draws one frame of a [Scene] into an image, exactly as a [com.davils.kiro.ui.motion.host.MotionCanvas] of that size
  * draws it at that time, such as for a poster, a thumbnail or a test. Call it on the thread that draws the user
- * interface, because both share the compiled shaders.
+ * interface, because both share the compiled shaders. It also works before the application has shown a window.
+ *
+ * The image holds memory outside the heap. Close its [asSkiaBitmap][androidx.compose.ui.graphics.asSkiaBitmap] once
+ * nothing draws it any more, if you take many.
  *
  * ```kotlin
  * val poster = renderFrame(scene = sky, size = IntSize(1200, 630), time = 4.seconds, theme = Theme.dark())
@@ -61,6 +67,7 @@ public fun renderFrame(
     options: ExportOptions = ExportOptions(),
 ): ImageBitmap {
     requireSize(size)
+    registerCompose()
     val prepared = prepareScene(scene = scene, setup = setupOf(scene = scene, theme = theme, options = options))
     return prepared.render(size = size, time = time, options = options)
 }
@@ -68,7 +75,8 @@ public fun renderFrame(
 /**
  * Draws the frames of a [Scene] between two points in time at an even frame rate, such as for a video or an animated
  * image. The layers are prepared once and every frame is drawn when the sequence reaches it. Take
- * the images on the thread that draws the user interface, because both share the compiled shaders.
+ * the images on the thread that draws the user interface, because both share the compiled shaders. Each image holds
+ * memory outside the heap: close its [asSkiaBitmap][androidx.compose.ui.graphics.asSkiaBitmap] once it is written.
  *
  * @param scene the scene to draw.
  * @param size the size of every image, in pixels.
@@ -92,6 +100,7 @@ public fun renderFrames(
     options: ExportOptions = ExportOptions(),
 ): Sequence<ImageBitmap> {
     requireSize(size)
+    registerCompose()
     val times = frameTimes(from = from, to = to, framesPerSecond = framesPerSecond)
     val prepared = prepareScene(scene = scene, setup = setupOf(scene = scene, theme = theme, options = options))
     return times.map { time -> prepared.render(size = size, time = time, options = options) }
@@ -107,16 +116,23 @@ private fun setupOf(scene: Scene, theme: Theme, options: ExportOptions): SceneSe
 
 private fun PreparedScene.render(size: IntSize, time: Duration, options: ExportOptions): ImageBitmap {
     val bitmap = ImageBitmap(width = size.width, height = size.height)
+    val canvas = Canvas(bitmap)
     val scope = CanvasDrawScope()
     scope.draw(
         density = options.density,
         layoutDirection = LayoutDirection.Ltr,
-        canvas = Canvas(bitmap),
+        canvas = canvas,
         size = size.toSize(),
     ) {
         drawScene(scene = this@render, time = ArtTime.of(time), inputs = options.inputs, statics = StaticDrawer.Direct)
     }
+    canvas.skiaCanvas.close()
     return bitmap
+}
+
+@OptIn(InternalComposeUiApi::class)
+private fun registerCompose() {
+    registerSkikoComposeImplementation()
 }
 
 private fun requireSize(size: IntSize) {

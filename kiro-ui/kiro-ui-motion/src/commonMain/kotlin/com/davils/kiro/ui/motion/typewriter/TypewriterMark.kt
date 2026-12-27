@@ -16,4 +16,15 @@
 
 package com.davils.kiro.ui.motion.typewriter
 
-internal data class TypewriterMark(val at: Long, val text: String, val target: String)
+internal class TypewriterMark(val at: Long, val written: TypedText, val goal: TypingGoal) {
+    val text: String get() = written.toString()
+
+    val target: String get() = goal.text.toString()
+
+    override fun equals(other: Any?): Boolean =
+        other is TypewriterMark && at == other.at && text == other.text && target == other.target
+
+    override fun hashCode(): Int = listOf(at, text, target).hashCode()
+
+    override fun toString(): String = "TypewriterMark(at=$at, text=$text, target=$target)"
+}

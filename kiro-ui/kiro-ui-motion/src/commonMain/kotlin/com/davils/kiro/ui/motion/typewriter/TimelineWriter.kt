@@ -17,15 +17,15 @@
 package com.davils.kiro.ui.motion.typewriter
 
 import com.davils.kiro.ui.motion.glyphLength
-import com.davils.kiro.ui.motion.glyphsOf
 import com.davils.kiro.ui.motion.noise.rangeOf
 import kotlin.time.Duration
 
-internal class TimelineWriter(private val style: TypewriterStyle, private val seed: Int, firstTarget: String) {
-    private val text: StringBuilder = StringBuilder()
+internal class TimelineWriter(private val style: TypewriterStyle, private val seed: Int, first: String) {
+    private var text: TypedText = TypedText.Empty
+    private var goal: TypingGoal = TypingGoal(TypedText.Empty.plus(first))
+
     private val written: MutableList<TypewriterMark> =
-        mutableListOf(TypewriterMark(at = 0L, text = "", target = firstTarget))
-    private var target: String = firstTarget
+        mutableListOf(TypewriterMark(at = 0L, written = text, goal = goal))
     private var keystrokes: Int = 0
     private var previous: Char? = null
 
@@ -34,41 +34,42 @@ internal class TimelineWriter(private val style: TypewriterStyle, private val se
 
     val marks: List<TypewriterMark> get() = written.toList()
 
-    val current: String get() = text.toString()
-
     fun play(step: TypewriterStep) {
         when (step) {
             is TypeStep -> type(step.text)
             is PauseStep -> advance(millisOf(step.duration ?: style.hold))
-            is DeleteStep -> repeat(times = step.count ?: text.length) { delete() }
+            is DeleteStep -> delete(count = step.count ?: text.length)
         }
     }
 
     private fun type(phrase: String) {
-        target = current + phrase
+        goal = TypingGoal(text)
         var index = 0
         while (index < phrase.length) {
             val length = glyphLength(text = phrase, index = index)
-            text.append(phrase, index, index + length)
+            text = text.plus(phrase.substring(startIndex = index, endIndex = index + length))
             advance(delayOf(previous = previous))
             previous = phrase[index + length - 1]
             keystrokes += 1
             note()
             index += length
         }
+        goal.text = text
     }
 
     private fun advance(millis: Long) {
         elapsed += minOf(a = millis, b = Long.MAX_VALUE - elapsed)
     }
 
-    private fun delete() {
-        if (text.isEmpty()) return
-        val length = glyphsOf(text).last().length
-        text.setLength(text.length - length)
-        previous = null
-        advance(millisOf(style.deleteDelay))
-        note()
+    private fun delete(count: Int) {
+        var left = count
+        while (left > 0 && !text.isEmpty) {
+            text = text.withoutLast()
+            previous = null
+            advance(millisOf(style.deleteDelay))
+            note()
+            left -= 1
+        }
     }
 
     private fun delayOf(previous: Char?): Long {
@@ -80,7 +81,7 @@ internal class TimelineWriter(private val style: TypewriterStyle, private val se
     }
 
     private fun note() {
-        written += TypewriterMark(at = elapsed, text = current, target = target)
+        written += TypewriterMark(at = elapsed, written = text, goal = goal)
     }
 }
 

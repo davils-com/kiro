@@ -82,11 +82,16 @@ public fun TypewriterText(
     seed: Int = 0,
     onFinished: () -> Unit = {},
 ) {
-    val timeline = remember(script, seed, style.timing) { timelineOf(script = script, style = style, seed = seed) }
+    val timeline = remember(script, seed, style.timing) {
+        lazy(LazyThreadSafetyMode.NONE) { timelineOf(script = script, style = style, seed = seed) }
+    }
+    val resting = remember(script) { lazy(LazyThreadSafetyMode.NONE) { stillOf(restingOf(script)) } }
     val isAnimated = style.isAnimated && !Theme.current.motion.isReduced
     val elapsed = remember(timeline) { mutableLongStateOf(0L) }
     val finished = rememberUpdatedState(onFinished)
-    val run = remember(timeline) { TypewriterRun(timeline = timeline, elapsed = elapsed) { finished.value() } }
+    val run = remember(timeline) {
+        TypewriterRun(timeline = timeline, isRepeating = script.isRepeating, elapsed = elapsed) { finished.value() }
+    }
     val window = LocalWindowInfo.current
     var isVisible by remember { mutableStateOf(true) }
     LaunchedEffect(run, isAnimated, isVisible, style.speed, style.hasCaret) {
@@ -94,28 +99,24 @@ public fun TypewriterText(
         if (isAnimated && isVisible) run.play(speed = style.speed, isEndless = style.hasCaret)
     }
     val mark by remember(timeline, isAnimated) {
-        derivedStateOf { markOf(timeline = timeline, isAnimated = isAnimated, elapsed = elapsed.longValue) }
+        val playing = timeline.takeIf { isAnimated }
+        derivedStateOf { playing?.run { value.markOf(elapsed.longValue) } ?: resting.value }
     }
+    val written = remember(mark) { mark.text }
+    val target = remember(mark.goal) { mark.target }
     val layout = remember { mutableStateOf<TextLayoutResult?>(null) }
     val textStyle = style.textStyle.copy(color = style.color)
-    val reserve = style.caretGap + style.caretWidth
-    val isRtl = isRtl(text = mark.target, fallback = LocalLayoutDirection.current)
-    val room = roomOf(reserve = reserve, isRtl = isRtl)
+    val isRtl = isRtl(text = target, fallback = LocalLayoutDirection.current)
+    val room = roomOf(reserve = style.caretGap + style.caretWidth, isRtl = isRtl)
     val placed = Modifier.onGloballyPositioned { coordinates ->
         isVisible = isShown(bounds = coordinates.boundsInWindow(), window = window.containerSize)
     }
-    Box(modifier = modifier.then(placed).clearAndSetSemantics { text = AnnotatedString(mark.target) }) {
+    Box(modifier = modifier.then(placed).clearAndSetSemantics { text = AnnotatedString(target) }) {
         if (style.isSpaceReserved) {
-            BasicText(
-                text = mark.target,
-                modifier = Modifier
-                    .then(room)
-                    .drawWithContent {},
-                style = textStyle,
-            )
+            BasicText(text = target, modifier = room.drawWithContent {}, style = textStyle)
         }
         BasicText(
-            text = mark.text,
+            text = written,
             modifier = Modifier
                 .then(room)
                 .drawWithContent {
@@ -130,7 +131,7 @@ public fun TypewriterText(
                     drawCaret(
                         style = style,
                         layout = layout.value,
-                        offset = mark.text.length,
+                        offset = written.length,
                         alpha = alpha,
                         isRtl = isRtl,
                     )
@@ -144,14 +145,16 @@ public fun TypewriterText(
 private val TypewriterStyle.timing: List<Any>
     get() = listOf(typeDelay, deleteDelay, jitter, hold, punctuation, punctuationDelay)
 
-private fun markOf(timeline: TypewriterTimeline, isAnimated: Boolean, elapsed: Long): TypewriterMark {
-    if (!isAnimated) return TypewriterMark(at = 0L, text = timeline.resting, target = timeline.resting)
-    return timeline.markAt(timeline.positionOf(elapsed))
+private fun stillOf(text: String): TypewriterMark {
+    val whole = TypedText.Empty.plus(text)
+    return TypewriterMark(at = 0L, written = whole, goal = TypingGoal(whole))
 }
+
+private fun TypewriterTimeline.markOf(elapsed: Long): TypewriterMark = markAt(positionOf(elapsed))
 
 private fun caretAlpha(
     style: TypewriterStyle,
-    timeline: TypewriterTimeline,
+    timeline: Lazy<TypewriterTimeline>,
     mark: TypewriterMark,
     isAnimated: Boolean,
     elapsed: Long,
@@ -162,14 +165,14 @@ private fun caretAlpha(
 
 private fun blinkingAlpha(
     style: TypewriterStyle,
-    timeline: TypewriterTimeline,
+    timeline: Lazy<TypewriterTimeline>,
     mark: TypewriterMark,
     isAnimated: Boolean,
     elapsed: Long,
 ): Float {
     if (!isAnimated) return 1f
     return caretAlphaOf(
-        sinceChange = timeline.positionOf(elapsed) - mark.at,
+        sinceChange = timeline.value.positionOf(elapsed) - mark.at,
         period = style.caretPeriod.inWholeMilliseconds,
         fade = style.caretFade.inWholeMilliseconds,
         easing = style.caretEasing,

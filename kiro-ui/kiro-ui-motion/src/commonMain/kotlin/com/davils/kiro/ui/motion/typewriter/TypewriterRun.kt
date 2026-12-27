@@ -22,11 +22,12 @@ import androidx.compose.runtime.MutableLongState
 private const val NANOS_PER_MILLI: Double = 1_000_000.0
 
 internal class TypewriterRun(
-    private val timeline: TypewriterTimeline,
+    private val timeline: Lazy<TypewriterTimeline>,
+    isRepeating: Boolean,
     private val elapsed: MutableLongState,
     private val onFinished: () -> Unit,
 ) {
-    private var isReported: Boolean = timeline.isRepeating
+    private var isReported: Boolean = isRepeating
 
     fun report() {
         if (isReported) return
@@ -35,6 +36,7 @@ internal class TypewriterRun(
     }
 
     suspend fun play(speed: Float, isEndless: Boolean) {
+        val timeline = timeline.value
         var last = -1L
         var played = elapsed.longValue * NANOS_PER_MILLI
         while (isEndless || !timeline.isFinished(elapsed.longValue)) {

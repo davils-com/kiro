@@ -20,7 +20,6 @@ internal class TypewriterTimeline(
     val marks: List<TypewriterMark>,
     val duration: Long,
     val isRepeating: Boolean,
-    val resting: String,
 ) {
     private val times: LongArray = LongArray(marks.size) { index -> marks[index].at }
 

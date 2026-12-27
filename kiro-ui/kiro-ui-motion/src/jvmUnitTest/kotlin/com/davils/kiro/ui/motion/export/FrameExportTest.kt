@@ -16,10 +16,14 @@
 
 package com.davils.kiro.ui.motion.export
 
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.ui.core.Theme
@@ -50,6 +54,7 @@ import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
+import org.jetbrains.skia.impl.use
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -97,6 +102,13 @@ private fun blank(mask: Mask): Scene = scene {
     this.mask = mask
 }
 
+@Suppress("MissingUseCall")
+private fun ownersOf(image: ImageBitmap): Int? {
+    val pixels = image.asSkiaBitmap().pixelRef
+    return pixels?.use { reference -> reference.refCount }
+}
+
+@OptIn(InternalComposeUiApi::class)
 class FrameExportTest : FunSpec({
     test("paints the background of the scene, or of the palette") {
         val green = scene { background = Color.Green }
@@ -310,5 +322,36 @@ class FrameExportTest : FunSpec({
         options.copy(density = Density(density = 2f)) shouldNotBe options
         options.toString() shouldContain "seed=null"
         options.copy(seed = ArtSeed(value = SEED)).toString() shouldContain "seed=ArtSeed"
+    }
+
+    test("lets go of an image once it is closed") {
+        val image = plain().frame()
+        val frames = renderFrames(
+            scene = plain(),
+            size = size,
+            from = Duration.ZERO,
+            to = 1.seconds,
+            framesPerSecond = FRAMES,
+            theme = theme,
+        )
+        val owned = ownersOf(ImageBitmap(width = WIDTH, height = HEIGHT))
+
+        ownersOf(image) shouldBe owned
+        frames.forEach { frame -> ownersOf(frame) shouldBe owned }
+    }
+
+    test("draws before any user interface has started") {
+        val before = plain().frame()
+
+        listOf(plain(), scene {}).forEach { subject ->
+            clearSkikoComposeImplementation()
+            try {
+                subject.frame().width shouldBe WIDTH
+            } finally {
+                registerSkikoComposeImplementation()
+            }
+        }
+        val after = plain().frame()
+        after.fingerprint() shouldBe before.fingerprint()
     }
 })

@@ -40,6 +40,7 @@ private const val HEY: String = "Hey"
 private const val HELP: String = "Help!"
 private const val FAMILY: String = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67"
 private const val FLAGS: String = "\uD83C\uDDE9\uD83C\uDDEA\uD83C\uDDEB\uD83C\uDDF7"
+private const val ACCENT: String = "\u0301"
 private const val SMILE: String = "a😀"
 
 private val steady: TypewriterStyle = defaultTypewriterStyle(Theme.light()).copy(
@@ -97,13 +98,14 @@ class TypewriterTimelineTest : FunSpec({
     }
 
     test("types, holds and deletes character by character") {
-        val timeline = timelineOf(script = typewriterCycle(phrases = listOf(HEY)), style = steady, seed = 1)
+        val script = typewriterCycle(phrases = listOf(HEY))
+        val timeline = timelineOf(script = script, style = steady, seed = 1)
 
         timeline.texts() shouldContainExactly listOf("", "H", "He", HEY, "He", "H", "")
         timeline.gaps() shouldContainExactly listOf(TYPE, TYPE, TYPE, HOLD + DELETE, DELETE, DELETE)
         timeline.duration shouldBe timeline.gaps().sum()
         timeline.marks.map { mark -> mark.target }.toSet() shouldBe setOf(HEY)
-        timeline.resting shouldBe HEY
+        restingOf(script) shouldBe HEY
     }
 
     test("types and deletes what people see as one character at once") {
@@ -145,7 +147,7 @@ class TypewriterTimelineTest : FunSpec({
         timeline.marks.first().target shouldBe "Hello"
         last.text shouldBe HELP
         last.target shouldBe HELP
-        timeline.resting shouldBe HELP
+        restingOf(script) shouldBe HELP
     }
 
     test("pauses after punctuation") {
@@ -177,16 +179,31 @@ class TypewriterTimelineTest : FunSpec({
     }
 
     test("ignores deletions of an empty text and rests on what it shows") {
-        val empty = timelineOf(script = typewriter { delete(count = 2) }, style = steady, seed = 1)
+        val nothing = typewriter { delete(count = 2) }
+        val empty = timelineOf(script = nothing, style = steady, seed = 1)
         val script = typewriter {
             type("Hi")
             delete()
         }
-        val ended = timelineOf(script = script, style = steady, seed = 1)
 
         empty.marks.size shouldBe 1
-        empty.resting shouldBe ""
-        ended.resting shouldBe "Hi"
+        restingOf(nothing) shouldBe ""
+        restingOf(script) shouldBe "Hi"
+    }
+
+    test("deletes a character that was typed in several steps at once") {
+        val script = typewriter {
+            type("ab")
+            type(ACCENT)
+            type(FLAGS.take(2))
+            type(FLAGS.drop(2).take(2))
+            delete(count = 1)
+            delete(count = 1)
+        }
+
+        val texts = timelineOf(script = script, style = steady, seed = 1).texts()
+        texts.takeLast(2) shouldContainExactly listOf("ab$ACCENT", "a")
+        restingOf(script) shouldBe "a"
     }
 
     test("finds the mark at a position and loops when it repeats") {

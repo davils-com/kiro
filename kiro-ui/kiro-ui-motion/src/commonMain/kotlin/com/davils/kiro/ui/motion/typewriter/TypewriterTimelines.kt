@@ -17,18 +17,18 @@
 package com.davils.kiro.ui.motion.typewriter
 
 import androidx.compose.animation.core.Easing
+import com.davils.kiro.ui.motion.glyphsOf
 
 internal fun timelineOf(script: TypewriterScript, style: TypewriterStyle, seed: Int): TypewriterTimeline {
-    val firstType = script.steps.firstNotNullOfOrNull { step -> step as? TypeStep }
-    val first = firstType?.text.orEmpty()
-    val writer = TimelineWriter(style = style, seed = seed, firstTarget = first)
+    val writer = TimelineWriter(style = style, seed = seed, first = script.first)
     for (step in script.steps) writer.play(step)
-    return TypewriterTimeline(
-        marks = writer.marks,
-        duration = writer.elapsed,
-        isRepeating = script.isRepeating,
-        resting = restingOf(isRepeating = script.isRepeating, last = writer.current, first = first),
-    )
+    return TypewriterTimeline(marks = writer.marks, duration = writer.elapsed, isRepeating = script.isRepeating)
+}
+
+internal fun restingOf(script: TypewriterScript): String {
+    if (script.isRepeating) return script.first
+    val last = script.steps.fold(TypedText.Empty) { text, step -> text.after(step) }
+    return last.toString().ifEmpty { script.first }
 }
 
 internal fun caretAlphaOf(sinceChange: Long, period: Long, fade: Long, easing: Easing): Float {
@@ -50,7 +50,21 @@ private fun easedOf(progress: Long, length: Long, easing: Easing): Float {
     return easing.transform(fraction.coerceIn(minimumValue = 0f, maximumValue = 1f))
 }
 
-private fun restingOf(isRepeating: Boolean, last: String, first: String): String {
-    if (isRepeating || last.isEmpty()) return first
-    return last
+private val TypewriterScript.first: String
+    get() = steps.firstNotNullOfOrNull { step -> step as? TypeStep }?.text.orEmpty()
+
+private fun TypedText.after(step: TypewriterStep): TypedText = when (step) {
+    is TypeStep -> glyphsOf(step.text).fold(this) { text, glyph -> text.plus(glyph) }
+    is PauseStep -> this
+    is DeleteStep -> step.count?.let(::without) ?: TypedText.Empty
+}
+
+private fun TypedText.without(count: Int): TypedText {
+    var text = this
+    var left = count
+    while (left > 0 && !text.isEmpty) {
+        text = text.withoutLast()
+        left -= 1
+    }
+    return text
 }
