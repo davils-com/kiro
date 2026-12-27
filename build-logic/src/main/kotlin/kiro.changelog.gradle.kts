@@ -28,3 +28,17 @@ kreate {
         }
     }
 }
+
+tasks.named { name -> name == "kreateChangelogCheck" }.configureEach {
+    val policy = layout.projectDirectory.file("SECURITY.md").asFile
+    val row = providers.gradleProperty("version").map { version ->
+        version.split(".").take(2).joinToString(separator = ".", prefix = "| ", postfix = ".x ")
+    }
+    inputs.file(policy).withPropertyName("securityPolicy").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property("supportedVersion", row)
+    doLast {
+        check(policy.readLines().any { line -> line.startsWith(row.get()) }) {
+            "SECURITY.md supports no version ${row.get().trim('|', ' ')}, which gradle.properties builds."
+        }
+    }
+}
