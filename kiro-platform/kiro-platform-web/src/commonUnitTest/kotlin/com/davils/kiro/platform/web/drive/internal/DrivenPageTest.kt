@@ -59,11 +59,21 @@ private const val EVIL: String = "https://evil.com/"
 private const val FOUND: String = "found"
 private const val SAVED: String = "saved"
 private const val CALLS: Int = 33
+private const val LOAD_A: String = "load https://a.com/x"
+private const val RELOAD: String = "reload"
+private const val KNOWN_FILE: String = "known.html"
+private const val KNOWN: String = "kiro://app/known.html"
+private const val A_PART: String = "https://a.com/x#part"
+private const val ENDLESS: String = "\nendless\n"
+private const val DOUBLE: String = "1\ndouble\nab"
+private const val PAGES: Int = 2
+private const val MANY_PAGES: Int = 8
 private const val LONGEST_TEXT: Int = 16 * 1_048_576
 private const val HUGE: Float = 100f
 private const val SCRIPT: String = "return 1"
 private const val LARGEST: Float = 5f
 
+private val tooLong: WebContent = WebContent.Text("a".repeat(LONGEST_TEXT + 1))
 private val trusted = WebOrigin.parse(A).shouldNotBeNull()
 
 private val options = WebOptions(
@@ -92,6 +102,12 @@ private val dispatcher: CoroutineDispatcher = UnconfinedTestDispatcher()
 
 private val Opened.state: WebPageState get() = page.state.value
 
+private fun Opened.ask() {
+    host.onEvent(
+        DriverEvent.Asked(kind = WebDialogKind.Question, origin = trusted, text = "Sure?", onAnswer = { }),
+    )
+}
+
 private suspend fun Opened.refusal(script: String): WebFailureReason? {
     val failure = page.evaluate(script, trusted).failureOrNull()
     return failure?.reason
@@ -105,7 +121,7 @@ class DrivenPageTest : FunSpec({
 
         opened.page.load(page(A_FILE))
 
-        opened.driver.calls shouldContainExactly listOf("load $A_FILE")
+        opened.driver.calls shouldContainExactly listOf(LOAD_A)
         opened.state.isLoading shouldBe true
         opened.host.allows(NavigationRequest(A_FILE)) shouldBe true
     }
@@ -138,7 +154,7 @@ class DrivenPageTest : FunSpec({
     test("a text has an end") {
         val opened = openedWith(options)
 
-        opened.page.load(WebContent.Text("a".repeat(LONGEST_TEXT + 1)))
+        opened.page.load(tooLong)
 
         opened.state.failure?.reason shouldBe WebFailureReason.TooLarge
     }
@@ -150,6 +166,7 @@ class DrivenPageTest : FunSpec({
             DriverEvent.Titled("A\u0000B"),
             DriverEvent.Remembered(hasPrevious = true, hasNext = false),
             DriverEvent.Progressed(isLoading = true, progress = 7f),
+            DriverEvent.Progressed(isLoading = true, progress = Float.NaN),
         )
 
         events.forEach(opened.host::onEvent)
@@ -180,7 +197,7 @@ class DrivenPageTest : FunSpec({
             reload()
         }
 
-        opened.driver.calls shouldContainExactly listOf("move -1", "move 1", "stop", "zoom 5.0", "print", "reload")
+        opened.driver.calls shouldContainExactly listOf("move -1", "move 1", "stop", "zoom 5.0", "print", RELOAD)
         opened.state.zoom shouldBe LARGEST
         opened.page.find(FOUND) shouldBe true
         opened.page.find(text = FOUND, isBackward = true) shouldBe false
@@ -214,7 +231,7 @@ class DrivenPageTest : FunSpec({
     test("a call of a page is answered where it came from") {
         val opened = openedWith(options)
 
-        opened.host.onEvent(DriverEvent.Called(origin = trusted, text = "1\ndouble\nab"))
+        opened.host.onEvent(DriverEvent.Called(origin = trusted, text = DOUBLE))
         opened.host.onEvent(DriverEvent.Called(origin = trusted, text = "2\nbroken\n"))
         opened.host.onEvent(DriverEvent.Called(origin = trusted, text = "3\nnothing\n"))
         opened.host.onEvent(DriverEvent.Called(origin = trusted, text = "4\nlarge\n"))
@@ -241,8 +258,8 @@ class DrivenPageTest : FunSpec({
     test("a frame that went on by itself is a page without a name, which hears nothing of the application") {
         val opened = openedWith(options)
 
-        opened.page.load(WebContent.Resource("known.html"))
-        opened.host.onEvent(DriverEvent.Moved("kiro://app/known.html"))
+        opened.page.load(WebContent.Resource(KNOWN_FILE))
+        opened.host.onEvent(DriverEvent.Moved(KNOWN))
         opened.page.tell(name = SAVED, text = "1")
         opened.host.onEvent(DriverEvent.Strayed)
         opened.page.tell(name = SAVED, text = "2")
@@ -269,9 +286,9 @@ class DrivenPageTest : FunSpec({
 
     test("an address the application opened counts once, and no server can ask for it") {
         val opened = openedWith(options)
-        val start = "kiro://app/known.html"
+        val start = KNOWN
 
-        opened.page.load(WebContent.Resource("known.html"))
+        opened.page.load(WebContent.Resource(KNOWN_FILE))
 
         opened.host.allows(NavigationRequest(address = start, isRedirected = true)) shouldBe false
         opened.host.allows(NavigationRequest(address = start, isMainFrame = false)) shouldBe false
@@ -330,6 +347,134 @@ class DrivenPageTest : FunSpec({
         answers shouldContainExactly listOf(null, null)
     }
 
+    test("a page that loads itself again is still the one that asked") {
+        val opened = openedWith(options)
+        val asked = listOf(A_FILE, "https://a.com/y", A_FILE).map { address ->
+            opened.host.onEvent(DriverEvent.Moved(address))
+            opened.ask()
+            opened.state.dialog?.isRepeated
+        }
+        asked shouldContainExactly listOf(false, true, true)
+        opened.state.dialog?.silence()
+        opened.host.onEvent(DriverEvent.Moved(A_FILE))
+        opened.ask()
+        opened.state.dialog.shouldBeNull()
+        opened.page.load(page(A_FILE))
+        opened.host.onEvent(DriverEvent.Moved(A_FILE))
+        opened.ask()
+        opened.state.dialog?.isRepeated shouldBe false
+    }
+
+    test("a text is another page than the text before") {
+        val opened = openedWith(options)
+        val asked = listOf("kiro://text/1", "kiro://text/1#part", "kiro://text/2").map { address ->
+            opened.host.onEvent(DriverEvent.Moved(address))
+            opened.ask()
+            opened.state.dialog?.isRepeated
+        }
+        asked shouldContainExactly listOf(false, true, false)
+    }
+
+    test("a page that stays after a load may ask again") {
+        val ends = listOf(
+            A_PART to listOf(DriverEvent.Renamed(A_PART)),
+            "$A/file.zip" to listOf(DriverEvent.Offered(address = "$A/file.zip", name = "file.zip")),
+            "$A/nothing" to listOf(true, false).map { isLoading ->
+                DriverEvent.Progressed(isLoading = isLoading, progress = 1f)
+            },
+        )
+        ends.forEach { [address, events] ->
+            val opened = openedWith(options)
+            opened.host.onEvent(DriverEvent.Moved(A_FILE))
+            opened.page.load(page(address))
+            events.forEach(opened.host::onEvent)
+            opened.ask()
+            opened.state.dialog.shouldNotBeNull()
+            opened.host.allows(NavigationRequest(address = EVIL, isRedirected = true)) shouldBe false
+            opened.state.failure.shouldBeNull()
+        }
+    }
+
+    test("a page that is left asks nothing while the next one is on its way") {
+        val opened = openedWith(options)
+        opened.host.onEvent(DriverEvent.Moved(A_FILE))
+        opened.page.load(page(B_START))
+        opened.host.onEvent(DriverEvent.Renamed("$A_FILE#other"))
+        opened.host.onEvent(DriverEvent.Progressed(isLoading = false, progress = 1f))
+        opened.host.onEvent(DriverEvent.Progressed(isLoading = true, progress = 0f))
+        opened.ask()
+        opened.state.dialog.shouldBeNull()
+    }
+
+    test("trying again loads the page that failed") {
+        val opened = openedWith(options)
+        val failure = DriverEvent.Failed(WebFailure(WebFailureReason.NotLoaded))
+        opened.page.load(page(A_FILE))
+        opened.host.onEvent(DriverEvent.Progressed(isLoading = false, progress = 0f))
+        opened.host.onEvent(failure)
+        opened.page.reload()
+        opened.state.isLoading shouldBe true
+        opened.state.failure.shouldBeNull()
+        opened.host.onEvent(failure)
+        opened.state.failure?.reason shouldBe WebFailureReason.NotLoaded
+        opened.page.reload()
+        opened.host.onEvent(DriverEvent.Moved(A_FILE))
+        opened.page.reload()
+        opened.host.allows(NavigationRequest(address = B_START, isPersonal = true)) shouldBe true
+        opened.host.onEvent(failure)
+        opened.page.reload()
+        opened.driver.calls shouldContainExactly
+            listOf(LOAD_A, LOAD_A, LOAD_A, RELOAD, "load $B_START")
+    }
+
+    test("trying again after a refusal or a text that is too long never leaves an empty page behind") {
+        val opened = openedWith(options)
+        opened.page.load(page(EVIL))
+        opened.page.reload()
+        opened.state.failure?.reason shouldBe WebFailureReason.NotAllowed
+        opened.page.load(tooLong)
+        opened.page.reload()
+        opened.state.failure?.reason shouldBe WebFailureReason.TooLarge
+        opened.driver.calls.shouldBeEmpty()
+    }
+
+    test("a page that crashed on its way is loaded, one that was there is loaded again") {
+        val opened = openedWith(options)
+        val crash = DriverEvent.Failed(WebFailure(WebFailureReason.Crashed))
+        opened.page.load(page(A_FILE))
+        opened.host.onEvent(crash)
+        opened.page.reload()
+        opened.host.onEvent(DriverEvent.Moved(A_FILE))
+        opened.host.onEvent(crash)
+        opened.state.isLoading shouldBe false
+        opened.page.reload()
+        opened.state.isLoading shouldBe true
+        opened.driver.calls shouldContainExactly listOf(LOAD_A, LOAD_A, RELOAD)
+    }
+
+    test("an address the engine writes in another way is refused aloud") {
+        val opened = openedWith(options)
+        opened.page.load(page("kiro://app/a/../known.html"))
+        opened.host.allows(NavigationRequest(KNOWN)) shouldBe false
+        opened.state.failure?.reason shouldBe WebFailureReason.NotAllowed
+    }
+
+    test("a page may jump inside of itself") {
+        val opened = openedWith(options)
+        val start = KNOWN
+        val jump = NavigationRequest(address = "$start#part", source = trusted)
+        opened.host.allows(jump) shouldBe false
+        opened.host.onEvent(DriverEvent.Moved(start))
+        opened.host.allows(jump) shouldBe true
+        val others = listOf(
+            NavigationRequest(address = start, source = trusted),
+            NavigationRequest(address = "kiro://app/other.html#part", source = trusted),
+            NavigationRequest(address = jump.address, source = trusted, isRedirected = true),
+            NavigationRequest(address = jump.address, source = trusted, isFromFrame = true),
+        )
+        others.map(opened.host::allows).distinct() shouldBe listOf(false)
+    }
+
     test("a page that asks without end is told to wait") {
         val opened = openedWith(options)
 
@@ -338,6 +483,29 @@ class DrivenPageTest : FunSpec({
         }
 
         opened.driver.sent shouldContainExactly listOf("kiro://app|f\n32\nbusy")
+    }
+
+    test("the next page is answered, whatever the last one still waits for") {
+        val opened = openedWith(options)
+        repeat(PAGES) {
+            opened.host.onEvent(DriverEvent.Moved(KNOWN))
+            repeat(CALLS - 1) { opened.host.onEvent(DriverEvent.Called(WebOrigin.Application, ENDLESS)) }
+        }
+        opened.host.onEvent(DriverEvent.Called(origin = WebOrigin.Application, text = DOUBLE))
+        opened.host.onEvent(DriverEvent.Moved(KNOWN))
+        opened.host.onEvent(DriverEvent.Called(origin = WebOrigin.Application, text = "2\ndouble\nab"))
+        opened.driver.sent shouldContainExactly listOf("kiro://app|f\n1\nbusy", "kiro://app|a\n2\nabab")
+    }
+
+    test("all pages together have an end of what they wait for") {
+        val opened = openedWith(options)
+        repeat(MANY_PAGES) {
+            opened.host.onEvent(DriverEvent.Moved(KNOWN))
+            repeat(CALLS - 1) { opened.host.onEvent(DriverEvent.Called(WebOrigin.Application, ENDLESS)) }
+        }
+        opened.host.onEvent(DriverEvent.Moved(KNOWN))
+        opened.host.onEvent(DriverEvent.Called(origin = WebOrigin.Application, text = DOUBLE))
+        opened.driver.sent shouldContainExactly listOf("kiro://app|f\n1\nbusy")
     }
 
     test("a message goes only to a page that may hear it") {
@@ -360,8 +528,17 @@ class DrivenPageTest : FunSpec({
         opened.host.onEvent(DriverEvent.Moved(A_FILE))
         val script = opened.page.evaluate(script = SCRIPT, origin = trusted).getOrNull()
 
-        script.shouldNotBeNull() shouldContain """ !== "https://a.com")"""
+        script.shouldNotBeNull() shouldContain """if (globalThis.__kiroPlace !== "https://a.com") throw """
         script shouldContain SCRIPT
+    }
+
+    test("a script for a text looks at its address, for a text has no origin") {
+        val opened = openedWith(options)
+        opened.host.onEvent(DriverEvent.Moved("kiro://text/1"))
+
+        val script = opened.page.evaluate(script = SCRIPT, origin = WebOrigin.Text).getOrNull()
+
+        script.shouldNotBeNull() shouldContain """location.host !== "kiro://text") throw """
     }
 
     test("a script that cannot run says why") {

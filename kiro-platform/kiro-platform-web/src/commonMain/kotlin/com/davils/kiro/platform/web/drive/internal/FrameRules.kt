@@ -28,7 +28,7 @@ internal class FrameRules(private val policy: WebPolicy) {
     val host: String get() = security.hostOf()
 
     fun sandboxOf(origin: WebOrigin, here: String): String {
-        val isApart = origin.scheme != WebOrigin.SCHEME && origin.toString() != here
+        val isApart = origin.scheme != WebOrigin.SCHEME && origin.toString() != here && !leadsTo(here)
         val rights = listOf("allow-forms", "allow-modals") + security.scripting()
         return (rights + listOfNotNull("allow-same-origin".takeIf { isApart })).joinToString(" ")
     }
@@ -36,6 +36,11 @@ internal class FrameRules(private val policy: WebPolicy) {
     fun permissionsOf(origin: WebOrigin): String {
         val granted = features.filterKeys { permission -> policy.grants(permission = permission, origin = origin) }
         return granted.values.joinToString("; ") { feature -> "$feature $origin" }
+    }
+
+    private fun leadsTo(here: String): Boolean {
+        val host = WebOrigin.parse(here) ?: return here.startsWith("http")
+        return policy.pages.covers(host)
     }
 
     private companion object {

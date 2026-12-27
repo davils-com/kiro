@@ -74,11 +74,11 @@ class RemoteSetupTest : FunSpec({
     }
 
     test("an engine that names the sender itself needs nobody in between") {
-        val reader = read(RemoteSetup(options = WebOptions(), dialect = ChromiumDialect) { "" })
+        val reader = read(RemoteSetup(options = WebOptions(), dialect = ChromiumDialect()) { "" })
 
         reader.number() shouldBe 1
         reader.text() shouldBe ""
-        reader.text() shouldContain "disable-blink-features"
+        reader.text() shouldBe "--dns-prefetch-disable"
         val page = reader.text()
         page shouldContain "Content-Security-Policy"
         page shouldContain "chrome.webview"

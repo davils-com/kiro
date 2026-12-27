@@ -39,13 +39,18 @@ internal class WebKitContent(private val host: DriverHost, private val tasks: We
         host.onEvent(event)
     }
 
-    fun decideCapture(origin: MemorySegment, frame: MemorySegment, type: Long): Long {
+    fun decideCapture(origin: MemorySegment, frame: MemorySegment, type: Long): Long =
+        decide(origin = origin, frame = frame, wanted = captures[type].orEmpty())
+
+    fun decidePlace(origin: MemorySegment, frame: MemorySegment): Long =
+        decide(origin = origin, frame = frame, wanted = listOf(WebPermission.Location))
+
+    private fun decide(origin: MemorySegment, frame: MemorySegment, wanted: List<WebPermission>): Long {
         val asking = listOf(WebKit.originIn(origin), WebKit.originOf(frame))
-        val wanted = captures[type].orEmpty()
         val isAgreed = wanted.all { permission ->
             asking.all { place -> host.grants(permission = permission, origin = place) }
         }
-        return CAPTURE_GRANTED.takeIf { isAgreed && wanted.isNotEmpty() } ?: CAPTURE_REFUSED
+        return GRANTED.takeIf { isAgreed && wanted.isNotEmpty() } ?: REFUSED
     }
 
     fun onMessage(message: MemorySegment) {
@@ -65,9 +70,10 @@ internal class WebKitContent(private val host: DriverHost, private val tasks: We
     }
 
     companion object {
-        const val CAPTURE_REFUSED: Long = 2
+        const val REFUSED: Long = 2
+        const val SCREEN_REFUSED: Long = 0
 
-        private const val CAPTURE_GRANTED: Long = 1
+        private const val GRANTED: Long = 1
 
         private val captures: Map<Long, List<WebPermission>> = mapOf(
             0L to listOf(WebPermission.Camera),

@@ -17,6 +17,7 @@
 package com.davils.kiro.platform.web.fixture
 
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteEvent
+import com.davils.kiro.platform.web.drive.internal.remote.RemoteMessage
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteReader
 import com.davils.kiro.platform.web.drive.internal.windows.ChromiumView
 
@@ -26,7 +27,11 @@ internal class WatchedChromium {
     val view: ChromiumView = ChromiumView { message -> sent += message.sealed().toHexString() }
 
     fun hears(event: RemoteEvent, isSet: Boolean) {
-        val reader = RemoteReader(told(event) { val _ = flag(isSet) })
+        hears(event) { val _ = flag(isSet) }
+    }
+
+    fun hears(event: RemoteEvent, fill: RemoteMessage.() -> Unit) {
+        val reader = RemoteReader(told(event, fill))
         val _ = reader.byte()
         view.handlers.getValue(event)(reader)
     }

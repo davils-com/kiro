@@ -22,6 +22,7 @@ import com.davils.kiro.platform.web.drive.internal.ScriptText
 import com.davils.kiro.platform.web.drive.internal.WebDriver
 import com.davils.kiro.platform.web.page.WebFailure
 import com.davils.kiro.platform.web.page.WebFailureReason
+import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
@@ -31,6 +32,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -47,12 +50,13 @@ internal class RemoteDriver(
         RemoteListener(host = host, gate = gate, answers = answers, dialect = setup.dialect, post = this)
     private val kept = ConcurrentHashMap<RemoteCommand, ByteArray>()
     private val starting = Mutex()
+    private val lane = ReentrantLock()
 
     @Volatile
     private var session: RemoteSession? = null
 
-    @Volatile
-    private var address: String? = null
+    private var isWaiting: Boolean = false
+    private var hasLoaded: Boolean = false
 
     @Volatile
     private var isClosed: Boolean = false
@@ -63,7 +67,8 @@ internal class RemoteDriver(
 
     suspend fun start(): WebFailure? {
         val opening = setup.message()
-        val link = starter.start() ?: return WebFailure(WebFailureReason.EngineMissing)
+        val begun = attempted { starter.start() }
+        val link = begun.getOrNull() ?: return failureOf(begun.exceptionOrNull())
         val ready = CompletableDeferred<WebFailure?>()
         val started = RemoteSession(
             link = link,
@@ -71,7 +76,6 @@ internal class RemoteDriver(
             onGone = { problem -> onGone(problem = problem, ready = ready) },
         )
         var failure: WebFailure? = WebFailure(WebFailureReason.TimedOut)
-        session = started
         started.send(opening)
         started.start()
         try {
@@ -81,7 +85,7 @@ internal class RemoteDriver(
         } finally {
             if (failure != null) withContext(NonCancellable) { stopped(started) }
         }
-        kept.values.forEach(started::send)
+        if (failure == null) publish(started)
         return failure
     }
 
@@ -90,12 +94,15 @@ internal class RemoteDriver(
     }
 
     override fun reload() {
-        if (session != null) return tell(RemoteMessage(RemoteCommand.Reload))
-        address?.let { last -> open(address = last, isRestored = true) }
+        val [isShown, last] = lane.withLock { (session != null && hasLoaded) to gate.place }
+        if (isShown) return tell(RemoteMessage(RemoteCommand.Reload))
+        last?.let { found -> open(address = found, isRestored = true) }
     }
 
     override fun stop() {
-        tell(RemoteMessage(RemoteCommand.Stop))
+        val isDropped = lane.withLock { isWaiting.also { isWaiting = false } }
+        if (!isDropped) return tell(RemoteMessage(RemoteCommand.Stop))
+        host.onEvent(DriverEvent.Progressed(isLoading = false, progress = 0f))
     }
 
     override fun move(steps: Int) {
@@ -117,10 +124,12 @@ internal class RemoteDriver(
     }
 
     override suspend fun evaluate(script: String): Outcome<String, WebFailure> {
-        if (session == null) return Outcome.Failure(WebFailure(WebFailureReason.Crashed))
+        val lost = WebFailure(WebFailureReason.Crashed)
+        if (session == null) return Outcome.Failure(lost)
         return answers.script { id ->
             val message = RemoteMessage(RemoteCommand.Evaluate).number(id)
             tell(message.text(setup.dialect.evaluation(script)))
+            if (session == null) answers.onScript(id = id, answer = Outcome.Failure(lost))
         }
     }
 
@@ -129,6 +138,7 @@ internal class RemoteDriver(
         return answers.search { id ->
             val message = RemoteMessage(RemoteCommand.Find).number(id)
             tell(message.flag(isBackward).text(setup.dialect.search(text = text, isBackward = isBackward)))
+            if (session == null) answers.onSearch(id = id, isFound = false)
         }
     }
 
@@ -139,8 +149,10 @@ internal class RemoteDriver(
 
     override fun tell(message: RemoteMessage) {
         val bytes = message.sealed()
-        if (message.command in lasting) kept[message.command] = bytes
-        session?.send(bytes)
+        lane.withLock {
+            if (message.command in lasting) kept[message.command] = bytes
+            session?.send(bytes)
+        }
     }
 
     override suspend fun deliver(message: () -> RemoteMessage?) {
@@ -148,19 +160,51 @@ internal class RemoteDriver(
     }
 
     private fun open(address: String, isRestored: Boolean) {
-        this.address = address
-        gate.onLoad(address = address, isRestored = isRestored)
-        val message = RemoteMessage(RemoteCommand.Load).text(address)
-        if (session != null) return tell(message)
+        lane.withLock {
+            gate.onLoad(address = address, isRestored = isRestored)
+            isWaiting = true
+            session?.let(::sendWaiting)
+        }
+        if (session == null) launchAgain()
+    }
+
+    private fun launchAgain() {
         val _ = host.scope.launch {
             val problem = starting.withLock { restart() }
-            problem?.let { failure -> host.onEvent(DriverEvent.Failed(failure)) } ?: tell(message)
+            problem?.let { failure -> host.onEvent(DriverEvent.Failed(failure)) }
         }
     }
 
     private suspend fun restart(): WebFailure? {
-        if (session != null || isClosed) return null
-        return start()
+        val isWanted = lane.withLock { isWaiting && session == null }
+        if (!isWanted || isClosed) return null
+        val started = attempted { start() }
+        val failure = started.exceptionOrNull()?.let(::failureOf) ?: started.getOrNull()
+        if (failure != null) lane.withLock { isWaiting = false }
+        return failure
+    }
+
+    private fun failureOf(cause: Throwable?): WebFailure {
+        val reason = WebFailureReason.Crashed.takeIf { cause != null } ?: WebFailureReason.EngineMissing
+        return WebFailure(reason = reason, detail = cause?.message)
+    }
+
+    private fun publish(started: RemoteSession) {
+        lane.withLock {
+            hasLoaded = false
+            session = started
+            kept.values.forEach(started::send)
+            sendWaiting(started)
+        }
+        if (!started.isOpen) session = null
+    }
+
+    private fun sendWaiting(ready: RemoteSession) {
+        val wanted = gate.place.takeIf { isWaiting } ?: return
+        isWaiting = false
+        hasLoaded = true
+        val message = RemoteMessage(RemoteCommand.Load).text(wanted)
+        ready.send(message.sealed())
     }
 
     private fun onEvent(reader: RemoteReader, ready: CompletableDeferred<WebFailure?>) {
@@ -174,13 +218,14 @@ internal class RemoteDriver(
         handlers[event]?.invoke(reader)
     }
 
-    private fun onGone(problem: String?, ready: CompletableDeferred<WebFailure?>) {
+    private fun onGone(problem: WebFailure, ready: CompletableDeferred<WebFailure?>) {
         val isLost = ready.isCompleted
         session = null
-        val _ = ready.complete(WebFailure(reason = WebFailureReason.EngineMissing, detail = problem))
+        val _ = ready.complete(problem)
         listener.onGone()
         surface.clear()
-        if (isLost) host.onEvent(DriverEvent.Failed(WebFailure(WebFailureReason.Crashed)))
+        val crash = WebFailure(reason = WebFailureReason.Crashed, detail = problem.detail)
+        if (isLost) host.onEvent(DriverEvent.Failed(crash))
     }
 
     private suspend fun stopped(ended: RemoteSession) {
@@ -200,6 +245,7 @@ internal class RemoteDriver(
             RemoteCommand.Focus,
             RemoteCommand.Attach,
             RemoteCommand.Place,
+            RemoteCommand.Keep,
         )
     }
 }

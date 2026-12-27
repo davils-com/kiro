@@ -40,6 +40,12 @@ public sealed interface WebProfile {
      * policy, and on Linux one. Another one ends in `WebFailureReason.Unsupported`, and so does every one on a macOS
      * before version 14, which has no such stores.
      *
+     * An application is known by the program `jpackage` made of it. One that was not made that way is known by where
+     * its jar or its main class lies: when that moves or gets another name, the application starts with an empty store,
+     * and the old one stays on the disk. Where nothing tells it apart, a stored profile ends in
+     * `WebFailureReason.Unsupported`. On Linux and Windows a folder that cannot be made or written ends in
+     * `WebFailureReason.NotLoaded`, whose detail says why.
+     *
      * @property name the name of the store, made of Latin letters in lower case, digits and hyphens.
      * @throws IllegalArgumentException if [name] is not such a name of at most 64 characters.
      * @since 1.0.0

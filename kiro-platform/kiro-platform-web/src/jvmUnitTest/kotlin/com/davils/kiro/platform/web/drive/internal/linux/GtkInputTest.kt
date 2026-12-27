@@ -19,6 +19,7 @@
 package com.davils.kiro.platform.web.drive.internal.linux
 
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteCommand
+import com.davils.kiro.platform.web.fixture.Stroke
 import com.davils.kiro.platform.web.fixture.command
 import com.davils.kiro.platform.web.view.ViewGesture
 import com.davils.kiro.platform.web.view.ViewModifier
@@ -34,16 +35,19 @@ import java.awt.event.KeyEvent
 private const val FAR: Double = 1e300
 private const val FARTHEST: Double = 1_000_000.0
 
+private const val AT_KEYS: Int =
+    InputEvent.CTRL_DOWN_MASK or InputEvent.ALT_DOWN_MASK or InputEvent.ALT_GRAPH_DOWN_MASK
+
 private val somewhere = Container()
 
 private fun pressed(code: Int, modifiers: Int = 0, place: Int = KeyEvent.KEY_LOCATION_STANDARD): KeyEvent =
     KeyEvent(somewhere, KeyEvent.KEY_PRESSED, 0L, modifiers, code, KeyEvent.CHAR_UNDEFINED, place)
 
-private fun typed(letter: Char): KeyEvent =
-    KeyEvent(somewhere, KeyEvent.KEY_TYPED, 0L, 0, KeyEvent.VK_UNDEFINED, letter)
+private fun typed(letter: Char, modifiers: Int = 0): KeyEvent =
+    KeyEvent(somewhere, KeyEvent.KEY_TYPED, 0L, modifiers, KeyEvent.VK_UNDEFINED, letter)
 
-private fun released(): KeyEvent =
-    KeyEvent(somewhere, KeyEvent.KEY_RELEASED, 0L, 0, KeyEvent.VK_A, KeyEvent.CHAR_UNDEFINED)
+private fun released(code: Int = KeyEvent.VK_A, modifiers: Int = 0): KeyEvent =
+    KeyEvent(somewhere, KeyEvent.KEY_RELEASED, 0L, modifiers, code, KeyEvent.CHAR_UNDEFINED)
 
 private fun key(isDown: Boolean, symbol: Int, modifiers: Int = 0): String = command(RemoteCommand.Type) {
     val _ = flag(isDown).number(symbol)
@@ -111,6 +115,45 @@ class GtkInputTest : FunSpec({
         sent shouldBe listOf(
             key(isDown = true, symbol = 'c'.code, modifiers = 4),
             key(isDown = true, symbol = 'Z'.code, modifiers = 5),
+        )
+    }
+
+    test("a key that is held with another one goes down once and up once, whatever it would write") {
+        val control = InputEvent.CTRL_DOWN_MASK
+        val shift = InputEvent.SHIFT_DOWN_MASK
+        val strokes = listOf(
+            Stroke(code = KeyEvent.VK_1, letter = '1', modifiers = control, symbol = '1', held = 4),
+            Stroke(code = KeyEvent.VK_SPACE, letter = ' ', modifiers = control, symbol = ' ', held = 4),
+            Stroke(code = KeyEvent.VK_SLASH, letter = '/', modifiers = control, symbol = '/', held = 4),
+            Stroke(code = KeyEvent.VK_F, letter = 'f', modifiers = InputEvent.ALT_DOWN_MASK, symbol = 'f', held = 8),
+            Stroke(code = KeyEvent.VK_1, letter = '!', modifiers = control or shift, symbol = '1', held = 5),
+            Stroke(code = KeyEvent.VK_C, letter = 'с', modifiers = control, symbol = 'c', held = 4),
+        )
+        strokes.forEach { stroke ->
+            val sent = sentBy {
+                val _ = type(pressed(code = stroke.code, modifiers = stroke.modifiers))
+                val _ = type(typed(letter = stroke.letter, modifiers = stroke.modifiers))
+                val _ = type(released(code = stroke.code, modifiers = stroke.modifiers))
+            }
+
+            sent shouldBe listOf(true, false).map { isDown ->
+                key(isDown = isDown, symbol = stroke.symbol.code, modifiers = stroke.held)
+            }
+        }
+    }
+
+    test("what is written after a shortcut arrives, with or without a key of its own") {
+        val sent = sentBy {
+            val _ = type(pressed(code = KeyEvent.VK_F5, modifiers = InputEvent.CTRL_DOWN_MASK))
+            val _ = type(released(code = KeyEvent.VK_F5))
+            val _ = type(typed('a'))
+            val _ = type(pressed(code = KeyEvent.VK_Q, modifiers = AT_KEYS))
+            val _ = type(typed(letter = '@', modifiers = AT_KEYS))
+        }
+
+        sent.drop(2) shouldBe listOf(
+            key(isDown = true, symbol = 'a'.code),
+            key(isDown = true, symbol = '@'.code, modifiers = 12),
         )
     }
 

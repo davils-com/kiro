@@ -43,6 +43,9 @@ private fun RemoteMessage.place() {
     val _ = number(3).number(4)
 }
 
+private fun chosen(index: Int) = command(RemoteCommand.Chosen) { val _ = number(MENU).number(index) }
+
+private const val MENU: Int = 7
 private val place = ViewBounds(left = 1.0, top = 2.0, width = 3.0, height = 4.0)
 
 class GtkViewTest : FunSpec({
@@ -87,6 +90,16 @@ class GtkViewTest : FunSpec({
         watched.view.paints.value shouldBe 2L
     }
 
+    test("a picture that is read twice asks for the next one once") {
+        val watched = WatchedGtk()
+
+        watched.shares()
+        watched.paints(width = 10, height = 5, stride = 40)
+        repeat(2) { watched.view.read { } }
+
+        watched.sent shouldBe listOf(command(RemoteCommand.Read))
+    }
+
     test("a picture nobody asked for in this size is thrown away") {
         val watched = WatchedGtk()
 
@@ -109,6 +122,21 @@ class GtkViewTest : FunSpec({
         watched.view.clear()
 
         source.isClosed shouldBe true
+    }
+
+    test("a page that is gone says so, and nobody reads its last picture") {
+        val watched = WatchedGtk()
+        val seen = mutableListOf<ViewPixels>()
+        watched.view.clear()
+        watched.view.paints.value shouldBe 0L
+        watched.shares()
+        watched.paints(width = 10, height = 5, stride = 40)
+
+        watched.view.clear()
+        watched.view.read(seen::add)
+
+        watched.view.paints.value shouldBe 2L
+        seen.shouldBeEmpty()
     }
 
     test("the size stays within what can be painted") {
@@ -142,7 +170,7 @@ class GtkViewTest : FunSpec({
     test("a choice is shown, answered and taken back") {
         val watched = WatchedGtk()
         val offer: RemoteMessage.() -> Unit = {
-            place()
+            number(MENU).place()
             val _ = number(2).text("Group")
             val _ = byte(4).text("One")
             val _ = byte(3)
@@ -162,16 +190,16 @@ class GtkViewTest : FunSpec({
         watched.hears(event = RemoteEvent.Menu, fill = offer)
         watched.hears(RemoteEvent.MenuClosed)
         watched.view.menu.value shouldBe null
-        watched.sent shouldBe listOf(1, -1).map { index -> command(RemoteCommand.Chosen) { val _ = number(index) } }
+        watched.sent shouldBe listOf(1, -1).map { index -> chosen(index) }
     }
 
     test("a choice lies within its page, and one that lies outside is not shown") {
         val watched = WatchedGtk()
 
         fun offers(left: Int, height: Int) = watched.hears(RemoteEvent.Menu) {
-            val _ = number(left).number(2)
-            val _ = number(Int.MAX_VALUE).number(height)
-            val _ = number(0)
+            val _ = number(MENU).number(left)
+            val _ = number(2).number(Int.MAX_VALUE)
+            val _ = number(height).number(0)
         }
         watched.view.resize(width = 10, height = 10, scale = 1.0)
 
@@ -183,7 +211,7 @@ class GtkViewTest : FunSpec({
         offers(left = 1, height = -1)
 
         watched.view.menu.value shouldBe null
-        watched.sent.drop(1) shouldBe List(2) { command(RemoteCommand.Chosen) { val _ = number(-1) } }
+        watched.sent.drop(1) shouldBe List(2) { chosen(-1) }
     }
 
     test("a choice without end is refused") {
@@ -191,7 +219,7 @@ class GtkViewTest : FunSpec({
 
         shouldThrow<IllegalStateException> {
             watched.hears(RemoteEvent.Menu) {
-                place()
+                number(MENU).place()
                 val _ = number(5_000)
             }
         }

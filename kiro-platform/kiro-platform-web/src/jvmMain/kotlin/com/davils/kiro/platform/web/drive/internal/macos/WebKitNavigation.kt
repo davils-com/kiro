@@ -37,7 +37,7 @@ internal class WebKitNavigation(
     fun decideAction(action: MemorySegment): Long {
         val request = requestOf(action)
         val isAllowed = host.allows(request)
-        val isFile = isAllowed && ObjectiveC.flag(action, "shouldPerformDownload")
+        val isFile = isAllowed && WebKit.isTold(receiver = action, message = "shouldPerformDownload")
         val name = request.address.substringBefore('?')
         if (isFile) host.onEvent(DriverEvent.Offered(address = request.address, name = name))
         return ALLOWED.takeIf { isAllowed && !isFile } ?: REFUSED
@@ -69,7 +69,7 @@ internal class WebKitNavigation(
         if (code in harmless) return
         val known = mapOf(
             WebFailureReason.NotTrusted to (code in untrusted),
-            WebFailureReason.NotAllowed to (code == FILTERED),
+            WebFailureReason.NotAllowed to (code in forbidden),
         )
         val reason = known.filterValues { isMet -> isMet }.keys.firstOrNull() ?: WebFailureReason.NotLoaded
         val detail = WebKit.textOf(failure, "localizedDescription")
@@ -106,14 +106,16 @@ internal class WebKitNavigation(
         val target = ObjectiveC.ask(action, "targetFrame")
         val type = ObjectiveC.number(action, "navigationType")
         val isNewWindow = ObjectiveC.isNil(target)
+        val source = ObjectiveC.ask(action, "sourceFrame")
         return NavigationRequest(
             address = WebKit.addressOf(ObjectiveC.ask(action, "request")),
-            source = WebKit.originOf(ObjectiveC.ask(action, "sourceFrame")),
+            source = WebKit.originOf(source),
             isMainFrame = isNewWindow || ObjectiveC.flag(target, "isMainFrame"),
             isPersonal = WebKit.isTold(receiver = action, message = "_isUserInitiated"),
             isReturning = type in returning,
             isRedirected = WebKit.isTold(receiver = action, message = "_isRedirect"),
             isNewWindow = isNewWindow,
+            isFromFrame = !ObjectiveC.isNil(source) && !ObjectiveC.flag(source, "isMainFrame"),
         )
     }
 
@@ -129,10 +131,10 @@ internal class WebKitNavigation(
         const val REFUSED: Long = 0
 
         private const val ALLOWED: Long = 1
-        private const val FILTERED: Long = 104
 
         private val returning: LongRange = 2L..3L
         private val harmless: Set<Long> = setOf(-999L, 102L)
         private val untrusted: LongRange = -1_206L..-1_200L
+        private val forbidden: Set<Long> = setOf(104L, -1_022L)
     }
 }

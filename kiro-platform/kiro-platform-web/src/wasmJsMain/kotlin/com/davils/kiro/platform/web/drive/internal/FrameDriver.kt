@@ -80,11 +80,11 @@ internal class FrameDriver private constructor(private val host: DriverHost) : W
     private fun open(address: WebAddress, file: ServedFile) {
         if (!file.isFound) return host.onEvent(DriverEvent.Failed(WebFailure(WebFailureReason.NotLoaded)))
         val secret = Uuid.random().toHexString()
-        val key = secret.takeIf { host.hears(address.origin) }
-        val security = """<meta http-equiv="Content-Security-Policy" content="${rules.content}">"""
-        val bridge = key?.let { bridgeOf(origin = address.origin, key = secret) }.orEmpty()
-        val html = file.bytes.toByteArray().decodeToString()
-        show(address = address, text = "$security$bridge$html", key = key)
+        val bridge = secret.takeIf { host.hears(address.origin) }?.let { key -> bridgeOf(address.origin, key) }
+        val content = FrameContent.of(file = file, security = rules.content, bridge = bridge.orEmpty())
+        val unknown = WebFailure(reason = WebFailureReason.Unsupported, detail = file.mediaType)
+        if (content == null) return host.onEvent(DriverEvent.Failed(unknown))
+        show(address = address, text = content.text, key = secret.takeIf { content.hasBridge })
     }
 
     private fun show(address: WebAddress, text: String?, key: String?) {

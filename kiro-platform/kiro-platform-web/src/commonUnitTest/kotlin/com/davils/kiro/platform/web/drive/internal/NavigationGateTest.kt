@@ -59,7 +59,10 @@ class NavigationGateTest : FunSpec({
         }
         passes(BLANK) shouldBe true
         passes(address = "about:srcdoc", isMainFrame = false) shouldBe true
+        passes("$BLANK#part") shouldBe true
+        passes(address = "about:srcdoc#part", isMainFrame = false) shouldBe true
         passes("about:config") shouldBe false
+        passes("about:config#$BLANK") shouldBe false
     }
 
     test("no foreign page opens one of the application") {

@@ -24,6 +24,8 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 
+private const val UNSPELLED: String = "http://plc_1"
+
 class ContentSecurityTest : FunSpec({
     test("without a rule a page of the application reaches only its own files") {
         val security = ContentSecurity(webPolicy { })
@@ -54,6 +56,32 @@ class ContentSecurityTest : FunSpec({
             "https://cdn.example.com wss://cdn.example.com http://localhost:8080 ws://localhost:8080 data: blob:;"
     }
 
+    test("a host that no rule can spell is named by its scheme") {
+        val policy = webPolicy {
+            resources {
+                allowInsecure("http://[2001:db8::1]:8080")
+                allowInsecure(UNSPELLED)
+                allow("https://*.plant_1.example.com")
+            }
+        }
+        val security = ContentSecurity(policy)
+        val sources = "http: ws: https: wss: data: blob:;"
+        security.headerOf(WebOrigin.Application) shouldContain "default-src 'self' $sources"
+        security.guestOf() shouldContain "default-src $sources"
+    }
+
+    test("a frame of a browser opens nothing for a host that no rule can spell") {
+        val policy = webPolicy {
+            pages {
+                allowInsecure(UNSPELLED)
+                allow("https://a.com")
+            }
+        }
+        val security = ContentSecurity(policy)
+        security.hostOf() shouldBe "frame-src https://a.com"
+        security.frameOf() shouldContain "default-src https://a.com wss://a.com data: blob:;"
+    }
+
     test("any secure origin leaves http out") {
         val security = ContentSecurity(webPolicy { resources { allowAnySecure() } })
 
@@ -61,12 +89,27 @@ class ContentSecurityTest : FunSpec({
     }
 
     test("a foreign page is held to the same sources, without the files of the application") {
-        val policy = webPolicy { resources { allow("https://cdn.example.com") } }
+        val policy = webPolicy {
+            pages { allow("https://docs.example.com") }
+            resources { allow("https://cdn.example.com") }
+        }
 
         ContentSecurity(policy).guestOf() shouldBe "default-src https://cdn.example.com wss://cdn.example.com " +
             "data: blob:; style-src 'unsafe-inline' https://cdn.example.com wss://cdn.example.com data: blob:; " +
             "script-src 'unsafe-inline' 'unsafe-eval' https://cdn.example.com wss://cdn.example.com data: blob:; " +
-            "frame-src * data: blob:"
+            "frame-src https://docs.example.com data: blob:"
+    }
+
+    test("a foreign page frames only the pages of the policy, by their scheme where no rule can spell them") {
+        val policy = webPolicy {
+            pages {
+                allowAnySecure()
+                allowInsecure(UNSPELLED)
+            }
+        }
+
+        ContentSecurity(webPolicy { }).guestOf() shouldEndWith "frame-src data: blob:"
+        ContentSecurity(policy).guestOf() shouldEndWith "frame-src http: https: data: blob:"
     }
 
     test("a policy without scripts allows none") {

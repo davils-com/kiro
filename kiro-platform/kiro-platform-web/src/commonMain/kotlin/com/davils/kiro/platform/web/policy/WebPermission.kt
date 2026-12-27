@@ -17,7 +17,8 @@
 package com.davils.kiro.platform.web.policy
 
 /**
- * What a page can ask for beyond showing itself.
+ * What a page can ask for beyond showing itself. What is not named here, such as a picture of the screen, no page gets
+ * on macOS and Linux, whatever the policy says.
  *
  * @since 1.0.0
  */
@@ -30,21 +31,21 @@ public enum class WebPermission {
     Camera,
 
     /**
-     * Sound of the microphone.
+     * Sound of the microphone, and speech that macOS turns into text.
      *
      * @since 1.0.0
      */
     Microphone,
 
     /**
-     * The place of the device.
+     * The place of the device. WebKit asks for it from macOS 27 on; before that no page gets it there.
      *
      * @since 1.0.0
      */
     Location,
 
     /**
-     * Messages of the system.
+     * Messages of the system. No page gets them on macOS, where WebKit does not ask the application.
      *
      * @since 1.0.0
      */

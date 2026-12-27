@@ -36,11 +36,13 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
-internal class PageFiles(options: WebOptions) {
+internal class PageFiles(options: WebOptions, isNamingFrames: Boolean = false) {
     private val resources = options.resources
-    private val security = ContentSecurity(options.policy)
+    private val security = ContentSecurity(policy = options.policy, isNamingFrames = isNamingFrames)
     private val texts = MutableStateFlow(TextShelf())
     private val room = Semaphore(PARALLEL)
+    private val desk = Semaphore(PARALLEL)
+    private val coming = MutableStateFlow<List<String>>(emptyList())
     private val next = MutableStateFlow<String?>(null)
     private val document = MutableStateFlow<Job?>(null)
 
@@ -55,12 +57,17 @@ internal class PageFiles(options: WebOptions) {
     }
 
     fun expect(address: String) {
-        next.value = documentOf(address)
+        next.value = PageJump.documentOf(address)
+    }
+
+    fun announce(address: String) {
+        coming.update { found -> (found + PageJump.documentOf(address)).takeLast(COMING) }
     }
 
     suspend fun serve(address: String, onFound: suspend (ServedFile) -> Unit) {
-        val isNext = next.compareAndSet(expect = documentOf(address), update = null)
-        if (!isNext) return room.withPermit { onFound(find(WebAddress.parse(address))) }
+        val place = PageJump.documentOf(address)
+        val isNext = next.compareAndSet(expect = place, update = null)
+        if (!isNext) return laneOf(place).withPermit { onFound(find(WebAddress.parse(address))) }
         coroutineScope {
             document.getAndUpdate { coroutineContext.job }?.cancel()
             onFound(find(WebAddress.parse(address)))
@@ -71,12 +78,16 @@ internal class PageFiles(options: WebOptions) {
         texts.value = TextShelf()
     }
 
-    private fun documentOf(address: String): String = address.substringBefore('#')
+    private fun laneOf(place: String): Semaphore {
+        val announced = coming.getAndUpdate { found -> found - place }
+        return desk.takeIf { place in announced } ?: room
+    }
 
     private suspend fun find(address: WebAddress?): ServedFile {
         val origin = address?.origin ?: WebOrigin.Text
         val name = address?.path.orEmpty()
-        val text = texts.value.find(name.removePrefix("/")).takeIf { origin == WebOrigin.Text }
+        val document = PageJump.documentOf(name).substringBefore('?')
+        val text = texts.value.find(document.removePrefix("/")).takeIf { origin == WebOrigin.Text }
         val path = ResourcePath.of(name).takeIf { origin == WebOrigin.Application }
         val resource = text ?: path?.let { found -> file(found) }
         return ServedFile(resource = resource, security = security.headerOf(origin))
@@ -90,6 +101,7 @@ internal class PageFiles(options: WebOptions) {
     private companion object {
         const val LARGEST: Int = 64 * 1_048_576
         const val PARALLEL: Int = 4
+        const val COMING: Int = 16
         val patience: Duration = 30.seconds
     }
 }

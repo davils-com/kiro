@@ -25,7 +25,8 @@ import com.davils.kore.core.collection.immutableMap
 /**
  * What a web page may do. Without a rule it may do nothing but show what the application itself brings along.
  *
- * A certificate that is not valid is never accepted, no page reads files of the device, and no policy changes that.
+ * A certificate that is not valid is never accepted, no page reads files of the device, and no policy changes that. In
+ * a browser and on Windows a person can still give a page a file, by choosing it in a field of the page.
  *
  * @property pages the origins whose pages can be opened, in the page as well as in its frames.
  * @property resources the origins from which a page loads pictures, scripts, styles, data and everything else.

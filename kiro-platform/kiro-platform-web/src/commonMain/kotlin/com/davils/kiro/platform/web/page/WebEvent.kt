@@ -31,7 +31,8 @@ public sealed interface WebEvent {
      *
      * @property address the address as the page wrote it, which can be anything, such as `mailto:office@example.com`.
      * @property isPersonal whether a person clicked or pressed a key for it.
-     * @property origin the page that wanted it, or `null` when it has no origin or the engine does not tell it.
+     * @property origin the page that wanted it, or `null` when it has no origin or the engine does not tell it. On
+     *   Linux and Windows it does not while the page has a frame of another origin.
      * @since 1.0.0
      */
     public class Blocked(

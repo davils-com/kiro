@@ -28,9 +28,9 @@ internal class HelperProcesses : RemoteStarter, PixelOpener {
     @Volatile
     private var last: Process? = null
 
-    override fun start(): RemoteLink? {
-        val path = HelperMemory.path() ?: return null
-        val builder = ProcessBuilder(path).redirectError(ProcessBuilder.Redirect.DISCARD)
+    override fun start(): RemoteLink {
+        val path = checkNotNull(HelperMemory.path()) { "The helper cannot be kept in memory" }
+        val builder = ProcessBuilder(path)
         builder.environment().keys.retainAll(HelperEnvironment::isKnown)
         val process = builder.start()
         last = process

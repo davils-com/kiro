@@ -19,7 +19,7 @@ package com.davils.kiro.platform.web.drive.internal.windows
 import com.davils.kiro.platform.web.policy.WebPolicy
 
 internal object BrowserArguments {
-    private const val CLOSED: String = "--disable-blink-features=WebTransport --dns-prefetch-disable"
+    private const val CLOSED: String = "--dns-prefetch-disable"
 
     fun of(policy: WebPolicy): String = CLOSED.takeUnless { policy.resources.isAnySecure }.orEmpty()
 }

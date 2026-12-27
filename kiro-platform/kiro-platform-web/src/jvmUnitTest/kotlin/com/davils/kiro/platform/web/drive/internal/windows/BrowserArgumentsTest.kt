@@ -27,7 +27,7 @@ class BrowserArgumentsTest : FunSpec({
             pages { allowAnySecure() }
             resources { allow("https://cdn.example.com") }
         }
-        val closed = "--disable-blink-features=WebTransport --dns-prefetch-disable"
+        val closed = "--dns-prefetch-disable"
 
         BrowserArguments.of(webPolicy {}) shouldBe closed
         BrowserArguments.of(policy) shouldBe closed

@@ -34,6 +34,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.time.Duration.Companion.milliseconds
 
+private const val PAGE: String = "https://a.com"
+private const val OTHER: String = "https://b.com"
 private val pause = 200.milliseconds
 
 class PageDialogsTest : FunSpec({
@@ -83,6 +85,43 @@ class PageDialogsTest : FunSpec({
             questions.ask()
 
             questions.dialog?.isRepeated shouldBe false
+        }
+    }
+
+    test("a page that comes back is the same page, until the application opens one") {
+        runTest {
+            val questions = Questions(backgroundScope)
+            questions.dialogs.arrive(PAGE)
+            questions.ask()
+            questions.dialog?.isRepeated shouldBe false
+            questions.dialogs.arrive(PAGE)
+            questions.ask()
+            questions.dialog?.isRepeated shouldBe true
+            questions.dialog?.silence()
+            questions.dialogs.arrive(OTHER)
+            questions.ask()
+            questions.dialog?.isRepeated shouldBe false
+            questions.dialogs.arrive(PAGE)
+            questions.ask()
+            questions.dialog.shouldBeNull()
+            questions.dialogs.leave()
+            questions.dialogs.arrive(PAGE)
+            questions.ask()
+            questions.dialog?.isRepeated shouldBe false
+        }
+    }
+
+    test("a page that stays after all is still silenced") {
+        runTest {
+            val questions = Questions(backgroundScope)
+            questions.dialogs.arrive(PAGE)
+            questions.ask()
+            questions.dialog?.silence()
+            questions.dialogs.leave()
+            questions.dialogs.stay()
+            questions.dialogs.arrive(PAGE)
+            questions.ask()
+            questions.dialog.shouldBeNull()
         }
     }
 

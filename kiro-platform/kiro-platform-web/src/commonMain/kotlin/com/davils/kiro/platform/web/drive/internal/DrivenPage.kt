@@ -64,7 +64,13 @@ internal class DrivenPage(private val host: PageHost, private val driver: WebDri
     }
 
     override fun reload() {
-        host.state.update { shown -> shown.copy(failure = null) }
+        val lost = host.lost
+        val shown = host.state.value
+        val isEmpty = shown.address == null && shown.failure?.reason == WebFailureReason.TooLarge
+        if (lost != null) return go(lost)
+        if (isEmpty) return
+        val isGoing = shown.isLoading || shown.address != null
+        host.state.update { state -> state.copy(isLoading = isGoing, failure = null) }
         whileOpen(WebDriver::reload)
     }
 
@@ -131,7 +137,7 @@ internal class DrivenPage(private val host: PageHost, private val driver: WebDri
     }
 
     private fun show(html: String) {
-        if (html.length > TEXT) return host.fail(WebFailure(WebFailureReason.TooLarge))
+        if (html.length > TEXT) return host.refuse(WebFailure(WebFailureReason.TooLarge))
         go(host.files.keep(html))
     }
 

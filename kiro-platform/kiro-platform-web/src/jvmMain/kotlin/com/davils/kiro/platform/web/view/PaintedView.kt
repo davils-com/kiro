@@ -29,7 +29,8 @@ import kotlinx.coroutines.flow.StateFlow
 @DavilsInternal
 public interface PaintedView {
     /**
-     * How many pictures there were. Whenever it changes, [read] has a new one.
+     * How many pictures there were. Whenever it changes, [read] has a new one, or none any more because the page
+     * ended: what was drawn before then goes away.
      *
      * @since 1.0.0
      */
@@ -72,8 +73,8 @@ public interface PaintedView {
     public val input: ViewInput
 
     /**
-     * Hands out the last picture. The page paints the next one only afterwards, so a page that nobody looks at costs
-     * nothing.
+     * Hands out the last picture. The page paints the next one only after the first time, so a page that nobody looks
+     * at costs nothing, and reading a picture again asks for nothing more.
      *
      * @param reader gets the pixels, which are gone as soon as it returns. It is not called while there are none.
      * @since 1.0.0

@@ -83,6 +83,8 @@ internal object KeySymbols {
 
     fun of(letter: Char): Int = letter.code.takeIf { code -> code < LATIN } ?: (UNICODE + letter.code)
 
+    fun isLetter(symbol: Int): Boolean = symbol < LATIN
+
     fun modifiersOf(event: KeyEvent): Int = held.filterKeys { mask -> event.modifiersEx and mask != 0 }.values.sum()
 
     private fun shortcutOf(event: KeyEvent): Int? {

@@ -378,12 +378,13 @@ public abstract interface class com/davils/kiro/platform/web/resource/WebResourc
 public abstract interface class com/davils/kiro/platform/web/view/NativeView {
 	public abstract fun attach (JZ)V
 	public abstract fun detach ()V
+	public abstract fun edit (Lcom/davils/kiro/platform/web/view/ViewCommand;)V
 	public abstract fun focus (Z)V
 	public abstract fun getExits ()Lkotlinx/coroutines/flow/SharedFlow;
 	public abstract fun getFocus ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun place (Lcom/davils/kiro/platform/web/view/ViewBounds;Lcom/davils/kiro/platform/web/view/ViewBounds;)V
 	public abstract fun reach (Z)V
-	public abstract fun replay ()V
+	public abstract fun replay (J)V
 }
 
 public abstract interface class com/davils/kiro/platform/web/view/PaintedView {
@@ -410,6 +411,18 @@ public final class com/davils/kiro/platform/web/view/ViewBounds {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/platform/web/view/ViewCommand : java/lang/Enum {
+	public static final field Copy Lcom/davils/kiro/platform/web/view/ViewCommand;
+	public static final field Cut Lcom/davils/kiro/platform/web/view/ViewCommand;
+	public static final field Paste Lcom/davils/kiro/platform/web/view/ViewCommand;
+	public static final field Redo Lcom/davils/kiro/platform/web/view/ViewCommand;
+	public static final field SelectAll Lcom/davils/kiro/platform/web/view/ViewCommand;
+	public static final field Undo Lcom/davils/kiro/platform/web/view/ViewCommand;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/platform/web/view/ViewCommand;
+	public static fun values ()[Lcom/davils/kiro/platform/web/view/ViewCommand;
+}
+
 public final class com/davils/kiro/platform/web/view/ViewGesture : java/lang/Enum {
 	public static final field Enter Lcom/davils/kiro/platform/web/view/ViewGesture;
 	public static final field Leave Lcom/davils/kiro/platform/web/view/ViewGesture;
@@ -429,6 +442,21 @@ public abstract interface class com/davils/kiro/platform/web/view/ViewInput {
 	public abstract fun scroll (Lcom/davils/kiro/platform/web/view/ViewPoint;DD)V
 	public abstract fun type (Ljava/awt/event/KeyEvent;)Z
 	public abstract fun write (Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/platform/web/view/ViewKey {
+	public fun <init> (ILjava/util/Set;)V
+	public synthetic fun <init> (ILjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()I
+	public final fun getModifiers ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/platform/web/view/ViewKeys {
+	public abstract fun getPresses ()Lkotlinx/coroutines/flow/SharedFlow;
+	public abstract fun keep (Ljava/util/Set;)V
 }
 
 public final class com/davils/kiro/platform/web/view/ViewMenu {

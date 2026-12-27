@@ -16,6 +16,7 @@
 
 package com.davils.kiro.platform.web.drive.internal.remote
 
+import com.davils.kiro.platform.web.page.WebFailure
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal class RemoteSession(
     private val link: RemoteLink,
     private val onEvent: (RemoteReader) -> Unit,
-    private val onGone: (String?) -> Unit,
+    private val onGone: (WebFailure) -> Unit,
 ) {
     private val threads: ExecutorCoroutineDispatcher =
         Executors.newFixedThreadPool(2, ::threadOf).asCoroutineDispatcher()
@@ -37,6 +38,8 @@ internal class RemoteSession(
     private val outbox = RemoteOutbox(link)
     private val open = AtomicBoolean(true)
     private val end = CompletableDeferred<Unit>()
+
+    val isOpen: Boolean get() = open.get()
 
     fun start() {
         val _ = scope.launch { write() }

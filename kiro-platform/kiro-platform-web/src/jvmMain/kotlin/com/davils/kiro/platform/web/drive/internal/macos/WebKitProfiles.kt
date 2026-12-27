@@ -20,10 +20,9 @@ import com.davils.kiro.platform.web.drive.internal.ApplicationIdentity
 import com.davils.kiro.platform.web.policy.WebProfile
 
 internal object WebKitProfiles {
-    private const val PACKAGE: String = "jpackage.app-path"
-
     fun idOf(profile: WebProfile.Stored, property: (String) -> String? = System::getProperty): String {
-        val owner = ApplicationIdentity.current(property).takeIf { property(PACKAGE) == null }
-        return ApplicationIdentity.of("${owner.orEmpty()}:${profile.name}")
+        val isPackaged = property(ApplicationIdentity.PACKAGE) != null
+        val owner = "".takeIf { isPackaged } ?: ApplicationIdentity.known(property)
+        return ApplicationIdentity.of("$owner:${profile.name}")
     }
 }

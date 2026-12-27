@@ -24,8 +24,10 @@ import java.util.UUID
 
 private val maps = WebProfile.Stored("maps")
 
-private fun startedWith(command: String, path: String? = null): (String) -> String? =
-    mapOf("sun.java.command" to command, "jpackage.app-path" to path)::get
+private fun startedWith(command: String, path: String? = null): (String) -> String? {
+    val place = mapOf("java.class.path" to "/opt/a.jar", "user.dir" to "/opt")
+    return (place + mapOf("sun.java.command" to command, "jpackage.app-path" to path))::get
+}
 
 class WebKitProfilesTest : FunSpec({
     test("programs that share a launcher share no profile") {

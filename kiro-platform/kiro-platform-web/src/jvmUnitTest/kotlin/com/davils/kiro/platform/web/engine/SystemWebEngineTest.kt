@@ -21,7 +21,9 @@ import com.davils.kiro.platform.web.address.WebOrigin
 import com.davils.kiro.platform.web.bridge.webBridge
 import com.davils.kiro.platform.web.fixture.StoredProfiles
 import com.davils.kiro.platform.web.fixture.WebHost
+import com.davils.kiro.platform.web.fixture.becomes
 import com.davils.kiro.platform.web.fixture.isEngineTest
+import com.davils.kiro.platform.web.fixture.isMac
 import com.davils.kiro.platform.web.fixture.isRunner
 import com.davils.kiro.platform.web.fixture.openedPage
 import com.davils.kiro.platform.web.fixture.patience
@@ -143,6 +145,19 @@ class SystemWebEngineTest : FunSpec({
             }
             foreign.asked.toList() shouldNotContain "/data"
             foreign.asked.toList() shouldNotContain "/x.html"
+        }
+    }
+
+    test("macOS says that it allows no plain connection to a full name").config(enabled = isMac && isEngineTest) {
+        WebHost(mapOf("/" to "<title>Device</title>")).use { host ->
+            val origin = host.origin.replace(oldValue = "127.0.0.1", newValue = "device.localhost")
+            val page = openedPage(WebOptions(webPolicy { pages { allowInsecure(origin) } }))
+
+            page.load(WebContent.of("$origin/").shouldNotBeNull())
+
+            page.becomes { state -> state.failure != null }.failure?.reason shouldBe WebFailureReason.NotAllowed
+            host.asked.toList() shouldNotContain "/"
+            page.close()
         }
     }
 

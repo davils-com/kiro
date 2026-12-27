@@ -70,12 +70,22 @@ public interface NativeView {
     public fun reach(isOpen: Boolean)
 
     /**
-     * Gives the page the last press. Every press goes to the application first, for only it knows whether something
-     * lies over the page, and reaches the page through this.
+     * Gives the page a press. Every press goes to the application first, for only it knows whether something lies over
+     * the page, and reaches the page through this. A press the page was not told of here never reaches it.
      *
+     * @param at when the press happened, in milliseconds as the event of the window says it.
      * @since 1.0.0
      */
-    public fun replay()
+    public fun replay(at: Long)
+
+    /**
+     * Does what a shortcut for editing stands for, if the keyboard writes into the page. Engines that know these keys
+     * themselves do nothing here.
+     *
+     * @param command what to do.
+     * @since 1.0.0
+     */
+    public fun edit(command: ViewCommand)
 
     /**
      * Gives the keyboard to the page, or back to the window.

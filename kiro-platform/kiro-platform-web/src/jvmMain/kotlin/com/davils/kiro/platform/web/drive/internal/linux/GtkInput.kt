@@ -40,6 +40,9 @@ internal class GtkInput(private val send: (RemoteMessage) -> Unit) : ViewInput {
     private var last: Int = KeyEvent.VK_UNDEFINED
 
     @Volatile
+    private var isSaid: Boolean = false
+
+    @Volatile
     private var half: Char? = null
 
     override fun point(gesture: ViewGesture, at: ViewPoint, button: Int) {
@@ -70,24 +73,30 @@ internal class GtkInput(private val send: (RemoteMessage) -> Unit) : ViewInput {
 
     override fun focus(isFocused: Boolean) {
         held.clear()
+        isSaid = false
         send(RemoteMessage(RemoteCommand.Focus).flag(isFocused))
     }
 
     private fun onPressed(event: KeyEvent) {
         last = event.keyCode
-        KeySymbols.of(event)?.let { symbol -> press(symbol = symbol, event = event) }
+        val symbol = KeySymbols.of(event)
+        isSaid = symbol != null && KeySymbols.isLetter(symbol)
+        symbol?.let { key -> press(symbol = key, event = event) }
     }
 
     private fun onTyped(event: KeyEvent) {
         val letter = event.keyChar
+        val isNew = !isSaid
         val first = half
+        isSaid = false
         half = letter.takeIf(Char::isHighSurrogate)
         val isPlain = letter != KeyEvent.CHAR_UNDEFINED && !letter.isISOControl() && !letter.isSurrogate()
         if (letter.isLowSurrogate() && first != null) write("$first$letter")
-        if (isPlain) press(symbol = KeySymbols.of(letter), event = event)
+        if (isPlain && isNew) press(symbol = KeySymbols.of(letter), event = event)
     }
 
     private fun onReleased(event: KeyEvent) {
+        isSaid = false
         val symbol = held.remove(event.keyCode)
         symbol?.let { key -> key(isDown = false, symbol = key, event = event) }
     }

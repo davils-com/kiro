@@ -14,16 +14,25 @@
  * limitations under the License.
  */
 
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package com.davils.kiro.platform.web.drive.internal.remote
 
 import com.davils.kiro.platform.web.address.WebOrigin
 import com.davils.kiro.platform.web.drive.internal.NavigationRequest
+import com.davils.kiro.platform.web.drive.internal.PageHost
 import com.davils.kiro.platform.web.engine.WebOptions
 import com.davils.kiro.platform.web.fixture.FakeHost
+import com.davils.kiro.platform.web.page.WebEvent
 import com.davils.kiro.platform.web.policy.WebPermission
 import com.davils.kiro.platform.web.policy.webPolicy
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 
 private const val UNKNOWN: Int = 99
 private const val START: String = "kiro://app/index.html"
@@ -88,6 +97,62 @@ class RemoteGateTest : FunSpec({
         gate.askingOf("") shouldBe null
         gate.onMoved(PAGE)
         gate.askingOf("") shouldBe WebOrigin.parse(GOOD)
+    }
+
+    test("a page without a foreign frame speaks for itself, and with one nobody knows who asked") {
+        val host = FakeHost()
+        val gate = RemoteGate(host)
+        gate.onMoved(START)
+
+        gate.allows(address = OWN, stage = RemoteStage.Page, flags = 0) shouldBe true
+        host.requests.last().isFromFrame shouldBe false
+        gate.allows(address = PAGE, stage = RemoteStage.Frame, flags = 0) shouldBe true
+        gate.allows(address = OWN, stage = RemoteStage.Page, flags = 0) shouldBe true
+        host.requests.last().isFromFrame shouldBe true
+    }
+
+    test("beside a frame of another origin nobody is named as the one who asked") {
+        RemoteStage.entries.filterNot(RemoteStage.Resource::equals).forEach { stage ->
+            val host = FakeHost()
+            val gate = RemoteGate(host)
+            gate.onMoved(START)
+            gate.allows(address = OWN, stage = stage, flags = 0) shouldBe true
+            host.requests.last().source shouldBe WebOrigin.Application
+            gate.allows(address = PAGE, stage = RemoteStage.Frame, flags = 0) shouldBe true
+
+            gate.allows(address = OWN, stage = stage, flags = 0) shouldBe true
+
+            host.requests.last().source shouldBe null
+        }
+    }
+
+    test("a page of the application opens only from one that stands alone") {
+        val options = WebOptions(webPolicy { pages { allow(GOOD) } })
+        val host = PageHost(options = options, dispatcher = UnconfinedTestDispatcher())
+        val gate = RemoteGate(host)
+        gate.onMoved(START)
+        val stages = listOf(RemoteStage.Anywhere, RemoteStage.Page, RemoteStage.Frame, RemoteStage.Window)
+        stages.dropLast(1).forEach { stage ->
+            gate.allows(address = OWN, stage = stage, flags = 0) shouldBe true
+        }
+        gate.allows(address = PAGE, stage = RemoteStage.Frame, flags = 0) shouldBe true
+        val refused = async(start = CoroutineStart.UNDISPATCHED) { host.events.first() }
+
+        stages.forEach { stage -> gate.allows(address = OWN, stage = stage, flags = 1) shouldBe false }
+
+        refused.await() shouldBe WebEvent.Blocked(address = OWN, isPersonal = true, origin = null)
+        host.close()
+    }
+
+    test("a page on its way takes nothing from the one that is still there") {
+        val host = FakeHost()
+        val gate = RemoteGate(host)
+        gate.onMoved(START)
+        gate.allows(address = PAGE, stage = RemoteStage.Page, flags = 0) shouldBe true
+
+        gate.allows(address = OWN, stage = RemoteStage.Page, flags = 0) shouldBe true
+
+        host.requests.last().source shouldBe WebOrigin.Application
     }
 
     test("a device is granted only when everybody in the page may have it") {

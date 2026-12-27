@@ -52,6 +52,9 @@ class WebAddressTest : FunSpec({
         "https://exa mple.com",
         "https://example.com\\@evil.com",
         "https://example.com/\u0000",
+        "https://example.com/a\\b",
+        "https\\://example.com/",
+        "https://example.com\\?a",
         "https://bücher.example",
         "https://example.com:0",
         "https://example.com:65536",
@@ -64,6 +67,22 @@ class WebAddressTest : FunSpec({
         "https://[::1",
         "https://[]",
         "https://[::g]",
+        "https://[:::]",
+        "https://[::1::]",
+        "https://[1:2:3]",
+        "https://[1:2:3:4:5:6:7:8:9]",
+        "https://[2001:db8:0:0:0:0:0:1]",
+        "https://[2001:0db8::1]",
+        "https://[1:2:3:4:5:6:7::]",
+        "https://[1::1:0:0:0:0]",
+        "https://[::ffff:192.168.1.10]",
+        "https://256.1.1.1",
+        "https://192.168.001.010",
+        "https://192.168.1",
+        "https://1.2.3.4.5",
+        "https://0xc0a8010a",
+        "https://plc.0x1f",
+        "https://3232235786",
         "javascript:alert(1)",
         "file:///etc/passwd",
         "ftp://example.com",
@@ -72,6 +91,36 @@ class WebAddressTest : FunSpec({
     ).forEach { text ->
         test("'${text.take(SHOWN)}' is no address") {
             WebAddress.parse(text).shouldBeNull()
+        }
+    }
+
+    test("what stands behind a question mark or a hash may hold a backslash, as a browser leaves it") {
+        val texts = listOf("https://example.com/a?b=c\\d", "https://example.com/a#b\\c", "https://example.com?\\")
+
+        texts.forEach { text ->
+            val address = WebAddress.parse(text).shouldNotBeNull()
+            address.origin shouldBe WebOrigin.parse("https://example.com")
+            address.toString() shouldBe text
+        }
+    }
+
+    test("a number is written the way a browser writes it") {
+        val hosts = listOf(
+            "192.168.1.10",
+            "0.0.0.0",
+            "10.example.com",
+            "0xyz",
+            "[::]",
+            "[::1]",
+            "[fe80::]",
+            "[2001:db8::1]",
+            "[2001:db8::1:0:0:1]",
+            "[1:0:3:4:5:6:7:8]",
+            "[::ffff:c0a8:10a]",
+        )
+        hosts.forEach { host ->
+            val address = WebAddress.parse("https://$host/").shouldNotBeNull()
+            address.origin.host shouldBe host
         }
     }
 

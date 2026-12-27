@@ -19,8 +19,9 @@ package com.davils.kiro.platform.web.address
 /**
  * The address of a page, read strictly: what a browser would have to repair is no address.
  *
- * There is no user name or password in an address, no control character, no backslash and no letter outside of ASCII.
- * An engine hands on addresses in this form, so nothing is refused that it would load as it stands.
+ * There is no user name or password in an address, no control character and no letter outside of ASCII, no backslash
+ * before the first question mark or hash, and it has at most 8,192 characters. An engine hands on addresses in this
+ * form, so apart from longer ones nothing is refused that it would load as it stands.
  *
  * @property origin where the page comes from.
  * @property path everything after the origin, from the slash on, or an empty text.
@@ -56,7 +57,9 @@ public class WebAddress internal constructor(public val origin: WebOrigin, publi
          * @since 1.0.0
          */
         public fun parse(text: String): WebAddress? {
-            val isPlain = text.length <= LONGEST && text.all { character -> character in '!'..'~' && character != '\\' }
+            val place = text.substringBefore('?').substringBefore('#')
+            val isWritten = text.length <= LONGEST && text.all { character -> character in '!'..'~' }
+            val isPlain = isWritten && '\\' !in place
             val scheme = text.substringBefore(delimiter = "://", missingDelimiterValue = "")
             if (!isPlain || scheme.isEmpty()) return null
             val rest = text.substring(scheme.length + "://".length)

@@ -43,6 +43,7 @@ internal enum class RemoteCommand {
     Chosen,
     Attach,
     Place,
+    Keep,
     ;
 
     val code: Int get() = ordinal + 1

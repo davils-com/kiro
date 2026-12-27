@@ -28,7 +28,8 @@ import com.davils.kiro.platform.web.address.WebOrigin
  * @property origin who asks, or `null` for a page without an origin, such as a text the application shows.
  * @property text what the page says.
  * @property suggestion the answer the page suggests for [WebDialogKind.Input].
- * @property isRepeated whether the same page asked before.
+ * @property isRepeated whether the same page asked before. A page that loads itself again, or another page of its
+ *   origin, is still the same one until the application loads a page.
  * @param onSilence hears that the page may ask nothing more.
  * @param onAnswer hears the answer, or `null` for a refusal.
  * @since 1.0.0
@@ -62,7 +63,8 @@ public class WebDialog(
     }
 
     /**
-     * Refuses, and refuses whatever the page asks from now on, until another one opens.
+     * Refuses, and refuses whatever the page and the others of its origin ask from now on, until the application loads
+     * a page.
      *
      * @since 1.0.0
      */

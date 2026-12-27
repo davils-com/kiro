@@ -47,7 +47,7 @@ internal class WebKitSetup(
         )
         restrict(configuration)
         connect(ObjectiveC.ask(configuration, "userContentController"))
-        val allocated = ObjectiveC.ask(WebKit.type("WKWebView"), "alloc")
+        val allocated = ObjectiveC.ask(WebKitKeys.type, "alloc")
         val view = ObjectiveC.ask(allocated, CREATE, 0.0, 0.0, WIDTH, HEIGHT, configuration)
         builtOn({ abandon(view) }) { listen(view) }
         return view
@@ -60,6 +60,7 @@ internal class WebKitSetup(
     private fun restrict(configuration: MemorySegment) {
         val preferences = ObjectiveC.ask(configuration, "preferences")
         ObjectiveC.tell(preferences, "setJavaScriptCanOpenWindowsAutomatically:", WebKit.flag(false))
+        WebKitFeatures.closeAhead(preferences)
         if (!policy.resources.isAnySecure) WebKitFeatures.closeSideways(preferences)
         val pages = ObjectiveC.ask(configuration, "defaultWebpagePreferences")
         ObjectiveC.tell(pages, "setAllowsContentJavaScript:", WebKit.flag(policy.isScriptAllowed))

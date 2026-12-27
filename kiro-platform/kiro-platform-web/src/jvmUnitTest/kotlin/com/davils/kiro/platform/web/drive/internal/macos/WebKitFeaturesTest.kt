@@ -19,12 +19,12 @@ package com.davils.kiro.platform.web.drive.internal.macos
 import com.davils.kiro.platform.web.fixture.isEngineTest
 import com.davils.kiro.platform.web.fixture.isMac
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldContainAll
 
 class WebKitFeaturesTest : FunSpec({
     test("WebKit still knows what the policy switches off").config(enabled = isMac && isEngineTest) {
         val keys = MainThread.run { WebKitFeatures.known().mapNotNull(WebKitFeatures::keyOf) }
 
-        keys shouldContain "PeerConnectionEnabled"
+        keys shouldContainAll listOf("PeerConnectionEnabled", "LinkPreconnect")
     }
 })

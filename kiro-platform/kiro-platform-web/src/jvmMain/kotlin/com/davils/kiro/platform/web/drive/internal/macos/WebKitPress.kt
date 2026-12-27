@@ -24,45 +24,54 @@ import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.Arena
 import java.lang.foreign.MemorySegment
 import java.lang.foreign.ValueLayout
-import java.util.concurrent.atomic.AtomicReference
 
 @DavilsPlatformBinding
 internal class WebKitPress {
-    private val missed = AtomicReference<MemorySegment>()
-    private var cleared: Double = 0.0
+    private val log = PressLog(onDropped = ObjectiveC::release)
+    private var isRepeating: Boolean = false
 
-    fun isWaiting(): Boolean {
+    fun isWaiting(isOnPage: Boolean): Boolean {
         val event = ObjectiveC.ask(WebKit.application(), "currentEvent")
         val isPress = !ObjectiveC.isNil(event) && ObjectiveC.number(event, "type") in buttons
-        if (!isPress || ObjectiveC.decimal(event, TIME) == cleared) return false
-        missed.getAndSet(ObjectiveC.ask(event, "retain"))?.let(ObjectiveC::release)
+        if (isRepeating || !isPress) return false
+        val isKept = log.note(stamp = ObjectiveC.decimal(event, TIME), press = event.takeIf { isOnPage })
+        if (isKept) ObjectiveC.tell(event, "retain")
         return true
     }
 
-    fun replay() {
-        val event = missed.getAndSet(null) ?: return
+    fun replay(at: Long, container: MemorySegment, isOpen: Boolean) {
+        val event = log.take(at) ?: return
+        val isLast = log.isEmpty && isOpen
         try {
-            repeat(event)
+            if (isLast) repeat(event = event, window = ObjectiveC.ask(container, "window"))
+            if (!isLast) hand(event = event, web = ObjectiveC.ask(ObjectiveC.ask(container, "subviews"), "firstObject"))
         } finally {
             ObjectiveC.release(event)
         }
     }
 
-    private fun repeat(event: MemorySegment) {
-        cleared = ObjectiveC.decimal(event, TIME)
+    fun forget() {
+        log.clear()
+    }
+
+    private fun repeat(event: MemorySegment, window: MemorySegment) {
         val type = ObjectiveC.number(event, "type")
         val held = ObjectiveC.number(WebKit.type("NSEvent"), "pressedMouseButtons")
         val isHeld = held and (buttons[type] ?: 0L) != 0L
-        if (!isHeld) post(releaseOf(event = event, type = type + 1))
-        post(event)
+        isRepeating = true
+        try {
+            ObjectiveC.tell(window, SEND, event)
+            if (!isHeld) ObjectiveC.tell(window, SEND, releaseOf(event = event, type = type + 1))
+        } finally {
+            isRepeating = false
+        }
     }
 
-    fun forget() {
-        missed.getAndSet(null)?.let(ObjectiveC::release)
-    }
-
-    private fun post(event: MemorySegment) {
-        ObjectiveC.tell(WebKit.application(), "postEvent:atStart:", event, WebKit.flag(true))
+    private fun hand(event: MemorySegment, web: MemorySegment) {
+        val type = ObjectiveC.number(event, "type")
+        val [press, release] = messages[type] ?: return
+        ObjectiveC.tell(web, press, event)
+        ObjectiveC.tell(web, release, releaseOf(event = event, type = type + 1))
     }
 
     private fun releaseOf(event: MemorySegment, type: Long): MemorySegment {
@@ -92,6 +101,11 @@ internal class WebKitPress {
 
     private companion object {
         const val TIME: String = "timestamp"
+        const val SEND: String = "sendEvent:"
         val buttons: Map<Long, Long> = mapOf(1L to 1L, 3L to 2L)
+        val messages: Map<Long, List<String>> = mapOf(
+            1L to listOf("mouseDown:", "mouseUp:"),
+            3L to listOf("rightMouseDown:", "rightMouseUp:"),
+        )
     }
 }

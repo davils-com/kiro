@@ -22,7 +22,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 
-private const val PEERS: String = "without(['RTCPeerConnection', 'webkitRTCPeerConnection']);"
+private const val PEERS: String = "without(['RTCPeerConnection', 'webkitRTCPeerConnection', 'WebTransport']);"
 
 class PolicyScriptTest : FunSpec({
     test("a foreign page is held to the rules for what it loads, sockets included") {
@@ -37,8 +37,7 @@ class PolicyScriptTest : FunSpec({
 
         script shouldContain "write(meta, 'content', \"default-src https://live.example.com wss://live.example.com " +
             "https://*.feed.example.com:8443 wss://*.feed.example.com:8443 data: blob:; "
-        script shouldContain "; frame-src * data: blob:\");"
-        script shouldNotContain "docs.example.com"
+        script shouldContain "; frame-src https://docs.example.com data: blob:\");"
         script shouldNotContain "%"
     }
 
@@ -56,7 +55,8 @@ class PolicyScriptTest : FunSpec({
     test("a page of the application has rules of its own, and what fails leaves no way out") {
         val script = PolicyScript.of(webPolicy {})
 
-        script shouldContain "if (location.protocol !== 'kiro:') window[name]();"
+        script shouldContain "const isOwn = location.protocol === 'kiro:' || globalThis.origin === 'kiro://app';"
+        script shouldContain "if (!isOwn) window[name]();"
         script shouldContain "without(['WebSocket', 'WebTransport', 'Worker', 'SharedWorker', "
     }
 })

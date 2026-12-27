@@ -69,6 +69,9 @@ internal class GtkView(private val opener: PixelOpener, private val send: (Remot
     private var isReady: Boolean = true
 
     @Volatile
+    private var opened: Int = 0
+
+    @Volatile
     private var room: ViewBounds = roomOf(width = LARGEST, height = LARGEST)
 
     override val paints: StateFlow<Long> = counted.asStateFlow()
@@ -84,11 +87,13 @@ internal class GtkView(private val opener: PixelOpener, private val send: (Remot
     override val input: ViewInput = GtkInput(send)
 
     override fun read(reader: (ViewPixels) -> Unit) {
-        synchronized(lock) {
+        val isFirst = synchronized(lock) {
             reader(pixels ?: return)
+            val isUnread = !isReady
             isReady = true
+            isUnread
         }
-        send(RemoteMessage(RemoteCommand.Read))
+        if (isFirst) send(RemoteMessage(RemoteCommand.Read))
     }
 
     override fun resize(width: Int, height: Int, scale: Double) {
@@ -105,16 +110,20 @@ internal class GtkView(private val opener: PixelOpener, private val send: (Remot
 
     override fun choose(index: Int?) {
         offered.value = null
-        send(RemoteMessage(RemoteCommand.Chosen).number(index ?: NOTHING))
+        val message = RemoteMessage(RemoteCommand.Chosen).number(opened)
+        send(message.number(index ?: NOTHING))
     }
 
     override fun clear() {
-        synchronized(lock) {
+        val isGone = synchronized(lock) {
+            val isSeen = pixels != null
             pixels = null
             isReady = true
             source?.close()
             source = null
+            isSeen
         }
+        if (isGone) counted.update { count -> count + 1 }
         shape.value = ViewPointer.Arrow
         caret.value = null
         offered.value = null
@@ -155,6 +164,7 @@ internal class GtkView(private val opener: PixelOpener, private val send: (Remot
     }
 
     private fun onMenu(reader: RemoteReader) {
+        opened = reader.number()
         val bounds = boundsOf(reader)
         val count = reader.number()
         check(count in 0..OPTIONS) { "The page offers $count options" }

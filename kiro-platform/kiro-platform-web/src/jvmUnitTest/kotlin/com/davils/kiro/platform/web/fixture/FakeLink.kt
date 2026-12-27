@@ -19,11 +19,16 @@ package com.davils.kiro.platform.web.fixture
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteEvent
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteLink
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteMessage
+import com.davils.kiro.platform.web.page.WebFailure
+import com.davils.kiro.platform.web.page.WebFailureReason
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 
-internal class FakeLink(override val problem: String? = null, private val isBlocked: Boolean = false) : RemoteLink {
+internal class FakeLink(
+    override val problem: WebFailure = WebFailure(WebFailureReason.Crashed),
+    private val isBlocked: Boolean = false,
+) : RemoteLink {
     private val events = LinkedBlockingQueue<ByteArray>()
     private val end = CountDownLatch(1)
 

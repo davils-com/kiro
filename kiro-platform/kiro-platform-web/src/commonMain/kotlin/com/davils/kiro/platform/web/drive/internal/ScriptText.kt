@@ -23,6 +23,8 @@ internal object ScriptText {
 
     private const val PLACE: String = "location.protocol + '//' + location.host"
 
+    const val NAME: String = "__kiroPlace"
+
     const val HERE: String = "(globalThis.origin === 'null' ? '' : $PLACE)"
 
     private const val RADIX: Int = 16
@@ -35,8 +37,10 @@ internal object ScriptText {
         return "\"$letters\""
     }
 
-    fun guarded(script: String, origin: String): String =
-        "if ($PLACE !== ${quoted(origin)}) throw 'This is another page';\n$script"
+    fun guarded(script: String, origin: String): String {
+        val place = PLACE.takeIf { origin == WebOrigin.Text.toString() } ?: "globalThis.$NAME"
+        return "if ($place !== ${quoted(origin)}) throw 'This is another page';\n$script"
+    }
 
     fun answered(script: String, origin: WebOrigin): String {
         val body = listOf(

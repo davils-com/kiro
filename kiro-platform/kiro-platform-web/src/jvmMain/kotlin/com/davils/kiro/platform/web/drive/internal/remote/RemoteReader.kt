@@ -30,7 +30,11 @@ internal class RemoteReader(content: ByteArray) {
 
     fun wide(): Long = content.getLong()
 
-    fun decimal(): Double = content.getDouble()
+    fun decimal(): Double {
+        val value = content.getDouble()
+        check(value.isFinite()) { "The engine wrote a number without an end" }
+        return value
+    }
 
     fun text(): String {
         val size = number()

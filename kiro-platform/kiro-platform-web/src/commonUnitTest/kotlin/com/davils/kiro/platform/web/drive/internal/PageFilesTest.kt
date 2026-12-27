@@ -33,6 +33,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.bytestring.ByteString
@@ -112,6 +114,14 @@ class PageFilesTest : FunSpec({
         files.found(addresses.last().toString()).isFound shouldBe false
     }
 
+    test("a text is found wherever in it somebody jumps") {
+        val files = PageFiles(WebOptions(resources = resources))
+        val address = files.keep("<p id=part>1</p>")
+        listOf("$address#part", "$address?a=1", "$address?a=1#part").forEach { place ->
+            files.found(place).bytes shouldBe "<p id=part>1</p>".encodeToByteString()
+        }
+    }
+
     test("a page that wants everything at once gets a few files at a time") {
         runTest {
             val files = PageFiles(WebOptions(resources = resources))
@@ -148,6 +158,29 @@ class PageFilesTest : FunSpec({
             again.isCompleted shouldBe false
             hanging.forEach { file -> file.cancel() }
             again.await().isFound shouldBe true
+        }
+    }
+
+    test("a document on its way never waits for files that hang, and takes nothing from another") {
+        runTest {
+            val host = PageHost(options = WebOptions(resources = resources), dispatcher = UnconfinedTestDispatcher())
+            val own = listOf(ENDLESS, NEXT, "$NEXT?2#part")
+            val hanging = List(PARALLEL) { launch { host.files.found(ENDLESS) } }
+            runCurrent()
+            own.forEach { address ->
+                val request = NavigationRequest(address = address, source = WebOrigin.Application, isMainFrame = false)
+                host.allows(request) shouldBe true
+            }
+            val frame = async { attempted { host.files.found(ENDLESS) } }
+            runCurrent()
+
+            host.files.found(NEXT).isFound shouldBe true
+            host.files.found("$NEXT?2").isFound shouldBe true
+
+            currentTime shouldBe 0
+            frame.isCompleted shouldBe false
+            (hanging + frame).forEach { file -> file.cancel() }
+            host.close()
         }
     }
 

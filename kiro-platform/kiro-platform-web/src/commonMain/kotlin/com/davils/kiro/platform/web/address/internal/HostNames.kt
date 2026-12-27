@@ -19,16 +19,17 @@ package com.davils.kiro.platform.web.address.internal
 internal object HostNames {
     private const val LONGEST: Int = 253
     private const val LONGEST_LABEL: Int = 63
-    private const val NUMBERS: String = "0123456789abcdef:."
 
     fun hostOf(place: String): String? {
         val numbers = place.substringBefore(delimiter = ']', missingDelimiterValue = "")
         if (numbers.isEmpty()) return place.substringBefore(':').takeIf(::isName)
-        val isNumeric = numbers.startsWith('[') && numbers.length > 2 && numbers.drop(1).all(NUMBERS::contains)
-        return "$numbers]".takeIf { isNumeric }
+        return "$numbers]".takeIf { numbers.startsWith('[') && HostNumbers.isSix(numbers.drop(1)) }
     }
 
-    fun isName(host: String): Boolean = host.length in 1..LONGEST && host.split('.').all(::isLabel)
+    fun isName(host: String): Boolean {
+        val isPlain = host.length in 1..LONGEST && host.split('.').all(::isLabel)
+        return isPlain && (!HostNumbers.isNumber(host) || HostNumbers.isFour(host))
+    }
 
     fun isLocal(host: String): Boolean = host == "localhost" || host == "[::1]" || host == "127.0.0.1"
 

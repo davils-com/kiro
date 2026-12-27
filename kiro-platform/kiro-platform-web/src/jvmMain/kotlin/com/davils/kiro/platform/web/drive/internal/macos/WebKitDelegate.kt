@@ -42,6 +42,13 @@ internal object WebKitDelegate {
         "webView:runJavaScriptConfirmPanelWithMessage:initiatedByFrame:completionHandler:"
     private const val PROMPT: String =
         "webView:runJavaScriptTextInputPanelWithPrompt:defaultText:initiatedByFrame:completionHandler:"
+    private const val CAPTURE: String =
+        "webView:requestMediaCapturePermissionForOrigin:initiatedByFrame:type:decisionHandler:"
+    private const val SCREEN: String =
+        "_webView:requestDisplayCapturePermissionForOrigin:initiatedByFrame:withSystemAudio:decisionHandler:"
+    private const val PLACE: String =
+        "webView:requestGeolocationPermissionForOrigin:initiatedByFrame:decisionHandler:"
+    private const val ASKING: String = "v@:@@@@?"
     private const val TWO: String = "v@:@@"
     private const val THREE: String = "v@:@@@"
     private const val FIRST: Int = 2
@@ -67,7 +74,8 @@ internal object WebKitDelegate {
         ObjectiveC.release(delegate)
     }
 
-    private fun methods(): List<ObjectiveMethod> = listOf(navigation(), dialogs(), content(), windows()).flatten()
+    private fun methods(): List<ObjectiveMethod> =
+        listOf(navigation(), dialogs(), content(), windows(), wishes()).flatten()
 
     private fun navigation(): List<ObjectiveMethod> = listOf(
         moving(message = DECIDE_ACTION, types = DECIDING) { page, values ->
@@ -91,10 +99,10 @@ internal object WebKitDelegate {
     )
 
     private fun dialogs(): List<ObjectiveMethod> = listOf(
-        showing(message = ALERT, types = "v@:@@@@?") { page, values ->
+        showing(message = ALERT, types = ASKING) { page, values ->
             ask(page = page, dialog = plain(kind = WebDialogKind.Message, values = values))
         },
-        showing(message = CONFIRM, types = "v@:@@@@?") { page, values ->
+        showing(message = CONFIRM, types = ASKING) { page, values ->
             ask(page = page, dialog = plain(kind = WebDialogKind.Question, values = values))
         },
         showing(message = PROMPT, types = "v@:@@@@@?") { page, values ->
@@ -121,29 +129,41 @@ internal object WebKitDelegate {
         },
     )
 
-    private fun windows(): List<ObjectiveMethod> {
-        val capture = List(FIFTH + 1) { index ->
-            ValueLayout.JAVA_LONG.takeIf { index == FOURTH } ?: ValueLayout.ADDRESS
-        }
-        val permission = Foreign.callback(capture) { arguments ->
+    private fun wishes(): List<ObjectiveMethod> {
+        val capture = Foreign.callback(asking(ValueLayout.JAVA_LONG)) { arguments ->
             val values = pointersOf(arguments)
             val type = arguments[FOURTH] as? Long ?: 0L
-            decide(handler = values[FIFTH], refusal = WebKitContent.CAPTURE_REFUSED) {
+            decide(handler = values[FIFTH], refusal = WebKitContent.REFUSED) {
                 contentOf(values)?.decideCapture(origin = values[SECOND], frame = values[THIRD], type = type)
             }
             null
         }
+        val screen = Foreign.callback(asking(ValueLayout.JAVA_INT)) { arguments ->
+            ObjectiveC.run(pointersOf(arguments)[FIFTH], WebKitContent.SCREEN_REFUSED)
+            null
+        }
+        val place = showing(message = PLACE, types = ASKING) { page, values ->
+            decide(handler = values[FOURTH], refusal = WebKitContent.REFUSED) {
+                page?.decidePlace(origin = values[SECOND], frame = values[THIRD])
+            }
+        }
+        return listOf(
+            ObjectiveMethod(message = CAPTURE, types = "v@:@@@q@?", function = capture),
+            ObjectiveMethod(message = SCREEN, types = "v@:@@@B@?", function = screen),
+            place,
+        )
+    }
+
+    private fun asking(what: MemoryLayout): List<MemoryLayout> =
+        List(FIFTH + 1) { index -> what.takeIf { index == FOURTH } ?: ValueLayout.ADDRESS }
+
+    private fun windows(): List<ObjectiveMethod> {
         val window = Foreign.callback(List(FIFTH) { ValueLayout.ADDRESS }, ValueLayout.ADDRESS) { arguments ->
             val values = pointersOf(arguments)
             navigationOf(values)?.onWindow(values[THIRD])
             MemorySegment.NULL
         }
         return listOf(
-            ObjectiveMethod(
-                message = "webView:requestMediaCapturePermissionForOrigin:initiatedByFrame:type:decisionHandler:",
-                types = "v@:@@@q@?",
-                function = permission,
-            ),
             ObjectiveMethod(
                 message = "webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:",
                 types = "@@:@@@@",

@@ -16,8 +16,10 @@
 
 package com.davils.kiro.platform.web.drive.internal.remote
 
+import com.davils.kiro.platform.web.page.WebFailure
+
 internal interface RemoteLink {
-    val problem: String?
+    val problem: WebFailure
 
     fun send(message: ByteArray)
 

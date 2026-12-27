@@ -26,6 +26,10 @@ public fun interface WebHandler {
      * Answers a message. A page that called `kiro.ask` gets the answer; one that called `kiro.tell` does not wait for
      * it.
      *
+     * A page gets at most 32 answers at the same time and all pages of a view together at most 256; what comes on
+     * top is refused, and a `kiro.tell` is lost. A handler goes on when its page leaves, so that nothing it told last
+     * is lost. Do not wait here for something that may never happen: send it with `kiro.on` once it does.
+     *
      * @param message the message.
      * @return the answer, such as JSON. When this throws, the page learns only that it failed.
      * @since 1.0.0

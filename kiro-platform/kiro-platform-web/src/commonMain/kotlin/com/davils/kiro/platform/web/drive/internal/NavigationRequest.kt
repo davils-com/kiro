@@ -26,4 +26,5 @@ internal class NavigationRequest(
     val isReturning: Boolean = false,
     val isRedirected: Boolean = false,
     val isNewWindow: Boolean = false,
+    val isFromFrame: Boolean = false,
 )

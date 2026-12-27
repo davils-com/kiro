@@ -23,7 +23,7 @@ internal object WindowsProfiles {
     fun folderOf(
         profile: WebProfile.Stored,
         environment: Map<String, String> = System.getenv(),
-        application: String = ApplicationIdentity.current(),
+        application: String = ApplicationIdentity.known(),
         home: String = System.getProperty("user.home"),
     ): String {
         val data = environment["LOCALAPPDATA"]?.takeIf(String::isNotBlank) ?: "$home\\AppData\\Local"

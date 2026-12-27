@@ -44,7 +44,7 @@ public enum class WebFailureReason {
     Unsupported,
 
     /**
-     * The policy does not allow it.
+     * The policy does not allow it, or the operating system does not, such as `http` to a full name on macOS.
      *
      * @since 1.0.0
      */

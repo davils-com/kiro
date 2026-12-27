@@ -81,9 +81,9 @@ private fun DrawScope.cut(hole: Color) {
 private fun Modifier.reaching(view: NativeView): Modifier = pointerInput(view) {
     awaitPointerEventScope {
         while (true) {
-            val type = awaitPointerEvent().type
-            view.reach(type != PointerEventType.Exit)
-            if (type == PointerEventType.Press) view.replay()
+            val event = awaitPointerEvent()
+            view.reach(event.type != PointerEventType.Exit)
+            if (event.type == PointerEventType.Press) view.replay(event.changes.first().uptimeMillis)
         }
     }
 }

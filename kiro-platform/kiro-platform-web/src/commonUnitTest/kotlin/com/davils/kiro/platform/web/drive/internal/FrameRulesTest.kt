@@ -49,6 +49,21 @@ class FrameRulesTest : FunSpec({
         FrameRules(webPolicy { isScriptAllowed = false }).sandboxOf(foreign, "x") shouldNotContain "allow-scripts"
     }
 
+    test("a frame that may lead to the application shares no origin at all") {
+        val everywhere = FrameRules(webPolicy { pages { allowAnySecure() } })
+        val named = webPolicy {
+            pages {
+                allow(PAGE)
+                allow(HOST)
+            }
+        }
+        everywhere.sandboxOf(origin = foreign, here = HOST) shouldNotContain OWN
+        everywhere.sandboxOf(origin = foreign, here = "http://localhost:8080") shouldContain OWN
+        FrameRules(named).sandboxOf(origin = foreign, here = HOST) shouldNotContain OWN
+        FrameRules(policy).sandboxOf(origin = foreign, here = "https://b\u00fccher.example") shouldNotContain OWN
+        FrameRules(policy).sandboxOf(origin = foreign, here = "null") shouldContain OWN
+    }
+
     test("a frame gets the permissions of its origin") {
         FrameRules(policy).permissionsOf(foreign) shouldBe "camera https://a.com"
         FrameRules(policy).permissionsOf(WebOrigin.Text) shouldBe ""

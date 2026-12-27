@@ -34,6 +34,7 @@ internal class DrivenEngine(
     override val capabilities: WebCapabilities,
     private val dispatcher: CoroutineDispatcher,
     private val missing: WebFailureReason = WebFailureReason.EngineMissing,
+    private val isNamingFrames: Boolean = false,
     private val opener: DriverOpener,
 ) : WebEngine {
     private fun broken(cause: Throwable?): WebFailure =
@@ -41,7 +42,7 @@ internal class DrivenEngine(
 
     override suspend fun open(options: WebOptions): Outcome<WebPage, WebFailure> {
         if (!capabilities.isAvailable) return Outcome.Failure(WebFailure(missing))
-        val host = PageHost(options = options, dispatcher = dispatcher)
+        val host = PageHost(options = options, dispatcher = dispatcher, isNamingFrames = isNamingFrames)
         var page: DrivenPage? = null
         var isHandedOver = false
         try {

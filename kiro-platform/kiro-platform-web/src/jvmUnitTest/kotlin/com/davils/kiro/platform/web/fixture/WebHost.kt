@@ -21,7 +21,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.util.concurrent.ConcurrentLinkedQueue
 
-internal class WebHost(pages: Map<String, String>) : AutoCloseable {
+internal class WebHost(pages: Map<String, String>, headers: Map<String, String> = emptyMap()) : AutoCloseable {
     private val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
 
     val asked: ConcurrentLinkedQueue<String> = ConcurrentLinkedQueue()
@@ -43,6 +43,7 @@ internal class WebHost(pages: Map<String, String>) : AutoCloseable {
             exchange.responseHeaders.add("Content-Disposition", disposition)
             exchange.responseHeaders.add("Content-Type", "text/html;charset=utf-8")
             exchange.responseHeaders.add("Access-Control-Allow-Origin", "*")
+            headers.forEach { [header, value] -> exchange.responseHeaders.add(header, value) }
             exchange.sendResponseHeaders(status.takeIf { page != null } ?: MISSING, 0L)
             exchange.responseBody.use { body -> body.write(page.orEmpty().toByteArray()) }
         }

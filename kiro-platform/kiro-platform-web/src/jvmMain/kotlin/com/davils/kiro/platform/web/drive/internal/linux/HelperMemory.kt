@@ -34,11 +34,15 @@ internal object HelperMemory {
     private const val ADD_SEALS: Int = 1_033
     private const val EVERY_SEAL: Int = 15
 
-    private val own: String? by lazy { contentOf()?.let(::kept) }
+    private var own: String? = null
 
     val isPresent: Boolean get() = isPacked() || beside() != null
 
-    fun path(): String? = own ?: beside()
+    @Synchronized
+    fun path(): String? {
+        own = own ?: contentOf()?.let(::kept)
+        return own ?: beside()
+    }
 
     private fun beside(): String? = HelperBinary.pathsOf().firstOrNull { path ->
         LinuxLibrary.named(path) { name -> LinuxLibrary.integer("access", name, RUNNABLE) } == 0

@@ -21,12 +21,14 @@ package com.davils.kiro.platform.web.drive.internal.windows
 import com.davils.kiro.platform.foreign.windows.ChromiumLibrary
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteLink
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteStarter
+import com.davils.kiro.platform.web.page.WebFailure
+import com.davils.kiro.platform.web.page.WebFailureReason
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 
 @DavilsPlatformBinding
 internal class ChromiumLink private constructor(private val page: Long) : RemoteLink {
-    override val problem: String? = null
+    override val problem: WebFailure = WebFailure(WebFailureReason.Crashed)
 
     override fun send(message: ByteArray) {
         check(ChromiumLibrary.send(page = page, message = message)) { "The page is gone" }

@@ -33,12 +33,12 @@ internal class RemoteListener(
 
     val handlers: Map<RemoteEvent, (RemoteReader) -> Unit> = mapOf(
         RemoteEvent.Moved to { reader -> onMoved(reader.text()) },
-        RemoteEvent.Renamed to { reader -> host.onEvent(DriverEvent.Renamed(reader.text())) },
+        RemoteEvent.Renamed to { reader -> onRenamed(reader.text()) },
         RemoteEvent.Loaded to { reader -> host.onEvent(DriverEvent.Loaded(reader.text())) },
         RemoteEvent.Titled to { reader -> host.onEvent(DriverEvent.Titled(reader.text())) },
         RemoteEvent.Progressed to ::onProgress,
         RemoteEvent.Remembered to ::onHistory,
-        RemoteEvent.Failed to { reader -> host.onEvent(DriverEvent.Failed(failureOf(reader))) },
+        RemoteEvent.Failed to { reader -> onFailed(failureOf(reader)) },
         RemoteEvent.Called to ::onCalled,
         RemoteEvent.Offered to ::onOffered,
         RemoteEvent.Asked to ::onAsked,
@@ -64,6 +64,16 @@ internal class RemoteListener(
         gate.onMoved(address)
         files.onMoved(address)
         host.onEvent(DriverEvent.Moved(address))
+    }
+
+    private fun onRenamed(address: String) {
+        gate.onRenamed(address)
+        host.onEvent(DriverEvent.Renamed(address))
+    }
+
+    private fun onFailed(failure: WebFailure) {
+        if (failure.reason == WebFailureReason.Crashed) answers.onGone()
+        host.onEvent(DriverEvent.Failed(failure))
     }
 
     private fun onCalled(reader: RemoteReader) {
@@ -103,6 +113,7 @@ internal class RemoteListener(
     private fun onOffered(reader: RemoteReader) {
         val address = reader.text()
         val name = reader.text()
+        if (reader.flag()) gate.onDownload(address)
         val path = address.substringBefore('?')
         host.onEvent(DriverEvent.Offered(address = address, name = name.ifEmpty { path }))
     }

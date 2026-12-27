@@ -27,6 +27,7 @@ import com.davils.kiro.platform.web.fixture.openedPage
 import com.davils.kiro.platform.web.fixture.patience
 import com.davils.kiro.platform.web.fixture.run
 import com.davils.kiro.platform.web.fixture.shown
+import com.davils.kiro.platform.web.fixture.system
 import com.davils.kiro.platform.web.page.WebContent
 import com.davils.kiro.platform.web.page.WebEvent
 import com.davils.kiro.platform.web.page.WebFailureReason
@@ -56,7 +57,9 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val ROOT: String = "/"
 private const val START: String = "index.html"
+private const val WAY: String = "/way"
 private const val REFUSED: String = "\"refused\""
+private const val VALVE: String = "valve"
 private const val HANGING: Int = 8
 private const val PARALLEL: Int = 4
 private const val HOME: String = "<!doctype html><title>Home</title>"
@@ -107,6 +110,39 @@ private const val NAMING: String = """<!doctype html><title>Naming</title>
   for (const attempt of tries) try { attempt(); } catch {}
 </script>"""
 
+private const val LEADING: String = """<link rel=prefetch href="%way%"><link rel=preload as=image href="%way%">
+<img src="%way%"><iframe src="%way%"></iframe><iframe srcdoc="<img src='%way%'>"></iframe>
+<script>
+  fetch('%way%').catch(() => 0);
+  fetch('%way%', { mode: 'no-cors' }).catch(() => 0);
+  navigator.sendBeacon('%way%', 'x');
+</script>"""
+
+private const val LEADING_WITHOUT_SCRIPT: String = """<iframe sandbox srcdoc="<img src='%way%'>"></iframe>
+<iframe sandbox="allow-same-origin" srcdoc="<img src='%way%'>"></iframe>
+<script>
+  new Worker(URL.createObjectURL(new Blob(["fetch('%way%', { mode: 'no-cors' }).catch(() => 0)"])));
+</script>"""
+
+private const val SHUT_OFF: String = """<title>Shut off</title><script>
+  Object.defineProperty(globalThis, '__kiroReceive', { value: () => { document.title = 'Heard'; } });
+  const forge = () => ['1\nvalve\nforged', 'kiro://app\n1\nvalve\nforged'].forEach(text => {
+    globalThis.webkit?.messageHandlers?.kiro?.postMessage(text);
+    globalThis.chrome?.webview?.postMessage(text);
+    globalThis.chrome?.webview?.postMessage(JSON.stringify(text));
+  });
+  forge();
+  setInterval(forge, 50);
+</script>"""
+
+private const val CLICKING: String = """<!doctype html><title>Clicking</title>
+<a href="%host%/a">a</a><a href="%host%/b" target=_blank>b</a><a href="%host%/c" download>c</a>
+<map name=m><area shape=default href="%host%/d"></map><img usemap="#m">
+<script>
+  for (const link of document.querySelectorAll('[href]')) link.click();
+  Object.assign(document.createElement('a'), { href: '%host%/e' }).click();
+</script>"""
+
 private val soon: Duration = 5.seconds
 
 private fun allowing(vararg hosts: WebHost): WebPolicy = webPolicy {
@@ -126,7 +162,7 @@ class HostilePageTest : FunSpec({
 
     test("nobody but a page of the application speaks for the application").config(enabled = isEngineTest) {
         val heard = ConcurrentLinkedQueue<String>()
-        val bridge = webBridge { on("valve") { message -> message.text.also { heard += "${message.origin} $it" } } }
+        val bridge = webBridge { on(VALVE) { message -> message.text.also { heard += "${message.origin} $it" } } }
         WebHost(mapOf(ROOT to FORGERY)).use { foreign ->
             val own = "$HOME<iframe src='${foreign.origin}/'></iframe><script>kiro.tell('valve', 'own')</script>"
             val files = OwnFiles(mapOf(START to own))
@@ -139,6 +175,30 @@ class HostilePageTest : FunSpec({
             page.waits(WebOrigin.Application)
 
             heard.toList() shouldContainExactly listOf("kiro://app own")
+            page.close()
+        }
+    }
+
+    test("a page that its server shuts off speaks and hears for nobody").config(enabled = isEngineTest) {
+        val heard = ConcurrentLinkedQueue<String>()
+        val bridge = webBridge { on(VALVE) { message -> message.text.also(heard::add) } }
+        val headers = mapOf("Content-Security-Policy" to "sandbox allow-scripts")
+        WebHost(pages = mapOf(ROOT to SHUT_OFF), headers = headers).use { foreign ->
+            val policy = webPolicy {
+                pages { allowInsecure(foreign.origin) }
+                bridge { allowInsecure(foreign.origin) }
+            }
+            val page = openedPage(WebOptions(policy = policy, bridge = bridge))
+
+            page.shown(foreign.origin + ROOT)
+            page.becomes { state -> state.title == "Shut off" }
+            page.tell(name = "valve", text = "secret")
+            page.run("return 1", originOf(foreign)).shouldBeNull()
+            page.shown(WebContent.Text(HOME))
+            page.waits(WebOrigin.Text)
+
+            page.state.value.title shouldBe "Home"
+            heard.shouldBeEmpty()
             page.close()
         }
     }
@@ -202,8 +262,9 @@ class HostilePageTest : FunSpec({
             val socket = "return await new Promise(done => { const socket = new WebSocket('ws://$place/'); " +
                 "socket.onopen = () => done('open'); socket.onerror = () => done('refused'); })"
             val ways = listOf(
-                "new RTCPeerConnection(); return 'made'",
-                "await new WebTransport('https://$place/').ready; return 'made'",
+                "return globalThis.RTCPeerConnection ? 'there' : 'refused'",
+                "return globalThis.webkitRTCPeerConnection ? 'there' : 'refused'",
+                "return globalThis.WebTransport ? 'there' : 'refused'",
                 "return (await fetch('${hidden.origin}/')).status",
                 "return navigator.sendBeacon('${hidden.origin}/beacon') ? 'refused' : 'refused'",
                 "new Image().src = '${hidden.origin}/image'; return 'refused'",
@@ -244,6 +305,67 @@ class HostilePageTest : FunSpec({
             open.shown(WebContent.Text(html))
             eventually(patience) { hidden.visits.get() shouldBeGreaterThan 1 }
             open.close()
+        }
+    }
+
+    test("nobody leads a page to a server the policy does not name").config(enabled = isEngineTest) {
+        QuietHost().use { hidden ->
+            WebHost(mapOf(WAY to "${WebHost.TO}${hidden.origin}$ROOT")).use { guide ->
+                val way = guide.origin + WAY
+                val leading = LEADING + LEADING_WITHOUT_SCRIPT.takeUnless { system == "Windows" }.orEmpty()
+                val html = "<!doctype html><title>Leading</title>" + leading.replace(oldValue = "%way%", newValue = way)
+                val headers = mapOf("Link" to "<$way>; rel=prefetch")
+                WebHost(pages = mapOf(ROOT to html), headers = headers).use { foreign ->
+                    val files = OwnFiles(mapOf(START to html))
+                    val page = openedPage(WebOptions(policy = allowing(foreign, guide), resources = files))
+                    val address = WebContent.of(foreign.origin + ROOT).shouldNotBeNull()
+                    val contents = mapOf(
+                        WebOrigin.Application to WebContent.Resource(START),
+                        WebOrigin.Text to WebContent.Text(html),
+                        originOf(foreign) to address,
+                    )
+
+                    contents.forEach { [origin, content] ->
+                        guide.asked.clear()
+                        page.shown(content)
+                        page.becomes { state -> state.title == "Leading" }
+                        page.waits(origin)
+                        guide.asked.size shouldBeGreaterThan 1
+                    }
+                    page.close()
+                }
+            }
+            hidden.visits.get() shouldBe 0
+        }
+    }
+
+    test("a click of a script connects to nobody the policy does not name").config(enabled = isEngineTest) {
+        QuietHost().use { hidden ->
+            val html = CLICKING.replace(oldValue = "%host%", newValue = hidden.origin)
+            WebHost(mapOf(ROOT to html)).use { foreign ->
+                val policy = webPolicy {
+                    pages { allowInsecure(foreign.origin) }
+                    resources { allowAnySecure() }
+                }
+                val files = OwnFiles(mapOf(START to html))
+                val address = WebContent.of(foreign.origin + ROOT).shouldNotBeNull()
+                val contents = mapOf(
+                    WebOrigin.Application to WebContent.Resource(START),
+                    WebOrigin.Text to WebContent.Text(html),
+                    originOf(foreign) to address,
+                )
+
+                listOf(allowing(foreign), policy).forEach { rules ->
+                    val page = openedPage(WebOptions(policy = rules, resources = files))
+                    contents.forEach { [origin, content] ->
+                        page.shown(content)
+                        page.becomes { state -> state.title == "Clicking" }
+                        page.waits(origin)
+                    }
+                    page.close()
+                }
+            }
+            hidden.visits.get() shouldBe 0
         }
     }
 

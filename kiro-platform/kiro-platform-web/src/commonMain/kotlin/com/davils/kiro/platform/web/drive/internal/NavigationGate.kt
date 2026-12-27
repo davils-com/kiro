@@ -24,7 +24,8 @@ internal class NavigationGate(private val policy: WebPolicy) {
     fun allows(request: NavigationRequest, isOwn: Boolean): Boolean {
         val address = WebAddress.parse(request.address)
         if (address != null) return allows(origin = address.origin, request = request, isOwn = isOwn)
-        val isEmpty = request.address == BLANK || request.address == INSIDE
+        val document = PageJump.documentOf(request.address)
+        val isEmpty = document == BLANK || document == INSIDE
         val isInline = !request.isMainFrame && INLINE.any(request.address::startsWith)
         val isBlank = isEmpty && !request.isNewWindow
         return isBlank || isInline

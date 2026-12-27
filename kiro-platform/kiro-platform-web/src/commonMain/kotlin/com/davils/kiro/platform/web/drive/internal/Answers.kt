@@ -21,22 +21,40 @@ import com.davils.kiro.platform.web.bridge.WebBridge
 import com.davils.kiro.platform.web.bridge.WebMessage
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 
 internal class Answers(private val bridge: WebBridge, private val scope: CoroutineScope) {
-    private val room = Semaphore(PARALLEL)
+    private val house = Semaphore(EVERYBODY)
+    private val room = MutableStateFlow(Semaphore(PARALLEL))
+
+    fun renew() {
+        room.value = Semaphore(PARALLEL)
+    }
 
     fun take(origin: WebOrigin, call: BridgeCall, onReply: (String) -> Unit) {
         val handler = bridge.handlers[call.name] ?: return refuse(call = call, reason = "unknown", onReply = onReply)
-        if (!room.tryAcquire()) return refuse(call = call, reason = "busy", onReply = onReply)
+        val place = placeIn(room.value) ?: return refuse(call = call, reason = "busy", onReply = onReply)
         val message = WebMessage(origin = origin, name = call.name, text = call.text)
         val running = scope.launch {
             val answered = attempted { handler.answer(message) }
             val text = answered.getOrNull()?.takeIf { answer -> answer.length <= BridgeCall.LONGEST }
             finish(call = call, text = text, onReply = onReply)
         }
-        val _ = running.invokeOnCompletion { room.release() }
+        val _ = running.invokeOnCompletion { leave(place) }
+    }
+
+    private fun placeIn(page: Semaphore): Semaphore? {
+        val isTaken = page.tryAcquire()
+        val isInside = isTaken && house.tryAcquire()
+        if (isTaken && !isInside) page.release()
+        return page.takeIf { isInside }
+    }
+
+    private fun leave(place: Semaphore) {
+        house.release()
+        place.release()
     }
 
     private fun finish(call: BridgeCall, text: String?, onReply: (String) -> Unit) {
@@ -50,5 +68,6 @@ internal class Answers(private val bridge: WebBridge, private val scope: Corouti
 
     private companion object {
         const val PARALLEL: Int = 32
+        const val EVERYBODY: Int = 256
     }
 }

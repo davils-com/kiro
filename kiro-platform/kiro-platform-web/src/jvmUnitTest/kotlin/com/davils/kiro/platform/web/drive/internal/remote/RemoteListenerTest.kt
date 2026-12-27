@@ -40,7 +40,10 @@ import java.util.concurrent.ConcurrentLinkedQueue
 
 private const val PLACE: String = "https://good.example.com"
 private const val PAGE: String = "$PLACE/a"
+private const val FILE: String = "$PLACE/c.zip"
 private const val START: String = "kiro://app/a.html"
+private const val SECRET: String = "5ec4e7"
+private const val OWN: String = "kiro://app/good.html"
 private const val STYLE: String = "kiro://app/a.css"
 private const val ASKING: String = "$PAGE?b"
 private const val HALF: Double = 0.5
@@ -80,6 +83,13 @@ private fun RemoteMessage.wish(id: Int, wish: Int, source: String = "") {
     val _ = text(source)
 }
 
+private fun RunningRemote.offers(address: String, name: String, isPage: Boolean) {
+    link.says(RemoteEvent.Offered) {
+        val _ = text(address).text(name)
+        val _ = flag(isPage)
+    }
+}
+
 private fun RunningRemote.calls(source: String, text: String) {
     link.says(RemoteEvent.Called) { val _ = text(source).text(text) }
 }
@@ -103,11 +113,23 @@ class RemoteListenerTest : FunSpec({
         gtk.hears<DriverEvent.Titled>().title shouldBe "Title"
         gtk.hears<DriverEvent.Progressed>().progress shouldBe HALF.toFloat()
         gtk.hears<DriverEvent.Remembered>().hasNext shouldBe true
-        gtk.hears<DriverEvent.Failed> { event -> event.failure.detail == null }.failure.reason shouldBe
-            WebFailureReason.NotTrusted
+        val failed = gtk.hears<DriverEvent.Failed> { event -> event.failure.detail == null }
+        failed.failure.reason shouldBe WebFailureReason.NotTrusted
         gtk.hears<DriverEvent.Failed> { event -> event.failure.detail != null }.failure shouldBe
             WebFailure(reason = WebFailureReason.NotAllowed, detail = "Filtered")
         gtk.driver.close()
+    }
+
+    test("a number without an end ends the page and never reaches the state") {
+        listOf(Double.NaN, Double.POSITIVE_INFINITY).forEach { progress ->
+            val gtk = startedRemote()
+
+            gtk.link.says(RemoteEvent.Progressed) { val _ = flag(true).decimal(progress) }
+
+            gtk.hears<DriverEvent.Failed>().failure.reason shouldBe WebFailureReason.Crashed
+            val told = gtk.host.events.filterIsInstance<DriverEvent.Progressed>()
+            told.shouldBeEmpty()
+        }
     }
 
     test("a message counts for the page the engine names, never for the one it claims") {
@@ -125,12 +147,13 @@ class RemoteListenerTest : FunSpec({
     }
 
     test("a message of Windows arrives with every letter, and what is no text is dropped") {
-        val chromium = startedRemote(dialect = ChromiumDialect)
+        val chromium = startedRemote(dialect = ChromiumDialect(SECRET))
 
         chromium.link.says(RemoteEvent.Moved) { val _ = text(START) }
-        chromium.calls(source = PLACE, text = """"1\nforged"""")
+        chromium.calls(source = PLACE, text = """"${SECRET}1\nforged"""")
+        chromium.calls(source = START, text = """"1\nforged"""")
         chromium.calls(source = START, text = "[1]")
-        chromium.calls(source = START, text = """"1\nheard\na\u0000b"""")
+        chromium.calls(source = START, text = """"${SECRET}1\nheard\na\u0000b"""")
 
         chromium.hears<DriverEvent.Called>().text shouldBe "1\nheard\na\u0000b"
         chromium.driver.close()
@@ -139,11 +162,26 @@ class RemoteListenerTest : FunSpec({
     test("a file without a name is called by its address") {
         val gtk = startedRemote()
 
-        gtk.link.says(RemoteEvent.Offered) { val _ = text(ASKING).text("c.zip") }
-        gtk.link.says(RemoteEvent.Offered) { val _ = text(ASKING).text("") }
+        gtk.offers(address = ASKING, name = "c.zip", isPage = false)
+        gtk.offers(address = ASKING, name = "", isPage = false)
 
         gtk.hears<DriverEvent.Offered> { event -> event.name == PAGE }.address shouldBe ASKING
         gtk.hears<DriverEvent.Offered>().name shouldBe "c.zip"
+        gtk.driver.close()
+    }
+
+    test("a page that turned out to be a download leaves the one that offered it alone") {
+        val gtk = startedRemote()
+        gtk.link.says(RemoteEvent.Moved) { val _ = text(START) }
+        gtk.decides(id = 1, stage = 0, flags = 1, address = FILE)
+        gtk.decides(id = 2, stage = 0, flags = 1, address = OWN).source shouldBe null
+        gtk.offers(address = FILE, name = "", isPage = true)
+
+        gtk.decides(id = 3, stage = 0, flags = 1, address = OWN).source shouldBe WebOrigin.Application
+        gtk.offers(address = FILE, name = "", isPage = true)
+        gtk.decides(id = 4, stage = 0, flags = 1, address = PAGE)
+        gtk.offers(address = FILE, name = "", isPage = false)
+        gtk.decides(id = 5, stage = 0, flags = 1, address = OWN).source shouldBe null
         gtk.driver.close()
     }
 

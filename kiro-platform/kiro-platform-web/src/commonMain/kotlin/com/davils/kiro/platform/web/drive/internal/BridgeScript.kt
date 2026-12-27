@@ -25,6 +25,7 @@ private const val SCRIPT: String = """(() => {
   const here = %here%;
   const exact = %exact%;
   const wide = %wide%;
+  Object.defineProperty(globalThis, '%name%', { value: here });
   const isBelow = ([start, end]) => here.startsWith(start) && here.endsWith(end) && here.length > start.length + end.length;
   if (globalThis.kiro || !exact.includes(here) && !wide.some(isBelow)) return;
   const waiting = new Map();
@@ -71,6 +72,7 @@ internal object BridgeScript {
     fun of(rules: OriginRules, connect: String, here: String = ScriptText.HERE): String {
         val values = mapOf(
             "%here%" to here,
+            "%name%" to ScriptText.NAME,
             "%exact%" to exact(rules.rules),
             "%wide%" to wide(rules.rules),
             "%connect%" to connect,

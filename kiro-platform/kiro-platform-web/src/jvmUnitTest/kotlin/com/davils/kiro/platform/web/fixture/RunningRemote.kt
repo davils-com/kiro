@@ -27,7 +27,14 @@ import io.kotest.matchers.collections.shouldContain
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.time.Duration.Companion.seconds
 
-internal class RunningRemote(val host: FakeHost = FakeHost(), dialect: RemoteDialect = GtkDialect) {
+internal class RunningRemote(
+    val host: FakeHost = FakeHost(),
+    dialect: RemoteDialect = GtkDialect,
+    private val isSlowAgain: Boolean = false,
+) {
+    @Volatile
+    var problem: String? = null
+
     val links: ConcurrentLinkedQueue<FakeLink> = ConcurrentLinkedQueue()
 
     val setup: RemoteSetup = RemoteSetup(options = host.options, dialect = dialect) { profile ->
@@ -38,8 +45,9 @@ internal class RunningRemote(val host: FakeHost = FakeHost(), dialect: RemoteDia
         host = host,
         setup = setup,
         starter = {
+            problem?.let(::error)
             val link = FakeLink()
-            link.says(RemoteEvent.Ready) { text("2.54") }
+            if (!isSlowAgain || links.isEmpty()) ready(link)
             links += link
             link
         },
@@ -49,6 +57,10 @@ internal class RunningRemote(val host: FakeHost = FakeHost(), dialect: RemoteDia
 
     val link: FakeLink get() = links.last()
 
+    fun ready(link: FakeLink) {
+        link.says(RemoteEvent.Ready) { val _ = text("2.54") }
+    }
+
     suspend fun sends(expected: String) {
         eventually(5.seconds) { link.sent.toList() shouldContain expected }
     }
@@ -57,8 +69,12 @@ internal class RunningRemote(val host: FakeHost = FakeHost(), dialect: RemoteDia
         eventually(5.seconds) { host.events.filterIsInstance<T>().first { event -> test(event) } }
 }
 
-internal suspend fun startedRemote(host: FakeHost = FakeHost(), dialect: RemoteDialect = GtkDialect): RunningRemote {
-    val running = RunningRemote(host = host, dialect = dialect)
+internal suspend fun startedRemote(
+    host: FakeHost = FakeHost(),
+    dialect: RemoteDialect = GtkDialect,
+    isSlowAgain: Boolean = false,
+): RunningRemote {
+    val running = RunningRemote(host = host, dialect = dialect, isSlowAgain = isSlowAgain)
     val failure = running.driver.start()
     check(failure == null) { "The driver did not start" }
     return running

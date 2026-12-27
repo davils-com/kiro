@@ -19,6 +19,7 @@
 package com.davils.kiro.platform.web.drive.internal.linux
 
 import com.davils.kiro.platform.web.drive.internal.remote.RemoteLink
+import com.davils.kiro.platform.web.page.WebFailure
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.io.DataInputStream
@@ -29,12 +30,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal class HelperProcess(private val process: Process) : RemoteLink {
     private val input = DataInputStream(process.inputStream)
     private val output = process.outputStream
+    private val words = HelperWords(process.errorStream)
     private val open = AtomicBoolean(true)
 
-    override val problem: String?
+    override val problem: WebFailure
         get() {
             val isOver = process.waitFor(PATIENCE, TimeUnit.SECONDS)
-            return "webkit2gtk-4.1 is not installed".takeIf { isOver && process.exitValue() == NOT_STARTED }
+            return HelperEnd.of(code = process.takeIf { isOver }?.exitValue(), said = words.said())
         }
 
     override fun send(message: ByteArray) {
@@ -58,7 +60,6 @@ internal class HelperProcess(private val process: Process) : RemoteLink {
 
     private companion object {
         const val LARGEST: Int = 4_194_304 + 64
-        const val NOT_STARTED: Int = 127
         const val PATIENCE: Long = 2
     }
 }

@@ -37,6 +37,7 @@ class BridgeScriptTest : FunSpec({
         script shouldContain "const send = (CONNECT)(receive)"
         script shouldContain "const here = ${ScriptText.HERE}"
         script shouldNotContain "%"
+        script shouldContain "Object.defineProperty(globalThis, '__kiroPlace', { value: here });"
     }
 
     test("a frame names its page, because the address does not") {

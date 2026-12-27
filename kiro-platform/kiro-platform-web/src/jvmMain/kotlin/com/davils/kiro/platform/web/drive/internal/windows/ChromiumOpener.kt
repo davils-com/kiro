@@ -33,7 +33,7 @@ internal object ChromiumOpener : DriverOpener {
     override suspend fun open(host: DriverHost): Outcome<WebDriver, WebFailure> {
         val setup = RemoteSetup(
             options = host.options,
-            dialect = ChromiumDialect,
+            dialect = ChromiumDialect(),
             folders = WindowsProfiles::folderOf,
         )
         val driver = RemoteDriver(host = host, setup = setup, starter = ChromiumLink, viewOf = ::ChromiumView)

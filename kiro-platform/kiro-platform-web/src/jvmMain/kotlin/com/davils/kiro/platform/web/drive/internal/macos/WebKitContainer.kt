@@ -23,6 +23,7 @@ import com.davils.kiro.platform.foreign.builtOn
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kiro.platform.foreign.macos.ObjectiveMethod
 import com.davils.kiro.platform.foreign.releaseAll
+import com.davils.kiro.platform.web.view.ViewCommand
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.MemorySegment
@@ -31,24 +32,22 @@ import java.util.concurrent.ConcurrentHashMap
 
 @DavilsPlatformBinding
 internal object WebKitContainer {
-    private const val COMMAND: Long = 1L shl 20
     private const val SHIFT: Long = 1L shl 17
-    private const val MODIFIERS: Long = COMMAND or SHIFT or (1L shl 18) or (1L shl 19)
-    private const val EVENT: Int = 2
     private const val ACROSS: Int = 2
     private const val DOWN: Int = 3
+    private const val DRAGGING: Int = 4
 
     private val open = ConcurrentHashMap<Long, Boolean>()
     private val missed = ConcurrentHashMap<Long, WebKitPress>()
     private val leaving = ConcurrentHashMap<Long, (Boolean) -> Unit>()
 
-    private val commands: Map<Pair<Long, String?>, String> = mapOf(
-        COMMAND to "c" to "copy:",
-        COMMAND to "x" to "cut:",
-        COMMAND to "v" to "paste:",
-        COMMAND to "a" to "selectAll:",
-        COMMAND to "z" to "undo:",
-        COMMAND or SHIFT to "z" to "redo:",
+    private val commands: Map<ViewCommand, String> = mapOf(
+        ViewCommand.Copy to "copy:",
+        ViewCommand.Cut to "cut:",
+        ViewCommand.Paste to "paste:",
+        ViewCommand.SelectAll to "selectAll:",
+        ViewCommand.Undo to "undo:",
+        ViewCommand.Redo to "redo:",
     )
 
     private val parent: MemorySegment by lazy { WebKit.type("NSView") }
@@ -60,9 +59,7 @@ internal object WebKitContainer {
         val agreed = 1.toByte()
         val touched = listOf(pointer, pointer, number, number)
         val hit = Foreign.callback(parameters = touched, result = pointer, action = ::hit)
-        val key = Foreign.callback(listOf(pointer, pointer, pointer), answer) { arguments ->
-            WebKit.flag(run(arguments)).toByte()
-        }
+        val drag = Foreign.callback(List(DRAGGING) { pointer }, pointer) { MemorySegment.NULL }
         val yes = Foreign.callback(parameters = listOf(pointer, pointer), result = answer, refusal = agreed) { agreed }
         val become = Foreign.callback(
             parameters = listOf(pointer, pointer),
@@ -78,7 +75,7 @@ internal object WebKitContainer {
             ObjectiveMethod(message = "becomeFirstResponder", types = "B@:", function = become),
             ObjectiveMethod(message = "hitTest:", types = "@@:{CGPoint=dd}", function = hit),
             ObjectiveMethod(message = "isFlipped", types = "B@:", function = yes),
-            ObjectiveMethod(message = "performKeyEquivalent:", types = "B@:@", function = key),
+            ObjectiveMethod(message = "_hitTest:dragTypes:", types = "@@:^{CGPoint=dd}@", function = drag),
         )
         ObjectiveC.extend(name = "KiroWebContainer", parent = parent, methods = methods)
     }
@@ -101,8 +98,17 @@ internal object WebKitContainer {
         val _ = open.replace(container.address(), isOpen)
     }
 
-    fun replay(container: MemorySegment) {
-        missed[container.address()]?.replay()
+    fun replay(container: MemorySegment, at: Long) {
+        val isOpen = open[container.address()] == true
+        missed[container.address()]?.replay(at = at, container = container, isOpen = isOpen)
+    }
+
+    fun edit(container: MemorySegment, command: ViewCommand) {
+        val focused = ObjectiveC.ask(ObjectiveC.ask(container, "window"), "firstResponder")
+        val isView = ObjectiveC.flag(focused, "isKindOfClass:", parent)
+        if (!isView || !ObjectiveC.flag(focused, "isDescendantOf:", container)) return
+        val selector = ObjectiveC.selector(commands.getValue(command))
+        val _ = ObjectiveC.flag(focused, "tryToPerform:with:", selector, container)
     }
 
     fun dispose(container: MemorySegment) {
@@ -125,26 +131,11 @@ internal object WebKitContainer {
 
     private fun hit(arguments: Array<Any?>): MemorySegment {
         val container = arguments[0] as? MemorySegment ?: MemorySegment.NULL
-        val isWaiting = missed[container.address()]?.isWaiting() == true
-        if (isWaiting || open[container.address()] != true) return MemorySegment.NULL
         val across = arguments[ACROSS] as? Double ?: 0.0
         val down = arguments[DOWN] as? Double ?: 0.0
-        return ObjectiveC.inherited(receiver = container, parent = parent, message = "hitTest:", across, down)
-    }
-
-    private fun run(arguments: Array<Any?>): Boolean {
-        val container = arguments[0] as? MemorySegment ?: MemorySegment.NULL
-        val event = arguments[EVENT] as? MemorySegment ?: MemorySegment.NULL
-        val focused = ObjectiveC.ask(ObjectiveC.ask(container, "window"), "firstResponder")
-        val isView = ObjectiveC.flag(focused, "isKindOfClass:", parent)
-        if (!isView || !ObjectiveC.flag(focused, "isDescendantOf:", container)) return false
-        val held = ObjectiveC.number(event, "modifierFlags") and MODIFIERS
-        val letter = WebKit.textOf(event, "charactersIgnoringModifiers")?.lowercase()
-        return commands[held to letter]?.let { command -> send(command = command, sender = container) } == true
-    }
-
-    private fun send(command: String, sender: MemorySegment): Boolean {
-        val selector = ObjectiveC.selector(command)
-        return ObjectiveC.flag(WebKit.application(), "sendAction:to:from:", selector, MemorySegment.NULL, sender)
+        val found = ObjectiveC.inherited(receiver = container, parent = parent, message = "hitTest:", across, down)
+        val isWaiting = missed[container.address()]?.isWaiting(isOnPage = !ObjectiveC.isNil(found)) == true
+        val isReached = !isWaiting && open[container.address()] == true
+        return found.takeIf { isReached } ?: MemorySegment.NULL
     }
 }

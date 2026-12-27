@@ -23,18 +23,22 @@ import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
-import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 
+private const val SECRET: String = "5ec4e7"
+
+private val dialect = ChromiumDialect(SECRET)
+
 private fun failed(text: String, isDone: Boolean = true): Pair<WebFailureReason?, String?> {
-    val failure = ChromiumDialect.answerOf(isDone = isDone, text = text).failureOrNull()
+    val failure = dialect.answerOf(isDone = isDone, text = text).failureOrNull()
     return failure?.reason to failure?.detail
 }
 
 class ChromiumDialectTest : FunSpec({
     test("a script waits for its promise and answers as text") {
-        val written = ChromiumDialect.evaluation("""return "a\nb";""")
+        val written = dialect.evaluation("""return "a\nb";""")
         val read = JsonText(written).read()
         val request = read.shouldBeInstanceOf<Map<*, *>>()
 
@@ -44,7 +48,7 @@ class ChromiumDialectTest : FunSpec({
     }
 
     test("the value of a script is taken out of the answer") {
-        val answer = ChromiumDialect.answerOf(
+        val answer = dialect.answerOf(
             isDone = true,
             text = """{"result":{"type":"string","value":"{\"a\":1}"}}""",
         )
@@ -70,27 +74,40 @@ class ChromiumDialectTest : FunSpec({
     }
 
     test("a message of a page is written so that every letter arrives") {
-        ChromiumDialect.connect shouldContain "postMessage(stringify(text))"
-        ChromiumDialect.messageOf(""""1\nheard\na\u0000b"""") shouldBe "1\nheard\na\u0000b"
-        ChromiumDialect.messageOf(""""\"a\\"""") shouldBe """"a\"""
+        dialect.connect shouldContain "post(stringify(\"$SECRET\" + text))"
+        dialect.messageOf(""""${SECRET}1\nheard\na\u0000b"""") shouldBe "1\nheard\na\u0000b"
+        dialect.messageOf(""""$SECRET\"a\\"""") shouldBe """"a\"""
+    }
+
+    test("only what the bridge itself wrote is a message, and every page has its own word") {
+        dialect.messageOf(""""1\nheard\na"""").shouldBeNull()
+        dialect.messageOf(""""1$SECRET\nheard\na"""").shouldBeNull()
+
+        ChromiumDialect().connect shouldNotBe ChromiumDialect().connect
+    }
+
+    test("what a script throws is told, whatever it is") {
+        val thrown = """{"text":"Uncaught (in promise)","exception":{"type":"string","value":"too long"}}"""
+
+        failed("""{"result":{},"exceptionDetails":$thrown}""") shouldBe (WebFailureReason.ScriptFailed to "too long")
     }
 
     test("what is no text is no message") {
         listOf("", "heard", "1", """["a"]""", "{}", """"a""", """"a" 1""").forEach { written ->
-            ChromiumDialect.messageOf(written).shouldBeNull()
+            dialect.messageOf(written).shouldBeNull()
         }
     }
 
     test("a search is written so that no text leaves it") {
-        ChromiumDialect.search(text = """a");alert(1)""", isBackward = true) shouldBe
+        dialect.search(text = """a");alert(1)""", isBackward = true) shouldBe
             """globalThis.find("a\u0022);alert(1)", false, true, true)"""
     }
 
     test("only the page itself has a place, and every frame is guarded") {
-        ChromiumDialect.here shouldContain "globalThis === globalThis.top"
-        ChromiumDialect.connect shouldContain "chrome.webview"
-        ChromiumDialect.relay shouldBe ""
-        ChromiumDialect.guardOf(webPolicy {}) shouldContain "Content-Security-Policy"
-        ChromiumDialect.filterOf(webPolicy {}) shouldStartWith "--disable-blink-features="
+        dialect.here shouldContain "globalThis === globalThis.top"
+        dialect.connect shouldContain "chrome.webview"
+        dialect.relay shouldBe ""
+        dialect.guardOf(webPolicy {}) shouldContain "Content-Security-Policy"
+        dialect.filterOf(webPolicy {}) shouldBe "--dns-prefetch-disable"
     }
 })

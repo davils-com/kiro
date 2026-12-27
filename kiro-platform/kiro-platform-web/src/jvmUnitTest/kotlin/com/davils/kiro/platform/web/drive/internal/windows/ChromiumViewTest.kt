@@ -23,7 +23,11 @@ import com.davils.kiro.platform.web.drive.internal.remote.RemoteEvent
 import com.davils.kiro.platform.web.fixture.WatchedChromium
 import com.davils.kiro.platform.web.fixture.command
 import com.davils.kiro.platform.web.view.ViewBounds
+import com.davils.kiro.platform.web.view.ViewCommand
+import com.davils.kiro.platform.web.view.ViewKey
+import com.davils.kiro.platform.web.view.ViewModifier
 import com.davils.kore.core.annotation.DavilsInternal
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -31,7 +35,11 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import java.awt.event.KeyEvent
 
+private const val DELETE: Int = 0x2E
+private const val HELD: Int = 3
+private const val MANY: Int = 257
 private const val WINDOW: Long = 0x1_2345_6789L
 
 class ChromiumViewTest : FunSpec({
@@ -78,11 +86,34 @@ class ChromiumViewTest : FunSpec({
         exit.await() shouldBe true
     }
 
+    test("a key of the application stays with it while the page has the keyboard") {
+        val watched = WatchedChromium()
+        val stop = ViewKey(KeyEvent.VK_F12)
+        val delete = ViewKey(KeyEvent.VK_DELETE, setOf(ViewModifier.Control, ViewModifier.Shift))
+        val pressed = async(start = CoroutineStart.UNDISPATCHED) { watched.view.presses.first() }
+
+        watched.view.keep(setOf(stop, delete))
+        watched.hears(RemoteEvent.Pressed) { val _ = number(DELETE).number(0) }
+        watched.hears(RemoteEvent.Pressed) { val _ = number(DELETE).number(HELD) }
+
+        watched.sent.single() shouldBe command(RemoteCommand.Keep) {
+            listOf(2, KeyEvent.VK_F12, 0, DELETE, HELD).forEach { value -> val _ = number(value) }
+        }
+        pressed.await() shouldBe delete
+    }
+
+    test("nobody keeps keys without end") {
+        val many = List(MANY) { code -> ViewKey(code) }
+
+        shouldThrow<IllegalArgumentException> { WatchedChromium().view.keep(many.toSet()) }
+    }
+
     test("the pointer needs no help, for the window of the page gets it itself") {
         val watched = WatchedChromium()
 
         watched.view.reach(isOpen = true)
-        watched.view.replay()
+        watched.view.replay(0L)
+        watched.view.edit(ViewCommand.Copy)
 
         watched.sent.shouldBeEmpty()
     }

@@ -41,6 +41,7 @@ internal enum class RemoteEvent {
     MenuClosed,
     Focused,
     Renamed,
+    Pressed,
     ;
 
     val code: Int get() = ordinal + 1

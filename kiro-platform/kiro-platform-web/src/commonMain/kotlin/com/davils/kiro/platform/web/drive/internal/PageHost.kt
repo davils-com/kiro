@@ -34,17 +34,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.concurrent.Volatile
 
-internal class PageHost(override val options: WebOptions, dispatcher: CoroutineDispatcher) : DriverHost {
+internal class PageHost(
+    override val options: WebOptions,
+    dispatcher: CoroutineDispatcher,
+    isNamingFrames: Boolean = false,
+) : DriverHost {
     private val gate = NavigationGate(options.policy)
-    private val own = MutableStateFlow<String?>(null)
-    private val opening = MutableStateFlow(false)
+    private val journey = PageJourney()
     private val audience = MutableStateFlow<WebOrigin?>(null)
 
     @Volatile
     var onReply: (String, WebOrigin) -> Unit = { _, _ -> }
 
     override val scope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher)
-    val files: PageFiles = PageFiles(options)
+    val files: PageFiles = PageFiles(options = options, isNamingFrames = isNamingFrames)
     val state: MutableStateFlow<WebPageState> = MutableStateFlow(WebPageState())
     val events: MutableSharedFlow<WebEvent> = MutableSharedFlow(
         extraBufferCapacity = EVENTS,
@@ -55,26 +58,28 @@ internal class PageHost(override val options: WebOptions, dispatcher: CoroutineD
 
     val listener: WebOrigin? get() = audience.value?.takeIf(gate::hears)
 
+    val lost: WebAddress? get() = journey.lost
+
     fun enter(address: WebAddress): Boolean {
         val written = address.toString()
-        own.value = written
+        val shown = state.value
+        val isJump = shown.failure == null && PageJump.isInside(shown = shown.address, address = written)
+        if (!isJump) journey.open(address)
+        journey.ask(written)
         val isAllowed = allows(NavigationRequest(written))
-        own.value = written.takeIf { isAllowed }
-        opening.value = isAllowed
-        if (isAllowed) dialogs.leave()
-        if (isAllowed) state.update { shown -> shown.copy(isLoading = true, progress = 0f, failure = null) }
+        journey.ask(written.takeIf { isAllowed })
+        if (isAllowed && !isJump) depart()
         return isAllowed
     }
 
     fun stay() {
+        journey.stay()
         dialogs.stay()
     }
 
-    fun fail(failure: WebFailure) {
-        if (failure.reason == WebFailureReason.Crashed) dialogs.renew()
-        dialogs.stay()
-        opening.value = false
-        state.update { shown -> shown.copy(isLoading = false, failure = failure) }
+    fun refuse(failure: WebFailure) {
+        journey.forget()
+        fail(failure)
     }
 
     fun close() {
@@ -84,14 +89,14 @@ internal class PageHost(override val options: WebOptions, dispatcher: CoroutineD
     }
 
     override fun allows(request: NavigationRequest): Boolean {
-        val isOwn = request.isMainFrame && !request.isRedirected && request.address == own.value
-        val isAllowed = gate.allows(request = request, isOwn = isOwn)
-        val isNext = opening.value && request.isMainFrame && request.isRedirected
-        if (!isAllowed) refuse(request = request, isOwn = isOwn || isNext)
-        if (isAllowed && isOwn) own.update { address -> address?.takeUnless { wanted -> wanted == request.address } }
+        val isOwn = journey.isOwn(request)
+        val isJump = PageJump.isAsked(shown = state.value.address, request = request)
+        val isAllowed = isJump || gate.allows(request = request, isOwn = isOwn)
+        if (!isAllowed) refuse(request = request, isOwn = isOwn || journey.isNext(request))
+        if (isAllowed && isOwn) journey.take(request)
         if (isAllowed && request.isNewWindow) offerWindow(request)
         val isGoing = isAllowed && !request.isNewWindow
-        if (isGoing && request.isMainFrame) files.expect(request.address)
+        if (isGoing && !isJump) prepare(request)
         return isGoing
     }
 
@@ -109,7 +114,7 @@ internal class PageHost(override val options: WebOptions, dispatcher: CoroutineD
             is DriverEvent.Titled -> state.update { shown -> shown.copy(title = PlainText.of(event.title)) }
             is DriverEvent.Progressed -> progress(event)
             is DriverEvent.Remembered -> remember(event)
-            is DriverEvent.Failed -> fail(event.failure)
+            is DriverEvent.Failed -> lose(event.failure)
             is DriverEvent.Refused -> refuse(request = NavigationRequest(event.address), isOwn = true)
             is DriverEvent.Called -> answer(event)
             is DriverEvent.Offered -> offerFile(event)
@@ -121,10 +126,42 @@ internal class PageHost(override val options: WebOptions, dispatcher: CoroutineD
         files.serve(address = address, onFound = onFound)
     }
 
+    private fun depart() {
+        dialogs.leave()
+        state.update { shown -> shown.copy(isLoading = true, progress = 0f, failure = null) }
+    }
+
+    private fun prepare(request: NavigationRequest) {
+        if (!request.isMainFrame) return files.announce(request.address)
+        files.expect(request.address)
+        journey.head(request.address)
+    }
+
+    private fun lose(failure: WebFailure) {
+        val isCrashed = failure.reason == WebFailureReason.Crashed
+        if (isCrashed) journey.crash()
+        if (isCrashed) dialogs.renew()
+        if (!isCrashed) journey.fail()
+        fail(failure)
+    }
+
+    private fun fail(failure: WebFailure) {
+        dialogs.stay()
+        state.update { shown -> shown.copy(isLoading = false, failure = failure) }
+    }
+
+    private fun arrive(page: String) {
+        journey.arrive()
+        dialogs.arrive(page)
+        answers.renew()
+    }
+
     private fun move(address: WebAddress?) {
-        dialogs.renew()
-        opening.value = false
-        audience.value = address?.origin
+        val isText = address?.origin == WebOrigin.Text
+        val document = PageJump.documentOf(address?.toString().orEmpty())
+        val origin = address?.origin
+        arrive(document.takeIf { isText } ?: origin?.toString().orEmpty())
+        audience.value = origin
         state.update { shown -> shown.copy(address = address, title = "", failure = null) }
     }
 
@@ -136,14 +173,15 @@ internal class PageHost(override val options: WebOptions, dispatcher: CoroutineD
     }
 
     private fun stray() {
-        dialogs.renew()
+        arrive("")
         audience.update { origin -> origin?.takeUnless { found -> found.scheme == WebOrigin.SCHEME } }
         state.update { shown -> shown.copy(address = null, title = "", isLoading = false, progress = 1f) }
     }
 
     private fun progress(event: DriverEvent.Progressed) {
-        val progress = event.progress.coerceIn(minimumValue = 0f, maximumValue = 1f)
-        state.update { shown -> shown.copy(isLoading = event.isLoading, progress = progress) }
+        val progress = event.progress.takeUnless(Float::isNaN)?.coerceIn(minimumValue = 0f, maximumValue = 1f)
+        if (journey.turnsBack(event.isLoading)) stay()
+        state.update { shown -> shown.copy(isLoading = event.isLoading, progress = progress ?: shown.progress) }
     }
 
     private fun remember(event: DriverEvent.Remembered) {
@@ -151,7 +189,7 @@ internal class PageHost(override val options: WebOptions, dispatcher: CoroutineD
     }
 
     private fun refuse(request: NavigationRequest, isOwn: Boolean) {
-        if (isOwn) fail(WebFailure(WebFailureReason.NotAllowed))
+        if (isOwn) lose(WebFailure(WebFailureReason.NotAllowed))
         val event = WebEvent.Blocked(
             address = request.address.take(ADDRESS),
             isPersonal = request.isPersonal,
@@ -166,6 +204,7 @@ internal class PageHost(override val options: WebOptions, dispatcher: CoroutineD
     }
 
     private fun offerFile(event: DriverEvent.Offered) {
+        stay()
         val address = WebAddress.parse(event.address)?.takeIf(gate::offers) ?: return
         val name = PlainText.of(event.name.split('/', '\\').last())
         val _ = events.tryEmit(WebEvent.DownloadRequested(address = address, name = name))

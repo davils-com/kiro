@@ -53,7 +53,12 @@ internal object DesktopEngines {
         val reason = WebFailureReason.EngineMissing.takeIf { isNativeAllowed } ?: WebFailureReason.NativeAccessDenied
         if (opener == null) return missing(dispatcher = dispatcher, reason = reason)
         val capabilities = WebCapabilities(isAvailable = true, engine = name, isLayered = name != WINDOWS)
-        return DrivenEngine(capabilities = capabilities, dispatcher = dispatcher, opener = opener)
+        return DrivenEngine(
+            capabilities = capabilities,
+            dispatcher = dispatcher,
+            isNamingFrames = name == WINDOWS,
+            opener = KnownOpener(opener),
+        )
     }
 
     private fun nameOf(system: String): String? =

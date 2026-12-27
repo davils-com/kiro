@@ -24,15 +24,16 @@ import com.davils.kiro.platform.web.page.WebFailureReason
 import com.davils.kiro.platform.web.policy.WebPolicy
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
+import kotlin.uuid.Uuid
 
-internal object ChromiumDialect : RemoteDialect {
+internal class ChromiumDialect(private val secret: String = Uuid.random().toHexString()) : RemoteDialect {
     override val here: String = "(globalThis === globalThis.top ? ${ScriptText.HERE} : '')"
 
     override val connect: String = "(receive) => { " +
         "Object.defineProperty(globalThis, '${RemoteSetup.RECEIVE}', { value: receive }); " +
-        "const channel = chrome.webview; " +
         "const { stringify } = JSON; " +
-        "return (text) => channel.postMessage(stringify(text)); }"
+        "const post = chrome.webview.postMessage.bind(chrome.webview); " +
+        "return (text) => post(stringify(${ScriptText.quoted(secret)} + text)); }"
 
     override val relay: String = ""
 
@@ -42,7 +43,8 @@ internal object ChromiumDialect : RemoteDialect {
 
     override fun messageOf(text: String): String? {
         val written = text.takeIf { letters -> letters.startsWith('"') } ?: return null
-        return isolated { JsonText(written).read() }.getOrNull() as? String
+        val said = isolated { JsonText(written).read() }.getOrNull() as? String
+        return said?.takeIf { message -> message.startsWith(secret) }?.removePrefix(secret)
     }
 
     override fun evaluation(script: String): String {
@@ -65,6 +67,7 @@ internal object ChromiumDialect : RemoteDialect {
 
     private fun detailOf(problem: Map<*, *>): String? {
         val thrown = problem["exception"] as? Map<*, *>
-        return thrown?.get("description") as? String ?: problem["text"] as? String
+        val said = listOf(thrown?.get("description"), thrown?.get("value"), problem["text"])
+        return said.firstNotNullOfOrNull { words -> words as? String }
     }
 }

@@ -17,16 +17,72 @@
 package com.davils.kiro.platform.web.drive.internal
 
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
+
+private const val HOME: String = "/home/me"
+private const val MAIN: String = "MainKt"
+private const val JAR: String = "app.jar"
+private const val JARS: String = "a.jar:b.jar"
+private const val INSTALLED: String = "/opt/My Plant/app.jar"
+private const val PLANT: String = "/opt/My Plant"
+
+private fun started(command: String?, path: String? = null, folder: String? = HOME): Map<String, String?> =
+    mapOf("sun.java.command" to command, "java.class.path" to path, "user.dir" to folder)
+
+private fun identityOf(properties: Map<String, String?>, place: String? = null): String? =
+    ApplicationIdentity.current(properties::get) { name -> place.takeIf { name == MAIN } }
+
+private fun jarIn(path: String, folder: String = HOME, arguments: String = ""): String? =
+    identityOf(started(command = path + arguments, path = path, folder = folder))
 
 class ApplicationIdentityTest : FunSpec({
-    test("an application is known by its file, or by the class it starts with") {
-        val installed = mapOf("jpackage.app-path" to "/a", "sun.java.command" to "Main --secret")
+    test("an installed application is known by its program") {
+        val installed = started(command = "Main --quiet", path = JAR) + ("jpackage.app-path" to "/a")
+        identityOf(installed) shouldBe ApplicationIdentity.of("/a")
+    }
 
-        ApplicationIdentity.current(installed::get) shouldBe ApplicationIdentity.of("/a")
-        ApplicationIdentity.current(mapOf("sun.java.command" to "Main --secret")::get) shouldBe
-            ApplicationIdentity.of("Main")
-        ApplicationIdentity.of("a") shouldNotBe ApplicationIdentity.of("b")
+    test("two programs in different places are two applications") {
+        val jars = listOf(
+            jarIn("/opt/My Plant/viewer.jar"),
+            jarIn("/opt/My Viewer/viewer.jar"),
+            jarIn(path = JAR, folder = "/opt/a"),
+            jarIn(path = JAR, folder = "/opt/b"),
+            jarIn("""C:\Program Files\A\a.jar"""),
+            jarIn("""C:\Program Files\B\b.jar"""),
+        )
+        val classes = listOf("file:/opt/a/lib/a.jar", "file:/opt/b/lib/a.jar").map { place ->
+            identityOf(started(command = MAIN, path = "lib/a.jar"), place = place)
+        }
+        (jars + classes).filterNotNull().toSet() shouldHaveSize jars.size + classes.size
+    }
+
+    test("an application stays the same however it is started") {
+        val known = jarIn(INSTALLED).shouldNotBeNull()
+        jarIn(path = INSTALLED, arguments = " --open a b") shouldBe known
+        jarIn(path = JAR, folder = PLANT) shouldBe known
+        jarIn(path = "../My Plant/./app.jar", folder = "/opt/other") shouldBe known
+        val place = "file:/opt/a.jar"
+        val direct = identityOf(started(command = MAIN, path = JARS), place = place).shouldNotBeNull()
+        identityOf(started(command = "$MAIN --open a", path = "a.jar:c.jar"), place = place) shouldBe direct
+        identityOf(started(command = "plant.app/$MAIN", path = ""), place = place) shouldBe direct
+    }
+
+    test("a program whose class nobody finds is known by all it was started with") {
+        val hidden = identityOf(started(command = null, path = JARS)).shouldNotBeNull()
+        identityOf(started(command = null, path = JARS)) shouldBe hidden
+        (identityOf(started(command = null, path = "a.jar")) == hidden) shouldBe false
+    }
+
+    test("a program that nothing tells apart has no identity") {
+        identityOf(started(command = null)).shouldBeNull()
+        identityOf(started(MAIN)).shouldBeNull()
+        jarIn(path = JAR, folder = "").shouldBeNull()
+    }
+
+    test("this program knows where its class lies") {
+        ApplicationIdentity.current().shouldNotBeNull() shouldBe ApplicationIdentity.current()
     }
 })

@@ -18,8 +18,11 @@ package com.davils.kiro.platform.web.drive.internal.remote
 
 import com.davils.kiro.platform.web.address.WebAddress
 import com.davils.kiro.platform.web.address.WebOrigin
+import com.davils.kiro.platform.web.drive.internal.DriverEvent
 import com.davils.kiro.platform.web.drive.internal.DriverHost
 import com.davils.kiro.platform.web.drive.internal.NavigationRequest
+import com.davils.kiro.platform.web.page.WebFailure
+import com.davils.kiro.platform.web.page.WebFailureReason
 import com.davils.kiro.platform.web.policy.WebPermission
 
 internal class RemoteGate(private val host: DriverHost) {
@@ -33,16 +36,36 @@ internal class RemoteGate(private val host: DriverHost) {
     private var here: WebOrigin? = null
 
     @Volatile
-    private var present: Set<WebOrigin?> = setOf(null)
+    private var present: Map<WebOrigin?, Int> = mapOf(null to 1)
+
+    @Volatile
+    private var coming: WebOrigin? = null
+
+    @Volatile
+    var place: String? = null
+        private set
 
     fun onLoad(address: String, isRestored: Boolean) {
+        place = address
         requested = address
         restored = address.takeIf { isRestored }
     }
 
     fun onMoved(address: String) {
+        place = address
         here = originOf(address)
-        present = setOf(here)
+        coming = null
+        present = mapOf(here to 1)
+    }
+
+    fun onRenamed(address: String) {
+        if (originOf(address) == here) place = address
+    }
+
+    fun onDownload(address: String) {
+        val origin = originOf(address)
+        val count = present[origin] ?: return
+        present = (present - origin + (origin to count - 1)).filterValues { number -> number > 0 }
     }
 
     fun originOf(address: String): WebOrigin? = WebAddress.parse(address)?.origin
@@ -54,21 +77,24 @@ internal class RemoteGate(private val host: DriverHost) {
         val isRestored = address == restored && stage != RemoteStage.Frame
         if (isRestored) restored = null
         val isRequested = stage == RemoteStage.Anywhere && address == requested
+        val isAlone = present.keys == setOf(here)
         val request = NavigationRequest(
             address = address,
-            source = here,
+            source = here.takeIf { isAlone },
             isMainFrame = isRequested || stage in whole,
             isPersonal = flags and RemoteFlag.PERSONAL != 0,
             isReturning = isRestored || flags and RemoteFlag.RETURNING != 0,
             isRedirected = flags and RemoteFlag.REDIRECTED != 0,
             isNewWindow = stage == RemoteStage.Window,
+            isFromFrame = !isAlone,
         )
         val isAllowed = host.allows(request)
-        if (isAllowed) admit(address)
+        if (isAllowed) admit(address = address, stage = stage)
+        if (isRestored && !isAllowed) host.onEvent(DriverEvent.Failed(WebFailure(WebFailureReason.NotAllowed)))
         return isAllowed
     }
 
-    fun serves(): Boolean = (present + here).any { origin -> origin?.scheme == WebOrigin.SCHEME }
+    fun serves(): Boolean = everybody().any { origin -> origin?.scheme == WebOrigin.SCHEME }
 
     fun grants(wish: Int, address: String): Boolean {
         val wishes = permissions.filterKeys { bit -> wish and bit != 0 }.values
@@ -79,11 +105,17 @@ internal class RemoteGate(private val host: DriverHost) {
         wishes.all { permission -> host.grants(permission = permission, origin = origin) }
 
     private fun askersOf(address: String): Set<WebOrigin?> =
-        present.takeIf { address.isEmpty() } ?: setOf(originOf(address))
+        everybody().takeIf { address.isEmpty() } ?: setOf(originOf(address))
 
-    private fun admit(address: String) {
-        val origin = originOf(address) ?: return
-        present = (present + origin).takeIf { origins -> origins.size <= ORIGINS } ?: setOf(null)
+    private fun everybody(): Set<WebOrigin?> = present.keys + setOfNotNull(coming)
+
+    private fun admit(address: String, stage: RemoteStage) {
+        val origin = originOf(address)
+        val isPage = stage == RemoteStage.Page
+        if (isPage) coming = origin
+        if (isPage || origin == null) return
+        val count = present[origin] ?: 0
+        present = (present + (origin to count + 1)).takeIf { origins -> origins.size <= ORIGINS } ?: mapOf(null to 1)
     }
 
     private fun reaches(address: String): Boolean {

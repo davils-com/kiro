@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
@@ -30,21 +31,23 @@ import kotlin.time.Duration.Companion.milliseconds
 
 internal class PageDialogs(private val scope: CoroutineScope, private val onShow: (WebDialog?) -> Unit) {
     private val shown = MutableStateFlow<WebDialog?>(null)
-    private val asked = MutableStateFlow(0)
-    private val silenced = MutableStateFlow(false)
+    private val asked = MutableStateFlow(emptyList<String>())
+    private val silenced = MutableStateFlow(emptyList<String>())
     private val leaving = MutableStateFlow(false)
+    private val asking = MutableStateFlow("")
 
     fun ask(event: DriverEvent.Asked) {
-        if (silenced.value || leaving.value || !scope.isActive) return refuse(event)
-        val count = asked.getAndUpdate { number -> number + 1 }
+        val page = asking.value
+        if (page in silenced.value || leaving.value || !scope.isActive) return refuse(event)
+        val before = asked.getAndUpdate { pages -> pages.with(page) }
         val open = MutableStateFlow(true)
         val dialog = WebDialog(
             kind = event.kind,
-            origin = event.origin?.takeUnless { asking -> asking == WebOrigin.Text },
+            origin = event.origin?.takeUnless { origin -> origin == WebOrigin.Text },
             text = PlainText.of(event.text),
             suggestion = PlainText.of(event.suggestion),
-            isRepeated = count > 0,
-            onSilence = { if (open.value) silenced.value = true },
+            isRepeated = page in before,
+            onSilence = { if (open.value) silenced.update { pages -> pages.with(page) } },
         ) { answer ->
             if (open.compareAndSet(expect = true, update = false)) {
                 show(null)
@@ -65,16 +68,29 @@ internal class PageDialogs(private val scope: CoroutineScope, private val onShow
         leaving.value = false
     }
 
-    fun renew() {
-        leaving.value = false
-        silenced.value = false
-        asked.value = 0
+    fun arrive(page: String) {
         dismiss()
+        if (leaving.value) forget()
+        leaving.value = false
+        asking.value = page
+    }
+
+    fun renew() {
+        dismiss()
+        forget()
+        leaving.value = false
     }
 
     fun dismiss() {
         shown.value?.dismiss()
     }
+
+    private fun forget() {
+        silenced.value = emptyList()
+        asked.value = emptyList()
+    }
+
+    private fun List<String>.with(page: String): List<String> = (this - page + page).takeLast(PAGES)
 
     private fun show(dialog: WebDialog?) {
         shown.value = dialog
@@ -87,6 +103,7 @@ internal class PageDialogs(private val scope: CoroutineScope, private val onShow
     }
 
     private companion object {
+        const val PAGES: Int = 64
         val pause: Duration = 100.milliseconds
     }
 }

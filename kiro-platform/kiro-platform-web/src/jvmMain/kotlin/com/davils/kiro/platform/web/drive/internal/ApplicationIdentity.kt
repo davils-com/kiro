@@ -19,13 +19,32 @@ package com.davils.kiro.platform.web.drive.internal
 import java.util.UUID
 
 internal object ApplicationIdentity {
-    fun current(property: (String) -> String? = System::getProperty): String {
-        val command = property("sun.java.command").orEmpty()
-        return of(property("jpackage.app-path") ?: command.substringBefore(' '))
+    const val PACKAGE: String = "jpackage.app-path"
+
+    fun current(
+        property: (String) -> String? = System::getProperty,
+        placeOf: (String) -> String? = ProgramPlace::of,
+    ): String? {
+        val program = property(PACKAGE) ?: programOf(property = property, placeOf = placeOf)
+        return program?.let(::of)
     }
+
+    fun known(property: (String) -> String? = System::getProperty): String =
+        checkNotNull(current(property)) { "Nothing tells this application apart from others" }
 
     fun of(name: String): String {
         val owner = UUID.nameUUIDFromBytes("kiro:$name".toByteArray())
         return owner.toString()
+    }
+
+    private fun programOf(property: (String) -> String?, placeOf: (String) -> String?): String? {
+        val command = property("sun.java.command").orEmpty()
+        val classes = property("java.class.path").orEmpty()
+        val folder = property("user.dir").orEmpty()
+        val isJar = classes.isNotEmpty() && "$command ".startsWith("$classes ")
+        if (isJar) return ProgramPlace.absolute(path = classes, folder = folder)
+        val main = command.substringBefore(' ').substringAfter('/')
+        val everything = "$folder:$classes".takeIf { classes.isNotEmpty() && folder.isNotEmpty() }
+        return (placeOf(main) ?: everything)?.let { place -> "$main@$place" }
     }
 }

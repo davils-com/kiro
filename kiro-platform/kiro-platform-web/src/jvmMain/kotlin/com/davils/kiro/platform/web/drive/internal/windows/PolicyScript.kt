@@ -46,7 +46,8 @@ private const val SCRIPT: String = """(() => {
       Object.defineProperty(window, name, { value: guard });
       without(%peers%);
     }
-    if (location.protocol !== 'kiro:') window[name]();
+    const isOwn = location.protocol === 'kiro:' || globalThis.origin === 'kiro://app';
+    if (!isOwn) window[name]();
   } catch {
     without(['WebSocket', 'WebTransport', 'Worker', 'SharedWorker', 'RTCPeerConnection', 'webkitRTCPeerConnection']);
   }
@@ -54,7 +55,7 @@ private const val SCRIPT: String = """(() => {
 """
 
 internal object PolicyScript {
-    private const val PEERS: String = "['RTCPeerConnection', 'webkitRTCPeerConnection']"
+    private const val PEERS: String = "['RTCPeerConnection', 'webkitRTCPeerConnection', 'WebTransport']"
 
     fun of(policy: WebPolicy): String {
         val peers = PEERS.takeUnless { policy.resources.isAnySecure } ?: "[]"

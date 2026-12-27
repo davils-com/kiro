@@ -22,6 +22,7 @@ import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kiro.platform.web.view.NativeView
 import com.davils.kiro.platform.web.view.ViewBounds
+import com.davils.kiro.platform.web.view.ViewCommand
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,6 +32,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.lang.foreign.MemorySegment
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 @DavilsPlatformBinding
 internal class WebKitView(
@@ -40,6 +43,8 @@ internal class WebKitView(
 ) : NativeView {
     private val focused = MutableStateFlow(false)
     private val left = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
+    private val wanted = AtomicReference<Pair<ViewBounds, ViewBounds>?>()
+    private val isSettling = AtomicBoolean()
     private var watched: MemorySegment = MemorySegment.NULL
     private var isClosed: Boolean = false
 
@@ -62,22 +67,25 @@ internal class WebKitView(
             WebKitTree.join(window = watched, web = web)
             ObjectiveC.tell(container, FOLLOWS, web)
             ObjectiveC.tell(web, FOLLOWS, container)
+            settle()
         }
     }
 
     override fun place(bounds: ViewBounds, clip: ViewBounds) {
-        whileOpen {
-            val content = ObjectiveC.ask(container, "superview")
-            if (!ObjectiveC.isNil(content)) move(content = content, bounds = bounds, clip = clip)
-        }
+        wanted.set(bounds to clip)
+        if (isSettling.compareAndSet(false, true)) whileOpen(::settle)
     }
 
     override fun reach(isOpen: Boolean) {
         WebKitContainer.reach(container = container, isOpen = isOpen)
     }
 
-    override fun replay() {
-        whileOpen { WebKitContainer.replay(container) }
+    override fun replay(at: Long) {
+        whileOpen { WebKitContainer.replay(container = container, at = at) }
+    }
+
+    override fun edit(command: ViewCommand) {
+        whileOpen { WebKitContainer.edit(container = container, command = command) }
     }
 
     override fun focus(isFocused: Boolean) {
@@ -113,7 +121,14 @@ internal class WebKitView(
     }
 
     private fun whileOpen(action: () -> Unit) {
-        MainThread.post { if (!isClosed) action() }
+        MainThread.insist { if (!isClosed) action() }
+    }
+
+    private fun settle() {
+        isSettling.set(false)
+        val content = ObjectiveC.ask(container, "superview")
+        val [bounds, clip] = wanted.get() ?: return
+        if (!ObjectiveC.isNil(content)) move(content = content, bounds = bounds, clip = clip)
     }
 
     private fun leave() {
