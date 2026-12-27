@@ -40,7 +40,7 @@ internal class RemoteFiles(private val host: DriverHost, private val post: Remot
         val end = pages[pageOf(address)] ?: return
         val _ = pages.values.removeIf { place -> place <= end }
         val left = wanted.values.filter { file -> file.place <= end }
-        left.forEach { file -> file.serving?.cancel() }
+        left.sortedByDescending(RemoteFile::place).forEach { file -> file.serving?.cancel() }
     }
 
     fun onWanted(id: Int, address: String) {

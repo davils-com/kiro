@@ -26,9 +26,12 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.io.bytestring.encodeToByteString
 
@@ -47,8 +50,13 @@ private val options = WebOptions(
     },
 )
 
-private fun filesOf(post: RemotePost): RemoteFiles =
-    RemoteFiles(host = FakeHost(options = options, dispatcher = UnconfinedTestDispatcher()), post = post)
+private fun filesOf(post: RemotePost, given: WebOptions = options): RemoteFiles =
+    RemoteFiles(host = FakeHost(options = given, dispatcher = UnconfinedTestDispatcher()), post = post)
+
+private fun oneAtATime(): WebOptions {
+    val lane = Semaphore(1)
+    return WebOptions(resources = { path -> lane.withPermit { options.resources.find(path) } })
+}
 
 class RemoteFilesTest : FunSpec({
     test("the files of a page that was left are given up and answered once") {
@@ -64,6 +72,19 @@ class RemoteFilesTest : FunSpec({
         files.onMoved(NEW)
 
         post.served shouldContainExactly listOf("2 found", MISSING)
+    }
+
+    test("a file that waits for its turn is given up with the page as well") {
+        val post = FakePost()
+        val files = filesOf(post = post, given = oneAtATime())
+        files.onNavigation(OLD)
+        files.onWanted(id = 1, address = HANGING)
+        repeat(3) { number -> files.onWanted(id = number + 2, address = FILE) }
+        files.onNavigation(NEW)
+
+        files.onMoved(NEW)
+
+        post.served shouldContainExactlyInAnyOrder listOf(MISSING, "2 missing", "3 missing", "4 missing")
     }
 
     test("the files of the page that is there stay") {
