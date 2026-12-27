@@ -34,6 +34,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlin.time.Duration.Companion.minutes
 
 private const val TRUE: String = "true"
 
@@ -57,7 +58,7 @@ private suspend fun opened(
 }
 
 @Suppress("MissingUseCall")
-private fun macos(): SystemPlatform = MacosPlatform(CocoaSystem(isNativeAllowed = true))
+private fun macos(): SystemPlatform = MacosPlatform(CocoaSystem(isNativeAllowed = true, timeout = 1.minutes))
 
 private suspend fun held(source: PlatformSource) {
     val held = source.inhibit(Inhibition.Idle, InhibitReason("kiro.test"))
@@ -79,7 +80,7 @@ class RealSystemTest : FunSpec({
 
     test("Windows tells its session, its sleep and its network and keeps itself awake")
         .config(enabled = isAllowed && name.startsWith("Windows")) {
-            opened(WindowsPlatform(Win32System(isNativeAllowed = true))) { source ->
+            opened(WindowsPlatform(Win32System(isNativeAllowed = true, timeout = 1.minutes))) { source ->
                 source.capabilities shouldContain SystemCapability.SuspendEvents
                 source.capabilities shouldContain SystemCapability.ShutdownEvents
                 held(source)
