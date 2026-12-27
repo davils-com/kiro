@@ -16,13 +16,7 @@
 
 package com.davils.kiro.platform.audio.decode.internal.system
 
-import com.davils.kiro.platform.audio.AudioFailureReason
-import com.davils.kiro.platform.audio.Limits
-import com.davils.kiro.platform.audio.decode.internal.AudioException
-import com.davils.kiro.platform.audio.decode.internal.ByteFeed
 import com.davils.kiro.platform.audio.decode.internal.RawDecoder
 
-internal actual suspend fun systemDecoderOf(sound: SystemSound): RawDecoder? {
-    if (sound.size > Limits.WINDOW) throw AudioException(AudioFailureReason.TooLarge)
-    return WebDecoder.open(sound = sound, bytes = ByteFeed(sound.reader).take(sound.size.toInt()))
-}
+internal actual suspend fun systemDecoderOf(sound: SystemSound): RawDecoder? =
+    WebDecoder.open(sound = sound, bytes = sound.wholeBytes())

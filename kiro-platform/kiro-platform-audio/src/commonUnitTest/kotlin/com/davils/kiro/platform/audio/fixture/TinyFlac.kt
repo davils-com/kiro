@@ -24,6 +24,7 @@ internal object TinyFlac {
     private const val DEPTH: Long = 8L
     private const val VALUE: Int = 3
     private const val DIGEST: Int = 16
+    private const val PLAIN: Byte = 2
 
     fun file(
         frames: Int,
@@ -44,14 +45,31 @@ internal object TinyFlac {
         repeat(frames) { number -> add(frame(number = number, blockSize = blockSize, channels = channels)) }
     }
 
-    private fun frame(number: Int, blockSize: Int, channels: Int): ByteArray {
+    fun spoken(blocks: List<ByteArray>): ByteArray {
+        val size = blocks.first().size
+        val frames = blocks.mapIndexed { number, block ->
+            val head = head(number = number, blockSize = size, channels = 1)
+            summed(head + PLAIN + block)
+        }
+        return frames.fold(file(frames = 0, blockSize = size), ByteArray::plus)
+    }
+
+    fun head(number: Int, blockSize: Int, channels: Int): ByteArray {
         val head = bytes {
             of(0xFF, 0xF8, 0x70, channels - 1 shl 4)
             of(0xE0 or (number shr 12), 0x80 or (number shr 6 and 0x3F), 0x80 or (number and 0x3F))
             big(value = blockSize - 1L, size = 2)
         }
         val headSum = Checksum.FlacHeader.of(bytes = head, start = 0, end = head.size)
-        val sound = head + headSum.toByte() + ByteArray(channels * 2) { index -> (index % 2 * VALUE).toByte() }
+        return head + headSum.toByte()
+    }
+
+    private fun frame(number: Int, blockSize: Int, channels: Int): ByteArray {
+        val head = head(number = number, blockSize = blockSize, channels = channels)
+        return summed(head + ByteArray(channels * 2) { index -> (index % 2 * VALUE).toByte() })
+    }
+
+    private fun summed(sound: ByteArray): ByteArray {
         val sum = Checksum.FlacFrame.of(bytes = sound, start = 0, end = sound.size)
         return bytes {
             add(sound)

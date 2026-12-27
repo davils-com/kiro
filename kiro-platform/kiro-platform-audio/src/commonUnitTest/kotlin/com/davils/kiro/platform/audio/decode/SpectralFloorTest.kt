@@ -25,6 +25,7 @@ import com.davils.kiro.platform.audio.fixture.packed
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withTests
+import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -36,6 +37,8 @@ import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sqrt
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 class SpectralFloorTest : FunSpec({
     context("the curve follows the formula of the specification") {
@@ -59,6 +62,13 @@ class SpectralFloorTest : FunSpec({
     test("a height of zero is silence, and so is a packet that ends too early") {
         curveOf(order = 2, packet = ByteArray(2)).shouldBeNull()
         curveOf(order = 2, packet = byteArrayOf(1)).shouldBeNull()
+    }
+
+    test("a curve costs no more with a book of many dimensions") {
+        val floor = SpectralFloor(bits = head(4), books = listOf(book(0xFFFFL)))
+        val packet = packed { bits(value = HEIGHT, count = 32) }
+        val time = measureTime { repeat(60_000) { floor.read(PackedBits(packet)).shouldNotBeNull() } }
+        time shouldBeLessThan 5.seconds
     }
 
     test("a floor without an order or without a known book is refused") {
@@ -91,11 +101,11 @@ class SpectralFloorTest : FunSpec({
 
         fun curveOf(order: Int, packet: ByteArray): FloorCurve? = floor(order).read(PackedBits(packet))
 
-        fun book(): Codebook {
+        fun book(dimensions: Long = 1L): Codebook {
             val half = 787L shl 21 or 1L
             val bytes = packed {
                 bits(value = 0x564342L, count = 24)
-                bits(value = 1L, count = 16)
+                bits(value = dimensions, count = 16)
                 bits(value = 2L, count = 24)
                 bits(value = 0L, count = 2)
                 bits(value = 0L, count = 5)

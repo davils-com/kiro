@@ -39,6 +39,7 @@ internal class MprisControls(
     private val environment: (String) -> String? = System::getenv,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val timeout: Duration = 5.seconds,
+    private val pauses: List<Duration> = usualPauses,
 ) : MediaControls {
     override suspend fun present(
         app: SessionApp,
@@ -48,23 +49,22 @@ internal class MprisControls(
         val controls = DisplayControls(dispatcher) { _, clock, command ->
             val properties = MprisProperties(app = app, clock = clock)
             val commands = MprisCommands(clock = clock, properties = properties)
-            connected()?.let { connection ->
-                val service = MprisService(
-                    connection = connection,
-                    properties = properties,
-                    commands = commands,
-                    onCommand = command,
-                )
-                val isStarted = service.start(scope = this, name = nameOf(app))
-                if (!isStarted) connection.close()
-                val display = MprisDisplay(
-                    connection = connection,
-                    clock = clock,
-                    properties = properties,
-                    covers = MprisCovers(Disk(dispatcher)),
-                )
-                display.takeIf { isStarted }
-            }
+            val session = MprisSession(
+                scope = this,
+                name = nameOf(app),
+                pauses = pauses,
+                connect = ::connected,
+                serve = { bus ->
+                    MprisService(connection = bus, properties = properties, commands = commands, onCommand = command)
+                },
+            )
+            val display = MprisDisplay(
+                session = session,
+                clock = clock,
+                properties = properties,
+                covers = MprisCovers(Disk(dispatcher)),
+            )
+            display.takeIf { session.start() }
         }
         controls.present(app = app, states = states, onCommand = onCommand)
     }
@@ -78,5 +78,6 @@ internal class MprisControls(
 
     private companion object {
         val count: AtomicInteger = AtomicInteger()
+        val usualPauses: List<Duration> = listOf(1.seconds, 2.seconds, 4.seconds, 8.seconds, 16.seconds)
     }
 }

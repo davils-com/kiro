@@ -16,8 +16,12 @@
 
 package com.davils.kiro.platform.audio.session.internal
 
+import kotlinx.coroutines.awaitCancellation
+
 internal interface SessionDisplay {
     suspend fun show(change: SessionChange)
+
+    suspend fun awaitLoss(): Unit = awaitCancellation()
 
     suspend fun close()
 }

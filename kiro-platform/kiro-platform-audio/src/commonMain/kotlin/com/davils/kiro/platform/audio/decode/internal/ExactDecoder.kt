@@ -17,6 +17,7 @@
 package com.davils.kiro.platform.audio.decode.internal
 
 import com.davils.kiro.platform.audio.AudioBlock
+import com.davils.kiro.platform.audio.AudioCodec
 import com.davils.kiro.platform.audio.AudioFailure
 import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.AudioInfo
@@ -24,11 +25,10 @@ import com.davils.kiro.platform.audio.decode.AudioDecoder
 import com.davils.kiro.platform.audio.source.MediaReader
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 
 internal class ExactDecoder(private val raw: RawDecoder, private val reader: MediaReader) : AudioDecoder {
     private val channels = raw.info.format.channels
+    private val breath = Breath()
     private val end = raw.info.frames ?: ENDLESS
     private var place = 0L
     private var rawPlace = -raw.lead
@@ -44,11 +44,17 @@ internal class ExactDecoder(private val raw: RawDecoder, private val reader: Med
     private suspend fun next(): AudioBlock? {
         var block: AudioBlock? = null
         while (block == null && place < end) {
-            currentCoroutineContext().ensureActive()
-            val samples = raw.next() ?: return null
+            breath.take()
+            val samples = raw.next() ?: return ended()
             block = cut(samples)
         }
         return block
+    }
+
+    private fun ended(): AudioBlock? {
+        val isCut = raw.info.codec == AudioCodec.Flac && raw.info.frames != null && rawPlace < end
+        if (isCut) throw AudioException(AudioFailureReason.Damaged)
+        return null
     }
 
     private fun cut(samples: FloatArray): AudioBlock? {

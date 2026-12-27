@@ -40,6 +40,8 @@ internal class QueueOutput : AudioOutput {
 
     override suspend fun open(format: AudioFormat, device: AudioDevice?): AudioLine {
         check(Foreign.isAllowed) { "Native access is not allowed" }
+        val isHere = device == null || devices().any { found -> found.id == device.id }
+        check(isHere) { "The chosen device is not here" }
         return QueueLine(format = format, device = device?.id)
     }
 

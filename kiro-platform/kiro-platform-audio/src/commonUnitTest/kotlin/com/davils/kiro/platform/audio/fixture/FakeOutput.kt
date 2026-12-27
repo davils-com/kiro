@@ -25,6 +25,8 @@ import kotlin.time.TimeSource
 internal class FakeOutput(private val time: TimeSource) : AudioOutput {
     val lines: MutableList<FakeLine> = mutableListOf()
     var isMissing: Boolean = false
+    var isHolding: Boolean = false
+    var lack: Error? = null
 
     val line: FakeLine get() = lines.last()
 
@@ -32,7 +34,9 @@ internal class FakeOutput(private val time: TimeSource) : AudioOutput {
 
     override suspend fun open(format: AudioFormat, device: AudioDevice?): AudioLine {
         check(!isMissing) { "No device" }
+        lack?.let { error -> throw error }
         val line = FakeLine(format = format, device = device, time = time)
+        if (isHolding) line.isHeld = true
         lines += line
         return line
     }

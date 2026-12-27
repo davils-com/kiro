@@ -33,7 +33,7 @@ import java.lang.foreign.ValueLayout
 @OptIn(DavilsInternal::class)
 @DavilsPlatformBinding
 internal class ToolboxDecoder private constructor(
-    sound: SystemSound,
+    private val sound: SystemSound,
     private val source: NativeBytes,
     private val file: ToolboxFile,
 ) : RawDecoder {
@@ -79,7 +79,8 @@ internal class ToolboxDecoder private constructor(
     }
 
     private fun order(channels: Int) {
-        val tag = layouts.getOrNull(channels - 1) ?: return
+        val placed = WITH_CENTER.takeIf { sound.isCentered && channels == FOUR }
+        val tag = placed ?: layouts.getOrNull(channels - 1) ?: return
         val layout = arena.allocate(LAYOUT_SIZE, Int.SIZE_BYTES.toLong())
         layout.set(ValueLayout.JAVA_INT, 0L, tag shl TAG_SHIFT or channels)
         val _ = Toolbox.status("ExtAudioFileSetProperty", sheet, CoreAudio.codeOf("cclo"), LAYOUT_SIZE.toInt(), layout)
@@ -117,6 +118,8 @@ internal class ToolboxDecoder private constructor(
         private const val LIST_DATA: Long = 16L
         private const val LAYOUT_SIZE: Long = 32L
         private const val TAG_SHIFT: Int = 16
+        private const val FOUR: Int = 4
+        private const val WITH_CENTER: Int = 115
         private val layouts: List<Int> = listOf(100, 101, 113, 108, 117, 121)
 
         private val codecs: Map<Int, AudioCodec> = mapOf(

@@ -17,10 +17,17 @@
 package com.davils.kiro.platform.audio.fixture
 
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.longs.shouldBeInRange
 import io.kotest.matchers.shouldBe
+import kotlin.time.Duration
 
 private const val REACH: Float = 0.0001f
 
 internal fun Float.near(value: Float, reach: Float = REACH) {
     this shouldBe (value plusOrMinus reach)
+}
+
+internal fun Duration.near(other: Duration, reach: Long = 40) {
+    val middle = other.inWholeMilliseconds
+    inWholeMilliseconds shouldBeInRange middle - reach..middle + reach
 }

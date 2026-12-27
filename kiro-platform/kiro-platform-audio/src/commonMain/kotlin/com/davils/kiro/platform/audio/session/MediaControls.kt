@@ -25,12 +25,14 @@ import kotlinx.coroutines.flow.Flow
  */
 public interface MediaControls {
     /**
-     * Shows a player for as long as its states are collected, and takes it down afterwards.
+     * Shows a player for as long as its states are collected, and takes it down afterwards. When the place goes away
+     * meanwhile, such as with the connection to a session bus, the player is shown again as soon as the place is back.
      *
      * @param app the application that plays.
      * @param states where the player is. Small steps of the position are not passed on, so every one may be sent.
      * @param onCommand called with what someone asks for, from any thread.
-     * @return `false` when there is no such place here, `true` after [states] ended.
+     * @return `false` when there is no such place here, `true` after [states] ended or the place
+     *   stayed away for good.
      * @since 1.0.0
      */
     public suspend fun present(app: SessionApp, states: Flow<SessionState>, onCommand: (MediaCommand) -> Unit): Boolean

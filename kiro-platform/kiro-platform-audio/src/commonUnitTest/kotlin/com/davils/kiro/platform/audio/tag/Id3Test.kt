@@ -22,6 +22,7 @@ import com.davils.kiro.platform.audio.fixture.TagBytes
 import com.davils.kiro.platform.audio.fixture.bytes
 import com.davils.kiro.platform.audio.tag.internal.Id3Reader
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.datatest.withTests
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.io.bytestring.ByteString
@@ -129,6 +130,16 @@ class Id3Test : FunSpec({
         val long = "TALB".encodeToByteArray() + byteArrayOf(0, 0, 1, 0, 0, 0)
         val body = packed + TagBytes.frame("TPE1", ByteArray(0)) + TagBytes.frame("PIC", ByteArray(2)) + long
         tagsOf(version = 4, body = body) shouldBe AudioTags.None
+    }
+
+    context("a frame that is longer than its tag ends the tag, whatever size it names") {
+        val sizes = listOf(0x7FFFFF00L, 0x7FFFFFF0L, 0x7FFFFFF6L, 0x7FFFFFFFL, 0x80000000L, 0xFFFFFFFFL)
+        withTests(sizes) { size ->
+            val long = TagBytes.headOf(name = "TPE1", size = size)
+            val title = TagBytes.frame(TITLE, TagBytes.text("A"))
+            tagsOf(version = 3, body = long) shouldBe AudioTags.None
+            tagsOf(version = 3, body = title + long)?.texts shouldBe mapOf(AudioTag.Title to "A")
+        }
     }
 
     test("a text is cut where nobody would read on") {

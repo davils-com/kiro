@@ -19,10 +19,14 @@ package com.davils.kiro.platform.audio.decode
 import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.fixture.Bytes
 import com.davils.kiro.platform.audio.fixture.TagBytes
+import com.davils.kiro.platform.audio.fixture.UnsizedSource
 import com.davils.kiro.platform.audio.fixture.Waves
 import com.davils.kiro.platform.audio.fixture.bytes
+import com.davils.kiro.platform.audio.source.mediaSourceOf
 import com.davils.kiro.platform.audio.tag.AudioTag
+import com.davils.kiro.platform.audio.tag.AudioTags
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 
 class WaveTest : FunSpec({
@@ -37,7 +41,7 @@ class WaveTest : FunSpec({
 
     test("a long file takes its size from the long head") {
         val decoder = Waves.decoded(Waves.sourceOf(long(4L)))
-        val halves = listOf(0.5f, -0.5f)
+        val halves = halves
         decoder.info.frames shouldBe 1L
         decoder.info.tags[AudioTag.Title] shouldBe "A"
         decoder.samples.toList() shouldBe halves
@@ -46,6 +50,33 @@ class WaveTest : FunSpec({
     test("a long head that leads backwards or behind every file is damaged") {
         val sizes = listOf(-16L, Long.MIN_VALUE, Long.MAX_VALUE)
         sizes.forEach { size -> Waves.reasonOf(long(size)) shouldBe AudioFailureReason.Damaged }
+    }
+
+    test("a sound without a frame stays empty when texts follow it") {
+        val tags = AudioTags(mapOf(AudioTag.Title to "A title behind no sound"))
+        val file = Waves.bytesOf(samples = FloatArray(0), tags = tags)
+        val decoder = Waves.decoded(mediaSourceOf(file))
+        decoder.info.frames shouldBe 0L
+        decoder.info.tags shouldBe tags
+        decoder.samples.size shouldBe 0
+        val unsized = Waves.decoded(UnsizedSource(file.toByteArray()))
+        unsized.info.frames shouldBe 0L
+        unsized.samples.size shouldBe 0
+    }
+
+    test("a recording whose sizes were never written is read to the end of the file") {
+        val sound = file(shape = shape(code = 1, bits = DEPTH), data = ByteArray(0))
+        val samples = byteArrayOf(0, 0x40, 0, -0x40)
+        val sizes = listOf(0L, sound.size - 8L, UNKNOWN)
+        sizes.forEach { size ->
+            val head = bytes { little(value = size, size = Bytes.WORD) }
+            val open = sound + samples
+            head.copyInto(destination = open, destinationOffset = Bytes.WORD)
+            Waves.samplesOf(open) shouldBe halves
+            val unsized = Waves.decoded(UnsizedSource(open))
+            unsized.info.frames.shouldBeNull()
+            unsized.samples.toList() shouldBe halves
+        }
     }
 
     test("a file without a shape, without sound or with an unknown coding is refused") {
@@ -64,6 +95,7 @@ class WaveTest : FunSpec({
     }
 }) {
     private companion object {
+        val halves: List<Float> = listOf(0.5f, -0.5f)
         const val DEPTH: Int = 16
         const val UNKNOWN: Long = 0xFFFFFFFFL
         const val RATE: Long = 8_000L

@@ -70,13 +70,15 @@ internal class OutlineBuilder(private val format: AudioFormat, private val piece
     }
 
     private fun outlineOf(channel: Int, used: Int, count: Int): ChannelOutline {
-        val rooms = List(count) { piece -> piece * used / count..<(piece + 1) * used / count }
+        val rooms = List(count) { piece -> edgeOf(piece, used, count)..<edgeOf(piece + 1, used, count) }
         return ChannelOutline(
             lowest = rooms.map { range -> range.minOf { room -> lowest[channel][room] } },
             highest = rooms.map { range -> range.maxOf { room -> highest[channel][room] } },
             mean = rooms.map { range -> meanOf(channel = channel, range = range) },
         )
     }
+
+    private fun edgeOf(piece: Int, used: Int, count: Int): Int = (piece.toLong() * used / count).toInt()
 
     private fun meanOf(channel: Int, range: IntRange): Float {
         val count = minOf(a = (range.last + 1) * width, b = frames) - range.first * width

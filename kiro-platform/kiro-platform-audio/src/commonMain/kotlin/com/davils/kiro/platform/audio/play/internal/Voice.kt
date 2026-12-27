@@ -21,6 +21,7 @@ import com.davils.kiro.platform.audio.AudioFormat
 import com.davils.kiro.platform.audio.output.AudioDevice
 import com.davils.kiro.platform.audio.output.AudioLine
 import com.davils.kiro.platform.audio.output.AudioOutput
+import com.davils.kiro.platform.audio.play.PlayerStatus
 import com.davils.kiro.platform.audio.play.SoundSettings
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +45,7 @@ internal class Voice(private val output: AudioOutput, private val settings: Stat
     private var nextFrame = 0L
     private var isFinished = false
     private var rests = 0
+    private var rate = 0
 
     private val played: Long
         get() {
@@ -67,15 +69,22 @@ internal class Voice(private val output: AudioOutput, private val settings: Stat
 
     val isOver: Boolean get() = isSilent || rests >= MOST_RESTS
 
-    val isUsed: Boolean get() = written > 0L
+    val isOpen: Boolean get() = line != null
+
+    val isHeld: Boolean get() = line?.isHeld == true
+
+    val status: PlayerStatus get() = PlayerStatus.Loading.takeIf { isSilent || isHeld } ?: PlayerStatus.Playing
+
+    var isProven: Boolean = false
+        private set
 
     val track: Track? get() = mark?.track
 
-    val position: Duration get() = mark?.let { found -> timeOf(found.track, found.frameAt(played)) } ?: Duration.ZERO
+    val position: Duration? get() = mark?.let { found -> timeOf(found.track, found.frameAt(played)) }
 
-    val nextPosition: Duration get() = next?.let { track -> timeOf(track, nextFrame.toDouble()) } ?: Duration.ZERO
+    val nextPosition: Duration? get() = next?.let { track -> timeOf(track, nextFrame.toDouble()) }
 
-    val buffered: Duration get() = nextPosition.takeIf { next == track } ?: lengthOf(track)
+    val buffered: Duration get() = nextPosition?.takeIf { next == track } ?: lengthOf(track)
 
     fun heard(frames: Int): AudioBlock? {
         val end = reached
@@ -85,9 +94,11 @@ internal class Voice(private val output: AudioOutput, private val settings: Stat
     suspend fun begin(piece: Piece.Start) {
         val format = piece.info.format
         val wanted = AudioFormat(sampleRate = format.sampleRate, channels = STEREO)
+        if (written == 0L && wanted.sampleRate > rate) close()
         val open = line ?: output.open(format = wanted, device = device)
         if (line == null) {
             line = open
+            rate = wanted.sampleRate
             tape = Tape(open.format)
             chain = SoundChain(open.format)
         }
@@ -118,7 +129,7 @@ internal class Voice(private val output: AudioOutput, private val settings: Stat
 
     private fun rest() {
         val last = reached
-        rests = (rests + 1).takeIf { played == last } ?: 0
+        rests = (rests + 1).takeIf { played == last && !isHeld } ?: 0
     }
 
     private suspend fun write(track: Track, sound: FloatArray) {
@@ -132,6 +143,7 @@ internal class Voice(private val output: AudioOutput, private val settings: Stat
         marks += Mark(start = written, track = track, frame = nextFrame - pending - frames * pace, pace = pace)
         tape?.write(sound)
         written += frames
+        isProven = true
     }
 
     fun move(shift: Int) {
@@ -142,7 +154,7 @@ internal class Voice(private val output: AudioOutput, private val settings: Stat
     }
 
     fun clear() {
-        line?.flush()
+        isolated { line?.flush() }.onFailure { drop() }
         tape?.clear()
         chain?.reset()
         marks.clear()
@@ -169,11 +181,17 @@ internal class Voice(private val output: AudioOutput, private val settings: Stat
     }
 
     fun close() {
+        drop()
+        clear()
+    }
+
+    private fun drop() {
         val open = line
         line = null
-        clear()
         tape = null
         chain = null
+        rate = 0
+        isProven = false
         val _ = isolated { open?.close() }
     }
 

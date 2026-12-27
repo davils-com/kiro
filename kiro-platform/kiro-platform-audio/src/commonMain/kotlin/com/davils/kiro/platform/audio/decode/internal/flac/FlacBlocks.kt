@@ -28,25 +28,38 @@ import com.davils.kiro.platform.audio.tag.internal.VorbisTexts
 
 internal class FlacBlocks {
     private var found: FlacShape? = null
+    private var count = 0
+    private var taken = 0L
     val texts: TagTexts = TagTexts()
 
     val shape: FlacShape? get() = found
 
     suspend fun read(feed: ByteFeed) {
         var isLast = false
-        var count = 0
         while (!isLast) {
             val head = feed.take(HEAD)
             val size = head.big(index = 1, size = HEAD - 1).toInt()
             isLast = head.unsigned(0) and LAST != 0
-            if (++count > Limits.CHUNKS) throw AudioException(AudioFailureReason.TooLarge, feed.position)
             val kind = head.unsigned(0) and KIND
-            if (kind in read) add(kind = kind, bytes = feed.take(size), position = feed.position)
-            if (kind !in read) feed.moveTo(feed.position + size)
+            val isWanted = kind in read && (kind != PICTURE || !texts.hasCover)
+            admit(size = size.takeIf { isWanted } ?: 0, position = feed.position)
+            if (isWanted) keep(kind = kind, bytes = feed.take(size), position = feed.position)
+            if (!isWanted) feed.moveTo(feed.position + size)
         }
     }
 
+    private fun admit(size: Int, position: Long) {
+        count++
+        taken += size
+        if (count > Limits.CHUNKS || taken > Limits.BLOCKS) throw AudioException(AudioFailureReason.TooLarge, position)
+    }
+
     fun add(kind: Int, bytes: ByteArray, position: Long) {
+        admit(size = bytes.size, position = position)
+        keep(kind = kind, bytes = bytes, position = position)
+    }
+
+    private fun keep(kind: Int, bytes: ByteArray, position: Long) {
         when (kind) {
             SHAPE -> found = FlacShape.of(bytes = bytes, position = position)
             TEXTS -> VorbisTexts.of(bytes = bytes, texts = texts)

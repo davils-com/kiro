@@ -24,6 +24,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.DataLine
+import javax.sound.sampled.Mixer
 import javax.sound.sampled.SourceDataLine
 import javax.sound.sampled.AudioFormat as JavaFormat
 
@@ -39,7 +40,7 @@ internal class JavaSoundOutput : AudioOutput {
     }
 
     override suspend fun open(format: AudioFormat, device: AudioDevice?): AudioLine {
-        val mixer = AudioSystem.getMixerInfo().firstOrNull { info -> info.name == device?.id }
+        val mixer = device?.let(::mixerOf)
         val shapes = listOf(
             format,
             AudioFormat(sampleRate = STUDIO_RATE, channels = STEREO),
@@ -48,6 +49,11 @@ internal class JavaSoundOutput : AudioOutput {
         val shape = shapes.first { shape -> AudioSystem.isLineSupported(infoOf(shape)) }
         val line = AudioSystem.getSourceDataLine(javaFormatOf(shape), mixer)
         return JavaSoundLine(format = shape, line = line)
+    }
+
+    private fun mixerOf(device: AudioDevice): Mixer.Info {
+        val mixer = AudioSystem.getMixerInfo().firstOrNull { info -> info.name == device.id }
+        return checkNotNull(mixer) { "The chosen device is not here" }
     }
 
     private fun infoOf(format: AudioFormat): DataLine.Info =

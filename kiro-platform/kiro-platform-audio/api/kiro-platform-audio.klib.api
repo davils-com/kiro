@@ -190,6 +190,8 @@ abstract interface com.davils.kiro.platform.audio.output/AudioLine : kotlin/Auto
         abstract fun <get-format>(): com.davils.kiro.platform.audio/AudioFormat // com.davils.kiro.platform.audio.output/AudioLine.format.<get-format>|<get-format>(){}[0]
     abstract val played // com.davils.kiro.platform.audio.output/AudioLine.played|{}played[0]
         abstract fun <get-played>(): kotlin/Long // com.davils.kiro.platform.audio.output/AudioLine.played.<get-played>|<get-played>(){}[0]
+    open val isHeld // com.davils.kiro.platform.audio.output/AudioLine.isHeld|{}isHeld[0]
+        open fun <get-isHeld>(): kotlin/Boolean // com.davils.kiro.platform.audio.output/AudioLine.isHeld.<get-isHeld>|<get-isHeld>(){}[0]
 
     abstract fun flush() // com.davils.kiro.platform.audio.output/AudioLine.flush|flush(){}[0]
     abstract fun pause() // com.davils.kiro.platform.audio.output/AudioLine.pause|pause(){}[0]
@@ -455,7 +457,7 @@ final class com.davils.kiro.platform.audio.play/PlayerItem { // com.davils.kiro.
 }
 
 final class com.davils.kiro.platform.audio.play/PlayerState { // com.davils.kiro.platform.audio.play/PlayerState|null[0]
-    constructor <init>(com.davils.kiro.platform.audio.play/PlayerStatus = ..., com.davils.kiro.platform.audio.play/PlayerItem? = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., com.davils.kiro.platform.audio/AudioInfo? = ..., com.davils.kiro.platform.audio/AudioFailure? = ...) // com.davils.kiro.platform.audio.play/PlayerState.<init>|<init>(com.davils.kiro.platform.audio.play.PlayerStatus;com.davils.kiro.platform.audio.play.PlayerItem?;kotlin.time.Duration;kotlin.time.Duration;com.davils.kiro.platform.audio.AudioInfo?;com.davils.kiro.platform.audio.AudioFailure?){}[0]
+    constructor <init>(com.davils.kiro.platform.audio.play/PlayerStatus = ..., com.davils.kiro.platform.audio.play/PlayerItem? = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., com.davils.kiro.platform.audio/AudioInfo? = ..., com.davils.kiro.platform.audio/AudioFailure? = ..., kotlin/Boolean = ...) // com.davils.kiro.platform.audio.play/PlayerState.<init>|<init>(com.davils.kiro.platform.audio.play.PlayerStatus;com.davils.kiro.platform.audio.play.PlayerItem?;kotlin.time.Duration;kotlin.time.Duration;com.davils.kiro.platform.audio.AudioInfo?;com.davils.kiro.platform.audio.AudioFailure?;kotlin.Boolean){}[0]
 
     final val buffered // com.davils.kiro.platform.audio.play/PlayerState.buffered|{}buffered[0]
         final fun <get-buffered>(): kotlin.time/Duration // com.davils.kiro.platform.audio.play/PlayerState.buffered.<get-buffered>|<get-buffered>(){}[0]
@@ -463,6 +465,8 @@ final class com.davils.kiro.platform.audio.play/PlayerState { // com.davils.kiro
         final fun <get-failure>(): com.davils.kiro.platform.audio/AudioFailure? // com.davils.kiro.platform.audio.play/PlayerState.failure.<get-failure>|<get-failure>(){}[0]
     final val info // com.davils.kiro.platform.audio.play/PlayerState.info|{}info[0]
         final fun <get-info>(): com.davils.kiro.platform.audio/AudioInfo? // com.davils.kiro.platform.audio.play/PlayerState.info.<get-info>|<get-info>(){}[0]
+    final val isHeld // com.davils.kiro.platform.audio.play/PlayerState.isHeld|{}isHeld[0]
+        final fun <get-isHeld>(): kotlin/Boolean // com.davils.kiro.platform.audio.play/PlayerState.isHeld.<get-isHeld>|<get-isHeld>(){}[0]
     final val item // com.davils.kiro.platform.audio.play/PlayerState.item|{}item[0]
         final fun <get-item>(): com.davils.kiro.platform.audio.play/PlayerItem? // com.davils.kiro.platform.audio.play/PlayerState.item.<get-item>|<get-item>(){}[0]
     final val position // com.davils.kiro.platform.audio.play/PlayerState.position|{}position[0]
@@ -470,7 +474,7 @@ final class com.davils.kiro.platform.audio.play/PlayerState { // com.davils.kiro
     final val status // com.davils.kiro.platform.audio.play/PlayerState.status|{}status[0]
         final fun <get-status>(): com.davils.kiro.platform.audio.play/PlayerStatus // com.davils.kiro.platform.audio.play/PlayerState.status.<get-status>|<get-status>(){}[0]
 
-    final fun copy(com.davils.kiro.platform.audio.play/PlayerStatus = ..., com.davils.kiro.platform.audio.play/PlayerItem? = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., com.davils.kiro.platform.audio/AudioInfo? = ..., com.davils.kiro.platform.audio/AudioFailure? = ...): com.davils.kiro.platform.audio.play/PlayerState // com.davils.kiro.platform.audio.play/PlayerState.copy|copy(com.davils.kiro.platform.audio.play.PlayerStatus;com.davils.kiro.platform.audio.play.PlayerItem?;kotlin.time.Duration;kotlin.time.Duration;com.davils.kiro.platform.audio.AudioInfo?;com.davils.kiro.platform.audio.AudioFailure?){}[0]
+    final fun copy(com.davils.kiro.platform.audio.play/PlayerStatus = ..., com.davils.kiro.platform.audio.play/PlayerItem? = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., com.davils.kiro.platform.audio/AudioInfo? = ..., com.davils.kiro.platform.audio/AudioFailure? = ..., kotlin/Boolean = ...): com.davils.kiro.platform.audio.play/PlayerState // com.davils.kiro.platform.audio.play/PlayerState.copy|copy(com.davils.kiro.platform.audio.play.PlayerStatus;com.davils.kiro.platform.audio.play.PlayerItem?;kotlin.time.Duration;kotlin.time.Duration;com.davils.kiro.platform.audio.AudioInfo?;com.davils.kiro.platform.audio.AudioFailure?;kotlin.Boolean){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.platform.audio.play/PlayerState.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.platform.audio.play/PlayerState.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.platform.audio.play/PlayerState.toString|toString(){}[0]

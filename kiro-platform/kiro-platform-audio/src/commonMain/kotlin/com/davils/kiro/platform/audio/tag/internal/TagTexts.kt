@@ -27,6 +27,8 @@ internal class TagTexts {
     private val gains = mutableMapOf<String, Float>()
     private var cover: AudioCover? = null
 
+    val hasCover: Boolean get() = cover != null
+
     val isEmpty: Boolean get() = texts.isEmpty() && gains.isEmpty() && cover == null
 
     fun add(tag: AudioTag?, text: String) {
@@ -35,11 +37,16 @@ internal class TagTexts {
     }
 
     fun addNamed(name: String, text: String) {
+        if (name.length > longest) return
         val key = name.uppercase()
         add(tag = names[key], text = text)
-        val word = text.trim().substringBefore(' ')
-        val number = word.toFloatOrNull()
-        if (key.startsWith(GAIN) && number != null && number.isFinite()) gains[key] = number
+        val number = text.takeIf { key in loudness }?.let(::numberOf)
+        if (number != null && number.isFinite()) gains[key] = number
+    }
+
+    private fun numberOf(text: String): Float? {
+        val clean = text.take(Limits.TEXT).trim()
+        return clean.substringBefore(' ').toFloatOrNull()
     }
 
     fun addCover(found: AudioCover) {
@@ -48,16 +55,21 @@ internal class TagTexts {
 
     fun build(): AudioTags {
         val gain = ReplayGain(
-            track = gains["REPLAYGAIN_TRACK_GAIN"],
-            album = gains["REPLAYGAIN_ALBUM_GAIN"],
-            trackPeak = gains["REPLAYGAIN_TRACK_PEAK"],
-            albumPeak = gains["REPLAYGAIN_ALBUM_PEAK"],
+            track = gains[TRACK_GAIN],
+            album = gains[ALBUM_GAIN],
+            trackPeak = gains[TRACK_PEAK],
+            albumPeak = gains[ALBUM_PEAK],
         )
         return AudioTags(texts = texts.toMap(), cover = cover, gain = gain)
     }
 
     private companion object {
-        const val GAIN: String = "REPLAYGAIN_"
+        const val TRACK_GAIN: String = "REPLAYGAIN_TRACK_GAIN"
+        const val ALBUM_GAIN: String = "REPLAYGAIN_ALBUM_GAIN"
+        const val TRACK_PEAK: String = "REPLAYGAIN_TRACK_PEAK"
+        const val ALBUM_PEAK: String = "REPLAYGAIN_ALBUM_PEAK"
+
+        val loudness: Set<String> = setOf(TRACK_GAIN, ALBUM_GAIN, TRACK_PEAK, ALBUM_PEAK)
 
         val names: Map<String, AudioTag> = mapOf(
             "TITLE" to AudioTag.Title,
@@ -74,5 +86,7 @@ internal class TagTexts {
             "COMMENT" to AudioTag.Comment,
             "DESCRIPTION" to AudioTag.Comment,
         )
+
+        val longest: Int = (names.keys + loudness).maxOf(String::length)
     }
 }

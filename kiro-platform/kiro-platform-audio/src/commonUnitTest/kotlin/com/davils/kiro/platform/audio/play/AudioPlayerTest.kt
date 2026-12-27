@@ -18,35 +18,28 @@ package com.davils.kiro.platform.audio.play
 
 import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.AudioFormat
-import com.davils.kiro.platform.audio.decode.AudioDecoders
-import com.davils.kiro.platform.audio.fixture.FakeOutput
 import com.davils.kiro.platform.audio.fixture.Waves
+import com.davils.kiro.platform.audio.fixture.itemOf
+import com.davils.kiro.platform.audio.fixture.matches
 import com.davils.kiro.platform.audio.fixture.near
+import com.davils.kiro.platform.audio.fixture.now
+import com.davils.kiro.platform.audio.fixture.playing
 import com.davils.kiro.platform.audio.output.AudioDevice
 import com.davils.kiro.platform.audio.source.mediaSourceOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.ints.shouldBeInRange
-import io.kotest.matchers.longs.shouldBeInRange
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.testTimeSource
 import kotlinx.io.bytestring.ByteString
-import kotlin.math.abs
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class AudioPlayerTest : FunSpec({
     test("the player settles once everything asked for before is done") {
         playing { player, _ ->
-            player.load(listOf(item("a")))
+            player.load(listOf(itemOf("a")))
             player.settle()
             player.now.item?.id shouldBe "a"
         }
@@ -54,7 +47,7 @@ class AudioPlayerTest : FunSpec({
 
     test("a sound is played to its end") {
         playing { player, output ->
-            player.load(listOf(item(id = "a", frames = SECOND)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
             player.play()
             delay(500.milliseconds)
             player.now.status shouldBe PlayerStatus.Playing
@@ -69,7 +62,7 @@ class AudioPlayerTest : FunSpec({
 
     test("two sounds follow each other without a gap") {
         playing { player, output ->
-            player.load(listOf(item(id = "a", frames = 3_333), item(id = "b", frames = 4_667, start = 3_333)))
+            player.load(listOf(itemOf(id = "a", frames = 3_333), itemOf(id = "b", frames = 4_667, start = 3_333)))
             player.play()
             delay(600.milliseconds)
             player.now.item?.id shouldBe "b"
@@ -82,7 +75,7 @@ class AudioPlayerTest : FunSpec({
 
     test("the player holds at once and goes on where it was") {
         playing { player, output ->
-            player.load(listOf(item(id = "a", frames = SECOND)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
             player.play()
             delay(300.milliseconds)
             player.pause()
@@ -98,7 +91,7 @@ class AudioPlayerTest : FunSpec({
 
     test("the player goes to an exact place") {
         playing { player, output ->
-            player.load(listOf(item(id = "a", frames = SECOND)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
             player.play()
             delay(100.milliseconds)
             player.seek(500.milliseconds)
@@ -110,7 +103,7 @@ class AudioPlayerTest : FunSpec({
 
     test("a place behind the end is the end") {
         playing { player, _ ->
-            player.load(listOf(item(id = "a", frames = SECOND)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
             player.play()
             delay(100.milliseconds)
             player.seek(60.seconds)
@@ -119,9 +112,36 @@ class AudioPlayerTest : FunSpec({
         }
     }
 
+    test("a second place behind the end is the end as well") {
+        playing { player, _ ->
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
+            player.play()
+            delay(100.milliseconds)
+            player.pause()
+            repeat(2) { player.seek(60.seconds) }
+            player.settle()
+            player.now.position shouldBe 1.seconds
+        }
+    }
+
+    test("the place that was asked for is told until it is heard") {
+        playing { player, output ->
+            output.isHolding = true
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
+            player.play()
+            player.seek(500.milliseconds)
+            delay(100.milliseconds)
+            player.now.isHeld shouldBe true
+            player.now.position shouldBe 500.milliseconds
+            output.line.isHeld = false
+            delay(100.milliseconds)
+            player.now.position.near(600.milliseconds)
+        }
+    }
+
     test("the queue is walked through and ends at its edges") {
         playing { player, _ ->
-            player.load(listOf(item("a"), item("b"), item("c")))
+            player.load(listOf(itemOf("a"), itemOf("b"), itemOf("c")))
             player.previous()
             delay(10.milliseconds)
             player.now.item?.id shouldBe "a"
@@ -140,7 +160,7 @@ class AudioPlayerTest : FunSpec({
 
     test("a repeated queue starts over, and a repeated sound stays") {
         playing { player, _ ->
-            player.load(listOf(item(id = "a", frames = 2_000), item(id = "b", frames = 2_000)))
+            player.load(listOf(itemOf(id = "a", frames = 2_000), itemOf(id = "b", frames = 2_000)))
             player.repeat(Repetition.All)
             player.play()
             delay(600.milliseconds)
@@ -160,17 +180,17 @@ class AudioPlayerTest : FunSpec({
 
     test("a queue is arranged anew around the sound that is heard") {
         playing { player, output ->
-            val first = item(id = "a", frames = SECOND / 2)
-            player.load(listOf(first, item("x")))
+            val first = itemOf(id = "a", frames = SECOND / 2)
+            player.load(listOf(first, itemOf("x")))
             player.play()
             delay(100.milliseconds)
-            player.arrange(listOf(item("y"), first, item(id = "b", frames = SECOND / 2, start = SECOND / 2)))
+            player.arrange(listOf(itemOf("y"), first, itemOf(id = "b", frames = SECOND / 2, start = SECOND / 2)))
             delay(500.milliseconds)
             player.now.item?.id shouldBe "b"
             delay(1.seconds)
             output.lines shouldHaveSize 1
             output.line.samples.matches(Waves.sine(SECOND))
-            player.arrange(listOf(item("z")))
+            player.arrange(listOf(itemOf("z")))
             delay(10.milliseconds)
             player.now.item?.id shouldBe "z"
         }
@@ -179,7 +199,7 @@ class AudioPlayerTest : FunSpec({
     test("a broken sound stops the player, which can go on with the next") {
         playing { player, _ ->
             val broken = PlayerItem(id = "broken", source = mediaSourceOf(ByteString(ByteArray(100))))
-            player.load(listOf(broken, item("b")))
+            player.load(listOf(broken, itemOf("b")))
             player.play()
             delay(10.milliseconds)
             player.now.status shouldBe PlayerStatus.Failed
@@ -194,7 +214,7 @@ class AudioPlayerTest : FunSpec({
 
     test("a device that is taken away is replaced, and the sound goes on") {
         playing { player, output ->
-            player.load(listOf(item(id = "a", frames = SECOND)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
             player.play()
             delay(300.milliseconds)
             output.line.isLost = true
@@ -207,7 +227,7 @@ class AudioPlayerTest : FunSpec({
 
     test("a device that stands still before the end does not keep the queue open for good") {
         playing { player, output ->
-            player.load(listOf(item("a")))
+            player.load(listOf(itemOf("a")))
             player.play()
             delay(900.milliseconds)
             output.line.pause()
@@ -221,7 +241,7 @@ class AudioPlayerTest : FunSpec({
     test("without a device nothing is heard, until there is one") {
         playing { player, output ->
             output.isMissing = true
-            player.load(listOf(item(id = "a", frames = SECOND)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
             player.play()
             delay(100.milliseconds)
             player.now.status shouldBe PlayerStatus.Failed
@@ -236,7 +256,7 @@ class AudioPlayerTest : FunSpec({
     test("another device goes on at the same place") {
         playing { player, output ->
             val device = AudioDevice(id = "b", name = "B")
-            player.load(listOf(item(id = "a", frames = SECOND)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
             player.play()
             delay(300.milliseconds)
             player.use(device)
@@ -249,7 +269,7 @@ class AudioPlayerTest : FunSpec({
     test("a fast player takes half the time and keeps the pitch") {
         playing { player, output ->
             player.adjust(SoundSettings(speed = 2f))
-            player.load(listOf(item(id = "a", frames = SECOND * 2)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND * 2)))
             player.play()
             delay(500.milliseconds)
             player.now.position.near(other = 1.seconds, reach = 80)
@@ -263,7 +283,7 @@ class AudioPlayerTest : FunSpec({
     test("a silent player is silent, and a quieter one quieter") {
         playing { player, output ->
             player.adjust(SoundSettings(isMuted = true))
-            player.load(listOf(item(id = "a", frames = SECOND)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
             player.play()
             delay(1_500.milliseconds)
             output.line.samples.all { sample -> sample == 0f } shouldBe true
@@ -280,7 +300,7 @@ class AudioPlayerTest : FunSpec({
             val mono = AudioFormat(sampleRate = 16_000, channels = 1)
             val samples = Waves.sine(frames = 16_000, format = mono)
             val second = PlayerItem(id = "b", source = Waves.sourceOf(samples = samples, format = mono))
-            player.load(listOf(item(id = "a", frames = SECOND), second))
+            player.load(listOf(itemOf(id = "a", frames = SECOND), second))
             player.play()
             delay(3.seconds)
             output.lines shouldHaveSize 1
@@ -294,7 +314,7 @@ class AudioPlayerTest : FunSpec({
         playing { player, output ->
             val frames = 1_000
             player.heard(frames) shouldBe null
-            player.load(listOf(item(id = "a", frames = SECOND)))
+            player.load(listOf(itemOf(id = "a", frames = SECOND)))
             player.play()
             delay(500.milliseconds)
             val block = player.heard(frames).shouldNotBeNull()
@@ -319,32 +339,9 @@ class AudioPlayerTest : FunSpec({
 }) {
     private companion object {
         const val SECOND: Int = 8_000
-        val AudioPlayer.now: PlayerState get() = state.value
-
-        suspend fun item(id: String, frames: Int = SECOND, start: Int = 0): PlayerItem =
-            PlayerItem(id = id, source = Waves.sourceOf(Waves.sine(frames = frames, start = start)))
-
-        fun Duration.near(other: Duration, reach: Long = 40) {
-            val middle = other.inWholeMilliseconds
-            inWholeMilliseconds shouldBeInRange middle - reach..middle + reach
-        }
-
-        fun FloatArray.matches(other: FloatArray, from: Int = 400) {
-            val last = minOf(a = size, b = other.size)
-            (from..<last).maxOf { index -> abs(this[index] - other[index]) }.near(0f)
-        }
 
         fun crossings(samples: FloatArray): Int = (2..<samples.size step 2).count { index ->
             samples[index - 2] < 0f && samples[index] >= 0f
-        }
-
-        fun playing(block: suspend TestScope.(AudioPlayer, FakeOutput) -> Unit) = runTest {
-            val output = FakeOutput(testTimeSource)
-            val decoders = AudioDecoders(isAskingSystem = false)
-            val context = StandardTestDispatcher(testScheduler)
-            AudioPlayer(output = output, decoders = decoders, context = context).use { player ->
-                block(player, output)
-            }
         }
     }
 }

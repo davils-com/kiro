@@ -22,6 +22,7 @@ import com.davils.kiro.platform.audio.AudioContainer
 import com.davils.kiro.platform.audio.AudioFailure
 import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.AudioInfo
+import com.davils.kiro.platform.audio.fixture.LentSource
 import com.davils.kiro.platform.audio.fixture.Waves
 import com.davils.kiro.platform.audio.fixture.bytes
 import com.davils.kiro.platform.audio.source.MediaReader
@@ -41,10 +42,10 @@ class AudioDecodersTest : FunSpec({
                 heads += bytes.toByteArray().decodeToString()
                 own
             }
-            val opened = AudioDecoders(listOf(silent, factory)).open(Waves.sourceOf("MINE".encodeToByteArray()))
+            val opened = AudioDecoders(listOf(silent, factory)).open(Waves.sourceOf(MARK.encodeToByteArray()))
             opened.getOrNull() shouldBeSameInstanceAs own
         }
-        heads shouldBe listOf("MINE")
+        heads shouldBe listOf(MARK)
     }
 
     test("a decoder of the application that knows nothing leaves the file to the others") {
@@ -76,6 +77,30 @@ class AudioDecodersTest : FunSpec({
         Waves.reasonOf(page) shouldBe AudioFailureReason.Damaged
     }
 
+    test("a decoder of the application that hands on to Kiro leaves no source open") {
+        val sound = Waves.bytesOf(Waves.sine(2)).toByteArray()
+        val source = LentSource(MARK.encodeToByteArray() + sound)
+        val factory = AudioDecoderFactory { _, _ ->
+            source.head = MARK.length
+            val inner = AudioDecoders(isAskingSystem = false).open(source)
+            inner.getOrNull()
+        }
+        val opened = AudioDecoders(listOf(factory)).open(source)
+        val decoder = opened.getOrNull().shouldNotBeNull()
+        decoder.close()
+        source.opened shouldBe 2
+        source.closed shouldBe 2
+    }
+
+    test("the source of a sound that Kiro reads stays open until its decoder is closed") {
+        val source = LentSource(Waves.bytesOf(Waves.sine(2)).toByteArray())
+        val opened = AudioDecoders().open(source)
+        source.closed shouldBe 0
+        val decoder = opened.getOrNull().shouldNotBeNull()
+        decoder.close()
+        source.closed shouldBe 1
+    }
+
     test("the source is closed when its file is refused") {
         EmptyReader().use { reader ->
             Waves.reasonOf(source = { reader }) shouldBe AudioFailureReason.UnknownFormat
@@ -83,6 +108,10 @@ class AudioDecodersTest : FunSpec({
         }
     }
 }) {
+    private companion object {
+        const val MARK: String = "MINE"
+    }
+
     private class EmptyReader : MediaReader {
         override val size: Long = 0L
 

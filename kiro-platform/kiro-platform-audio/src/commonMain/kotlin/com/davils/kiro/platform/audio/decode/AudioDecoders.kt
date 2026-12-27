@@ -61,13 +61,13 @@ public class AudioDecoders(
      */
     public suspend fun open(source: MediaSource): Outcome<AudioDecoder, AudioFailure> = guarded {
         val reader = readable(position = 0L) { source.open() }
-        var decoder: AudioDecoder? = null
+        var isKept = false
         try {
-            decoder = added(source = source, reader = reader) ?: own(reader)
+            val decoder = added(source = source, reader = reader) ?: own(reader).also { own -> isKept = own != null }
+            decoder ?: throw AudioException(AudioFailureReason.UnknownFormat)
         } finally {
-            if (decoder !is ExactDecoder) isolated { reader.close() }
+            if (!isKept) isolated { reader.close() }
         }
-        decoder ?: throw AudioException(AudioFailureReason.UnknownFormat)
     }
 
     private suspend fun added(source: MediaSource, reader: MediaReader): AudioDecoder? {

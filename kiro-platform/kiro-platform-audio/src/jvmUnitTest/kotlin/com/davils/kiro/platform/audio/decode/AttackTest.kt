@@ -20,6 +20,7 @@ import com.davils.kiro.platform.audio.fixture.Dice
 import com.davils.kiro.platform.audio.fixture.FlacSums
 import com.davils.kiro.platform.audio.fixture.OggPages
 import com.davils.kiro.platform.audio.fixture.Sounds
+import com.davils.kiro.platform.audio.fixture.TagBytes
 import com.davils.kiro.platform.audio.source.mediaSourceOf
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
@@ -30,7 +31,7 @@ import kotlinx.io.bytestring.ByteString
 class AttackTest : FunSpec({
     context("a damaged file ends in a value and never in an exception") {
         withTests(files) { name ->
-            val whole = Sounds.bytesOf(name)
+            val whole = bytesOf(name)
             val dice = Dice(name.length)
             repeat(ROUNDS) {
                 val bytes = whole.copyOf()
@@ -42,7 +43,7 @@ class AttackTest : FunSpec({
 
     context("a damaged file whose sums are right ends in a value and never in an exception") {
         withTests(files.filterNot { name -> name.endsWith(".mp3") || name.endsWith(".wav") }) { name ->
-            val whole = Sounds.bytesOf(name)
+            val whole = bytesOf(name)
             val pages = OggPages.startsOf(whole)
             val sums = FlacSums.none.takeIf { pages.isNotEmpty() } ?: FlacSums.of(whole)
             val dice = Dice(name.length + 3)
@@ -58,7 +59,7 @@ class AttackTest : FunSpec({
 
     context("a head that lies ends in a value and never in an exception") {
         withTests(files) { name ->
-            val whole = Sounds.bytesOf(name)
+            val whole = bytesOf(name)
             val dice = Dice(name.length + 1)
             repeat(ROUNDS) {
                 val bytes = whole.copyOf()
@@ -71,7 +72,7 @@ class AttackTest : FunSpec({
 
     context("a file that ends too early ends in a value and never in an exception") {
         withTests(files) { name ->
-            val whole = Sounds.bytesOf(name)
+            val whole = bytesOf(name)
             val dice = Dice(name.length + 2)
             repeat(ROUNDS) { consumed(whole.copyOf(dice.next(whole.size))) shouldBeLessThan MOST }
         }
@@ -83,6 +84,7 @@ class AttackTest : FunSpec({
         const val CHANGES: Int = 8
         const val VALUES: Int = 256
         const val MARK: Int = 4
+        const val TAGGED: String = "tagged.mp3"
         val files: List<String> = listOf(
             "plain.flac",
             "packed.oga",
@@ -92,7 +94,16 @@ class AttackTest : FunSpec({
             "stereo.ogg",
             "surround.ogg",
             "plain.flac.wav",
+            TAGGED,
         )
+
+        val tagged: ByteArray by lazy {
+            val names = listOf("TIT2", "TPE1", "TXXX", "APIC")
+            val body = names.fold(ByteArray(0)) { all, name -> all + TagBytes.frame(name, TagBytes.text(name)) }
+            TagBytes.tag(version = 3, body = body) + Sounds.bytesOf("joint.mp3")
+        }
+
+        fun bytesOf(name: String): ByteArray = tagged.takeIf { name == TAGGED } ?: Sounds.bytesOf(name)
 
         suspend fun consumed(bytes: ByteArray): Long {
             val opened = AudioDecoders().open(mediaSourceOf(ByteString(bytes)))

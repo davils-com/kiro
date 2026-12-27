@@ -25,8 +25,10 @@ import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.TimeSource
 
@@ -52,15 +54,27 @@ internal class DisplayControls(
 
     private suspend fun follow(display: SessionDisplay, clock: SessionClock, states: Flow<SessionState>) {
         try {
-            states.conflate().collect { state ->
-                val change = clock.take(state.copy(now = state.now?.let(::plain)))
-                if (change.isAny) {
-                    val _ = attempted { display.show(change) }
+            coroutineScope {
+                val showing = launch { show(display = display, clock = clock, states = states) }
+                val watching = launch {
+                    display.awaitLoss()
+                    showing.cancel()
                 }
+                showing.join()
+                watching.cancel()
             }
         } finally {
             withContext(NonCancellable) {
                 val _ = attempted { display.close() }
+            }
+        }
+    }
+
+    private suspend fun show(display: SessionDisplay, clock: SessionClock, states: Flow<SessionState>) {
+        states.conflate().collect { state ->
+            val change = clock.take(state.copy(now = state.now?.let(::plain)))
+            if (change.isAny) {
+                val _ = attempted { display.show(change) }
             }
         }
     }

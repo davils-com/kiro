@@ -37,8 +37,15 @@ internal class WebOutput : AudioOutput {
 
     override suspend fun open(format: AudioFormat, device: AudioDevice?): AudioLine {
         val id = device?.id?.takeIf { id -> id != DEFAULT }.orEmpty()
-        val line = openedLine(rate = format.sampleRate, channels = format.channels, device = id).await()
-        return WebLine(format = format, line = line)
+        val line = WebLine(format = format, line = lineOf(rate = format.sampleRate, channels = format.channels))
+        var isReady = false
+        try {
+            line.start(id)
+            isReady = true
+        } finally {
+            if (!isReady) line.close()
+        }
+        return line
     }
 
     private companion object {
@@ -61,11 +68,13 @@ internal class WebOutput : AudioOutput {
 private external fun foundDevices(): Promise<JsString>
 
 @JsFun(
-    """(rate, channels, device) => {
-        const context = new AudioContext({ sampleRate: rate });
-        const line = { context, channels, next: 0, sources: new Set() };
-        if (!device || !context.setSinkId) return Promise.resolve(line);
-        return context.setSinkId(device).then(() => line);
-    }""",
+    """(rate, channels) => ({
+        context: new AudioContext({ sampleRate: rate }),
+        channels,
+        next: 0,
+        sources: new Set(),
+        isWanted: true,
+        asked: performance.now(),
+    })""",
 )
-private external fun openedLine(rate: Int, channels: Int, device: String): Promise<JsAny>
+private external fun lineOf(rate: Int, channels: Int): JsAny

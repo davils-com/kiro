@@ -99,7 +99,13 @@ internal class OggStream private constructor(private val feed: ByteFeed, private
 
     private fun isChained(pages: List<OggPage>): Boolean {
         val isForeign = pages.isNotEmpty() && pages.none { page -> page.stream == stream }
-        return isForeign || pages.any(OggPage::isFirst)
+        return isForeign || pages.any(OggPage::isFirst) || isBrokenBehind(pages)
+    }
+
+    private fun isBrokenBehind(pages: List<OggPage>): Boolean {
+        val last = pages.lastOrNull { page -> page.stream == stream }
+        val broken = search.broken
+        return broken != null && last?.isLast == true && broken > last.start
     }
 
     companion object {
@@ -111,8 +117,7 @@ internal class OggStream private constructor(private val feed: ByteFeed, private
         }
 
         suspend fun after(feed: ByteFeed): Pair<OggStream, ByteArray>? {
-            var page = OggPage.read(feed)
-            while (page != null && !page.isFirst) page = OggPage.read(feed)
+            val page = OggGap(feed).end()
             return page?.let { found -> opened(feed = feed, page = found) }
         }
 

@@ -34,11 +34,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class FakeSessionBus(state: SessionState, private val answer: Int? = 1) {
     val commands: MutableList<MediaCommand> = CopyOnWriteArrayList()
     val states: MutableStateFlow<SessionState> = MutableStateFlow(state)
     val outcomes: MutableList<Boolean> = CopyOnWriteArrayList()
+
+    @Volatile
+    var isGone: Boolean = false
 
     private val bus: DbusMock = DbusMock { call -> answered(call) }
 
@@ -48,7 +53,8 @@ internal class FakeSessionBus(state: SessionState, private val answer: Int? = 1)
         coroutineScope {
             bus.use { serving ->
                 serving.start(this)
-                val controls = MprisControls(serving.environment)
+                val environment = { name: String -> serving.environment(name).takeUnless { isGone } }
+                val controls = MprisControls(environment = environment, pauses = pauses)
                 val session = launch { outcomes += controls.present(App, states) { command -> commands += command } }
                 try {
                     test()
@@ -57,6 +63,10 @@ internal class FakeSessionBus(state: SessionState, private val answer: Int? = 1)
                 }
             }
         }
+    }
+
+    fun drop() {
+        bus.send(ByteArray(DbusMessage.PREFIX))
     }
 
     fun signals(member: String): List<DbusMessage> = bus.signals.filter { signal -> signal.member == member }
@@ -84,6 +94,7 @@ internal class FakeSessionBus(state: SessionState, private val answer: Int? = 1)
     }
 
     companion object {
+        private val pauses: List<Duration> = List(100) { 20.milliseconds }
         val App: SessionApp = SessionApp(id = "kiro", name = "Kiro")
     }
 }

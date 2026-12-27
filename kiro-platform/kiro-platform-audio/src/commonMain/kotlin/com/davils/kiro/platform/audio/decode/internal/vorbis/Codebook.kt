@@ -43,10 +43,10 @@ internal class Codebook(bits: PackedBits, allowance: Allowance = Allowance()) {
 
     fun read(bits: PackedBits): Int = tree.read(bits).takeUnless { bits.isOver } ?: PrefixTree.NOTHING
 
-    fun add(entry: Int, into: FloatArray, start: Int, stride: Int) {
+    fun add(entry: Int, into: FloatArray, start: Int, stride: Int, count: Int = dimensions) {
         var divisor = 1
         var last = 0f
-        for (index in 0..<dimensions) {
+        for (index in 0..<count) {
             val place = (entry / divisor % values.size).takeIf { isProduct } ?: (entry * dimensions + index)
             val value = values[place] * step + lowest + last
             if (isSequence) last = value

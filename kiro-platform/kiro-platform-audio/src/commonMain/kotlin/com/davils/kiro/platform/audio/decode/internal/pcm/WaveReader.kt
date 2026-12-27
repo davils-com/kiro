@@ -33,10 +33,11 @@ internal class WaveReader(private val feed: ByteFeed) {
     private var shape: WaveShape? = null
     private var data: Section? = null
     private var longSize: Long? = null
+    private var promised = 0L
     private var tags: AudioTags = AudioTags.None
 
     suspend fun open(): PcmDecoder {
-        feed.skip(HEAD)
+        promised = CHUNK_HEAD + feed.take(HEAD).little(index = NAME, size = NAME)
         var count = 0
         while (count < Limits.CHUNKS && feed.fill(CHUNK_HEAD)) {
             val chunk = chunk()
@@ -87,7 +88,7 @@ internal class WaveReader(private val feed: ByteFeed) {
         val shape = shape ?: throw AudioException(AudioFailureReason.Damaged, feed.position)
         val data = data ?: throw AudioException(AudioFailureReason.Damaged, feed.position)
         val end = feed.size ?: Long.MAX_VALUE
-        val isOpen = data.size == 0L || data.end > end
+        val isOpen = data.end > end || (data.size == 0L && !isDescribed(data))
         val size = (end - data.start).takeIf { isOpen } ?: data.size
         val frames = size / (shape.coding.size * shape.format.channels)
         val info = AudioInfo(
@@ -101,6 +102,8 @@ internal class WaveReader(private val feed: ByteFeed) {
         val section = Section(name = DATA, start = data.start, size = size)
         return PcmDecoder(info = info, feed = feed, coding = shape.coding, isBig = false, section = section)
     }
+
+    private fun isDescribed(data: Section): Boolean = promised > data.end && promised <= (feed.size ?: UNKNOWN_SIZE)
 
     private companion object {
         const val HEAD: Int = 12

@@ -27,6 +27,7 @@ import com.davils.kiro.platform.audio.decode.internal.ogg.OggPage
 import com.davils.kiro.platform.audio.decode.internal.ogg.OggStream
 import com.davils.kiro.platform.audio.decode.internal.pcm.AiffReader
 import com.davils.kiro.platform.audio.decode.internal.pcm.WaveReader
+import com.davils.kiro.platform.audio.decode.internal.vorbis.Allowance
 import com.davils.kiro.platform.audio.decode.internal.vorbis.VorbisDecoder
 import com.davils.kiro.platform.audio.decode.internal.vorbis.VorbisSetup
 import com.davils.kiro.platform.audio.tag.AudioTags
@@ -66,13 +67,15 @@ internal object OwnCodecs {
 
     private suspend fun ogg(feed: ByteFeed): RawDecoder {
         val [stream, head] = OggStream.open(feed)
-        val first = linkOf(feed = feed, stream = stream, head = head)
-        return OggChain(feed = feed, first = first) { next, start -> linkOf(feed = feed, stream = next, head = start) }
+        val first = linkOf(feed = feed, stream = stream, head = head, chain = Allowance())
+        return OggChain(feed = feed, first = first) { next, start, chain ->
+            linkOf(feed = feed, stream = next, head = start, chain = chain)
+        }
     }
 
-    private suspend fun linkOf(feed: ByteFeed, stream: OggStream, head: ByteArray): RawDecoder {
+    private suspend fun linkOf(feed: ByteFeed, stream: OggStream, head: ByteArray, chain: Allowance): RawDecoder {
         val isVorbis = VorbisSetup.isHead(packet = head, kind = VorbisSetup.IDENTITY)
-        if (isVorbis) return VorbisDecoder.open(feed = feed, stream = stream, head = head)
+        if (isVorbis) return VorbisDecoder.open(feed = feed, stream = stream, head = head, chain = chain)
         if (!isOggFlac(head)) throw AudioException(AudioFailureReason.Unsupported)
         return OggFlacDecoder.open(feed = feed, stream = stream, head = head)
     }

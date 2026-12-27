@@ -20,11 +20,12 @@ import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.Limits
 import com.davils.kiro.platform.audio.decode.internal.AudioException
 
-internal class Allowance {
-    private var left = Limits.BOOKS.toLong()
+internal class Allowance(size: Int = Limits.BOOKS, private val whole: Allowance? = null) {
+    private var left = size.toLong()
 
     fun take(count: Long) {
         left -= count
         if (left < 0L) throw AudioException(AudioFailureReason.TooLarge)
+        whole?.take(count)
     }
 }

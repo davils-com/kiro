@@ -30,7 +30,7 @@ public enum class PlayerStatus {
     Idle,
 
     /**
-     * It waits for the bytes of the sound and plays as soon as they are there.
+     * It waits for the bytes of the sound, or until the system lets it be heard, and plays as soon as it can.
      *
      * @since 1.0.0
      */

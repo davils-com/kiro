@@ -70,11 +70,12 @@ internal class VorbisDecoder private constructor(
     }
 
     companion object {
-        suspend fun open(feed: ByteFeed, stream: OggStream, head: ByteArray): VorbisDecoder {
+        suspend fun open(feed: ByteFeed, stream: OggStream, head: ByteArray, chain: Allowance): VorbisDecoder {
             val shape = VorbisShape(head)
             val texts = stream.require().bytes
             ensure(VorbisSetup.isHead(packet = texts, kind = VorbisSetup.TEXTS))
-            val setup = VorbisSetup(packet = stream.require().bytes, channels = shape.format.channels)
+            val setup =
+                VorbisSetup(packet = stream.require().bytes, channels = shape.format.channels, chain = chain)
             val packet = VorbisPacket(shape = shape, setup = setup)
             val first = feed.position
             val packets = VorbisPackets(stream = stream, first = first, sizeOf = packet::sizeOf)

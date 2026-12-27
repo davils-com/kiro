@@ -23,12 +23,10 @@ import com.davils.kiro.platform.audio.session.internal.SessionChange
 import com.davils.kiro.platform.audio.session.internal.SessionClock
 import com.davils.kiro.platform.audio.session.internal.SessionDisplay
 import com.davils.kiro.platform.audio.session.internal.linux.MprisValue.Companion.write
-import com.davils.kiro.platform.foreign.dbus.DbusConnection
-import com.davils.kiro.platform.foreign.dbus.DbusWriter
 import com.davils.kore.core.annotation.DavilsInternal
 
 internal class MprisDisplay(
-    private val connection: DbusConnection,
+    private val session: MprisSession,
     private val clock: SessionClock,
     private val properties: MprisProperties,
     private val covers: MprisCovers,
@@ -40,7 +38,7 @@ internal class MprisDisplay(
         if (change.isContent) {
             turn(clock.state.now)
             val changed = properties.of(Mpris.PLAYER).orEmpty() - Mpris.POSITION
-            emit(interfaceName = Mpris.PROPERTIES, member = "PropertiesChanged", signature = "sa{sv}as") {
+            session.emit(interfaceName = Mpris.PROPERTIES, member = "PropertiesChanged", signature = "sa{sv}as") {
                 string(Mpris.PLAYER)
                 write(changed)
                 strings(emptyList())
@@ -48,22 +46,16 @@ internal class MprisDisplay(
         }
         if (!change.isJump) return
         val position = clock.position.inWholeMicroseconds
-        emit(interfaceName = Mpris.PLAYER, member = "Seeked", signature = "x") { long(position) }
+        session.emit(interfaceName = Mpris.PLAYER, member = "Seeked", signature = "x") { long(position) }
+    }
+
+    override suspend fun awaitLoss() {
+        session.awaitEnd()
     }
 
     override suspend fun close() {
-        connection.close()
+        session.close()
         covers.close()
-    }
-
-    private suspend fun emit(interfaceName: String, member: String, signature: String, write: DbusWriter.() -> Unit) {
-        val _ = connection.emit(
-            path = Mpris.PATH,
-            interfaceName = interfaceName,
-            member = member,
-            signature = signature,
-            write = write,
-        )
     }
 
     private suspend fun turn(now: NowPlaying?) {

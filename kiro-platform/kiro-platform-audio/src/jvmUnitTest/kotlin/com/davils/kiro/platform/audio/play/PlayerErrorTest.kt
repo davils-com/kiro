@@ -21,7 +21,11 @@ import com.davils.kiro.platform.audio.decode.AudioDecoderFactory
 import com.davils.kiro.platform.audio.decode.AudioDecoders
 import com.davils.kiro.platform.audio.fixture.FakeOutput
 import com.davils.kiro.platform.audio.fixture.Waves
+import com.davils.kiro.platform.audio.fixture.itemOf
+import com.davils.kiro.platform.audio.fixture.now
+import com.davils.kiro.platform.audio.fixture.playing
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -52,6 +56,39 @@ class PlayerErrorTest : FunSpec({
                 delay(100.milliseconds)
                 player.state.value.status shouldBe PlayerStatus.Playing
             }
+        }
+    }
+
+    test("a device there is no memory for stops the sound with a reason, and the player lives on") {
+        playing { player, output ->
+            output.lack = OutOfMemoryError("A line that is too large")
+            player.load(listOf(itemOf("a")))
+            player.play()
+            delay(100.milliseconds)
+            player.now.status shouldBe PlayerStatus.Failed
+            player.now.failure?.reason shouldBe AudioFailureReason.NoDevice
+            output.lack = null
+            player.play()
+            delay(100.milliseconds)
+            player.now.status shouldBe PlayerStatus.Playing
+        }
+    }
+
+    test("a device that lacks memory to its last moment keeps the place, and the player lives on") {
+        playing { player, output ->
+            player.load(listOf(itemOf("a")))
+            player.play()
+            delay(300.milliseconds)
+            output.line.lack = OutOfMemoryError("A block that is too large")
+            delay(100.milliseconds)
+            player.now.status shouldBe PlayerStatus.Failed
+            val place = player.now.position
+            (place > 200.milliseconds) shouldBe true
+            player.play()
+            delay(100.milliseconds)
+            player.now.status shouldBe PlayerStatus.Playing
+            (player.now.position > place) shouldBe true
+            output.lines shouldHaveSize 2
         }
     }
 })

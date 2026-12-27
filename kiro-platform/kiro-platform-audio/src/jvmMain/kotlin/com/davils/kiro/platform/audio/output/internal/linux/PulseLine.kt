@@ -73,7 +73,8 @@ internal class PulseLine private constructor(
         check(stream.address() != 0L) { "The sound server takes no such sound" }
         builtOn({ Pulse.run("pa_stream_unref", stream) }) {
             val name = device?.let(arena::allocateFrom) ?: none
-            val status = Pulse.integer("pa_stream_connect_playback", stream, name, sizes, FLAGS, none, none)
+            val flags = FLAGS.takeIf { device == null } ?: (FLAGS or STAYING)
+            val status = Pulse.integer("pa_stream_connect_playback", stream, name, sizes, flags, none, none)
             check(status == 0) { "The sound server refused with $status" }
         }
         return stream
@@ -160,6 +161,7 @@ internal class PulseLine private constructor(
         private const val FLOATS: Int = 5
         private const val PARTS: Int = 5
         private const val FLAGS: Int = 0x200A
+        private const val STAYING: Int = 0x200
         private val WAIT: Duration = 5.milliseconds
 
         suspend fun open(format: AudioFormat, device: String?): PulseLine {

@@ -21,7 +21,10 @@ import com.davils.kiro.platform.audio.decode.AudioDecoder
 import com.davils.kiro.platform.audio.decode.AudioDecoders
 import com.davils.kiro.platform.audio.decode.internal.guarded
 import com.davils.kiro.platform.audio.decode.internal.orThrow
+import com.davils.kiro.platform.audio.source.MediaSource
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -29,6 +32,8 @@ import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.channels.produce
 import kotlinx.coroutines.yield
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 
 internal class QueueReader(private val decoders: AudioDecoders, private val queue: PlayerQueue) {
@@ -37,32 +42,54 @@ internal class QueueReader(private val decoders: AudioDecoders, private val queu
         scope.produce(capacity = PIECES) {
             var place: Int? = index
             var from = position
+            var round = LEAST_ROUND
             while (place != null) {
-                val failure = item(pieces = this, index = place, position = from)
+                val read = item(pieces = this, index = place, position = from)
+                val failure = read.failureOrNull()
                 if (failure != null) send(Piece.Broken(index = place, failure = failure))
                 if (failure == null) send(Piece.End(place))
-                place = queue.after(place).takeIf { failure == null }
+                round += read.getOrNull() ?: Duration.ZERO
+                val next = queue.after(place).takeIf { failure == null }
+                val isTurning = next != null && next <= place
+                place = next.takeUnless { isTurning && round < LEAST_ROUND }
+                if (isTurning) round = Duration.ZERO
                 from = Duration.ZERO
             }
         }
 
-    private suspend fun item(pieces: SendChannel<Piece>, index: Int, position: Duration): AudioFailure? {
-        val item = queue.items.getOrNull(index) ?: return null
-        val outcome = guarded {
-            val opened = decoders.open(item.source)
-            opened.orThrow().use { decoder ->
-                val rate = decoder.info.format.sampleRate
-                val asked = (position.toDouble(DurationUnit.SECONDS) * rate).toLong()
-                val frame = asked.coerceIn(minimumValue = 0L, maximumValue = decoder.info.frames ?: Long.MAX_VALUE)
-                if (frame > 0) decoder.seek(frame).orThrow()
-                pieces.send(Piece.Start(index = index, info = decoder.info, frame = frame))
-                sound(pieces = pieces, decoder = decoder, start = frame)
+    private suspend fun item(
+        pieces: SendChannel<Piece>,
+        index: Int,
+        position: Duration,
+    ): Outcome<Duration, AudioFailure> {
+        val source = queue.items.getOrNull(index)?.source
+        return guarded {
+            val length = source?.let { sound ->
+                whole(pieces = pieces, source = sound, index = index, position = position)
             }
+            length ?: Duration.ZERO
         }
-        return outcome.failureOrNull()
     }
 
-    private suspend fun sound(pieces: SendChannel<Piece>, decoder: AudioDecoder, start: Long) {
+    private suspend fun whole(
+        pieces: SendChannel<Piece>,
+        source: MediaSource,
+        index: Int,
+        position: Duration,
+    ): Duration {
+        val opened = decoders.open(source)
+        return opened.orThrow().use { decoder ->
+            val rate = decoder.info.format.sampleRate
+            val asked = (position.toDouble(DurationUnit.SECONDS) * rate).toLong()
+            val frame = asked.coerceIn(minimumValue = 0L, maximumValue = decoder.info.frames ?: Long.MAX_VALUE)
+            if (frame > 0) decoder.seek(frame).orThrow()
+            pieces.send(Piece.Start(index = index, info = decoder.info, frame = frame))
+            val read = sound(pieces = pieces, decoder = decoder, start = frame)
+            (read.toDouble() / rate).seconds
+        }
+    }
+
+    private suspend fun sound(pieces: SendChannel<Piece>, decoder: AudioDecoder, start: Long): Long {
         val format = decoder.info.format
         val size = minOf(a = MOST_FRAMES, b = format.sampleRate / PIECES_A_SECOND) * format.channels
         var frame = start
@@ -79,11 +106,13 @@ internal class QueueReader(private val decoders: AudioDecoders, private val queu
             yield()
             block = decoder.read().orThrow()
         }
+        return frame - start
     }
 
     private companion object {
         const val PIECES: Int = 128
         const val PIECES_A_SECOND: Int = 50
         const val MOST_FRAMES: Int = 1_024
+        val LEAST_ROUND: Duration = 10.milliseconds
     }
 }

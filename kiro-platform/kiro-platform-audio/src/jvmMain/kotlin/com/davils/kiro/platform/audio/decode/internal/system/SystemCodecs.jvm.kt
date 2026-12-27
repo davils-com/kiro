@@ -30,12 +30,12 @@ import com.davils.kore.core.annotation.DavilsInternal
 
 internal actual suspend fun systemDecoderOf(sound: SystemSound): RawDecoder? {
     if (!Foreign.isAllowed) return null
-    val source = NativeBytes(size = sound.size, reading = sound.reader::read)
+    val source = NativeBytes(size = sound.size, reading = sound::read)
     val decoder = builtOn(source::close) {
         source.watched(release = { made -> made?.close() }) { opened(sound = sound, source = source) }
     }
     if (decoder == null) source.close()
-    return decoder
+    return decoder?.let { raw -> CenterDecoder.of(raw = raw, sound = sound) }
 }
 
 private suspend fun opened(sound: SystemSound, source: NativeBytes): RawDecoder? = when (DesktopSystem.current) {

@@ -81,6 +81,9 @@ internal class OggPage private constructor(
             return whole?.run { OggPage(start = position, bytes = take(size), bodyStart = bodyStart) }
         }
 
+        suspend fun isMarked(feed: ByteFeed): Boolean =
+            feed.fill(WORD) && feed.array.latin(index = feed.offset, size = WORD) == MARK
+
         private suspend fun bodyStartOf(feed: ByteFeed): Int? {
             if (!feed.fill(HEAD)) return null
             val isMarked = feed.array.latin(index = feed.offset, size = WORD) == MARK && feed[WORD] == 0

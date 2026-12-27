@@ -24,11 +24,13 @@ internal object TagBytes {
     private const val MEASURES: Int = 16
     private const val DESCRIPTION: String = "text"
 
-    fun frame(name: String, body: ByteArray, flags: Int = 0): ByteArray = bytes {
+    fun frame(name: String, body: ByteArray, flags: Int = 0): ByteArray =
+        headOf(name = name, size = body.size.toLong(), flags = flags) + body
+
+    fun headOf(name: String, size: Long, flags: Int = 0): ByteArray = bytes {
         latin(name)
-        big(value = body.size.toLong(), size = WORD)
+        big(value = size, size = WORD)
         of(0, flags)
-        add(body)
     }
 
     fun shortFrame(name: String, body: ByteArray): ByteArray = bytes {

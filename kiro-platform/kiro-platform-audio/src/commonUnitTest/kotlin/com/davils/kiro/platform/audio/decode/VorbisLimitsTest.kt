@@ -18,6 +18,7 @@ package com.davils.kiro.platform.audio.decode
 
 import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.Limits
+import com.davils.kiro.platform.audio.decode.internal.AudioException
 import com.davils.kiro.platform.audio.fixture.OggWriter
 import com.davils.kiro.platform.audio.fixture.TagBytes
 import com.davils.kiro.platform.audio.fixture.TinyVorbis
@@ -25,6 +26,7 @@ import com.davils.kiro.platform.audio.fixture.TinyVorbis.evenBook
 import com.davils.kiro.platform.audio.fixture.Waves
 import com.davils.kiro.platform.audio.tag.AudioTag
 import com.davils.kore.core.outcome.getOrNull
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.comparables.shouldBeLessThan
@@ -53,6 +55,22 @@ class VorbisLimitsTest : FunSpec({
     test("many books together are refused like a single large one") {
         val setup = TinyVorbis.setupOf(books = 8) { repeat(8) { evenBook(entries = 1L shl 17, size = 17L) } }
         Waves.reasonOf(TinyVorbis.file(setup) { sounds(isLoud = false) }) shouldBe AudioFailureReason.TooLarge
+    }
+
+    test("the books of a chain are held to a limit together, and a new start begins to count anew") {
+        val setup = TinyVorbis.setup(lowest = 0L, step = 0L, more = 1) { evenBook(entries = 1L shl 18, size = 18L) }
+        val link = TinyVorbis.file(setup) { sounds(isLoud = false) }
+        val links = Limits.CHAIN shr 18
+        val short = Waves.sourceOf(chainOf(link = link, count = links / 2 + 1))
+        Waves.open(short).use { decoder ->
+            val first = Waves.rest(decoder)
+            decoder.finds(0L)
+            Waves.rest(decoder).size shouldBe first.size
+        }
+        Waves.open(Waves.sourceOf(chainOf(link = link, count = links + 1))).use { decoder ->
+            val error = shouldThrow<AudioException> { Waves.rest(decoder) }
+            error.failure.reason shouldBe AudioFailureReason.TooLarge
+        }
     }
 
     test("a book with values that are no numbers is damaged, and the largest number stays one") {
@@ -127,6 +145,9 @@ class VorbisLimitsTest : FunSpec({
                 packet(content = TinyVorbis.sound(isLoud), place = place, isLast = index == COUNT - 1)
             }
         }
+
+        fun chainOf(link: ByteArray, count: Int): ByteArray =
+            ByteArray(link.size * count) { index -> link[index % link.size] }
 
         fun OggWriter.empty(index: Int) {
             val flags = minOf(a = index, b = OggWriter.CONTINUED)

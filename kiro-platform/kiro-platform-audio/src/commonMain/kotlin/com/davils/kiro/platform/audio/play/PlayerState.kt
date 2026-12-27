@@ -29,6 +29,8 @@ import kotlin.time.Duration
  * @property buffered how far the sound is decoded in advance.
  * @property info what the file says about the sound, or `null` until it is open.
  * @property failure why the player cannot go on, or `null` unless [status] is [PlayerStatus.Failed].
+ * @property isHeld whether the system holds the sound back until a person allows it, as a browser does until the page
+ * is touched. The player stays in [PlayerStatus.Loading] meanwhile and goes on by itself.
  * @since 1.0.0
  */
 public class PlayerState(
@@ -38,6 +40,7 @@ public class PlayerState(
     public val buffered: Duration = Duration.ZERO,
     public val info: AudioInfo? = null,
     public val failure: AudioFailure? = null,
+    public val isHeld: Boolean = false,
 ) {
     /**
      * Returns a copy of this [PlayerState] with the given values replaced and every other value kept.
@@ -48,6 +51,7 @@ public class PlayerState(
      * @param buffered the new value of [buffered].
      * @param info the new value of [info].
      * @param failure the new value of [failure].
+     * @param isHeld the new value of [isHeld].
      * @return the copy.
      * @since 1.0.0
      */
@@ -58,6 +62,7 @@ public class PlayerState(
         buffered: Duration = this.buffered,
         info: AudioInfo? = this.info,
         failure: AudioFailure? = this.failure,
+        isHeld: Boolean = this.isHeld,
     ): PlayerState = PlayerState(
         status = status,
         item = item,
@@ -65,6 +70,7 @@ public class PlayerState(
         buffered = buffered,
         info = info,
         failure = failure,
+        isHeld = isHeld,
     )
 
     override fun equals(other: Any?): Boolean = other is PlayerState && values() == other.values()
@@ -77,9 +83,10 @@ public class PlayerState(
         "position=$position, " +
         "buffered=$buffered, " +
         "info=${info ?: NONE}, " +
-        "failure=${failure ?: NONE})"
+        "failure=${failure ?: NONE}, " +
+        "isHeld=$isHeld)"
 
-    private fun values(): List<Any?> = listOf(status, item, position, buffered, info, failure)
+    private fun values(): List<Any?> = listOf(status, item, position, buffered, info, failure, isHeld)
 
     private companion object {
         const val NONE: String = "none"

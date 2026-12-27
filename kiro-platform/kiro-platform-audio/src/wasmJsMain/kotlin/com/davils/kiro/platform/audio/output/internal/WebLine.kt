@@ -23,7 +23,9 @@ import com.davils.kiro.platform.audio.convert.SampleDepth
 import com.davils.kiro.platform.audio.convert.internal.SampleBytes
 import com.davils.kiro.platform.audio.decode.internal.latin
 import com.davils.kiro.platform.audio.output.AudioLine
+import kotlinx.coroutines.await
 import kotlinx.coroutines.delay
+import kotlin.js.Promise
 import kotlin.math.ceil
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -34,8 +36,14 @@ internal class WebLine(override val format: AudioFormat, private val line: JsAny
     override val played: Long
         get() = (written - ceil(waitingOf(line) * format.sampleRate).toLong()).coerceAtLeast(0L)
 
+    override val isHeld: Boolean get() = isHeldBack(line)
+
+    suspend fun start(device: String) {
+        val _ = started(line = line, device = device).await<JsAny?>()
+    }
+
     override suspend fun write(samples: FloatArray) {
-        while (waitingOf(line) > MOST) delay(PAUSE)
+        while (waitingOf(line) > MOST && !isHeld) delay(PAUSE)
         val bytes = SampleBytes.of(samples = samples, depth = SampleDepth.Float32)
         written += samples.size / format.channels
         play(line = line, latin = bytes.latin(index = 0, size = bytes.size))
@@ -64,6 +72,25 @@ internal class WebLine(override val format: AudioFormat, private val line: JsAny
     }
 }
 
+@JsFun(
+    """async (line, device) => {
+        const context = line.context;
+        if (device && !context.setSinkId) throw new Error("This browser plays through its own device only");
+        if (device) await context.setSinkId(device);
+        line.touch = () => { if (line.isWanted) context.resume().catch(() => {}); };
+        ["pointerup", "keydown", "touchend"].forEach((name) => addEventListener(name, line.touch, true));
+        const patience = new Promise((resolve) => setTimeout(resolve, 500));
+        await Promise.race([context.resume().catch(() => {}), patience]);
+        return null;
+    }""",
+)
+private external fun started(line: JsAny, device: String): Promise<JsAny?>
+
+@JsFun(
+    """(line) => line.isWanted && line.context.state !== "running" && performance.now() - line.asked > 500""",
+)
+private external fun isHeldBack(line: JsAny): Boolean
+
 @JsFun("(line) => Math.max(0, line.next - line.context.currentTime)")
 private external fun waitingOf(line: JsAny): Double
 
@@ -91,10 +118,16 @@ private external fun waitingOf(line: JsAny): Double
 )
 private external fun play(line: JsAny, latin: String)
 
-@JsFun("(line) => { line.context.suspend(); }")
+@JsFun("(line) => { line.isWanted = false; line.context.suspend().catch(() => {}); }")
 private external fun hold(line: JsAny)
 
-@JsFun("(line) => { line.context.resume(); }")
+@JsFun(
+    """(line) => {
+        if (!line.isWanted) line.asked = performance.now();
+        line.isWanted = true;
+        line.context.resume().catch(() => {});
+    }""",
+)
 private external fun goOn(line: JsAny)
 
 @JsFun(
@@ -106,5 +139,11 @@ private external fun goOn(line: JsAny)
 )
 private external fun stop(line: JsAny)
 
-@JsFun("(line) => { if (line.context.state !== 'closed') line.context.close(); }")
+@JsFun(
+    """(line) => {
+        line.isWanted = false;
+        ["pointerup", "keydown", "touchend"].forEach((name) => removeEventListener(name, line.touch, true));
+        if (line.context.state !== "closed") line.context.close().catch(() => {});
+    }""",
+)
 private external fun end(line: JsAny)

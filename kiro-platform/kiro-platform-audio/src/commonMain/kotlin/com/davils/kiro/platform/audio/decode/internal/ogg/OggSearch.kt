@@ -20,6 +20,8 @@ import com.davils.kiro.platform.audio.decode.internal.ByteFeed
 
 internal class OggSearch(private val feed: ByteFeed) {
     private var misses = 0
+    var broken: Long? = null
+        private set
 
     suspend fun first(position: Long, end: Long, isRight: (OggPage) -> Boolean): OggPage? {
         restart(position)
@@ -45,6 +47,7 @@ internal class OggSearch(private val feed: ByteFeed) {
     private fun restart(position: Long) {
         feed.moveTo(position)
         misses = 0
+        broken = null
     }
 
     private suspend fun next(end: Long): OggPage? {
@@ -53,6 +56,7 @@ internal class OggSearch(private val feed: ByteFeed) {
         while (page == null && misses < MOST_MISSES && isFound(last)) {
             page = OggPage.read(feed)
             if (page == null) {
+                broken = feed.position
                 feed.skip(1)
                 misses++
             }

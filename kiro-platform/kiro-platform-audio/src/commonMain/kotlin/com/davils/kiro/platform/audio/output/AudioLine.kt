@@ -41,6 +41,14 @@ public interface AudioLine : AutoCloseable {
     public val played: Long
 
     /**
+     * Whether the system holds the sound back until a person allows it, as a browser does until the page is touched.
+     * What the line holds is heard as soon as it is allowed.
+     *
+     * @since 1.0.0
+     */
+    public val isHeld: Boolean get() = false
+
+    /**
      * Passes on a piece of sound and suspends while the line holds enough of it, about a fifth of a second.
      *
      * @param samples whole frames in the [format] of the line.

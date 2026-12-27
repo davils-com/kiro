@@ -36,6 +36,9 @@ internal class FakeLine(
     private var done = 0L
     private var since: TimeMark? = time.markNow()
     var isLost: Boolean = false
+    var isRefusing: Boolean = false
+    var lack: Error? = null
+    val isRunning: Boolean get() = since != null
     var asked: Int = 0
         private set
     var isClosed: Boolean = false
@@ -46,18 +49,29 @@ internal class FakeLine(
     override val played: Long
         get() {
             asked++
-            check(!isLost) { "The device was taken away" }
+            confirm()
             val passed = since?.elapsedNow() ?: Duration.ZERO
             val seconds = passed.toDouble(DurationUnit.SECONDS)
             return minOf(a = done + (seconds * format.sampleRate).toLong(), b = written)
         }
 
+    override var isHeld: Boolean = false
+        set(value) {
+            field = value
+            done = played
+            since = time.markNow().takeUnless { value }
+        }
+
     override suspend fun write(samples: FloatArray) {
+        check(!isRefusing) { "The device takes nothing more" }
+        lack?.let { error -> throw error }
         if (played == written) restart()
         while (written - played > format.sampleRate / PARTS) delay(1.milliseconds)
         sound += samples
         written += samples.size / format.channels
     }
+
+    private fun confirm() = check(!isLost) { "The device was taken away" }
 
     private fun restart() {
         done = written
@@ -71,10 +85,11 @@ internal class FakeLine(
 
     override fun resume() {
         done = played
-        since = time.markNow()
+        since = time.markNow().takeUnless { isHeld }
     }
 
     override fun flush() {
+        confirm()
         sound.clear()
         written = 0L
         done = 0L
@@ -83,6 +98,8 @@ internal class FakeLine(
 
     override fun close() {
         isClosed = true
+        lack?.let { error -> throw error }
+        since = null
     }
 
     private companion object {

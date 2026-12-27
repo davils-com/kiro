@@ -22,13 +22,12 @@ import com.davils.kiro.platform.audio.AudioInfo
 import com.davils.kiro.platform.audio.convert.internal.WaveWriter
 import com.davils.kiro.platform.audio.decode.AudioDecoder
 import com.davils.kiro.platform.audio.decode.AudioDecoders
+import com.davils.kiro.platform.audio.decode.internal.Breath
 import com.davils.kiro.platform.audio.decode.internal.guarded
 import com.davils.kiro.platform.audio.decode.internal.orThrow
 import com.davils.kiro.platform.audio.signal.internal.FormatChange
 import com.davils.kiro.platform.audio.source.MediaSource
 import com.davils.kore.core.outcome.Outcome
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 
 /**
  * Turns every sound Kiro can read into a WAV file, such as an MP3 into a WAV.
@@ -83,12 +82,13 @@ public class AudioConverter(private val decoders: AudioDecoders = AudioDecoders(
         val change = FormatChange(from = decoder.info.format, to = format)
         val size = pieceOf(from = decoder.info.format, to = format)
         val total = decoder.info.frames
+        val breath = Breath()
         var done = 0L
         var block = decoder.read().orThrow()
         while (block != null) {
             val samples = block.samples
             for (start in samples.indices step size) {
-                currentCoroutineContext().ensureActive()
+                breath.take()
                 val end = minOf(a = start + size, b = samples.size)
                 writer.write(change.process(samples.copyOfRange(fromIndex = start, toIndex = end)))
             }

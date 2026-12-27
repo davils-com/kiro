@@ -44,6 +44,7 @@ import kotlinx.coroutines.selects.onTimeout
 import kotlinx.coroutines.selects.select
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class PlayerEngine(
@@ -63,6 +64,9 @@ internal class PlayerEngine(
     private var isWanted = false
     private var isDrained = false
     private var status = PlayerStatus.Idle
+    private val steps = SteadyLoop(step = { attempted { step() }.onFailure { lost() } }) {
+        fail(index = index, failure = noDevice, position = current.value.position)
+    }
 
     val state: StateFlow<PlayerState> = current.asStateFlow()
 
@@ -83,7 +87,7 @@ internal class PlayerEngine(
         this.scope = scope
         val running = scope.launch {
             try {
-                while (true) attempted { step() }.onFailure { lost() }
+                steps.run()
             } finally {
                 voice.close()
             }
@@ -95,47 +99,52 @@ internal class PlayerEngine(
     private suspend fun step() {
         val open = pieces
         val isRunning = isWanted && open != null
-        if (!isRunning) return commands.receive()(this)
+        if (!isRunning) return waiting()(this)
         val command = commands.tryReceive().getOrNull()
         if (command != null) return command(this)
         val next: suspend PlayerEngine.() -> Unit = select {
             commands.onReceive { found -> found }
-            if (!isDrained) open.onReceiveCatching { found -> { take(found) } }
+            if (!isDrained && !voice.isHeld) open.onReceiveCatching { found -> { take(found) } }
             onTimeout(WAIT) { { rest() } }
         }
         next(this)
     }
 
+    private suspend fun waiting(): suspend PlayerEngine.() -> Unit {
+        val isLeft = status == PlayerStatus.Ended || voice.track == null
+        if (!voice.isOpen || !isLeft) return commands.receive()
+        return select {
+            commands.onReceive { found -> found }
+            onTimeout(REST) { { voice.close() } }
+        }
+    }
+
     private suspend fun take(found: ChannelResult<Piece>) {
         val failure = AudioFailure(AudioFailureReason.Damaged).takeIf { found.exceptionOrNull() != null }
         val broken = failure?.let { reason -> Piece.Broken(index = voice.next?.index ?: index, failure = reason) }
-        when (val piece = found.getOrNull() ?: broken) {
-            null -> return drain()
+        val piece = found.getOrNull() ?: broken
+        isDrained = piece == null
+        when (piece) {
+            null -> return rest()
             is Piece.Start -> voice.begin(piece)
             is Piece.Sound -> voice.say(piece)
             is Piece.End -> voice.end()
             is Piece.Broken -> return fail(index = piece.index, failure = piece.failure)
         }
-        status = PlayerStatus.Playing
-        publish()
+        idle()
     }
 
     private suspend fun lost() {
-        val isTrying = voice.isUsed
+        val isTrying = voice.isProven
         val position = current.value.position
         voice.close()
-        if (!isTrying) return fail(index = index, failure = AudioFailure(AudioFailureReason.NoDevice))
+        if (!isTrying) return fail(index = index, failure = noDevice, position = position)
         delay(PATIENCE)
         go(index = index, position = position)
     }
 
     private suspend fun rest() {
-        if (isDrained) return drain()
-        idle()
-    }
-
-    private suspend fun drain() {
-        isDrained = true
+        if (!isDrained) return idle()
         voice.finish()
         if (!voice.isOver) return idle()
         halt()
@@ -145,17 +154,22 @@ internal class PlayerEngine(
     }
 
     private fun idle() {
-        if (voice.isSilent) status = PlayerStatus.Loading
+        status = voice.status
         publish()
     }
 
-    private fun fail(index: Int, failure: AudioFailure) {
+    private fun fail(index: Int, failure: AudioFailure, position: Duration = Duration.ZERO) {
         halt()
         voice.close()
         this.index = index
         isWanted = false
         status = PlayerStatus.Failed
-        current.value = PlayerState(status = status, item = queue.items.getOrNull(index), failure = failure)
+        current.value = PlayerState(
+            status = status,
+            item = queue.items.getOrNull(index),
+            position = position,
+            failure = failure,
+        )
     }
 
     private fun halt() {
@@ -168,13 +182,15 @@ internal class PlayerEngine(
         if (status == PlayerStatus.Failed) return
         val track = voice.track
         if (track != null) index = track.index
-        val isEnded = status == PlayerStatus.Ended
+        val before = current.value
+        val end = track?.run { info.length }.takeIf { status == PlayerStatus.Ended }
         current.value = PlayerState(
             status = status,
             item = queue.items.getOrNull(index),
-            position = track?.info?.length?.takeIf { isEnded } ?: voice.position,
+            position = end ?: voice.position ?: before.position,
             buffered = voice.buffered,
-            info = track?.info,
+            info = track?.info ?: before.info,
+            isHeld = isWanted && voice.isHeld,
         )
     }
 
@@ -185,7 +201,8 @@ internal class PlayerEngine(
         val item = queue.items.getOrNull(index)
         val ready = PlayerStatus.Loading.takeIf { isWanted } ?: PlayerStatus.Paused
         status = ready.takeIf { item != null } ?: PlayerStatus.Idle
-        current.value = PlayerState(status = status, item = item, position = position)
+        val info = current.value.run { info.takeIf { this.item == item } }
+        current.value = PlayerState(status = status, item = item, position = position, info = info)
         if (item != null) read(index = index, position = position)
     }
 
@@ -216,8 +233,8 @@ internal class PlayerEngine(
     }
 
     private fun reread() {
-        val next = voice.next ?: return
-        if (pieces != null) read(index = next.index, position = voice.nextPosition)
+        val position = voice.nextPosition ?: current.value.position
+        if (pieces != null) read(index = voice.next?.index ?: index, position = position)
         publish()
     }
 
@@ -226,19 +243,20 @@ internal class PlayerEngine(
         isWanted = true
         val isEnded = status == PlayerStatus.Ended
         val place = current.value.position.takeUnless { isEnded } ?: Duration.ZERO
-        if (pieces == null) return go(index = index.takeUnless { isEnded } ?: 0, position = place)
+        val isStarting = pieces == null
+        if (isStarting) go(index = index.takeUnless { isEnded } ?: 0, position = place)
         voice.resume()
-        status = PlayerStatus.Loading.takeIf { voice.isSilent } ?: PlayerStatus.Playing
-        publish()
+        if (isStarting) return
+        idle()
     }
 
     fun pause() {
         isWanted = false
-        voice.pause()
         val isHolding = status == PlayerStatus.Playing || status == PlayerStatus.Loading
         if (!isHolding) return
+        voice.pause()
         status = PlayerStatus.Paused
-        current.value = current.value.copy(status = status)
+        current.value = current.value.copy(status = status, isHeld = false)
     }
 
     fun seek(position: Duration) {
@@ -261,7 +279,9 @@ internal class PlayerEngine(
     }
 
     private companion object {
+        val noDevice: AudioFailure = AudioFailure(AudioFailureReason.NoDevice)
         val WAIT: Duration = 20.milliseconds
         val PATIENCE: Duration = 200.milliseconds
+        val REST: Duration = 2.seconds
     }
 }

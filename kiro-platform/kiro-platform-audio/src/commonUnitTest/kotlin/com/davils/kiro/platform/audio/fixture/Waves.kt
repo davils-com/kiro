@@ -36,6 +36,9 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 internal object Waves {
+    private const val MP3: Long = 85L
+    private const val EMPTY: Int = 16
+
     val format: AudioFormat = AudioFormat(sampleRate = 8_000, channels = 2)
 
     fun sine(frames: Int, start: Int = 0, frequency: Double = 400.0, format: AudioFormat = this.format): FloatArray =
@@ -59,6 +62,19 @@ internal object Waves {
 
     suspend fun sourceOf(samples: FloatArray, format: AudioFormat = this.format): MediaSource =
         mediaSourceOf(bytesOf(samples = samples, format = format))
+
+    fun foreign(): ByteArray = bytes {
+        latin("RIFF")
+        little(value = 52L, size = Bytes.WORD)
+        latin("WAVEfmt ")
+        little(value = 16L, size = Bytes.WORD)
+        listOf(MP3, 1L).forEach { value -> little(value = value, size = 2) }
+        repeat(2) { little(value = format.sampleRate.toLong(), size = Bytes.WORD) }
+        listOf(1L, 0L).forEach { value -> little(value = value, size = 2) }
+        latin("data")
+        little(value = 16L, size = Bytes.WORD)
+        skip(EMPTY)
+    }
 
     fun sourceOf(file: ByteArray): MediaSource = mediaSourceOf(ByteString(file))
 

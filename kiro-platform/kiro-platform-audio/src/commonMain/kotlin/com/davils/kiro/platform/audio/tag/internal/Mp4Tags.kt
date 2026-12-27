@@ -21,6 +21,8 @@ import com.davils.kiro.platform.audio.Limits
 import com.davils.kiro.platform.audio.decode.internal.ByteFeed
 import com.davils.kiro.platform.audio.decode.internal.big
 import com.davils.kiro.platform.audio.decode.internal.latin
+import com.davils.kiro.platform.audio.decode.internal.system.measure.AacConfig
+import com.davils.kiro.platform.audio.decode.internal.system.measure.names
 import com.davils.kiro.platform.audio.tag.AudioCover
 import com.davils.kiro.platform.audio.tag.AudioTag
 import com.davils.kiro.platform.audio.tag.AudioTags
@@ -31,13 +33,20 @@ internal class Mp4Tags private constructor(private val bytes: ByteArray) {
     private val texts = TagTexts()
     private var gapless = ""
 
-    private fun facts(): Mp4Facts {
+    private fun facts(position: Long): Mp4Facts {
         val tags = read()
         val sound = sound()
         val cut = sound?.let { track -> Mp4Cuts(boxes = boxes, gapless = gapless).of(track) }
         val codec = codecs[sound?.let(::sampleOf)]
         val fragments = Mp4Fragments.of(boxes = boxes, sound = sound)
-        return Mp4Facts(tags = tags, codec = codec, cut = cut, fragments = fragments)
+        return Mp4Facts(
+            tags = tags,
+            codec = codec,
+            cut = cut,
+            fragments = fragments,
+            layout = sound?.let(::layoutOf),
+            blank = sound?.let { track -> Mp4Edits(boxes).blankOf(track = track, position = position) },
+        )
     }
 
     private fun read(): AudioTags {
@@ -61,6 +70,12 @@ internal class Mp4Tags private constructor(private val bytes: ByteArray) {
         val table = boxes.inside(track, "mdia", "minf", "stbl", "stsd")
         val start = table?.run { (first + HEAD + WORD).takeIf { at -> at + WORD <= last + 1 } }
         return start?.let { at -> bytes.latin(index = at, size = WORD) }
+    }
+
+    private fun layoutOf(track: IntRange): Int? {
+        val table = boxes.inside(track, "mdia", "minf", "stbl", "stsd") ?: return null
+        val start = (table.first..table.last - WORD).firstOrNull { at -> bytes.names(at = at, name = "esds") }
+        return start?.let { at -> AacConfig.of(bytes = bytes, start = at + HEAD).layout }
     }
 
     private fun item(name: String, range: IntRange) {
@@ -129,7 +144,7 @@ internal class Mp4Tags private constructor(private val bytes: ByteArray) {
         )
 
         suspend fun of(feed: ByteFeed): Mp4Facts {
-            var found: Mp4Tags? = null
+            var found: Mp4Facts? = null
             var count = 0
             while (found == null && count < Limits.CHUNKS && feed.fill(LONG_HEAD)) {
                 val head = feed.array.copyOfRange(fromIndex = feed.offset, toIndex = feed.offset + LONG_HEAD)
@@ -140,12 +155,13 @@ internal class Mp4Tags private constructor(private val bytes: ByteArray) {
                 val isFound = head.latin(index = WORD, size = WORD) == "moov" && size <= Limits.TAG
                 if (isFound) {
                     feed.skip(headSize)
-                    found = Mp4Tags(feed.take(size.toInt() - headSize))
+                    val position = feed.position
+                    found = Mp4Tags(feed.take(size.toInt() - headSize)).facts(position)
                 }
                 feed.moveTo(feed.position.takeIf { isFound } ?: (feed.position + size))
                 count++
             }
-            return found?.facts() ?: Mp4Facts.None
+            return found ?: Mp4Facts.None
         }
     }
 }

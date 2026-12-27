@@ -226,6 +226,7 @@ public abstract interface class com/davils/kiro/platform/audio/output/AudioLine 
 	public abstract fun flush ()V
 	public abstract fun getFormat ()Lcom/davils/kiro/platform/audio/AudioFormat;
 	public abstract fun getPlayed ()J
+	public fun isHeld ()Z
 	public abstract fun pause ()V
 	public abstract fun resume ()V
 	public abstract fun write ([FLkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -315,10 +316,10 @@ public final class com/davils/kiro/platform/audio/play/PlayerItem {
 
 public final class com/davils/kiro/platform/audio/play/PlayerState {
 	public fun <init> ()V
-	public synthetic fun <init> (Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/audio/play/PlayerItem;JJLcom/davils/kiro/platform/audio/AudioInfo;Lcom/davils/kiro/platform/audio/AudioFailure;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/audio/play/PlayerItem;JJLcom/davils/kiro/platform/audio/AudioInfo;Lcom/davils/kiro/platform/audio/AudioFailure;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-A1NDRPo (Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/audio/play/PlayerItem;JJLcom/davils/kiro/platform/audio/AudioInfo;Lcom/davils/kiro/platform/audio/AudioFailure;)Lcom/davils/kiro/platform/audio/play/PlayerState;
-	public static synthetic fun copy-A1NDRPo$default (Lcom/davils/kiro/platform/audio/play/PlayerState;Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/audio/play/PlayerItem;JJLcom/davils/kiro/platform/audio/AudioInfo;Lcom/davils/kiro/platform/audio/AudioFailure;ILjava/lang/Object;)Lcom/davils/kiro/platform/audio/play/PlayerState;
+	public synthetic fun <init> (Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/audio/play/PlayerItem;JJLcom/davils/kiro/platform/audio/AudioInfo;Lcom/davils/kiro/platform/audio/AudioFailure;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/audio/play/PlayerItem;JJLcom/davils/kiro/platform/audio/AudioInfo;Lcom/davils/kiro/platform/audio/AudioFailure;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-DIOjvaQ (Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/audio/play/PlayerItem;JJLcom/davils/kiro/platform/audio/AudioInfo;Lcom/davils/kiro/platform/audio/AudioFailure;Z)Lcom/davils/kiro/platform/audio/play/PlayerState;
+	public static synthetic fun copy-DIOjvaQ$default (Lcom/davils/kiro/platform/audio/play/PlayerState;Lcom/davils/kiro/platform/audio/play/PlayerStatus;Lcom/davils/kiro/platform/audio/play/PlayerItem;JJLcom/davils/kiro/platform/audio/AudioInfo;Lcom/davils/kiro/platform/audio/AudioFailure;ZILjava/lang/Object;)Lcom/davils/kiro/platform/audio/play/PlayerState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBuffered-UwyO8pc ()J
 	public final fun getFailure ()Lcom/davils/kiro/platform/audio/AudioFailure;
@@ -327,6 +328,7 @@ public final class com/davils/kiro/platform/audio/play/PlayerState {
 	public final fun getPosition-UwyO8pc ()J
 	public final fun getStatus ()Lcom/davils/kiro/platform/audio/play/PlayerStatus;
 	public fun hashCode ()I
+	public final fun isHeld ()Z
 	public fun toString ()Ljava/lang/String;
 }
 

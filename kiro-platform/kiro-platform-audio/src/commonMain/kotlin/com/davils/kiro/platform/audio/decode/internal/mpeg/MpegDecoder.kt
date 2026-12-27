@@ -22,6 +22,7 @@ import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.AudioFormat
 import com.davils.kiro.platform.audio.AudioInfo
 import com.davils.kiro.platform.audio.decode.internal.AudioException
+import com.davils.kiro.platform.audio.decode.internal.Breath
 import com.davils.kiro.platform.audio.decode.internal.ByteFeed
 import com.davils.kiro.platform.audio.decode.internal.RawDecoder
 import com.davils.kiro.platform.audio.tag.AudioTags
@@ -53,7 +54,9 @@ internal class MpegDecoder private constructor(
         val known = (target / STRIDE).coerceAtMost(places.lastIndex.toLong())
         feed.moveTo(places[known.toInt()])
         index = known * STRIDE
+        val breath = Breath()
         while (index < target) {
+            breath.take()
             val head = stream.next() ?: break
             mark()
             feed.moveTo(feed.position + head.size)
@@ -100,10 +103,11 @@ internal class MpegDecoder private constructor(
 
         private fun trimOf(start: MpegStart): Long = (start.padding - (start.lead - start.delay)).coerceAtLeast(0L)
 
-        private fun lengthOf(frames: Long?, feed: ByteFeed, head: MpegHead): Duration? {
+        private suspend fun lengthOf(frames: Long?, feed: ByteFeed, head: MpegHead): Duration? {
             val exact = frames?.let { count -> (count.toDouble() / head.sampleRate).seconds }
-            val rest = feed.size?.let { size -> size - feed.position }
-            return exact ?: rest?.let { bytes -> (bytes / (head.bitRate * BYTE_RATE)).seconds }
+            if (exact != null) return exact
+            val rest = feed.size?.let { size -> size - feed.position - MpegTags.behind(feed) }
+            return rest?.let { bytes -> (bytes / (head.bitRate * BYTE_RATE)).seconds }
         }
     }
 }

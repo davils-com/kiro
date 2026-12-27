@@ -23,6 +23,7 @@ import com.davils.kiro.platform.audio.fixture.near
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.datatest.withTests
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -90,6 +91,23 @@ class AudioAnalyzerTest : FunSpec({
         left.mean.last() shouldBe 0f
     }
 
+    context("a sound is drawn in as many pieces as a long timeline needs") {
+        withTests(fine) { pieces ->
+            val frames = pieces * 2
+            val outline = outlineOf(samples = Waves.sine(frames), pieces = pieces)
+            val left = outline.channels[0]
+            left.mean shouldHaveSize pieces
+            left.highest.max().near(value = PEAK, reach = 0.001f)
+            left.lowest.min().near(value = -PEAK, reach = 0.001f)
+        }
+    }
+
+    test("more pieces than an outline can have are refused") {
+        val most = 1 shl 20
+        outlineOf(samples = Waves.sine(SECOND), pieces = most).channels[0].mean shouldHaveSize SECOND
+        shouldThrow<IllegalArgumentException> { outlineOf(samples = FloatArray(0), pieces = most + 1) }
+    }
+
     test("a short sound is drawn in fewer pieces, and an empty one in none") {
         val frames = 3
         outlineOf(samples = Waves.sine(frames), pieces = PIECES).channels[0].mean shouldHaveSize frames
@@ -98,6 +116,7 @@ class AudioAnalyzerTest : FunSpec({
     }
 }) {
     private companion object {
+        val fine: List<Int> = listOf(32_768, 46_341, 100_000)
         const val SECOND: Int = 8_000
         const val PEAK: Float = 0.5f
         const val QUIET: Float = -80f

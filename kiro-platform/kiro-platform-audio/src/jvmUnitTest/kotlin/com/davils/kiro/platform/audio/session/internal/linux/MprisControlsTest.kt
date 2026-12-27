@@ -294,6 +294,27 @@ class MprisControlsTest : FunSpec({
         }
     }
 
+    test("a player comes back with what it plays now after its connection ended") {
+        served {
+            drop()
+            states.value = Held.copy(now = Song.copy(title = "Snow"))
+            eventually(Within) { names shouldHaveSize 2 }
+            names.distinct() shouldHaveSize 1
+            eventually(Within) { metadata()[TITLE] shouldBe "Snow" }
+            player("Play").shouldBeDone()
+            commands.shouldContainExactly(MediaCommand.Play)
+            outcomes.shouldBeEmpty()
+        }
+    }
+
+    test("a player whose bus stays away ends") {
+        served {
+            isGone = true
+            drop()
+            eventually(Within) { outcomes.shouldContainExactly(true) }
+        }
+    }
+
     test("a system without a bus shows nothing") {
         val controls = MprisControls(environment = { null })
         controls.present(app = FakeSessionBus.App, states = flowOf(Held), onCommand = {}) shouldBe false

@@ -19,7 +19,7 @@ package com.davils.kiro.platform.audio.decode.internal.vorbis
 import com.davils.kiro.platform.audio.decode.internal.latin
 import com.davils.kiro.platform.audio.decode.internal.unsigned
 
-internal class VorbisSetup(packet: ByteArray, channels: Int) {
+internal class VorbisSetup(packet: ByteArray, channels: Int, chain: Allowance? = null) {
     val floors: List<Floor>
     val residues: List<Residue>
     val mappings: List<Mapping>
@@ -28,7 +28,7 @@ internal class VorbisSetup(packet: ByteArray, channels: Int) {
     init {
         ensure(isHead(packet = packet, kind = SETUP))
         val bits = PackedBits(bytes = packet, start = HEAD)
-        val allowance = Allowance()
+        val allowance = Allowance(whole = chain)
         val books = List(bits.bits(BYTE) + 1) { Codebook(bits = bits, allowance = allowance) }
         val times = List(bits.bits(COUNT_BITS) + 1) { bits.bits(SHORT) }
         ensure(times.all { time -> time == 0 })

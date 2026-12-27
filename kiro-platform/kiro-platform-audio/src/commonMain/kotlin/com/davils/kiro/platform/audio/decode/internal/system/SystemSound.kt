@@ -20,13 +20,20 @@ package com.davils.kiro.platform.audio.decode.internal.system
 
 import com.davils.kiro.platform.audio.AudioCodec
 import com.davils.kiro.platform.audio.AudioContainer
+import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.AudioFormat
+import com.davils.kiro.platform.audio.Limits
+import com.davils.kiro.platform.audio.decode.internal.AudioException
 import com.davils.kiro.platform.audio.decode.internal.ByteFeed
 import com.davils.kiro.platform.audio.decode.internal.latin
 import com.davils.kiro.platform.audio.decode.internal.ogg.OggStream
+import com.davils.kiro.platform.audio.decode.internal.system.measure.AacShape
+import com.davils.kiro.platform.audio.decode.internal.system.measure.AdtsFrames
+import com.davils.kiro.platform.audio.decode.internal.system.measure.measureOf
 import com.davils.kiro.platform.audio.source.MediaKind
 import com.davils.kiro.platform.audio.source.MediaReader
 import com.davils.kiro.platform.audio.tag.AudioTags
+import com.davils.kiro.platform.audio.tag.internal.Mp4Blank
 import com.davils.kiro.platform.audio.tag.internal.Mp4Cut
 import com.davils.kiro.platform.audio.tag.internal.Mp4Facts
 import com.davils.kiro.platform.audio.tag.internal.Mp4Fragments
@@ -46,6 +53,8 @@ internal class SystemSound private constructor(
     val codec: AudioCodec?,
     val tags: AudioTags,
     val cut: Mp4Cut?,
+    val isCentered: Boolean,
+    private val blank: Mp4Blank?,
     private val fragments: Mp4Fragments?,
 ) {
     fun lengthOf(told: Duration?): Duration? {
@@ -58,6 +67,21 @@ internal class SystemSound private constructor(
         val seconds = length?.toDouble(DurationUnit.SECONDS) ?: 0.0
         val frames = round(seconds * format.sampleRate).toLong()
         return frames.takeIf { count -> isExact && count > 0L }
+    }
+
+    suspend fun read(at: Long, into: ByteArray, offset: Int, length: Int): Int {
+        val count = reader.read(at = at, into = into, offset = offset, length = length)
+        blank?.clear(bytes = into, offset = offset, count = count, at = at)
+        return count
+    }
+
+    suspend fun wholeBytes(): ByteArray {
+        if (size > Limits.WINDOW) throw AudioException(AudioFailureReason.TooLarge)
+        val bytes = ByteFeed(reader).take(size.toInt())
+        blank?.clear(bytes = bytes, offset = 0, count = bytes.size, at = 0L)
+        val unpacked = measureOf(bytes = bytes, codec = codec).bytes
+        if (unpacked > Limits.UNPACKED) throw AudioException(AudioFailureReason.TooLarge)
+        return bytes
     }
 
     companion object {
@@ -83,6 +107,8 @@ internal class SystemSound private constructor(
 
         private suspend fun other(feed: ByteFeed, reader: MediaReader, size: Long, kind: MediaKind): SystemSound {
             val isMp4 = feed.array.latin(index = feed.offset + NAME, size = NAME) == "ftyp"
+            val end = feed.offset + feed.available
+            val layout = AdtsFrames.layoutOf(feed.array.copyOfRange(fromIndex = feed.offset, toIndex = end))
             val facts = Mp4Tags.takeIf { isMp4 }?.of(feed) ?: Mp4Facts.None
             return SystemSound(
                 reader = reader,
@@ -92,6 +118,8 @@ internal class SystemSound private constructor(
                 codec = facts.codec ?: AudioCodec.Aac.takeIf { kind == MediaKind.Adts },
                 tags = facts.tags,
                 cut = facts.cut,
+                isCentered = (layout ?: facts.layout) == AacShape.WITH_CENTER,
+                blank = facts.blank,
                 fragments = facts.fragments,
             )
         }
@@ -111,6 +139,8 @@ internal class SystemSound private constructor(
                 codec = codec,
                 tags = tags ?: AudioTags.None,
                 cut = null,
+                isCentered = false,
+                blank = null,
                 fragments = null,
             )
         }

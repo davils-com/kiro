@@ -17,8 +17,10 @@
 package com.davils.kiro.platform.audio.analyze
 
 import com.davils.kiro.platform.audio.AudioFailure
+import com.davils.kiro.platform.audio.Limits
 import com.davils.kiro.platform.audio.analyze.internal.OutlineBuilder
 import com.davils.kiro.platform.audio.decode.AudioDecoder
+import com.davils.kiro.platform.audio.decode.internal.Breath
 import com.davils.kiro.platform.audio.decode.internal.guarded
 import com.davils.kiro.platform.audio.decode.internal.orThrow
 import com.davils.kore.core.outcome.Outcome
@@ -28,15 +30,17 @@ import com.davils.kore.core.outcome.Outcome
  *
  * @param pieces the number of pieces to cut the sound into. A sound with fewer frames gives fewer.
  * @return the shape, or why the sound cannot be read.
- * @throws IllegalArgumentException if [pieces] is not positive.
+ * @throws IllegalArgumentException if [pieces] is not positive or more than 1,048,576.
  * @since 1.0.0
  */
 public suspend fun AudioDecoder.outline(pieces: Int): Outcome<SoundOutline, AudioFailure> {
-    require(pieces > 0) { "An outline needs a piece, not $pieces" }
+    require(pieces in 1..Limits.PIECES) { "An outline has between 1 and ${Limits.PIECES} pieces, not $pieces" }
     return guarded {
         val builder = OutlineBuilder(format = info.format, pieces = pieces)
+        val breath = Breath()
         var block = read().orThrow()
         while (block != null) {
+            breath.take()
             builder.add(block)
             block = read().orThrow()
         }

@@ -63,7 +63,7 @@ internal class Residue(bits: PackedBits, private val books: List<Codebook>) {
         val start = begin.coerceAtMost(size)
         val parts = (end.coerceAtMost(size) - start).coerceAtLeast(0) / partSize
         val perWord = books[classBook].dimensions
-        val kinds = List(lines.size) { IntArray(parts + perWord) }
+        val kinds = List(lines.size) { IntArray(parts) }
         for (stage in 0..<STAGES) {
             for (part in 0..<parts) {
                 val isWord = stage == 0 && part % perWord == 0
@@ -82,12 +82,19 @@ internal class Residue(bits: PackedBits, private val books: List<Codebook>) {
         val book = books[classBook]
         kinds.forEachIndexed { channel, kind ->
             if (!silent[channel]) {
-                var word = book.read(bits).coerceAtLeast(0)
-                for (index in book.dimensions - 1 downTo 0) {
-                    kind[start + index] = word % classes
-                    word /= classes
-                }
+                val word = book.read(bits).coerceAtLeast(0)
+                if (classes > 1) split(word = word, kind = kind, start = start, last = start + book.dimensions - 1)
             }
+        }
+    }
+
+    private fun split(word: Int, kind: IntArray, start: Int, last: Int) {
+        var rest = word
+        var place = last
+        while (rest > 0 && place >= start) {
+            if (place < kind.size) kind[place] = rest % classes
+            rest /= classes
+            place--
         }
     }
 

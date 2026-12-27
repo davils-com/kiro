@@ -33,10 +33,10 @@ import kotlin.time.Duration.Companion.seconds
 class SystemSoundTest : FunSpec({
     test("the head of a file tells its container and its codec") {
         kindOf(TONE) shouldBe (AudioContainer.Mp4 to AudioCodec.Aac)
-        kindOf("lossless.m4a") shouldBe (AudioContainer.Mp4 to AudioCodec.Alac)
+        kindOf(LOSSLESS) shouldBe (AudioContainer.Mp4 to AudioCodec.Alac)
         kindOf(OPUS) shouldBe (AudioContainer.Ogg to AudioCodec.Opus)
         kindOf("stereo.ogg") shouldBe (AudioContainer.Ogg to null)
-        kindOf("tone.aac") shouldBe (AudioContainer.Other to AudioCodec.Aac)
+        kindOf(BARE) shouldBe (AudioContainer.Other to AudioCodec.Aac)
         kindOf("plain.flac.wav") shouldBe (AudioContainer.Other to null)
     }
 
@@ -49,7 +49,7 @@ class SystemSoundTest : FunSpec({
         val frames = 2L * Waves.format.sampleRate
         framesOf(name = TONE, length = 2.seconds) shouldBe frames
         framesOf(name = TONE, length = null).shouldBeNull()
-        framesOf(name = "tone.aac", length = 2.seconds).shouldBeNull()
+        framesOf(name = BARE, length = 2.seconds).shouldBeNull()
         framesOf(name = FRAGMENTS, length = 2.seconds).shouldBeNull()
     }
 
@@ -59,18 +59,38 @@ class SystemSoundTest : FunSpec({
         listOf(null, Duration.ZERO).forEach { told -> lengthOf(name = TONE, told = told) shouldBe null }
     }
 
+    test("only a recording that broke off is read with an open end") {
+        listOf(TONE, FRAGMENTS, "broken.m4a").forEach { name ->
+            readOf(name).toList() shouldBe Sounds.bytesOf(name).toList()
+        }
+        val file = Sounds.bytesOf(CUT)
+        val read = readOf(CUT)
+        val changed = file.indices.filter { index -> file[index] != read[index] }
+        changed.all { index -> read[index] == 0.toByte() } shouldBe true
+        changed.size shouldBe 2
+    }
+
+    test("only four channels with one in the middle and one behind are placed") {
+        listOf("center.m4a", "center.aac").forEach { name -> soundOf(name).isCentered shouldBe true }
+        listOf(TONE, BARE, OPUS, LOSSLESS).forEach { name -> soundOf(name).isCentered shouldBe false }
+    }
+
     test("a file tells what its encoder put before and behind the sound") {
         cutOf(TONE) shouldBe (PRIMING to 200.milliseconds)
         cutOf("spectral.m4a") shouldBe (2 * PRIMING to 500.milliseconds)
-        cutOf("lossless.m4a") shouldBe (0L to 200.milliseconds)
+        cutOf(LOSSLESS) shouldBe (0L to 200.milliseconds)
         cutOf(FRAGMENTS) shouldBe (PRIMING to null)
         cutOf(OPUS).shouldBeNull()
     }
 }) {
     private companion object {
         const val TONE: String = "tone.m4a"
+        const val BARE: String = "tone.aac"
+        const val LOSSLESS: String = "lossless.m4a"
+        const val CUT: String = "cut.m4a"
         const val OPUS: String = "tone.opus"
         const val FRAGMENTS: String = "fragments.m4a"
+        const val PIECE: Int = 7
         const val PRIMING: Long = 2_112L
 
         val format: AudioFormat = AudioFormat(sampleRate = 44_100, channels = 2)
@@ -78,6 +98,20 @@ class SystemSoundTest : FunSpec({
         suspend fun soundOf(name: String): SystemSound {
             val source = Sounds.sourceOf(name)
             return source.open().use { reader -> SystemSound.of(reader).shouldNotBeNull() }
+        }
+
+        suspend fun readOf(name: String): ByteArray {
+            val source = Sounds.sourceOf(name)
+            return source.open().use { reader ->
+                val sound = SystemSound.of(reader).shouldNotBeNull()
+                val bytes = ByteArray(sound.size.toInt())
+                var place = 0
+                while (place < bytes.size) {
+                    val length = minOf(a = PIECE, b = bytes.size - place)
+                    place += sound.read(at = place.toLong(), into = bytes, offset = place, length = length)
+                }
+                bytes
+            }
         }
 
         suspend fun kindOf(name: String): Pair<AudioContainer, AudioCodec?> {

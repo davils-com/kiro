@@ -22,13 +22,17 @@ internal object Limits {
     const val HIGHEST_RATE: Int = 768_000
     const val WINDOW: Int = 32 * 1024 * 1024
     const val TAG: Int = 16 * 1024 * 1024
+    const val BLOCKS: Int = 128 * 1024 * 1024
     const val TEXT: Int = 64 * 1024
     const val TEXTS: Int = 1_000
     const val CHUNKS: Int = 1_000
     const val BOOKS: Int = 1 shl 19
+    const val CHAIN: Int = 1 shl 24
     const val PACKETS: Int = 1_024
     const val LOUDEST: Float = (1L shl 31).toFloat()
     const val SINK: Int = 512 * 1024 * 1024
     const val FILE: Long = 4L * 1024 * 1024 * 1024
     const val SEARCH: Int = 1024 * 1024
+    const val PIECES: Int = 1 shl 20
+    const val UNPACKED: Long = 1024L * 1024 * 1024
 }

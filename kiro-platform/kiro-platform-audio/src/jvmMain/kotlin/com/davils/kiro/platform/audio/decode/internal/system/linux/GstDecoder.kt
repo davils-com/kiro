@@ -18,8 +18,10 @@ package com.davils.kiro.platform.audio.decode.internal.system.linux
 
 import com.davils.kiro.platform.audio.AudioCodec
 import com.davils.kiro.platform.audio.AudioContainer
+import com.davils.kiro.platform.audio.AudioFailureReason
 import com.davils.kiro.platform.audio.AudioFormat
 import com.davils.kiro.platform.audio.AudioInfo
+import com.davils.kiro.platform.audio.decode.internal.AudioException
 import com.davils.kiro.platform.audio.decode.internal.RawDecoder
 import com.davils.kiro.platform.audio.decode.internal.formatOf
 import com.davils.kiro.platform.audio.decode.internal.system.Approach
@@ -50,6 +52,7 @@ internal class GstDecoder private constructor(
 ) : RawDecoder {
     private var waiting: FloatArray? = null
     private var waitingTime = 0L
+    private var firstTime = Duration.ZERO
     private var known: AudioInfo? = null
 
     override val info: AudioInfo get() = checkNotNull(known) { "The sound is not open" }
@@ -57,7 +60,8 @@ internal class GstDecoder private constructor(
     private suspend fun prepare(sound: SystemSound): Boolean {
         pipeline.start()
         val format = pull() ?: return false
-        val length = sound.lengthOf(pipeline.length())
+        firstTime = waitingTime.nanoseconds.coerceAtLeast(Duration.ZERO)
+        val length = sound.lengthOf(pipeline.length()?.minus(firstTime))
         known = AudioInfo(
             container = sound.container,
             codec = sound.codec ?: AudioCodec.Other,
@@ -75,9 +79,21 @@ internal class GstDecoder private constructor(
         while (format == null && !pipeline.isOver) {
             currentCoroutineContext().ensureActive()
             check(!source.isOverdue) { "GStreamer gives no sound" }
-            format = pipeline.take(::formatAndKeep)
+            format = taken()
+        }
+        val isOther = known != null && format != null && format != known?.format
+        if (isOther) {
+            waiting = null
+            throw AudioException(AudioFailureReason.Unsupported)
         }
         return format
+    }
+
+    private fun taken(): AudioFormat? {
+        val taken = isolated { pipeline.take(::formatAndKeep) }
+        val isUnknown = taken.isFailure && pipeline.isUnknown
+        if (isUnknown) throw AudioException(AudioFailureReason.Unsupported)
+        return taken.getOrThrow()
     }
 
     private fun formatAndKeep(sample: MemorySegment): AudioFormat {
@@ -120,7 +136,7 @@ internal class GstDecoder private constructor(
     }
 
     override suspend fun seek(frame: Long): Long = source.watched {
-        val near = Approach.of(frame = frame, format = info.format, first = Duration.ZERO, length = null)
+        val near = Approach.of(frame = frame, format = info.format, first = firstTime, length = null)
         go(near.takeIf { info.container != AudioContainer.Other } ?: Duration.ZERO)
         if (waiting == null) go(Duration.ZERO)
         waiting?.let { first -> startOf(first) } ?: frame
@@ -141,7 +157,8 @@ internal class GstDecoder private constructor(
     }
 
     private fun waitingFrame(): Long {
-        val seconds = waitingTime.nanoseconds.toDouble(DurationUnit.SECONDS)
+        val time = waitingTime.nanoseconds - firstTime
+        val seconds = time.toDouble(DurationUnit.SECONDS)
         return round(seconds * info.format.sampleRate).toLong()
     }
 

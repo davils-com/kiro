@@ -22,14 +22,16 @@ import com.davils.kiro.platform.audio.Limits
 import com.davils.kiro.platform.audio.decode.internal.AudioException
 import com.davils.kiro.platform.audio.decode.internal.ByteFeed
 import com.davils.kiro.platform.audio.decode.internal.RawDecoder
+import com.davils.kiro.platform.audio.decode.internal.vorbis.Allowance
 
 internal class OggChain(
     private val feed: ByteFeed,
     private val first: RawDecoder,
-    private val open: suspend (OggStream, ByteArray) -> RawDecoder,
+    private val open: suspend (OggStream, ByteArray, Allowance) -> RawDecoder,
 ) : RawDecoder {
     private var link = first
     private var count = 1
+    private var allowance = Allowance(Limits.CHAIN)
 
     override val info: AudioInfo get() = first.info
 
@@ -46,7 +48,7 @@ internal class OggChain(
         val [stream, head] = OggStream.after(feed) ?: return null
         count++
         if (count > Limits.CHUNKS) throw AudioException(AudioFailureReason.TooLarge, feed.position)
-        val found = open(stream, head)
+        val found = open(stream, head, allowance)
         val isAlike = found.info.format == first.info.format
         if (!isAlike) throw AudioException(AudioFailureReason.Unsupported, feed.position)
         return found
@@ -55,6 +57,7 @@ internal class OggChain(
     override suspend fun seek(frame: Long): Long {
         link = first
         count = 1
+        allowance = Allowance(Limits.CHAIN)
         return first.seek(frame)
     }
 }

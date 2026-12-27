@@ -24,8 +24,10 @@ import com.davils.kiro.platform.audio.decode.internal.ExactDecoder
 import com.davils.kiro.platform.audio.decode.internal.system.SystemSound
 import com.davils.kiro.platform.audio.decode.internal.system.systemDecoderOf
 import com.davils.kiro.platform.audio.fixture.FragileReader
+import com.davils.kiro.platform.audio.fixture.Heard
 import com.davils.kiro.platform.audio.fixture.Lure
 import com.davils.kiro.platform.audio.fixture.Sounds
+import com.davils.kiro.platform.audio.fixture.Waves
 import com.davils.kiro.platform.audio.fixture.isCodecTest
 import com.davils.kiro.platform.audio.output.internal.DesktopSystem
 import com.davils.kiro.platform.audio.source.mediaSourceOf
@@ -91,15 +93,16 @@ class SystemCodecTest : FunSpec({
     }
 
     test("a place in the sound is exact").config(enabled = isCodecTest) {
-        val whole = sound(LOSSLESS).samples
-        open(LOSSLESS).use { decoder ->
-            val places = listOf(5_000, 0, 4_097, 8_819)
-            places.forEach { place ->
-                val moved = decoder.seek(place.toLong())
-                moved.getOrNull().shouldNotBeNull()
-                Sounds.rest(decoder).toList() shouldBe whole.drop(place * 2)
-            }
-        }
+        isExact(LOSSLESS)
+    }
+
+    test("a place in a sound that begins late counts from its first frame").config(enabled = isCodecTest) {
+        isExact(LATE)
+        sound(LATE).samples shouldBe sound(LOSSLESS).samples
+    }
+
+    test("the silence before a sound does not count for its length").config(enabled = isCodecTest && !isWindows) {
+        open(LATE).use { decoder -> decoder.info.frames shouldBe FRAMES }
     }
 
     test("a sound in fragments is heard to its end or not opened at all").config(enabled = isCodecTest) {
@@ -124,6 +127,33 @@ class SystemCodecTest : FunSpec({
                 }
             }
         }
+    }
+
+    test("a recording that broke off is heard to its end").config(enabled = isCodecTest && !isWindows) {
+        (sound("cut.m4a").seconds >= 1.0) shouldBe true
+    }
+
+    test("a channel in the middle stays in the middle").config(enabled = isCodecTest) {
+        listOf("center.m4a", "center.aac").forEach { name ->
+            val sound = sound(name)
+            withClue(name) {
+                sound.info.format.channels shouldBe places.size
+                places.forEachIndexed { channel, pitch ->
+                    sound.pitchOf(channel) shouldBe (pitch plusOrMinus pitch * TUNING)
+                }
+            }
+        }
+    }
+
+    test("a sound that changes its shape ends with a failure").config(enabled = isCodecTest) {
+        val file = Sounds.bytesOf("tone.aac") + Sounds.bytesOf("center.aac")
+        val heard = Heard.of(file = file, isAskingSystem = true)
+        (heard.reason in changed) shouldBe true
+    }
+
+    test("a codec the system does not know is not supported").config(enabled = isCodecTest) {
+        val opened = AudioDecoders().open(Waves.sourceOf(Waves.foreign()))
+        opened.failureOrNull()?.reason shouldBe AudioFailureReason.Unsupported
     }
 
     test("a source that breaks while the system reads is unreadable, not damaged").config(enabled = isCodecTest) {
@@ -162,8 +192,14 @@ class SystemCodecTest : FunSpec({
         const val OPUS_RATE: Int = 48_000
         const val OPUS: String = "tone.opus"
         const val LOSSLESS: String = "lossless.m4a"
+        const val LATE: String = "late.m4a"
+        const val FRAMES: Long = 8_820L
         const val FRAGMENTS: String = "fragments.m4a"
         const val PLAIN: String = "plain.flac.wav"
+
+        val places: List<Double> = listOf(600.0, 900.0, 300.0, 1_200.0, 1_200.0)
+        val exact: List<Int> = listOf(5_000, 0, 4_097, 8_819)
+        val changed: Set<AudioFailureReason> = setOf(AudioFailureReason.Unsupported, AudioFailureReason.Damaged)
 
         val isWindows: Boolean = DesktopSystem.current == DesktopSystem.Windows
 
@@ -171,6 +207,17 @@ class SystemCodecTest : FunSpec({
             val reader = Sounds.sourceOf(name).open()
             val sound = SystemSound.of(reader).shouldNotBeNull()
             return ExactDecoder(raw = systemDecoderOf(sound).shouldNotBeNull(), reader = reader)
+        }
+
+        suspend fun isExact(name: String) {
+            val whole = sound(name).samples
+            open(name).use { decoder ->
+                exact.forEach { place ->
+                    val moved = decoder.seek(place.toLong())
+                    moved.getOrNull().shouldNotBeNull()
+                    withClue("$name at $place") { Sounds.rest(decoder).toList() shouldBe whole.drop(place * 2) }
+                }
+            }
         }
 
         suspend fun sound(name: String): Sounds = open(name).use { decoder -> Sounds.of(decoder) }

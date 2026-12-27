@@ -42,14 +42,17 @@ internal class SpectralFloor(bits: PackedBits, private val books: List<Codebook>
         val choice = bits.bits(bitsFor(choices.size))
         ensure(choice < choices.size)
         val book = books[choices[choice]]
-        val factors = FloatArray(order + book.dimensions)
+        val factors = FloatArray(order)
         var count = 0
         while (count < order && !bits.isOver) {
             val entry = book.read(bits)
             val last = factors.getOrNull(count - 1) ?: 0f
-            if (entry != PrefixTree.NOTHING) book.add(entry = entry, into = factors, start = count, stride = 1)
-            for (index in count..<count + book.dimensions) factors[index] += last
-            count += book.dimensions
+            val taken = minOf(a = book.dimensions, b = order - count)
+            if (entry != PrefixTree.NOTHING) {
+                book.add(entry = entry, into = factors, start = count, stride = 1, count = taken)
+            }
+            for (index in count..<count + taken) factors[index] += last
+            count += taken
         }
         val curve = FloorCurve { lines, size -> draw(height = height, factors = factors, lines = lines, size = size) }
         return curve.takeUnless { bits.isOver }

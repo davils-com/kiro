@@ -62,7 +62,10 @@ internal object TinyVorbis {
         return headOf(SETUP) + content
     }
 
-    fun setup(lowest: Long, step: Long): ByteArray = setupOf(2) {
+    fun setup(lowest: Long, step: Long, more: Int = 0, extra: PackedWriter.() -> Unit = {}): ByteArray =
+        setupOf(2 + more) { body(lowest = lowest, step = step, extra = extra) }
+
+    private fun PackedWriter.body(lowest: Long, step: Long, extra: PackedWriter.() -> Unit) {
         plainBook()
         bits(value = 0L, count = 4)
         plainBook()
@@ -72,6 +75,7 @@ internal object TinyVorbis {
         bits(value = 0L, count = 4)
         bits(value = 0L, count = 1)
         bits(value = 2L, count = 2)
+        extra()
         bits(value = 0L, count = 6 + 16)
         floor()
         residue()
@@ -80,16 +84,16 @@ internal object TinyVorbis {
         bits(value = 1L, count = 1)
     }
 
-    private fun PackedWriter.plainBook() {
+    fun PackedWriter.plainBook(dimensions: Long = 1L) {
         bits(value = MARK, count = 24)
-        bits(value = 1L, count = 16)
+        bits(value = dimensions, count = 16)
         bits(value = 2L, count = 24)
         bits(value = 0L, count = 1 + 1 + 5 + 5)
     }
 
-    fun PackedWriter.evenBook(entries: Long, size: Long) {
+    fun PackedWriter.evenBook(entries: Long, size: Long, dimensions: Long = 1L) {
         bits(value = MARK, count = 24)
-        bits(value = 1L, count = 16)
+        bits(value = dimensions, count = 16)
         bits(value = entries, count = 24)
         bits(value = 1L, count = 1)
         bits(value = size - 1, count = 5)

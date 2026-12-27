@@ -19,6 +19,8 @@ package com.davils.kiro.platform.audio.output
 import com.davils.kiro.platform.audio.fixture.FakeOutput
 import com.davils.kiro.platform.audio.fixture.Waves
 import com.davils.kiro.platform.audio.output.internal.FallbackOutput
+import com.davils.kiro.platform.audio.output.internal.JavaSoundOutput
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -42,5 +44,13 @@ class FallbackOutputTest : FunSpec({
         output.open(format = Waves.format).close()
         second.lines shouldHaveSize 1
         output.devices() shouldBe second.devices()
+    }
+
+    test("a chosen device that is not here is not replaced by the usual one") {
+        val first = FakeOutput(TestTimeSource())
+        first.isMissing = true
+        val output = FallbackOutput(first = first, second = JavaSoundOutput())
+        val chosen = AudioDevice(id = "a device that nobody has", name = "Headset")
+        val _ = shouldThrow<IllegalStateException> { output.open(format = Waves.format, device = chosen).close() }
     }
 })

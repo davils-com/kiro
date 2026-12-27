@@ -49,8 +49,13 @@ internal class MprisService(
         Mpris.PEER to { call -> done.takeIf { call.member == "Ping" } },
     )
 
-    suspend fun start(scope: CoroutineScope, name: String): Boolean {
-        connection.listen(scope = scope, onCall = { call -> hear(scope, call) }, onSignal = DbusMessage::closeFds)
+    suspend fun start(scope: CoroutineScope, name: String, onLost: () -> Unit): Boolean {
+        connection.listen(
+            scope = scope,
+            onCall = { call -> hear(scope, call) },
+            onClosed = onLost,
+            onSignal = DbusMessage::closeFds,
+        )
         if (connection.call(bus(member = "Hello")) == null) return false
         val request = bus(member = "RequestName", signature = "su") {
             string(name)

@@ -23,6 +23,7 @@ import com.davils.kiro.platform.audio.AudioInfo
 import com.davils.kiro.platform.audio.decode.internal.AudioException
 import com.davils.kiro.platform.audio.decode.internal.ByteFeed
 import com.davils.kiro.platform.audio.decode.internal.RawDecoder
+import com.davils.kore.core.failure.isolated
 
 internal class FlacDecoder private constructor(
     override val info: AudioInfo,
@@ -30,6 +31,7 @@ internal class FlacDecoder private constructor(
     private val shape: FlacShape,
 ) : RawDecoder {
     private val frame = FlacFrame(shape)
+    private val probe = FlacFrame(shape)
     private val first = feed.position
 
     override suspend fun next(): FloatArray? {
@@ -79,15 +81,24 @@ internal class FlacDecoder private constructor(
         feed.moveTo(position)
         var searched = 0
         while (searched <= shape.largestFrame * 2 && (feed.fill(FlacHead.LARGEST) || feed.available >= SMALLEST)) {
-            if (feed[0] == SYNC) {
-                val end = feed.offset + feed.available
-                val head = FlacHead.of(bytes = feed.array, start = feed.offset, end = end, shape = shape)
-                if (head != null) return head
-            }
+            val head = feed.takeIf { bytes -> bytes[0] == SYNC }?.let { head() }
+            if (head != null && isWhole()) return head
             feed.skip(1)
             searched++
         }
         return null
+    }
+
+    private fun head(): FlacHead? {
+        val end = feed.offset + feed.available
+        return FlacHead.of(bytes = feed.array, start = feed.offset, end = end, shape = shape)
+    }
+
+    private suspend fun isWhole(): Boolean {
+        val _ = feed.fill(shape.largestFrame)
+        val start = feed.offset
+        val tried = isolated { probe.decode(bytes = feed.array, start = start, end = start + feed.available) }
+        return tried.getOrNull() != null
     }
 
     companion object {

@@ -35,8 +35,8 @@ internal class Id3Reader private constructor(private val bytes: ByteArray, priva
             val name = bytes.latin(index = at, size = nameSize)
             val size = sizeAt(at + nameSize)
             val body = at + headSize
+            if (size !in 0..bytes.size - body) break
             val end = body + size
-            if (size < 0 || end > bytes.size) break
             frame(name = name, flags = flagsAt(at), body = bytes.copyOfRange(fromIndex = body, toIndex = end))
             at = end
             count++

@@ -19,8 +19,15 @@ package com.davils.kiro.platform.audio.tag.internal
 import com.davils.kiro.platform.audio.AudioCodec
 import com.davils.kiro.platform.audio.tag.AudioTags
 
-internal class Mp4Facts(val tags: AudioTags, val codec: AudioCodec?, val cut: Mp4Cut?, val fragments: Mp4Fragments?) {
+internal class Mp4Facts(
+    val tags: AudioTags,
+    val codec: AudioCodec? = null,
+    val cut: Mp4Cut? = null,
+    val fragments: Mp4Fragments? = null,
+    val layout: Int? = null,
+    val blank: Mp4Blank? = null,
+) {
     companion object {
-        val None: Mp4Facts = Mp4Facts(tags = AudioTags.None, codec = null, cut = null, fragments = null)
+        val None: Mp4Facts = Mp4Facts(AudioTags.None)
     }
 }
