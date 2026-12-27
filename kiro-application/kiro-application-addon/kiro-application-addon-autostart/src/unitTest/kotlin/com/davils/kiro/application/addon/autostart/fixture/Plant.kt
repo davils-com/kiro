@@ -30,6 +30,8 @@ import com.davils.kiro.application.addon.autostart.AutostartBuilder
 import com.davils.kiro.application.addon.autostart.AutostartControl
 import com.davils.kiro.application.addon.autostart.AutostartEvent
 import com.davils.kiro.application.addon.autostart.config.autostart
+import com.davils.kiro.application.addon.autostart.internal.AutostartOverlay
+import com.davils.kiro.application.addon.autostart.internal.AutostartOverlays
 import com.davils.kiro.application.addon.autostart.internal.AutostartPlatform
 import com.davils.kiro.application.addon.autostart.internal.LinuxPlatform
 import com.davils.kiro.application.addon.config.Config
@@ -58,6 +60,7 @@ internal const val POLICY: String = "policy://autostart.yaml"
 internal class Plant(
     val inspection: FakeInspection = FakeInspection(),
     platform: AutostartPlatform? = null,
+    private val overlay: AutostartOverlay? = null,
 ) {
     private val providers: Map<String, BrokenProvider> = SCHEMES.associateWith { _ -> BrokenProvider() }
     private val published: MutableStateFlow<List<AutostartEvent>> = MutableStateFlow(emptyList())
@@ -94,6 +97,7 @@ internal class Plant(
     ): Application {
         val recording = createAddon(id = "com.acme.recording") {
             extend(ApplicationLoggings, logging)
+            overlay?.let { told -> extend(AutostartOverlays, told) }
             subscribe(AutostartEvent.TOPIC) { envelope -> published.update { current -> current + envelope.payload } }
             start { logging }
         }
@@ -109,7 +113,7 @@ internal class Plant(
                     isStorageMounted = false
                     katalog { mounted(hasAutostart = hasAutostart, isWritable = false) }
                 }
-                if (isConfigured) {
+                if (isConfigured && overlay == null) {
                     install(Config) {
                         environment = environment { layer(emptyMap()) }
                         autostart()

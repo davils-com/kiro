@@ -111,23 +111,25 @@ internal class AutostartSession(
     }
 
     private suspend fun reconcile() {
-        guard.withLock {
-            val found = reconciler
-            val known = entry
-            val told = overlay()?.run { desire.value }
-            val desire = told.takeUnless { wish -> wish == settled }
-            if (found == null || known == null || desire == null) return
-            val isFirst = settled == null
-            settled = desire
-            val isWanted = desire.resolved(configuration.isEnabledByDefault)
-            val reading = known.read()
-            val isUnasked = isFirst && !isWanted && desire.isPolicyOn == null && desire.isWished == null
-            if (isUnasked && reading == Reading.Unknown) return show(AutostartState.Disabled)
-            val result = found.settle(reading = reading, isWanted = isWanted, isForced = desire.isPolicyOn == true)
-            if (result.isTampered) telemetry.tampered()
-            if (result.isChanged && !result.isTampered) telemetry.repaired()
-            show(result.state)
-        }
+        guard.withLock { reconciled() }
+    }
+
+    private suspend fun reconciled() {
+        val found = reconciler
+        val known = entry
+        val told = overlay()?.run { desire.value }
+        val desire = told.takeUnless { wish -> wish == settled }
+        if (found == null || known == null || desire == null) return
+        val isFirst = settled == null
+        settled = desire
+        val isWanted = desire.resolved(configuration.isEnabledByDefault)
+        val reading = known.read()
+        val isUnasked = isFirst && !isWanted && desire.isPolicyOn == null && desire.isWished == null
+        if (isUnasked && reading == Reading.Unknown) return show(AutostartState.Disabled)
+        val result = found.settle(reading = reading, isWanted = isWanted, isForced = desire.isPolicyOn == true)
+        if (result.isTampered) telemetry.tampered()
+        if (result.isChanged && !result.isTampered) telemetry.repaired()
+        show(result.state)
     }
 
     private suspend fun changed(isWished: Boolean): AutostartResult {
@@ -143,12 +145,16 @@ internal class AutostartSession(
 
     private suspend fun applied(isWished: Boolean): AutostartRefusal? {
         overlay()?.run { follow.get()() }
+        if (settled == null) reconciled()
         val change = changeOf(isWished)
-        val desire = change?.run { overlay.desire.value }
-        if (change == null || desire == null) return AutostartRefusal.System
-        val refusal = AutostartRefusal.Locked.takeIf { desire.isLocked }
-            ?: AutostartRefusal.Policy.takeIf { desire.isPolicyOn == !isWished }
-        return refusal ?: carried(change)
+        if (change == null || change.overlay.desire.value == null) return AutostartRefusal.System
+        return refusalOf(change) ?: carried(change)
+    }
+
+    private fun refusalOf(change: Change): AutostartRefusal? {
+        val desire = change.overlay.desire.value
+        return AutostartRefusal.Locked.takeIf { desire?.isLocked == true }
+            ?: AutostartRefusal.Policy.takeIf { desire?.isPolicyOn == !change.isWished }
     }
 
     private fun overlay(): AutostartOverlay? {
@@ -178,7 +184,7 @@ internal class AutostartSession(
             return AutostartRefusal.System.takeIf { change.isPolicyOn == null } ?: settled(change, reading)
         }
         val before = settled
-        val refusal = settled(change, reading)
+        val refusal = refusalOf(change) ?: settled(change, reading)
         if (refusal != null) {
             settled = before
             if (!kept.takeBack()) telemetry.wishLeft()
