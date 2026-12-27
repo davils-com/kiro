@@ -50,6 +50,10 @@ private const val OPENED: String = "The system tells and does what its platform 
 
 private const val GONE: String = "The bus of the system is gone, so its events are missing until it is back"
 
+private const val CHANGED: String = "What the system tells and does changed"
+
+private const val UNOPENED: String = "A source of the system could not be opened, so its events are missing"
+
 private val QUIET: SystemBuilder.() -> Unit = { detectorInterval = 1.minutes }
 
 class SystemTest : FunSpec({
@@ -154,6 +158,46 @@ class SystemTest : FunSpec({
             locale.region shouldBe "AT"
             "$locale" shouldBe "LocaleChanged(source=Os, locales=2)"
             plant.events.size shouldBe 1
+            application.stop()
+        }
+    }
+
+    test("hands out every language of the system from the start on and after a change") {
+        scoped { scope ->
+            val start = LocaleReading(languages = listOf("ca-ES", "es-ES", "not a tag", "en"), region = "ES")
+            val plant = Plant(FakePlatform(locale = start))
+            val application = plant.started(scope) {
+                QUIET()
+                ignore(SystemEventKind.Locale)
+            }
+            val session = application.system
+            session.locales.value shouldBe listOf("ca-ES", "es-ES", "en").map(LanguageTag::of)
+            plant.platform.sink().localeChanged(LocaleReading(languages = listOf("de", "en"), region = "DE"))
+            session.locales.first { found -> found.first() == LanguageTag.of("de") }.size shouldBe 2
+            plant.events.none { event -> event is SystemEvent.LocaleChanged } shouldBe true
+            application.stop()
+            val silent = Plant(FakePlatform(locale = null))
+            val other = silent.started(scope, describe = QUIET)
+            other.system.locales.value shouldBe emptyList()
+            other.stop()
+        }
+    }
+
+    test("logs what the platform could not open and what it no longer does") {
+        scoped { scope ->
+            val plant = Plant()
+            val application = plant.started(scope, describe = QUIET)
+            val sink = plant.platform.sink()
+            sink.unavailable(SystemCapability.NetworkEvents, IllegalStateException("The source is gone"))
+            sink.unavailable(SystemCapability.LockEvents, cause = null)
+            sink.capabilitiesChanged()
+            plant.platform.capabilities = ALL_NATIVE - SystemCapability.NetworkEvents
+            sink.capabilitiesChanged()
+            eventually { CHANGED in plant.logging.messages }
+            val missing = plant.logging.fieldsOf(UNOPENED)
+            missing.map { fields -> fields["capability"] } shouldBe listOf("NetworkEvents", "LockEvents")
+            missing.first()["cause"] shouldBe "IllegalStateException"
+            plant.logging.messages.count { message -> message == CHANGED } shouldBe 1
             application.stop()
         }
     }

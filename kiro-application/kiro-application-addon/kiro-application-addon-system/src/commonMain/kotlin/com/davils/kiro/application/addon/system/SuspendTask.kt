@@ -21,7 +21,9 @@ import kotlin.time.Duration
 /**
  * Work that an addon does before the system sleeps, contributed through [SuspendTasks]. The tasks run at once and
  * each within its budget and the deadline of the system, whichever ends first; one that overruns is cancelled, and
- * the sleep is let go when every task ended or the deadline passed.
+ * the sleep is let go when every task ended or the deadline passed. A task that does not follow its cancellation,
+ * such as one that blocks its thread, is left behind and does not begin again before its earlier run ended. Work that
+ * blocks belongs on a dispatcher for it, so that it takes no thread the others need.
  *
  * Immutable and thread-safe.
  *

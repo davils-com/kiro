@@ -97,6 +97,7 @@ public final class com/davils/kiro/application/addon/system/Limits {
 	public final fun getDEFAULT_DETECTOR_TOLERANCE-UwyO8pc ()J
 	public final fun getDEFAULT_MAX_INHIBITION-UwyO8pc ()J
 	public final fun getDETECTOR_RESUME_GAP-UwyO8pc ()J
+	public final fun getGAP_MEMORY-UwyO8pc ()J
 	public final fun getMAX_DETECTOR_INTERVAL-UwyO8pc ()J
 	public final fun getMAX_DETECTOR_TOLERANCE-UwyO8pc ()J
 	public final fun getMAX_INHIBITION-UwyO8pc ()J
@@ -303,6 +304,7 @@ public abstract interface class com/davils/kiro/application/addon/system/SystemS
 	public abstract fun getCapabilities ()Ljava/util/Set;
 	public abstract fun getConnectivity ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getEvents ()Lkotlinx/coroutines/flow/Flow;
+	public fun getLocales ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun inhibit-3e8MkvY (Ljava/lang/String;Lcom/davils/kiro/application/addon/system/Inhibition;Lcom/davils/kiro/application/addon/system/InhibitReason;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

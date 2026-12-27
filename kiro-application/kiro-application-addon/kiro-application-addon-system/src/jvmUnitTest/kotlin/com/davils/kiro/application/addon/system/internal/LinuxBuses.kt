@@ -27,7 +27,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val SANDBOX: String = "FLATPAK_ID"
 
@@ -40,6 +42,7 @@ internal class LinuxBuses(
     sandbox: String? = null,
     sessionId: String? = null,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val timeout: Duration = 3.seconds,
 ) : AutoCloseable {
     private val variables: Map<String, String?> = mapOf(SANDBOX to sandbox, "XDG_SESSION_ID" to sessionId)
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -55,6 +58,7 @@ internal class LinuxBuses(
             environment = { name -> session.environment(name) ?: variables[name] },
             connector = system.connector(scope),
             processId = PROCESS,
+            timeout = timeout,
             firstWait = 50.milliseconds,
         )
         return platform.open(sink, scope, "plant")

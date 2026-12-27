@@ -25,7 +25,6 @@ internal const val SCREEN: String = "screen"
 
 internal class FakePage(
     override val isPresent: Boolean = true,
-    override val hasLifecycle: Boolean = true,
     override val hasNetwork: Boolean = true,
     override val hasWakeLock: Boolean = true,
 ) : BrowserPage {

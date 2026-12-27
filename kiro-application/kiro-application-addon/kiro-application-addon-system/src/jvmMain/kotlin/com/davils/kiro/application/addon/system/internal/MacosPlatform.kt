@@ -27,6 +27,7 @@ import com.davils.kiro.platform.foreign.macos.PowerMessage
 import com.davils.kiro.platform.foreign.macos.PowerRegistration
 import com.davils.kiro.platform.foreign.macos.SleepAssertion
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
@@ -45,7 +46,7 @@ internal class MacosPlatform(
     private val deadline: Duration = SLEEP_DEADLINE,
 ) : SystemPlatform {
     override suspend fun open(sink: SystemSink, scope: CoroutineScope, holder: String): PlatformSource {
-        val opened = Opened()
+        val opened = Opened(sink)
         return opened.orClosed { source(sink, opened) }
     }
 
@@ -54,14 +55,15 @@ internal class MacosPlatform(
     @Suppress("MissingUseCall")
     private fun source(sink: SystemSink, opened: Opened): PlatformSource {
         val registration = AtomicReference<PowerRegistration?>()
-        val power = system.followPower { message, notification ->
-            told(sink = sink, registration = registration, message = message, notification = notification)
+        val power = opened.add(SystemCapability.SuspendEvents, SystemCapability.SuspendDelay) {
+            system.followPower { message, notification ->
+                told(sink = sink, registration = registration, message = message, notification = notification)
+            }
         }
         registration.set(power)
-        opened.add(power, SystemCapability.SuspendEvents, SystemCapability.SuspendDelay)
         observe(opened, sink)
-        opened.add(system.followNetwork { path -> network(sink, path) }, SystemCapability.NetworkEvents)
-        val probe = system.preventSleep(SleepAssertion.IdleSystemSleep, PROBE)
+        val _ = opened.add(SystemCapability.NetworkEvents) { system.followNetwork { path -> network(sink, path) } }
+        val probe = isolated { system.preventSleep(SleepAssertion.IdleSystemSleep, PROBE) }.getOrNull()
         probe?.close()
         if (probe != null) opened.claim(SystemCapability.InhibitSleep, SystemCapability.InhibitIdle)
         if (probe != null) opened.claim(SystemCapability.InhibitDisplay)
@@ -84,14 +86,14 @@ internal class MacosPlatform(
             MacosNotification.Languages to locale,
         )
         val readable = mapOf(
-            SystemCapability.TimeZoneEvents to (system.timeZone() != null),
-            SystemCapability.LocaleEvents to (system.locale() != null),
+            SystemCapability.TimeZoneEvents to (isolated(system::timeZone).getOrNull() != null),
+            SystemCapability.LocaleEvents to (isolated(system::locale).getOrNull() != null),
         )
         actions.forEach { [notification, action] ->
             val isReadable = readable[notification.capability] ?: true
-            val observed = system.observe(notification.center, notification.notification, action)
-            opened.add(observed.takeIf { isReadable }, notification.capability)
-            if (!isReadable) observed?.close()
+            val _ = opened.add(notification.capability) {
+                notification.takeIf { isReadable }?.run { system.observe(center, this.notification, action) }
+            }
         }
     }
 

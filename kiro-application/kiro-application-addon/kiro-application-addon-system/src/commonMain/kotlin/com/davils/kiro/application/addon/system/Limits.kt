@@ -115,6 +115,14 @@ public object Limits {
     public val DEDUPE_WINDOW: Duration = 10.seconds
 
     /**
+     * How long the health stays degraded after a change the system did not tell or a signal that was left out, unless
+     * the system tells such a change earlier.
+     *
+     * @since 1.0.0
+     */
+    public val GAP_MEMORY: Duration = 10.minutes
+
+    /**
      * The longest budget of a [SuspendTask].
      *
      * @since 1.0.0

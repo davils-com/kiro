@@ -39,6 +39,8 @@ internal object Buses {
         write = write,
     )
 
+    fun matching(rule: String): DbusCall = bus(member = "AddMatch", signature = "s") { string(rule) }
+
     suspend fun ownerOf(connection: DbusConnection, name: String): String? {
         val reply = connection.call(bus(member = "GetNameOwner", signature = "s") { string(name) }) ?: return null
         return read(reply) { reader().string() }

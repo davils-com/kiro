@@ -38,7 +38,6 @@ private suspend fun followed(scope: CoroutineScope) {
     val sink = PageSink()
     val source = BrowserPlatform(page).open(sink, scope, HOLDER)
     source.capabilities shouldBe setOf(
-        SystemCapability.SuspendEvents,
         SystemCapability.NetworkEvents,
         SystemCapability.LocaleEvents,
         SystemCapability.TimeZoneEvents,
@@ -63,8 +62,6 @@ private suspend fun followed(scope: CoroutineScope) {
     page.fire(PageTarget.Window, "pagehide")
     sink.calls shouldBe listOf(
         "connectivity:Online:false",
-        "suspending:none",
-        "resumed",
         "connectivity:Offline:true",
         "connectivity:Unknown:none",
         "locale:[fr-FR]",
@@ -81,7 +78,7 @@ private suspend fun followed(scope: CoroutineScope) {
 private suspend fun bare(scope: CoroutineScope) {
     val sink = PageSink()
     BrowserPlatform(FakePage(isPresent = false)).open(sink, scope, HOLDER).capabilities shouldBe emptySet()
-    val bare = FakePage(hasLifecycle = false, hasNetwork = false, hasWakeLock = false)
+    val bare = FakePage(hasNetwork = false, hasWakeLock = false)
     bare.isBroken = true
     val source = BrowserPlatform(bare).open(sink, scope, HOLDER)
     source.capabilities shouldBe setOf(
@@ -94,7 +91,7 @@ private suspend fun bare(scope: CoroutineScope) {
 }
 
 class BrowserTest : FunSpec({
-    test("follows the page lifecycle, the network, the languages, the zone and the end of the page") {
+    test("follows the network, the languages, the zone and the end of the page, but takes no freeze for a sleep") {
         scoped { scope -> followed(scope) }
     }
 

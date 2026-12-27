@@ -19,8 +19,6 @@ package com.davils.kiro.application.addon.system.internal
 import com.davils.kiro.application.addon.system.SystemCapability
 
 internal enum class PageEvent(val target: PageTarget, val type: String, val capability: SystemCapability) {
-    Freeze(PageTarget.Document, "freeze", SystemCapability.SuspendEvents),
-    Resume(PageTarget.Document, "resume", SystemCapability.SuspendEvents),
     Online(PageTarget.Window, "online", SystemCapability.NetworkEvents),
     Offline(PageTarget.Window, "offline", SystemCapability.NetworkEvents),
     ConnectionChange(PageTarget.Connection, "change", SystemCapability.NetworkEvents),

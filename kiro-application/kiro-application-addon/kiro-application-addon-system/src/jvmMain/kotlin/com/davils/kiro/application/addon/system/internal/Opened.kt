@@ -17,19 +17,23 @@
 package com.davils.kiro.application.addon.system.internal
 
 import com.davils.kiro.application.addon.system.SystemCapability
+import com.davils.kore.core.failure.isolated
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
-internal class Opened {
+internal class Opened(private val sink: SystemSink) {
     private val closeables: MutableList<AutoCloseable> = CopyOnWriteArrayList()
     private val claimed: MutableSet<SystemCapability> = ConcurrentHashMap.newKeySet()
 
     val capabilities: Set<SystemCapability> get() = claimed.toSet()
 
-    fun add(closeable: AutoCloseable?, vararg capabilities: SystemCapability) {
-        val found = closeable ?: return
+    fun <T : AutoCloseable> add(vararg capabilities: SystemCapability, open: () -> T?): T? {
+        val opened = isolated(open)
+        val found = opened.getOrNull()
+        if (found == null) return missing(capabilities.first(), opened.exceptionOrNull())
         closeables += found
         claimed += capabilities
+        return found
     }
 
     fun claim(vararg capabilities: SystemCapability) {
@@ -40,6 +44,11 @@ internal class Opened {
         val opened = runCatching(open)
         opened.onFailure { close() }
         return opened.getOrThrow()
+    }
+
+    private fun missing(capability: SystemCapability, cause: Throwable?): Nothing? {
+        sink.unavailable(capability, cause)
+        return null
     }
 
     fun close() {

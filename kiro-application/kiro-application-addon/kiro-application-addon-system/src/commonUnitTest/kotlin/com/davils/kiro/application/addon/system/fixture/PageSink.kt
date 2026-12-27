@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.system.fixture
 
 import com.davils.kiro.application.addon.system.Connectivity
+import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.application.addon.system.internal.LocaleReading
 import com.davils.kiro.application.addon.system.internal.SystemSink
 import kotlin.time.Duration
@@ -64,5 +65,17 @@ internal class PageSink : SystemSink {
     override fun shutdownPending(release: () -> Unit) {
         calls += "shutdown"
         release()
+    }
+
+    override fun capabilitiesChanged() {
+        calls += "capabilities"
+    }
+
+    override fun missed() {
+        calls += "missed"
+    }
+
+    override fun unavailable(capability: SystemCapability, cause: Throwable?) {
+        calls += "unavailable:$capability"
     }
 }

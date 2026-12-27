@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.system.internal
 
 import com.davils.kiro.application.addon.system.Connectivity
+import com.davils.kiro.application.addon.system.SystemCapability
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.CopyOnWriteArrayList
@@ -77,6 +78,22 @@ internal class RecordingSink(private val isReleasing: Boolean = true) : SystemSi
     override fun shutdownPending(release: () -> Unit) {
         recorded += "shutdown"
         keep(release)
+    }
+
+    override fun capabilitiesChanged() {
+        recorded += "capabilities"
+    }
+
+    override fun missed() {
+        recorded += "missed"
+    }
+
+    override fun unavailable(capability: SystemCapability, cause: Throwable?) {
+        recorded += "unavailable:$capability"
+    }
+
+    suspend fun awaitCall(call: String, count: Int) {
+        withTimeout(10.seconds) { while (recorded.count { found -> found == call } < count) delay(10.milliseconds) }
     }
 
     override fun toString(): String = "RecordingSink(calls=${recorded.size})"

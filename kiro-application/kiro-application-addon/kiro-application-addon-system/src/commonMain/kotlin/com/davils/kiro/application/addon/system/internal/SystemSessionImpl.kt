@@ -30,6 +30,7 @@ import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.application.addon.system.SystemConfiguration
 import com.davils.kiro.application.addon.system.SystemEvent
 import com.davils.kiro.application.addon.system.SystemSession
+import com.davils.kiro.translation.core.tag.LanguageTag
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineScope
@@ -56,7 +57,7 @@ internal class SystemSessionImpl(
 ) : SystemSession {
     private val scope: CoroutineScope = childOf(context.scope)
     private val telemetry: SystemTelemetry = SystemTelemetry(context)
-    private val rules: Rules = Rules(configuration, overlays)
+    private val rules: Rules = Rules(configuration, overlays, telemetry)
     private val sink: SignalSink = SignalSink()
     private val timekeeper: Timekeeper = Timekeeper(context.clock, context.timeSource)
     private val publisher: Publisher = Publisher(rules, telemetry)
@@ -76,14 +77,13 @@ internal class SystemSessionImpl(
     @Volatile
     private var source: PlatformSource = EmptySource
 
-    @Volatile
-    private var supported: Set<SystemCapability> = setOf(SystemCapability.Detector)
-
     override val events: Flow<SystemEvent> get() = publisher.events
 
     override val connectivity: StateFlow<Connectivity> = observer.network.asStateFlow()
 
-    override val capabilities: Set<SystemCapability> get() = supported
+    override val locales: StateFlow<List<LanguageTag>> = observer.languages.asStateFlow()
+
+    override val capabilities: Set<SystemCapability> get() = source.capabilities + SystemCapability.Detector
 
     override suspend fun inhibit(
         holder: AddonId,
@@ -95,16 +95,14 @@ internal class SystemSessionImpl(
     suspend fun open() {
         var isOpen = false
         try {
-            val opened = withTimeoutOrNull(Limits.OPEN_TIMEOUT) {
-                attempted { platform.open(sink, scope, context.host.name) }.getOrNull()
+            val _ = withTimeoutOrNull(Limits.OPEN_TIMEOUT) {
+                attempted { source = platform.open(sink, scope, context.host.name) }
             }
-            if (opened == null) telemetry.openFailed()
-            source = opened ?: EmptySource
-            supported = source.capabilities + SystemCapability.Detector
-            inhibitors.attach(source, supported)
-            val _ = observer.start(source, supported)
+            if (source === EmptySource) telemetry.openFailed()
+            inhibitors.attach(source)
+            val _ = observer.start(source)
             val _ = followRules()
-            telemetry.opened(supported)
+            telemetry.opened(capabilities)
             isOpen = true
         } finally {
             if (!isOpen) withContext(NonCancellable) { close() }
@@ -122,7 +120,7 @@ internal class SystemSessionImpl(
         }
     }
 
-    override fun toString(): String = "SystemSession(capabilities=${supported.size}, $inhibitors)"
+    override fun toString(): String = "SystemSession(capabilities=${capabilities.size}, $inhibitors)"
 
     private fun followRules(): Job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
         rules.changes().collect(inhibitors::follow)

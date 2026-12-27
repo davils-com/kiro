@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.system.Inhibition
 import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.platform.foreign.SystemLocale
 import com.davils.kiro.platform.foreign.macos.FakeMacosSystem
+import com.davils.kiro.platform.foreign.macos.MacosSystem
 import com.davils.kiro.platform.foreign.macos.NetworkPath
 import com.davils.kiro.platform.foreign.macos.NotificationCenter
 import com.davils.kiro.platform.foreign.macos.PathStatus
@@ -124,6 +125,22 @@ class MacosPlatformTest : FunSpec({
         "$source" shouldContain "MacosSource"
         "${MacosPlatform(system)}" shouldBe "MacosPlatform"
         source.close()
+    }
+
+    test("tells everything else when a source of macOS is missing or fails") {
+        val fake = FakeMacosSystem().apply { systemLocale = null }
+        val system = object : MacosSystem by fake {
+            override fun followNetwork(listener: (NetworkPath) -> Unit): AutoCloseable? = error("No network monitor")
+        }
+        val sink = RecordingSink()
+        val source = MacosPlatform(system).open(sink, platformScope(), HOLDER)
+        val absent = listOf(SystemCapability.NetworkEvents, SystemCapability.LocaleEvents)
+        absent.none(source.capabilities::contains) shouldBe true
+        sink.calls.toSet() shouldBe absent.map { capability -> "unavailable:$capability" }.toSet()
+        fake.post(NotificationCenter.Distributed, "com.apple.screenIsLocked")
+        sink.calls.last() shouldBe "locked:true"
+        source.close()
+        fake.observed shouldBe emptyList()
     }
 
     test("claims nothing when macOS refuses everything") {

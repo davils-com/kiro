@@ -41,14 +41,19 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.version.SemanticVersion
 import com.davils.kron.testing.VirtualClock
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
-internal class Plant(val platform: FakePlatform = FakePlatform()) {
+internal class Plant(
+    val platform: FakePlatform = FakePlatform(),
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+) {
     private val providers: Map<String, KeptProvider> = SCHEMES.associateWith { _ -> KeptProvider() }
     private val published: MutableStateFlow<List<SystemEvent>> = MutableStateFlow(emptyList())
     private val audited: MutableStateFlow<List<SystemAudit>> = MutableStateFlow(emptyList())
@@ -82,7 +87,7 @@ internal class Plant(val platform: FakePlatform = FakePlatform()) {
             start { logging }
         }
         val fake = platform
-        return kiro(scope) {
+        return kiro(scope = scope, dispatcher = dispatcher) {
             identity {
                 name = "plant"
                 version = SemanticVersion(major = 1, minor = 0, patch = 0)

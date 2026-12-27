@@ -17,9 +17,14 @@
 package com.davils.kiro.application.addon.system
 
 import com.davils.kaddon.core.addon.AddonId
+import com.davils.kiro.translation.core.tag.LanguageTag
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlin.time.Duration
+
+private val NoLocales: StateFlow<List<LanguageTag>> = MutableStateFlow<List<LanguageTag>>(emptyList()).asStateFlow()
 
 /**
  * What the operating system or the browser does and what it lets an application hold off; the instance of the addon
@@ -44,6 +49,15 @@ public interface SystemSession {
      * @since 1.0.0
      */
     public val connectivity: StateFlow<Connectivity>
+
+    /**
+     * The languages of the system, the preferred first, at most [Limits.MAX_LOCALES]: those read from it when the
+     * addon started, and after every [SystemEvent.LocaleChanged] its new ones, also when the kind is switched off. The
+     * list is empty while the system tells none.
+     *
+     * @since 1.0.0
+     */
+    public val locales: StateFlow<List<LanguageTag>> get() = NoLocales
 
     /**
      * What the platform the application runs on lets the addon tell and do.

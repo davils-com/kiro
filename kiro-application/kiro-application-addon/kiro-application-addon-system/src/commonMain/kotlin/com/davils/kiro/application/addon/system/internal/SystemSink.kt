@@ -19,7 +19,7 @@ package com.davils.kiro.application.addon.system.internal
 import com.davils.kiro.application.addon.system.Connectivity
 import kotlin.time.Duration
 
-internal interface SystemSink {
+internal interface SystemSink : SourceSink {
     fun suspending(deadline: Duration?, release: () -> Unit)
 
     fun resumed()
@@ -37,6 +37,4 @@ internal interface SystemSink {
     fun localeChanged(reading: LocaleReading)
 
     fun shutdownPending(release: () -> Unit)
-
-    fun reachable(isReachable: Boolean)
 }

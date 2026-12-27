@@ -27,9 +27,10 @@ import com.davils.kiro.application.addon.system.config.internal.SystemConnector
 public const val DEFAULT_ENVIRONMENT_PREFIX: String = "SYSTEM"
 
 /**
- * Lets an administrator steer the addon `System` through the configuration `system`, at `config://system.yaml` with the
- * layers of the addon Config: the defaults, the shared defaults, the text of the user, profiles, the environment and
- * the policy, which wins.
+ * Lets an administrator steer the addon `System` through the configuration `system`, at `config://system.yaml`, or at
+ * `config://system/system.yaml` when the application declares profiles, with the layers of the addon Config: the
+ * defaults, the shared defaults, the text of the user, profiles, the environment and the policy, which wins and lies
+ * at `policy://system.yaml` or `policy://system/system.yaml` by the same rule.
  *
  * ```yaml
  * inhibit:
@@ -50,7 +51,7 @@ public const val DEFAULT_ENVIRONMENT_PREFIX: String = "SYSTEM"
  * switches the kinds `power`, `session`, `network`, `clock`, `timeZone`, `locale` and `shutdown` on and off. Every
  * setting applies while the application runs. Until the settings are read, an inhibitor waits up to five seconds and is
  * then refused. A text that is not valid or has an unknown key refuses the start, or while the application runs keeps
- * the last good settings.
+ * the last good settings. When the addon Config is unloaded the last settings stay in force.
  *
  * @param environmentPrefix the prefix of the environment variables that override the settings, or `null` for none.
  * @throws IllegalStateException if the builder was already built.

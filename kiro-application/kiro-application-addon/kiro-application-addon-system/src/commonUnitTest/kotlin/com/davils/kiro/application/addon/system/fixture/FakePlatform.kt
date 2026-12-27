@@ -45,6 +45,8 @@ internal class FakePlatform(
 
     var onInhibit: suspend () -> Unit = {}
 
+    var onOpen: suspend () -> Unit = {}
+
     var isClosed: Boolean = false
         private set
 
@@ -59,6 +61,7 @@ internal class FakePlatform(
         check(!isFailing) { "The fake platform fails" }
         this.holder = holder
         opened.value = sink
+        onOpen()
         return Source()
     }
 

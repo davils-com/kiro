@@ -28,10 +28,6 @@ internal class BrowserPlatform(private val page: BrowserPage) : SystemPlatform {
     override suspend fun open(sink: SystemSink, scope: CoroutineScope, holder: String): PlatformSource {
         if (!page.isPresent) return EmptySource
         val listeners = Listeners(page)
-        if (page.hasLifecycle) {
-            listeners.on(PageEvent.Freeze) { sink.suspending(null) {} }
-            listeners.on(PageEvent.Resume, sink::resumed)
-        }
         if (page.hasNetwork) {
             val report = { network(sink) }
             listOf(PageEvent.Online, PageEvent.Offline, PageEvent.ConnectionChange).forEach { event ->

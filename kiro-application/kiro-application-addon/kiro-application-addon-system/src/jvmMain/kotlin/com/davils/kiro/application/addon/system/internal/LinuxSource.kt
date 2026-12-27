@@ -22,10 +22,10 @@ import com.davils.kiro.application.addon.system.SystemCapability
 
 internal class LinuxSource(
     private val opened: Opened,
-    private val link: BusLink,
+    private val link: BusLink<SystemBus>,
     private val portal: PortalInhibitor?,
 ) : PlatformSource {
-    private val bus: SystemBus? get() = link.bus
+    private val bus: SystemBus? get() = link.link
 
     override val capabilities: Set<SystemCapability>
         get() = opened.capabilities + bus?.capabilities.orEmpty() + portal?.capabilities.orEmpty()

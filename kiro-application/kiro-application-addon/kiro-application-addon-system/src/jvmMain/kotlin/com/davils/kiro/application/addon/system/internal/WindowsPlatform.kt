@@ -23,10 +23,12 @@ import com.davils.kiro.application.addon.system.Limits
 import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.platform.foreign.windows.ConnectivityCost
 import com.davils.kiro.platform.foreign.windows.ConnectivityLevel
+import com.davils.kiro.platform.foreign.windows.MessageWindow
 import com.davils.kiro.platform.foreign.windows.NetworkHint
 import com.davils.kiro.platform.foreign.windows.WindowScope
 import com.davils.kiro.platform.foreign.windows.WindowsSystem
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineScope
 import kotlin.time.Duration
 
@@ -52,7 +54,7 @@ internal class WindowsPlatform(
     private val hold: Duration = Limits.SHUTDOWN_HOLD,
 ) : SystemPlatform {
     override suspend fun open(sink: SystemSink, scope: CoroutineScope, holder: String): PlatformSource {
-        val opened = Opened()
+        val opened = Opened(sink)
         return opened.orClosed { source(sink, opened) }
     }
 
@@ -60,24 +62,32 @@ internal class WindowsPlatform(
 
     @Suppress("MissingUseCall")
     private fun source(sink: SystemSink, opened: Opened): PlatformSource {
-        val messages = WindowsMessageHandler(sink = sink, system = system, hold = hold)
-        val window = system.window(WINDOW, WindowScope.TopLevel, messages)
-        messages.window = window
-        opened.add(window, SystemCapability.ClockEvents, SystemCapability.ShutdownEvents)
-        if (window != null) {
-            opened.add(system.followSuspend(window), SystemCapability.SuspendEvents)
-            opened.add(system.followSessions(window), SystemCapability.LockEvents, SystemCapability.SessionEvents)
-            opened.claim(SystemCapability.ShutdownDelay, SystemCapability.InhibitShutdown)
-            if (system.timeZone() != null) opened.claim(SystemCapability.TimeZoneEvents)
-            if (system.locale() != null) opened.claim(SystemCapability.LocaleEvents)
+        val blocks = ShutdownBlocks(system)
+        val messages = WindowsMessageHandler(sink = sink, system = system, blocks = blocks, hold = hold)
+        val window = opened.add(SystemCapability.ShutdownEvents, SystemCapability.ClockEvents) {
+            system.window(WINDOW, WindowScope.TopLevel, messages)
         }
-        opened.add(system.followNetwork { hint -> network(sink, hint) }, SystemCapability.NetworkEvents)
-        val probe = system.powerRequest(PROBE)
+        blocks.window = window
+        if (window != null) follow(window, opened)
+        val _ = opened.add(SystemCapability.NetworkEvents) { system.followNetwork { hint -> network(sink, hint) } }
+        val probe = isolated { system.powerRequest(PROBE) }.getOrNull()
         probe?.close()
         if (probe != null) {
             opened.claim(SystemCapability.InhibitSleep, SystemCapability.InhibitIdle, SystemCapability.InhibitDisplay)
         }
-        return WindowsSource(system = system, messages = messages, opened = opened)
+        return WindowsSource(system = system, blocks = blocks, opened = opened)
+    }
+
+    private fun follow(window: MessageWindow, opened: Opened) {
+        val _ = opened.add(SystemCapability.SuspendEvents) { system.followSuspend(window) }
+        val _ = opened.add(SystemCapability.LockEvents, SystemCapability.SessionEvents) {
+            system.followSessions(window)
+        }
+        opened.claim(SystemCapability.ShutdownDelay, SystemCapability.InhibitShutdown)
+        val zone = isolated(system::timeZone).getOrNull()
+        val locale = isolated(system::locale).getOrNull()
+        if (zone != null) opened.claim(SystemCapability.TimeZoneEvents)
+        if (locale != null) opened.claim(SystemCapability.LocaleEvents)
     }
 
     private fun network(sink: SystemSink, hint: NetworkHint) {

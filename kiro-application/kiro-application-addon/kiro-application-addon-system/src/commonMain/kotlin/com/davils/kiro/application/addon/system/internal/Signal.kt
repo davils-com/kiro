@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.system.internal
 
 import com.davils.kiro.application.addon.system.Connectivity
+import com.davils.kiro.application.addon.system.SystemCapability
 import kotlin.time.Duration
 import kotlin.time.TimeMark
 
@@ -41,7 +42,13 @@ internal sealed interface Signal {
 
     class Shutdown(override val release: () -> Unit) : Signal
 
-    class Source(val isReachable: Boolean) : Signal
+    class Source(val isReachable: Boolean) : OfSource
+
+    object Capabilities : OfSource
+
+    class Unavailable(val capability: SystemCapability, val cause: Throwable?) : OfSource
+
+    sealed interface OfSource : Signal
 
     object Tick : Signal
 

@@ -21,6 +21,7 @@ import com.davils.kiro.application.addon.system.Limits
 import com.davils.kiro.application.addon.system.SystemConfiguration
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -32,25 +33,42 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal class Rules(
     private val configuration: SystemConfiguration,
     private val overlays: Extensions<SystemOverlay>,
+    private val telemetry: SystemTelemetry,
 ) {
-    val current: Effective get() = Effective.of(configuration, overlay()?.run { policy.value } ?: Policy.None)
+    private val known: MutableStateFlow<Policy?> = MutableStateFlow(null)
+
+    val current: Effective get() = Effective.of(configuration, latest() ?: Policy.None)
 
     suspend fun settled(): Effective? {
         val overlay = overlay() ?: return current
-        val policy = withTimeoutOrNull(Limits.SETTLE_TIMEOUT) { overlay.policy.filterNotNull().first() }
+        val settled = withTimeoutOrNull(Limits.SETTLE_TIMEOUT) { overlay.policy.filterNotNull().first() }
+        val policy = settled?.let(::kept) ?: known.value
         return policy?.let { found -> Effective.of(configuration, found) }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun changes(): Flow<Effective> {
-        val policies = overlays.values.flatMapLatest { found ->
-            found.firstOrNull()?.run { value.policy } ?: flowOf(null)
-        }
+        val policies = overlays.values.flatMapLatest { found -> policyOf(found.firstOrNull()?.value) }
         val settled = policies.filterNotNull().distinctUntilChanged()
-        return settled.map { policy -> Effective.of(configuration, policy) }
+        return settled.map { policy -> Effective.of(configuration, kept(policy)) }
     }
 
     override fun toString(): String = "Rules($current)"
+
+    private fun policyOf(overlay: SystemOverlay?): Flow<Policy?> {
+        if (overlay == null && known.value != null) telemetry.settingsWithdrawn()
+        return overlay?.policy ?: flowOf(null)
+    }
+
+    private fun latest(): Policy? {
+        val policy = overlay()?.run { policy.value }
+        return policy?.let(::kept) ?: known.value
+    }
+
+    private fun kept(policy: Policy): Policy {
+        known.value = policy
+        return policy
+    }
 
     private fun overlay(): SystemOverlay? {
         val found = overlays.values.value

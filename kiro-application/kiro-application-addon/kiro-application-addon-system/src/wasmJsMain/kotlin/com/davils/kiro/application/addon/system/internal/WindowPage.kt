@@ -20,7 +20,6 @@ package com.davils.kiro.application.addon.system.internal
 
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
-import kotlinx.coroutines.await
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
 import kotlin.js.Promise
@@ -30,8 +29,6 @@ private const val MAX_LANGUAGES: Int = 16
 @DavilsPlatformBinding
 internal object WindowPage : BrowserPage {
     override val isPresent: Boolean get() = isWindow()
-
-    override val hasLifecycle: Boolean get() = isLifecycle()
 
     override val hasNetwork: Boolean get() = isNetwork()
 
@@ -59,7 +56,7 @@ internal object WindowPage : BrowserPage {
 
     override suspend fun wakeLock(): AutoCloseable? {
         val request = requestWakeLock() ?: return null
-        val sentinel = runCatching { request.await<JsAny?>() }.getOrNull()
+        val sentinel = Granted.awaited(giveBack = ::releaseWakeLock) { answer -> settled(request, answer) }
         return sentinel?.let { found -> AutoCloseable { releaseWakeLock(found) } }
     }
 
@@ -68,9 +65,6 @@ internal object WindowPage : BrowserPage {
 
 @JsFun("() => typeof globalThis.window !== 'undefined' && typeof globalThis.document !== 'undefined'")
 private external fun isWindow(): Boolean
-
-@JsFun("() => typeof globalThis.document !== 'undefined' && 'onfreeze' in globalThis.document")
-private external fun isLifecycle(): Boolean
 
 @JsFun("() => typeof globalThis.navigator !== 'undefined' && typeof globalThis.navigator.onLine === 'boolean'")
 private external fun isNetwork(): Boolean
@@ -123,6 +117,9 @@ private external fun timeZoneOf(): String
         "? globalThis.navigator.wakeLock.request('screen') : null",
 )
 private external fun requestWakeLock(): Promise<JsAny?>?
+
+@JsFun("(request, answer) => { request.then((found) => answer(found), () => answer(null)); }")
+private external fun settled(request: Promise<JsAny?>, answer: (JsAny?) -> Unit)
 
 @JsFun("(sentinel) => { sentinel.release(); }")
 private external fun releaseWakeLock(sentinel: JsAny)

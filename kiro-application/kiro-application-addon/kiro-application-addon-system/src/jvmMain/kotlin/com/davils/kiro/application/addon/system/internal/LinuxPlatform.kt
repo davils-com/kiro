@@ -47,11 +47,11 @@ internal class LinuxPlatform(
     private val firstWait: Duration = 1.seconds,
 ) : SystemPlatform {
     override suspend fun open(sink: SystemSink, scope: CoroutineScope, holder: String): PlatformSource {
-        val opened = Opened()
-        var bus: BusLink? = null
+        val opened = Opened(sink)
+        val parts = mutableListOf<AutoCloseable>()
         var isOpen = false
         try {
-            opened.add(system.followClock(sink::clockChanged), SystemCapability.ClockEvents)
+            val _ = opened.add(SystemCapability.ClockEvents) { system.followClock(sink::clockChanged) }
             val isSandboxed = environment(FLATPAK_ID)?.let(Flatpak::isValid) == true
             val identity = BusIdentity(
                 holder = holder,
@@ -59,23 +59,43 @@ internal class LinuxPlatform(
                 sessionId = environment(SESSION_ID)?.ifBlank { null },
                 isInhibiting = !isSandboxed,
             )
-            val link = BusLink(sink = sink, firstWait = firstWait) { systemBus(sink, scope, identity) }
-            bus = link
+            val states = LoginStates()
+            val link = BusLink(firstWait = firstWait, onLost = { lost(sink) }, onBack = { back(sink) }) {
+                systemBus(sink = sink, scope = scope, identity = identity, states = states)
+            }
+            parts += AutoCloseable(link::close)
             link.open(scope)
-            val portal = scope.takeIf { isSandboxed }?.let { found -> portal(found) }
+            val portal = PortalInhibitor(sink, scope, firstWait) { sessionBus() }
+            parts += AutoCloseable(portal::close)
+            if (isSandboxed) portal.open()
             isOpen = true
-            return LinuxSource(opened = opened, link = link, portal = portal)
+            return LinuxSource(opened = opened, link = link, portal = portal.takeIf { isSandboxed })
         } finally {
             if (!isOpen) {
                 opened.close()
-                bus?.close()
+                parts.forEach(AutoCloseable::close)
             }
         }
     }
 
     override fun toString(): String = "LinuxPlatform"
 
-    private suspend fun systemBus(sink: SystemSink, scope: CoroutineScope, identity: BusIdentity): SystemBus? {
+    private fun lost(sink: SystemSink) {
+        sink.reachable(false)
+        sink.capabilitiesChanged()
+    }
+
+    private fun back(sink: SystemSink) {
+        sink.reachable(true)
+        sink.capabilitiesChanged()
+    }
+
+    private suspend fun systemBus(
+        sink: SystemSink,
+        scope: CoroutineScope,
+        identity: BusIdentity,
+        states: LoginStates,
+    ): SystemBus? {
         val path = DbusAddress.system(environment)
         val connection = path?.let { found ->
             DbusConnection.open(
@@ -85,7 +105,13 @@ internal class LinuxPlatform(
                 connector = connector ?: DbusConnectors.channel,
             )
         } ?: return null
-        val bus = SystemBus(connection = connection, sink = sink, scope = scope, identity = identity)
+        val bus = SystemBus(
+            connection = connection,
+            sink = sink,
+            scope = scope,
+            identity = identity,
+            states = states,
+        )
         var isStarted = false
         try {
             isStarted = attempted { bus.start() }.getOrNull() == true
@@ -95,16 +121,8 @@ internal class LinuxPlatform(
         return bus.takeIf { isStarted }
     }
 
-    private suspend fun portal(scope: CoroutineScope): PortalInhibitor? {
+    private suspend fun sessionBus(): DbusConnection? {
         val path = DbusAddress.of(environment)
-        val connection = path?.let { found -> DbusConnection.open(found, dispatcher, timeout) } ?: return null
-        val portal = PortalInhibitor(connection, scope)
-        var isStarted = false
-        try {
-            isStarted = attempted { portal.start() }.getOrNull() == true
-        } finally {
-            if (!isStarted) portal.close()
-        }
-        return portal.takeIf { isStarted }
+        return path?.let { found -> DbusConnection.open(found, dispatcher, timeout) }
     }
 }

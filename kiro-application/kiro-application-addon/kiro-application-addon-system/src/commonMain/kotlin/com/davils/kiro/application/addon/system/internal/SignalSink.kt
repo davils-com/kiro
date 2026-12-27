@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.system.internal
 
 import com.davils.kiro.application.addon.system.Connectivity
+import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.channels.Channel
 import kotlin.concurrent.atomics.AtomicInt
@@ -30,15 +31,14 @@ private const val CAPACITY: Int = 256
 internal class SignalSink : SystemSink {
     private val dropped: AtomicInt = AtomicInt(0)
 
-    val signals: Channel<Signal> = Channel(CAPACITY)
+    val signals: Channel<Signal> = Channel(CAPACITY, onUndeliveredElement = ::letGo)
 
     val droppedCount: Int get() = dropped.load()
 
     fun send(signal: Signal) {
         if (signals.trySend(signal).isSuccess) return
-        val _ = dropped.incrementAndFetch()
-        val release = signal.release ?: return
-        val _ = isolated(release)
+        missed()
+        letGo(signal)
     }
 
     override fun suspending(deadline: Duration?, release: () -> Unit) = send(Signal.Suspending(deadline, release))
@@ -62,12 +62,23 @@ internal class SignalSink : SystemSink {
 
     override fun reachable(isReachable: Boolean) = send(Signal.Source(isReachable))
 
+    override fun capabilitiesChanged() = send(Signal.Capabilities)
+
+    override fun unavailable(capability: SystemCapability, cause: Throwable?) =
+        send(Signal.Unavailable(capability, cause))
+
+    override fun missed() {
+        val _ = dropped.incrementAndFetch()
+    }
+
     fun close() {
-        val _ = signals.close()
-        generateSequence { signals.tryReceive().getOrNull() }.forEach { signal ->
-            signal.release?.let { release -> val _ = isolated(release) }
-        }
+        signals.cancel()
     }
 
     override fun toString(): String = "SignalSink(dropped=$droppedCount)"
+
+    private fun letGo(signal: Signal) {
+        val release = signal.release ?: return
+        val _ = isolated(release)
+    }
 }

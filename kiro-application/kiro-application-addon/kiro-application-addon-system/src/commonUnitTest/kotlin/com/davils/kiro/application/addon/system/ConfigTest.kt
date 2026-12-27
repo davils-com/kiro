@@ -17,11 +17,13 @@
 package com.davils.kiro.application.addon.system
 
 import com.davils.kaddon.core.addon.AddonId
+import com.davils.kiro.application.addon.config.Config
 import com.davils.kiro.application.addon.system.config.system
 import com.davils.kiro.application.addon.system.fixture.Plant
 import com.davils.kiro.application.addon.system.fixture.eventually
 import com.davils.kiro.application.addon.system.fixture.scoped
 import com.davils.kiro.application.addon.system.fixture.system
+import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -42,6 +44,8 @@ private const val INHIBIT: String = "inhibit:"
 private const val DETECTOR: String = "detector:"
 
 private const val EVENTS: String = "events:"
+
+private const val WITHDRAWN: String = "The settings of the system are gone, so the last ones stay in force"
 
 private val NEWLINE: String = Char(10).toString()
 
@@ -131,6 +135,24 @@ class ConfigTest : FunSpec({
             }
             session.held(Inhibition.Sleep) shouldBe InhibitResult.Refused(InhibitRefusal.Policy)
             plant.platform.held.all { hold -> hold.isClosed } shouldBe true
+            application.stop()
+        }
+    }
+
+    test("keeps the last settings in force when Config is unloaded") {
+        scoped { scope ->
+            val plant = Plant()
+            plant.write(scope = scope, path = PATH, text = yaml(INHIBIT, "  allowed: [display]"))
+            val application = plant.started(scope, config = { system() }) {
+                allow(Inhibition.Sleep)
+                detectorInterval = 1.minutes
+            }
+            val session = application.system
+            session.held(Inhibition.Sleep) shouldBe InhibitResult.Refused(InhibitRefusal.Policy)
+            application.host.unload(Config.id).failureOrNull() shouldBe null
+            eventually { WITHDRAWN in plant.logging.messages }
+            session.held(Inhibition.Sleep) shouldBe InhibitResult.Refused(InhibitRefusal.Policy)
+            session.held(Inhibition.Display).shouldBeInstanceOf<InhibitResult.Granted>()
             application.stop()
         }
     }

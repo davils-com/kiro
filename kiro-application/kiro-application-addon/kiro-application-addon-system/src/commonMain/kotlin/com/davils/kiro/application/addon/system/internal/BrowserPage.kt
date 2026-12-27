@@ -19,8 +19,6 @@ package com.davils.kiro.application.addon.system.internal
 internal interface BrowserPage {
     val isPresent: Boolean
 
-    val hasLifecycle: Boolean
-
     val hasNetwork: Boolean
 
     val hasWakeLock: Boolean

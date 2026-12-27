@@ -23,15 +23,20 @@ import com.davils.kiro.application.addon.system.fixture.scoped
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 private const val ENDED: String = "The tasks before a sleep ended and the sleep was let go"
+
+private const val OVERRAN: String = "overran"
 
 private const val FLUSH: String = "flush"
 
@@ -62,7 +67,7 @@ class SuspendTest : FunSpec({
             ran.value.toSet() shouldBe setOf(FLUSH, CLOSE)
             val ended = plant.logging.fieldsOf(ENDED).single()
             ended["total"] shouldBe "2"
-            ended["overran"] shouldBe "0"
+            ended[OVERRAN] shouldBe "0"
             plant.audits.none { audit -> audit is SystemAudit.SuspendTasksOverran } shouldBe true
             application.stop()
         }
@@ -96,7 +101,36 @@ class SuspendTest : FunSpec({
             val released = MutableStateFlow(false)
             plant.platform.sink().suspending(null) { released.value = true }
             eventually { released.value }
-            plant.logging.fieldsOf(ENDED).single()["overran"] shouldBe "1"
+            plant.logging.fieldsOf(ENDED).single()[OVERRAN] shouldBe "1"
+            application.stop()
+        }
+    }
+
+    test("lets the sleep go without a task that does not end, and does not begin it twice at once") {
+        scoped { scope ->
+            val plant = Plant()
+            val gate = CompletableDeferred<Unit>()
+            val begun = MutableStateFlow(0)
+            val addon = tasks(
+                SuspendTask(name = "stubborn", budget = 200.milliseconds) {
+                    begun.update { count -> count + 1 }
+                    withContext(NonCancellable) { gate.await() }
+                },
+            )
+            val application = plant.started(scope, more = { install(addon) }, describe = QUIET)
+            val released = MutableStateFlow(0)
+            val sink = plant.platform.sink()
+            repeat(2) { index ->
+                sink.suspending(null) { released.update { count -> count + 1 } }
+                eventually { released.value == index + 1 }
+            }
+            begun.value shouldBe 1
+            plant.logging.fieldsOf(ENDED).map { fields -> fields[OVERRAN] } shouldBe listOf("1", "1")
+            gate.complete(Unit)
+            eventually {
+                sink.suspending(null) {}
+                begun.value > 1
+            }
             application.stop()
         }
     }

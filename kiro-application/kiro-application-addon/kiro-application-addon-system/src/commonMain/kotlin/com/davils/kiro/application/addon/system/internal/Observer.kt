@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.system.Limits
 import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.application.addon.system.SystemEvent
 import com.davils.kiro.application.addon.system.SystemEventKind
+import com.davils.kiro.translation.core.tag.LanguageTag
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -44,7 +45,8 @@ internal class Observer(
     private val window: Duration = Limits.DEDUPE_WINDOW,
 ) {
     private val telemetry: SystemTelemetry get() = parts.telemetry
-    private var capabilities: Set<SystemCapability> = emptySet()
+    private var source: PlatformSource = EmptySource
+    private var told: Set<SystemCapability> = emptySet()
     private var zone: String? = null
     private var locale: Locales? = null
     private var isLocked: Boolean? = null
@@ -53,16 +55,20 @@ internal class Observer(
     private var suspendedAt: Instant? = null
     private var lastOs: TimeMark? = null
     private var lastOsResume: TimeMark? = null
-    private var lastDetector: TimeMark? = null
+    private var lastDetectedWake: TimeMark? = null
     private var isShutdownPending: Boolean = false
     private var reportedDrops: Int = 0
 
     val network: MutableStateFlow<Connectivity> = MutableStateFlow(Connectivity.Unknown)
 
-    fun start(source: PlatformSource, supported: Set<SystemCapability>): List<Job> {
-        capabilities = supported
+    val languages: MutableStateFlow<List<LanguageTag>> = MutableStateFlow(emptyList())
+
+    fun start(source: PlatformSource): List<Job> {
+        this.source = source
+        told = source.capabilities
         zone = source.zone ?: isolated { TimeZoneContext.System.currentTimeZoneId() }.getOrNull()
         locale = source.locale?.let(Locales::of)
+        languages.value = locale?.languages.orEmpty()
         val handling = scope.launch {
             for (signal in sink.signals) handle(signal)
         }
@@ -89,9 +95,17 @@ internal class Observer(
             is Signal.Zone -> zone(signal.id)
             is Signal.Locale -> locale(signal.reading)
             is Signal.Shutdown -> shutdown(signal.release)
-            is Signal.Source -> telemetry.reachable(signal.isReachable)
+            is Signal.OfSource -> sourceChanged(signal)
             Signal.Tick -> tick()
             is Signal.Check -> check(signal.detected, signal.isResume)
+        }
+    }
+
+    private fun sourceChanged(signal: Signal.OfSource) {
+        when (signal) {
+            is Signal.Source -> telemetry.reachable(signal.isReachable)
+            Signal.Capabilities -> capabilitiesChanged()
+            is Signal.Unavailable -> telemetry.unavailable(signal.capability, signal.cause)
         }
     }
 
@@ -115,17 +129,27 @@ internal class Observer(
     }
 
     private fun resumed() {
+        val drift = timekeeper.drift()
+        val isRepeated = lastOsResume.isWithinWindow() || lastDetectedWake.isWithinWindow()
         val mark = timekeeper.mark()
-        val isRepeated = lastOsResume.isWithinWindow()
         lastOs = mark
         lastOsResume = mark
-        val drift = timekeeper.rebase()
-        val now = timekeeper.now()
-        val slept = suspendedAt?.run { (now - this).takeIf(Duration::isPositive) }
+        telemetry.reported(SystemEventKind.Power)
+        val announced = suspendedAt
+        if (announced == null && isRepeated && drift.absoluteValue <= rules.current.detectorTolerance) return
         suspendedAt = null
-        if (isRepeated || lastDetector.isWithinWindow()) return
+        val _ = timekeeper.rebase()
+        val now = timekeeper.now()
+        val slept = announced?.run { (now - this).takeIf(Duration::isPositive) }
         val asleepFor = slept ?: drift.takeIf { found -> found > rules.current.detectorTolerance }
         parts.publisher.publish(SystemEvent.Resumed(EventSource.Os, now, asleepFor))
+    }
+
+    private fun capabilitiesChanged() {
+        val now = source.capabilities
+        if (now == told) return
+        told = now
+        telemetry.changed(now + SystemCapability.Detector)
     }
 
     private fun locked(locked: Boolean) {
@@ -161,8 +185,11 @@ internal class Observer(
 
     private fun clockChanged() {
         lastOs = timekeeper.mark()
+        telemetry.reported(SystemEventKind.Clock)
+        val isWaking = suspendedAt != null && timekeeper.drift().isPositive()
+        if (isWaking) return
         val drift = timekeeper.rebase()
-        if (drift.absoluteValue <= rules.current.detectorTolerance || lastDetector.isWithinWindow()) return
+        if (drift.absoluteValue <= rules.current.detectorTolerance) return
         parts.publisher.publish(SystemEvent.ClockJumped(EventSource.Os, timekeeper.now(), drift))
     }
 
@@ -178,6 +205,7 @@ internal class Observer(
         val next = Locales.of(reading)
         if (next == locale) return
         locale = next
+        languages.value = next.languages
         val event = SystemEvent.LocaleChanged(
             source = EventSource.Os,
             observedAt = timekeeper.now(),
@@ -201,12 +229,13 @@ internal class Observer(
     }
 
     private fun tick() {
-        if (timekeeper.drift().absoluteValue <= rules.current.detectorTolerance) return
         val drift = timekeeper.rebase()
+        if (drift.absoluteValue <= rules.current.detectorTolerance) return
         val mark = timekeeper.mark()
-        lastDetector = mark
+        if (drift.isPositive()) lastDetectedWake = mark
         val now = timekeeper.now()
-        val isResume = drift >= Limits.DETECTOR_RESUME_GAP
+        val isResume = drift >= Limits.DETECTOR_RESUME_GAP || (suspendedAt != null && drift.isPositive())
+        if (isResume) suspendedAt = null
         val event = SystemEvent.Resumed(EventSource.Detector, now, drift).takeIf { isResume }
             ?: SystemEvent.ClockJumped(EventSource.Detector, now, drift)
         parts.publisher.publish(event)
@@ -217,11 +246,11 @@ internal class Observer(
     }
 
     private fun check(detected: TimeMark, isResume: Boolean) {
-        val os = lastOs
-        val isConfirmed = os != null && os.elapsedNow() <= detected.elapsedNow() + window
+        val isConfirmed = lastOs?.run { elapsedNow() <= detected.elapsedNow() } == true
         val capability = SystemCapability.SuspendEvents.takeIf { isResume } ?: SystemCapability.ClockEvents
-        if (isConfirmed || capability !in capabilities) return
-        telemetry.unreported(SystemEventKind.Power.takeIf { isResume } ?: SystemEventKind.Clock)
+        val kind = SystemEventKind.Power.takeIf { isResume } ?: SystemEventKind.Clock
+        val isExpected = capability in source.capabilities && rules.current.isOn(kind)
+        if (!isConfirmed && isExpected) telemetry.unreported(kind)
     }
 
     private fun TimeMark?.isWithinWindow(): Boolean = this != null && elapsedNow() <= window

@@ -25,46 +25,54 @@ import kotlin.time.Duration.Companion.seconds
 
 private val longestWait: Duration = 60.seconds
 
-internal class BusLink(
-    private val sink: SystemSink,
+internal class BusLink<T : Link>(
     private val firstWait: Duration,
-    private val connect: suspend () -> SystemBus?,
+    private val onLost: () -> Unit,
+    private val onBack: (T) -> Unit,
+    private val connect: suspend () -> T?,
 ) {
     @Volatile
-    var bus: SystemBus? = null
+    var link: T? = null
         private set
 
     @Volatile
     private var isClosed: Boolean = false
 
     suspend fun open(scope: CoroutineScope) {
-        val opened = connect() ?: return
-        bus = opened
-        val _ = scope.launch { follow(opened) }
+        val opened = connect()
+        link = opened
+        val _ = scope.launch {
+            val first = opened ?: reconnected(firstWait)
+            if (opened == null) back(first)
+            follow(first)
+        }
     }
 
     fun close() {
         isClosed = true
-        bus?.close()
+        link?.close()
     }
 
-    override fun toString(): String = "BusLink(isConnected=${bus != null})"
+    override fun toString(): String = "BusLink(isConnected=${link != null})"
 
-    private tailrec suspend fun follow(connected: SystemBus) {
+    private tailrec suspend fun follow(connected: T) {
         connected.awaitEnd()
         if (isClosed) return
+        link = null
         connected.close()
-        sink.reachable(false)
+        onLost()
         val next = reconnected(firstWait)
-        bus = next
-        if (isClosed) return next.close()
-        sink.reachable(true)
-        next.zone?.let(sink::zoneChanged)
-        next.locale?.let(sink::localeChanged)
+        back(next)
         follow(next)
     }
 
-    private tailrec suspend fun reconnected(wait: Duration): SystemBus {
+    private fun back(next: T) {
+        link = next
+        if (isClosed) return next.close()
+        onBack(next)
+    }
+
+    private tailrec suspend fun reconnected(wait: Duration): T {
         delay(wait)
         return connect() ?: reconnected(minOf(a = wait * 2, b = longestWait))
     }

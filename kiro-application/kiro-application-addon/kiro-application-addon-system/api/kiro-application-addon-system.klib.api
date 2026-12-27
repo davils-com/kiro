@@ -129,6 +129,8 @@ abstract interface com.davils.kiro.application.addon.system/SystemSession { // c
         abstract fun <get-connectivity>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.system/Connectivity> // com.davils.kiro.application.addon.system/SystemSession.connectivity.<get-connectivity>|<get-connectivity>(){}[0]
     abstract val events // com.davils.kiro.application.addon.system/SystemSession.events|{}events[0]
         abstract fun <get-events>(): kotlinx.coroutines.flow/Flow<com.davils.kiro.application.addon.system/SystemEvent> // com.davils.kiro.application.addon.system/SystemSession.events.<get-events>|<get-events>(){}[0]
+    open val locales // com.davils.kiro.application.addon.system/SystemSession.locales|{}locales[0]
+        open fun <get-locales>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.translation.core.tag/LanguageTag>> // com.davils.kiro.application.addon.system/SystemSession.locales.<get-locales>|<get-locales>(){}[0]
 
     abstract suspend fun inhibit(com.davils.kaddon.core.addon/AddonId, com.davils.kiro.application.addon.system/Inhibition, com.davils.kiro.application.addon.system/InhibitReason, kotlin.time/Duration): com.davils.kiro.application.addon.system/InhibitResult // com.davils.kiro.application.addon.system/SystemSession.inhibit|inhibit(com.davils.kaddon.core.addon.AddonId;com.davils.kiro.application.addon.system.Inhibition;com.davils.kiro.application.addon.system.InhibitReason;kotlin.time.Duration){}[0]
 }
@@ -406,6 +408,8 @@ final object com.davils.kiro.application.addon.system/Limits { // com.davils.kir
         final fun <get-DEFAULT_MAX_INHIBITION>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.DEFAULT_MAX_INHIBITION.<get-DEFAULT_MAX_INHIBITION>|<get-DEFAULT_MAX_INHIBITION>(){}[0]
     final val DETECTOR_RESUME_GAP // com.davils.kiro.application.addon.system/Limits.DETECTOR_RESUME_GAP|{}DETECTOR_RESUME_GAP[0]
         final fun <get-DETECTOR_RESUME_GAP>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.DETECTOR_RESUME_GAP.<get-DETECTOR_RESUME_GAP>|<get-DETECTOR_RESUME_GAP>(){}[0]
+    final val GAP_MEMORY // com.davils.kiro.application.addon.system/Limits.GAP_MEMORY|{}GAP_MEMORY[0]
+        final fun <get-GAP_MEMORY>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.GAP_MEMORY.<get-GAP_MEMORY>|<get-GAP_MEMORY>(){}[0]
     final val MAX_DETECTOR_INTERVAL // com.davils.kiro.application.addon.system/Limits.MAX_DETECTOR_INTERVAL|{}MAX_DETECTOR_INTERVAL[0]
         final fun <get-MAX_DETECTOR_INTERVAL>(): kotlin.time/Duration // com.davils.kiro.application.addon.system/Limits.MAX_DETECTOR_INTERVAL.<get-MAX_DETECTOR_INTERVAL>|<get-MAX_DETECTOR_INTERVAL>(){}[0]
     final val MAX_DETECTOR_TOLERANCE // com.davils.kiro.application.addon.system/Limits.MAX_DETECTOR_TOLERANCE|{}MAX_DETECTOR_TOLERANCE[0]

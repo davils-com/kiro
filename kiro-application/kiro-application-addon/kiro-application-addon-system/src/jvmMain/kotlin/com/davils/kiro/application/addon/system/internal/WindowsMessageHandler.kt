@@ -19,17 +19,12 @@
 package com.davils.kiro.application.addon.system.internal
 
 import com.davils.kiro.platform.foreign.windows.MessageHandler
-import com.davils.kiro.platform.foreign.windows.MessageWindow
 import com.davils.kiro.platform.foreign.windows.WindowsMessages
 import com.davils.kiro.platform.foreign.windows.WindowsSystem
 import com.davils.kore.core.annotation.DavilsInternal
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
-
-private const val DRAIN: String = "kiro.system.drain"
 
 private const val ALLOWED: Long = 1
 
@@ -53,15 +48,10 @@ private val Sessions: Map<Int, (SystemSink) -> Unit> = mapOf(
 internal class WindowsMessageHandler(
     private val sink: SystemSink,
     private val system: WindowsSystem,
+    private val blocks: ShutdownBlocks,
     private val hold: Duration,
 ) : MessageHandler {
-    val shutdownBlocks: AtomicInteger = AtomicInteger(0)
-
-    @Volatile
-    var window: MessageWindow? = null
-
-    private val block: AtomicReference<AutoCloseable?> = AtomicReference(null)
-    private val drain: AtomicReference<CountDownLatch?> = AtomicReference(null)
+    private val drain: AtomicReference<CompletableFuture<Unit>?> = AtomicReference(null)
     private val handlers: Map<Int, (Long) -> Long> = mapOf(
         WindowsMessages.POWER_BROADCAST to ::power,
         WindowsMessages.WTS_SESSION_CHANGE to ::session,
@@ -100,29 +90,24 @@ internal class WindowsMessageHandler(
     }
 
     private fun query(): Long {
-        if (shutdownBlocks.get() > 0) return REFUSED
-        blocked()
+        if (blocks.isHeld) return REFUSED
+        blocks.drain(true)
         return ALLOWED
     }
 
     private fun ended(isEnding: Long): Long {
         if (isEnding != 0L) {
-            blocked()
-            val _ = draining().await(hold.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+            blocks.drain(true)
+            blocks.window?.serveUntil(draining(), hold)
         }
-        block.getAndSet(null)?.close()
+        blocks.drain(false)
         return HANDLED
     }
 
-    private fun blocked() {
-        if (block.get() != null) return
-        block.set(window?.let { found -> system.blockShutdown(found, DRAIN) })
-    }
-
-    private fun draining(): CountDownLatch {
-        val latch = CountDownLatch(1)
-        if (!drain.compareAndSet(null, latch)) return drain.get() ?: latch
-        sink.shutdownPending(latch::countDown)
-        return latch
+    private fun draining(): CompletableFuture<Unit> {
+        val drained = CompletableFuture<Unit>()
+        if (!drain.compareAndSet(null, drained)) return drain.get() ?: drained
+        sink.shutdownPending { val _ = drained.complete(Unit) }
+        return drained
     }
 }

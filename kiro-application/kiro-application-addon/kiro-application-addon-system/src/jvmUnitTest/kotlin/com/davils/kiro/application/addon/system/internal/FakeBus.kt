@@ -60,6 +60,21 @@ internal class FakeBus(
     val services: Set<String> = Trusted,
     private val sessionFrom: String = "GetSessionByPID",
 ) {
+    @Volatile
+    var isPreparingForSleep: Boolean = false
+
+    @Volatile
+    var isPreparingForShutdown: Boolean = false
+
+    @Volatile
+    var isRefusingInhibit: Boolean = false
+
+    @Volatile
+    var isSilent: Boolean = false
+
+    @Volatile
+    var owner: String = OWNER
+
     fun answer(mock: DbusMock, call: DbusMessage) {
         val path = call.path.orEmpty()
         val service = Places.entries.firstOrNull { [prefix, _] -> path.startsWith(prefix) }?.value
@@ -85,7 +100,7 @@ internal class FakeBus(
     private fun owner(mock: DbusMock, call: DbusMessage) {
         val name = call.reader().string()
         if (name !in services) return mock.refuse(call)
-        mock.reply(call) { string(OWNER) }
+        mock.reply(call) { string(owner) }
     }
 
     private fun session(mock: DbusMock, call: DbusMessage) {
@@ -109,6 +124,8 @@ internal class FakeBus(
         val reader = call.reader()
         val _ = reader.string()
         val values: Map<String, () -> Unit> = mapOf(
+            "PreparingForSleep" to { mock.reply(call) { variant("b") { boolean(isPreparingForSleep) } } },
+            "PreparingForShutdown" to { mock.reply(call) { variant("b") { boolean(isPreparingForShutdown) } } },
             "InhibitDelayMaxUSec" to { mock.reply(call) { variant("t") { long(DELAY) } } },
             "Timezone" to { mock.reply(call) { variant("s") { string("Europe/Berlin") } } },
             "Display" to {
@@ -129,7 +146,10 @@ internal class FakeBus(
 
     @Suppress("MissingUseCall")
     private fun inhibit(mock: DbusMock, call: DbusMessage) {
-        if (call.signature == "sua{sv}") return mock.reply(call) { string(HANDLE) }
-        mock.reply(call, fds = listOf(UnixFd(STDERR) {})) { fd(0) }
+        if (isSilent) return
+        val isPortal = call.signature == "sua{sv}"
+        if (isRefusingInhibit) mock.refuse(call)
+        if (!isRefusingInhibit && isPortal) mock.reply(call) { string(HANDLE) }
+        if (!isRefusingInhibit && !isPortal) mock.reply(call, fds = listOf(UnixFd(STDERR) {})) { fd(0) }
     }
 }

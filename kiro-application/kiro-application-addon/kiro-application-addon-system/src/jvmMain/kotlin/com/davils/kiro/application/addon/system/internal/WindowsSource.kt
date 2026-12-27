@@ -33,7 +33,7 @@ private val Requests: Map<Inhibition, PowerRequestKind> = mapOf(
 
 internal class WindowsSource(
     private val system: WindowsSystem,
-    private val messages: WindowsMessageHandler,
+    private val blocks: ShutdownBlocks,
     private val opened: Opened,
 ) : PlatformSource {
     override val capabilities: Set<SystemCapability> get() = opened.capabilities
@@ -44,7 +44,7 @@ internal class WindowsSource(
 
     @Suppress("MissingUseCall")
     override suspend fun inhibit(kind: Inhibition, reason: InhibitReason): AutoCloseable? {
-        val request = Requests[kind] ?: return blocked(reason)
+        val request = Requests[kind] ?: return blocks.hold(reason.code)
         val created = system.powerRequest(reason.code)
         val isSet = created?.set(request) == true
         if (!isSet) created?.close()
@@ -56,13 +56,4 @@ internal class WindowsSource(
     }
 
     override fun toString(): String = "WindowsSource($opened)"
-
-    private fun blocked(reason: InhibitReason): AutoCloseable? {
-        val block = messages.window?.let { window -> system.blockShutdown(window, reason.code) } ?: return null
-        val _ = messages.shutdownBlocks.incrementAndGet()
-        return AutoCloseable {
-            block.close()
-            val _ = messages.shutdownBlocks.decrementAndGet()
-        }
-    }
 }

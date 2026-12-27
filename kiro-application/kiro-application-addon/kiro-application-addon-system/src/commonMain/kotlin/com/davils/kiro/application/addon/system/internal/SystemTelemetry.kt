@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.system.InhibitReason
 import com.davils.kiro.application.addon.system.InhibitRefusal
 import com.davils.kiro.application.addon.system.Inhibition
 import com.davils.kiro.application.addon.system.InhibitionEnding
+import com.davils.kiro.application.addon.system.Limits
 import com.davils.kiro.application.addon.system.SystemAudit
 import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.application.addon.system.SystemEvent
@@ -35,6 +36,7 @@ import com.davils.kore.kheck.record.LogEventBuilder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
+import kotlin.time.TimeMark
 
 private const val KIND: String = "kind"
 
@@ -44,25 +46,47 @@ private const val INHIBITION: String = "inhibition"
 
 private const val REASON: String = "reason"
 
-internal class SystemTelemetry(private val context: AddonContext) {
+private const val DROPPED: String = "dropped"
+
+private const val REFUSED: String = "refused"
+
+internal class SystemTelemetry(private val context: AddonContext, private val memory: Duration = Limits.GAP_MEMORY) {
     private val events: Emitter<SystemEvent> = Emitter(context.events, SystemEvent.TOPIC)
     private val audits: Emitter<SystemAudit> = Emitter(context.events, SystemAudit.TOPIC)
-    private val unreported: MutableStateFlow<Set<SystemEventKind>> = MutableStateFlow(emptySet())
+    private val gaps: MutableStateFlow<Map<String, TimeMark>> = MutableStateFlow(emptyMap())
     private val broken: MutableStateFlow<Boolean> = MutableStateFlow(false)
     private val lost: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     fun health(): HealthStatus {
-        val isDegraded = broken.value || lost.value || unreported.value.isNotEmpty()
+        val isGap = gaps.value.values.any { since -> since.elapsedNow() < memory }
+        val isDegraded = broken.value || lost.value || isGap
         return HealthStatus.Degraded.takeIf { isDegraded } ?: HealthStatus.Up
     }
 
     fun opened(capabilities: Set<SystemCapability>) {
-        val missing = SystemCapability.entries - capabilities
         write(LogLevel.Info) {
-            field(name = "supported", value = capabilities.size)
-            field(name = "missing", value = missing.joinToString(separator = ","))
+            capabilities(capabilities)
             "The system tells and does what its platform supports"
         }
+    }
+
+    fun changed(capabilities: Set<SystemCapability>) {
+        write(LogLevel.Warn) {
+            capabilities(capabilities)
+            "What the system tells and does changed"
+        }
+    }
+
+    fun unavailable(capability: SystemCapability, cause: Throwable?) {
+        write(LogLevel.Warn) {
+            field(name = "capability", value = capability.name)
+            field(name = "cause", value = cause?.run { this::class.simpleName } ?: REFUSED)
+            "A source of the system could not be opened, so its events are missing"
+        }
+    }
+
+    fun settingsWithdrawn() {
+        write(LogLevel.Warn) { "The settings of the system are gone, so the last ones stay in force" }
     }
 
     fun openFailed() {
@@ -89,13 +113,15 @@ internal class SystemTelemetry(private val context: AddonContext) {
     }
 
     fun unreported(kind: SystemEventKind) {
-        val isKnown = kind in unreported.value
-        unreported.update { kinds -> kinds + kind }
-        if (isKnown) return
+        remember(kind.name)
         write(LogLevel.Warn) {
             field(name = KIND, value = kind.name)
             "The detector noticed a change the system claims to tell but did not"
         }
+    }
+
+    fun reported(kind: SystemEventKind) {
+        gaps.update { found -> found - kind.name }
     }
 
     fun unknownZone() {
@@ -103,6 +129,7 @@ internal class SystemTelemetry(private val context: AddonContext) {
     }
 
     fun dropped(count: Int) {
+        remember(DROPPED)
         write(LogLevel.Warn) {
             field(name = "count", value = count)
             "The system sent more than the addon could take, so signals were left out"
@@ -168,6 +195,16 @@ internal class SystemTelemetry(private val context: AddonContext) {
     }
 
     override fun toString(): String = "SystemTelemetry(health=${health()})"
+
+    private fun remember(gap: String) {
+        gaps.update { found -> found + (gap to context.timeSource.markNow()) }
+    }
+
+    private fun LogEventBuilder.capabilities(capabilities: Set<SystemCapability>) {
+        val missing = SystemCapability.entries - capabilities
+        field(name = "supported", value = capabilities.size)
+        field(name = "missing", value = missing.joinToString(separator = ","))
+    }
 
     private fun LogEventBuilder.inhibition(holder: AddonId, kind: Inhibition, reason: InhibitReason) {
         field(name = HOLDER, value = holder.value)

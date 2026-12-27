@@ -32,6 +32,7 @@ import com.davils.kiro.platform.foreign.windows.WindowScope
 import com.davils.kiro.platform.foreign.windows.WindowsMessages
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import kotlinx.coroutines.CoroutineDispatcher
@@ -41,12 +42,21 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 private const val POWER_STATUS_CHANGE: Long = 0x000A
 
 private const val SESSION_REMOTE_CONTROL: Int = 0x9
 
 private const val CREATE: Int = 0x0001
+
+private const val INHIBITORS: Int = 32
+
+private const val EXPORT: String = "plan.export"
+
+private const val DRAIN: String = "kiro.system.drain"
+
+private const val SHUTDOWN: String = "shutdown"
 
 private const val HOLDER: String = "plant"
 
@@ -143,7 +153,7 @@ class WindowsPlatformTest : FunSpec({
         window.send(WindowsMessages.QUERY_END_SESSION) shouldBe 1
         window.send(WindowsMessages.QUERY_END_SESSION) shouldBe 1
         sink.calls shouldBe emptyList()
-        system.shutdownBlocks.values.single() shouldBe "kiro.system.drain"
+        system.shutdownBlocks.values.single() shouldBe DRAIN
         window.send(WindowsMessages.END_SESSION, wParam = 0) shouldBe 0
         system.shutdownBlocks shouldBe emptyMap()
         sink.calls shouldBe emptyList()
@@ -151,7 +161,7 @@ class WindowsPlatformTest : FunSpec({
         val ending = platformScope().async { window.send(WindowsMessages.END_SESSION, wParam = 1) }
         delay(100.milliseconds)
         ending.isCompleted shouldBe false
-        sink.calls shouldBe listOf("shutdown")
+        sink.calls shouldBe listOf(SHUTDOWN)
         system.shutdownBlocks.size shouldBe 1
         sink.releases.single().invoke()
         ending.await() shouldBe 0
@@ -164,7 +174,7 @@ class WindowsPlatformTest : FunSpec({
         val sink = RecordingSink(isReleasing = false)
         val source = WindowsPlatform(system, hold = 100.milliseconds).open(sink, platformScope(), HOLDER)
         system.window.send(WindowsMessages.END_SESSION, wParam = 1) shouldBe 0
-        sink.calls shouldBe listOf("shutdown")
+        sink.calls shouldBe listOf(SHUTDOWN)
         source.close()
     }
 
@@ -186,6 +196,50 @@ class WindowsPlatformTest : FunSpec({
         sleep?.close()
         display?.close()
         requests.all { request -> request.isClosed } shouldBe true
+        source.close()
+    }
+
+    test("lifts the reason of a shutdown with the last inhibitor and shows the first one until then") {
+        val system = FakeWindowsSystem()
+        val source = WindowsPlatform(system).open(RecordingSink(), platformScope(), HOLDER)
+        val first = source.inhibit(Inhibition.Shutdown, REASON)
+        val second = source.inhibit(Inhibition.Shutdown, InhibitReason(EXPORT))
+        system.shutdownBlocks.values.single() shouldBe BACKUP
+        first?.close()
+        first?.close()
+        system.shutdownBlocks.values.single() shouldBe EXPORT
+        system.window.send(WindowsMessages.QUERY_END_SESSION) shouldBe 0
+        second?.close()
+        system.shutdownBlocks shouldBe emptyMap()
+        system.window.send(WindowsMessages.QUERY_END_SESSION) shouldBe 1
+        source.close()
+    }
+
+    test("lets the inhibitors go at once while Windows waits for the shutdown of the application") {
+        val system = FakeWindowsSystem(hasThreads = true)
+        val sink = RecordingSink(isReleasing = false)
+        val source = WindowsPlatform(system, hold = 60.seconds).open(sink, platformScope(), HOLDER)
+        val held = List(INHIBITORS) { _ -> source.inhibit(Inhibition.Shutdown, REASON) }
+        val ending = platformScope().async { system.window.send(WindowsMessages.END_SESSION, wParam = 1) }
+        sink.awaitCall(SHUTDOWN)
+        val spent = measureTime { held.forEach { hold -> hold?.close() } }
+        system.shutdownBlocks.values.single() shouldBe DRAIN
+        ending.isCompleted shouldBe false
+        sink.releases.single().invoke()
+        ending.await() shouldBe 0
+        spent shouldBeLessThan 3.seconds
+        system.shutdownBlocks shouldBe emptyMap()
+        source.close()
+    }
+
+    test("tells everything else when one source of Windows is missing") {
+        val system = FakeWindowsSystem().apply { isTellingNetwork = false }
+        val sink = RecordingSink()
+        val source = WindowsPlatform(system).open(sink, platformScope(), HOLDER)
+        val missing =
+            setOf(SystemCapability.Detector, SystemCapability.SuspendDelay, SystemCapability.NetworkEvents)
+        source.capabilities shouldBe SystemCapability.entries.toSet() - missing
+        sink.calls shouldBe listOf("unavailable:NetworkEvents")
         source.close()
     }
 

@@ -23,13 +23,13 @@ import com.davils.kiro.application.addon.system.InhibitResult
 import com.davils.kiro.application.addon.system.Inhibition
 import com.davils.kiro.application.addon.system.InhibitionEnding
 import com.davils.kiro.application.addon.system.Limits
-import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 
@@ -41,17 +41,15 @@ internal class Inhibitors(
 ) {
     private val guard: Mutex = Mutex()
     private val held: MutableStateFlow<List<HeldInhibition>> = MutableStateFlow(emptyList())
+
+    @Volatile
     private var source: PlatformSource = EmptySource
-    private var capabilities: Set<SystemCapability> = emptySet()
     private var isClosed: Boolean = false
 
     val count: Int get() = held.value.size
 
-    suspend fun attach(opened: PlatformSource, supported: Set<SystemCapability>) {
-        guard.withLock {
-            source = opened
-            capabilities = supported
-        }
+    suspend fun attach(opened: PlatformSource) {
+        guard.withLock { source = opened }
     }
 
     suspend fun inhibit(holder: AddonId, kind: Inhibition, reason: InhibitReason, timeout: Duration): InhibitResult {
@@ -59,7 +57,7 @@ internal class Inhibitors(
         val longest = effective?.maxInhibition ?: Duration.ZERO
         val policy = InhibitRefusal.Policy.takeIf { effective == null || kind !in effective.inhibitions }
         val limit = InhibitRefusal.Limit.takeIf { !timeout.isPositive() || timeout > longest }
-        val unsupported = InhibitRefusal.Unsupported.takeIf { kind.capability !in capabilities }
+        val unsupported = InhibitRefusal.Unsupported.takeIf { kind.capability !in source.capabilities }
         val refusal = policy ?: limit ?: unsupported
         val result = refusal?.let { found -> InhibitResult.Refused(found) }
             ?: granted(holder = holder, kind = kind, reason = reason, timeout = timeout)
