@@ -72,6 +72,9 @@ class AnsiParserTest : FunSpec({
     test("drops other sequences and lone escapes") {
         shown("${ESCAPE}2Kcleared\u001Bxlone") shouldBe "clearedxlone:-:-:0000"
         shown("${ESCAPE}31") shouldBe "[31:-:-:0000"
+        shown("${ESCAPE}31${ESCAPE}32mgreen") shouldBe "[31:-:-:0000|green:2:-:0000"
+        shown("$ESCAPE?25lhidden") shouldBe "hidden:-:-:0000"
+        shown("${ESCAPE}3é1m") shouldBe "[3é1m:-:-:0000"
         plainTextOf("${ESCAPE}32m✓${ESCAPE}0m done") shouldBe "✓ done"
     }
 })

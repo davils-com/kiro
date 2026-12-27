@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ import com.davils.kiro.ui.code.disclosure.DisclosureStyleKey
 import com.davils.kiro.ui.code.disclosure.rememberDisclosureKeys
 import com.davils.kiro.ui.code.primitive.codeStyleOf
 import com.davils.kiro.ui.code.primitive.durationTextOf
+import com.davils.kiro.ui.code.text.LongText
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -87,7 +90,7 @@ public fun TestResults(
     keys: DisclosureKeys = rememberDisclosureKeys(initial = failingSuitesOf(suites)),
     style: TestResultsStyle = testResultsStyle(),
 ) {
-    val tally = remember(suites) { TestTally.of(suites.flatMap(TestSuite::tests)) }
+    val tally by remember(suites) { derivedStateOf { TestTally.of(suites.flatMap(TestSuite::tests)) } }
     val card = Modifier.surface(shape = style.shape, color = style.container, border = style.border)
     Column(
         modifier = modifier.then(card.padding(style.padding)),
@@ -149,7 +152,7 @@ private fun DrawScope.share(color: Color, start: Float, width: Float) {
 
 @Composable
 private fun Suite(suite: TestSuite, keys: DisclosureKeys, style: TestResultsStyle) {
-    val tally = remember(suite) { TestTally.of(suite.tests) }
+    val tally by remember(suite) { derivedStateOf { TestTally.of(suite.tests) } }
     val isExpanded = keys.isExpanded(suite.name)
     Column(modifier = Modifier.fillMaxWidth()) {
         DisclosureRow(
@@ -191,7 +194,7 @@ private fun Test(test: TestCase, style: TestResultsStyle) {
             }
         }
         test.message?.let { message ->
-            Text(
+            LongText(
                 text = message,
                 modifier = Modifier.padding(start = style.failureIndent),
                 style = style.messageStyle,
@@ -199,7 +202,7 @@ private fun Test(test: TestCase, style: TestResultsStyle) {
             )
         }
         test.stackTrace?.let { trace ->
-            Text(
+            LongText(
                 text = trace,
                 modifier = Modifier.padding(start = style.failureIndent),
                 style = style.stackStyle,

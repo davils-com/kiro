@@ -23,10 +23,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import com.davils.kiro.ui.code.copy.CodeCopyButton
 import com.davils.kiro.ui.code.disclosure.DisclosureContent
 import com.davils.kiro.ui.code.disclosure.DisclosureKeys
 import com.davils.kiro.ui.code.disclosure.DisclosureRow
@@ -36,8 +39,8 @@ import com.davils.kiro.ui.code.disclosure.PressableRow
 import com.davils.kiro.ui.code.disclosure.rememberDisclosureKeys
 import com.davils.kiro.ui.code.disclosure.rememberDisclosureState
 import com.davils.kiro.ui.code.primitive.codeStyleOf
+import com.davils.kiro.ui.code.text.LongText
 import com.davils.kiro.ui.code.texts.CodeTexts
-import com.davils.kiro.ui.components.codeblock.CodeBlockCopyButton
 import com.davils.kiro.ui.components.codeblock.CodeBlockSize
 import com.davils.kiro.ui.components.codeblock.CodeBlockStyleKey
 import com.davils.kiro.ui.components.codeblock.CodeBlockVariant
@@ -92,9 +95,6 @@ public fun StackTrace(
 
 @Composable
 private fun Header(type: String, message: String, frames: List<StackFrame>, style: StackTraceStyle) {
-    val text = remember(key1 = type, key2 = message, key3 = frames) {
-        traceTextOf(type = type, message = message, frames = frames)
-    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(style.gap),
@@ -102,9 +102,9 @@ private fun Header(type: String, message: String, frames: List<StackFrame>, styl
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = type, style = style.typeStyle, color = style.typeColor)
-            if (message.isNotEmpty()) Text(text = message, style = style.messageStyle, color = style.messageColor)
+            if (message.isNotEmpty()) LongText(text = message, style = style.messageStyle, color = style.messageColor)
         }
-        CodeBlockCopyButton(value = text, style = style.copyButton)
+        CodeCopyButton(style = style.copyButton) { traceTextOf(type = type, message = message, frames = frames) }
     }
 }
 
@@ -116,7 +116,7 @@ private fun Frames(
     onFrameClick: ((StackFrame) -> Unit)?,
     style: StackTraceStyle,
 ) {
-    val runs = remember(frames) { runsOf(frames) }
+    val runs by remember(frames) { derivedStateOf { runsOf(frames) } }
     Column(modifier = Modifier.fillMaxWidth()) {
         DisclosureRow(
             isExpanded = state.isExpanded,

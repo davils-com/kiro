@@ -26,8 +26,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import com.davils.kiro.ui.core.Theme
 
-internal fun annotatedOf(line: String, style: TerminalStyle): AnnotatedString = buildAnnotatedString {
-    ansiSpansOf(line).forEach { span ->
+internal fun annotatedOf(spans: List<AnsiSpan>, style: TerminalStyle): AnnotatedString = buildAnnotatedString {
+    spans.forEach { span ->
         withStyle(spanStyleOf(format = span.format, style = style)) { append(span.text) }
     }
 }

@@ -51,7 +51,7 @@ class TerminalTextTest : FunSpec({
         span.fontWeight shouldBe FontWeight.Bold
         span.fontStyle shouldBe FontStyle.Italic
         span.textDecoration shouldBe TextDecoration.Underline
-        annotatedOf(line = "\u001B[1mok", style = style).text shouldBe "ok"
+        annotatedOf(spans = ansiSpansOf("\u001B[1mok"), style = style).text shouldBe "ok"
     }
 
     test("has sixteen colors in front of text and behind it") {

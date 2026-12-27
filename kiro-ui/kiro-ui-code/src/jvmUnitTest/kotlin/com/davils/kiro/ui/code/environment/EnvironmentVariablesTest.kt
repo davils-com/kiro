@@ -17,6 +17,9 @@
 package com.davils.kiro.ui.code.environment
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -32,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.code.fixture.TAG
 import com.davils.kiro.ui.code.fixture.Themed
 import com.davils.kiro.ui.code.fixture.cornerOf
+import com.davils.kiro.ui.code.fixture.rest
 import com.davils.kiro.ui.code.fixture.themeOf
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.LocalAnnouncer
@@ -42,12 +46,15 @@ import com.davils.kiro.ui.transfer.testing.TransferClipboardMock
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val KEY: String = "sk-live-4f9a1c"
 private const val URL: String = "postgres://app@db.internal/orders"
 private const val HIDDEN: String = "Hidden value"
 private const val SHOW_KEY: String = "Show value of API_KEY"
 private const val PORT: String = "PORT"
+private const val HELD: Int = 100
+private const val PATIENCE: Long = 20_000L
 
 private val variables: List<EnvironmentVariable> = listOf(
     EnvironmentVariable(name = "API_KEY", value = KEY, isRequired = true),
@@ -109,6 +116,7 @@ class EnvironmentVariablesTest : FunSpec({
                 waitForIdle()
                 onNodeWithText(KEY).assertExists()
                 onNodeWithText(URL).assertDoesNotExist()
+                rest()
                 onNodeWithContentDescription("Hide value of API_KEY").performClick()
                 waitForIdle()
                 onNodeWithText(KEY).assertDoesNotExist()
@@ -134,6 +142,26 @@ class EnvironmentVariablesTest : FunSpec({
             visibility.shown shouldBe emptySet()
         }
 
+        test("take a copied value off the clipboard again, also when they are not shown any more") {
+            val clipboard = TransferClipboardMock()
+            var isShown by mutableStateOf(true)
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalTransferClipboard provides clipboard) {
+                            val style = environmentVariablesStyle().copy(secretDuration = HELD.milliseconds)
+                            if (isShown) EnvironmentVariables(variables = variables, style = style)
+                        }
+                    }
+                }
+                onNodeWithContentDescription("Copy value of DATABASE_URL").performClick()
+                waitForIdle()
+                clipboard.isSensitive shouldBe true
+                isShown = false
+                waitUntil(timeoutMillis = PATIENCE) { clipboard.content == null }
+            }
+        }
+
         test("copy a value only when its button is pressed") {
             val clipboard = TransferClipboardMock()
 
@@ -154,6 +182,7 @@ class EnvironmentVariablesTest : FunSpec({
             }
 
             clipboard.content?.text shouldBe URL
+            clipboard.isSensitive shouldBe true
         }
 
         test("show a changed style") {

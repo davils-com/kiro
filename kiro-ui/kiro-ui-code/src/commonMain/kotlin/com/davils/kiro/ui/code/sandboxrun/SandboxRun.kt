@@ -44,6 +44,9 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.primitive.interaction.PressGuard
+import com.davils.kiro.ui.components.primitive.interaction.guardedBy
+import com.davils.kiro.ui.components.primitive.interaction.rememberPressGuard
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -61,8 +64,9 @@ import kotlin.time.Duration
  *
  * The run happens elsewhere: [status], [lines], [duration] and [exitCode] come from the caller, and the buttons only
  * report a press. While the run goes on the button stops it, otherwise it starts it; a button without its callback is
- * not shown. The messages show warnings and errors in their status colors with an icon, follow new messages and
- * scroll with the arrow keys, Page Up, Page Down, Home and End while they have the focus.
+ * not shown. The button acts only on what it said when the press began and rests for a moment after it changed, so a
+ * double click starts a run without stopping it. The messages show warnings and errors in their status colors with an
+ * icon, follow new messages and scroll with the arrow keys, Page Up, Page Down, Home and End while they have the focus.
  *
  * @param status the state of the run, shown in a badge of its tone.
  * @param lines the messages the run wrote.
@@ -96,12 +100,9 @@ public fun SandboxRun(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val isRunning = status == SandboxStatus.Running
-            onStop?.takeIf { isRunning }?.let { stop ->
-                RunButton(onClick = stop, isStop = true, style = style)
-            }
-            onRun?.takeIf { !isRunning }?.let { run ->
-                RunButton(onClick = run, isStop = false, style = style)
-            }
+            val guard = rememberPressGuard(isRunning)
+            val action = onStop.takeIf { isRunning } ?: onRun.takeIf { !isRunning }
+            action?.let { act -> RunButton(onClick = act, isStop = isRunning, guard = guard, style = style) }
             SandboxStatusBadge(status = status, badge = style.badge, tone = style.statusTone, label = style.statusLabel)
             Spacer(modifier = Modifier.weight(1f))
             duration?.let { taken ->
@@ -124,10 +125,16 @@ public fun SandboxRun(
 }
 
 @Composable
-private fun RunButton(onClick: () -> Unit, isStop: Boolean, style: SandboxRunStyle) {
+private fun RunButton(onClick: () -> Unit, isStop: Boolean, guard: PressGuard, style: SandboxRunStyle) {
     val icon = style.stopIcon.takeIf { isStop } ?: style.runIcon
     val label = style.stopLabel.takeIf { isStop } ?: style.runLabel
-    Button(onClick = onClick, variant = ButtonVariant.Outline, size = ButtonSize.Sm, style = style.action) {
+    Button(
+        onClick = { guard.act(onClick) },
+        modifier = Modifier.guardedBy(guard),
+        variant = ButtonVariant.Outline,
+        size = ButtonSize.Sm,
+        style = style.action,
+    ) {
         Icon(icon = icon, placement = IconPlacement.Leading)
         Text(text = label)
     }

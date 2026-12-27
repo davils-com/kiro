@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.code.stacktrace
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -44,6 +45,7 @@ import com.davils.kiro.ui.transfer.testing.TransferClipboardMock
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val COPY: String = "Copy stack trace"
 private const val TYPE: String = "IllegalStateException"
 private const val MESSAGE: String = "The order 4711 was already shipped"
 private const val PLACE: String = "OrderService.place"
@@ -87,7 +89,7 @@ class StackTraceTest : FunSpec({
 
             english.framesLabel(2) shouldBe "Frames: 2"
             english.libraryLabel(2) shouldBe "Library frames: 2"
-            english.copyButton.copyLabel shouldBe "Copy stack trace"
+            english.copyButton.copyLabel shouldBe COPY
             german.framesLabel(2) shouldBe "Aufrufe: 2"
             german.copyButton.copyLabel shouldBe "Stacktrace kopieren"
         }
@@ -112,11 +114,36 @@ class StackTraceTest : FunSpec({
                 onNodeWithText(PLACE).assertHasNoClickAction()
                 onNodeWithText("OrderService.kt:42:13").assertExists()
                 onNodeWithText("OrderRoutes.kt:18").assertExists()
-                onNodeWithContentDescription("Copy stack trace").performClick()
+                onNodeWithContentDescription(COPY).performClick()
                 waitForIdle()
             }
 
             clipboard.content?.text shouldBe traceTextOf(type = TYPE, message = MESSAGE, frames = frames)
+        }
+
+        test("follows a list of frames that changes") {
+            val clipboard = TransferClipboardMock()
+            val growing = mutableStateListOf<StackFrame>().apply { addAll(frames) }
+            val added = StackFrame(function = "Main.main", file = "Main.kt", line = 3)
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalTransferClipboard provides clipboard) {
+                            StackTrace(type = TYPE, message = MESSAGE, frames = growing)
+                        }
+                    }
+                }
+                growing.add(added)
+                waitForIdle()
+                onNodeWithText("Frames: 5").assertExists()
+                onNodeWithText(added.function).assertExists()
+                onNodeWithContentDescription(COPY).performClick()
+                waitForIdle()
+                growing.removeRange(fromIndex = 1, toIndex = growing.size)
+                waitForIdle()
+                onNodeWithText("Frames: 1").assertExists()
+            }
+            clipboard.content?.text shouldBe traceTextOf(type = TYPE, message = MESSAGE, frames = frames + added)
         }
 
         test("folds the frames of libraries until their row is pressed") {

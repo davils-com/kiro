@@ -29,6 +29,7 @@ private const val BELL: Char = '\u0007'
 private const val TERMINATOR: Char = '\\'
 private const val CHARSET_LENGTH: Int = 3
 private val finals: CharRange = '@'..'~'
+private val parameters: CharRange = ' '..'?'
 private val strings: Set<Char?> = setOf(']', 'P', 'X', '^', '_')
 private val charsets: Set<Char?> = setOf('(', ')', '*', '+', '-', '.', '/', '#', ' ')
 private val singles: Set<Char?> = setOf('7', '8', '=', '>', 'c', 'D', 'E', 'H', 'M', 'N', 'O', 'Z', '\\')
@@ -68,7 +69,7 @@ private fun sequenceAt(line: String, index: Int): AnsiSequence? {
 private fun skippedAt(line: String, index: Int): AnsiSequence {
     val kind = line.getOrNull(index + 1)
     val ends = listOf(
-        endOfString(line = line, start = index + 2).takeIf { kind in strings },
+        kind.takeIf { found -> found in strings }?.let { endOfString(line = line, start = index + 2) },
         (index + CHARSET_LENGTH).takeIf { kind in charsets },
         (index + 2).takeIf { kind in singles },
     )
@@ -85,8 +86,8 @@ private fun endOfString(line: String, start: Int): Int {
 
 private fun controlAt(line: String, index: Int): AnsiSequence? {
     val start = index + 2
-    val end = (start until line.length).firstOrNull { at -> line[at] in finals }
-    if (line.getOrNull(index + 1) != BRACKET || end == null) return null
+    val end = (start until line.length).firstOrNull { at -> line[at] !in parameters }
+    if (line.getOrNull(index + 1) != BRACKET || end == null || line[end] !in finals) return null
     val parts = line.substring(startIndex = start, endIndex = end).split(';')
     return AnsiSequence(end = end + 1, final = line[end], codes = parts.map { part -> part.toIntOrNull() ?: 0 })
 }
@@ -102,16 +103,17 @@ internal fun selectedFormatOf(format: AnsiFormat, codes: List<Int>): AnsiFormat 
             index += 1
             continue
         }
-        result = extended(format = result, code = code, rest = codes.drop(index + 1))
+        result = extended(format = result, codes = codes, index = index)
         index += 1 + lengthOf(mode = codes.getOrNull(index + 1))
     }
     return result
 }
 
-private fun extended(format: AnsiFormat, code: Int, rest: List<Int>): AnsiFormat {
-    val isIndexed = rest.firstOrNull() == INDEXED
-    val color = rest.getOrNull(1)?.takeIf { value -> isIndexed && value in 0 until PALETTE_SIZE } ?: return format
-    return format.withForeground(color).takeIf { code == EXTENDED_FOREGROUND } ?: format.withBackground(color)
+private fun extended(format: AnsiFormat, codes: List<Int>, index: Int): AnsiFormat {
+    val isIndexed = codes.getOrNull(index + 1) == INDEXED
+    val value = codes.getOrNull(index + 2)
+    val color = value?.takeIf { isIndexed && value in 0 until PALETTE_SIZE } ?: return format
+    return format.withForeground(color).takeIf { codes[index] == EXTENDED_FOREGROUND } ?: format.withBackground(color)
 }
 
 private fun lengthOf(mode: Int?): Int = mode?.let { known -> lengths[known] ?: 1 } ?: 0

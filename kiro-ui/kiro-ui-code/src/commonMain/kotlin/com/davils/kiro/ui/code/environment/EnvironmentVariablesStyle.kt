@@ -28,6 +28,8 @@ import com.davils.kiro.ui.components.switch.SwitchStyle
 import com.davils.kiro.ui.core.color.StatusColor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.icons.IconGraphic
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * The look and the texts of [EnvironmentVariables].
@@ -67,6 +69,7 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property hideLabel writes the spoken label of the button that hides the value of a variable from its name.
  * @property copyLabel writes the spoken label of the button that copies the value of a variable from its name.
  * @property copyButton the icons, the copied label and the timing of the button that copies a value.
+ * @property secretDuration how long the clipboard holds a copied value, unless something else replaces it before.
  * @since 1.0.0
  */
 @Immutable
@@ -106,6 +109,7 @@ public class EnvironmentVariablesStyle(
     public val hideLabel: (name: String) -> String,
     public val copyLabel: (name: String) -> String,
     public val copyButton: CodeBlockStyle,
+    public val secretDuration: Duration = 1.minutes,
 ) {
     /**
      * Returns a copy of this [EnvironmentVariablesStyle] with the given values replaced and every other value kept.
@@ -148,6 +152,7 @@ public class EnvironmentVariablesStyle(
         hideLabel: (name: String) -> String = this.hideLabel,
         copyLabel: (name: String) -> String = this.copyLabel,
         copyButton: CodeBlockStyle = this.copyButton,
+        secretDuration: Duration = this.secretDuration,
     ): EnvironmentVariablesStyle = EnvironmentVariablesStyle(
         shape = shape,
         container = container,
@@ -184,6 +189,7 @@ public class EnvironmentVariablesStyle(
         hideLabel = hideLabel,
         copyLabel = copyLabel,
         copyButton = copyButton,
+        secretDuration = secretDuration,
     )
 
     override fun equals(other: Any?): Boolean = other is EnvironmentVariablesStyle && values() == other.values()
@@ -225,7 +231,8 @@ public class EnvironmentVariablesStyle(
         "showLabel=$showLabel, " +
         "hideLabel=$hideLabel, " +
         "copyLabel=$copyLabel, " +
-        "copyButton=$copyButton)"
+        "copyButton=$copyButton, " +
+        "secretDuration=$secretDuration)"
 
     private fun values(): List<Any?> = listOf(
         shape,
@@ -263,5 +270,6 @@ public class EnvironmentVariablesStyle(
         hideLabel,
         copyLabel,
         copyButton,
+        secretDuration,
     )
 }

@@ -41,7 +41,8 @@ import com.davils.kiro.ui.icons.IconGraphic
  * @property titleStyle the text style of the title.
  * @property titleColor the color of the title.
  * @property separator the line between the header and the output.
- * @property copyButton the icons, the labels and the timing of the button that copies the output.
+ * @property copyButton the icons, the labels and the timing of the button that copies the output, and the number of
+ * characters after which a very long line of the output continues in the next row.
  * @property action the look of the buttons that clear the output and scroll to its end.
  * @property clearIcon the icon of the button that clears the output.
  * @property clearLabel the spoken label of the button that clears the output.

@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.code.primitive.codeStyleOf
+import com.davils.kiro.ui.code.text.LongText
 import com.davils.kiro.ui.code.texts.CodeTexts
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -122,7 +123,7 @@ private fun Message(line: ConsoleLine, style: ConsoleStyle) {
                 style = IconStyle(size = style.iconSize.scaledWithText(), color = color),
             )
         }
-        Text(text = line.text, style = style.lineStyle, color = color)
+        LongText(text = line.text, style = style.lineStyle, color = color)
     }
 }
 

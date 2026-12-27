@@ -22,7 +22,8 @@ internal class FrameRun(val start: Int, val frames: List<StackFrame>) {
     val key: String get() = start.toString()
 }
 
-internal fun runsOf(frames: List<StackFrame>): List<FrameRun> {
+internal fun runsOf(list: List<StackFrame>): List<FrameRun> {
+    val frames = list.toList()
     val runs = mutableListOf<FrameRun>()
     var start = 0
     frames.forEachIndexed { index, frame ->

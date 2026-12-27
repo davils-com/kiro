@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.code.testresults
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -48,6 +49,8 @@ private const val ADDS: String = "adds an item"
 private const val PAYS: String = "pays with a card"
 private const val FAILURE: String = "expected 200 but was 402"
 private const val STACK: String = "at CheckoutTest.pays(CheckoutTest.kt:31)"
+private const val TWO_PASSED: String = "Passed: 2"
+private const val ONE_FAILED: String = "Failed: 1"
 private const val QUICK: Int = 12
 private const val SUITE: Int = 40
 private const val RUN: Int = 1_500
@@ -100,8 +103,8 @@ class TestResultsTest : FunSpec({
             val english = styles.resolve(light)
             val german = styles.resolve(themeOf("de"))
 
-            english.passedLabel(2) shouldBe "Passed: 2"
-            english.failedLabel(1) shouldBe "Failed: 1"
+            english.passedLabel(2) shouldBe TWO_PASSED
+            english.failedLabel(1) shouldBe ONE_FAILED
             english.skippedLabel(0) shouldBe "Skipped: 0"
             english.suiteCount(1, 2) shouldBe "Passed: 1 of 2"
             english.duration(2.seconds) shouldBe "2 s"
@@ -115,8 +118,8 @@ class TestResultsTest : FunSpec({
             runComposeUiTest {
                 setContent { Themed { TestResults(suites = suites, duration = RUN.milliseconds) } }
 
-                onNodeWithText("Passed: 2").assertExists()
-                onNodeWithText("Failed: 1").assertExists()
+                onNodeWithText(TWO_PASSED).assertExists()
+                onNodeWithText(ONE_FAILED).assertExists()
                 onNodeWithText("Skipped: 1").assertExists()
                 onNodeWithText("1.5 s").assertExists()
                 onNodeWithText(PAYS).assertExists()
@@ -172,6 +175,30 @@ class TestResultsTest : FunSpec({
                 val colors = (0 until pixels.height).flatMap { y -> (0 until pixels.width).map { x -> pixels[x, y] } }
                 cornerOf(TAG) shouldBe Color.Red
                 colors.count { color -> color == Color.Blue } shouldBeGreaterThan WIDTH
+            }
+        }
+
+        test("follow a list of suites that changes") {
+            val growing = mutableStateListOf(suites.first())
+            runComposeUiTest {
+                setContent { Themed { TestResults(suites = growing) } }
+                onNodeWithText("Failed: 0").assertExists()
+                growing.add(suites.last())
+                waitForIdle()
+                onNodeWithText(TWO_PASSED).assertExists()
+                onNodeWithText(ONE_FAILED).assertExists()
+            }
+        }
+
+        test("follow the tests of a suite that change") {
+            val tests = mutableStateListOf(TestCase(name = ADDS, status = TestStatus.Passed))
+            val running = TestSuite(name = GREEN, tests = tests)
+            runComposeUiTest {
+                setContent { Themed { TestResults(suites = listOf(running)) } }
+                tests.add(TestCase(name = PAYS, status = TestStatus.Failed))
+                waitForIdle()
+                onNodeWithText(ONE_FAILED).assertExists()
+                onNodeWithText("Passed: 1 of 2", substring = true).assertExists()
             }
         }
 

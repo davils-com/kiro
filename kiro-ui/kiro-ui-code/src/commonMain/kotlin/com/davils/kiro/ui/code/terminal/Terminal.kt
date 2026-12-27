@@ -37,8 +37,11 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +53,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import com.davils.kiro.ui.code.copy.CodeCopyButton
 import com.davils.kiro.ui.code.primitive.codeStyleOf
 import com.davils.kiro.ui.code.primitive.edgeLine
 import com.davils.kiro.ui.code.primitive.isSubmitted
@@ -60,7 +64,6 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
-import com.davils.kiro.ui.components.codeblock.CodeBlockCopyButton
 import com.davils.kiro.ui.components.codeblock.CodeBlockSize
 import com.davils.kiro.ui.components.codeblock.CodeBlockStyleKey
 import com.davils.kiro.ui.components.codeblock.CodeBlockVariant
@@ -93,7 +96,8 @@ import kotlinx.coroutines.launch
  * Enter is pressed. The output follows new lines while its end is shown and stops once the user scrolls up, until the
  * user returns to the end; the arrow keys, Page Up, Page Down, Home and End scroll it while it has the focus. The
  * header holds the title, a button that copies the output without its escape codes and, with [onClear], one that
- * clears it.
+ * clears it. A very long line continues in the next rows, after as many characters as the copy button of the [style]
+ * has for its rows.
  *
  * @param lines the lines of output, each of which may hold ANSI escape codes for colors and styles.
  * @param modifier the modifier of the terminal.
@@ -116,17 +120,24 @@ public fun Terminal(
     state: TerminalState = rememberTerminalState(),
     style: TerminalStyle = terminalStyle(),
 ) {
-    val plain = remember(lines) { lines.joinToString(separator = "\n", transform = ::plainTextOf) }
+    val shown = rememberUpdatedState(lines)
+    val output = remember { { shown.value.joinToString(separator = "\n", transform = ::plainTextOf) } }
     val frame = Modifier.surface(shape = style.shape, color = style.container, border = style.border)
     Column(modifier = modifier.then(frame)) {
-        Header(title = title, output = plain, onClear = onClear, state = state, style = style)
+        Header(title = title, output = output, onClear = onClear, state = state, style = style)
         Output(lines = lines, isStreaming = isStreaming, state = state, style = style)
         onInput?.let { submit -> Input(onInput = submit, style = style) }
     }
 }
 
 @Composable
-private fun Header(title: String, output: String, onClear: (() -> Unit)?, state: TerminalState, style: TerminalStyle) {
+private fun Header(
+    title: String,
+    output: () -> String,
+    onClear: (() -> Unit)?,
+    state: TerminalState,
+    style: TerminalStyle,
+) {
     val scope = rememberCoroutineScope()
     val line = Modifier.edgeLine(border = style.separator, isTop = false)
     Row(
@@ -145,7 +156,7 @@ private fun Header(title: String, output: String, onClear: (() -> Unit)?, state:
                 Icon(icon = style.endIcon, placement = IconPlacement.Inline)
             }
         }
-        CodeBlockCopyButton(value = output, style = style.copyButton)
+        CodeCopyButton(style = style.copyButton, text = output)
         onClear?.let { clear ->
             Action(label = style.clearLabel, onClick = clear, style = style) {
                 Icon(icon = style.clearIcon, placement = IconPlacement.Inline)
@@ -173,7 +184,12 @@ private fun Action(
 
 @Composable
 private fun Output(lines: List<String>, isStreaming: Boolean, state: TerminalState, style: TerminalStyle) {
-    val count = lines.size + (1.takeIf { isStreaming } ?: 0)
+    val length = style.copyButton.rowLength
+    val rows by remember(lines, length) {
+        val known = TerminalRows(length)
+        derivedStateOf { known.of(lines) }
+    }
+    val count = rows.size + (1.takeIf { isStreaming } ?: 0)
     LaunchedEffect(key1 = state, key2 = count) {
         if (state.isFollowing && count > 0) state.list.scrollToItem(index = count - 1)
     }
@@ -204,15 +220,15 @@ private fun Output(lines: List<String>, isStreaming: Boolean, state: TerminalSta
             state = state.list,
             contentPadding = style.outputPadding,
         ) {
-            items(count = lines.size) { index -> Line(line = lines[index], style = style) }
+            items(count = rows.size) { index -> Line(row = rows[index], style = style) }
             if (isStreaming) item { Cursor(style = style) }
         }
     }
 }
 
 @Composable
-private fun Line(line: String, style: TerminalStyle) {
-    val text = remember(line, style) { annotatedOf(line = line, style = style) }
+private fun Line(row: TerminalRow, style: TerminalStyle) {
+    val text = remember(row, style) { annotatedOf(spans = row.spans, style = style) }
     BasicText(text = text, modifier = Modifier.fillMaxWidth(), style = style.lineStyle.copy(color = style.lineColor))
 }
 

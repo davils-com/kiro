@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import com.davils.kiro.ui.code.copy.CodeCopyButton
 import com.davils.kiro.ui.code.primitive.ToneBadge
 import com.davils.kiro.ui.code.primitive.codeStyleOf
 import com.davils.kiro.ui.code.texts.CodeTexts
@@ -43,10 +44,11 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
-import com.davils.kiro.ui.components.codeblock.CodeBlockCopyButton
 import com.davils.kiro.ui.components.codeblock.CodeBlockSize
 import com.davils.kiro.ui.components.codeblock.CodeBlockStyleKey
 import com.davils.kiro.ui.components.codeblock.CodeBlockVariant
+import com.davils.kiro.ui.components.primitive.interaction.guardedBy
+import com.davils.kiro.ui.components.primitive.interaction.rememberPressGuard
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.switch.Switch
 import com.davils.kiro.ui.components.switch.SwitchSize
@@ -68,10 +70,12 @@ private const val MASK_LENGTH: Int = 12
 /**
  * A card that lists the variables of an environment by name, with their values hidden behind a mask.
  *
- * A switch shows every value at once; each value has a button that shows or hides it and one that copies it. The
- * mask has the same length for every value, so it tells nothing about it. A value appears on the screen only while
- * it is shown and goes to the clipboard only when its copy button is pressed: no label, announcement or `toString` of
- * this component carries a value.
+ * A switch shows every value at once; each value has a button that shows or hides it and one that copies it. A double
+ * click on the first one hides a value that was shown, and does not show it again. The mask has the same length for
+ * every value, so it tells nothing about it. A value appears on the screen only while it is shown and goes to the
+ * clipboard only when its copy button is pressed: no label, announcement or `toString` of this component carries a
+ * value. The clipboard gets a value as a secret, which its history and its synchronization with other devices are
+ * asked to leave out, and lets go of it after [EnvironmentVariablesStyle.secretDuration].
  *
  * @param variables the variables, in the order in which they are listed.
  * @param modifier the modifier of the card.
@@ -179,9 +183,10 @@ private fun Actions(name: String, secret: String, visibility: EnvironmentVisibil
     val isShown = visibility.isShown(name)
     val label = style.hideLabel(name).takeIf { isShown } ?: style.showLabel(name)
     val copy = remember(style, name) { style.copyButton.copy(copyLabel = style.copyLabel(name)) }
+    val guard = rememberPressGuard(name to isShown)
     Button(
-        onClick = { visibility.toggle(name) },
-        modifier = Modifier.semantics { contentDescription = label },
+        onClick = { guard.act { visibility.toggle(name) } },
+        modifier = Modifier.guardedBy(guard).semantics { contentDescription = label },
         variant = ButtonVariant.Ghost,
         size = ButtonSize.IconXs,
         enabled = !visibility.isAllShown,
@@ -189,7 +194,7 @@ private fun Actions(name: String, secret: String, visibility: EnvironmentVisibil
     ) {
         Icon(icon = style.hideIcon.takeIf { isShown } ?: style.showIcon, placement = IconPlacement.Inline)
     }
-    CodeBlockCopyButton(value = secret, style = copy)
+    CodeCopyButton(style = copy, secretDuration = style.secretDuration) { secret }
 }
 
 internal fun defaultEnvironmentStyle(theme: Theme): EnvironmentVariablesStyle {

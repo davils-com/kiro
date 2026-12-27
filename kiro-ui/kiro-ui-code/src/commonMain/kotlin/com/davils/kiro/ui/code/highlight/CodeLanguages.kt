@@ -59,6 +59,8 @@ public class CodeLanguages(languages: List<CodeLanguage>) {
         all.forEach { language -> put(key = language.name, value = language) }
     }
 
+    private val longest: Int = byName.keys.maxOfOrNull(String::length) ?: 0
+
     /**
      * Finds a language by its name or one of its other names, whatever their case.
      *
@@ -66,7 +68,10 @@ public class CodeLanguages(languages: List<CodeLanguage>) {
      * @return the language, or `null` if none has the name.
      * @since 1.0.0
      */
-    public operator fun get(name: String): CodeLanguage? = byName[name.trim().lowercase()]
+    public operator fun get(name: String): CodeLanguage? {
+        val asked = name.trim()
+        return asked.takeIf { asked.length <= longest }?.let { found -> byName[found.lowercase()] }
+    }
 
     /**
      * Adds a language.

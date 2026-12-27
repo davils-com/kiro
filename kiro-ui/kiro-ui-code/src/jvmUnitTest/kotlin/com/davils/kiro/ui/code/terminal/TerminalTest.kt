@@ -24,7 +24,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -48,6 +50,7 @@ import com.davils.kiro.ui.transfer.clipboard.LocalTransferClipboard
 import com.davils.kiro.ui.transfer.testing.TransferClipboardMock
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 
 private const val BUILD: String = "\u001B[32m✓\u001B[0m build finished"
@@ -56,10 +59,14 @@ private const val OUTPUT: String = "Output"
 private const val END: String = "Scroll to the end"
 private const val CLEAR: String = "Clear output"
 private const val COMMAND: String = "Command"
+private const val COPY: String = "Copy output"
 private const val NEXT: String = "line next"
 private const val LIST: String = "ls -la"
 private const val MANY: Int = 60
 private const val WIDTH: Int = 240
+private const val ROW: Int = 100
+private const val LONG: Int = 250
+private const val COPIED: Long = 10_000
 
 private fun linesOf(count: Int): List<String> = (1..count).map { number -> "line $number" }
 
@@ -87,7 +94,7 @@ class TerminalTest : FunSpec({
             val english = styles.resolve(light)
             val german = styles.resolve(themeOf("de"))
 
-            english.copyButton.copyLabel shouldBe "Copy output"
+            english.copyButton.copyLabel shouldBe COPY
             english.clearLabel shouldBe CLEAR
             english.prompt shouldBe "$"
             german.inputLabel shouldBe "Befehl"
@@ -112,7 +119,7 @@ class TerminalTest : FunSpec({
                 onNodeWithText(SHOWN).assertExists()
                 onNodeWithContentDescription(CLEAR).assertDoesNotExist()
                 onNodeWithContentDescription(COMMAND).assertDoesNotExist()
-                onNodeWithContentDescription("Copy output").performClick()
+                onNodeWithContentDescription(COPY).performClick()
                 waitForIdle()
             }
 
@@ -181,6 +188,59 @@ class TerminalTest : FunSpec({
 
             state?.isFollowing shouldBe true
             state?.toString() shouldBe "TerminalState(isFollowing=true)"
+        }
+
+        test("copies the lines that came last, also from a list that changes") {
+            val clipboard = TransferClipboardMock()
+            val lines = mutableStateListOf(BUILD)
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalTransferClipboard provides clipboard) { Terminal(lines = lines) }
+                    }
+                }
+                waitForIdle()
+                lines.add(NEXT)
+                waitForIdle()
+                onNodeWithContentDescription(COPY).performClick()
+                waitForIdle()
+                clipboard.content?.text shouldBe "$SHOWN\n$NEXT"
+                lines.clear()
+                mainClock.advanceTimeBy(COPIED)
+                waitForIdle()
+                onNodeWithContentDescription(COPY).performClick()
+                waitForIdle()
+            }
+            clipboard.content?.text shouldBe ""
+        }
+
+        test("continues a very long line in the next rows, in its colors, and copies it whole") {
+            val clipboard = TransferClipboardMock()
+            val long = "x".repeat(LONG)
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalTransferClipboard provides clipboard) {
+                            val look = terminalStyle()
+                            Terminal(
+                                lines = listOf("first", "\u001B[31m$long\u001B[0m", NEXT),
+                                style = look.copy(copyButton = look.copyButton.copy(rowLength = ROW)),
+                            )
+                        }
+                    }
+                }
+                val texts = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+                val shown = texts.flatMap { node -> node.config[SemanticsProperties.Text] }
+                val rows = shown.filter { text -> text.startsWith("xx") }
+
+                rows.maxOf { row -> row.length } shouldBeLessThanOrEqual ROW
+                rows.joinToString(separator = "") shouldBe long
+                rows.forEach { row -> row.spanStyles.single().end shouldBe row.length }
+                onNodeWithText(NEXT).assertExists()
+                onNodeWithContentDescription(COPY).performClick()
+                waitForIdle()
+            }
+            clipboard.content?.text shouldBe "first\n$long\n$NEXT"
         }
 
         test("shows a block while output streams and a changed style") {
