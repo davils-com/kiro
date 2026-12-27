@@ -22,11 +22,12 @@ import com.davils.kiro.platform.foreign.SystemLocale
 import com.davils.kiro.platform.foreign.isMacosSystemTest
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import io.kotest.matchers.string.shouldContain
+import java.time.ZoneId
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
@@ -73,7 +74,7 @@ class SystemReadingsTest : FunSpec({
 
     test("macOS names its zone, its languages and its network").config(enabled = isMacosSystemTest) {
         CocoaSystem(isNativeAllowed = true).use { system ->
-            system.timeZone().shouldNotBeNull() shouldContain "/"
+            ZoneId.getAvailableZoneIds() shouldContain system.timeZone().shouldNotBeNull()
             val locale = system.locale()
             locale.shouldNotBeNull()
             locale.languages.shouldNotBeEmpty()
