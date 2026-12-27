@@ -22,26 +22,45 @@ import com.davils.kore.core.annotation.DavilsInternal
 import java.net.StandardProtocolFamily
 import java.net.UnixDomainSocketAddress
 import java.nio.channels.ClosedChannelException
+import java.nio.channels.ClosedSelectorException
+import java.nio.channels.SelectionKey
+import java.nio.channels.Selector
 import java.nio.channels.ServerSocketChannel
+import java.nio.channels.SocketChannel
 
 internal class ChannelListener(path: String) : DbusListener {
     private val server: ServerSocketChannel = ServerSocketChannel.open(StandardProtocolFamily.UNIX)
 
+    private val selector: Selector = Selector.open()
+
     init {
-        val bound = runCatching { server.bind(UnixDomainSocketAddress.of(path)) }
-        bound.onFailure { server.close() }
+        val bound = runCatching {
+            server.bind(UnixDomainSocketAddress.of(path))
+            server.configureBlocking(false)
+            server.register(selector, SelectionKey.OP_ACCEPT)
+        }
+        bound.onFailure { close() }
         val _ = bound.getOrThrow()
     }
 
     override fun accept(): DbusTransport? {
-        if (!server.isOpen) return null
-        val accepted = runCatching { server.accept() }
+        val accepted = runCatching {
+            var found: SocketChannel? = null
+            while (found == null && server.isOpen) {
+                val _ = selector.select()
+                selector.selectedKeys().clear()
+                found = server.accept()
+            }
+            found
+        }
         val failure = accepted.exceptionOrNull()
-        if (failure != null && failure !is ClosedChannelException) throw failure
+        val isClosed = failure is ClosedChannelException || failure is ClosedSelectorException
+        if (failure != null && !isClosed) throw failure
         return accepted.getOrNull()?.let(::ChannelTransport)
     }
 
     override fun close() {
         server.close()
+        selector.close()
     }
 }
