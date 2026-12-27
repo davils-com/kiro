@@ -20,17 +20,14 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.FocusRequester
 
 @Stable
 internal class TreeFocus {
-    private val requesters: MutableMap<String, FocusRequester> = mutableMapOf()
+    val requesters: FocusRequesters = FocusRequesters()
 
     var focused: String? by mutableStateOf(null)
 
     private var pending: String? = null
-
-    fun requester(id: String): FocusRequester = requesters.getOrPut(id) { FocusRequester() }
 
     fun canFocus(id: String, stop: String?): Boolean = id == pending ?: stop
 
@@ -41,6 +38,6 @@ internal class TreeFocus {
     fun move(id: String) {
         pending = id
         focused = id
-        requesters[id]?.requestFocus()
+        requesters.focus(id)
     }
 }

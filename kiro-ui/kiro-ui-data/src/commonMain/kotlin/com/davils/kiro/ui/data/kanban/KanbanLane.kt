@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,11 +44,12 @@ internal fun KanbanLane(
     column: KanbanColumn,
     style: KanbanStyle,
     board: KanbanController,
-    item: @Composable (KanbanCard) -> Unit,
+    item: @Composable (index: Int, card: KanbanCard) -> Unit,
 ) {
     val isHoldingPicked = column.cards.any { card -> card.id == board.picked }
     val layer = RAISED.takeIf { isHoldingPicked } ?: 0f
     val count = style.countText(column.cards.size)
+    DisposableEffect(board, column.id) { onDispose { board.leaveBody(column.id) } }
     Column(
         modifier = Modifier
             .zIndex(zIndex = layer)
@@ -81,7 +83,7 @@ internal fun KanbanLane(
                 .onGloballyPositioned { coordinates -> board.placeBody(id = column.id, coordinates = coordinates) },
             verticalArrangement = Arrangement.spacedBy(space = style.cardGap),
         ) {
-            column.cards.forEach { card -> key(card.id) { item(card) } }
+            column.cards.forEachIndexed { index, card -> key(card.id) { item(index, card) } }
             if (column.cards.isEmpty()) KanbanEmpty(style = style, modifier = Modifier.fillMaxWidth())
         }
     }

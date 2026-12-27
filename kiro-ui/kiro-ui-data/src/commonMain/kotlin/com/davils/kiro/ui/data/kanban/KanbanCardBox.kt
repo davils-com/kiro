@@ -19,15 +19,17 @@ package com.davils.kiro.ui.data.kanban
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -44,6 +46,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.zIndex
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.detectHeldDrags
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.onOwnKeyEvent
@@ -66,14 +69,15 @@ internal fun KanbanCardBox(
     val isPicked = board.picked == id
     val colors = style.cardColors.animate(state = source.collectInteractionState(), animation = style.colorAnimation)
     val border = style.pickedBorder.takeIf { isPicked }
-    val position = style.positionText(column.title, column.cards.indexOf(card) + 1, column.cards.size)
-    val requester = board.requester(id)
+    val position = style.positionText(column.title, actions.index + 1, column.cards.size)
+    val requester = board.requesters.requesterOf(id)
+    DisposableEffect(board, id) { onDispose { board.leaveCard(id) } }
     Refocus(board = board, id = id)
     val clicking = Modifier.clickable(
         interactionSource = source,
         indication = null,
         role = Role.Button,
-        onClick = actions.onOpen,
+        onClick = { open(board = board, id = id, onOpen = actions.onOpen) },
     )
     val bordering = Modifier.border(
         width = border?.width ?: style.cardBorderWidth,
@@ -116,22 +120,29 @@ private fun Refocus(board: KanbanController, id: String) {
     }
 }
 
+@Composable
 private fun draggingOf(board: KanbanController, moves: KanbanMoves, id: String, isPicked: Boolean): Modifier {
+    val current by rememberUpdatedState(moves)
     val moving = Modifier.graphicsLayer {
         val shift = board.drag.takeIf { isPicked && board.isDragging }
         translationX = shift?.x ?: 0f
         translationY = shift?.y ?: 0f
     }
-    val dragging = Modifier.pointerInput(id, moves) {
-        detectDragGestures(
-            onDragStart = { moves.pick(id = id, isDrag = true) },
-            onDragEnd = moves::drop,
-            onDragCancel = { moves.cancel(isQuiet = true) },
-            onDrag = { change, amount ->
-                change.consume()
-                moves.dragTo(id = id, position = change.position, amount = amount)
-            },
-        )
+    val dragging = Modifier.pointerInput(id) {
+        try {
+            detectHeldDrags(
+                onStart = { current.pick(id = id, isDrag = true) },
+                onEnd = { isDropped ->
+                    if (isDropped) current.drop()
+                    if (!isDropped) current.cancel(isQuiet = true)
+                },
+                onDrag = { change, amount ->
+                    current.dragTo(id = id, position = change.position, amount = amount)
+                },
+            )
+        } finally {
+            if (board.picked == id && board.isDragging) current.cancel(isQuiet = true)
+        }
     }
     return moving.then(dragging)
 }
@@ -140,6 +151,11 @@ private fun keyOf(event: KeyEvent, id: String, actions: KanbanCardActions): Bool
     val isOpen = actions.moves.isOpening(event = event, id = id)
     if (isOpen) actions.onOpen()
     return isOpen || actions.moves.handle(event = event, id = id, isRtl = actions.isRtl)
+}
+
+private fun open(board: KanbanController, id: String, onOpen: () -> Unit) {
+    board.focus(id)
+    onOpen()
 }
 
 private fun watch(board: KanbanController, moves: KanbanMoves, id: String, isFocused: Boolean) {

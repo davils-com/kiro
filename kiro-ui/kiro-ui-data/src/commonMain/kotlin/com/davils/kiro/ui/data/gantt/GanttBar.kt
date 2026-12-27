@@ -22,9 +22,6 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +39,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -52,8 +50,6 @@ import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.state.pressableCursor
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.plus
 
 private const val MIRRORED: Float = -1f
 private const val GRIP: Float = 0.4f
@@ -63,66 +59,96 @@ private const val BACK: Int = -1
 internal fun GanttBar(bar: GanttBarState, chart: GanttChart, focus: GanttFocus) {
     val feature = bar.feature
     val style = chart.style
-    val timeline = chart.timeline
     val source = remember { MutableInteractionSource() }
-    var draft by remember(feature) { mutableStateOf<GanttFeature?>(null) }
-    val shown = draft ?: feature
+    var drag by remember { mutableStateOf<GanttDrag?>(null) }
+    val shown = draggedOf(feature = feature, drag = drag, chart = chart)
     val colors = style.barColors.animate(state = source.collectInteractionState(), animation = style.colorAnimation)
-    val start = timeline.xOf(shown.start)
-    val length = timeline.xOf(shown.end.plus(1, DateTimeUnit.DAY)) - start
-    val width = maxOf(a = length.dp, b = style.barHeight)
     val dates = style.datesText(shown.start, shown.end)
-    val onChange by rememberUpdatedState(bar.onChange)
-    val dragging = Modifier.pointerInput(feature, timeline, chart.isRtl) {
-        var handle = GanttHandle.Body
-        var amount = 0f
-        detectDragGestures(
-            onDragStart = { offset ->
-                val grip = style.handleWidth.toPx()
-                handle = handleAt(x = offset.x, width = size.width.toFloat(), grip = grip, chart = chart)
-                amount = 0f
-            },
-            onDragEnd = {
-                draft?.takeIf { changed -> changed != feature }?.let(onChange)
-                draft = null
-            },
-            onDragCancel = { draft = null },
-            onDrag = { change, delta ->
-                change.consume()
-                amount += delta.x / density * (MIRRORED.takeIf { chart.isRtl } ?: 1f)
-                draft = GanttEdit.dragged(feature = feature, timeline = timeline, handle = handle, amount = amount)
-            },
-        )
-    }
+    val dragging = draggingOf(bar = bar, chart = chart, drag = { drag }, onDrag = { next -> drag = next })
     val described = Modifier.semantics {
         contentDescription = feature.name
         stateDescription = dates
         customActions = actionsOf(bar = bar, style = style, focus = focus)
     }
+    val span = GanttSpan.of(feature = shown, timeline = chart.timeline, least = style.barHeight.value)
     Box(
         modifier = Modifier
-            .offset(x = start.dp)
-            .width(width)
-            .height(style.barHeight)
+            .layoutId(GanttPlace(x = span.x))
             .background(color = colors.container, shape = style.barShape)
-            .then(gripsOf(style = style, color = colors.content))
+            .then(gripsOf(chart = chart, feature = shown, color = colors.content))
             .focusOutline(source = source, shape = style.barShape)
             .pressableCursor()
             .onFocusChanged { state -> if (state.isFocused) focus.focused = feature.id }
-            .focusRequester(focus.requester(feature.id))
+            .focusRequester(focus.requesters.requesterOf(feature.id))
             .focusProperties { canFocus = focus.canFocus(id = feature.id, stop = bar.stop) }
             .onPreviewKeyEvent { event -> keyOf(event = event, bar = bar, chart = chart, focus = focus) }
             .then(described)
             .hoverable(interactionSource = source)
             .focusable(interactionSource = source)
-            .then(dragging),
+            .then(dragging)
+            .sizedAs(width = span.width.dp, height = style.barHeight),
     )
 }
 
-private fun gripsOf(style: GanttStyle, color: Color): Modifier = Modifier.drawBehind {
-    val grip = style.handleWidth.toPx() / 2
-    grip(color = color, x = grip)
-    grip(color = color, x = size.width - grip)
+@Composable
+private fun draggingOf(
+    bar: GanttBarState,
+    chart: GanttChart,
+    drag: () -> GanttDrag?,
+    onDrag: (GanttDrag?) -> Unit,
+): Modifier {
+    val current by rememberUpdatedState(bar)
+    val shown by rememberUpdatedState(chart)
+    return Modifier.pointerInput(bar.feature.id) {
+        try {
+            detectDragGestures(
+                onDragStart = { offset ->
+                    val grip = shown.style.handleWidth.toPx()
+                    val handle = handleAt(x = offset.x, width = size.width.toFloat(), grip = grip, chart = shown)
+                    val isInside = isInside(handle = handle, feature = current.feature, timeline = shown.timeline)
+                    onDrag(GanttDrag(handle = handle.takeIf { isInside } ?: GanttHandle.Body, amount = 0f))
+                },
+                onDragEnd = {
+                    val feature = current.feature
+                    val changed = draggedOf(feature = feature, drag = drag(), chart = shown)
+                    onDrag(null)
+                    if (changed != feature) current.onChange(changed)
+                },
+                onDragCancel = { onDrag(null) },
+                onDrag = { change, delta ->
+                    change.consume()
+                    val amount = delta.x / density * (MIRRORED.takeIf { shown.isRtl } ?: 1f)
+                    onDrag(drag()?.let { going -> going.copy(amount = going.amount + amount) })
+                },
+            )
+        } finally {
+            onDrag(null)
+        }
+    }
+}
+
+private fun draggedOf(feature: GanttFeature, drag: GanttDrag?, chart: GanttChart): GanttFeature {
+    val going = drag ?: return feature
+    return GanttEdit.dragged(
+        feature = feature,
+        timeline = chart.timeline,
+        handle = going.handle,
+        amount = going.amount,
+    )
+}
+
+private fun isInside(handle: GanttHandle, feature: GanttFeature, timeline: GanttTimeline): Boolean = when (handle) {
+    GanttHandle.Body -> true
+    GanttHandle.Start -> feature.start in timeline
+    GanttHandle.End -> feature.end in timeline
+}
+
+private fun gripsOf(chart: GanttChart, feature: GanttFeature, color: Color): Modifier = Modifier.drawBehind {
+    val grip = chart.style.handleWidth.toPx() / 2
+    val sides = listOf(feature.start, feature.end).map { date -> date in chart.timeline }
+    val [isLeft, isRight] = sides.takeIf { !chart.isRtl } ?: sides.reversed()
+    if (isLeft) grip(color = color, x = grip)
+    if (isRight) grip(color = color, x = size.width - grip)
 }
 
 private fun DrawScope.grip(color: Color, x: Float) {

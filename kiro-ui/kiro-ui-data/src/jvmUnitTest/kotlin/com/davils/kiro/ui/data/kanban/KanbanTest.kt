@@ -18,6 +18,7 @@ package com.davils.kiro.ui.data.kanban
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,6 +27,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -36,6 +40,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -43,6 +49,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -66,20 +73,23 @@ import io.kotest.matchers.string.shouldStartWith
 private const val TODO: String = "todo"
 private const val DOING: String = "doing"
 private const val DONE: String = "done"
+private const val TODO_TITLE: String = "To do"
 private const val PLAN: String = "Plan the release"
 private const val WRITE: String = "Write the notes"
 private const val TEST: String = "Test the build"
 private const val SHIP: String = "Ship it"
+private const val IDEAS: String = "Ideas"
 private const val FIRST: String = "To do, position 1 of 2"
 private const val SECOND: String = "To do, position 2 of 2"
 private const val DOING_FIRST: String = "Doing, position 1 of 1"
 private const val LANE: Float = 260f
 private const val SLOP: Float = 30f
+private const val STEPS: Int = 10
 
 private val start: List<KanbanColumn> = listOf(
     KanbanColumn(
         id = TODO,
-        title = "To do",
+        title = TODO_TITLE,
         cards = listOf(
             KanbanCard(id = PLAN, title = PLAN, description = "Pick a date"),
             KanbanCard(id = WRITE, title = WRITE),
@@ -135,7 +145,7 @@ class KanbanTest : FunSpec({
             runComposeUiTest {
                 setContent { Themed { Kanban(columns = start, onMove = {}) } }
 
-                onNodeWithText("To do").assertExists()
+                onNodeWithText(TODO_TITLE).assertExists()
                 onNodeWithText("Pick a date").assertExists()
                 onNodeWithText("No cards").assertExists()
                 val count = onNodeWithText("2").fetchSemanticsNode().config
@@ -153,6 +163,54 @@ class KanbanTest : FunSpec({
             }
 
             opened shouldBe listOf(WRITE)
+        }
+    }
+
+    context("a finger") {
+        test("that scrolls takes no card along, and one that rests on a card first does") {
+            val moves = runLoggingComposeUiTest<KanbanMove> { log ->
+                setContent { Themed { Kanban(columns = start, onMove = log) } }
+
+                val card = onNode(hasStateDescription(FIRST))
+                card.performTouchInput {
+                    down(center)
+                    repeat(STEPS) { moveBy(Offset(x = LANE / STEPS, y = 0f)) }
+                    up()
+                }
+                waitForIdle()
+                card.performTouchInput {
+                    down(center)
+                    advanceEventTime(viewConfiguration.longPressTimeoutMillis * 2)
+                    repeat(STEPS) { moveBy(Offset(x = LANE / STEPS, y = 0f)) }
+                    up()
+                }
+            }
+
+            moves.map { move -> move.cardId } shouldBe listOf(PLAN)
+        }
+    }
+
+    context("a click on a card") {
+        test("takes the focus before it opens the card") {
+            val typing = mutableListOf<Boolean>()
+            val seen = runLoggingComposeUiTest<Boolean> { log ->
+                val requester = FocusRequester()
+                setContent {
+                    Themed {
+                        Column {
+                            val watching = Modifier.onFocusChanged { focus -> typing += focus.isFocused }
+                            val field = Modifier.focusRequester(requester).size(10.dp).focusable()
+                            Box(modifier = watching.then(field))
+                            Kanban(columns = start, onMove = {}, onOpen = { log(typing.last()) })
+                        }
+                    }
+                }
+                runOnIdle { requester.requestFocus() }
+                typing.last() shouldBe true
+                onNode(hasStateDescription(SECOND)).performMouseInput { click() }
+            }
+
+            seen shouldBe listOf(false)
         }
     }
 
@@ -253,6 +311,58 @@ class KanbanTest : FunSpec({
             moves shouldBe listOf(KanbanMove(cardId = PLAN, fromColumn = TODO, toColumn = TODO, toIndex = 1))
         }
 
+        test("drop a picked card in the column that was announced when a column comes before it") {
+            val moves = runLoggingComposeUiTest<KanbanMove> { log ->
+                var columns by mutableStateOf(start)
+                setContent { Themed { Kanban(columns = columns, onMove = log) } }
+
+                onNode(hasStateDescription(FIRST)).requestFocus()
+                onRoot().performKeyInput { pressKey(Key.Spacebar) }
+                onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+                columns = listOf(KanbanColumn(id = IDEAS, title = IDEAS, cards = emptyList())) + start
+                waitForIdle()
+                onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            }
+
+            moves shouldBe listOf(KanbanMove(cardId = PLAN, fromColumn = TODO, toColumn = DOING, toIndex = 0))
+        }
+
+        test("drop a picked card in the column that was announced when a column before it goes") {
+            val moves = runLoggingComposeUiTest<KanbanMove> { log ->
+                var columns by mutableStateOf(start)
+                setContent { Themed { Kanban(columns = columns, onMove = log) } }
+
+                onNode(hasStateDescription(FIRST)).requestFocus()
+                onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+                onRoot().performKeyInput { pressKey(Key.Spacebar) }
+                onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+                columns = start.drop(1)
+                waitForIdle()
+                onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            }
+
+            moves shouldBe listOf(KanbanMove(cardId = TEST, fromColumn = DOING, toColumn = DONE, toIndex = 0))
+        }
+
+        test("leave a picked card where it is, and say so, when the column that was announced goes") {
+            var columns by mutableStateOf(start)
+            val moves = mutableListOf<KanbanMove>()
+            announcing(content = { Kanban(columns = columns, onMove = { move -> moves += move }) }) { announcer ->
+                onNode(hasStateDescription(FIRST)).requestFocus()
+                onRoot().performKeyInput { pressKey(Key.Spacebar) }
+                onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+                onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+                waitForIdle()
+                columns = start.take(2)
+                waitForIdle()
+                onRoot().performKeyInput { pressKey(Key.Spacebar) }
+                waitForIdle()
+
+                announcer.announcements.last().first shouldBe styles.resolve(light).cancelledText(PLAN, TODO_TITLE)
+            }
+            moves.shouldBeEmpty()
+        }
+
         test("move a card to the end of another column, mirrored in a language read from right to left") {
             val moves = runLoggingComposeUiTest<KanbanMove> { log ->
                 setContent {
@@ -305,6 +415,58 @@ class KanbanTest : FunSpec({
     }
 
     context("the pointer") {
+        test("goes on with a drag when the style changes meanwhile") {
+            val moves = runLoggingComposeUiTest<KanbanMove> { log ->
+                var empty by mutableStateOf("Nothing")
+                setContent {
+                    Themed {
+                        Kanban(
+                            columns = start,
+                            onMove = log,
+                            modifier = Modifier.width(900.dp),
+                            style = kanbanStyle().copy(emptyText = empty),
+                        )
+                    }
+                }
+
+                onNode(hasStateDescription(SECOND)).performMouseInput {
+                    moveTo(center)
+                    press()
+                    moveBy(Offset(x = 0f, y = SLOP))
+                    moveBy(Offset(x = LANE / 2, y = 0f))
+                }
+                empty = "Empty"
+                waitForIdle()
+                onNode(hasStateDescription(SECOND)).performMouseInput {
+                    moveBy(Offset(x = LANE / 2, y = -LANE / 2))
+                    release()
+                }
+            }
+
+            moves shouldBe listOf(KanbanMove(cardId = WRITE, fromColumn = TODO, toColumn = DOING, toIndex = 0))
+        }
+
+        test("shows a card at its place again when it goes and comes back during a drag") {
+            runComposeUiTest {
+                var columns by mutableStateOf(start)
+                setContent { Themed { Kanban(columns = columns, onMove = {}, modifier = Modifier.width(900.dp)) } }
+                val before = onNode(hasStateDescription(SECOND)).getBoundsInRoot()
+
+                onNode(hasStateDescription(SECOND)).performMouseInput {
+                    moveTo(center)
+                    press()
+                    moveBy(Offset(x = 0f, y = SLOP))
+                    moveBy(Offset(x = LANE / 2, y = 0f))
+                }
+                columns = start.drop(1)
+                waitForIdle()
+                columns = start
+                waitForIdle()
+
+                onNode(hasStateDescription(SECOND)).getBoundsInRoot() shouldBe before
+            }
+        }
+
         test("drags a card into another column and drops it between the cards there") {
             val moves = runLoggingComposeUiTest<KanbanMove> { log ->
                 setContent {

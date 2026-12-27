@@ -30,8 +30,8 @@ public enum class TreeCheckStrategy {
     Independent,
 
     /**
-     * Checking a branch checks everything below it, a branch is checked when all its children are, and partly checked
-     * when some are.
+     * Checking a branch checks everything below it, also what arrives later, a branch is checked when all its children
+     * are, and partly checked when some are.
      *
      * @since 1.0.0
      */

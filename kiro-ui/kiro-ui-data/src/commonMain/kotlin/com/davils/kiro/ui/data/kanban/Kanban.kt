@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,9 +70,10 @@ public fun Kanban(
     val board = remember { KanbanController() }
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val moves = remember(board, style) { KanbanMoves(board = board, style = style) }
-    board.columns = columns
+    val shown = columns.toList()
+    board.columns = shown
     board.onMove = onMove
-    val all = columns.flatMap(KanbanColumn::cards)
+    val all = shown.flatMap(KanbanColumn::cards)
     val stop = board.focused?.takeIf { id -> all.any { other -> other.id == id } } ?: all.firstOrNull()?.id
     SideEffect { board.settle() }
     val marking = Modifier.drawWithContent {
@@ -86,16 +88,19 @@ public fun Kanban(
                 .then(marking),
             horizontalArrangement = Arrangement.spacedBy(space = style.gap),
         ) {
-            columns.forEach { column ->
-                KanbanLane(column = column, style = style, board = board) { shown ->
-                    val actions = KanbanCardActions(
-                        stop = stop,
-                        isRtl = isRtl,
-                        moves = moves,
-                        onOpen = { onOpen(shown) },
-                    )
-                    KanbanCardBox(card = shown, column = column, style = style, board = board, actions = actions) {
-                        card(shown)
+            shown.forEach { column ->
+                key(column.id) {
+                    KanbanLane(column = column, style = style, board = board) { index, item ->
+                        val actions = KanbanCardActions(
+                            stop = stop,
+                            index = index,
+                            isRtl = isRtl,
+                            moves = moves,
+                            onOpen = { onOpen(item) },
+                        )
+                        KanbanCardBox(card = item, column = column, style = style, board = board, actions = actions) {
+                            card(item)
+                        }
                     }
                 }
             }

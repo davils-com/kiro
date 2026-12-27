@@ -28,7 +28,7 @@ import kotlinx.datetime.LocalDate
 internal fun Modifier.ganttLines(chart: GanttChart): Modifier = drawBehind {
     val timeline = chart.timeline
     val style = chart.style
-    for (index in 1 until timeline.count) {
+    chart.columns.value.filter { index -> index > 0 }.forEach { index ->
         vertical(chart = chart, x = index * timeline.unit, color = style.grid.color, width = style.grid.width)
     }
     chart.markers.forEach { marker -> day(chart = chart, date = marker.date, color = style.markerColor) }
@@ -39,6 +39,7 @@ internal fun dayCenter(chart: GanttChart, date: LocalDate): Float =
     chart.timeline.xOf(date) + chart.timeline.dayWidth(date) / 2
 
 private fun DrawScope.day(chart: GanttChart, date: LocalDate, color: Color) {
+    if (date !in chart.timeline) return
     vertical(chart = chart, x = dayCenter(chart = chart, date = date), color = color, width = chart.style.todayWidth)
 }
 

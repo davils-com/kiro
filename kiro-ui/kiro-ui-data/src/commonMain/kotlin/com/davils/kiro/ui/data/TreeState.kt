@@ -56,7 +56,8 @@ public class TreeState(
     public var selected: Set<String> by mutableStateOf(selected)
 
     /**
-     * The identifiers of the checked nodes of a tree view with check boxes.
+     * The identifiers of the checked nodes of a tree view with check boxes. Those that the tree does not have, such as
+     * nodes that are not loaded yet, stay in the set.
      *
      * @since 1.0.0
      */

@@ -22,10 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -37,11 +34,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.text.Text
+import com.davils.kiro.ui.core.layout.naturalHeight
 
 @Composable
-internal fun GanttLineRow(line: GanttLine, chart: GanttChart, bar: @Composable BoxScope.(GanttFeature) -> Unit) {
+internal fun GanttLineRow(line: GanttLine, chart: GanttChart, bar: @Composable (GanttFeature) -> Unit) {
     val style = chart.style
     GanttRowFrame(chart = chart, minHeight = style.rowMinHeight, side = {
         when (line) {
@@ -59,9 +56,7 @@ internal fun GanttLineRow(line: GanttLine, chart: GanttChart, bar: @Composable B
             }
         }
     }) {
-        Box(modifier = Modifier.fillMaxSize().ganttLines(chart = chart), contentAlignment = Alignment.CenterStart) {
-            if (line is GanttLine.Item) bar(line.feature)
-        }
+        if (line is GanttLine.Item) bar(line.feature)
     }
 }
 
@@ -70,7 +65,8 @@ internal fun GanttRowFrame(
     chart: GanttChart,
     minHeight: Dp,
     side: @Composable BoxScope.() -> Unit,
-    content: @Composable BoxScope.() -> Unit,
+    lines: Modifier = Modifier.ganttLines(chart = chart),
+    content: @Composable () -> Unit,
 ) {
     val style = chart.style
     val divider = style.divider
@@ -83,7 +79,7 @@ internal fun GanttRowFrame(
             strokeWidth = divider.width.toPx(),
         )
     }
-    Row(modifier = Modifier.height(IntrinsicSize.Min).then(underline)) {
+    Row(modifier = Modifier.naturalHeight(IntrinsicSize.Min).then(underline)) {
         Box(
             modifier = Modifier
                 .width(style.sidebarWidth)
@@ -93,21 +89,14 @@ internal fun GanttRowFrame(
             content = side,
         )
         Box(modifier = Modifier.width(divider.width).fillMaxHeight().background(divider.color))
-        TimelineCell(chart = chart, minHeight = minHeight, content = content)
-    }
-}
-
-@Composable
-private fun RowScope.TimelineCell(chart: GanttChart, minHeight: Dp, content: @Composable BoxScope.() -> Unit) {
-    Box(
-        modifier = Modifier
-            .weight(weight = 1f, fill = true)
-            .fillMaxHeight()
-            .horizontalScroll(state = chart.scroll),
-    ) {
         Box(
-            modifier = Modifier.width(chart.timeline.width.dp).heightIn(min = minHeight).fillMaxHeight(),
-            content = content,
-        )
+            modifier = Modifier
+                .weight(weight = 1f, fill = true)
+                .fillMaxHeight()
+                .horizontalScroll(state = chart.scroll),
+        ) {
+            val track = Modifier.heightIn(min = minHeight).fillMaxHeight()
+            GanttTrack(chart = chart, modifier = track.then(lines), content = content)
+        }
     }
 }

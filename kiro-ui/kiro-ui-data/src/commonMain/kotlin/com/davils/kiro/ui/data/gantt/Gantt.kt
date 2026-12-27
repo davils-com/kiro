@@ -25,6 +25,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.core.accessibility.announced
@@ -42,6 +43,10 @@ private const val MAX_ZOOM: Float = 4f
  * Shift they move its last day. Each change is announced, and a screen reader also offers the changes as actions of
  * the bar. The chart holds no features of its own: it reports each change to [onChange], and the caller passes the
  * changed [features]. The whole chart is a single stop of the Tab key, and the time line scrolls to the sides.
+ *
+ * The time line spans every date, but has at most 5,000 columns. A plan that needs more shows those around [today], or
+ * around the middle of its features when today is not between them; a bar beyond them stands at the edge of the time
+ * line and still says its days, and a marker beyond them is left out.
  *
  * @param features the features of the chart, from top to bottom; a feature whose group differs from the one above it
  * starts a group.
@@ -70,15 +75,22 @@ public fun Gantt(
         GanttRange.Monthly -> style.monthWidth
         GanttRange.Quarterly -> style.quarterWidth
     }
-    val unit = width.value * zoom.coerceIn(minimumValue = MIN_ZOOM, maximumValue = MAX_ZOOM)
+    val scale = zoom.takeIf(Float::isFinite) ?: 1f
+    val unit = width.value * scale.coerceIn(minimumValue = MIN_ZOOM, maximumValue = MAX_ZOOM)
+    val density = LocalDensity.current.density
     val ends = features.flatMap { feature -> listOf(feature.start, feature.end) }
     val dates = ends + markers.map(GanttMarker::date) + listOfNotNull(today)
-    val timeline = remember(range, unit, dates) { GanttTimeline.of(range = range, dates = dates, unit = unit) }
+    val anchor = anchorOf(features = features, today = today)
+    val timeline = remember(range, unit, dates, anchor, density) {
+        GanttTimeline.of(range = range, dates = dates, unit = unit, anchor = anchor, density = density)
+    }
+    val scroll = rememberScrollState()
     val chart = GanttChart(
         range = range,
         timeline = timeline,
         style = style,
-        scroll = rememberScrollState(),
+        scroll = scroll,
+        columns = rememberColumns(timeline = timeline, scroll = scroll),
         today = today,
         markers = markers,
         isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
@@ -106,4 +118,11 @@ public fun Gantt(
         }
         Spacer(modifier = Modifier.announced(focus.message))
     }
+}
+
+private fun anchorOf(features: List<GanttFeature>, today: LocalDate?): LocalDate? {
+    val starts = features.map(GanttFeature::start).sorted()
+    val isWithin = starts.any { start -> today != null && start <= today } &&
+        features.any { feature -> today != null && feature.end >= today }
+    return today.takeIf { isWithin } ?: starts.getOrNull(starts.size / 2)
 }

@@ -37,6 +37,22 @@ internal class TreeChecks(private val strategy: TreeCheckStrategy) {
         return changed.toSet()
     }
 
+    fun settled(nodes: List<TreeNode>, checked: Set<String>): Set<String> {
+        if (strategy == TreeCheckStrategy.Independent) return checked
+        val changed = checked.toMutableSet()
+        nodes.forEach { root ->
+            spread(node = root, isChecked = false, checked = changed)
+            settle(node = root, checked = changed)
+        }
+        return changed.toSet()
+    }
+
+    private fun spread(node: TreeNode, isChecked: Boolean, checked: MutableSet<String>) {
+        val isOn = isChecked || node.id in checked
+        if (isOn) checked += node.id
+        node.children.forEach { child -> spread(node = child, isChecked = isOn, checked = checked) }
+    }
+
     private fun settle(node: TreeNode, checked: MutableSet<String>) {
         if (node.children.isEmpty()) return
         node.children.forEach { child -> settle(node = child, checked = checked) }

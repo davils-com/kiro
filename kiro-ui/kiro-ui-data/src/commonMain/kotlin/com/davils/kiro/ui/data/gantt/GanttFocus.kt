@@ -20,19 +20,17 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.FocusRequester
+import com.davils.kiro.ui.data.FocusRequesters
 
 @Stable
 internal class GanttFocus {
-    private val requesters: MutableMap<String, FocusRequester> = mutableMapOf()
+    val requesters: FocusRequesters = FocusRequesters()
 
     private var pending: String? = null
 
     var focused: String? by mutableStateOf(null)
 
     var message: String by mutableStateOf("")
-
-    fun requester(id: String): FocusRequester = requesters.getOrPut(id) { FocusRequester() }
 
     fun canFocus(id: String, stop: String?): Boolean = id == pending ?: stop
 
@@ -43,6 +41,6 @@ internal class GanttFocus {
     fun move(id: String) {
         pending = id
         focused = id
-        requesters[id]?.requestFocus()
+        requesters.focus(id)
     }
 }

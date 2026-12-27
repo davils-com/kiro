@@ -26,6 +26,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +51,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextRange
 import com.davils.kiro.ui.components.checkbox.Checkbox
 import com.davils.kiro.ui.components.checkbox.CheckboxStyleKey
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.motion.fadeTransition
@@ -79,7 +82,9 @@ private const val QUARTER_TURN: Float = 90f
  * moves to the next row whose label starts with it. Enter chooses a node as a click does, the space bar checks it in a
  * tree with check boxes and otherwise chooses it, F2 renames it when [onRename] is given, and Control or Command with A
  * chooses every row that is shown when several nodes can be chosen. A click on the chevron of a branch opens or closes
- * it. A branch without children that opens shows that its children are loading, until the caller hands them in.
+ * it. A branch without children that opens shows that its children are loading, until the caller hands them in. With
+ * [TreeCheckStrategy.Cascade] the children that arrive below a checked branch are checked as well, and the tree brings
+ * [TreeState.checked] in line with its nodes whenever they change.
  *
  * @param nodes the nodes at the top of the tree.
  * @param state which branches are open and which nodes are chosen and checked; the tree changes it.
@@ -105,7 +110,15 @@ public fun TreeView(
     val focus = remember { TreeFocus() }
     val renaming = remember { TreeRenaming() }
     renaming.isRenameAllowed = onRename != null
-    val handler = TreeViewHandler(nodes = nodes, state = state, options = options, style = style, renaming = renaming)
+    val checked = settledChecks(nodes = nodes, state = state, strategy = options.checks)
+    val handler = TreeViewHandler(
+        nodes = nodes,
+        state = state,
+        options = options,
+        style = style,
+        renaming = renaming,
+        checked = checked,
+    )
     TreeList(
         nodes = nodes,
         state = state,
@@ -129,6 +142,19 @@ public fun TreeView(
         }
         trailing(row.node)
     }
+}
+
+@Composable
+private fun settledChecks(nodes: List<TreeNode>, state: TreeState, strategy: TreeCheckStrategy?): Set<String> {
+    val settled by remember(nodes, state, strategy) {
+        derivedStateOf {
+            val checks = strategy?.let(::TreeChecks)
+            checks?.settled(nodes = nodes, checked = state.checked) ?: state.checked
+        }
+    }
+    val checked = settled
+    SideEffect { if (state.checked != checked) state.checked = checked }
+    return checked
 }
 
 private fun renamed(row: TreeRow, label: String?, onRename: (node: TreeNode, label: String) -> Unit) {
@@ -187,7 +213,7 @@ private fun RowScope.RenameField(
 }
 
 private fun keyOf(event: KeyEvent, value: String, finish: (label: String?, isByKey: Boolean) -> Unit): Boolean {
-    val isDown = event.type == KeyEventType.KeyDown
+    val isDown = event.type == KeyEventType.KeyDown && !event.isChord
     val isCommit = isDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)
     val isCancel = isDown && event.key == Key.Escape
     if (isCommit) finish(value, true)

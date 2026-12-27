@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -36,7 +38,7 @@ internal fun TreeList(
     modifier: Modifier,
     item: @Composable RowScope.(row: TreeRow) -> Unit,
 ) {
-    val rows = remember(nodes, state.expanded) { TreeRows(nodes = nodes, expanded = state.expanded) }
+    val rows by remember(nodes, state) { derivedStateOf { TreeRows(nodes = nodes, expanded = state.expanded) } }
     val stop = rows.tabStop(focused = focus.focused, selected = state.selected)
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val keys = TreeKeyHandler(rows = rows, state = state, focus = focus, handler = handler, isRtl = isRtl)
@@ -45,7 +47,7 @@ internal fun TreeList(
         rows.rows.forEach { row ->
             key(row.id) {
                 val actions = TreeItemActions(
-                    requester = focus.requester(row.id),
+                    requester = focus.requesters.requesterOf(row.id),
                     canFocus = { focus.canFocus(id = row.id, stop = stop) },
                     onFocused = { focus.focused = row.id },
                     onKey = { event -> keys.handle(event = event, row = row) },

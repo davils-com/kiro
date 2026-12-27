@@ -19,14 +19,14 @@ package com.davils.kiro.ui.data.gantt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.text.Text
 import kotlinx.datetime.LocalDate
@@ -37,29 +37,29 @@ private const val MONTHS_IN_QUARTER: Int = 3
 @Composable
 internal fun GanttHeader(chart: GanttChart) {
     val style = chart.style
+    val height = style.headerMinHeight
     val title: @Composable BoxScope.() -> Unit = {
         Text(text = style.sidebarTitle, style = style.headerStyle, color = style.headerColor, maxLines = 1)
     }
     if (chart.range == GanttRange.Daily) {
-        GanttRowFrame(chart = chart, minHeight = style.headerMinHeight, side = {}) { Captions(chart = chart) }
+        GanttRowFrame(chart = chart, minHeight = height, side = {}, lines = Modifier) { Captions(chart = chart) }
     }
-    GanttRowFrame(chart = chart, minHeight = style.headerMinHeight, side = title) { Units(chart = chart) }
+    GanttRowFrame(chart = chart, minHeight = height, side = title) { Units(chart = chart) }
     val hasMarks = chart.markers.isNotEmpty() || chart.today != null
-    if (hasMarks) GanttRowFrame(chart = chart, minHeight = style.headerMinHeight, side = {}) { Marks(chart = chart) }
+    if (hasMarks) GanttRowFrame(chart = chart, minHeight = height, side = {}) { Marks(chart = chart) }
 }
 
 @Composable
 private fun Captions(chart: GanttChart) {
     val timeline = chart.timeline
     val style = chart.style
-    val months = timeline.slots.map(LocalDate::yearMonth).distinct()
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-        months.forEach { month ->
-            val start = maxOf(a = month.firstDay, b = timeline.slots.first())
+    val months = chart.columns.value.mapTo(linkedSetOf()) { index -> timeline.slotStart(index).yearMonth }
+    months.forEach { month ->
+        key(month) {
             Text(
                 text = style.captionText(month),
                 modifier = Modifier
-                    .offset(x = timeline.xOf(start).dp)
+                    .layoutId(GanttPlace(x = timeline.xOf(month.firstDay)))
                     .padding(horizontal = style.cellPadding),
                 style = style.captionStyle,
                 color = style.captionColor,
@@ -73,14 +73,14 @@ private fun Captions(chart: GanttChart) {
 private fun Units(chart: GanttChart) {
     val timeline = chart.timeline
     val style = chart.style
-    Box(modifier = Modifier.fillMaxSize().ganttLines(chart = chart), contentAlignment = Alignment.CenterStart) {
-        timeline.slots.forEachIndexed { index, slot ->
+    chart.columns.value.forEach { index ->
+        key(index) {
             Box(
-                modifier = Modifier.offset(x = (index * timeline.unit).dp).width(timeline.unit.dp),
+                modifier = Modifier.layoutId(GanttPlace(x = index * timeline.unit)).width(timeline.unit.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = labelOf(chart = chart, slot = slot),
+                    text = labelOf(chart = chart, slot = timeline.slotStart(index)),
                     modifier = Modifier.wrapContentWidth(unbounded = true),
                     style = style.headerStyle,
                     color = style.headerColor,
@@ -96,20 +96,18 @@ private fun Marks(chart: GanttChart) {
     val style = chart.style
     val today = chart.today?.let { date -> date to style.todayLabel }
     val marks = chart.markers.map { marker -> marker.date to marker.label } + listOfNotNull(today)
-    Box(modifier = Modifier.fillMaxSize().ganttLines(chart = chart), contentAlignment = Alignment.CenterStart) {
-        marks.forEach { (date, label) ->
-            val color = style.todayColor.takeIf { date to label == today } ?: style.markerContent
-            Text(
-                text = label,
-                modifier = Modifier
-                    .offset(x = dayCenter(chart = chart, date = date).dp)
-                    .background(color = style.markerContainer, shape = style.markerShape)
-                    .padding(all = style.markerPadding),
-                style = style.markerStyle,
-                color = color,
-                maxLines = 1,
-            )
-        }
+    marks.filter { mark -> mark.first in chart.timeline }.forEach { [date, label] ->
+        val color = style.todayColor.takeIf { date to label == today } ?: style.markerContent
+        Text(
+            text = label,
+            modifier = Modifier
+                .layoutId(GanttPlace(x = dayCenter(chart = chart, date = date)))
+                .background(color = style.markerContainer, shape = style.markerShape)
+                .padding(all = style.markerPadding),
+            style = style.markerStyle,
+            color = color,
+            maxLines = 1,
+        )
     }
 }
 

@@ -31,6 +31,7 @@ internal class TreeViewHandler(
     private val options: TreeViewOptions,
     private val style: TreeViewStyle,
     private val renaming: TreeRenaming,
+    private val checked: Set<String>,
 ) : TreeHandler {
     private val checks: TreeChecks? = options.checks?.let(::TreeChecks)
 
@@ -44,8 +45,7 @@ internal class TreeViewHandler(
         return opening.takeIf { row.node.isBranch }.orEmpty()
     }
 
-    override fun toggleStateOf(row: TreeRow): ToggleableState? =
-        checks?.stateOf(node = row.node, checked = state.checked)
+    override fun toggleStateOf(row: TreeRow): ToggleableState? = checks?.stateOf(node = row.node, checked = checked)
 
     override fun click(row: TreeRow) {
         choose(row)
@@ -64,7 +64,7 @@ internal class TreeViewHandler(
 
     fun check(row: TreeRow): Boolean {
         val strategy = checks ?: return false
-        state.checked = strategy.toggle(nodes = nodes, node = row.node, checked = state.checked)
+        state.checked = strategy.toggle(nodes = nodes, node = row.node, checked = checked)
         return true
     }
 

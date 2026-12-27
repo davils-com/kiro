@@ -20,14 +20,14 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
+import com.davils.kiro.ui.data.FocusRequesters
 
 @Stable
 internal class KanbanController {
-    private val requesters: MutableMap<String, FocusRequester> = mutableMapOf()
+    val requesters: FocusRequesters = FocusRequesters()
 
     private val cards: MutableMap<String, LayoutCoordinates> = mutableMapOf()
 
@@ -49,17 +49,21 @@ internal class KanbanController {
 
     var picked: String? by mutableStateOf(null)
 
-    var origin: KanbanTarget? by mutableStateOf(null)
+    private var aim: KanbanAim? by mutableStateOf(null)
 
-    var target: KanbanTarget? by mutableStateOf(null)
+    var target: KanbanTarget?
+        get() = aim?.let { at -> targetOf(at) }
+        set(value) {
+            aim = value?.let(::aimOf)
+        }
+
+    val isAimLost: Boolean get() = aim != null && target == null
 
     var isDragging: Boolean by mutableStateOf(false)
 
     var drag: Offset by mutableStateOf(Offset.Zero)
 
     var message: String by mutableStateOf("")
-
-    fun requester(id: String): FocusRequester = requesters.getOrPut(id) { FocusRequester() }
 
     fun canFocus(id: String, stop: String?): Boolean = id == pending ?: stop
 
@@ -70,7 +74,7 @@ internal class KanbanController {
     fun focus(id: String) {
         pending = id
         focused = id
-        requesters[id]?.requestFocus()
+        requesters.focus(id)
     }
 
     fun placeCard(id: String, coordinates: LayoutCoordinates) {
@@ -79,6 +83,14 @@ internal class KanbanController {
 
     fun placeBody(id: String, coordinates: LayoutCoordinates) {
         bodies[id] = coordinates
+    }
+
+    fun leaveCard(id: String) {
+        if (cards[id]?.isAttached != true) cards -= id
+    }
+
+    fun leaveBody(id: String) {
+        if (bodies[id]?.isAttached != true) bodies -= id
     }
 
     fun pointOf(id: String, offset: Offset): Offset {
@@ -96,6 +108,16 @@ internal class KanbanController {
             left.map { card -> boundsOf(root = root, coordinates = cards[card.id]) }
         }
         return KanbanHits(columns = rects, cards = shown)
+    }
+
+    private fun aimOf(target: KanbanTarget): KanbanAim? {
+        val column = columns.getOrNull(target.column)
+        return column?.let { found -> KanbanAim(column = found.id, index = target.index) }
+    }
+
+    private fun targetOf(aim: KanbanAim): KanbanTarget? {
+        val column = columns.indexOfFirst { candidate -> candidate.id == aim.column }
+        return KanbanTarget(column = column, index = aim.index).takeIf { column >= 0 }
     }
 
     private fun boundsOf(root: LayoutCoordinates?, coordinates: LayoutCoordinates?): Rect {

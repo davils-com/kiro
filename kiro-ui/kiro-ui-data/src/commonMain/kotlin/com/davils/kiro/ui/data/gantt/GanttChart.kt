@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.data.gantt
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.runtime.State
 import kotlinx.datetime.LocalDate
 
 internal class GanttChart(
@@ -24,6 +25,7 @@ internal class GanttChart(
     val timeline: GanttTimeline,
     val style: GanttStyle,
     val scroll: ScrollState,
+    val columns: State<IntRange>,
     val today: LocalDate?,
     val markers: List<GanttMarker>,
     val isRtl: Boolean,

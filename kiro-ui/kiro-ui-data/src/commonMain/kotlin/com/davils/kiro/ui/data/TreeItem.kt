@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -153,8 +154,9 @@ internal fun TreeLoading(row: TreeRow, look: TreeLook) {
 @Composable
 private fun Chevron(row: TreeRow, look: TreeLook, size: Dp, onToggle: () -> Unit) {
     val isBranch = row.node.isBranch
+    val latest by rememberUpdatedState(onToggle)
     val tap = Modifier.pointerInput(row.id, isBranch) {
-        if (isBranch) detectTapGestures { onToggle() }
+        if (isBranch) detectTapGestures { latest() }
     }
     Box(modifier = Modifier.size(size).then(tap), contentAlignment = Alignment.Center) {
         if (isBranch) {

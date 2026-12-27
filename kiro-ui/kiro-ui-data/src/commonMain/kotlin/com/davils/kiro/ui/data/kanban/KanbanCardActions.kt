@@ -18,6 +18,7 @@ package com.davils.kiro.ui.data.kanban
 
 internal class KanbanCardActions(
     val stop: String?,
+    val index: Int,
     val isRtl: Boolean,
     val moves: KanbanMoves,
     val onOpen: () -> Unit,

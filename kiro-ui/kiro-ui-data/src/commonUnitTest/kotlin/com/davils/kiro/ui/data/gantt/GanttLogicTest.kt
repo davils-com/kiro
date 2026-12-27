@@ -19,6 +19,7 @@ package com.davils.kiro.ui.data.gantt
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.LocalDate
 
@@ -31,6 +32,13 @@ private const val FEBRUARY: Int = 28
 private const val MID_FEBRUARY: Float = 150f
 private const val TENTH: Float = 90f
 private const val TOLERANCE: Float = 0.001f
+private const val MOST: Int = 5_000
+
+private val farDays: List<LocalDate> = listOf(
+    LocalDate(year = 9999, month = 12, day = 31),
+    LocalDate(year = 20_240, month = 6, day = 30),
+    LocalDate(year = 1, month = 1, day = 1),
+)
 
 private fun feb(day: Int): LocalDate = LocalDate(year = YEAR, month = 2, day = day)
 
@@ -70,6 +78,21 @@ class GanttLogicTest : FunSpec({
                 LocalDate(year = YEAR, month = 7, day = 1),
             )
             quarters.xOf(LocalDate(year = YEAR, month = 4, day = 1)) shouldBe MONTH_UNIT
+        }
+
+        GanttRange.entries.forEach { range ->
+            farDays.forEach { far ->
+                test("has a limited number of columns for the range $range and the day $far") {
+                    val dates = listOf(feb(day = 10), feb(day = 12), far)
+                    val timeline = GanttTimeline.of(range = range, dates = dates, unit = DAY_UNIT)
+
+                    timeline.count shouldBeLessThanOrEqual MOST
+                    val middle = timeline.xOf(feb(day = 12)) + timeline.dayWidth(feb(day = 12)) / 2
+                    timeline.dateAt(x = middle) shouldBe feb(day = 12)
+                    timeline.xOf(far).coerceIn(minimumValue = 0f, maximumValue = timeline.width) shouldBe
+                        timeline.xOf(far)
+                }
+            }
         }
 
         test("is empty without dates") {

@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -49,15 +50,21 @@ import com.davils.kiro.translation.core.format.DateStyle
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
+import com.davils.kiro.ui.data.fixture.DayChart
+import com.davils.kiro.ui.data.fixture.GanttShown
 import com.davils.kiro.ui.data.fixture.Themed
 import com.davils.kiro.ui.data.fixture.announcing
 import com.davils.kiro.ui.data.fixture.formatsOf
 import com.davils.kiro.ui.data.fixture.runLoggingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import kotlinx.datetime.LocalDate
 
+private const val LAST_YEAR: Int = 9_999
+private const val BEYOND: Int = 20_240
+private const val DENSEST: Float = 4f
 private const val YEAR: Int = 2027
 private const val DESIGN: String = "Design"
 private const val BUILD: String = "Build"
@@ -66,6 +73,12 @@ private const val WEB: String = "Web"
 private const val WIDE: Float = 1200f
 private const val DAY: Float = 32f
 private const val BUILD_DAYS: Int = 13
+private const val HEADERS: Int = 200
+
+private val labelled: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)
+
+private fun planUntil(end: LocalDate): List<GanttFeature> =
+    listOf(GanttFeature(id = DESIGN, name = DESIGN, start = february(day = 3), end = end))
 
 private fun day(month: Int, day: Int): LocalDate = LocalDate(year = YEAR, month = month, day = day)
 
@@ -190,6 +203,54 @@ class GanttTest : FunSpec({
         }
     }
 
+    context("a plan far into the future") {
+        GanttRange.entries.forEach { range ->
+            listOf(LAST_YEAR, BEYOND).forEach { year ->
+                listOf(1f, 2f, DENSEST).forEach { density ->
+                    test("is drawn and says its days: $range until $year at a density of $density") {
+                        val end = LocalDate(year = year, month = 12, day = 31)
+                        runComposeUiTest {
+                            setContent {
+                                Themed {
+                                    CompositionLocalProvider(LocalDensity provides Density(density = density)) {
+                                        Gantt(features = planUntil(end), onChange = {}, range = range, zoom = 4f)
+                                    }
+                                }
+                            }
+
+                            val config = onNodeWithContentDescription(DESIGN).fetchSemanticsNode().config
+                            config.getOrNull(SemanticsProperties.StateDescription) shouldBe
+                                styles.resolve(light).datesText(february(day = 3), end)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    context("a long plan") {
+        listOf(
+            Triple(first = GanttRange.Daily, second = 4f, third = LocalDate(year = 2029, month = 12, day = 31)),
+            Triple(first = GanttRange.Daily, second = 1f, third = LocalDate(year = 2039, month = 1, day = 31)),
+            Triple(first = GanttRange.Monthly, second = 4f, third = LocalDate(year = 2052, month = 1, day = 31)),
+        ).forEach { [range, zoom, end] ->
+            test("is drawn with the columns that can be seen: $range until $end at a zoom of $zoom") {
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            CompositionLocalProvider(LocalDensity provides Density(density = 2f)) {
+                                Gantt(features = planUntil(end), onChange = {}, range = range, zoom = zoom)
+                            }
+                        }
+                    }
+
+                    onNodeWithContentDescription(DESIGN).assertExists()
+                    onAllNodes(labelled).fetchSemanticsNodes().size shouldBeLessThan HEADERS
+                }
+            }
+        }
+    }
+
     context("the keys") {
         test("move the focused bar by a day, move its end with Shift and go from bar to bar") {
             val changes = runLoggingComposeUiTest<GanttFeature> { log ->
@@ -285,6 +346,58 @@ class GanttTest : FunSpec({
             }
 
             changes shouldBe listOf("old", "new")
+        }
+
+        listOf<Pair<String, (GanttShown) -> GanttShown>>(
+            "another bar" to { shown ->
+                shown.copy(features = plan.dropLast(1) + plan.last().copy(end = day(month = 3, day = 9)))
+            },
+            "today" to { shown -> shown.copy(today = day(month = 3, day = 2)) },
+            "a marker" to { shown -> shown.copy(markers = listOf(release.copy(date = day(month = 1, day = 20)))) },
+            "the group of the bar" to { shown ->
+                shown.copy(features = listOf(plan.first().copy(group = LAUNCH)) + plan.drop(1))
+            },
+        ).forEach { [name, change] ->
+            test("goes on with a drag when $name changes meanwhile") {
+                val changes = runLoggingComposeUiTest<GanttFeature> { log ->
+                    var shown by mutableStateOf(GanttShown(features = plan))
+                    setContent { DayChart(shown = shown, onChange = log) }
+
+                    onNodeWithContentDescription(DESIGN).performMouseInput {
+                        moveTo(center)
+                        press()
+                        moveBy(Offset(x = DAY, y = 0f))
+                    }
+                    shown = change(shown)
+                    waitForIdle()
+                    onNodeWithContentDescription(DESIGN).performMouseInput {
+                        moveBy(Offset(x = DAY, y = 0f))
+                        release()
+                    }
+                }
+
+                changes.map { feature -> feature.start to feature.end } shouldBe
+                    listOf(day(month = 2, day = 5) to day(month = 2, day = 7))
+            }
+        }
+
+        test("shows the days of the plan again when a drag ends without a release") {
+            runComposeUiTest {
+                var shown by mutableStateOf(GanttShown(features = plan))
+                setContent { DayChart(shown = shown, onChange = {}) }
+
+                onNodeWithContentDescription(DESIGN).performMouseInput {
+                    moveTo(center)
+                    press()
+                    moveBy(Offset(x = DAY, y = 0f))
+                }
+                shown = shown.copy(density = 2f)
+                waitForIdle()
+
+                val config = onNodeWithContentDescription(DESIGN).fetchSemanticsNode().config
+                config.getOrNull(SemanticsProperties.StateDescription) shouldBe
+                    styles.resolve(light).datesText(plan.first().start, plan.first().end)
+            }
         }
 
         test("drags a bar to other days and drags its end to change its last day") {

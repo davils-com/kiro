@@ -21,6 +21,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -77,6 +82,7 @@ private const val RENAME: String = "New name"
 private const val OUTSIDE: String = "outside"
 private const val ICON: String = "icon"
 private const val TRAILING: String = "trailing"
+private const val CHEVRON_X: Float = 14f
 private const val CHECK_X: Float = 34f
 private const val DEEP_CHECK_X: Float = 66f
 private const val ROW: Int = 14
@@ -98,6 +104,8 @@ private val people: List<TreeNode> = listOf(
     ),
     TreeNode(id = ARCHIVE, label = ARCHIVE, isBranch = true),
 )
+
+private val cascading: TreeViewOptions = TreeViewOptions(checks = TreeCheckStrategy.Cascade)
 
 private fun toggled(state: ToggleableState): SemanticsMatcher =
     SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, state)
@@ -206,6 +214,34 @@ class TreeViewTest : FunSpec({
         }
     }
 
+    test("opens a branch in the state it has now, not in the one it began with") {
+        val states = List(2) { TreeState() }
+        var place by mutableIntStateOf(0)
+        runComposeUiTest {
+            setContent { Themed { TreeView(nodes = people, state = states[place]) } }
+            place = 1
+            waitForIdle()
+
+            onNodeWithText(TEAM).performTouchInput { click(Offset(x = CHEVRON_X, y = centerY)) }
+            waitForIdle()
+            states.map { state -> state.expanded } shouldBe listOf(emptySet(), setOf(TEAM))
+        }
+    }
+
+    context("a list of nodes that changes in place") {
+        test("shows a node that is added to it") {
+            runComposeUiTest {
+                val nodes = mutableStateListOf(TreeNode(id = TEAM, label = TEAM))
+                setContent { Themed { TreeView(nodes = nodes, state = TreeState()) } }
+
+                nodes += TreeNode(id = ARCHIVE, label = ARCHIVE)
+                waitForIdle()
+
+                onNodeWithText(ARCHIVE).assertExists()
+            }
+        }
+    }
+
     context("check boxes") {
         test("check a branch with everything below it and say when it is checked in part") {
             val state = TreeState(expanded = setOf(TEAM, DESIGN))
@@ -230,6 +266,43 @@ class TreeViewTest : FunSpec({
                 state.checked shouldBe setOf(ANNA)
                 onNodeWithText(DESIGN).assert(toggled(state = ToggleableState.Indeterminate))
                 state.selected shouldBe emptySet()
+            }
+        }
+
+        test("keep a checked branch checked when its children arrive, in several steps") {
+            val state = TreeState(expanded = setOf(TEAM, DESIGN), checked = setOf(TEAM))
+            runComposeUiTest {
+                var nodes by mutableStateOf(listOf(TreeNode(id = TEAM, label = TEAM, isBranch = true)))
+                setContent { Themed { TreeView(nodes = nodes, state = state, options = cascading) } }
+
+                val design = TreeNode(id = DESIGN, label = DESIGN, isBranch = true)
+                nodes = listOf(TreeNode(id = TEAM, label = TEAM, children = listOf(design)))
+                waitForIdle()
+                nodes = listOf(TreeNode(id = TEAM, label = TEAM, children = listOf(people.first().children.first())))
+                waitForIdle()
+
+                listOf(TEAM, DESIGN, ANNA, BEN).forEach { name ->
+                    onNodeWithText(name).assert(toggled(state = ToggleableState.On))
+                }
+                state.checked shouldBe setOf(TEAM, DESIGN, ANNA, BEN)
+                onNodeWithText(BEN).performTouchInput { click(Offset(x = DEEP_CHECK_X, y = centerY)) }
+                state.checked shouldBe setOf(ANNA)
+            }
+        }
+
+        test("check a branch once the children that were not checked are gone") {
+            val state = TreeState(expanded = setOf(DESIGN), checked = setOf(ANNA))
+            runComposeUiTest {
+                val design = people.first().children.first()
+                var nodes by mutableStateOf(listOf(design))
+                setContent { Themed { TreeView(nodes = nodes, state = state, options = cascading) } }
+
+                onNodeWithText(DESIGN).assert(toggled(state = ToggleableState.Indeterminate))
+                nodes = listOf(design.copy(children = design.children.take(1)))
+                waitForIdle()
+
+                onNodeWithText(DESIGN).assert(toggled(state = ToggleableState.On))
+                state.checked shouldBe setOf(DESIGN, ANNA)
             }
         }
 

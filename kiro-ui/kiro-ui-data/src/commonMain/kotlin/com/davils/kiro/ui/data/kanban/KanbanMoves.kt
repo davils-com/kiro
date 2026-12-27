@@ -22,6 +22,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 
 private val opening: Set<Key> = setOf(Key.Enter, Key.NumPadEnter)
 
@@ -33,7 +34,7 @@ internal class KanbanMoves(private val board: KanbanController, private val styl
     private val grid: KanbanGrid get() = KanbanGrid(sizes = columns.map { column -> column.cards.size })
 
     fun handle(event: KeyEvent, id: String, isRtl: Boolean): Boolean {
-        val isDown = event.type == KeyEventType.KeyDown
+        val isDown = event.type == KeyEventType.KeyDown && !event.isChord
         val isPicked = board.picked == id
         val key = kanbanKeyOf(key = event.key, isRtl = isRtl)?.takeIf { isDown }
         val isConfirm = isDown && event.key in confirming
@@ -49,12 +50,11 @@ internal class KanbanMoves(private val board: KanbanController, private val styl
     }
 
     fun isOpening(event: KeyEvent, id: String): Boolean =
-        event.type == KeyEventType.KeyDown && event.key in opening && board.picked != id
+        event.type == KeyEventType.KeyDown && !event.isChord && event.key in opening && board.picked != id
 
     fun pick(id: String, isDrag: Boolean) {
         val at = positionOf(id) ?: return
         board.picked = id
-        board.origin = at
         board.target = at
         board.isDragging = isDrag
         board.drag = Offset.Zero
@@ -71,6 +71,10 @@ internal class KanbanMoves(private val board: KanbanController, private val styl
     }
 
     fun drop() {
+        if (board.isAimLost) {
+            cancel(isQuiet = false)
+            return
+        }
         val start = board.picked?.let(::positionOf)
         val end = start?.let(::targetFrom)
         reset()
@@ -140,7 +144,6 @@ internal class KanbanMoves(private val board: KanbanController, private val styl
 
     private fun reset() {
         board.picked = null
-        board.origin = null
         board.target = null
         board.isDragging = false
         board.drag = Offset.Zero
