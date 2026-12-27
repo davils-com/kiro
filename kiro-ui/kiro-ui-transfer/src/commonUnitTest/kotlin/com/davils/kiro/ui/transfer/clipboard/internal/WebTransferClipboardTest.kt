@@ -87,6 +87,36 @@ class WebTransferClipboardTest : FunSpec({
         }
     }
 
+    context("a secret in a browser that refuses to empty the clipboard") {
+        val secret = transferContent { text("text") }
+
+        test("leaves as soon as the page may write again") {
+            val port = MemoryClipboardPort(parts = mapOf(TEXT to "text"), failure = ClipboardFailure.Denied)
+            val clipboard = WebTransferClipboard(port)
+            clipboard.release(secret).failureOrNull() shouldBe ClipboardFailure.Denied
+            port.isEmptyingLater shouldBe true
+            port.failure = null
+            clipboard.release(secret).getOrNull() shouldBe true
+            port.isEmptyingLater shouldBe false
+        }
+
+        test("does not take what the application writes meanwhile with it") {
+            val port = MemoryClipboardPort(failure = ClipboardFailure.Denied)
+            val clipboard = WebTransferClipboard(port)
+            val _ = clipboard.release(secret)
+            port.failure = null
+            clipboard.write(secret).isSuccess shouldBe true
+            port.isEmptyingLater shouldBe false
+        }
+
+        test("is not chased when the clipboard fails for another reason") {
+            val port = MemoryClipboardPort(failure = ClipboardFailure.Unavailable)
+            val clipboard = WebTransferClipboard(port)
+            clipboard.release(secret).failureOrNull() shouldBe ClipboardFailure.Unavailable
+            port.isEmptyingLater shouldBe false
+        }
+    }
+
     context("reading in a browser") {
         test("reads only the forms it is asked for") {
             val port = MemoryClipboardPort(

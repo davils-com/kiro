@@ -17,8 +17,6 @@
 package com.davils.kiro.ui.transfer.awt.internal
 
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.toComposeImageBitmap
-import com.davils.kiro.ui.transfer.Limits
 import com.davils.kiro.ui.transfer.TransferRefusal
 import com.davils.kiro.ui.transfer.content.TransferContent
 import com.davils.kiro.ui.transfer.content.TransferContentBuilder
@@ -29,13 +27,19 @@ import com.davils.kiro.ui.transfer.content.receivedContent
 import com.davils.kiro.ui.transfer.content.transferFile
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
-import java.awt.Image
+import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.Transferable
-import java.awt.image.BufferedImage
 import java.io.File
 
 private const val PROPERTY_LIST: String = "<?xml"
+
+private const val OS_NAME: String = "os.name"
+
+private const val LINUX: String = "linux"
+
+private const val FILE: String = "file:"
 
 private const val LINK_START: String = "<string>"
 
@@ -47,9 +51,16 @@ internal fun localContentOf(transferable: Transferable): TransferContent? {
     return local?.content
 }
 
-internal fun kindsOf(transferable: Transferable): Set<TransferKind> {
+internal fun kindsOf(
+    transferable: Transferable,
+    osName: String = System.getProperty(OS_NAME).orEmpty(),
+): Set<TransferKind> {
+    val _ = EncodedImages.register()
     localContentOf(transferable)?.let { content -> return content.kinds }
-    return TransferKind.entries.filterTo(mutableSetOf()) { kind -> flavorOf(transferable, kind) != null }
+    return TransferKind.entries.filterTo(mutableSetOf()) { kind ->
+        val isHidden = kind == TransferKind.Links && !mayHaveLinks(transferable = transferable, osName = osName)
+        !isHidden && flavorOf(transferable, kind) != null
+    }
 }
 
 internal fun readFrom(
@@ -66,45 +77,53 @@ private fun foreignFrom(
 ): Outcome<TransferContent?, TransferRefusal> {
     val offered = kindsOf(transferable).intersect(kinds)
     val parts = offered.associateWith { kind -> partOf(transferable = transferable, kind = kind) }
-    val refusal = refusalOf(parts)
+    val refusal = refusalOf(parts.values)
     if (refusal != null) return Outcome.Failure(refusal)
-    return receivedContent { parts.forEach { [kind, part] -> take(kind = kind, part = part) } }
+    return receivedContent { parts.forEach { [kind, part] -> take(kind = kind, part = part.getOrNull()) } }
 }
 
-private fun refusalOf(parts: Map<TransferKind, Any?>): TransferRefusal? {
-    val image = parts[TransferKind.Image] as? Image
-    if (image != null && isHuge(image)) return TransferRefusal.TooLarge
-    val isGone = parts.isNotEmpty() && parts.values.all { part -> part == null }
-    return TransferRefusal.Unreadable.takeIf { isGone }
+private fun refusalOf(parts: Collection<Outcome<Any, TransferRefusal>>): TransferRefusal? {
+    val refusals = parts.mapNotNull { part -> part.failureOrNull() }
+    val isGone = parts.isNotEmpty() && refusals.size == parts.size
+    return refusals.firstOrNull { refusal -> refusal == TransferRefusal.TooLarge }
+        ?: TransferRefusal.Unreadable.takeIf { isGone }
 }
 
 private fun TransferContentBuilder.take(kind: TransferKind, part: Any?) {
     when (kind) {
         TransferKind.Text -> (part as? String)?.let(::text)
         TransferKind.Html -> (part as? String)?.let(::html)
-        TransferKind.Links -> linksOf(part as? String).forEach(::link)
-        TransferKind.Image -> (part as? Image)?.let(::bitmapOf)?.let(::image)
-        TransferKind.Files -> (part as? Collection<*>)?.let(::takeFiles)
+        TransferKind.Links -> elementsOf<String>(part).forEach(::link)
+        TransferKind.Image -> (part as? ImageBitmap)?.let(::image)
+        TransferKind.Files -> elementsOf<TransferFile>(part).forEach(::file)
         TransferKind.Values -> Unit
     }
 }
 
-private fun TransferContentBuilder.takeFiles(files: Collection<*>) {
-    files.filterIsInstance<TransferFile>().forEach(::file)
+private inline fun <reified T> elementsOf(part: Any?): List<T> {
+    val elements = (part as? List<*>).orEmpty()
+    return elements.filterIsInstance<T>()
 }
 
-private fun partOf(transferable: Transferable, kind: TransferKind): Any? {
+private fun partOf(transferable: Transferable, kind: TransferKind): Outcome<Any, TransferRefusal> {
+    if (kind == TransferKind.Image) return imageOf(transferable)
     val flavor = flavorOf(transferable, kind)
     val data = flavor?.let { offered -> dataOf(transferable = transferable, flavor = offered) }
-    if (kind != TransferKind.Files) return data
-    return isolated { filesOf(data) }.getOrNull()
+    val files = isolated { filesOf(data) }.getOrDefault(emptyList())
+    val part = when (kind) {
+        TransferKind.Text, TransferKind.Html -> data as? String
+        TransferKind.Links -> linksOf(transferable).ifEmpty { null }
+        TransferKind.Files -> files.ifEmpty { null }
+        TransferKind.Image, TransferKind.Values -> null
+    }
+    return part?.let { found -> Outcome.Success(found) } ?: Outcome.Failure(TransferRefusal.Unreadable)
 }
 
 private fun flavorOf(transferable: Transferable, kind: TransferKind): DataFlavor? {
     val known = when (kind) {
         TransferKind.Text -> listOf(DataFlavor.stringFlavor)
         TransferKind.Html -> Flavors.html
-        TransferKind.Links -> linkFlavorsOf(transferable)
+        TransferKind.Links -> listOf(Flavors.links)
         TransferKind.Image -> listOf(DataFlavor.imageFlavor)
         TransferKind.Files -> listOf(DataFlavor.javaFileListFlavor)
         TransferKind.Values -> emptyList()
@@ -112,9 +131,11 @@ private fun flavorOf(transferable: Transferable, kind: TransferKind): DataFlavor
     return known.firstOrNull { flavor -> isOffered(transferable, flavor) }
 }
 
-private fun linkFlavorsOf(transferable: Transferable): List<DataFlavor> {
-    val hasFiles = isOffered(transferable, DataFlavor.javaFileListFlavor)
-    return listOf(Flavors.links).filterNot { hasFiles }
+private fun mayHaveLinks(transferable: Transferable, osName: String): Boolean {
+    if (!isOffered(transferable, DataFlavor.javaFileListFlavor)) return true
+    val isShown = dataOf(transferable = transferable, flavor = Flavors.links) != null
+    val isLinux = osName.startsWith(prefix = LINUX, ignoreCase = true)
+    return linksOf(transferable).isNotEmpty() || (!isShown && isLinux)
 }
 
 private fun isOffered(transferable: Transferable, flavor: DataFlavor): Boolean {
@@ -129,39 +150,20 @@ private fun dataOf(transferable: Transferable, flavor: DataFlavor): Any? {
 }
 
 private fun filesOf(part: Any?): List<TransferFile> {
-    val list = (part as? List<*>).orEmpty()
-    val files = list.filterIsInstance<File>()
+    val files = elementsOf<File>(part)
     return files.map { file -> transferFile(file.toPath()) }
 }
 
-private fun linksOf(list: String?): List<String> {
+private fun linksOf(transferable: Transferable): List<String> {
+    val list = dataOf(transferable = transferable, flavor = Flavors.links) as? String
     val text = list.orEmpty()
     val lines = appleLinkOf(text)?.let { link -> sequenceOf(link) } ?: text.lineSequence()
-    return linksIn(lines)
+    val hasFiles = isOffered(transferable, DataFlavor.javaFileListFlavor)
+    return linksIn(lines.filterNot { line -> hasFiles && line.startsWith(prefix = FILE, ignoreCase = true) })
 }
 
 private fun appleLinkOf(text: String): String? {
     if (!text.startsWith(PROPERTY_LIST)) return null
     val link = text.substringAfter(LINK_START).substringBefore(LINK_END)
     return link.replace(oldValue = "&amp;", newValue = "&")
-}
-
-private fun isHuge(image: Image): Boolean {
-    val pixels = image.getWidth(null).toLong() * image.getHeight(null).toLong()
-    return pixels > Limits.MAX_IMAGE_PIXELS
-}
-
-private fun bitmapOf(image: Image): ImageBitmap? {
-    val isSized = image.getWidth(null) > 0 && image.getHeight(null) > 0
-    if (!isSized) return null
-    val bitmap = image as? BufferedImage ?: drawn(image)
-    return bitmap.toComposeImageBitmap()
-}
-
-private fun drawn(image: Image): BufferedImage {
-    val drawn = BufferedImage(image.getWidth(null), image.getHeight(null), BufferedImage.TYPE_INT_ARGB)
-    val graphics = drawn.createGraphics()
-    graphics.drawImage(image, 0, 0, null)
-    graphics.dispose()
-    return drawn
 }

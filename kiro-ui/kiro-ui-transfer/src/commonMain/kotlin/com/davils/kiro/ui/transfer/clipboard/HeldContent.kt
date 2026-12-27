@@ -30,9 +30,14 @@ import kotlin.time.Duration
  * It returns once the content is gone, so call it in a coroutine that lives long enough, such as one of the
  * application. When that coroutine is cancelled, the content leaves the clipboard at once.
  *
+ * A browser lets a page empty the clipboard only while it has the focus, and some only right after the person acted.
+ * When it refuses, the answer is [ClipboardFailure.Kept] and the clipboard is emptied as soon as the person comes back
+ * to the page, unless the application writes something else before that or the person copies something on the page.
+ *
  * @param content the secret.
  * @param duration how long the clipboard holds it.
- * @return what became of the content, or why the clipboard did not take it or did not let go of it.
+ * @return what became of the content, [ClipboardFailure.Kept] when the clipboard took it and did not let go of it, or
+ * why the clipboard did not take it.
  * @since 1.0.0
  */
 public suspend fun TransferClipboard.hold(
@@ -47,7 +52,6 @@ public suspend fun TransferClipboard.hold(
     } finally {
         withContext(NonCancellable) { released = release(content) }
     }
-    val ended = released
-    if (written.isFailure || ended !is Outcome.Failure) return written
-    return ended
+    if (written.isFailure || released.isSuccess) return written
+    return Outcome.Failure(ClipboardFailure.Kept)
 }

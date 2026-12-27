@@ -35,6 +35,7 @@ import java.awt.Image
 import java.awt.datatransfer.DataFlavor
 import java.awt.image.BufferedImage
 import java.io.File
+import java.io.IOException
 
 private val All: Set<TransferKind> = TransferKind.entries.toSet()
 
@@ -105,6 +106,27 @@ class AwtReadingTest : FunSpec({
             kindsOf(files) shouldBe setOf(TransferKind.Files)
         }
 
+        test("has its links found beside a list of files that leaves them out, as on Linux") {
+            val list = listOf(LINK, "file:///tmp/a", "sftp://davils.com/b").joinToString(separator = "\r\n")
+            val foreign = FakeTransferable(
+                mapOf(Flavors.links to { list }, DataFlavor.javaFileListFlavor to { emptyList<File>() }),
+            )
+            kindsOf(foreign) shouldBe setOf(TransferKind.Links, TransferKind.Files)
+            val content = readFrom(transferable = foreign, kinds = All).getOrNull()
+            content?.kinds shouldBe setOf(TransferKind.Links)
+            content?.links shouldBe listOf(LINK, "sftp://davils.com/b")
+            val onlyFiles = readFrom(transferable = foreign, kinds = setOf(TransferKind.Files))
+            onlyFiles.failureOrNull() shouldBe TransferRefusal.Unreadable
+        }
+
+        test("may hold links as long as Linux does not show the list") {
+            val hidden = FakeTransferable(
+                mapOf(Flavors.links to { error("not dropped yet") }, DataFlavor.javaFileListFlavor to { error("no") }),
+            )
+            kindsOf(transferable = hidden, osName = "Linux") shouldBe setOf(TransferKind.Links, TransferKind.Files)
+            kindsOf(transferable = hidden, osName = "Mac OS X") shouldBe setOf(TransferKind.Files)
+        }
+
         test("has its link found in the list that macOS hands over") {
             val head = """<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><array>"""
             val list = "$head<string>$LINK?a=1&amp;b=2</string><string></string></array></plist>"
@@ -112,7 +134,7 @@ class AwtReadingTest : FunSpec({
             val broken = FakeTransferable(mapOf(Flavors.links to { head }))
 
             readFrom(transferable = apple, kinds = All).getOrNull()?.links shouldBe listOf("$LINK?a=1&b=2")
-            readFrom(transferable = broken, kinds = All) shouldBe Outcome.Success(null)
+            readFrom(transferable = broken, kinds = All).failureOrNull() shouldBe TransferRefusal.Unreadable
         }
 
         test("is refused when it is too large or not handed over") {
@@ -126,6 +148,8 @@ class AwtReadingTest : FunSpec({
             readFrom(transferable = large, kinds = All).failureOrNull() shouldBe TransferRefusal.TooLarge
             readFrom(transferable = gone, kinds = All).failureOrNull() shouldBe TransferRefusal.Unreadable
             readFrom(transferable = impossible, kinds = All).failureOrNull() shouldBe TransferRefusal.Unreadable
+            val files = FakeTransferable(mapOf(DataFlavor.javaFileListFlavor to { throw IOException("gone") }))
+            readFrom(transferable = files, kinds = All).failureOrNull() shouldBe TransferRefusal.Unreadable
             readFrom(transferable = many, kinds = All).failureOrNull() shouldBe TransferRefusal.TooLarge
         }
 

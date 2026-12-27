@@ -25,6 +25,11 @@ internal object NativeFormats {
         system?.setNativesForFlavor(flavor, arrayOf(native))
     }
 
+    fun addReadable(flavor: DataFlavor, native: String) {
+        val system = SystemFlavorMap.getDefaultFlavorMap() as? SystemFlavorMap
+        system?.addFlavorForUnencodedNative(native, flavor)
+    }
+
     fun registerReadable(flavor: DataFlavor, native: String) {
         register(flavor = flavor, native = native)
         val system = SystemFlavorMap.getDefaultFlavorMap() as? SystemFlavorMap

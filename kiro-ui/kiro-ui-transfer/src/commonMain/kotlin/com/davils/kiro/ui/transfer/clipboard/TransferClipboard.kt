@@ -44,7 +44,8 @@ public interface TransferClipboard {
      * Reads the clipboard. Its content is untrusted, as [TransferContent] describes.
      *
      * @param kinds the forms to read; ask only for those you need, because a large image takes time.
-     * @return the content, `null` when the clipboard has none of [kinds], or why it was not read.
+     * @return the content, `null` when the clipboard has none of [kinds], or why it was not read, such as
+     * [ClipboardFailure.Unavailable] for a form that was announced and not handed over.
      * @since 1.0.0
      */
     public suspend fun read(
@@ -58,7 +59,8 @@ public interface TransferClipboard {
      * @param isSensitive whether the content is secret, such as a password: the history of the clipboard and its
      * synchronization with other devices are then asked to leave it out. Every running program can still read it, so
      * [hold] it only as long as necessary.
-     * @return what became of the content, or why the clipboard did not take it.
+     * @return what became of the content, or why the clipboard did not take it. A content the clipboard takes only
+     * after this said that it is [ClipboardFailure.Busy] is taken off again.
      * @since 1.0.0
      */
     public suspend fun write(
@@ -77,7 +79,7 @@ public interface TransferClipboard {
     public suspend fun release(content: TransferContent): Outcome<Boolean, ClipboardFailure>
 
     /**
-     * Empties the clipboard, whoever filled it.
+     * Empties the clipboard, whoever filled it. After [ClipboardFailure.Busy] it may still become empty.
      *
      * @return nothing, or why the clipboard was not emptied.
      * @since 1.0.0

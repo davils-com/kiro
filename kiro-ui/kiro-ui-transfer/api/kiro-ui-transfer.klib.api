@@ -9,6 +9,7 @@
 final enum class com.davils.kiro.ui.transfer.clipboard/ClipboardFailure : kotlin/Enum<com.davils.kiro.ui.transfer.clipboard/ClipboardFailure> { // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure|null[0]
     enum entry Busy // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.Busy|null[0]
     enum entry Denied // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.Denied|null[0]
+    enum entry Kept // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.Kept|null[0]
     enum entry TooLarge // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.TooLarge|null[0]
     enum entry Unavailable // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.Unavailable|null[0]
     enum entry Unsupported // com.davils.kiro.ui.transfer.clipboard/ClipboardFailure.Unsupported|null[0]

@@ -57,4 +57,11 @@ public enum class ClipboardFailure {
      * @since 1.0.0
      */
     Unavailable,
+
+    /**
+     * The clipboard took the content of [hold] and could not be emptied afterwards, so the content may still be there.
+     *
+     * @since 1.0.0
+     */
+    Kept,
 }

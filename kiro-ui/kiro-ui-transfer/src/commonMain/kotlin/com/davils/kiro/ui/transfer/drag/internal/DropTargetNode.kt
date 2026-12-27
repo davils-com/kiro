@@ -20,10 +20,11 @@ import androidx.compose.ui.draganddrop.DragAndDropEvent
 import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.draganddrop.DragAndDropTargetModifierNode
 import androidx.compose.ui.node.DelegatingNode
+import com.davils.kiro.ui.transfer.TransferRefusal
 import com.davils.kiro.ui.transfer.drag.Drop
 import com.davils.kiro.ui.transfer.drag.TransferAction
+import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
-import com.davils.kore.core.outcome.onFailure
 
 internal class DropTargetNode(private var spec: DropSpec) : DelegatingNode() {
     private var offer: Offer = Offer(emptySet())
@@ -77,7 +78,9 @@ internal class DropTargetNode(private var spec: DropSpec) : DelegatingNode() {
 
     private fun dropOf(event: DragAndDropEvent, action: TransferAction): Drop? {
         val read = contentOf(event = event, kinds = spec.filter.readable)
-        val _ = read.onFailure(spec.onRefuse)
-        return read.getOrNull()?.let { content -> Drop(content = content, action = action) }
+        val content = read.getOrNull()
+        val refusal = read.failureOrNull() ?: TransferRefusal.Unreadable.takeIf { content == null }
+        refusal?.let(spec.onRefuse)
+        return content?.let { found -> Drop(content = found, action = action) }
     }
 }

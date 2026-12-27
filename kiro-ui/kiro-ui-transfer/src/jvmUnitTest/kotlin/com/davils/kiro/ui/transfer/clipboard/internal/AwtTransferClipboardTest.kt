@@ -22,12 +22,14 @@ import com.davils.kiro.ui.transfer.awt.internal.ConcealedFlavors
 import com.davils.kiro.ui.transfer.awt.internal.Flavors
 import com.davils.kiro.ui.transfer.clipboard.ClipboardFailure
 import com.davils.kiro.ui.transfer.clipboard.hold
+import com.davils.kiro.ui.transfer.content.EmptyBitmap
 import com.davils.kiro.ui.transfer.content.TransferKind
 import com.davils.kiro.ui.transfer.content.transferContent
 import com.davils.kiro.ui.transfer.content.transferFile
 import com.davils.kiro.ui.transfer.content.transferKey
 import com.davils.kiro.ui.transfer.fixture.FakeTransferable
 import com.davils.kiro.ui.transfer.fixture.ForgetfulClipboard
+import com.davils.kiro.ui.transfer.fixture.SlowClipboard
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.assertions.nondeterministic.continually
@@ -39,10 +41,12 @@ import io.kotest.matchers.shouldBe
 import java.awt.datatransfer.Clipboard
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
+import java.awt.datatransfer.Transferable
 import java.awt.datatransfer.UnsupportedFlavorException
 import java.io.InputStream
 import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -53,6 +57,12 @@ private const val NUMBER: Int = 42
 
 private const val ATTEMPTS: Int = 3
 
+private const val NUMBER_KEY: String = "number"
+
+private const val HELD_ELSEWHERE: String = "cannot open system clipboard"
+
+private const val HELD: Int = 9
+
 private fun textOf(stream: Any): String = (stream as InputStream).use { input -> input.readBytes().decodeToString() }
 
 class AwtTransferClipboardTest : FunSpec({
@@ -60,7 +70,7 @@ class AwtTransferClipboardTest : FunSpec({
         test("hands back the very content the application wrote") {
             val system = Clipboard("test")
             val clipboard = AwtTransferClipboard({ system })
-            val key = transferKey<Int>("number")
+            val key = transferKey<Int>(NUMBER_KEY)
             val content = transferContent {
                 text("text")
                 value(key, NUMBER)
@@ -129,7 +139,7 @@ class AwtTransferClipboardTest : FunSpec({
         test("still hands back the very content and lets go of it") {
             val system = ForgetfulClipboard()
             val clipboard = AwtTransferClipboard({ system })
-            val key = transferKey<Int>("number")
+            val key = transferKey<Int>(NUMBER_KEY)
             val content = transferContent { value(key, NUMBER) }
 
             clipboard.write(content).isSuccess shouldBe true
@@ -150,7 +160,7 @@ class AwtTransferClipboardTest : FunSpec({
             val system = Clipboard("test")
             val clipboard = AwtTransferClipboard(
                 source = {
-                    check(calls.incrementAndGet() == ATTEMPTS) { "cannot open system clipboard" }
+                    check(calls.incrementAndGet() == ATTEMPTS) { HELD_ELSEWHERE }
                     system
                 },
                 pause = 1.milliseconds,
@@ -196,6 +206,68 @@ class AwtTransferClipboardTest : FunSpec({
             latch.countDown()
             eventually(5.seconds) { system.availableDataFlavors.size shouldBe 0 }
             continually(100.milliseconds) { system.availableDataFlavors.size shouldBe 0 }
+        }
+
+        test("does not hold a content that it reported as refused") {
+            val system = SlowClipboard()
+            val clipboard = AwtTransferClipboard(source = { system }, timeout = 200.milliseconds)
+            clipboard.write(transferContent { text("text") }).failureOrNull() shouldBe ClipboardFailure.Busy
+            system.begun.count shouldBe 0
+            system.gate.countDown()
+            val values = transferContent { value(transferKey<Int>(NUMBER_KEY), NUMBER) }
+            eventually(5.seconds) { clipboard.kinds().getOrNull() shouldBe emptySet() }
+            clipboard.write(values).isSuccess shouldBe true
+            continually(100.milliseconds) { clipboard.kinds().getOrNull() shouldBe setOf(TransferKind.Values) }
+        }
+
+        test("leaves what is there when a later content did not even begin") {
+            val system = Clipboard("test")
+            val isFree = AtomicBoolean(true)
+            val clipboard = AwtTransferClipboard(
+                source = { system.also { check(isFree.get()) { HELD_ELSEWHERE } } },
+                pause = 1.milliseconds,
+            )
+            val _ = clipboard.write(transferContent { text("text") })
+            isFree.set(false)
+            clipboard.write(transferContent { text("later") }).failureOrNull() shouldBe ClipboardFailure.Busy
+            isFree.set(true)
+            continually(100.milliseconds) { clipboard.read().getOrNull()?.text shouldBe "text" }
+        }
+
+        test("has more time for a larger image") {
+            val small = transferContent { text("text") }
+            val large = transferContent { image(EmptyBitmap(width = 8_192, height = 8_192)) }
+            timeFor(content = small, usual = 5.seconds) shouldBe 5.seconds
+            timeFor(content = large, usual = 5.seconds) shouldBe 25.seconds
+        }
+
+        test("takes a secret off again, also when another program holds it for a while") {
+            val calls = AtomicInteger()
+            val system = Clipboard("test")
+            val clipboard = AwtTransferClipboard(
+                source = {
+                    val isHeld = calls.incrementAndGet() in 2..HELD
+                    check(!isHeld) { HELD_ELSEWHERE }
+                    system
+                },
+                pause = 1.milliseconds,
+            )
+            val secret = transferContent { text(SECRET) }
+            clipboard.hold(content = secret, duration = 1.milliseconds).isSuccess shouldBe true
+            system.availableDataFlavors.size shouldBe 0
+        }
+
+        test("goes on after a call for which there was no memory") {
+            val system = Clipboard("test")
+            val clipboard = AwtTransferClipboard({ system })
+            val gone: Transferable =
+                FakeTransferable(mapOf(DataFlavor.stringFlavor to { throw OutOfMemoryError("Java heap space") }))
+            system.setContents(gone, null)
+            shouldThrow<OutOfMemoryError> { clipboard.read() }
+            clipboard.write(transferContent { text("text") }).isSuccess shouldBe true
+            clipboard.read().getOrNull()?.text shouldBe "text"
+            clipboard.clear().isSuccess shouldBe true
+            clipboard.kinds().getOrNull() shouldBe emptySet()
         }
 
         test("is unavailable without a desktop and when it breaks") {

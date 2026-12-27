@@ -102,7 +102,7 @@ class HeldContentTest : FunSpec({
                 val held = async { clipboard.hold(content = password, duration = 1.seconds) }
                 runCurrent()
                 clipboard.failure = ClipboardFailure.Denied
-                held.await().failureOrNull() shouldBe ClipboardFailure.Denied
+                held.await().failureOrNull() shouldBe ClipboardFailure.Kept
             }
         }
     }

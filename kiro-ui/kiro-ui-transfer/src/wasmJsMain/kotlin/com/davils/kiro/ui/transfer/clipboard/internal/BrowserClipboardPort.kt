@@ -42,6 +42,8 @@ internal object BrowserClipboardPort : WebClipboardPort {
     private val failures: Map<String, ClipboardFailure> =
         mapOf("denied" to ClipboardFailure.Denied, "large" to ClipboardFailure.TooLarge)
 
+    private var stopping: JsAny? = null
+
     override suspend fun types(): Outcome<Set<String>, ClipboardFailure> = answerOf(typesOnClipboard()).map { answer ->
         val types = partOf(answer, "types")
         types.split(SEPARATOR).toSet()
@@ -58,6 +60,16 @@ internal object BrowserClipboardPort : WebClipboardPort {
         val prepared = newParts()
         parts.forEach { [type, text] -> putPart(prepared, type, text) }
         return answerOf(writeClipboard(prepared)).map { }
+    }
+
+    override fun emptyLater() {
+        forget()
+        stopping = emptyOnReturn()
+    }
+
+    override fun forget() {
+        stopping?.let(::stop)
+        stopping = null
     }
 
     override fun decode(png: String): ImageBitmap? {
@@ -89,6 +101,21 @@ internal object BrowserClipboardPort : WebClipboardPort {
 
 @JsFun("(answer, name) => typeof answer[name] === 'string' ? answer[name] : ''")
 private external fun partOf(answer: JsAny, name: String): String
+
+@JsFun(
+    """() => { const tries = ["focus", "pointerup", "keydown"]; const copies = ["copy", "cut"];
+        const stop = () => { for (const name of tries) window.removeEventListener(name, empty, true);
+        for (const name of copies) window.removeEventListener(name, stop, true); };
+        const empty = (event) => { if (event.ctrlKey || event.metaKey) return;
+        try { navigator.clipboard.writeText("").then(stop, () => {}); } catch (e) { stop(); } };
+        for (const name of tries) window.addEventListener(name, empty, true);
+        for (const name of copies) window.addEventListener(name, stop, true);
+        return stop; }""",
+)
+private external fun emptyOnReturn(): JsAny
+
+@JsFun("(stop) => stop()")
+private external fun stop(stop: JsAny)
 
 @JsFun("() => ({})")
 private external fun newParts(): JsAny

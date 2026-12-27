@@ -37,7 +37,7 @@ import com.davils.kore.core.collection.immutableList
  * @param actions what may become of the content; a drop with another action is refused.
  * @param isEnabled whether the target takes anything now.
  * @param onRefuse called when the content was dropped but not taken over, because it is too large or its source did
- * not hand it over.
+ * not hand over anything the target takes.
  * @param onDrop called with the content on the thread of the user interface; it returns whether the target takes it,
  * which the source learns. Work that takes time, such as reading files, belongs in a coroutine.
  * @return the modifier.

@@ -25,6 +25,9 @@ internal class MemoryClipboardPort(
     var parts: Map<String, String> = emptyMap(),
     var failure: ClipboardFailure? = null,
 ) : WebClipboardPort {
+    var isEmptyingLater: Boolean = false
+        private set
+
     val image: ImageBitmap = EmptyBitmap(width = 1, height = 1)
 
     override suspend fun types(): Outcome<Set<String>, ClipboardFailure> = answer { parts.keys }
@@ -34,6 +37,14 @@ internal class MemoryClipboardPort(
 
     override suspend fun write(parts: Map<String, String>): Outcome<Unit, ClipboardFailure> =
         answer { this.parts = parts }
+
+    override fun emptyLater() {
+        isEmptyingLater = true
+    }
+
+    override fun forget() {
+        isEmptyingLater = false
+    }
 
     override fun decode(png: String): ImageBitmap? = image.takeIf { png == PNG }
 

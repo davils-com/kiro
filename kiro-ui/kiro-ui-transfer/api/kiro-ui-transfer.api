@@ -29,6 +29,7 @@ public final class com/davils/kiro/ui/transfer/ViolationCodes {
 public final class com/davils/kiro/ui/transfer/clipboard/ClipboardFailure : java/lang/Enum {
 	public static final field Busy Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
 	public static final field Denied Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
+	public static final field Kept Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
 	public static final field TooLarge Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
 	public static final field Unavailable Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;
 	public static final field Unsupported Lcom/davils/kiro/ui/transfer/clipboard/ClipboardFailure;

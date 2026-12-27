@@ -43,6 +43,7 @@ import com.davils.kiro.ui.transfer.content.TransferContent
 import com.davils.kiro.ui.transfer.content.TransferKind
 import com.davils.kiro.ui.transfer.content.transferContent
 import com.davils.kiro.ui.transfer.content.transferKey
+import com.davils.kiro.ui.transfer.fixture.FakeTransferable
 import com.davils.kiro.ui.transfer.fixture.RecordingStart
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -164,6 +165,9 @@ class DragAndDropTest : FunSpec({
                 root.hover(eventOf(large)) shouldBe true
                 root.onDrop(eventOf(large)) shouldBe false
                 refusals shouldBe listOf(TransferRefusal.TooLarge)
+                root.hover(eventOf(text)) shouldBe true
+                root.onDrop(eventOf(FakeTransferable(emptyMap()))) shouldBe false
+                refusals shouldBe listOf(TransferRefusal.TooLarge, TransferRefusal.Unreadable)
                 root.hover(eventOf(text)) shouldBe true
                 root.onDrop(eventOf(text)) shouldBe false
                 drops.size shouldBe 1

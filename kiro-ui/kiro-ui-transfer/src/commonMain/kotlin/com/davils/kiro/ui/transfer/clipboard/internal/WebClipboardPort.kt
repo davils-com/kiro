@@ -27,6 +27,10 @@ internal interface WebClipboardPort {
 
     suspend fun write(parts: Map<String, String>): Outcome<Unit, ClipboardFailure>
 
+    fun emptyLater()
+
+    fun forget()
+
     fun decode(png: String): ImageBitmap?
 
     fun encode(image: ImageBitmap): String?

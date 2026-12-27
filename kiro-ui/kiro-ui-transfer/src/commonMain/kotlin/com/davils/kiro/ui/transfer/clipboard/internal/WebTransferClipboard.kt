@@ -23,6 +23,7 @@ import com.davils.kiro.ui.transfer.content.TransferContent
 import com.davils.kiro.ui.transfer.content.TransferKind
 import com.davils.kiro.ui.transfer.content.receivedContent
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.flatMap
 import com.davils.kore.core.outcome.map
 import com.davils.kore.core.outcome.mapFailure
@@ -52,13 +53,20 @@ internal class WebTransferClipboard(private val port: WebClipboardPort) : Transf
         val types = parts.mapKeys { [kind, _] -> MimeTypes.getValue(kind) }
         val isLinked = content.text == null && TransferKind.Text in parts
         val taken = parts.keys + setOf(TransferKind.Links).filter { isLinked }
+        port.forget()
         return port.write(types).map { ClipboardReceipt(omitted = content.kinds - taken, isConcealed = false) }
     }
 
-    override suspend fun release(content: TransferContent): Outcome<Boolean, ClipboardFailure> = clear().map { true }
+    override suspend fun release(content: TransferContent): Outcome<Boolean, ClipboardFailure> {
+        val cleared = clear()
+        if (cleared.failureOrNull() == ClipboardFailure.Denied) port.emptyLater()
+        return cleared.map { true }
+    }
 
-    override suspend fun clear(): Outcome<Unit, ClipboardFailure> =
-        port.write(mapOf(MimeTypes.getValue(TransferKind.Text) to ""))
+    override suspend fun clear(): Outcome<Unit, ClipboardFailure> {
+        port.forget()
+        return port.write(mapOf(MimeTypes.getValue(TransferKind.Text) to ""))
+    }
 
     override fun toString(): String = "WebTransferClipboard"
 
