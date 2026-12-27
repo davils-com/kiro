@@ -16,17 +16,21 @@
 
 package com.davils.kiro.ui.components.autocomplete
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
@@ -38,6 +42,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.field.Field
 import com.davils.kiro.ui.components.field.FieldLabel
@@ -66,6 +71,8 @@ private const val BERLIN: String = "Berlin"
 private const val BERN: String = "Bern"
 private const val HAMBURG: String = "Hamburg"
 
+private const val MANY: Int = 40
+
 private val cities: List<String> = listOf(BERLIN, BERN, "Bremen", HAMBURG)
 
 @Composable
@@ -74,6 +81,7 @@ private fun Subject(
     options: AutocompleteOptions = AutocompleteOptions(placeholder = PLACEHOLDER),
     enabled: Boolean = true,
     initial: String = "",
+    suggestions: List<String> = cities,
 ) {
     var city by remember { mutableStateOf(initial) }
     Autocomplete(
@@ -82,7 +90,7 @@ private fun Subject(
             city = next
             log(next)
         },
-        suggestions = cities,
+        suggestions = suggestions,
         options = options,
         enabled = enabled,
     )
@@ -262,6 +270,22 @@ class AutocompleteTest : FunSpec({
                 onNodeWithText(EMPTY).assertExists()
                 press(listOf(Key.Escape))
                 onNodeWithText(EMPTY).assertDoesNotExist()
+            }
+        }
+
+        test("opens below a narrow field with a scrollbar beside more suggestions than fit") {
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        Field(modifier = Modifier.width(280.dp)) {
+                            Subject(suggestions = List(MANY) { number -> "$BERLIN $number" })
+                        }
+                    }
+                }
+
+                type(BE)
+                onNodeWithText("$BERLIN 0").assertIsDisplayed()
+                onNodeWithText("$BERLIN ${MANY - 1}").assertIsNotDisplayed()
             }
         }
 

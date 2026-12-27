@@ -50,6 +50,7 @@ internal fun ScrollFrame(
                 adapter = adapter,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
+                    .then(ScrollbarSizeElement)
                     .fillMaxHeight()
                     .padding(bottom = bottom)
                     .width(style.thickness)
@@ -62,6 +63,7 @@ internal fun ScrollFrame(
                 adapter = adapter,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
+                    .then(ScrollbarSizeElement)
                     .fillMaxWidth()
                     .padding(end = end)
                     .height(style.thickness)

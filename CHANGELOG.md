@@ -873,6 +873,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A `Combobox` and an `Autocomplete` open with more options than fit.** Below a field that is narrower than its window
+  the scrollbar of the list was measured without a limit, which threw an `IllegalStateException` and ended the
+  application. The scrollbars of a `ScrollArea` no longer take part in its natural size.
 - **The Tab key no longer stops at a text that can be selected**, where nobody saw it, in code blocks, consoles,
   terminals and anatomies.
 - **The outline of the focus lies over its element.** It was drawn behind it, so that the line a `Transcription` plays

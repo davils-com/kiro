@@ -30,6 +30,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
@@ -68,6 +70,8 @@ private const val CHECK_NEAR: Float = 8f
 private const val CHECK_FAR: Float = 24f
 private const val CLEAR_NEAR: Float = 30f
 private const val CLEAR_FAR: Float = 50f
+
+private const val MANY: Int = 40
 
 private val frameworks = listOf("Next.js", "SvelteKit", NUXT, REMIX, ASTRO)
 
@@ -235,6 +239,30 @@ class ComboboxTest : FunSpec({
             }
 
             chosen shouldBe listOf(ASTRO)
+        }
+    }
+
+    context("long lists") {
+        test("open below a narrow trigger with a scrollbar beside the options") {
+            runComposeUiTest {
+                setContent {
+                    Themed(theme = reducedMotion) {
+                        Combobox(
+                            items = List(MANY) { number -> "Option $number" },
+                            selected = null,
+                            onSelectedChange = {},
+                            label = { option -> option },
+                            modifier = Modifier.width(240.dp),
+                            options = ComboboxOptions(placeholder = PLACEHOLDER),
+                        )
+                    }
+                }
+
+                onNodeWithText(PLACEHOLDER).performClick()
+                waitForIdle()
+                onNodeWithText("Option 0").assertIsDisplayed()
+                onNodeWithText("Option ${MANY - 1}").assertIsNotDisplayed()
+            }
         }
     }
 
