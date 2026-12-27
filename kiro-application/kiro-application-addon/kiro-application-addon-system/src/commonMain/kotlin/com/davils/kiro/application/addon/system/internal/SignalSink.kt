@@ -28,7 +28,7 @@ import kotlin.time.Duration
 private const val CAPACITY: Int = 256
 
 @OptIn(ExperimentalAtomicApi::class)
-internal class SignalSink : SystemSink {
+internal class SignalSink(private val shuttingDown: (() -> Unit) -> Unit = { release -> release() }) : SystemSink {
     private val dropped: AtomicInt = AtomicInt(0)
 
     val signals: Channel<Signal> = Channel(CAPACITY, onUndeliveredElement = ::letGo)
@@ -79,6 +79,9 @@ internal class SignalSink : SystemSink {
 
     private fun letGo(signal: Signal) {
         val release = signal.release ?: return
-        val _ = isolated(release)
+        val _ = isolated {
+            if (signal is Signal.Shutdown) return@isolated shuttingDown(release)
+            release()
+        }
     }
 }

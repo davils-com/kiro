@@ -216,13 +216,8 @@ internal class Observer(
     }
 
     private fun shutdown(release: () -> Unit) {
-        val isFollowed = rules.current.isOn(SystemEventKind.Shutdown)
-        if (!isFollowed) {
-            val _ = isolated(release)
-            return
-        }
-        hold.drain(release)
-        if (isShutdownPending) return
+        val isFollowed = hold.take(release)
+        if (!isFollowed || isShutdownPending) return
         isShutdownPending = true
         parts.publisher.publish(SystemEvent.ShutdownPending(EventSource.Os, timekeeper.now()))
         telemetry.shutdownStarted()

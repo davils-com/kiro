@@ -276,19 +276,22 @@ class SystemTest : FunSpec({
             val releases = MutableStateFlow(0)
             val seen = MutableStateFlow<Pair<Int, Boolean>?>(null)
             val application = plant.started(scope, describe = QUIET)
+            val sink = plant.platform.sink()
             val _ = application.shutdown.register {
                 flush {
                     task("last") {
                         after("kaddon.plant.finish")
-                        action { seen.value = releases.value to plant.platform.isClosed }
+                        action {
+                            sink.shutdownPending { releases.update { count -> count + 1 } }
+                            seen.value = releases.value to plant.platform.isClosed
+                        }
                     }
                 }
             }
-            val sink = plant.platform.sink()
             repeat(2) { sink.shutdownPending { releases.update { count -> count + 1 } } }
             val _ = withTimeout(10.seconds) { application.shutdown.awaitTermination() }
             seen.value shouldBe (0 to false)
-            eventually { releases.value == 2 && plant.platform.isClosed }
+            eventually { releases.value == 3 && plant.platform.isClosed }
         }
     }
 

@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.system.internal
 
 import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kiro.application.addon.system.Limits
+import com.davils.kiro.application.addon.system.SystemEventKind
 import com.davils.knot.shutdown.ShutdownReason
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineScope
@@ -30,11 +31,20 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val SHUTDOWN_SOURCE: String = "com.davils.kiro.system"
 
-internal class ShutdownHold(private val context: AddonContext) {
+internal class ShutdownHold(private val context: AddonContext, private val rules: Rules) {
     private val scope: CoroutineScope =
         CoroutineScope(context.scope.coroutineContext.minusKey(Job) + SupervisorJob())
 
-    fun drain(release: () -> Unit) {
+    fun take(release: () -> Unit): Boolean {
+        val isFollowed = rules.current.isOn(SystemEventKind.Shutdown)
+        if (isFollowed) drain(release)
+        if (!isFollowed) {
+            val _ = isolated(release)
+        }
+        return isFollowed
+    }
+
+    private fun drain(release: () -> Unit) {
         val _ = scope.launch {
             try {
                 val _ = withTimeoutOrNull(Limits.SHUTDOWN_HOLD) {

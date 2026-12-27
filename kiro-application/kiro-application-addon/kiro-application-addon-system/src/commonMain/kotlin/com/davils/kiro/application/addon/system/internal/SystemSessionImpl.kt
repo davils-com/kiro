@@ -58,12 +58,12 @@ internal class SystemSessionImpl(
     private val scope: CoroutineScope = childOf(context.scope)
     private val telemetry: SystemTelemetry = SystemTelemetry(context)
     private val rules: Rules = Rules(configuration, overlays, telemetry)
-    private val sink: SignalSink = SignalSink()
+    private val hold: ShutdownHold = ShutdownHold(context, rules)
+    private val sink: SignalSink = SignalSink { release -> val _ = hold.take(release) }
     private val timekeeper: Timekeeper = Timekeeper(context.clock, context.timeSource)
     private val publisher: Publisher = Publisher(rules, telemetry)
     private val inhibitors: Inhibitors =
         Inhibitors(scope = scope, timeSource = context.timeSource, telemetry = telemetry, rules = rules)
-    private val hold: ShutdownHold = ShutdownHold(context)
     private val observer: Observer = Observer(
         scope = scope,
         hold = hold,
