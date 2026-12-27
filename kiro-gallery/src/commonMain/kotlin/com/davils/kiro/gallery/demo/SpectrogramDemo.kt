@@ -18,6 +18,7 @@ package com.davils.kiro.gallery.demo
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import com.davils.kiro.gallery.demo.signal.rememberDemoAudio
 import com.davils.kiro.ui.audio.spectrum.Spectrogram
 import com.davils.kiro.ui.audio.spectrum.rememberSpectrogramState
@@ -26,7 +27,8 @@ import com.davils.kiro.ui.audio.spectrum.rememberSpectrogramState
 internal fun SpectrogramDemo() {
     val audio = rememberDemoAudio()
     val history = rememberSpectrogramState(capacity = 360)
-    val spectrum = audio.spectrum(bands = 160)
-    LaunchedEffect(spectrum) { history.push(spectrum) }
+    LaunchedEffect(audio, history) {
+        while (true) withFrameNanos { _ -> history.push(audio.spectrum(bands = 160)) }
+    }
     Spectrogram(state = history)
 }

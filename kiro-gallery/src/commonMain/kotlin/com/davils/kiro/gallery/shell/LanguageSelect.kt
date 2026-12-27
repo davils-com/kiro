@@ -52,7 +52,8 @@ internal fun LanguageSelect(translator: Translator) {
         selected = choice.language?.toString() ?: SYSTEM,
         onSelectedChange = { tag ->
             val chosen = translator.choices.firstOrNull { language -> "$language" == tag }
-            val _ = scope.launch { val _ = translator.choose(LanguageChoice(language = chosen?.tag)) }
+            val wanted = LanguageChoice(language = chosen?.tag, region = choice.region)
+            val _ = scope.launch { val _ = translator.choose(wanted) }
         },
         modifier = Modifier.fillMaxWidth().padding(8.dp).semantics { contentDescription = name },
         enabled = !isEnforced,

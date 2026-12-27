@@ -60,7 +60,7 @@ internal fun PromptInputAttachmentsDemo() {
                 state.attach(file.copy(state = AttachmentState.Uploading, description = "Uploading"))
                 scope.launch {
                     delay(UPLOAD_MILLIS)
-                    state.attach(file.copy(description = "4 KB"))
+                    state.update(file.copy(description = "4 KB"))
                 }
             },
         ),
