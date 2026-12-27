@@ -75,6 +75,31 @@ class MapStateTest : FunSpec({
         state.center.latitude shouldBe (BERLIN_LATITUDE plusOrMinus TOLERANCE)
     }
 
+    listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY).forEach { odd ->
+        test("keeps what it shows when it is asked for a place or a zoom of $odd") {
+            val state = berlinState()
+
+            state.moveTo(center = GeoPoint(latitude = BERLIN_LATITUDE, longitude = odd))
+            state.moveTo(center = GeoPoint(latitude = odd, longitude = 0.0))
+            state.moveTo(center = berlin, zoom = odd)
+            state.zoomBy(levels = odd)
+            state.panBy(x = odd.toFloat(), y = 0f, tileSize = TILE)
+            state.zoomAround(levels = odd, fromMiddleX = STEP, fromMiddleY = STEP, tileSize = TILE)
+
+            state.center.latitude shouldBe (BERLIN_LATITUDE plusOrMinus TOLERANCE)
+            state.center.longitude shouldBe (BERLIN_LONGITUDE plusOrMinus TOLERANCE)
+            state.zoom shouldBe ZOOM
+        }
+
+        test("starts at the middle of the world and its smallest zoom for a place and a zoom of $odd") {
+            val state = MapState(center = GeoPoint(latitude = odd, longitude = odd), zoom = odd, minZoom = MIN)
+
+            state.center.latitude shouldBe (0.0 plusOrMinus TOLERANCE)
+            state.center.longitude shouldBe (0.0 plusOrMinus TOLERANCE)
+            state.zoom shouldBe MIN
+        }
+    }
+
     test("moves with a drag, around the world and not beyond its poles") {
         val state = MapState(center = GeoPoint(latitude = 0.0, longitude = 0.0), zoom = 0.0)
         state.panBy(x = TILE / 2, y = 0f, tileSize = TILE)

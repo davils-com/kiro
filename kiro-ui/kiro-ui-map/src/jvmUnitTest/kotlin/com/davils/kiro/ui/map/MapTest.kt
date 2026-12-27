@@ -51,6 +51,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -76,6 +77,7 @@ private const val ZOOM: Double = 2.0
 private const val DRAG: Float = 100f
 private const val SETTLE: Long = 1_000L
 private const val TOLERANCE: Double = 1e-6
+private const val FAR: Double = 1e22
 private const val TILE_STEPS: Float = 64f
 private const val HARBOUR: String = "Harbour"
 private const val PIER: String = "Pier 4, open until six"
@@ -171,6 +173,10 @@ class MapTest : FunSpec({
             showMap(state = state)
             val map = onNodeWithTag(TAG)
             map.requestFocus()
+            listOf(Key.CtrlLeft, Key.AltLeft, Key.MetaLeft).forEach { held ->
+                map.performKeyInput { withKeyDown(held) { pressKey(Key.DirectionLeft) } }
+            }
+            state.center.longitude shouldBe (0.0 plusOrMinus TOLERANCE)
             map.performKeyInput { pressKey(Key.DirectionLeft) }
             state.center.longitude shouldBeLessThan 0.0
             map.performKeyInput { pressKey(Key.DirectionRight) }
@@ -291,6 +297,35 @@ class MapTest : FunSpec({
             }
             onNodeWithTag(TAG).assertContentDescriptionEquals("Map")
             onNodeWithContentDescription(HARBOUR).assertIsDisplayed()
+        }
+    }
+
+    listOf(Double.NaN, Double.POSITIVE_INFINITY, FAR).forEach { odd ->
+        test("draws a route past a place at a longitude or a latitude of $odd") {
+            runComposeUiTest {
+                val west = GeoPoint(latitude = 0.0, longitude = -DRAG.toDouble() / 2)
+                val east = GeoPoint(latitude = 0.0, longitude = DRAG.toDouble() / 2)
+                showMap {
+                    Route(points = listOf(west, middle.copy(longitude = odd), east), color = Color.Red)
+                    Route(points = listOf(west, middle.copy(latitude = odd), east), color = Color.Blue)
+                }
+
+                onNodeWithTag(TAG).countOf(Color.Blue) shouldBeGreaterThan 0
+            }
+        }
+
+        test("stands its markers beside one at a longitude or a latitude of $odd") {
+            runComposeUiTest {
+                showMap {
+                    Marker(point = middle.copy(longitude = odd), contentDescription = PIER)
+                    Marker(point = middle.copy(latitude = odd), contentDescription = PIER)
+                    Marker(point = middle, contentDescription = HARBOUR)
+                }
+
+                val bounds = onNodeWithContentDescription(HARBOUR).getBoundsInRoot()
+                (bounds.left + bounds.right) / 2 shouldBe (WIDTH / 2).dp
+                bounds.bottom shouldBe (HEIGHT / 2).dp
+            }
         }
     }
 

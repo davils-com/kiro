@@ -34,12 +34,15 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToLong
 
+private const val HALF_WORLD: Double = 0.5
+
 /**
  * A route on a [Map]: a line through [points] in their order, such as a path or a delivery round.
  *
  * The route is a drawing; name what it shows in the content around the map for a screen reader.
  *
- * @param points the places the route goes through, in order.
+ * @param points the places the route goes through, in order; it goes on to the next one past a point whose latitude or
+ * longitude is no finite number.
  * @param modifier the modifier of the route, which covers the map.
  * @param color the color of the line, or [Color.Unspecified] for that of the style of the map.
  * @param width the width of the line, or [Dp.Unspecified] for that of the style of the map.
@@ -56,8 +59,9 @@ public fun MapScope.Route(
     val style = view.style
     val line = color.takeOrElse { style.routeColor }
     val drawn = Modifier.drawWithCache {
-        val xs = connectedXsOf(points)
-        val ys = DoubleArray(points.size) { index -> worldYOf(points[index].latitude) }
+        val places = points.filter(GeoPoint::isPlace)
+        val xs = connectedXsOf(places)
+        val ys = DoubleArray(places.size) { index -> worldYOf(places[index].latitude) }
         val path = Path()
         val stroke = Stroke(
             width = width.takeOrElse { style.routeWidth }.toPx(),
@@ -66,16 +70,10 @@ public fun MapScope.Route(
         )
         onDrawBehind {
             val camera = view.cameraOf(tileSize = style.tileSize.toPx())
-            worldsOf(xs = xs, camera = camera, width = size.width).forEach { world ->
-                path.reset()
-                xs.indices.forEach { index ->
-                    val x = camera.placeXOf(worldX = xs[index] + world, width = size.width)
-                    val y = camera.screenYOf(worldY = ys[index], height = size.height)
-                    if (index == 0) path.moveTo(x = x, y = y)
-                    if (index > 0) path.lineTo(x = x, y = y)
-                }
-                drawPath(path = path, color = line, style = stroke)
-            }
+            val pen = RoutePen(path = path, camera = camera, size = size)
+            path.reset()
+            worldsOf(camera = camera, width = size.width).forEach { world -> pen.draw(xs = xs, ys = ys, world = world) }
+            drawPath(path = path, color = line, style = stroke)
         }
     }
     val hidden = Modifier.clearAndSetSemantics {}
@@ -83,7 +81,7 @@ public fun MapScope.Route(
 }
 
 internal fun connectedXsOf(points: List<GeoPoint>): DoubleArray {
-    val xs = DoubleArray(points.size) { index -> worldXOf(points[index].longitude) }
+    val xs = DoubleArray(points.size) { index -> worldXOf(points[index].longitude).mod(1.0) }
     for (index in 1 until xs.size) {
         val distance = xs[index] - xs[index - 1]
         xs[index] -= distance.roundToLong()
@@ -91,9 +89,8 @@ internal fun connectedXsOf(points: List<GeoPoint>): DoubleArray {
     return xs
 }
 
-private fun worldsOf(xs: DoubleArray, camera: MapCamera, width: Float): IntRange {
+private fun worldsOf(camera: MapCamera, width: Float): IntRange {
     val left = camera.worldXOf(screenX = 0f, width = width)
     val right = camera.worldXOf(screenX = width, width = width)
-    val first = floor(left - (xs.maxOrNull() ?: 0.0)).toInt()
-    return first..ceil(right - (xs.minOrNull() ?: 0.0)).toInt()
+    return ceil(left - 1.0 - HALF_WORLD).toInt()..floor(right + HALF_WORLD).toInt()
 }

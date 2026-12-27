@@ -31,8 +31,9 @@ import kotlin.math.pow
  *
  * The zoom is a level as tiles count them: at zero the whole world is one tile, and every level doubles the scale.
  *
- * @param center the place in the middle of the map at first.
- * @param zoom the zoom level at first.
+ * @param center the place in the middle of the map at first; one with a coordinate that is no finite number counts as
+ *   the place where the equator meets the prime meridian.
+ * @param zoom the zoom level at first; one that is no finite number counts as [minZoom].
  * @property minZoom the smallest zoom level a person can reach.
  * @property maxZoom the largest zoom level a person can reach.
  * @since 1.0.0
@@ -44,10 +45,10 @@ public class MapState(
     public val minZoom: Double = 0.0,
     public val maxZoom: Double = DEFAULT_MAX_ZOOM,
 ) {
-    internal var worldX: Double by mutableDoubleStateOf(worldXOf(center.longitude))
+    internal var worldX: Double by mutableDoubleStateOf(worldXOf(center.known().longitude))
         private set
 
-    internal var worldY: Double by mutableDoubleStateOf(worldYOf(center.latitude))
+    internal var worldY: Double by mutableDoubleStateOf(worldYOf(center.known().latitude))
         private set
 
     /**
@@ -55,7 +56,7 @@ public class MapState(
      *
      * @since 1.0.0
      */
-    public var zoom: Double by mutableDoubleStateOf(zoom.coerceIn(minimumValue = minZoom, maximumValue = maxZoom))
+    public var zoom: Double by mutableDoubleStateOf(limited(zoom) ?: minZoom)
         private set
 
     private val zooming: MutatorMutex = MutatorMutex()
@@ -71,32 +72,34 @@ public class MapState(
         get() = GeoPoint(latitude = latitudeOf(worldY), longitude = longitudeOf(worldX))
 
     /**
-     * Moves the map to [center] at [zoom] at once.
+     * Moves the map to [center] at [zoom] at once. A place or a zoom that is no finite number changes nothing.
      *
      * @param center the place in the middle of the map.
      * @param zoom the zoom level, kept between [minZoom] and [maxZoom].
      * @since 1.0.0
      */
     public fun moveTo(center: GeoPoint, zoom: Double = this.zoom) {
-        worldX = worldXOf(center.longitude).mod(1.0)
-        worldY = worldYOf(center.latitude)
-        this.zoom = zoom.coerceIn(minimumValue = minZoom, maximumValue = maxZoom)
+        val place = center.takeIf(GeoPoint::isPlace) ?: this.center
+        worldX = worldXOf(place.longitude).mod(1.0)
+        worldY = worldYOf(place.latitude)
+        this.zoom = limited(zoom) ?: this.zoom
         aim = null
     }
 
     /**
-     * Zooms the map by [levels] at once, around its middle; a negative number zooms out.
+     * Zooms the map by [levels] at once, around its middle; a negative number zooms out, and one that is not finite
+     * changes nothing.
      *
      * @param levels the zoom levels to add, kept so that the zoom stays between [minZoom] and [maxZoom].
      * @since 1.0.0
      */
     public fun zoomBy(levels: Double) {
-        zoom = (zoom + levels).coerceIn(minimumValue = minZoom, maximumValue = maxZoom)
+        zoom = limited(zoom + levels) ?: zoom
         aim = null
     }
 
     internal suspend fun animateZoomBy(levels: Double, spec: AnimationSpec<Float>) {
-        val target = ((aim ?: zoom) + levels).coerceIn(minimumValue = minZoom, maximumValue = maxZoom)
+        val target = limited((aim ?: zoom) + levels) ?: zoom
         aim = target
         zooming.mutate {
             aim = target
@@ -109,18 +112,25 @@ public class MapState(
 
     internal fun panBy(x: Float, y: Float, tileSize: Float) {
         val scale = tileSize * 2.0.pow(zoom)
-        worldX = (worldX - x / scale).mod(1.0)
-        worldY = (worldY - y / scale).coerceIn(minimumValue = 0.0, maximumValue = 1.0)
+        shift(x = -x / scale, y = -y / scale)
     }
 
     internal fun zoomAround(levels: Double, fromMiddleX: Float, fromMiddleY: Float, tileSize: Float) {
         val before = tileSize * 2.0.pow(zoom)
         zoomBy(levels)
         val after = tileSize * 2.0.pow(zoom)
-        val shift = 1.0 / before - 1.0 / after
-        worldX = (worldX + fromMiddleX * shift).mod(1.0)
-        worldY = (worldY + fromMiddleY * shift).coerceIn(minimumValue = 0.0, maximumValue = 1.0)
+        val part = 1.0 / before - 1.0 / after
+        shift(x = fromMiddleX * part, y = fromMiddleY * part)
     }
+
+    private fun shift(x: Double, y: Double) {
+        if (!x.isFinite() || !y.isFinite()) return
+        worldX = (worldX + x).mod(1.0)
+        worldY = (worldY + y).coerceIn(minimumValue = 0.0, maximumValue = 1.0)
+    }
+
+    private fun limited(zoom: Double): Double? =
+        zoom.takeIf(Double::isFinite)?.coerceIn(minimumValue = minZoom, maximumValue = maxZoom)
 
     override fun toString(): String = "MapState(center=$center, zoom=$zoom)"
 
@@ -138,3 +148,7 @@ public class MapState(
         public const val DEFAULT_MAX_ZOOM: Double = 19.0
     }
 }
+
+private val origin: GeoPoint = GeoPoint(latitude = 0.0, longitude = 0.0)
+
+private fun GeoPoint.known(): GeoPoint = takeIf(GeoPoint::isPlace) ?: origin

@@ -46,7 +46,7 @@ private fun contentPolicy(view: MapView): MeasurePolicy = MeasurePolicy { measur
         placeables.forEachIndexed { index, placeable ->
             val point = points[index]
             if (point == null) placeable.place(x = 0, y = 0)
-            if (point != null) {
+            if (point != null && point.isPlace) {
                 val x = camera.screenXOf(worldX = worldXOf(point.longitude), width = width) - placeable.width / 2f
                 val y = camera.screenYOf(worldY = worldYOf(point.latitude), height = height) - placeable.height
                 placeable.place(x = x.roundToInt(), y = y.roundToInt())

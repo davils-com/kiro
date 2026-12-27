@@ -22,12 +22,13 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Density
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 
 private val zoomingIn: Set<Key> = setOf(Key.Plus, Key.Equals, Key.NumPadAdd)
 private val zoomingOut: Set<Key> = setOf(Key.Minus, Key.NumPadSubtract)
 
 internal fun Density.handleKey(event: KeyEvent, view: MapView, onZoom: (Double) -> Unit): Boolean {
-    if (event.type != KeyEventType.KeyDown) return false
+    if (event.type != KeyEventType.KeyDown || event.isChord) return false
     val step = view.style.keyStep.toPx()
     val tileSize = view.style.tileSize.toPx()
     val zoom = view.style.zoomStep.toDouble()
