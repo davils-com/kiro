@@ -171,7 +171,9 @@ void Content::evaluate(std::uint32_t id, std::string_view request) {
             bool const isGood = SUCCEEDED(result) && text.size() <= LONGEST_ANSWER;
             line.tell(Writer(Event::Evaluated).number(id).flag(isGood).text(isGood ? text : ""));
         });
-    must(view->CallDevToolsProtocolMethod(L"Runtime.evaluate", toWide(request).c_str(), done.Get()));
+    if (FAILED(view->CallDevToolsProtocolMethod(L"Runtime.evaluate", toWide(request).c_str(), done.Get()))) {
+        line.tell(Writer(Event::Evaluated).number(id).flag(false).text(""));
+    }
 }
 
 void Content::find(std::uint32_t id, std::string_view script) {
@@ -179,7 +181,9 @@ void Content::find(std::uint32_t id, std::string_view script) {
         bool const isFound = SUCCEEDED(result) && written != nullptr && std::wstring_view(written) == L"true";
         line.tell(Writer(Event::Searched).number(id).flag(isFound));
     });
-    must(view->ExecuteScript(toWide(script).c_str(), done.Get()));
+    if (FAILED(view->ExecuteScript(toWide(script).c_str(), done.Get()))) {
+        line.tell(Writer(Event::Searched).number(id).flag(false));
+    }
 }
 
 void Content::clear() {
