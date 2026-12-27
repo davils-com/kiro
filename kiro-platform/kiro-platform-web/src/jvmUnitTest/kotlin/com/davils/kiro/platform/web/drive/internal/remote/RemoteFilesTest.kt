@@ -43,6 +43,8 @@ private const val MISSING: String = "1 missing"
 private const val MOST: Int = 4_096
 private const val MANY: Int = 70
 
+private const val WAITING: Int = 3
+
 private val options = WebOptions(
     resources = { path ->
         if (path == "endless.js") awaitCancellation()
@@ -79,7 +81,7 @@ class RemoteFilesTest : FunSpec({
         val files = filesOf(post = post, given = oneAtATime())
         files.onNavigation(OLD)
         files.onWanted(id = 1, address = HANGING)
-        repeat(3) { number -> files.onWanted(id = number + 2, address = FILE) }
+        repeat(WAITING) { number -> files.onWanted(id = number + 2, address = FILE) }
         files.onNavigation(NEW)
 
         files.onMoved(NEW)
