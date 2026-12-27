@@ -52,14 +52,14 @@ public fun Int.linesScaledWithText(): Int = ceil(this * LocalDensity.current.fon
  * Enlarges everything in [content] by the scale of the texts, for what is drawn as one picture and would fall apart if
  * only its texts grew, such as the controls of a player or a splash screen.
  *
- * @param maximum the scale the content is enlarged by at most.
+ * @param maximum the scale the content is enlarged by at most; one below `1` counts as `1`.
  * @param content the content, in which texts are no longer scaled on their own.
  * @since 1.0.0
  */
 @Composable
 public fun ZoomedWithText(maximum: Float = Float.MAX_VALUE, content: @Composable () -> Unit) {
     val density = LocalDensity.current
-    val zoom = density.fontScale.coerceIn(minimumValue = 1f, maximumValue = maximum)
+    val zoom = density.fontScale.coerceIn(minimumValue = 1f, maximumValue = maxOf(a = maximum, b = 1f))
     val zoomed = Density(density = density.density * zoom, fontScale = minOf(a = density.fontScale, b = 1f))
     CompositionLocalProvider(LocalDensity provides zoomed, content = content)
 }

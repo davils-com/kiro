@@ -40,6 +40,8 @@ import com.davils.kiro.ui.core.focus.LocalFocusRegions
 import com.davils.kiro.ui.core.focus.LocalInputModality
 import com.davils.kiro.ui.core.focus.focusScope
 import com.davils.kiro.ui.core.focus.trackInputModality
+import com.davils.kiro.ui.core.layer.LocalOpenLayers
+import com.davils.kiro.ui.core.layer.OpenLayers
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.core.typography.bundledFontFamilies
 
@@ -131,9 +133,11 @@ private fun InputModalityScope(content: @Composable () -> Unit) {
     val modality = remember { InputModality() }
     val scope = remember { FocusScopeState() }
     val regions = remember { FocusRegions() }
+    val layers = remember { OpenLayers() }
     CompositionLocalProvider(
         LocalInputModality provides modality,
         LocalFocusRegions provides regions,
+        LocalOpenLayers provides layers,
         LocalDensity provides scaled(LocalDensity.current),
     ) {
         Box(

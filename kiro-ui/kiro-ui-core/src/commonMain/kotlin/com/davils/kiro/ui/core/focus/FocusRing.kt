@@ -24,13 +24,14 @@ import androidx.compose.ui.unit.dp
  * The focus ring that controls show while they hold the focus of the keyboard.
  *
  * @property width the width of the ring.
- * @property alpha the alpha of the ring color, from 0 for invisible to 1 for opaque.
+ * @property alpha the alpha of the ring color, from 0 for invisible to 1 for opaque. The ring is opaque by default,
+ * because a mix with the surface has less contrast than the ring of a focus needs.
  * @since 1.0.0
  */
 @Immutable
 public class FocusRing(
     public val width: Dp = 3.dp,
-    public val alpha: Float = 0.5f,
+    public val alpha: Float = 1f,
 ) {
     /**
      * Returns a copy of this [FocusRing] with the given values replaced and every other value kept.

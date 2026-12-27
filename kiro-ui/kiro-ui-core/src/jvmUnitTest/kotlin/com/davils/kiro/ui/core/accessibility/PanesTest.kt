@@ -106,6 +106,19 @@ class PanesTest : FunSpec({
             lines.map { count -> count > 2 } shouldBe listOf(true)
         }
 
+        test("leaves the content at its size when the scale may not even reach one") {
+            val found = mutableListOf<Density>()
+            runComposeUiTest {
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(density = 1f, fontScale = 2f)) {
+                        ZoomedWithText(maximum = 0f) { found += LocalDensity.current }
+                    }
+                }
+                waitForIdle()
+            }
+            found.map(Density::density) shouldBe listOf(1f)
+        }
+
         test("follows the wish of the person once, at the root") {
             val found = mutableListOf<Float>()
             val wish = AccessibilityPreferences(textScale = WISH)

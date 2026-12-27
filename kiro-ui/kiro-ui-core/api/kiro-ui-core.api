@@ -458,6 +458,29 @@ public final class com/davils/kiro/ui/core/focus/FocusVisibilityKt {
 	public static final fun textInput (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
 }
 
+public final class com/davils/kiro/ui/core/focus/HostKey {
+	public static final field $stable I
+	public synthetic fun <init> (JZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JZZZZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey-EK5gGoQ ()J
+	public fun hashCode ()I
+	public final fun isAltHeld ()Z
+	public final fun isControlHeld ()Z
+	public final fun isMetaHeld ()Z
+	public final fun isShiftHeld ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kiro/ui/core/focus/HostKeys {
+	public abstract fun getKeys ()Lkotlinx/coroutines/flow/Flow;
+	public abstract fun press (Lcom/davils/kiro/ui/core/focus/HostKey;)Z
+}
+
+public final class com/davils/kiro/ui/core/focus/HostKeysKt {
+	public static final fun getLocalHostKeys ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
 public final class com/davils/kiro/ui/core/focus/InputModality {
 	public static final field $stable I
 	public fun <init> ()V
@@ -469,6 +492,32 @@ public final class com/davils/kiro/ui/core/focus/InputModality {
 
 public final class com/davils/kiro/ui/core/focus/SelectableContentKt {
 	public static final fun SelectableContent (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/davils/kiro/ui/core/layer/OpenLayers {
+	public static final field $stable I
+	public final fun isBlocked ()Z
+	public final fun isCovered ()Z
+}
+
+public final class com/davils/kiro/ui/core/layer/OpenLayersKt {
+	public static final fun getLocalOpenLayers ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun openLayer (ZZLandroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/core/layer/OpenLayers;
+}
+
+public final class com/davils/kiro/ui/core/layout/DrawableSizesKt {
+	public static final fun drawableLength (J)I
+	public static final fun fittingConstraints (IIII)J
+	public static synthetic fun fittingConstraints$default (IIIIILjava/lang/Object;)J
+	public static final fun isDrawable (II)Z
+}
+
+public final class com/davils/kiro/ui/core/layout/NaturalSizesKt {
+	public static final fun boundedNaturalSize (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
+	public static final fun naturalHeight (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/IntrinsicSize;)Landroidx/compose/ui/Modifier;
+	public static synthetic fun naturalHeight$default (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/IntrinsicSize;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+	public static final fun naturalWidth (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/IntrinsicSize;)Landroidx/compose/ui/Modifier;
+	public static synthetic fun naturalWidth$default (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/IntrinsicSize;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/davils/kiro/ui/core/motion/AmbientMotion {

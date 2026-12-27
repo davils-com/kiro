@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.luminance
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.accessibility.SystemPalette
+import com.davils.kiro.ui.core.focus.FocusRing
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeGreaterThanOrEqual
@@ -97,7 +98,7 @@ private fun marksOf(colors: Colors): Map<String, Pair<Color, Color>> = with(colo
     val lines = (surfacesOf(colors) + ("a soft fill" to fill.soft)).flatMap { [name, surface] ->
         listOf(
             "the border of a field on $name" to (stroke.field to surface),
-            "the focus ring on $name" to (stroke.focus to surface),
+            "the focus ring on $name" to (stroke.focus.copy(alpha = FocusRing().alpha) to surface),
             "a faint mark on $name" to (content.faint to surface),
         )
     }

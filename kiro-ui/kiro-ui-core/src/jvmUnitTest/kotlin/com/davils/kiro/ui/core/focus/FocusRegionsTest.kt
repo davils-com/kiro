@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ComposeUiTest
@@ -33,6 +36,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.ThemeProvider
 import com.davils.kiro.ui.core.focus.fixture.Target
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 
 private const val BAR: String = "bar"
@@ -110,6 +114,27 @@ class FocusRegionsTest : FunSpec({
             onNodeWithTag(firstOf(CONTENT)).assertIsFocused()
             runOnIdle { regions.previous() }
             onNodeWithTag("$SIDE-second").assertIsFocused()
+        }
+    }
+
+    test("go on with another state and other regions that a region gets") {
+        val states = listOf(FocusScopeState(), FocusScopeState())
+        val all = listOf(FocusRegions(), FocusRegions())
+        var current by mutableIntStateOf(0)
+        runComposeUiTest {
+            setContent {
+                ThemeProvider(theme = Theme.light()) {
+                    Column(Modifier.focusRegion(state = states[current], regions = all[current])) { Target(CONTENT) }
+                }
+            }
+            onNodeWithTag(CONTENT).requestFocus()
+            waitForIdle()
+            states.map { state -> state.hasFocus } shouldContainExactly listOf(true, false)
+            current = 1
+            waitForIdle()
+            states.map { state -> state.hasFocus } shouldContainExactly listOf(false, true)
+            all.map { regions -> "$regions" } shouldContainExactly
+                listOf("FocusRegions(regions=0)", "FocusRegions(regions=1)")
         }
     }
 

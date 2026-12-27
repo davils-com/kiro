@@ -62,6 +62,8 @@ class FocusElementsTest : FunSpec({
         namesOf(FocusAnchorElement("a")) shouldBe emptyList()
         namesOf(InitialFocusElement) shouldBe emptyList()
         namesOf(TextInputElement) shouldBe emptyList()
+        TextInputElement.nameFallback shouldBe "textInput"
+        OwnKeyElement { true }.nameFallback shouldBe "onOwnKeyEvent"
     }
 
     test("a mark is read only from what a mark saved") {
