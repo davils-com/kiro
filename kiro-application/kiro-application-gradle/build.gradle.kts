@@ -112,6 +112,7 @@ val writeClasspathsUnderTest = tasks.register<WriteProperties>("writeClasspathsU
         val path = classpath.elements.map { elements ->
             elements.joinToString(File.pathSeparator) { element -> element.asFile.path }
         }
+        inputs.files(classpath).withPropertyName(name).withNormalizer(ClasspathNormalizer::class)
         property(name, path)
     }
 }
