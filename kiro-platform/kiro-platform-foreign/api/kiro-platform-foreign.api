@@ -1019,3 +1019,17 @@ public final class com/davils/kiro/platform/foreign/windows/WindowsSystem$Compan
 	public final fun checkReason (Ljava/lang/String;)V
 }
 
+public abstract interface class com/davils/kiro/platform/foreign/windows/WindowsToastListener {
+	public abstract fun activated (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun dismissed (Ljava/lang/String;I)V
+	public abstract fun failed (Ljava/lang/String;I)V
+}
+
+public final class com/davils/kiro/platform/foreign/windows/WindowsToaster {
+	public fun <init> (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/WindowsToastListener;)V
+	public final fun close ()V
+	public final fun remove (Ljava/lang/String;)V
+	public final fun setting ()I
+	public final fun show (Ljava/lang/String;Ljava/lang/String;)V
+}
+

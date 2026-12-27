@@ -19,6 +19,11 @@
 package com.davils.kiro.ui.window.notification.windows.internal
 
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.NativeLibrary
+import com.davils.kiro.platform.foreign.builtOn
+import com.davils.kiro.platform.foreign.windows.RegistryValue
+import com.davils.kiro.platform.foreign.windows.WindowsRegistry
+import com.davils.kiro.platform.foreign.windows.WindowsToaster
 import com.davils.kiro.ui.window.notification.NotificationHost
 import com.davils.kiro.ui.window.notification.NotificationHosts
 import com.davils.kiro.ui.window.notification.NotificationIdentity
@@ -28,13 +33,10 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
-import com.davils.kore.core.outcome.mapFailure
-import com.davils.kore.core.outcome.toOutcome
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.lang.foreign.MemorySegment
 
 private const val REGISTRY: String = """Software\Classes\AppUserModelId\"""
 
@@ -48,33 +50,22 @@ internal class WindowsNotifications(
         onSignal: (NotificationSignal) -> Unit,
     ): Outcome<NotificationHost, NotificationObstacle> {
         if (!Foreign.isAllowed) return Outcome.Failure(NotificationObstacle.NoNativeAccess)
-        val opened = withContext(dispatcher) { isolated { hostOf(identity, onSignal) } }
-        return opened.toOutcome().mapFailure { NotificationObstacle.NoService }
+        var opened: WindowsHost? = null
+        builtOn(release = { opened?.release() }) {
+            withContext(dispatcher) { opened = isolated { hostOf(identity, onSignal) }.getOrNull() }
+        }
+        return opened?.let { host -> Outcome.Success(host) } ?: Outcome.Failure(NotificationObstacle.NoService)
     }
 
     override fun toString(): String = "WindowsNotifications"
 
     private fun hostOf(identity: NotificationIdentity, onSignal: (NotificationSignal) -> Unit): WindowsHost {
-        val cookie = WindowsRuntime.enter()
+        check(NativeLibrary.isPresent) { "The native library of Kiro is not here" }
         val id = identity.applicationId
-        val opened = isolated {
-            WindowsRuntime.register(key = "$REGISTRY$id", name = "DisplayName", value = identity.name)
-            WindowsHost(
-                applicationId = id,
-                notifier = notifierOf(id),
-                cookie = cookie,
-                onSignal = onSignal,
-                dispatcher = dispatcher,
-            )
-        }
-        opened.onFailure { WindowsRuntime.leave(cookie) }
-        return opened.getOrThrow()
+        val name = RegistryValue.Text(identity.name)
+        WindowsRegistry.write(key = "$REGISTRY$id", name = "DisplayName", value = name)
+        val reactions = ToastReactions(onSignal)
+        val toaster = WindowsToaster(application = id, listener = reactions)
+        return WindowsHost(toaster = toaster, reactions = reactions, dispatcher = dispatcher)
     }
-
-    private fun notifierOf(applicationId: String): MemorySegment =
-        WindowsRuntime.factory(ToastInterfaces.MANAGER, ToastInterfaces.managerStatics) { manager ->
-            WindowsRuntime.string(applicationId) { id ->
-                WindowsRuntime.result(manager, ToastInterfaces.CREATE_NOTIFIER_WITH_ID, id)
-            }
-        }
 }
