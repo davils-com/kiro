@@ -1000,6 +1000,23 @@ public final class com/davils/kiro/platform/foreign/windows/WindowsRegistry : co
 	public fun write (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/RegistryValue;)V
 }
 
+public final class com/davils/kiro/platform/foreign/windows/WindowsSpeaker {
+	public static final field Companion Lcom/davils/kiro/platform/foreign/windows/WindowsSpeaker$Companion;
+	public fun <init> (Ljava/lang/String;III)V
+	public final fun close ()V
+	public final fun getSize ()I
+	public final fun getWaiting ()I
+	public final fun put ([FII)V
+	public final fun reset ()V
+	public final fun start ()V
+	public final fun stop ()V
+}
+
+public final class com/davils/kiro/platform/foreign/windows/WindowsSpeaker$Companion {
+	public final fun endpoints ()Ljava/util/Map;
+	public final fun usualEndpoint ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kiro/platform/foreign/windows/WindowsSystem {
 	public static final field Companion Lcom/davils/kiro/platform/foreign/windows/WindowsSystem$Companion;
 	public static final field MAX_REASON I
@@ -1031,5 +1048,19 @@ public final class com/davils/kiro/platform/foreign/windows/WindowsToaster {
 	public final fun remove (Ljava/lang/String;)V
 	public final fun setting ()I
 	public final fun show (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/davils/kiro/platform/foreign/windows/WindowsTransport {
+	public fun <init> (Ljava/lang/foreign/MemorySegment;Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/WindowsTransportListener;)V
+	public final fun clear ()V
+	public final fun close ()V
+	public final fun describe (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[B)V
+	public final fun enable (ZZZD)V
+	public final fun place-QTBD994 (JJ)V
+}
+
+public abstract interface class com/davils/kiro/platform/foreign/windows/WindowsTransportListener {
+	public abstract fun placed-LRDsOJo (J)V
+	public abstract fun pressed (I)V
 }
 

@@ -19,6 +19,7 @@ package com.davils.kiro.platform.audio.output.internal.windows
 import com.davils.kiro.platform.audio.AudioFormat
 import com.davils.kiro.platform.audio.output.AudioLine
 import com.davils.kiro.platform.foreign.builtOn
+import com.davils.kiro.platform.foreign.windows.WindowsSpeaker
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import kotlinx.coroutines.delay
@@ -30,17 +31,15 @@ import kotlin.time.TimeSource
 
 @OptIn(DavilsInternal::class)
 @DavilsPlatformBinding
-internal class WasapiLine(override val format: AudioFormat, device: String?) : AudioLine {
-    private val endpoints = Endpoints()
+internal class WasapiLine(override val format: AudioFormat, private val device: String?) : AudioLine {
+    private val endpoint: String? = device ?: WindowsSpeaker.usualEndpoint()
 
-    private val followed: String? = builtOn(endpoints::close) {
-        endpoints.takeIf { device == null }?.defaultId
-    }
-
-    private val client: WasapiClient = builtOn(endpoints::close) {
-        val endpoint = device?.let(endpoints::named) ?: endpoints.default()
-        endpoint.use { found -> WasapiClient.open(endpoint = found, format = format) }
-    }
+    private val speaker: WindowsSpeaker = WindowsSpeaker(
+        endpoint = endpoint,
+        rate = format.sampleRate,
+        channels = format.channels,
+        places = SpeakerPlaces.of(format.channels),
+    )
 
     private var isRunning = true
     private var checked = TimeSource.Monotonic.markNow()
@@ -48,10 +47,10 @@ internal class WasapiLine(override val format: AudioFormat, device: String?) : A
     @Volatile
     private var written = 0L
 
-    override val played: Long get() = (written - client.waiting).coerceAtLeast(0L)
+    override val played: Long get() = (written - speaker.waiting).coerceAtLeast(0L)
 
     init {
-        builtOn(::close) { client.start() }
+        builtOn(::close) { speaker.start() }
     }
 
     override suspend fun write(samples: FloatArray) {
@@ -60,42 +59,39 @@ internal class WasapiLine(override val format: AudioFormat, device: String?) : A
         val frames = samples.size / channels
         var done = 0
         while (done < frames) {
-            val count = minOf(a = client.size - client.waiting, b = frames - done)
+            val count = minOf(a = speaker.size - speaker.waiting, b = frames - done)
             if (count == 0) delay(WAIT)
-            if (count > 0) {
-                client.put(samples = samples, start = done * channels, count = count * channels, frames = count)
-            }
+            if (count > 0) speaker.put(samples = samples, start = done * channels, count = count * channels)
             done += count
             written += count
         }
     }
 
     private fun follow() {
-        if (followed == null || checked.elapsedNow() < INTERVAL) return
+        if (device != null || checked.elapsedNow() < INTERVAL) return
         checked = TimeSource.Monotonic.markNow()
-        check(endpoints.defaultId == followed) { "Windows plays through another device now" }
+        check(WindowsSpeaker.usualEndpoint() == endpoint) { "Windows plays through another device now" }
     }
 
     override fun pause() {
-        if (isRunning) client.stop()
+        if (isRunning) speaker.stop()
         isRunning = false
     }
 
     override fun resume() {
-        if (!isRunning) client.start()
+        if (!isRunning) speaker.start()
         isRunning = true
     }
 
     override fun flush() {
-        if (isRunning) client.stop()
-        client.reset()
-        if (isRunning) client.start()
+        if (isRunning) speaker.stop()
+        speaker.reset()
+        if (isRunning) speaker.start()
         written = 0L
     }
 
     override fun close() {
-        client.close()
-        endpoints.close()
+        speaker.close()
     }
 
     private companion object {

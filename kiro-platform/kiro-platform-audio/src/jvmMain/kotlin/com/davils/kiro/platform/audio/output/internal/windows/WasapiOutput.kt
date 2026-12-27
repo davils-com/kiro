@@ -21,6 +21,8 @@ import com.davils.kiro.platform.audio.output.AudioDevice
 import com.davils.kiro.platform.audio.output.AudioLine
 import com.davils.kiro.platform.audio.output.AudioOutput
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.NativeLibrary
+import com.davils.kiro.platform.foreign.windows.WindowsSpeaker
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 
@@ -28,12 +30,20 @@ import com.davils.kore.core.annotation.DavilsPlatformBinding
 @DavilsPlatformBinding
 internal class WasapiOutput : AudioOutput {
     override suspend fun devices(): List<AudioDevice> {
-        check(Foreign.isAllowed) { "Native access is not allowed" }
-        return Endpoints().use(Endpoints::list)
+        checkPresent()
+        val usual = WindowsSpeaker.usualEndpoint()
+        return WindowsSpeaker.endpoints().map { [id, name] ->
+            AudioDevice(id = id, name = name.ifEmpty { id }, isDefault = id == usual)
+        }
     }
 
     override suspend fun open(format: AudioFormat, device: AudioDevice?): AudioLine {
-        check(Foreign.isAllowed) { "Native access is not allowed" }
+        checkPresent()
         return WasapiLine(format = format, device = device?.id)
+    }
+
+    private fun checkPresent() {
+        check(Foreign.isAllowed) { "Native access is not allowed" }
+        check(NativeLibrary.isPresent) { "The native library of Kiro is not here" }
     }
 }
