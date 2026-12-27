@@ -230,6 +230,27 @@ its messages to theirs, but what it loads is not, and nothing can switch WebRTC 
 page without a named profile apart from them. When a server the policy names leads elsewhere, the page is refused, but
 Chrome reports it as loaded.
 
+## Native code
+
+`kiro-platform-foreign` calls the operating system for every other module, on the desktop and only with
+`--enable-native-access`.
+
+- **The interfaces of Windows come from its headers.** COM, WinRT and WebView2 are called from C++ that is built with
+  control flow guard, the mitigations for Spectre and the checks of `/sdl`. Kotlin holds numbers instead of addresses,
+  so a call after `close` fails and touches no memory that was given back.
+- **An exception of Objective-C is a failure and not the end.** Each message to a framework of macOS passes a guard that
+  catches what is raised on the calling thread. Its name and the message are logged once, its reason never, because it
+  can hold data of the user.
+- **What the guard cannot hold** still ends the process: an exception that a framework raises on a thread of its own or
+  in a block that libdispatch runs, an assertion, and a flaw in the memory of a framework.
+- **The library travels in the artifact of its platform**, is unpacked into a new directory of the user and loaded from
+  there. A library of the same name on the path never takes its place. It is loaded only where that artifact is left out
+  and the application starts with `-Dkreate.jni.useLibraryPath=true`.
+- **What the pipeline tests.** The library is tested on Windows with an x86-64 processor and on Macs with Apple silicon.
+  For Macs with an Intel processor the pipeline builds it and proves with a probe how messages are called. For Windows
+  and Linux on ARM64 it only builds, and the helper of the web engine for Linux is tested by hand with
+  `KIRO_SYSTEM_TESTS=true`.
+
 ## Persistent jobs
 
 The addon `Jobs` keeps a persistent job from running twice when the same application runs twice on one computer, or in

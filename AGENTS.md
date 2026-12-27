@@ -10,7 +10,7 @@ standard as Kore. Where this file is silent, the rules of Kore apply.
 
 | Module | Artifact | Purpose |
 |---|---|---|
-| `kiro-platform/kiro-platform-foreign` | `com.davils:kiro-platform-foreign` | Native functions through `java.lang.foreign` and the session bus of a Linux desktop, on the JVM only; everything in it is `@DavilsInternal` |
+| `kiro-platform/kiro-platform-foreign` | `com.davils:kiro-platform-foreign` | The way into native code, on the JVM only: native functions through `java.lang.foreign`, the native library in C++ for Windows and in Objective-C for macOS, the helper of the web engine of Linux in C, and the session bus of a Linux desktop; everything in it is `@DavilsInternal` |
 | `kiro-platform/kiro-platform-audio` | `com.davils:kiro-platform-audio` | Sound without a user interface: decoders in Kotlin and through the operating system, conversion to WAV, the player and its outputs, analysis, tags and the media controls of the operating system |
 | `kiro-platform/kiro-platform-video` | `com.davils:kiro-platform-video` | Video without a user interface: the codecs of the operating system behind one decoder, frames from a fixed pool, the player that keeps the pictures with the sound, and the captions in WebVTT and SubRip |
 | `kiro-platform/kiro-platform-web` | `com.davils:kiro-platform-web` | Web pages without a user interface: the engine of the system behind one contract, the policy that refuses by default, the files and texts of the application, the bridge for messages, and the events of a page |
@@ -115,7 +115,12 @@ Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasm
 
 Nothing is done until it is green. `check` runs what the `check` of Kore runs: warnings as errors, Detekt with type
 resolution, the Kreate rule set and `allRules`, the tests, Kover, the API and semver check, the license header check,
-the changelog check, every Trivy scan and the Kreate assurance gate. It needs the network and JDK 25.
+the changelog check, every Trivy scan and the Kreate assurance gate. It needs the network and JDK 25, and it builds the
+native library of the system it runs on, which needs CMake, Ninja and
+
+- on macOS the command line tools of Xcode,
+- on Linux a C compiler, `pkg-config`, `libwebkit2gtk-4.1-dev` and `clang-tidy`,
+- on Windows Visual Studio with C++ and its Clang tools, in a prompt for developers.
 
 ## Theme and styles
 
@@ -177,7 +182,8 @@ The test rules of Kore apply. In addition:
 
 - Every module applies exactly one plugin and declares nothing but its description and its dependencies: `kiro.lucide`
   for `kiro-ui-icons`, `kiro.gallery` for `kiro-gallery`, `kiro.desktop-library` for `kiro-ui-window` and
-  `kiro-application-addon-desktop`, `kiro.kotlin-library` for `kiro-application-core`,
+  `kiro-application-addon-desktop`, `kiro.native-library` for `kiro-platform-foreign`, `kiro.kotlin-library` for
+  `kiro-platform-audio`, `kiro-platform-video`, `kiro-platform-web`, `kiro-application-core`,
   `kiro-application-addon-filesystem`, `kiro-application-addon-logging` and `kiro-application-addon-process`,
   `kiro.serialization-library` for `kiro-application-addon-config`, `kiro-application-addon-instance`,
   `kiro-application-addon-job` and `kiro-application-addon-system`,
@@ -204,8 +210,9 @@ The test rules of Kore apply. In addition:
   | `kiro.translations` | `kiro.translation-compiler` with the languages Kiro speaks, for a module with texts of its own |
   | `kiro.lucide` | The `lucide` configuration and the `generateLucideIcons` task, whose output is part of `commonMain` |
   | `kiro.glyphs` | `kiro.ui-library` and the `generateGlyphs` task, which turns the font of the formulas into Kotlin for `kiro-ui-math` |
-  | `kiro.jni` | The native code of a module in `jni/`: CMake with Ninja, the hardened flags, the loader with its checksums and one artifact per platform |
-  | `kiro.webview2` | `kiro.jni` with the pinned SDK of WebView2 on Windows |
+  | `kiro.jni` | The native code of a plain JVM module in `jni/`: CMake with Ninja, the loader and one artifact per platform with a list of checksums, which the loader does not compare; the published module names the artifacts as dependencies at runtime |
+  | `kiro.webview2` | `kiro.jni` with the pinned SDK of WebView2 on Windows and its license in the artifacts for Windows |
+  | `kiro.native-library` | `kiro.jvm-library`, `kiro.jni` and `kiro.webview2` for a module with native code |
   | `kiro.gallery` | The gallery as an application: the desktop main class, the executable of the browser, Binaryen from the repositories of the settings and the sources and films of the demos as Compose resources; it applies neither publishing nor API validation, documentation or coverage |
 
 - **The generators of Lucide, of the language data and of the glyphs are the only exceptions** to the rule of Kore that
@@ -445,8 +452,8 @@ rules keep it fit for critical infrastructure:
   In a browser it comes from the DOM event, since Compose hands out the data of an earlier drag that was cancelled.
 - **Dragging is never the only way.** A component that takes a drop takes the clipboard and the keyboard as well.
 - **A notification of the system goes through `NotificationHost`** of `kiro-ui-window`. Linux is reached through D-Bus
-  over a socket of the JDK, macOS and Windows through `java.lang.foreign`, and only with `--enable-native-access`. An
-  obstacle leads to the tray and is logged once, never to an exception.
+  over a socket of the JDK, macOS and Windows through `kiro-platform-foreign`, and only with `--enable-native-access`.
+  An obstacle leads to the tray and is logged once, never to an exception.
 - **The tray of Linux is a `StatusNotifierItem`**, never the one of AWT, which Wayland does not show. It speaks D-Bus
   through `DbusConnection` and registers with its unique name, so that a sandbox needs no name of its own. A changed
   menu gets fresh ids, so that a late click hits nothing else, and whether a tray is there is observed, never assumed.
@@ -454,8 +461,8 @@ rules keep it fit for critical infrastructure:
   that does not close its socket keeps its scope, and its icon in the tray, until the process ends.
 - **On macOS the bundle is checked before the notification center is touched**, which ends the process without one. An
   id alone proves nothing, because the launcher of the JetBrains Runtime has one.
-- **Every native callback is contained**, because an exception that leaves one ends the process. The slots and ids of
-  `ToastInterfaces` come from the interface definitions of Windows and are never guessed.
+- **Every native callback is contained**, because an exception that leaves one ends the process. What becomes of a toast
+  is decided by `ToastReactions`, which knows no Windows and has a test.
 - **Signals are believed only from the service that answered** the notification, by its unique name on the bus.
 - **Nothing leaks.** No text, name of a file or tag of a notification reaches a log, an event or a `toString`.
 
@@ -554,21 +561,49 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
 
 ## Native functions
 
-`kiro-platform-foreign` is the way of every module into native code, except for the engines of Linux and Windows in
-`kiro-platform-web`.
+`kiro-platform-foreign` is the only way of every module into native code. It has two of them: `Foreign` over
+`java.lang.foreign`, and the library in `jni/kiro_platform_foreign` with the bindings that call it over JNI.
 
+- **What has an interface is called from the language of the system.** COM, WinRT and WebView2 are called in C++20,
+  whose compiler takes the slots and ids from the headers of Windows, and every message of Objective-C passes the guard
+  in Objective-C. None of them is ever called from Kotlin with numbers written by hand. A flat function of C, such as
+  one of Win32, CoreFoundation, GStreamer or PulseAudio, stays in Kotlin with `Foreign`.
+- **The library decides nothing.** Its functions take and return numbers, texts and arrays. What a value means, what
+  comes next and what the user hears about a failure is decided in Kotlin, beside the binding and with a test, such as
+  `FoundationFormat`, `SpeakerPlaces`, `TransportCommands` and `ToastReactions`.
+- **No exception crosses a boundary.** A failure of Windows arrives as an `IllegalStateException` that tells its code
+  only, such as `Windows failed with 0x803e0105`. A listener that native code calls contains what it throws.
+- **Kotlin holds the number of an object in C++, never its address.** `Shelf` finds the object behind the number, so a
+  call after `close`, also one from another thread, fails and never touches memory that was given back.
+- **An exception of Objective-C becomes a failure of the message.** `ObjectiveGuard` catches it, `ObjectiveC` throws an
+  `IllegalStateException` with the names of the exception and of the message, never with its reason, and logs it once.
+  The guard is the second line: check the class of a value and `respondsToSelector:` before a message that not
+  everything understands. It holds what is raised on the thread that called, below the guard. An exception that a
+  framework raises on a thread of its own or in a block that libdispatch runs, an assertion and a bad address still end
+  the process.
+- **A message can fail anywhere, so nothing is left half done.** What was opened halfway is closed again with `builtOn`,
+  also when the coroutine that waits for it was cancelled. `releaseAll` runs every step of a `close`, although one
+  fails. A field is emptied before what it held is released.
+- **Without the library a feature is absent.** Ask `NativeLibrary.isPresent` before the first call and answer as on a
+  system that does not have the feature. Nothing loads the library without `--enable-native-access`, and on Linux there
+  is none, only the helper of the web engine.
+- **The names native code calls** stand in C++ and in `META-INF/proguard/kiro-platform-foreign.pro`. A new method that
+  only native code calls gets a rule there; `KeepRulesTest` compares the rules with the code.
+- **The library is hardened** by the files in `cmake/`: warnings are errors, so are the findings of clang-tidy on
+  Windows and Linux, and Windows is built with MSVC only. The runners decide which clang-tidy that is, and a newer one
+  knows more; `HeaderFilterRegex` makes every version look into our own headers.
+- **On macOS `probe` runs with every build** and proves on the processor it was built for how messages are called and
+  that an exception passes libffi. The guard itself is proven by `ObjectiveGuardTest`.
 - **A callback never throws.** `Foreign.callback` makes each one: it contains what the code throws and answers with its
   `refusal`, because an exception that leaves a callback ends the process.
 - **Objective-C runs inside `ObjectiveC.pooled`.** A thread of the JVM has no pool of its own, so what the system hands
-  over on it would never be given back. An exception of Objective-C ends the process: check the class of a value and
-  `respondsToSelector:` before a message that not everything understands.
+  over on it would never be given back.
 - **A handler the system hands over is called exactly once**, also when the answer fails.
 - **Native code reads through `NativeBytes.serve`**, on a thread that is kept for it. It cannot be cancelled but ends
   without bytes, so it gets none any more some seconds after its caller was cancelled, or after half a minute of work
   without a result.
-- **What was opened halfway is closed again** with `builtOn`, also when the coroutine that waits for it was cancelled.
-- **A unit test calls no restricted method.** Real calls belong into tests that run with `KIRO_SYSTEM_TESTS=true`, such
-  as `MacosSystemTest`.
+- **A unit test calls no restricted method.** Real calls belong into tests that run with `KIRO_SYSTEM_TESTS=true` and on
+  the runners of macOS and Windows, such as `MacosSystemTest`, `ObjectiveGuardTest` and `WindowsTransportTest`.
 
 ## Audio
 
@@ -599,8 +634,8 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
 ## Video
 
 - **The system decodes, Kiro decides.** There is no decoder of our own and no FFmpeg. AVFoundation, Media Foundation
-  and GStreamer are called through `java.lang.foreign` behind `RawVideo`; `CheckedDecoder` checks what they return. In
-  the browser `WebStage` steers its own player. The rules of Audio about `MediaKind` and `MediaSource` hold here too.
+  and GStreamer are called through `kiro-platform-foreign` behind `RawVideo`; `CheckedDecoder` checks what they return.
+  In the browser `WebStage` steers its own player. The rules of Audio about `MediaKind` and `MediaSource` hold here too.
 - **A frame belongs to someone.** The memory of a frame comes from `FramePool`, which holds at most four of them, and
   goes back with `release`. Its pixels are only touched inside `read` or `draw`, which hold the frame for that long and
   return `null` once it was released.
@@ -640,10 +675,9 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
   the other side is a helper process with GTK and WebKitGTK, on Windows a library with WebView2 inside the JVM. A new
   command or event is added on both sides, with its limit. What the other side says is as foreign as the page:
   `RemoteReader` checks every length, and a message that does not fit ends the page.
-- **The native code** lies in `jni/kiro_platform_web`, in C for Linux and in C++20 for Windows, without an exception
-  across a boundary, and holds no decisions: what is allowed, the policy in Kotlin says. An answer that does not come is
-  a refusal, and every question of an engine is answered exactly once. `kiro.jni` builds it with the hardening of
-  `cmake/`, clang-tidy and one artifact per platform; `kiro.webview2` adds the SDK of WebView2 with its checksum.
+- **The native code of the engines** lies in `src/linux` and `src/windows/web` of the native library, see Native
+  functions. It holds no decisions: what is allowed, the policy in Kotlin says. An answer that does not come is a
+  refusal, and every question of an engine is answered exactly once.
 - **The helper of Linux** starts from sealed memory and never from a file, with the variables of `HelperEnvironment`
   only. Its pictures come through shared memory that is sealed against shrinking. It opens nothing when the sandbox of
   WebKit does not start.
@@ -739,7 +773,8 @@ A text that is wrong or missing is an error of the build, never a surprise for a
 - Every example is shown as it looks and as code on two tabs, with its file, a button that copies the code and one that
   starts the example anew.
 - The gallery runs with `./gradlew :kiro-gallery:run` on the desktop and is built for the browser with
-  `./gradlew :kiro-gallery:wasmJsBrowserDistribution`.
+  `./gradlew :kiro-gallery:wasmJsBrowserDistribution`. A program that is packed inside of this build, such as with
+  `createDistributable`, comes without the native library, because only the published modules name its artifacts.
 
 ## Public API
 

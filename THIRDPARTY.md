@@ -9,7 +9,7 @@ The published artifacts of Kiro contain the following third-party material.
 | Archivo | `kiro-ui-core` | [Omnibus-Type/Archivo](https://github.com/Omnibus-Type/Archivo) | SIL Open Font License 1.1 |
 | Geist Mono | `kiro-ui-core` | [vercel/geist-font](https://github.com/vercel/geist-font) | SIL Open Font License 1.1 |
 | The outlines and measures of STIX Two Math 2.13 b171, generated from the font | `kiro-ui-math` | [stipub/stixfonts](https://github.com/stipub/stixfonts) | SIL Open Font License 1.1 |
-| The static loader of the WebView2 SDK 1.0.4402.50 | The libraries for Windows of `kiro-platform-web` | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) | BSD 3-Clause, see below |
+| The static loader of the WebView2 SDK 1.0.4402.50 | The libraries for Windows of `kiro-platform-foreign` | [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) | BSD 3-Clause, see below |
 | The locale data of CLDR 49.0.0, in a compact form | `kiro-translation-data`, and the languages an application generates | [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) | Unicode License v3 |
 | The Language Subtag Registry of 2026-11-30 | `kiro-translation-data` | [iana.org](https://www.iana.org/assignments/language-subtag-registry) | Public domain (CC0 1.0) |
 
@@ -23,9 +23,9 @@ only.
 The generated code of an application brings the license of CLDR in `META-INF/licenses/unicode-cldr.txt`.
 
 The texts of the font licenses ship with `kiro-ui-core` and `kiro-ui-math` in `composeResources/files/licenses`, the
-license of Lucide with `kiro-ui-icons`, and that of the WebView2 SDK with `kiro-platform-web` in
-`META-INF/licenses/webview2.txt`. The build and the tests depend on libraries under their own licenses; the Trivy
-license scan of `./gradlew check` checks them.
+license of Lucide with `kiro-ui-icons`, and that of the WebView2 SDK with `kiro-platform-foreign` and its libraries for
+Windows in `META-INF/licenses/webview2.txt`. The build and the tests depend on libraries under their own licenses; the
+Trivy license scan of `./gradlew check` checks them.
 
 ## Lucide
 

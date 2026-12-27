@@ -12,7 +12,8 @@ Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 1. Open an issue for anything larger than a small fix, so the approach can be agreed on first. Security problems
    are never reported as an issue; see [SECURITY.md](SECURITY.md).
 2. Branch from `develop` and keep the change to one concern.
-3. Run `./gradlew check` until it is green. It needs JDK 25 and network access.
+3. Run `./gradlew check` until it is green. It needs JDK 25, network access and the tools for the native library, which
+   [AGENTS.md](AGENTS.md#verify) names for each system.
 4. Open a pull request against `develop` and describe what changed and why.
 
 ## Development Standards

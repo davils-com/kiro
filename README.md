@@ -24,7 +24,7 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The clipboard, drag and drop, and the file dialog, for texts, links, images, files and objects of the application, within a window, between windows and with other programs |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
-| `kiro-platform-audio` | `com.davils:kiro-platform-audio` | Sound without a user interface: WAV, AIFF, MP3, FLAC and Ogg Vorbis in Kotlin, AAC, ALAC and Opus through the operating system, conversion to WAV, a gapless player with an equalizer, analysis, tags and media keys |
+| `kiro-platform-audio` | `com.davils:kiro-platform-audio` | Sound without a user interface: WAV, AIFF, MP3, FLAC and Ogg Vorbis in Kotlin, AAC, ALAC and, except on Windows, Opus through the operating system, conversion to WAV, a gapless player with an equalizer, analysis, tags and media keys |
 | `kiro-platform-video` | `com.davils:kiro-platform-video` | Video without a user interface: the codecs of the operating system behind one decoder, a player that keeps the pictures with the sound, still pictures, and captions in WebVTT and SubRip |
 | `kiro-platform-web` | `com.davils:kiro-platform-web` | Web pages without a user interface: the web engine of the system under a policy that refuses by default, files of the application, and messages in both directions |
 | `kiro-application-core` | `com.davils:kiro-application-core` | The entry point `kiro { }` of an application, with its coordinated shutdown and its failure handler, and the `Kontext` addon on Kaddon, without a user interface |
@@ -85,6 +85,51 @@ dependencies {
     implementation("com.davils:kiro-ui-components:1.0.0")
 }
 ```
+
+### Native code
+
+On the desktop Kiro calls the operating system through `java.lang.foreign` of the JDK, and through a small library of
+its own where a call needs the headers of the system. That library is `kiro-platform-foreign-<platform>`, which comes
+along at runtime with the modules that use it:
+
+| System | Platforms | What it does |
+|---|---|---|
+| macOS 13 and later | `macos-aarch64`, `macos-x86_64` | Turns an exception of Objective-C, which would end the process, into a failure |
+| Windows 10 and later | `windows-x86_64`, `windows-aarch64` | Toasts, media controls, sound, the codecs and WebView2 |
+| Linux | `linux-x86_64`, `linux-aarch64` | The process of its own that shows web pages with WebKitGTK |
+
+- **Start the application with `--enable-native-access=ALL-UNNAMED`.** Without it Kiro calls and loads nothing native,
+  and what needs it is absent.
+- **Keep Kiro on the class path.** On the module path the library is not found.
+- **On macOS and Windows the library is unpacked** into the temporary directory of the user when it is first needed. On
+  Windows the copy stays there when the application ends, because Windows does not delete a library that is loaded.
+  Where an application may not load it from there, or shall leave nothing behind, leave the artifact of the platform
+  out, put the library beside the application and start with `-Dkreate.jni.useLibraryPath=true` and
+  `-Djava.library.path=<directory>`.
+- **ProGuard has to keep what native code calls by its name.** The release tasks of Compose run ProGuard and do not read
+  the rules inside an artifact, so add those of `META-INF/proguard/kiro-platform-foreign.pro` to the
+  `configurationFiles` of `buildTypes.release.proguard`:
+
+  ```proguard
+  -keepclasseswithmembernames class com.davils.kiro.platform.foreign.** {
+      native <methods>;
+  }
+  -keepclassmembers class com.davils.kiro.platform.foreign.ForeignCallback {
+      java.lang.Object call(java.lang.Object[]);
+  }
+  -keepclassmembers class com.davils.kiro.platform.foreign.windows.MediaBytes {
+      int read(long, java.nio.ByteBuffer);
+  }
+  -keepclassmembers class com.davils.kiro.platform.foreign.windows.ToastCalls {
+      void activated(java.lang.String, java.lang.String);
+      void dismissed(java.lang.String, int);
+      void failed(java.lang.String, int);
+  }
+  -keepclassmembers class com.davils.kiro.platform.foreign.windows.TransportCalls {
+      void placed(long);
+      void pressed(int);
+  }
+  ```
 
 ## Accessibility
 
@@ -196,7 +241,7 @@ val done = converter.convert(source = song, target = target, conversion = conver
 | | Reads in Kotlin | Reads through the system | Plays through | Media keys |
 |---|---|---|---|---|
 | macOS | WAV, AIFF, MP3, FLAC, Ogg Vorbis | AAC, ALAC, Opus | Core Audio | Now Playing |
-| Windows | the same | AAC, ALAC, Opus | WASAPI | System Media Transport Controls |
+| Windows | the same | AAC, ALAC | WASAPI | System Media Transport Controls |
 | Linux | the same | AAC, ALAC, Opus with GStreamer and its plugins | PulseAudio, also under PipeWire | MPRIS |
 | Browser | the same | what the browser reads | Web Audio | Media Session, when the browser shows it |
 
@@ -228,7 +273,7 @@ picture out of a film for a preview, which `toImageBitmap()` turns into a pictur
 | | Decodes with | Plays |
 |---|---|---|
 | macOS | AVFoundation | MP4 and QuickTime with H.264 and H.265 |
-| Windows | Media Foundation | MP4 with H.264, and what the user installed from the store of Windows |
+| Windows | Media Foundation | MP4 with H.264, and the codecs the user installed from the store of Windows |
 | Linux | GStreamer | What its plugins read, such as MP4, WebM and Matroska |
 | Browser | its own player | What the browser reads; the whole film is held as a `Blob` of at most one gibibyte |
 
@@ -275,6 +320,8 @@ A page asks with `await kiro.ask('save', text)`, hears with `kiro.on(name, liste
 - `state.capabilities` says what works where the application runs. Without an engine the page shows a
   `WebFailureReason.EngineMissing`.
 - The desktop needs `--enable-native-access=ALL-UNNAMED`.
+- **macOS** keeps a `WebProfile.Stored` from version 14 on. Before that such a page ends in
+  `WebFailureReason.Unsupported`.
 - **Windows** needs the WebView2 Runtime 125 or newer, which Windows 11 and an up to date Windows 10 bring along.
 - **Linux** needs `webkit2gtk-4.1` 2.42 or newer, `bubblewrap`, in which WebKit locks up its pages, and X11 or
   XWayland. A page there has no menu of its own, no drag and drop and no dialog for files or colors.
@@ -1049,5 +1096,6 @@ The second command writes the browser version to `kiro-gallery/build/dist/wasmJs
 
 ## Building
 
-`./gradlew check` builds, tests and verifies everything; it needs JDK 25 and network access. The rules for
+`./gradlew check` builds, tests and verifies everything. It needs JDK 25, network access, and CMake, Ninja and the
+compiler of the system for the native library; [AGENTS.md](AGENTS.md#verify) names the packages. The rules for
 contributions are in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).

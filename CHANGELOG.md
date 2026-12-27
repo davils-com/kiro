@@ -209,7 +209,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `markdownDiagrams()`, the extension for blocks of code in the language `mermaid`.
 - **Sound in `kiro-platform-audio`**, without a user interface, on the desktop and in the browser:
   - `AudioDecoders` with decoders in Kotlin for WAV and RF64, AIFF, MP3, FLAC and Ogg Vorbis, and the codecs of the
-    operating system for AAC, ALAC and Opus, which `isAskingSystem = false` leaves out.
+    operating system for AAC, ALAC and, except on Windows, Opus, which `isAskingSystem = false` leaves out.
   - `MediaSource`, the one way a sound comes in: memory, a file of Katalog, its virtual file system or a source of the
     application.
   - `AudioConverter`, which writes any sound as WAV with 16, 24 or 32 bits or as floating point, with another rate or
@@ -392,6 +392,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sleep` while a run runs, as far as the policy allows; a refusal is logged and the job still runs.
 - **`Translation` follows the languages of the system.** With the addon `System` installed, a change of the languages or
   the region of the system renegotiates the language while the application follows the system.
+- **A native library in `kiro-platform-foreign`**, published for macOS, Windows and Linux on x86-64 and ARM64 and named
+  by the module as a dependency at runtime. Notifications, media controls, sound, codecs and web pages of Windows are
+  called from C++ with the interfaces of its headers. On macOS an exception of Objective-C, such as one of `WKWebView`,
+  fails the call and is logged once, and no longer ends the process. Rules for ProGuard lie in the artifact.
 - **The readings of the system in `kiro-platform-foreign`.** `MacosSystem` and `WindowsSystem` read the time zone and
   the languages of the system anew, `SystemLocale`, and macOS follows the path of the network with `NetworkPath` and
   `PathStatus`; Windows names its zone as IANA does through the ICU it ships.
@@ -790,6 +794,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The accessibility preferences of a Linux desktop are asked for again when the portal answers late or goes away.
 - The first notification on Windows is no longer refused because Windows does not know the application yet, and on macOS
   the question for the permission no longer holds up other notifications.
+- **A web page that closes before its view no longer ends the process on macOS.** The view went on speaking to a page
+  whose memory was given back.
+- **A `WebProfile.Stored` before macOS 14 says that it needs macOS 14** instead of ending the process.
+- **A sound in the fragments of an MP4 is heard to its end on Linux.** It stopped after the first of them, and nothing
+  said so. A jump within AAC no longer lands 48 ms early there.
 - **Closing every window asks each question once.** A second quit while a leave guard asked closed the window without
   its answer; it is refused as busy now. A cancelled quit no longer leaves a window that can be neither used nor closed,
   and the last windows that close at the same moment end the application.
