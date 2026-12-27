@@ -29,6 +29,7 @@ import kotlinx.coroutines.ensureActive
 
 internal class ExactDecoder(private val raw: RawDecoder, private val reader: MediaReader) : AudioDecoder {
     private val channels = raw.info.format.channels
+    private val end = raw.info.frames ?: ENDLESS
     private var place = 0L
     private var rawPlace = -raw.lead
     private var isClosed = false
@@ -41,22 +42,21 @@ internal class ExactDecoder(private val raw: RawDecoder, private val reader: Med
     }
 
     private suspend fun next(): AudioBlock? {
-        val total = info.frames ?: Long.MAX_VALUE
         var block: AudioBlock? = null
-        while (block == null && place < total) {
+        while (block == null && place < end) {
             currentCoroutineContext().ensureActive()
             val samples = raw.next() ?: return null
-            block = cut(samples = samples, total = total)
+            block = cut(samples)
         }
         return block
     }
 
-    private fun cut(samples: FloatArray, total: Long): AudioBlock? {
+    private fun cut(samples: FloatArray): AudioBlock? {
         val start = rawPlace
         val count = samples.size / channels
         rawPlace += count
         val from = (place - start).coerceIn(minimumValue = 0L, maximumValue = count.toLong()).toInt()
-        val to = (total - start).coerceIn(minimumValue = from.toLong(), maximumValue = count.toLong()).toInt()
+        val to = (end - start).coerceIn(minimumValue = from.toLong(), maximumValue = count.toLong()).toInt()
         if (to == from) return null
         place = start + to
         val isWhole = to - from == count
@@ -69,7 +69,7 @@ internal class ExactDecoder(private val raw: RawDecoder, private val reader: Med
         require(frame >= 0L) { "A sound has no frame $frame" }
         if (isClosed) return closed
         return guarded {
-            val target = minOf(a = frame, b = info.frames ?: frame)
+            val target = minOf(a = frame, b = end)
             rawPlace = raw.seek(target + raw.lead) - raw.lead
             place = target
         }
@@ -83,6 +83,8 @@ internal class ExactDecoder(private val raw: RawDecoder, private val reader: Med
     }
 
     private companion object {
+        const val ENDLESS: Long = Long.MAX_VALUE / 2
+
         val closed: Outcome.Failure<AudioFailure> = Outcome.Failure(AudioFailure(AudioFailureReason.Closed))
     }
 }
