@@ -57,7 +57,15 @@ import kotlin.uuid.Uuid
 
 private val PATIENCE: Duration = 20.seconds
 
+private const val GERMAN_TEXT: String = "language: de"
+
 private const val TEXT: String = "language.yaml"
+
+private const val STUDIO: String = "studio"
+
+private const val POLICY: String = "policy"
+
+private const val REGION: String = "region: DE"
 
 private val GERMAN: LanguageTag = LanguageTag.of("de")
 
@@ -84,7 +92,7 @@ private suspend fun configured(
     val scope = CoroutineScope(SupervisorJob())
     val application = kiro(scope) {
         identity {
-            name = "studio"
+            name = STUDIO
             version = SemanticVersion(major = 1, minor = 0, patch = 0)
         }
         kaddon {
@@ -114,7 +122,7 @@ class LanguageConfigurationTest : FunSpec({
             translator.choose(LanguageChoice(language = GERMAN, region = "DE")) shouldBe true
             eventually(PATIENCE) { translator.formats.value.language.tag shouldBe GERMAN }
         }
-        root.text().readText() shouldContain "language: de"
+        root.text().readText() shouldContain GERMAN_TEXT
         configured(root) { _, translator ->
             eventually(PATIENCE) { translator.formats.value.language.tag shouldBe GERMAN }
             root.text().write("language: en\nregion: US")
@@ -141,15 +149,46 @@ class LanguageConfigurationTest : FunSpec({
     }
 
     test("an administrator enforces a language") {
-        val shared = folder().directory("studio")
-        val policy = shared.directory("policy")
-        policy.file(TEXT).write("language: de") { createParents() }
+        val shared = folder().directory(STUDIO)
+        val policy = shared.directory(POLICY)
+        policy.file(TEXT).write(GERMAN_TEXT) { createParents() }
         configured(root = folder(), shared = shared) { _, translator ->
             eventually(PATIENCE) { translator.enforcement.value shouldBe true }
             translator.formats.value.language.tag shouldBe GERMAN
             translator.choose(LanguageChoice(language = LanguageTag.of("en"))) shouldBe false
             translator.choose(LanguageChoice(language = GERMAN, region = "CH")) shouldBe true
             eventually(PATIENCE) { translator.formats.value.region shouldBe "CH" }
+        }
+    }
+
+    test("a policy that comes or goes with the value of the user is told without a restart") {
+        val root = folder()
+        val shared = folder().directory(STUDIO)
+        val policy = shared.directory(POLICY)
+        policy.file(TEXT).write(REGION) { createParents() }
+        configured(root = root, shared = shared) { _, translator ->
+            translator.choose(LanguageChoice(language = GERMAN, region = "DE")) shouldBe true
+            eventually(PATIENCE) { translator.formats.value.language.tag shouldBe GERMAN }
+            translator.enforcement.value shouldBe false
+            policy.file(TEXT).write("language: de\nregion: DE")
+            eventually(PATIENCE) { translator.enforcement.value shouldBe true }
+            translator.formats.value.language.tag shouldBe GERMAN
+            policy.file(TEXT).write(REGION)
+            eventually(PATIENCE) { translator.enforcement.value shouldBe false }
+            translator.formats.value.language.tag shouldBe GERMAN
+        }
+    }
+
+    test("the language of an administrator holds on when the addon of the settings goes away") {
+        val shared = folder().directory(STUDIO)
+        val policy = shared.directory(POLICY)
+        policy.file(TEXT).write(GERMAN_TEXT) { createParents() }
+        configured(root = folder(), shared = shared) { application, translator ->
+            eventually(PATIENCE) { translator.enforcement.value shouldBe true }
+            application.host.unload(Config.id).failureOrNull() shouldBe null
+            translator.choose(LanguageChoice(language = LanguageTag.of("en"))) shouldBe false
+            translator.enforcement.value shouldBe true
+            translator.formats.value.language.tag shouldBe GERMAN
         }
     }
 

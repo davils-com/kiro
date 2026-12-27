@@ -31,10 +31,16 @@ import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -43,6 +49,8 @@ import kotlin.time.Instant
 private val PATIENCE: Duration = 5.seconds
 
 private const val HALLO: String = "Hallo"
+
+private const val ROUNDS: Int = 5_000
 
 private const val AUSTRIA: String = "AT"
 
@@ -53,7 +61,11 @@ private fun localeOf(locales: List<LanguageTag>, region: String): SystemEvent =
 
 private val GERMAN: LanguageTag = LanguageTag.of("de")
 
+private val ENGLISH: LanguageTag = LanguageTag.of("en")
+
 private val FRENCH: LanguageTag = LanguageTag.of("fr")
+
+private fun workers(dispatcher: CoroutineDispatcher = Dispatchers.Default): CoroutineDispatcher = dispatcher
 
 private suspend fun translated(
     configure: TranslationBuilder.() -> Unit = {},
@@ -130,6 +142,25 @@ class TranslationTest : FunSpec({
             delay(200.milliseconds)
             Greeting.text(application.formats.value) shouldBe HALLO
             application.formats.value.region shouldBe AUSTRIA
+        }
+    }
+
+    test("the last choice holds however often the system changes at the same moment") {
+        val system = FakeSystem()
+        val workers = workers()
+        translated(system = system) { application, translator ->
+            repeat(ROUNDS) { round ->
+                val choice = LanguageChoice(language = GERMAN.takeIf { round % 2 == 0 } ?: ENGLISH)
+                val region = "CH".takeIf { round % 2 == 0 } ?: "GB"
+                coroutineScope {
+                    launch(workers) { system.emit(localeOf(listOf(ENGLISH), region)) }
+                    launch(workers) { translator.choose(choice) shouldBe true }
+                }
+                withTimeout(PATIENCE) {
+                    val _ = application.formats.first { formats -> formats.region == region }
+                    val _ = translator.choice.first { spoken -> spoken == choice }
+                }
+            }
         }
     }
 

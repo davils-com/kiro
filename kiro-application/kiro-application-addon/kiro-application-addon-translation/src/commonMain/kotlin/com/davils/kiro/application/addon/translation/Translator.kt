@@ -61,6 +61,8 @@ public interface Translator {
     /**
      * Whether an administrator enforces the language, so that a menu for it is shown disabled.
      *
+     * A policy that comes or goes is told within seconds, also when it holds the value the user chose.
+     *
      * @since 1.0.0
      */
     public val enforcement: StateFlow<Boolean>

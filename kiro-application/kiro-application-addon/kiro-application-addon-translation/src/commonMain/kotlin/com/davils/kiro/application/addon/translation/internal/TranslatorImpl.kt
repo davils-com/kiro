@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.translation.internal
 
 import com.davils.kaddon.core.extension.Extensions
@@ -23,17 +25,23 @@ import com.davils.kiro.application.addon.translation.LanguageChoice
 import com.davils.kiro.application.addon.translation.LanguageStore
 import com.davils.kiro.application.addon.translation.TranslationConfiguration
 import com.davils.kiro.application.addon.translation.Translator
+import com.davils.kiro.application.core.addon.FollowedAddon
+import com.davils.kiro.application.core.addon.KeptExtension
 import com.davils.kiro.application.core.translation.ApplicationTranslation
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.translation.core.locale.Languages
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -42,12 +50,12 @@ import kotlinx.coroutines.sync.withLock
 internal class TranslatorImpl(
     private val configuration: TranslationConfiguration,
     system: SystemLocale,
-    private val stores: Extensions<LanguageStore>,
+    stores: Extensions<LanguageStore>,
 ) : Translator, ApplicationTranslation {
     private val speaking: Mutex = Mutex()
     private val spoken: MutableStateFlow<Spoken> =
         MutableStateFlow(Spoken(configuration = configuration, system = system))
-    private val forgotten: ForgottenLanguage = ForgottenLanguage()
+    private val store: KeptExtension<LanguageStore> = KeptExtension(extensions = stores, own = ForgottenLanguage())
     private val chosen: MutableStateFlow<LanguageChoice> = MutableStateFlow(LanguageChoice())
     private val enforced: MutableStateFlow<Boolean> = MutableStateFlow(false)
     private val current: MutableStateFlow<Formats> = MutableStateFlow(spoken.value.formatsOf(LanguageChoice()))
@@ -67,41 +75,43 @@ internal class TranslatorImpl(
     fun follow(scope: CoroutineScope, log: TranslationLog) {
         log.spoken(current.value)
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            stores.values.flatMapLatest { _ -> store().value }.collect { choice -> speak(choice, log) }
-        }
-        val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            stores.values.flatMapLatest { _ -> store().enforcement }.collect(enforced::emit)
-        }
-    }
-
-    fun followSystem(scope: CoroutineScope, session: SystemSession?, log: TranslationLog) {
-        val events = session?.events ?: return
-        val _ = scope.launch {
-            events.filterIsInstance<SystemEvent.LocaleChanged>().collect { event ->
-                val system = SystemLocale(languages = event.locales, region = event.region)
-                spoken.value = Spoken(configuration = configuration, system = system)
-                speak(chosen.value, log)
+            store.values.flatMapLatest { store -> store.value }.collect { choice ->
+                speak(log) { chosen.value = choice }
             }
         }
+        val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            store.values.flatMapLatest { store -> store.enforcement }.collect(enforced::emit)
+        }
     }
 
-    override suspend fun choose(choice: LanguageChoice): Boolean = store().keep(choice)
+    fun followSystem(scope: CoroutineScope, system: FollowedAddon<SystemSession>, log: TranslationLog) {
+        val _ = system.follow(scope)
+        val _ = scope.launch { system.values.collectLatest { session -> session?.let { found -> heard(found, log) } } }
+    }
+
+    override suspend fun choose(choice: LanguageChoice): Boolean = store.current.keep(choice)
 
     override fun toString(): String = "Translator(${current.value.language})"
 
-    private fun store(): LanguageStore {
-        val extension = stores.values.value.firstOrNull()
-        return extension?.value ?: forgotten
+    private suspend fun heard(session: SystemSession, log: TranslationLog): Unit = coroutineScope {
+        val _ = launch(start = CoroutineStart.UNDISPATCHED) {
+            session.events.filterIsInstance<SystemEvent.LocaleChanged>().collect { event ->
+                speak(log) { spoken.value = spoken.value.changedTo(languages = event.locales, region = event.region) }
+            }
+        }
+        val known = session.locales.first { languages -> languages.isNotEmpty() }
+        speak(log) { spoken.value = spoken.value.startedWith(known) }
     }
 
-    private suspend fun speak(choice: LanguageChoice, log: TranslationLog) {
+    private suspend fun speak(log: TranslationLog, change: () -> Unit) {
         speaking.withLock {
+            change()
+            val choice = chosen.value
             val before = current.value
             val language = spoken.value
             val next = language.formatsOf(choice)
             val missing = choice.language?.takeUnless(language::isOffered)
             if (missing != null) log.notOffered(missing)
-            chosen.value = choice
             current.value = next
             if (next != before) log.spoken(next)
         }

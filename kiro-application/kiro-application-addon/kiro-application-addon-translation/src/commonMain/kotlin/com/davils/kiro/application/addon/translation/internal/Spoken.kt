@@ -19,22 +19,44 @@ package com.davils.kiro.application.addon.translation.internal
 import com.davils.kiro.application.addon.translation.LanguageChoice
 import com.davils.kiro.application.addon.translation.TranslationConfiguration
 import com.davils.kiro.translation.core.format.Formats
+import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.translation.core.tag.LanguageTag
 
 internal class Spoken(private val configuration: TranslationConfiguration, private val system: SystemLocale) {
     fun formatsOf(choice: LanguageChoice): Formats {
         val languages = configuration.languages
         val wanted = listOfNotNull(choice.language) + system.languages
-        val language = languages.negotiate(wanted = wanted, isDraftAllowed = configuration.isDraftAllowed)
         return Formats(
-            language = language ?: languages.source,
+            language = closestTo(wanted) ?: languages.source,
             region = choice.region ?: system.region,
             isDraftAllowed = configuration.isDraftAllowed,
         )
+    }
+
+    fun changedTo(languages: List<LanguageTag>, region: String?): Spoken {
+        val isSame = system.reported?.let { known -> known == languages } ?: isFirstOf(languages)
+        val wishes = system.languages.takeIf { isSame } ?: languages
+        val changed = SystemLocale(languages = wishes, region = region, reported = languages)
+        return Spoken(configuration = configuration, system = changed)
+    }
+
+    fun startedWith(languages: List<LanguageTag>): Spoken {
+        if (system.reported != null) return this
+        val locale = SystemLocale(languages = languages, region = system.region)
+        return Spoken(configuration = configuration, system = locale)
     }
 
     fun isOffered(tag: LanguageTag): Boolean {
         val language = configuration.languages.find(tag)
         return language != null && (configuration.isDraftAllowed || !language.isDraft)
     }
+
+    private fun isFirstOf(languages: List<LanguageTag>): Boolean {
+        val first = languages.take(1)
+        val isSameLanguage = first.map(LanguageTag::language) == system.languages.map(LanguageTag::language)
+        return isSameLanguage && closestTo(first) == closestTo(system.languages)
+    }
+
+    private fun closestTo(wanted: List<LanguageTag>): Language? =
+        configuration.languages.negotiate(wanted = wanted, isDraftAllowed = configuration.isDraftAllowed)
 }

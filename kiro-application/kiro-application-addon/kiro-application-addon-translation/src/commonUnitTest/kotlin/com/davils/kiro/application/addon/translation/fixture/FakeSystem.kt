@@ -27,6 +27,7 @@ import com.davils.kiro.application.addon.system.Inhibition
 import com.davils.kiro.application.addon.system.SystemCapability
 import com.davils.kiro.application.addon.system.SystemEvent
 import com.davils.kiro.application.addon.system.SystemSession
+import com.davils.kiro.translation.core.tag.LanguageTag
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +43,8 @@ internal class FakeSystem : SystemSession {
     override val events: Flow<SystemEvent> get() = flow
 
     override val connectivity: StateFlow<Connectivity> = MutableStateFlow(Connectivity.Unknown)
+
+    override val locales: MutableStateFlow<List<LanguageTag>> = MutableStateFlow(emptyList())
 
     override val capabilities: Set<SystemCapability> = setOf(SystemCapability.LocaleEvents)
 

@@ -23,5 +23,6 @@ internal actual fun systemLocale(): SystemLocale {
     val shown = Locale.getDefault(Locale.Category.DISPLAY)
     val formatted = Locale.getDefault(Locale.Category.FORMAT)
     val tag = LanguageTag.ofOrNull(shown.toLanguageTag())
-    return SystemLocale(languages = listOfNotNull(tag), region = formatted.country.ifEmpty { null })
+    val region = formatted.country.ifEmpty { null }
+    return SystemLocale(languages = listOfNotNull(tag), region = region, reported = null)
 }

@@ -19,10 +19,13 @@ package com.davils.kiro.application.addon.translation.internal
 import com.davils.kiro.application.addon.translation.LanguageChoice
 import com.davils.kiro.application.addon.translation.TranslationBuilder
 import com.davils.kiro.application.addon.translation.config.LanguageSettings
+import com.davils.kiro.application.addon.translation.fixture.AlpineLanguages
 import com.davils.kiro.application.addon.translation.fixture.ShopLanguages
 import com.davils.kiro.translation.core.tag.LanguageTag
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+
+private const val DIALECT: String = "de-AT"
 
 private fun spokenOf(isDraftAllowed: Boolean, region: String?, vararg wishes: String): Spoken {
     val builder = TranslationBuilder()
@@ -55,8 +58,20 @@ class SpokenTest : FunSpec({
         spokenOf(isDraftAllowed = true, region = null).isOffered(french) shouldBe true
     }
 
+    test("the first report of the system tells a dialect from its language") {
+        val builder = TranslationBuilder()
+        builder.languages(AlpineLanguages)
+        val system = SystemLocale(languages = listOf(LanguageTag.of("de-DE")), region = "DE", reported = null)
+        val spoken = Spoken(configuration = builder.build(), system = system)
+        val found = listOf("de-DE", DIALECT, "en").map { wish ->
+            val changed = spoken.changedTo(languages = listOf(LanguageTag.of(wish)), region = null)
+            "${changed.formatsOf(LanguageChoice()).language}"
+        }
+        found shouldBe listOf("de", DIALECT, "en")
+    }
+
     test("a text of the settings is checked before it is used") {
-        listOf("system", "de", "de-AT", "zh-Hant-TW").forEach { text ->
+        listOf("system", "de", DIALECT, "zh-Hant-TW").forEach { text ->
             LanguageSettings(language = text).isLanguageValid shouldBe true
         }
         LanguageSettings(language = "no language").isLanguageValid shouldBe false

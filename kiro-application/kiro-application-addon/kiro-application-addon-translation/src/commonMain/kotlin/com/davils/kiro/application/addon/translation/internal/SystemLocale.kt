@@ -18,4 +18,8 @@ package com.davils.kiro.application.addon.translation.internal
 
 import com.davils.kiro.translation.core.tag.LanguageTag
 
-internal class SystemLocale(val languages: List<LanguageTag>, val region: String?)
+internal class SystemLocale(
+    val languages: List<LanguageTag>,
+    val region: String?,
+    val reported: List<LanguageTag>? = languages,
+)

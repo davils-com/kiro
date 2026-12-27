@@ -44,11 +44,15 @@ private val greetings: TextCatalogs<String> = TextCatalogs(
     ),
 )
 
-internal val ShopLanguages: Languages = listOf(languageOf("en"), languageOf("de"), languageOf("fr", isDraft = true))
-    .let { languages ->
-        val matching = LanguageMatching(likely = "", aliases = "", matches = "gsw=de", parents = "")
-        Languages(source = languages.first(), all = languages, matching = matching)
-    }
+private fun languagesOf(languages: List<Language>): Languages {
+    val matching = LanguageMatching(likely = "", aliases = "", matches = "gsw=de", parents = "")
+    return Languages(source = languages.first(), all = languages, matching = matching)
+}
+
+internal val ShopLanguages: Languages =
+    languagesOf(listOf(languageOf("en"), languageOf("de"), languageOf("fr", isDraft = true)))
+
+internal val AlpineLanguages: Languages = languagesOf(listOf("en", "de", "de-AT").map { tag -> languageOf(tag) })
 
 internal val Greeting: Message =
     Message.translated(id = "shop.greeting", arguments = emptyList()) { formats -> greetings.of(formats) }
