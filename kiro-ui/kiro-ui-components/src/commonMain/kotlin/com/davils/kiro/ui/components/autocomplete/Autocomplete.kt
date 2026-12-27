@@ -18,12 +18,9 @@ package com.davils.kiro.ui.components.autocomplete
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +53,7 @@ import com.davils.kiro.ui.components.inputgroup.InputGroupLayout
 import com.davils.kiro.ui.components.inputgroup.InputGroupStyleKey
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
+import com.davils.kiro.ui.components.menu.MenuIdentity
 import com.davils.kiro.ui.components.menu.MenuKeys
 import com.davils.kiro.ui.components.menu.MenuStyleKey
 import com.davils.kiro.ui.components.primitive.interaction.expandable
@@ -66,6 +64,7 @@ import com.davils.kiro.ui.components.primitive.overlay.panel
 import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.layout.naturalWidth
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.typography.textStyleOf
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -111,17 +110,21 @@ public fun Autocomplete(
     var isOpen by remember { mutableStateOf(false) }
     var anchorWidth by remember { mutableIntStateOf(0) }
     val controller = remember { MenuController() }
-    val matches = remember(suggestions, options.filter, value) {
-        SuggestionList(suggestions = suggestions, filter = options.filter).matching(value)
+    val finder = remember { SuggestionSearch(controller = controller, text = value) }
+    finder.text = value
+    val offered = remember(suggestions, options.filter) { SuggestionList(suggestions, options.filter) }
+    val search = {
+        finder.offer(
+            suggestions = offered,
+            options = options,
+            isOpen = isOpen && enabled,
+            onPick = onValueChange,
+        )
     }
-    val entries = matches.map { suggestion -> entryOf(suggestion) { onValueChange(suggestion) } }
-    val isShown = isOpen && enabled && (entries.isNotEmpty() || options.emptyText != null)
+    val offer = search()
+    val isShown = offer.isShown
     val close = { isOpen = false }
-    LaunchedEffect(key1 = matches, key2 = isShown) {
-        controller.highlighted = 0.takeIf { options.isFirstHighlighted && isShown && matches.isNotEmpty() }
-    }
     val menuKeys = MenuKeys(
-        entries = entries,
         controller = controller,
         isReversed = false,
         onCloseAll = close,
@@ -129,7 +132,7 @@ public fun Autocomplete(
         isTextInput = true,
     )
     val keys = Modifier.onPreviewKeyEvent { event ->
-        enabled && handled(event = event, isShown = isShown, keys = menuKeys) { open -> isOpen = open }
+        enabled && handled(event = event, isShown = search().isShown, keys = menuKeys) { open -> isOpen = open }
     }
     Box(
         modifier = modifier
@@ -139,30 +142,53 @@ public fun Autocomplete(
         AutocompleteField(
             value = value,
             onValueChange = { typed ->
+                finder.text = typed
                 isOpen = true
                 onValueChange(typed)
             },
-            modifier = keys.onFocusChanged { state -> if (!state.hasFocus) isOpen = false },
+            modifier = keys.onFocusChanged { state ->
+                controller.press.follow(state.hasFocus)
+                if (!state.hasFocus) isOpen = false
+            },
             options = options,
             control = EntryControl(isEnabled = enabled, isInvalid = isInvalid),
             style = style,
             onClear = { onValueChange("") },
         )
-        OverlayPopup(
-            isOpen = isShown,
-            placement = Placement(align = Align.Start, sideOffset = style.sideOffset),
-            isFocusable = false,
-            onDismiss = close,
-        ) {
-            SuggestionPanel(
-                entries = entries,
-                controller = controller,
-                minWidth = with(LocalDensity.current) { anchorWidth.toDp() },
-                emptyText = options.emptyText.orEmpty(),
-                style = style,
-                onClose = close,
-            )
-        }
+        SuggestionPopup(
+            offer = offer,
+            controller = controller,
+            minWidth = with(LocalDensity.current) { anchorWidth.toDp() },
+            emptyText = options.emptyText.orEmpty(),
+            style = style,
+            onClose = close,
+        )
+    }
+}
+
+@Composable
+private fun SuggestionPopup(
+    offer: Offer,
+    controller: MenuController,
+    minWidth: Dp,
+    emptyText: String,
+    style: AutocompleteStyle,
+    onClose: () -> Unit,
+) {
+    OverlayPopup(
+        isOpen = offer.isShown,
+        placement = Placement(align = Align.Start, sideOffset = style.sideOffset),
+        isFocusable = false,
+        onDismiss = onClose,
+    ) {
+        SuggestionPanel(
+            entries = offer.entries,
+            controller = controller,
+            minWidth = minWidth,
+            emptyText = emptyText,
+            style = style,
+            onClose = onClose,
+        )
     }
 }
 
@@ -219,7 +245,7 @@ private fun SuggestionPanel(
     onClose: () -> Unit,
 ) {
     CompositionLocalProvider(LocalContentColor provides style.menu.panel.content) {
-        Column(modifier = Modifier.widthIn(min = minWidth).width(IntrinsicSize.Max).panel(style.menu.panel)) {
+        Column(modifier = Modifier.widthIn(min = minWidth).naturalWidth().panel(style.menu.panel)) {
             SearchList(
                 sections = listOf(SearchSection.Group(heading = null, entries = entries)),
                 controller = controller,
@@ -239,10 +265,11 @@ private fun handled(event: KeyEvent, isShown: Boolean, keys: MenuKeys, onOpenCha
         onOpenChange(isOpening)
         return true
     }
-    return isDown && isShown && keys.handle(event)
+    return (isShown || !isDown) && keys.handle(event)
 }
 
-private fun entryOf(suggestion: String, onPick: () -> Unit): MenuEntry.Interactive = MenuEntry.Action(
+internal fun entryOf(suggestion: String, onPick: () -> Unit): MenuEntry.Interactive = MenuEntry.Action(
+    identity = MenuIdentity(group = null, value = suggestion),
     label = suggestion,
     onClick = onPick,
     isEnabled = true,

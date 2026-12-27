@@ -22,6 +22,9 @@ import com.davils.kiro.ui.icons.IconGraphic
  * Collects the entries of a menu: items, checkboxes, radio items, labels, separators and submenus, in the order in
  * which they are added.
  *
+ * An open menu follows its entries when they change: the highlight, a submenu that is open and a press belong to an
+ * entry and not to its place. When the entry goes, the highlight goes with it and the submenu closes.
+ *
  * @since 1.0.0
  */
 public interface MenuScope {
@@ -49,6 +52,34 @@ public interface MenuScope {
     )
 
     /**
+     * Adds an item that runs an action and then closes the menu, known by a key of its own.
+     *
+     * The label identifies an entry without a key. One whose label changes with a value or repeats needs a key to keep
+     * the highlight, a press and an open submenu.
+     *
+     * @param label the text of the item.
+     * @param onClick called when the item is chosen.
+     * @param enabled whether the item can be highlighted and chosen.
+     * @param icon the icon before the label, or `null` for none.
+     * @param shortcut the keyboard shortcut shown at the end of the item, or `null` for none; it is only shown, not
+     * bound.
+     * @param variant the look of the item.
+     * @param isInset whether the label is indented to line up with items that show an icon.
+     * @param key identifies the item among the entries while they change.
+     * @since 1.0.0
+     */
+    public fun item(
+        label: String,
+        onClick: () -> Unit,
+        enabled: Boolean = true,
+        icon: IconGraphic? = null,
+        shortcut: String? = null,
+        variant: MenuItemVariant = MenuItemVariant.Default,
+        isInset: Boolean = false,
+        key: Any,
+    )
+
+    /**
      * Adds an item that can be checked and unchecked; choosing it keeps the menu open.
      *
      * @param label the text of the item.
@@ -72,11 +103,39 @@ public interface MenuScope {
     )
 
     /**
+     * Adds an item that can be checked and unchecked; choosing it keeps the menu open, known by a key of its own.
+     *
+     * The label identifies an entry without a key. One whose label changes with a value or repeats needs a key to keep
+     * the highlight, a press and an open submenu.
+     *
+     * @param label the text of the item.
+     * @param checked whether the item is checked.
+     * @param onCheckedChange called with the new checked state when the item is chosen.
+     * @param enabled whether the item can be highlighted and chosen.
+     * @param icon the icon before the label, or `null` for none.
+     * @param shortcut the keyboard shortcut shown at the end of the item, or `null` for none; it is only shown, not
+     * bound.
+     * @param isInset whether the label is indented to line up with items that show an icon.
+     * @param key identifies the item among the entries while they change.
+     * @since 1.0.0
+     */
+    public fun checkbox(
+        label: String,
+        checked: Boolean,
+        onCheckedChange: (Boolean) -> Unit,
+        enabled: Boolean = true,
+        icon: IconGraphic? = null,
+        shortcut: String? = null,
+        isInset: Boolean = false,
+        key: Any,
+    )
+
+    /**
      * Adds one item of a group of radio items, of which one is selected; choosing it keeps the menu open.
      *
      * @param T the type of the values of the group.
      * @param label the text of the item.
-     * @param value the value this item stands for.
+     * @param value the value this item stands for, which also identifies it while the entries change.
      * @param selected the value that is selected in the group; the item is selected when it equals [value].
      * @param onSelect called with [value] when the item is chosen.
      * @param enabled whether the item can be highlighted and chosen.
@@ -130,6 +189,31 @@ public interface MenuScope {
         enabled: Boolean = true,
         variant: MenuItemVariant = MenuItemVariant.Default,
         isInset: Boolean = false,
+        content: MenuScope.() -> Unit,
+    )
+
+    /**
+     * Adds an item that opens a submenu with its own entries, known by a key of its own.
+     *
+     * The label identifies an entry without a key. One whose label changes with a value or repeats needs a key to keep
+     * the highlight, a press and an open submenu.
+     *
+     * @param label the text of the item.
+     * @param icon the icon before the label, or `null` for none.
+     * @param enabled whether the item can be highlighted and its submenu opened.
+     * @param variant the look of the item.
+     * @param isInset whether the label is indented to line up with items that show an icon.
+     * @param key identifies the item among the entries while they change.
+     * @param content adds the entries of the submenu.
+     * @since 1.0.0
+     */
+    public fun sub(
+        label: String,
+        icon: IconGraphic? = null,
+        enabled: Boolean = true,
+        variant: MenuItemVariant = MenuItemVariant.Default,
+        isInset: Boolean = false,
+        key: Any,
         content: MenuScope.() -> Unit,
     )
 }

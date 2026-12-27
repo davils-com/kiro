@@ -25,6 +25,7 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuKeys
 import com.davils.kiro.ui.components.menu.highlightAfter
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.primitive.roving.RovingMove
 import com.davils.kiro.ui.components.primitive.roving.rovingMoveOf
 import com.davils.kiro.ui.components.primitive.roving.rovingTarget
@@ -38,14 +39,14 @@ internal class MenubarKeys(
     private val state: MenubarState,
 ) {
     fun handle(event: KeyEvent): Boolean {
-        if (event.type != KeyEventType.KeyDown) return false
-        return inMenu(event) || across(event.key) || opening(event.key) || closing(event.key)
+        if (event.type != KeyEventType.KeyDown) return inMenu(event)
+        val isPlain = !event.isChord
+        return inMenu(event) || (isPlain && (across(event.key) || opening(event.key) || closing(event.key)))
     }
 
     private fun inMenu(event: KeyEvent): Boolean {
         val index = state.open() ?: return false
         val keys = MenuKeys(
-            entries = menus[index].entries,
             controller = controllers[index],
             isReversed = isReversed,
             onCloseAll = { state.onOpen(null) },
@@ -75,6 +76,7 @@ internal class MenubarKeys(
     private fun opening(key: Key): Boolean {
         val index = state.focused()?.takeIf { key in openKeys && state.open() == null } ?: return false
         state.onOpen(index)
+        controllers[index].press.press(key = key, target = null)
         controllers[index].highlighted = highlightAfter(
             entries = menus[index].entries,
             current = null,

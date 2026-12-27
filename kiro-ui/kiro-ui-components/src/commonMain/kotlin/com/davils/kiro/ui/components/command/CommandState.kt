@@ -48,13 +48,15 @@ public class CommandState(initialQuery: String = "", initialTab: Int = 0) {
     public var tab: Int by mutableIntStateOf(initialTab)
         private set
 
+    internal var pages: List<CommandPage> by mutableStateOf(emptyList())
+        private set
+
     /**
      * The labels of the open pages, from the outermost to the one shown; empty on the first page.
      *
      * @since 1.0.0
      */
-    public var path: List<String> by mutableStateOf(emptyList())
-        private set
+    public val path: List<String> get() = pages.map { page -> page.label }
 
     /**
      * Selects a tab and returns to its first page.
@@ -64,7 +66,7 @@ public class CommandState(initialQuery: String = "", initialTab: Int = 0) {
      */
     public fun select(tab: Int) {
         this.tab = tab
-        path = emptyList()
+        pages = emptyList()
     }
 
     /**
@@ -74,7 +76,11 @@ public class CommandState(initialQuery: String = "", initialTab: Int = 0) {
      * @since 1.0.0
      */
     public fun open(page: String) {
-        path = path + page
+        open(CommandPage(label = page, identity = null))
+    }
+
+    internal fun open(page: CommandPage) {
+        pages = pages + page
         query = ""
     }
 
@@ -85,8 +91,8 @@ public class CommandState(initialQuery: String = "", initialTab: Int = 0) {
      * @since 1.0.0
      */
     public fun back(): Boolean {
-        if (path.isEmpty()) return false
-        path = path.dropLast(1)
+        if (pages.isEmpty()) return false
+        pages = pages.dropLast(1)
         return true
     }
 
@@ -97,7 +103,7 @@ public class CommandState(initialQuery: String = "", initialTab: Int = 0) {
      */
     public fun reset() {
         query = ""
-        path = emptyList()
+        pages = emptyList()
     }
 }
 

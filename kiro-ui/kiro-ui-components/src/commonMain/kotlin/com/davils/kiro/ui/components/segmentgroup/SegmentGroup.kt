@@ -27,13 +27,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -51,6 +51,7 @@ import com.davils.kiro.ui.components.primitive.indicator.slidingIndicator
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.rememberFocusGate
 import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
 import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
 import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
@@ -100,7 +101,7 @@ public fun <T> SegmentGroup(
     val chosen = entries.indexOfFirst { entry -> entry.value == selected }
     val available = entries.map { entry -> entry.isEnabled && enabled }
     val stop = rovingStop(preferred = chosen, isEnabled = available)
-    val roving = rememberRovingFocus(count = entries.size)
+    val roving = rememberRovingFocus(entries.map { entry -> entry.value })
     val edges = remember { mutableStateOf(emptyList<IndicatorEdges>()) }
     val keys = Modifier.rovingKeys(
         orientation = orientation,
@@ -130,15 +131,17 @@ public fun <T> SegmentGroup(
         content = {
             CompositionLocalProvider(LocalField provides FieldState()) {
                 entries.forEachIndexed { index, entry ->
-                    Segment(
-                        entry = entry,
-                        isSelected = index == chosen,
-                        isTabbable = index == stop,
-                        isEnabled = enabled && entry.isEnabled,
-                        style = style,
-                        modifier = roving.item(index),
-                        onSelect = { onSelectedChange(entry.value) },
-                    )
+                    key(roving.keys[index]) {
+                        Segment(
+                            entry = entry,
+                            isSelected = index == chosen,
+                            isTabbable = index == stop,
+                            isEnabled = enabled && entry.isEnabled,
+                            style = style,
+                            modifier = roving.item(index),
+                            onSelect = { onSelectedChange(entry.value) },
+                        )
+                    }
                 }
             }
         },
@@ -159,6 +162,7 @@ private fun <T> Segment(
     modifier: Modifier,
     onSelect: () -> Unit,
 ) {
+    val gate = rememberFocusGate()
     val source = remember { MutableInteractionSource() }
     val state = source.collectInteractionState(isDisabled = !isEnabled, isSelected = isSelected)
     val content by animateColor(targetValue = style.content.resolve(state), animationSpec = style.colorAnimation)
@@ -173,7 +177,7 @@ private fun <T> Segment(
         indication = null,
         enabled = isEnabled,
         role = Role.RadioButton,
-        onClick = onSelect,
+        onClick = gate.first(onSelect),
     )
     Row(
         modifier = modifier.then(
@@ -182,7 +186,7 @@ private fun <T> Segment(
                 .heightIn(min = style.segmentHeight.scaledWithText())
                 .surface(shape = style.segmentShape, color = hover)
                 .focusOutline(source = source, shape = style.segmentShape)
-                .focusProperties { canFocus = isTabbable && isEnabled }
+                .then(gate.item(isTabbable && isEnabled))
                 .hoverable(interactionSource = source, enabled = isEnabled)
                 .pressableCursor(enabled = isEnabled)
                 .focusAnchor()

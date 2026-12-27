@@ -27,16 +27,35 @@ internal class NavigationMenuScopeImpl : NavigationMenuScope {
 
     val entries: List<NavigationEntry> get() = collected.toList()
 
-    override fun item(label: String, width: Dp?, content: @Composable ColumnScope.() -> Unit) {
-        collected += NavigationEntry(label = label, content = content, onClick = null, isActive = false, width = width)
+    override fun item(label: String, width: Dp?, key: Any?, content: @Composable ColumnScope.() -> Unit) {
+        collected += NavigationEntry(
+            key = key ?: label,
+            label = label,
+            content = content,
+            onClick = null,
+            isActive = false,
+            width = width,
+        )
     }
 
-    override fun link(label: String, onClick: () -> Unit, isActive: Boolean) {
-        collected += NavigationEntry(label = label, content = null, onClick = onClick, isActive = isActive)
+    override fun link(label: String, onClick: () -> Unit, isActive: Boolean, key: Any?) {
+        collected += NavigationEntry(
+            key = key ?: label,
+            label = label,
+            content = null,
+            onClick = onClick,
+            isActive = isActive,
+        )
     }
 
-    override fun menu(label: String, content: MenuScope.() -> Unit) {
-        val menu = MenuScopeImpl().apply(content).entries
-        collected += NavigationEntry(label = label, content = null, onClick = null, isActive = false, menu = menu)
+    override fun menu(label: String, key: Any?, content: MenuScope.() -> Unit) {
+        collected += NavigationEntry(
+            key = key ?: label,
+            label = label,
+            content = null,
+            onClick = null,
+            isActive = false,
+            menu = MenuScopeImpl().apply(content).entries,
+        )
     }
 }

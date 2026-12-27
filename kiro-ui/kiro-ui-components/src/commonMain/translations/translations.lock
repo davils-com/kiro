@@ -11,6 +11,7 @@ component de carousel.previous bfb549220c60fc91
 component de chart.summary 9a5643a2facf1876
 component de codeBlock.copied 8d525e5f158b9afe
 component de codeBlock.copy e21f935f11d7e966
+component de codeBlock.more 08a02514418575ae
 component de colorPicker.alpha 6062652e10dd84c6
 component de colorPicker.area 5b1d3a046c94531a
 component de colorPicker.areaValue 659a8a29599cf180
@@ -28,6 +29,7 @@ component de combobox.search 7f55382219f0202c
 component de command.all a52ace420f2175d0
 component de command.empty 7ecdbfee6d1ce285
 component de command.placeholder 14d048ecc3bd0384
+component de contextMenu.open 3b89d20052eb1a5f
 component de copyField.copied 8d525e5f158b9afe
 component de copyField.copy e21f935f11d7e966
 component de copyField.done d37078fe6a1faa15
@@ -59,6 +61,7 @@ component de datePicker.placeholder 29241ab2d244f21e
 component de datePicker.range 2012ff91fc564262
 component de datePicker.rangePlaceholder fceaa2d70591e41e
 component de dialog.close 7d9eb7acb13e2462
+component de drawer.resize cbb01a8438c0cb0e
 component de dropZone.browse 23ac2b93f07b6c09
 component de dropZone.description 08536c992301eafe
 component de dropZone.over ceb4e0c7a2614779

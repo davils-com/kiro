@@ -33,6 +33,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -120,7 +121,9 @@ public fun Steps(
     }
     when (orientation) {
         Orientation.Horizontal -> {
-            StepsRow(lines = lines, style = style, modifier = modifier, step = step, shown = entries.getOrNull(current))
+            StepsRow(lines = lines, style = style, modifier = modifier, step = step) {
+                key(current) { entries.getOrNull(current)?.content?.invoke() }
+            }
         }
 
         Orientation.Vertical -> {
@@ -151,7 +154,7 @@ private fun StepsRow(
     style: StepsStyle,
     modifier: Modifier,
     step: @Composable (Int) -> Unit,
-    shown: StepEntry?,
+    shown: @Composable () -> Unit,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(style.contentGap)) {
         Row(modifier = Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
@@ -168,7 +171,7 @@ private fun StepsRow(
                 }
             }
         }
-        shown?.content?.invoke()
+        shown()
     }
 }
 

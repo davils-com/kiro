@@ -39,6 +39,7 @@ chart:
 codeBlock:
   copy: Copia
   copied: Copiato
+  more: 'Mostra altre righe, {$hidden :integer} nascoste'
 
 colorPicker:
   area: Saturazione e luminosità
@@ -62,6 +63,9 @@ command:
   all: Tutto
   empty: Nessun risultato trovato.
   placeholder: Digita un comando o cerca...
+
+contextMenu:
+  open: Apri il menu contestuale
 
 copyField:
   copy: Copia
@@ -105,6 +109,9 @@ datePicker:
 
 dialog:
   close: Chiudi
+
+drawer:
+  resize: Cambia l'altezza
 
 dropZone:
   title: Rilascia qui

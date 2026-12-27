@@ -36,6 +36,7 @@ public sealed interface NativeMenuEntry {
      * @property isEnabled whether the item can be chosen.
      * @property shortcut the keyboard shortcut of the item, or `null` for none.
      * @property onClick called when the item is chosen.
+     * @property key what tells this entry from another one in its place, or `null` where only its text and place do.
      * @since 1.0.0
      */
     @Immutable
@@ -44,6 +45,7 @@ public sealed interface NativeMenuEntry {
         public val isEnabled: Boolean,
         public val shortcut: KeyShortcut?,
         public val onClick: () -> Unit,
+        public val key: Any? = null,
     ) : NativeMenuEntry {
         /**
          * Returns a copy of this [Item] with the given values replaced and every other value kept.
@@ -52,6 +54,7 @@ public sealed interface NativeMenuEntry {
          * @param isEnabled the new value of [isEnabled].
          * @param shortcut the new value of [shortcut].
          * @param onClick the new value of [onClick].
+         * @param key the new value of [key].
          * @return the copy.
          * @since 1.0.0
          */
@@ -60,7 +63,8 @@ public sealed interface NativeMenuEntry {
             isEnabled: Boolean = this.isEnabled,
             shortcut: KeyShortcut? = this.shortcut,
             onClick: () -> Unit = this.onClick,
-        ): Item = Item(label = label, isEnabled = isEnabled, shortcut = shortcut, onClick = onClick)
+            key: Any? = this.key,
+        ): Item = Item(label = label, isEnabled = isEnabled, shortcut = shortcut, onClick = onClick, key = key)
 
         override fun equals(other: Any?): Boolean = other is Item && values() == other.values()
 
@@ -69,7 +73,7 @@ public sealed interface NativeMenuEntry {
         override fun toString(): String =
             "Item(label=$label, isEnabled=$isEnabled, shortcut=${shortcut ?: "null"}, onClick=$onClick)"
 
-        private fun values(): List<Any?> = listOf(label, isEnabled, shortcut, onClick)
+        private fun values(): List<Any?> = listOf(label, isEnabled, shortcut, onClick, key)
     }
 
     /**
@@ -80,6 +84,7 @@ public sealed interface NativeMenuEntry {
      * @property isEnabled whether the item can be chosen.
      * @property shortcut the keyboard shortcut of the item, or `null` for none.
      * @property onCheckedChange called with the new checked state when the item is chosen.
+     * @property key what tells this entry from another one in its place, or `null` where only its text and place do.
      * @since 1.0.0
      */
     @Immutable
@@ -89,6 +94,7 @@ public sealed interface NativeMenuEntry {
         public val isEnabled: Boolean,
         public val shortcut: KeyShortcut?,
         public val onCheckedChange: (Boolean) -> Unit,
+        public val key: Any? = null,
     ) : NativeMenuEntry {
         /**
          * Returns a copy of this [Checkbox] with the given values replaced and every other value kept.
@@ -98,6 +104,7 @@ public sealed interface NativeMenuEntry {
          * @param isEnabled the new value of [isEnabled].
          * @param shortcut the new value of [shortcut].
          * @param onCheckedChange the new value of [onCheckedChange].
+         * @param key the new value of [key].
          * @return the copy.
          * @since 1.0.0
          */
@@ -107,12 +114,14 @@ public sealed interface NativeMenuEntry {
             isEnabled: Boolean = this.isEnabled,
             shortcut: KeyShortcut? = this.shortcut,
             onCheckedChange: (Boolean) -> Unit = this.onCheckedChange,
+            key: Any? = this.key,
         ): Checkbox = Checkbox(
             label = label,
             isChecked = isChecked,
             isEnabled = isEnabled,
             shortcut = shortcut,
             onCheckedChange = onCheckedChange,
+            key = key,
         )
 
         override fun equals(other: Any?): Boolean = other is Checkbox && values() == other.values()
@@ -126,7 +135,7 @@ public sealed interface NativeMenuEntry {
             "shortcut=${shortcut ?: "null"}, " +
             "onCheckedChange=$onCheckedChange)"
 
-        private fun values(): List<Any?> = listOf(label, isChecked, isEnabled, shortcut, onCheckedChange)
+        private fun values(): List<Any?> = listOf(label, isChecked, isEnabled, shortcut, onCheckedChange, key)
     }
 
     /**
@@ -137,6 +146,7 @@ public sealed interface NativeMenuEntry {
      * @property isEnabled whether the item can be chosen.
      * @property shortcut the keyboard shortcut of the item, or `null` for none.
      * @property onSelect called when the item is chosen.
+     * @property key what tells this entry from another one in its place, or `null` where only its text and place do.
      * @since 1.0.0
      */
     @Immutable
@@ -146,6 +156,7 @@ public sealed interface NativeMenuEntry {
         public val isEnabled: Boolean,
         public val shortcut: KeyShortcut?,
         public val onSelect: () -> Unit,
+        public val key: Any? = null,
     ) : NativeMenuEntry {
         /**
          * Returns a copy of this [Radio] with the given values replaced and every other value kept.
@@ -155,6 +166,7 @@ public sealed interface NativeMenuEntry {
          * @param isEnabled the new value of [isEnabled].
          * @param shortcut the new value of [shortcut].
          * @param onSelect the new value of [onSelect].
+         * @param key the new value of [key].
          * @return the copy.
          * @since 1.0.0
          */
@@ -164,12 +176,14 @@ public sealed interface NativeMenuEntry {
             isEnabled: Boolean = this.isEnabled,
             shortcut: KeyShortcut? = this.shortcut,
             onSelect: () -> Unit = this.onSelect,
+            key: Any? = this.key,
         ): Radio = Radio(
             label = label,
             isSelected = isSelected,
             isEnabled = isEnabled,
             shortcut = shortcut,
             onSelect = onSelect,
+            key = key,
         )
 
         override fun equals(other: Any?): Boolean = other is Radio && values() == other.values()
@@ -183,7 +197,7 @@ public sealed interface NativeMenuEntry {
             "shortcut=${shortcut ?: "null"}, " +
             "onSelect=$onSelect)"
 
-        private fun values(): List<Any?> = listOf(label, isSelected, isEnabled, shortcut, onSelect)
+        private fun values(): List<Any?> = listOf(label, isSelected, isEnabled, shortcut, onSelect, key)
     }
 
     /**
@@ -192,6 +206,7 @@ public sealed interface NativeMenuEntry {
      * @property label the text of the menu.
      * @property isEnabled whether the menu can be opened.
      * @property entries the entries of the menu, in order.
+     * @property key what tells this entry from another one in its place, or `null` where only its text and place do.
      * @since 1.0.0
      */
     @Immutable
@@ -199,6 +214,7 @@ public sealed interface NativeMenuEntry {
         public val label: String,
         public val isEnabled: Boolean,
         public val entries: List<NativeMenuEntry>,
+        public val key: Any? = null,
     ) : NativeMenuEntry {
         /**
          * Returns a copy of this [Menu] with the given values replaced and every other value kept.
@@ -206,6 +222,7 @@ public sealed interface NativeMenuEntry {
          * @param label the new value of [label].
          * @param isEnabled the new value of [isEnabled].
          * @param entries the new value of [entries].
+         * @param key the new value of [key].
          * @return the copy.
          * @since 1.0.0
          */
@@ -213,7 +230,8 @@ public sealed interface NativeMenuEntry {
             label: String = this.label,
             isEnabled: Boolean = this.isEnabled,
             entries: List<NativeMenuEntry> = this.entries,
-        ): Menu = Menu(label = label, isEnabled = isEnabled, entries = entries)
+            key: Any? = this.key,
+        ): Menu = Menu(label = label, isEnabled = isEnabled, entries = entries, key = key)
 
         override fun equals(other: Any?): Boolean = other is Menu && values() == other.values()
 
@@ -221,7 +239,7 @@ public sealed interface NativeMenuEntry {
 
         override fun toString(): String = "Menu(label=$label, isEnabled=$isEnabled, entries=$entries)"
 
-        private fun values(): List<Any?> = listOf(label, isEnabled, entries)
+        private fun values(): List<Any?> = listOf(label, isEnabled, entries, key)
     }
 
     /**

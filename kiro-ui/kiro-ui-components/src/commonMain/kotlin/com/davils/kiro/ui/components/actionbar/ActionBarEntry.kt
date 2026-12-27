@@ -20,4 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 
 @Immutable
-internal class ActionBarEntry(val isStop: Boolean, val isEnabled: Boolean, val content: @Composable () -> Unit)
+internal class ActionBarEntry(
+    val key: Any?,
+    val isStop: Boolean,
+    val isEnabled: Boolean,
+    val content: @Composable () -> Unit,
+)

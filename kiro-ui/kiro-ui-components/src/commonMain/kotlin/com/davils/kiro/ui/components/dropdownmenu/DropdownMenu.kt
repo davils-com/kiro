@@ -31,6 +31,7 @@ import com.davils.kiro.ui.components.menu.MenuScope
 import com.davils.kiro.ui.components.menu.MenuScopeImpl
 import com.davils.kiro.ui.components.menu.MenuStyle
 import com.davils.kiro.ui.components.menu.menuStyle
+import com.davils.kiro.ui.components.menu.rememberMenuCascade
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
@@ -63,13 +64,14 @@ public fun DropdownMenu(
     val entries = MenuScopeImpl().apply(content).entries
     var anchorWidth by remember { mutableIntStateOf(0) }
     val anchor = with(LocalDensity.current) { anchorWidth.toDp() }
+    val cascade = rememberMenuCascade { onExpandedChange(false) }
     Box(modifier = modifier.onSizeChanged { size -> anchorWidth = size.width }) {
         trigger()
         OverlayPopup(
             isOpen = expanded,
             placement = placement,
             isFocusable = true,
-            onDismiss = { onExpandedChange(false) },
+            onDismiss = cascade::dismiss,
         ) {
             MenuPanel(
                 entries = entries,
@@ -79,6 +81,7 @@ public fun DropdownMenu(
                 style = style,
                 onCloseAll = { onExpandedChange(false) },
                 isFocusRequested = true,
+                cascade = cascade,
             )
         }
     }

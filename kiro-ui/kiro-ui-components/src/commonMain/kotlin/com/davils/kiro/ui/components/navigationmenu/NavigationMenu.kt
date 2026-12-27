@@ -33,8 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,8 +58,14 @@ import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuNesting
 import com.davils.kiro.ui.components.menu.MenuPanel
+import com.davils.kiro.ui.components.menu.intent.pointerTracking
 import com.davils.kiro.ui.components.menu.menuStyle
 import com.davils.kiro.ui.components.primitive.interaction.expandable
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.item.HoverPlace
+import com.davils.kiro.ui.components.primitive.item.ItemPlace
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
+import com.davils.kiro.ui.components.primitive.item.rememberPerItem
 import com.davils.kiro.ui.components.primitive.motion.turnBy
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
@@ -104,48 +110,55 @@ public fun NavigationMenu(
     content: NavigationMenuScope.() -> Unit,
 ) {
     val entries = NavigationMenuScopeImpl().apply(content).entries
-    var open by remember { mutableStateOf<Int?>(null) }
-    var hovered by remember { mutableStateOf<Int?>(null) }
+    val keys = itemKeysOf(entries.map { entry -> entry.key })
+    val opened = remember { ItemPlace() }
+    val hovered = remember { HoverPlace() }
+    val held = remember { ItemPlace() }
+    opened.bind(keys = keys, isKept = { index -> entries[index].hasPanel })
+    hovered.bind(keys)
+    held.bind(keys)
     var panelHovers by remember { mutableIntStateOf(0) }
     val onPanelHover = { isOver: Boolean -> panelHovers = panelHovers.counted(isOver) }
-    var focused by remember { mutableIntStateOf(0) }
-    val wanted = hovered?.takeIf(entries::hasPanel) ?: open.takeIf { panelHovers > 0 }
-    LaunchedEffect(wanted) {
+    val wanted = hovered.index?.takeIf(entries::hasPanel) ?: opened.index.takeIf { panelHovers > 0 }
+    LaunchedEffect(wanted?.let(keys::get)) {
         delay(style.openDelay.takeIf { wanted != null } ?: style.closeDelay)
-        open = wanted
+        opened.index = wanted
     }
-    val requesters = remember(entries.size) { List(entries.size) { FocusRequester() } }
+    val requesters = rememberPerItem(keys) { FocusRequester() }
     val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val keys = Modifier.onPreviewKeyEvent { event ->
-        val target = targetOf(event = event, current = focused, count = entries.size, isReversed = isReversed)
+    val moves = Modifier.onPreviewKeyEvent { event ->
+        val target = targetOf(event = event, current = held.index ?: 0, count = entries.size, isReversed = isReversed)
         target?.let { index -> requesters[index].requestFocus() }
-        val isClosing = event.type == KeyEventType.KeyDown && event.key == Key.Escape && open != null
-        if (isClosing) open = null
+        val isClosing = event.type == KeyEventType.KeyDown && event.key == Key.Escape && opened.index != null
+        if (isClosing) opened.index = null
         target != null || isClosing
     }
-    Row(modifier = modifier.then(keys), verticalAlignment = Alignment.CenterVertically) {
+    val tracked = modifier.then(moves).pointerTracking(hovered::track)
+    Row(modifier = tracked, verticalAlignment = Alignment.CenterVertically) {
         entries.forEachIndexed { index, entry ->
-            Box {
-                NavigationTrigger(
-                    entry = entry,
-                    isOpen = open == index,
-                    focusRequester = requesters[index],
-                    onFocused = { focused = index },
-                    style = style,
-                    onHover = { isOver -> hovered = hovered.after(index = index, isTaken = isOver) },
-                    onClick = {
-                        entry.onClick?.invoke()
-                        open = index.takeIf { open != index && entry.hasPanel }
-                    },
-                )
-                EntryPanel(
-                    entry = entry,
-                    isOpen = open == index,
-                    style = style,
-                    onHover = onPanelHover,
-                    onOutside = { if (hovered != index) open = open.after(index = index, isTaken = false) },
-                    onClose = { open = open.after(index = index, isTaken = false) },
-                )
+            key(keys[index]) {
+                Box {
+                    NavigationTrigger(
+                        entry = entry,
+                        isOpen = opened.index == index,
+                        focusRequester = requesters[index],
+                        onFocused = { held.index = index },
+                        style = style,
+                        onHover = { isOver -> hovered.point(index = index, isOver = isOver) },
+                        onClick = {
+                            entry.onClick?.invoke()
+                            opened.index = index.takeIf { opened.index != index && entry.hasPanel }
+                        },
+                    )
+                    EntryPanel(
+                        entry = entry,
+                        isOpen = opened.index == index,
+                        style = style,
+                        onHover = onPanelHover,
+                        onOutside = { if (hovered.index != index) opened.take(index = index, isTaken = false) },
+                        onClose = { opened.take(index = index, isTaken = false) },
+                    )
+                }
             }
         }
     }
@@ -153,15 +166,10 @@ public fun NavigationMenu(
 
 private fun Int.counted(isOver: Boolean): Int = (this + (1.takeIf { isOver } ?: -1)).coerceAtLeast(0)
 
-private fun Int?.after(index: Int, isTaken: Boolean): Int? {
-    if (isTaken) return index
-    return this?.takeUnless { held -> held == index }
-}
-
 private fun List<NavigationEntry>.hasPanel(index: Int): Boolean = getOrNull(index)?.hasPanel == true
 
 private fun targetOf(event: KeyEvent, current: Int, count: Int, isReversed: Boolean): Int? {
-    if (event.type != KeyEventType.KeyDown) return null
+    if (event.type != KeyEventType.KeyDown || event.isChord) return null
     val move = rovingMoveOf(key = event.key, orientation = Orientation.Horizontal, isReversed = isReversed)
     return move?.let { step -> rovingTarget(move = step, current = current, isEnabled = List(count) { true }) }
 }

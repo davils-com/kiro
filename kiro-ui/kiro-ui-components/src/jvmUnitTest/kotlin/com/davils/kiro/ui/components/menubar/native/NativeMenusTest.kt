@@ -166,6 +166,25 @@ class NativeMenusTest : FunSpec({
             clicks shouldBe listOf("Pinned true", "Help", "Open")
         }
 
+        test("hands on a key that is not the text itself") {
+            val entries = nativeEntriesOf {
+                item(label = "Open", onClick = {})
+                item(label = "Pause", onClick = {}, key = "player")
+                checkbox(label = "Pinned", checked = true, onCheckedChange = {}, key = "pin")
+                radio(label = "Dark", value = 2, selected = 1, onSelect = {})
+                sub(label = "More", key = "rest") {}
+            }
+
+            val [open, pause, pinned] = entries
+            val [dark, more] = entries.drop(SKIPPED)
+            open.shouldBeInstanceOf<NativeMenuEntry.Item>().key shouldBe null
+            pause.shouldBeInstanceOf<NativeMenuEntry.Item>().key shouldBe "player"
+            pinned.shouldBeInstanceOf<NativeMenuEntry.Checkbox>().key shouldBe "pin"
+            dark.shouldBeInstanceOf<NativeMenuEntry.Radio>().key shouldBe 2
+            more.shouldBeInstanceOf<NativeMenuEntry.Menu>().key shouldBe "rest"
+            pause.copy(key = "other") shouldNotBe pause
+        }
+
         test("returns no entries for an empty menu") {
             nativeEntriesOf {} shouldBe emptyList()
         }

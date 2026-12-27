@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,7 +32,9 @@ import androidx.compose.ui.text.style.TextAlign
 import com.davils.kiro.ui.components.menu.HighlightAnnouncement
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
+import com.davils.kiro.ui.components.menu.MenuRenewal
 import com.davils.kiro.ui.components.menu.MenuRow
+import com.davils.kiro.ui.components.menu.intent.pointerTracking
 import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.texts.ComponentTexts
@@ -49,9 +52,14 @@ internal fun SearchList(
 ) {
     val entries = entriesOf(sections)
     val results = ComponentTexts.search.results(entries.size.toLong()).text()
-    HighlightAnnouncement(entries = entries, controller = controller)
+    HighlightAnnouncement(controller)
+    MenuRenewal(controller)
     ScrollArea(
-        modifier = Modifier.fillMaxWidth().heightIn(max = look.listMaxHeight.scaledWithText()).announced(results),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = look.listMaxHeight.scaledWithText())
+            .announced(results)
+            .pointerTracking(onMove = controller::track),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             if (entries.isEmpty()) {
@@ -67,7 +75,6 @@ internal fun SearchList(
                 SectionView(
                     section = section,
                     first = starts[position],
-                    entries = entries,
                     controller = controller,
                     look = look,
                     onCloseAll = onCloseAll,
@@ -89,7 +96,6 @@ internal fun entriesOf(sections: List<SearchSection>): List<MenuEntry.Interactiv
 private fun SectionView(
     section: SearchSection,
     first: Int,
-    entries: List<MenuEntry.Interactive>,
     controller: MenuController,
     look: SearchLook,
     onCloseAll: () -> Unit,
@@ -104,13 +110,15 @@ private fun SectionView(
                 section.heading?.let { heading -> Heading(text = heading, look = look) }
                 section.entries.forEachIndexed { position, entry ->
                     val index = first + position
-                    MenuRow(
-                        entry = entry,
-                        isHighlighted = controller.highlighted == index,
-                        style = look.item,
-                        onHover = { controller.point(index) },
-                        onActivate = { controller.activate(entries = entries, index = index, onCloseAll = onCloseAll) },
-                    )
+                    key(controller.keys[index]) {
+                        MenuRow(
+                            entry = entry,
+                            index = index,
+                            controller = controller,
+                            style = look.item,
+                            onCloseAll = onCloseAll,
+                        )
+                    }
                 }
             }
         }

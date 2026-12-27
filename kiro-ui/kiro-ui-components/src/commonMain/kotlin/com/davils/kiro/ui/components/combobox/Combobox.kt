@@ -22,7 +22,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
@@ -43,6 +42,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -60,9 +60,10 @@ import com.davils.kiro.ui.components.command.search.SearchSection
 import com.davils.kiro.ui.components.command.search.ranked
 import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.field.isWrongInField
-import com.davils.kiro.ui.components.menu.HighlightKeeping
+import com.davils.kiro.ui.components.menu.HighlightKeeper
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
+import com.davils.kiro.ui.components.menu.MenuIdentity
 import com.davils.kiro.ui.components.menu.MenuKeys
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
@@ -71,6 +72,7 @@ import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.panel
+import com.davils.kiro.ui.components.primitive.overlay.rememberOpening
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
@@ -79,6 +81,7 @@ import com.davils.kiro.ui.core.accessibility.linesScaledWithText
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.layout.naturalWidth
 import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.translation.text
@@ -86,7 +89,7 @@ import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.IconStyle
 import com.davils.kiro.ui.icons.LocalIconStyle
 
-private val openKeys: Set<Key> = setOf(Key.DirectionDown, Key.DirectionUp, Key.Enter, Key.Spacebar)
+private val openKeys: Set<Key> = setOf(Key.DirectionDown, Key.DirectionUp)
 
 /**
  * A field that picks one of [items] from a menu with a search field, which ranks the items by how well their labels
@@ -119,7 +122,7 @@ public fun <T> Combobox(
     enabled: Boolean = true,
     style: ComboboxStyle = comboboxStyle(),
 ) {
-    var isOpen by remember { mutableStateOf(false) }
+    var isOpen by rememberOpening(isEnabled = enabled)
     var anchorWidth by remember { mutableIntStateOf(0) }
     val keys = Modifier.onKeyEvent { event ->
         val isOpening = enabled && !isOpen && event.type == KeyEventType.KeyDown && event.key in openKeys
@@ -155,7 +158,7 @@ public fun <T> Combobox(
                     empty = options.emptyText ?: ComponentTexts.combobox.empty.text(),
                 ),
                 style = style,
-                onPick = onSelectedChange,
+                onPick = { item -> if (enabled) onSelectedChange(item) },
             ) { isOpen = false }
         }
     }
@@ -243,36 +246,39 @@ private fun <T> ComboboxPanel(
     var query by remember { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     val controller = remember { MenuController() }
-    val shown = ranked(items = items, query = query) { item -> listOf(label(item)) }
-    val entries = shown.map { item ->
-        optionOf(
-            item = item,
-            isSelected = item == selected,
-            label = label,
-        ) { onPick(item) }
+    val keeper = remember { HighlightKeeper(controller) }
+    val entryOf = { item: T ->
+        optionOf(item = item, isSelected = item == selected, label = label, onPick = onPick)
     }
+    val follow = {
+        val shown = ranked(items = items, query = query) { item -> listOf(label(item)) }
+        keeper.follow(
+            entries = shown.map(entryOf),
+            subject = query,
+            start = initialHighlight(shown = shown, selected = selected, query = query),
+        )
+    }
+    follow()
+    val entries = controller.entries.filterIsInstance<MenuEntry.Interactive>()
     LaunchedEffect(Unit) { focus.requestFocus() }
-    HighlightKeeping(
-        controller = controller,
-        entries = entries,
-        subject = query,
-        start = initialHighlight(shown = shown, selected = selected, query = query),
-    )
     val keys = MenuKeys(
-        entries = entries,
         controller = controller,
         isReversed = false,
         onCloseAll = onClose,
         onCloseSelf = null,
         isTextInput = true,
     )
+    val handled = { event: KeyEvent ->
+        follow()
+        keys.handle(event)
+    }
     CompositionLocalProvider(LocalContentColor provides style.menu.panel.content) {
         Column(
             modifier = Modifier
                 .widthIn(min = maxOf(a = width, b = style.minWidth))
-                .width(IntrinsicSize.Max)
+                .naturalWidth()
                 .panel(style.menu.panel)
-                .onPreviewKeyEvent(keys::handle),
+                .onPreviewKeyEvent(handled),
             verticalArrangement = Arrangement.spacedBy(style.gap),
         ) {
             SearchField(
@@ -305,11 +311,12 @@ private fun <T> optionOf(
     item: T,
     isSelected: Boolean,
     label: (T) -> String,
-    onPick: () -> Unit,
+    onPick: (T) -> Unit,
 ): MenuEntry.Interactive = MenuEntry.Radio(
+    identity = MenuIdentity(group = null, value = item),
     label = label(item),
     isSelected = isSelected,
-    onSelect = onPick,
+    onSelect = { onPick(item) },
     isEnabled = true,
     isInset = false,
     isClosing = true,

@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,6 +44,8 @@ import com.davils.kiro.ui.components.field.isWrongInField
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.expandable
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.overlay.rememberOpening
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
@@ -97,7 +98,7 @@ public fun <T> NativeSelect(
     val placeholder = declared.placeholder ?: ComponentTexts.nativeSelect.placeholder.text()
     val options = entries.filterIsInstance<NativeSelectEntry.Option<T>>()
     val chosen = options.find { option -> option.value == selected }
-    var isOpen by remember { mutableStateOf(false) }
+    var isOpen by rememberOpening(isEnabled = enabled)
     var anchorWidth by remember { mutableIntStateOf(0) }
     val source = remember { MutableInteractionSource() }
     val isWrong = isWrongInField(isInvalid)
@@ -143,7 +144,7 @@ public fun <T> NativeSelect(
                 style = style.menu,
                 onSelect = { value ->
                     isOpen = false
-                    onSelectedChange(value)
+                    if (enabled) onSelectedChange(value)
                 },
                 onDismiss = { isOpen = false },
             )
@@ -169,7 +170,7 @@ private fun <T> steppingKeys(
     selected: T?,
     onSelectedChange: (T) -> Unit,
 ): Modifier = Modifier.onKeyEvent { event ->
-    val step = arrowSteps[event.key]?.takeIf { event.type == KeyEventType.KeyDown }
+    val step = arrowSteps[event.key]?.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
     val next = step?.let { delta -> stepFrom(options = options, index = indexOf(options, selected), delta = delta) }
     next?.let { index -> onSelectedChange(options[index].value) }
     step != null

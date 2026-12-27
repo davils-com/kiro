@@ -29,8 +29,9 @@ public interface MenubarScope {
      *
      * @param label the text of the trigger of the menu.
      * @param enabled whether the menu can be opened.
+     * @param key identifies the menu among the others while they change, or `null` to go by its label.
      * @param content declares the entries of the menu.
      * @since 1.0.0
      */
-    public fun menu(label: String, enabled: Boolean = true, content: MenuScope.() -> Unit)
+    public fun menu(label: String, enabled: Boolean = true, key: Any? = null, content: MenuScope.() -> Unit)
 }

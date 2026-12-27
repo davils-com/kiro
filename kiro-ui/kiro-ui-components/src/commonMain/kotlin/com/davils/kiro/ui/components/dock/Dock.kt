@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +34,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -42,6 +42,8 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.interaction.isLeaving
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
 import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
 import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
 import com.davils.kiro.ui.components.primitive.roving.rovingKeys
@@ -73,9 +75,10 @@ public fun Dock(
     content: DockScope.() -> Unit,
 ) {
     val entries = DockScopeImpl().apply(content).entries
+    val places = itemKeysOf(entries.map { entry -> entry?.key })
     val items = entries.filterNotNull()
     val enabled = items.map { item -> item.isEnabled }
-    val roving = rememberRovingFocus(count = items.size)
+    val roving = rememberRovingFocus(items.map { item -> item.key })
     val stop = rovingStop(preferred = roving.stop, isEnabled = enabled)
     val isMirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     val metrics = metricsOf(entries = entries, style = style)
@@ -100,17 +103,19 @@ public fun Dock(
     Layout(
         content = {
             entries.forEachIndexed { position, entry ->
-                if (entry == null) DockSeparator(style = style)
-                entry?.let { item ->
-                    val order = items.indexOf(item)
-                    DockItem(
-                        entry = item,
-                        scale = metrics.magnifier.scaleAt(metrics.distanceTo(index = position, pointer = pointer)),
-                        isTabbable = order == stop,
-                        style = style,
-                        modifier = roving.item(order),
-                        indicator = indicator,
-                    )
+                key(places[position]) {
+                    if (entry == null) DockSeparator(style = style)
+                    entry?.let { item ->
+                        val order = items.indexOf(item)
+                        DockItem(
+                            entry = item,
+                            scale = metrics.magnifier.scaleAt(metrics.distanceTo(index = position, pointer = pointer)),
+                            isTabbable = order == stop,
+                            style = style,
+                            modifier = roving.item(order),
+                            indicator = indicator,
+                        )
+                    }
                 }
             }
         },
@@ -129,7 +134,7 @@ private fun Modifier.trackingPointer(
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
-            val change = event.changes.firstOrNull()?.takeIf { event.type != PointerEventType.Exit }
+            val change = event.changes.firstOrNull()?.takeIf { !event.isLeaving() }
             onMove(change?.let { moved -> metrics.value.along(x = moved.position.x, isMirrored = isMirrored) })
         }
     }

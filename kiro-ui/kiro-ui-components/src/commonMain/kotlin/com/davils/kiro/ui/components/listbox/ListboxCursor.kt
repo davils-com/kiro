@@ -18,24 +18,50 @@ package com.davils.kiro.ui.components.listbox
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.davils.kiro.ui.components.primitive.item.ItemKey
+import com.davils.kiro.ui.components.primitive.item.ItemPlace
+
+private const val NOWHERE: Int = -1
 
 @Stable
 internal class ListboxCursor {
-    var focused: Int by mutableIntStateOf(-1)
+    private val held = ItemPlace()
+    private val asked = ItemPlace()
+    private val start = ItemPlace()
+    private var keys: List<ItemKey> = emptyList()
 
-    var requested: Int by mutableIntStateOf(-1)
+    val focused: Int get() = held.index ?: NOWHERE
+
+    var requested: Int? by asked::index
+
+    var anchor: Int? by start::index
 
     var typed: String by mutableStateOf("")
 
-    var anchor: Int = -1
+    var isInside: Boolean = false
 
-    fun focus(index: Int) {
-        focused = index
-        requested = index
+    fun bind(keys: List<ItemKey>, flags: List<Boolean>) {
+        val place = held.index
+        val isChanged = this.keys != keys
+        this.keys = keys
+        listOf(held, asked, start).forEach { bound -> bound.bind(keys) }
+        if (!isChanged || !isInside || place == null) return
+        (held.index ?: nearest(place = place, flags = flags))?.let(::focus)
     }
 
-    fun anchorOr(fallback: Int): Int = anchor.takeIf { index -> index >= 0 } ?: fallback
+    fun reach(index: Int) {
+        held.index = index
+    }
+
+    fun focus(index: Int) {
+        held.index = index
+        asked.index = index
+    }
+
+    private fun nearest(place: Int, flags: List<Boolean>): Int? {
+        val after = (place..flags.lastIndex).firstOrNull(flags::get)
+        return after ?: flags.lastIndexOf(element = true).takeIf { index -> index >= 0 }
+    }
 }

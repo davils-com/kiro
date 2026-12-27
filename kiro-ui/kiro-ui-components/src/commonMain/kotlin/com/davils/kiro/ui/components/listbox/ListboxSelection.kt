@@ -28,10 +28,13 @@ internal class ListboxSelection<T>(
         return setOf(values[index])
     }
 
-    fun range(anchor: Int, target: Int): Set<T> {
+    fun range(anchor: Int, target: Int, selected: Set<T> = emptySet()): Set<T> {
         val span = minOf(a = anchor, b = target)..maxOf(a = anchor, b = target)
-        return span.filter(flags::get).mapTo(LinkedHashSet(), values::get)
+        val taken = values.filterIndexed { index, value ->
+            (flags[index] && index in span) || (!flags[index] && value in selected)
+        }
+        return taken.toSet()
     }
 
-    fun all(): Set<T> = range(anchor = 0, target = values.lastIndex)
+    fun all(selected: Set<T> = emptySet()): Set<T> = range(anchor = 0, target = values.lastIndex, selected = selected)
 }

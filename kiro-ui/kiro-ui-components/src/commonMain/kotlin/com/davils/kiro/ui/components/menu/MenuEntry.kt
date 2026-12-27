@@ -21,6 +21,8 @@ import com.davils.kiro.ui.icons.IconGraphic
 
 @Immutable
 internal sealed interface MenuEntry {
+    val identity: Any
+
     @Immutable
     sealed interface Interactive : MenuEntry {
         val label: String
@@ -35,6 +37,7 @@ internal sealed interface MenuEntry {
 
     @Immutable
     data class Action(
+        override val identity: Any,
         override val label: String,
         val onClick: () -> Unit,
         override val isEnabled: Boolean,
@@ -46,6 +49,7 @@ internal sealed interface MenuEntry {
 
     @Immutable
     data class Check(
+        override val identity: Any,
         override val label: String,
         val isChecked: Boolean,
         val onCheckedChange: (Boolean) -> Unit,
@@ -57,6 +61,7 @@ internal sealed interface MenuEntry {
 
     @Immutable
     data class Radio(
+        override val identity: Any,
         override val label: String,
         val isSelected: Boolean,
         val onSelect: () -> Unit,
@@ -69,6 +74,7 @@ internal sealed interface MenuEntry {
 
     @Immutable
     data class Sub(
+        override val identity: Any,
         override val label: String,
         override val icon: IconGraphic?,
         override val isEnabled: Boolean,
@@ -78,8 +84,12 @@ internal sealed interface MenuEntry {
     ) : Interactive
 
     @Immutable
-    data class Label(val text: String, val isInset: Boolean) : MenuEntry
+    data class Label(val text: String, val isInset: Boolean) : MenuEntry {
+        override val identity: Any get() = text
+    }
 
     @Immutable
-    data object Separator : MenuEntry
+    data object Separator : MenuEntry {
+        override val identity: Any get() = this
+    }
 }

@@ -37,6 +37,7 @@ import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.menubar.Menubar
 import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 
 private const val BACKGROUND: String = "background"
@@ -134,8 +135,9 @@ class MenuDismissTest : FunSpec({
             isOpen shouldBe false
         }
 
-        test("keeps the menu when a click lands on a parent level") {
+        test("runs the entry of a parent level that is clicked and closes every level") {
             var isOpen by mutableStateOf(true)
+            val ran = mutableListOf<String>()
 
             runComposeUiTest {
                 setContent {
@@ -145,7 +147,7 @@ class MenuDismissTest : FunSpec({
                             onExpandedChange = { isOpen = it },
                             trigger = { Text("Open") },
                         ) {
-                            fileMenu()
+                            fileMenu(onNewTab = { ran += NEW_TAB })
                         }
                     }
                 }
@@ -159,6 +161,7 @@ class MenuDismissTest : FunSpec({
             }
 
             isOpen shouldBe false
+            ran shouldContainExactly listOf(NEW_TAB)
         }
     }
 })

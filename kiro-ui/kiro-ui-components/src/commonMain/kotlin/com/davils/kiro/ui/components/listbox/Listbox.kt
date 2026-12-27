@@ -21,7 +21,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -36,12 +35,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -56,6 +55,10 @@ import com.davils.kiro.ui.components.field.fieldControl
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.rememberFocusGate
+import com.davils.kiro.ui.components.primitive.item.ItemKey
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
+import com.davils.kiro.ui.components.primitive.item.rememberPerItem
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
@@ -63,6 +66,7 @@ import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.layout.naturalWidth
 import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kiro.ui.core.state.resolve
 import com.davils.kiro.ui.icons.Icon
@@ -111,10 +115,17 @@ public fun <T> Listbox(
         isMultiple = isMultiple,
         isEnabled = enabled,
     )
+    val places = itemKeysOf(model.options.map { option -> option.value })
     val cursor = remember { ListboxCursor() }
-    val requesters = remember(model.options.size) { List(model.options.size) { FocusRequester() } }
-    val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val keys = ListboxKeys(model = model, cursor = cursor, isReversed = isReversed, onSelect = onSelectedChange)
+    cursor.bind(keys = places, flags = model.flags)
+    val requesters = rememberPerItem(places) { FocusRequester() }
+    val keys = ListboxKeys(
+        model = model,
+        cursor = cursor,
+        selected = selected,
+        isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl,
+        onSelect = onSelectedChange,
+    )
     CursorEffects(cursor = cursor, requesters = requesters, reset = style.typeaheadReset)
     val tabbable = model.tabbable(focused = cursor.focused, selected = selected)
     val option: @Composable RowScope.(Int) -> Unit = { index ->
@@ -125,7 +136,7 @@ public fun <T> Listbox(
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(requesters[index])
-                .onFocusChanged { focus -> if (focus.isFocused) cursor.focused = index },
+                .onFocusChanged { focus -> if (focus.isFocused) cursor.reach(index) },
             indicator = scope.indicator,
             onSelect = {
                 cursor.anchor = index
@@ -134,10 +145,11 @@ public fun <T> Listbox(
         )
     }
     val frame = Modifier
-        .width(IntrinsicSize.Max)
+        .naturalWidth()
         .fieldControl()
         .selectableGroup()
         .semantics { collectionInfo = CollectionInfo(rowCount = model.grid.rowCount, columnCount = model.columns) }
+        .onFocusChanged { focus -> cursor.isInside = focus.hasFocus }
         .onPreviewKeyEvent(keys::handle)
         .surface(shape = style.shape, color = style.containerColor, border = style.border)
         .padding(style.padding)
@@ -145,16 +157,23 @@ public fun <T> Listbox(
         if (model.options.isEmpty()) EmptyOptions(style = style, content = scope.empty)
         model.sections.forEachIndexed { place, section ->
             section.label?.let { label -> GroupLabel(text = label, isFirst = place == 0, style = style) }
-            OptionRows(section = section, columns = model.columns, gap = style.gap, option = option)
+            OptionRows(
+                section = section,
+                places = places,
+                columns = model.columns,
+                gap = style.gap,
+                option = option,
+            )
         }
     }
 }
 
 @Composable
 private fun CursorEffects(cursor: ListboxCursor, requesters: List<FocusRequester>, reset: Duration) {
-    LaunchedEffect(cursor.requested) {
-        requesters.getOrNull(cursor.requested)?.requestFocus()
-        cursor.requested = -1
+    val requested = cursor.requested
+    LaunchedEffect(requested) {
+        requested?.let { index -> requesters.getOrNull(index)?.requestFocus() }
+        cursor.requested = null
     }
     LaunchedEffect(key1 = cursor.typed, key2 = reset) {
         if (cursor.typed.isNotEmpty()) {
@@ -167,14 +186,20 @@ private fun CursorEffects(cursor: ListboxCursor, requesters: List<FocusRequester
 @Composable
 private fun <T> OptionRows(
     section: ListboxSection<T>,
+    places: List<ItemKey>,
     columns: Int,
     gap: Dp,
     option: @Composable RowScope.(Int) -> Unit,
 ) {
     section.options.indices.chunked(columns).forEach { cells ->
-        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-            cells.forEach { cell -> option(section.start + cell) }
-            repeat(columns - cells.size) { Spacer(modifier = Modifier.weight(1f)) }
+        key(places[section.start + cells.first()]) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                cells.forEach { cell ->
+                    val index = section.start + cell
+                    key(places[index]) { option(index) }
+                }
+                repeat(columns - cells.size) { Spacer(modifier = Modifier.weight(1f)) }
+            }
         }
     }
 }
@@ -209,6 +234,7 @@ private fun <T> Option(
     indicator: (@Composable () -> Unit)?,
     onSelect: () -> Unit,
 ) {
+    val gate = rememberFocusGate()
     val source = remember { MutableInteractionSource() }
     val interaction = source.collectInteractionState(isDisabled = !state.isEnabled, isSelected = state.isSelected)
     val container by animateColor(
@@ -230,11 +256,11 @@ private fun <T> Option(
         .heightIn(min = style.optionHeight.scaledWithText())
         .surface(shape = style.optionShape, color = container)
         .then(outline)
-        .focusProperties { canFocus = state.isTabbable && state.isEnabled }
+        .then(gate.item(state.isTabbable && state.isEnabled))
         .hoverable(interactionSource = source, enabled = state.isEnabled)
         .pressableCursor(enabled = state.isEnabled)
         .focusAnchor()
-        .then(choosingOf(state = state, source = source, onSelect = onSelect))
+        .then(choosingOf(state = state, source = source, onSelect = gate.first(onSelect)))
         .padding(horizontal = style.optionPadding, vertical = style.optionVerticalPadding)
     Row(
         modifier = modifier.then(look),

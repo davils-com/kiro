@@ -39,6 +39,7 @@ chart:
 codeBlock:
   copy: نسخ
   copied: تم النسخ
+  more: 'عرض المزيد من الأسطر، المخفي: {$hidden :integer}'
 
 colorPicker:
   area: التشبع والسطوع
@@ -62,6 +63,9 @@ command:
   all: الكل
   empty: لم يتم العثور على نتائج.
   placeholder: اكتب أمرًا أو ابحث...
+
+contextMenu:
+  open: فتح قائمة السياق
 
 copyField:
   copy: نسخ
@@ -105,6 +109,9 @@ datePicker:
 
 dialog:
   close: إغلاق
+
+drawer:
+  resize: تغيير الارتفاع
 
 dropZone:
   title: أفلته هنا

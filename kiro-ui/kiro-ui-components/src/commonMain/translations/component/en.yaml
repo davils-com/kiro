@@ -51,6 +51,8 @@ codeBlock:
   copy: Copy
   # Shown right after a block of code was copied.
   copied: Copied
+  # The button below a long block of code that shows more of its lines.
+  more: 'Show more lines, {$hidden :integer} hidden'
 
 colorPicker:
   # The spoken name of the area of a color picker that sets the saturation and the brightness.
@@ -91,6 +93,10 @@ command:
   empty: No results found.
   # Shown in the empty field of the command palette.
   placeholder: Type a command or search...
+
+contextMenu:
+  # The spoken action of a screen reader that opens the context menu of an area.
+  open: Open the context menu
 
 copyField:
   # The spoken label of the button that copies a value to the clipboard.
@@ -165,6 +171,10 @@ datePicker:
 dialog:
   # The spoken label of the button that closes a dialog.
   close: Close
+
+drawer:
+  # The spoken label of the handle that changes the height of a drawer.
+  resize: Change the height
 
 dropZone:
   # The title of an area that takes what is dropped on it.

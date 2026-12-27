@@ -20,4 +20,9 @@ import androidx.compose.runtime.Immutable
 import com.davils.kiro.ui.components.menu.MenuEntry
 
 @Immutable
-internal data class MenubarMenu(val label: String, val isEnabled: Boolean, val entries: List<MenuEntry>)
+internal data class MenubarMenu(
+    val key: Any,
+    val label: String,
+    val isEnabled: Boolean,
+    val entries: List<MenuEntry>,
+)

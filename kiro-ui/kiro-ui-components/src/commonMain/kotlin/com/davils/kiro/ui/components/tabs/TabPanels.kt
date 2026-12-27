@@ -44,7 +44,7 @@ internal fun <T> panelsOf(
 @Composable
 private fun <T> TabPanel(entry: TabEntry<T>?, style: TabsStyle) {
     val content = entry?.content ?: return
-    CompositionLocalProvider(LocalTextStyle provides style.contentTextStyle, content = content)
+    key(entry.value) { CompositionLocalProvider(LocalTextStyle provides style.contentTextStyle, content = content) }
 }
 
 @Composable

@@ -28,9 +28,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -43,9 +42,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.menu.MenuController
-import com.davils.kiro.ui.components.menu.MenuNesting
 import com.davils.kiro.ui.components.menu.MenuPanel
+import com.davils.kiro.ui.components.menu.intent.pointerTracking
 import com.davils.kiro.ui.components.primitive.interaction.expandable
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
+import com.davils.kiro.ui.components.primitive.item.rememberPerItem
 import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
@@ -75,68 +76,99 @@ public fun Menubar(
     content: MenubarScope.() -> Unit,
 ) {
     val menus = MenubarScopeImpl().apply(content).menus
-    var open by remember { mutableStateOf<Int?>(null) }
-    var focused by remember { mutableStateOf<Int?>(null) }
-    var pointed by remember { mutableStateOf<Int?>(null) }
-    val controllers = remember(menus.size) { List(menus.size) { MenuController() } }
-    val requesters = remember(menus.size) { List(menus.size) { FocusRequester() } }
+    val keys = itemKeysOf(menus.map { menu -> menu.key })
+    val controllers = rememberPerItem(keys) { MenuController() }
+    val requesters = rememberPerItem(keys) { FocusRequester() }
+    val places = remember { MenubarPlaces() }
+    places.bind(keys = keys, menus = menus)
+    controllers.forEachIndexed { index, controller -> controller.bind(menus[index].entries) }
     val show = { index: Int? ->
-        index?.takeUnless { it == open }?.let { opening -> controllers[opening].reset() }
-        open = index
+        index?.takeUnless { it == places.open }?.let { opening -> controllers[opening].reset() }
+        places.open = index
     }
+    val switch = { index: Int -> if (places.open != null && menus[index].isEnabled) show(index) }
     val bar = MenubarKeys(
         menus = menus,
         controllers = controllers,
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl,
         state = MenubarState(
-            open = { open?.takeIf { index -> index in menus.indices } },
-            focused = { focused?.takeIf { index -> index in menus.indices } },
+            open = { places.open },
+            focused = { places.focused },
             onOpen = show,
-            onFocus = { index -> focused = index },
+            onFocus = { index -> places.focused = index },
         ),
     )
-    LaunchedEffect(focused) { focused?.let { index -> requesters.getOrNull(index)?.requestFocus() } }
+    MenubarFocus(places = places, controllers = controllers, requesters = requesters)
     Row(
         modifier = modifier.then(
             Modifier
                 .heightIn(min = style.height.scaledWithText())
                 .surface(shape = style.shape, color = Color.Transparent, border = style.border)
                 .padding(style.padding)
-                .onPreviewKeyEvent(bar::handle),
+                .onFocusChanged { state -> controllers.forEach { menu -> menu.press.follow(state.hasFocus) } }
+                .onPreviewKeyEvent(bar::handle)
+                .pointerTracking(onMove = { point -> if (places.track(point)) places.pointed?.let(switch) }),
         ),
         horizontalArrangement = Arrangement.spacedBy(style.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         menus.forEachIndexed { index, menu ->
-            Box {
-                MenubarTrigger(
+            key(keys[index]) {
+                MenubarItem(
                     menu = menu,
-                    isOpen = open == index,
+                    index = index,
+                    places = places,
+                    controller = controllers[index],
                     focusRequester = requesters[index],
                     style = style,
-                    onHover = { isOver ->
-                        pointed = pointed.after(index = index, isTaken = isOver)
-                        if (isOver && open != null && menu.isEnabled) show(index)
-                    },
-                    onFocus = { isFocused -> focused = focused.after(index = index, isTaken = isFocused) },
-                    onClick = { show(index.takeUnless { open == index }) },
-                )
-                MenubarContent(
-                    menu = menu,
-                    controller = controllers[index],
-                    isOpen = open == index,
-                    style = style,
-                    onDismiss = { if (open == index && pointed != index) show(null) },
-                    onCloseAll = { show(null) },
+                    onOpen = show,
+                    onSwitch = switch,
                 )
             }
         }
     }
 }
 
-private fun Int?.after(index: Int, isTaken: Boolean): Int? {
-    if (isTaken) return index
-    return this?.takeUnless { held -> held == index }
+@Composable
+private fun MenubarItem(
+    menu: MenubarMenu,
+    index: Int,
+    places: MenubarPlaces,
+    controller: MenuController,
+    focusRequester: FocusRequester,
+    style: MenubarStyle,
+    onOpen: (Int?) -> Unit,
+    onSwitch: (Int) -> Unit,
+) {
+    Box {
+        MenubarTrigger(
+            menu = menu,
+            isOpen = places.open == index,
+            focusRequester = focusRequester,
+            style = style,
+            onHover = { isOver ->
+                places.point(index = index, isOver = isOver)
+                if (isOver && places.pointed == index) onSwitch(index)
+            },
+            onFocus = { isFocused -> places.focus(index = index, isFocused = isFocused) },
+            onClick = { onOpen(index.takeUnless { places.open == index }) },
+        )
+        MenubarContent(
+            menu = menu,
+            controller = controller,
+            isOpen = places.open == index,
+            style = style,
+            onDismiss = { if (places.open == index && places.pointed != index) onOpen(null) },
+            onCloseAll = { onOpen(null) },
+        )
+    }
+}
+
+@Composable
+private fun MenubarFocus(places: MenubarPlaces, controllers: List<MenuController>, requesters: List<FocusRequester>) {
+    val open = places.open?.takeIf { index -> controllers[index].openSub == null }
+    val target = places.focused ?: open
+    LaunchedEffect(target) { target?.let { index -> requesters.getOrNull(index)?.requestFocus() } }
 }
 
 @Composable
@@ -162,7 +194,6 @@ private fun MenubarContent(
             style = style.menu,
             onCloseAll = onCloseAll,
             isFocusRequested = false,
-            nesting = MenuNesting(onOutside = onDismiss),
         )
     }
 }

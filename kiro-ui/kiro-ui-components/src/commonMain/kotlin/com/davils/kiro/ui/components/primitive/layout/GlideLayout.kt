@@ -24,6 +24,7 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import com.davils.kiro.ui.core.layout.fittingConstraints
 
 internal class GlideLayout(
     private val state: GlideState,
@@ -35,7 +36,7 @@ internal class GlideLayout(
         val width = constraints.maxWidth
             .takeIf { constraints.hasFixedWidth }
             ?: widest.coerceIn(minimumValue = constraints.minWidth, maximumValue = constraints.maxWidth)
-        val row = Constraints(minWidth = width, maxWidth = width)
+        val row = fittingConstraints(minWidth = width, maxWidth = width)
         val placeables = measurables.map { measurable -> measurable.measure(row) }
         val spacing = gap.roundToPx()
         var top = 0

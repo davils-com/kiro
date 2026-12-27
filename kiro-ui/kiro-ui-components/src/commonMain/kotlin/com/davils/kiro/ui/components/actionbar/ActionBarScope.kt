@@ -35,19 +35,23 @@ public interface ActionBarScope {
     /**
      * Declares a part that only shows something, such as a text of its own; the arrow keys pass it by.
      *
+     * @param key identifies the part among the others while they change, or `null` for a part that is known by its
+     * place.
      * @param content the part.
      * @since 1.0.0
      */
-    public fun content(content: @Composable () -> Unit)
+    public fun content(key: Any? = null, content: @Composable () -> Unit)
 
     /**
      * Declares an action of the bar, one stop of the arrow keys.
      *
      * @param enabled whether the action can take the focus; give it the value its button is enabled with.
+     * @param key identifies the action among the others while they change, or `null` for an action that is known by its
+     * place.
      * @param content the action, an ordinary button.
      * @since 1.0.0
      */
-    public fun action(enabled: Boolean = true, content: @Composable () -> Unit)
+    public fun action(enabled: Boolean = true, key: Any? = null, content: @Composable () -> Unit)
 
     /**
      * Declares a fine line that sets two groups of parts apart, an [ActionBarSeparator].

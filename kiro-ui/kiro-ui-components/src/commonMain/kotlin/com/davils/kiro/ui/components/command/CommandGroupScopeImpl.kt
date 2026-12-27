@@ -32,8 +32,10 @@ internal class CommandGroupScopeImpl : CommandGroupScope {
         shortcut: String?,
         keywords: List<String>,
         detail: String?,
+        key: Any?,
     ) {
         collected += CommandItem(
+            key = key ?: label,
             label = label,
             onSelect = onSelect,
             isEnabled = enabled,
@@ -48,9 +50,11 @@ internal class CommandGroupScopeImpl : CommandGroupScope {
         label: String,
         icon: IconGraphic?,
         keywords: List<String>,
+        key: Any?,
         content: CommandSectionsScope.() -> Unit,
     ) {
         collected += CommandItem(
+            key = key ?: label,
             label = label,
             onSelect = {},
             isEnabled = true,

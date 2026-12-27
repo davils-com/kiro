@@ -25,6 +25,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -40,6 +41,8 @@ import androidx.compose.ui.window.PopupProperties
 import com.davils.kiro.ui.components.field.OutsideField
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.focus.layerInput
+import com.davils.kiro.ui.core.layer.LocalOpenLayers
+import com.davils.kiro.ui.core.layer.openLayer
 import com.davils.kiro.ui.core.spacing.invoke
 
 private const val COLLISION_STEPS: Float = 1.25f
@@ -51,6 +54,7 @@ internal fun OverlayPopup(
     isFocusable: Boolean,
     onDismiss: () -> Unit,
     onEscape: () -> Unit = onDismiss,
+    isOutsideShared: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val presence = remember { MutableTransitionState(false) }
@@ -59,11 +63,13 @@ internal fun OverlayPopup(
     presence.targetState = isOpen
     val isShown = presence.currentState || presence.targetState
     if (!isShown) return
+    val layers = openLayer(isModal = false, isFocusable = isFocusable)
     val density = LocalDensity.current
     val gap = placement.sideOffset.takeOrElse { theme.spacing(steps = 1f) }
     val padding = placement.collisionPadding.takeOrElse { theme.spacing(steps = COLLISION_STEPS) }
     val physical = physicalSideOf(side = placement.side, isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
     val side = remember { mutableStateOf(physical) }
+    val room = remember { OverlayRoom() }
     val provider = with(density) {
         AnchorPositionProvider(
             side = placement.side,
@@ -72,6 +78,7 @@ internal fun OverlayPopup(
             alignOffset = placement.alignOffset.roundToPx(),
             padding = padding.roundToPx(),
             onSide = { placed -> side.value = placed },
+            onRoom = { height -> room.height = height },
         )
     }
     val motion = theme.motion
@@ -83,24 +90,35 @@ internal fun OverlayPopup(
     )
     Popup(
         popupPositionProvider = provider,
-        onDismissRequest = onDismiss,
-        properties = PopupProperties(focusable = isFocusable),
+        onDismissRequest = { if (isOpen) onDismiss() },
+        properties = propertiesOf(isFocusable = isFocusable, isOutsideShared = isOutsideShared),
     ) {
         val escape = Modifier.onKeyEvent { event ->
             val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
             if (isEscape) onEscape()
             isEscape
         }
-        Box(modifier = Modifier.layerInput().then(escape)) {
+        Box(modifier = Modifier.layerInput().inputGate(isClosed = !isOpen).then(escape)) {
             AnimatedVisibility(
                 visibleState = presence,
                 enter = transitions.enter,
                 exit = transitions.exit,
             ) {
                 key(openings.intValue) {
-                    CompositionLocalProvider(LocalOverlaySide provides side) { OutsideField(content) }
+                    CompositionLocalProvider(
+                        LocalOverlaySide provides side,
+                        LocalOverlayRoom provides room,
+                        LocalOpenLayers provides layers,
+                    ) { OutsideField(content) }
                 }
             }
         }
     }
 }
+
+@OptIn(ExperimentalComposeUiApi::class)
+private fun propertiesOf(isFocusable: Boolean, isOutsideShared: Boolean): PopupProperties = PopupProperties(
+    focusable = isFocusable,
+    dismissOnClickOutside = !isOutsideShared,
+    consumePointerInputOutside = isFocusable && !isOutsideShared,
+)

@@ -24,7 +24,12 @@ internal class MenubarScopeImpl : MenubarScope {
 
     val menus: List<MenubarMenu> get() = collected.toList()
 
-    override fun menu(label: String, enabled: Boolean, content: MenuScope.() -> Unit) {
-        collected += MenubarMenu(label = label, isEnabled = enabled, entries = MenuScopeImpl().apply(content).entries)
+    override fun menu(label: String, enabled: Boolean, key: Any?, content: MenuScope.() -> Unit) {
+        collected += MenubarMenu(
+            key = key ?: label,
+            label = label,
+            isEnabled = enabled,
+            entries = MenuScopeImpl().apply(content).entries,
+        )
     }
 }

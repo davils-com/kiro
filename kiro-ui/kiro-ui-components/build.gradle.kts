@@ -39,3 +39,7 @@ dependencies {
     commonMainApi(libs.kotlinx.datetime)
     jvmMainImplementation(libs.knot.platform)
 }
+
+configurations.matching { configuration -> configuration.name == "jvmUnitTestImplementation" }.configureEach {
+    dependencies.add(project.dependencies.create(project(":kiro-translation:kiro-translation-data")))
+}

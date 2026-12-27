@@ -35,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -43,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.rememberFocusGate
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -106,6 +106,7 @@ internal fun DockSeparator(style: DockStyle) {
 
 @Composable
 private fun DockButton(entry: DockEntry, scale: Float, isTabbable: Boolean, style: DockStyle, modifier: Modifier) {
+    val gate = rememberFocusGate()
     val source = remember { MutableInteractionSource() }
     val state = source.collectInteractionState(isDisabled = !entry.isEnabled)
     val fill by animateColor(targetValue = style.itemColors.resolve(state), animationSpec = style.colorAnimation)
@@ -114,7 +115,7 @@ private fun DockButton(entry: DockEntry, scale: Float, isTabbable: Boolean, styl
         indication = null,
         enabled = entry.isEnabled,
         role = Role.Button,
-        onClick = entry.onClick,
+        onClick = gate.first(entry.onClick),
     )
     val named = Modifier.semantics {
         contentDescription = entry.label
@@ -127,7 +128,7 @@ private fun DockButton(entry: DockEntry, scale: Float, isTabbable: Boolean, styl
                 .size(style.itemSize.scaledWithText() * scale)
                 .surface(shape = style.itemShape, color = fill)
                 .focusOutline(source = source, shape = style.itemShape)
-                .focusProperties { canFocus = isTabbable && entry.isEnabled }
+                .then(gate.item(isTabbable && entry.isEnabled))
                 .hoverable(interactionSource = source, enabled = entry.isEnabled)
                 .pressableCursor(enabled = entry.isEnabled)
                 .focusAnchor()

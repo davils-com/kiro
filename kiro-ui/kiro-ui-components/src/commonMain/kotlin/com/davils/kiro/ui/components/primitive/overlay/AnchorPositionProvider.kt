@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.PopupPositionProvider
 
+private const val LEAST_ROOM_SHARE: Int = 4
+
 internal class AnchorPositionProvider(
     private val side: Side,
     private val align: Align,
@@ -29,6 +31,7 @@ internal class AnchorPositionProvider(
     private val alignOffset: Int,
     private val padding: Int,
     private val onSide: (Physical) -> Unit = {},
+    private val onRoom: (Int) -> Unit = {},
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -39,6 +42,7 @@ internal class AnchorPositionProvider(
         val isRtl = layoutDirection == LayoutDirection.Rtl
         val physical = physicalSideOf(side = side, isRtl = isRtl)
         val isVertical = physical == Physical.Top || physical == Physical.Bottom
+        onRoom(roomOf(anchor = anchorBounds, window = windowSize, isVertical = isVertical))
         if (isVertical) {
             return vertical(
                 anchor = anchorBounds,
@@ -49,6 +53,14 @@ internal class AnchorPositionProvider(
             )
         }
         return horizontal(anchor = anchorBounds, window = windowSize, size = popupContentSize, physical = physical)
+    }
+
+    private fun roomOf(anchor: IntRect, window: IntSize, isVertical: Boolean): Int {
+        val whole = (window.height - padding * 2).coerceAtLeast(minimumValue = 0)
+        val below = window.height - padding - anchor.bottom - sideOffset
+        val above = anchor.top - sideOffset - padding
+        val beside = maxOf(a = below, b = above)
+        return beside.takeIf { room -> isVertical && room >= window.height / LEAST_ROOM_SHARE } ?: whole
     }
 
     private fun vertical(

@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.core.layout.fittingConstraints
 
 internal class EdgeLayout(
     private val orientation: Orientation,
@@ -61,9 +62,10 @@ internal class EdgeLayout(
             .maxOfOrNull { measurable -> measurable.minIntrinsicHeight(Constraints.Infinity) }
             ?.coerceIn(minimumValue = constraints.minHeight, maximumValue = constraints.maxHeight)
             ?: constraints.minHeight
-        val share = ((constraints.maxWidth - gaps) / measurables.size.coerceAtLeast(minimumValue = 1))
+        val room = (constraints.maxWidth - gaps).coerceAtLeast(minimumValue = 0)
+        val share = (room / measurables.size.coerceAtLeast(minimumValue = 1))
             .takeIf { constraints.hasFixedWidth }
-        val segment = Constraints(
+        val segment = fittingConstraints(
             minWidth = share ?: 0,
             maxWidth = share ?: Constraints.Infinity,
             minHeight = height,
@@ -77,7 +79,7 @@ internal class EdgeLayout(
         val width = constraints.maxWidth
             .takeIf { constraints.hasFixedWidth }
             ?: widest.coerceIn(minimumValue = constraints.minWidth, maximumValue = constraints.maxWidth)
-        val segment = Constraints(minWidth = width, maxWidth = width)
+        val segment = fittingConstraints(minWidth = width, maxWidth = width)
         return measurables.map { measurable -> measurable.measure(segment) }
     }
 

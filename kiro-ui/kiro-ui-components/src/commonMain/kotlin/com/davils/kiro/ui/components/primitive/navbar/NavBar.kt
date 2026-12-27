@@ -27,12 +27,12 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -47,6 +47,7 @@ import com.davils.kiro.ui.components.primitive.indicator.slidingIndicator
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.rememberFocusGate
 import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
 import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
 import com.davils.kiro.ui.components.primitive.roving.rovingKeys
@@ -74,7 +75,7 @@ internal fun <T> NavBar(
     val chosen = entries.indexOfFirst { entry -> entry.value == selected }
     val enabled = entries.map { entry -> entry.isEnabled }
     val stop = rovingStop(preferred = chosen, isEnabled = enabled)
-    val roving = rememberRovingFocus(count = entries.size)
+    val roving = rememberRovingFocus(entries.map { entry -> entry.value })
     val edges = remember { mutableStateOf(emptyList<IndicatorEdges>()) }
     val keys = Modifier.rovingKeys(
         orientation = orientation,
@@ -102,14 +103,16 @@ internal fun <T> NavBar(
     Layout(
         content = {
             entries.forEachIndexed { index, entry ->
-                NavBarItem(
-                    entry = entry,
-                    isSelected = index == chosen,
-                    isTabbable = index == stop,
-                    look = look,
-                    modifier = roving.item(index),
-                    onSelect = { onSelectedChange(entry.value) },
-                )
+                key(roving.keys[index]) {
+                    NavBarItem(
+                        entry = entry,
+                        isSelected = index == chosen,
+                        isTabbable = index == stop,
+                        look = look,
+                        modifier = roving.item(index),
+                        onSelect = { onSelectedChange(entry.value) },
+                    )
+                }
             }
         },
         modifier = modifier.then(track),
@@ -128,6 +131,7 @@ private fun <T> NavBarItem(
     modifier: Modifier,
     onSelect: () -> Unit,
 ) {
+    val gate = rememberFocusGate()
     val source = remember { MutableInteractionSource() }
     val state = source.collectInteractionState(isDisabled = !entry.isEnabled, isSelected = isSelected)
     val content by animateColor(targetValue = look.content.resolve(state), animationSpec = look.colorAnimation)
@@ -142,7 +146,7 @@ private fun <T> NavBarItem(
         indication = null,
         enabled = entry.isEnabled,
         role = Role.Tab,
-        onClick = onSelect,
+        onClick = gate.first(onSelect),
     )
     val described = entry.description?.let { text -> Modifier.semantics { contentDescription = text } } ?: Modifier
     Box(
@@ -153,7 +157,7 @@ private fun <T> NavBarItem(
                 .widthIn(min = look.itemMinWidth.scaledWithText())
                 .surface(shape = look.itemShape, color = hover)
                 .focusOutline(source = source, shape = look.itemShape)
-                .focusProperties { canFocus = isTabbable && entry.isEnabled }
+                .then(gate.item(isTabbable && entry.isEnabled))
                 .hoverable(interactionSource = source, enabled = entry.isEnabled)
                 .pressableCursor(enabled = entry.isEnabled)
                 .focusAnchor()

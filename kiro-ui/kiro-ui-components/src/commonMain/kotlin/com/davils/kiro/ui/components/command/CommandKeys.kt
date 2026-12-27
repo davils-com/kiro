@@ -32,7 +32,7 @@ internal class CommandKeys(
     private val menu: MenuKeys,
 ) {
     fun handle(event: KeyEvent): Boolean {
-        if (event.type != KeyEventType.KeyDown) return false
+        if (event.type != KeyEventType.KeyDown) return menu.handle(event)
         return switchTab(event) || back(event) || menu.handle(event)
     }
 

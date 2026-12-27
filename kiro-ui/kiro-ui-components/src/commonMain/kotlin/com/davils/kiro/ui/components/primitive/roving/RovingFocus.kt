@@ -19,72 +19,100 @@ package com.davils.kiro.ui.components.primitive.roving
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import com.davils.kiro.ui.components.primitive.item.ItemKey
+import com.davils.kiro.ui.components.primitive.item.ItemPlace
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
+import com.davils.kiro.ui.components.primitive.item.rememberPerItem
+
+private const val NOWHERE: Int = -1
 
 @Stable
-internal class RovingFocus(count: Int) {
-    private val requesters: List<FocusRequester> = List(count) { FocusRequester() }
+internal class RovingFocus {
+    private val reached = ItemPlace()
+    private val asked = ItemPlace()
+    private val rest = ItemPlace()
+    private val touched = ItemPlace()
+    private var holder: ItemKey? = null
+    private var shown: Int = NOWHERE
+    private var requesters: List<FocusRequester> = emptyList()
 
-    private var holder: Int = -1
-
-    private var shown: Int = -1
-
-    var focused: Int by mutableIntStateOf(-1)
+    var keys: List<ItemKey> = emptyList()
         private set
 
-    var pending: Int by mutableIntStateOf(-1)
-        private set
+    val focused: Int get() = reached.index ?: NOWHERE
 
-    var stop: Int by mutableIntStateOf(-1)
-        private set
+    val pending: Int get() = asked.index ?: NOWHERE
+
+    val stop: Int get() = rest.index ?: NOWHERE
+
+    val pressed: Int get() = touched.index ?: NOWHERE
+
+    fun bind(keys: List<ItemKey>, requesters: List<FocusRequester>) {
+        this.keys = keys
+        this.requesters = requesters
+        listOf(reached, asked, rest, touched).forEach { place -> place.bind(keys) }
+    }
 
     fun ask(index: Int) {
-        pending = index
+        asked.index = index
     }
 
     fun moveTo(index: Int) {
-        stop = index
-        pending = index
+        rest.index = index
+        asked.index = index
     }
 
-    fun item(index: Int): Modifier = Modifier
-        .focusRequester(requesters[index])
-        .onFocusChanged { focus -> follow(index = index, isHeld = focus.hasFocus) }
+    fun press(index: Int) {
+        touched.index = index
+        rest.index = index
+    }
+
+    fun item(index: Int): Modifier {
+        val key = keys[index]
+        return Modifier
+            .focusRequester(requesters[index])
+            .onFocusChanged { focus -> follow(key = key, isHeld = focus.hasFocus) }
+    }
 
     fun settle(stop: Int) {
         if (pending != stop || stop !in requesters.indices) return
         requesters[stop].requestFocus()
-        pending = -1
+        asked.index = null
     }
 
     fun show(stop: Int) {
         shown = stop
+        if (pressed != stop) touched.index = null
     }
 
-    private fun follow(index: Int, isHeld: Boolean) {
-        if (isHeld) reach(index)
-        val isLeft = !isHeld && holder == index
+    private fun follow(key: ItemKey, isHeld: Boolean) {
+        if (isHeld) reach(key)
+        val isLeft = !isHeld && holder == key
         if (!isLeft) return
-        holder = -1
-        if (pending != shown) pending = -1
+        holder = null
+        if (pending != shown) asked.index = null
     }
 
-    private fun reach(index: Int) {
-        holder = index
-        focused = index
-        stop = index
+    private fun reach(key: ItemKey) {
+        holder = key
+        reached.index = keys.indexOf(key)
+        rest.index = reached.index
     }
 }
 
 @Composable
-internal fun rememberRovingFocus(count: Int): RovingFocus = remember(count) { RovingFocus(count) }
+internal fun rememberRovingFocus(values: List<Any?>): RovingFocus {
+    val keys = itemKeysOf(values)
+    val requesters = rememberPerItem(keys) { FocusRequester() }
+    val roving = remember { RovingFocus() }
+    roving.bind(keys = keys, requesters = requesters)
+    return roving
+}
 
 @Composable
 internal fun RovingFocusEffect(roving: RovingFocus, stop: Int) {

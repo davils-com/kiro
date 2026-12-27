@@ -18,16 +18,12 @@ package com.davils.kiro.ui.components.togglegroup
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -39,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.buttongroup.GroupItem
 import com.davils.kiro.ui.components.buttongroup.LocalGroupItem
+import com.davils.kiro.ui.components.primitive.item.ItemPlace
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
+import com.davils.kiro.ui.components.primitive.item.rememberPerItem
 import com.davils.kiro.ui.components.primitive.roving.rovingKeys
 import com.davils.kiro.ui.components.primitive.selection.toggledIn
 import com.davils.kiro.ui.components.toggle.Toggle
@@ -47,6 +46,7 @@ import com.davils.kiro.ui.components.toggle.ToggleStyle
 import com.davils.kiro.ui.components.toggle.ToggleVariant
 import com.davils.kiro.ui.components.toggle.defaultToggleStyle
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.layout.naturalWidth
 import com.davils.kiro.ui.core.spacing.invoke
 
 /**
@@ -81,13 +81,15 @@ public fun <T> ToggleGroup(
     val isJoined = style.spacing == 0.dp
     val itemStyle = itemStyleOf(style = style, isJoined = isJoined)
     val stretch = stretchOf(orientation)
-    val requesters = remember(entries.size) { List(entries.size) { FocusRequester() } }
-    var focused by remember { mutableIntStateOf(0) }
+    val places = itemKeysOf(entries.map { entry -> entry.value })
+    val requesters = rememberPerItem(places) { FocusRequester() }
+    val focused = remember { ItemPlace() }
+    focused.bind(places)
     val keys = Modifier.rovingKeys(
         orientation = orientation,
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl,
         isEnabled = { entries.map { entry -> entry.isEnabled } },
-        current = { focused },
+        current = { focused.index ?: 0 },
         onTarget = { index -> requesters[index].requestFocus() },
     )
     val items: @Composable () -> Unit = {
@@ -98,22 +100,24 @@ public fun <T> ToggleGroup(
                 isLast = index == entries.lastIndex,
                 radius = style.radius,
             )
-            CompositionLocalProvider(LocalGroupItem provides position.takeIf { isJoined }) {
-                val roving = stretch
-                    .focusRequester(requesters[index])
-                    .onFocusChanged { focus -> if (focus.isFocused) focused = index }
-                Toggle(
-                    pressed = entry.value in selected,
-                    onPressedChange = {
-                        onSelectedChange(
-                            toggledIn(selected = selected, value = entry.value, isMultiple = isMultiple),
-                        )
-                    },
-                    modifier = entry.modifier.then(roving),
-                    enabled = entry.isEnabled,
-                    style = itemStyle,
-                    content = entry.content,
-                )
+            key(places[index]) {
+                CompositionLocalProvider(LocalGroupItem provides position.takeIf { isJoined }) {
+                    val roving = stretch
+                        .focusRequester(requesters[index])
+                        .onFocusChanged { focus -> if (focus.isFocused) focused.index = index }
+                    Toggle(
+                        pressed = entry.value in selected,
+                        onPressedChange = {
+                            onSelectedChange(
+                                toggledIn(selected = selected, value = entry.value, isMultiple = isMultiple),
+                            )
+                        },
+                        modifier = entry.modifier.then(roving),
+                        enabled = entry.isEnabled,
+                        style = itemStyle,
+                        content = entry.content,
+                    )
+                }
             }
         }
     }
@@ -128,10 +132,7 @@ public fun <T> ToggleGroup(
         }
 
         Orientation.Vertical -> {
-            Column(
-                modifier = modifier.width(IntrinsicSize.Max).then(keys),
-                verticalArrangement = arranged,
-            ) { items() }
+            Column(modifier = modifier.naturalWidth().then(keys), verticalArrangement = arranged) { items() }
         }
     }
 }

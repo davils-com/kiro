@@ -21,6 +21,7 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 internal class DockEntry(
+    val key: Any,
     val label: String,
     val isActive: Boolean,
     val isEnabled: Boolean,

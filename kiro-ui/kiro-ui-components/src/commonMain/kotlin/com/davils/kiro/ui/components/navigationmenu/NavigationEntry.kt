@@ -24,6 +24,7 @@ import com.davils.kiro.ui.components.menu.MenuEntry
 
 @Immutable
 internal data class NavigationEntry(
+    val key: Any,
     val label: String,
     val content: (@Composable ColumnScope.() -> Unit)?,
     val onClick: (() -> Unit)?,

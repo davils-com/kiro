@@ -27,8 +27,10 @@ public interface ButtonGroupScope {
     /**
      * Adds an item to the group, after the items added before it.
      *
+     * @param key identifies the item among the others while they change, or `null` for an item that is known by its
+     * place.
      * @param content the item, such as a button, a toggle or a [ButtonGroupText].
      * @since 1.0.0
      */
-    public fun item(content: @Composable () -> Unit)
+    public fun item(key: Any? = null, content: @Composable () -> Unit)
 }

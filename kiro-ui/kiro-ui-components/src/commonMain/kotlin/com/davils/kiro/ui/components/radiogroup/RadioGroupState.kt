@@ -24,5 +24,5 @@ internal class RadioGroupState<T>(
     val onSelect: (T) -> Unit,
     val isEnabled: Boolean,
     val isInvalid: Boolean,
-    val registry: RadioRegistry<T>,
+    val registry: RadioRegistry,
 ) : RadioGroupScope<T>

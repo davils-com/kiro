@@ -33,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import com.davils.kiro.ui.core.content.LocalContentColor
 import com.davils.kiro.ui.core.content.LocalTextStyle
+import com.davils.kiro.ui.core.layout.boundedNaturalSize
 
 private const val SHIMMER_SPAN: Float = 600f
 private const val SHIMMER_BAND: Float = 120f
@@ -60,7 +61,7 @@ internal fun ShimmerText(
     )
     BasicText(
         text = text,
-        modifier = modifier,
+        modifier = modifier.boundedNaturalSize(),
         style = style.copy(brush = brush),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

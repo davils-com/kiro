@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.components.select
 
 import com.davils.kiro.ui.components.menu.MenuEntry
+import com.davils.kiro.ui.components.menu.MenuIdentity
 
 internal class SelectScopeImpl<T>(private val selected: T?, private val onSelect: (T) -> Unit) : SelectScope<T> {
     private val collected = mutableListOf<MenuEntry>()
@@ -36,6 +37,7 @@ internal class SelectScopeImpl<T>(private val selected: T?, private val onSelect
     override fun option(value: T, label: String, enabled: Boolean) {
         labels[value] = label
         collected += MenuEntry.Radio(
+            identity = MenuIdentity(group = null, value = value),
             label = label,
             isSelected = value == selected,
             onSelect = { onSelect(value) },

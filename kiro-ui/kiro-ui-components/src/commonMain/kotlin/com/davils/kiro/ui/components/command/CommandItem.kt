@@ -21,6 +21,7 @@ import com.davils.kiro.ui.icons.IconGraphic
 
 @Immutable
 internal data class CommandItem(
+    val key: Any,
     val label: String,
     val onSelect: () -> Unit,
     val isEnabled: Boolean,

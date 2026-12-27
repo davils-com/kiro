@@ -31,6 +31,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.pressChord
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
@@ -109,6 +110,9 @@ class MenubarTest : FunSpec({
 
                 val file = onNodeWithText(FILE)
                 file.requestFocus()
+                file.pressChord(Key.DirectionRight)
+                waitForIdle()
+                file.assertIsFocused()
                 file.performKeyInput { pressKey(Key.DirectionRight) }
                 waitForIdle()
                 val edit = onNodeWithText(EDIT)

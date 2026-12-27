@@ -19,17 +19,18 @@ package com.davils.kiro.ui.components.listbox
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 
 internal class ListboxKeys<T>(
     private val model: ListboxModel<T>,
     private val cursor: ListboxCursor,
+    private val selected: Set<T>,
     private val isReversed: Boolean,
     private val onSelect: (Set<T>) -> Unit,
 ) {
@@ -45,12 +46,13 @@ internal class ListboxKeys<T>(
     private fun selectAll(event: KeyEvent): Boolean {
         val isCommand = event.isCtrlPressed || event.isMetaPressed
         val isAll = isCommand && event.key == Key.A && selection.isMultiple
-        if (isAll) onSelect(selection.all())
+        if (isAll && model.options.isNotEmpty()) onSelect(selection.all(selected))
         return isAll
     }
 
     private fun move(event: KeyEvent): Boolean {
-        val move = listboxMoveOf(key = event.key, isGrid = grid.isGrid, isReversed = isReversed) ?: return false
+        val wanted = listboxMoveOf(key = event.key, isGrid = grid.isGrid, isReversed = isReversed)
+        val move = wanted?.takeUnless { event.isChord } ?: return false
         val target = grid.target(move = move, current = cursor.focused)
         target?.let { index -> moveTo(target = index, isExtending = event.isShiftPressed && selection.isMultiple) }
         return true
@@ -58,16 +60,16 @@ internal class ListboxKeys<T>(
 
     private fun moveTo(target: Int, isExtending: Boolean) {
         if (isExtending) {
-            cursor.anchor = cursor.anchorOr(fallback = cursor.focused.coerceAtLeast(minimumValue = 0))
-            onSelect(selection.range(anchor = cursor.anchor, target = target))
+            val anchor = cursor.anchor ?: cursor.focused.coerceAtLeast(minimumValue = 0)
+            cursor.anchor = anchor
+            onSelect(selection.range(anchor = anchor, target = target, selected = selected))
         }
         if (!isExtending) cursor.anchor = target
         cursor.focus(target)
     }
 
     private fun type(event: KeyEvent): Boolean {
-        val isCommand = event.isCtrlPressed || event.isMetaPressed || event.isAltPressed
-        val char = event.utf16CodePoint.toChar().takeIf { typed -> typed.isLetterOrDigit() && !isCommand }
+        val char = event.utf16CodePoint.toChar().takeIf { typed -> typed.isLetterOrDigit() && !event.isChord }
             ?: return false
         cursor.typed += char
         val target = model.typeahead.target(typed = cursor.typed, current = cursor.focused)

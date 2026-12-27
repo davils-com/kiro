@@ -32,6 +32,7 @@ public interface DockScope {
      * @param onClick called when the item is pressed.
      * @param isActive whether the item is marked with a dot, such as an application that runs.
      * @param enabled whether the item can be pressed and focused.
+     * @param key identifies the item among the others while they change, or `null` to go by its label.
      * @param icon the icon of the item, which grows with it; give it no description, the label names the item.
      * @since 1.0.0
      */
@@ -40,6 +41,7 @@ public interface DockScope {
         onClick: () -> Unit,
         isActive: Boolean = false,
         enabled: Boolean = true,
+        key: Any? = null,
         icon: @Composable () -> Unit,
     )
 

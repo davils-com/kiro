@@ -22,15 +22,15 @@ import com.davils.kiro.ui.core.accessibility.LocalAnnouncer
 import com.davils.kiro.ui.core.accessibility.Urgency
 
 @Composable
-internal fun HighlightAnnouncement(entries: List<MenuEntry>, controller: MenuController) {
-    val entry = controller.highlighted?.let(entries::getOrNull) as? MenuEntry.Interactive
-    HighlightAnnouncement(text = entry?.label, isPointed = controller.isPointed)
+internal fun HighlightAnnouncement(controller: MenuController) {
+    val entry = controller.highlighted?.let(controller.entries::getOrNull) as? MenuEntry.Interactive
+    HighlightAnnouncement(text = entry?.label, isPointed = controller.isPointed, subject = controller.highlightedKey)
 }
 
 @Composable
-internal fun HighlightAnnouncement(text: String?, isPointed: Boolean) {
+internal fun HighlightAnnouncement(text: String?, isPointed: Boolean, subject: Any? = null) {
     val announcer = LocalAnnouncer.current
-    LaunchedEffect(text, isPointed) {
+    LaunchedEffect(key1 = text, key2 = isPointed, key3 = subject) {
         if (!isPointed) text?.let { label -> announcer.announce(text = label, urgency = Urgency.Assertive) }
     }
 }

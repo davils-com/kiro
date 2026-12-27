@@ -17,37 +17,33 @@
 package com.davils.kiro.ui.components.primitive.overlay
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.davils.kiro.ui.components.primitive.slot.Held
+import com.davils.kiro.ui.components.primitive.slot.Slot
 
 internal val LocalPane = staticCompositionLocalOf<PaneBond?> { null }
 
 @Stable
 internal class PaneBond {
-    var title: String? by mutableStateOf(null)
-    var description: String? by mutableStateOf(null)
+    val titles: Slot<String> = Slot()
+    val descriptions: Slot<String> = Slot()
 
-    override fun toString(): String = "PaneBond(isTitled=${title != null})"
+    val title: String? get() = titles.current
+
+    val description: String? get() = descriptions.current
+
+    override fun toString(): String = "PaneBond(isTitled=${titles.isTaken})"
 }
 
 @Composable
 internal fun PaneTitle(text: String) {
-    val pane = LocalPane.current ?: return
-    DisposableEffect(pane, text) {
-        pane.title = text
-        onDispose { pane.title = null }
-    }
+    Held(slot = LocalPane.current?.titles, value = text)
 }
 
 @Composable
 internal fun PaneDescription(text: String) {
-    val pane = LocalPane.current ?: return
-    DisposableEffect(pane, text) {
-        pane.description = text
-        onDispose { pane.description = null }
-    }
+    Held(slot = LocalPane.current?.descriptions, value = text)
 }

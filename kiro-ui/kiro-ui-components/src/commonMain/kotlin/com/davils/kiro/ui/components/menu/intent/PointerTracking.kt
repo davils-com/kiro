@@ -16,11 +16,25 @@
 
 package com.davils.kiro.ui.components.menu.intent
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+
+@Composable
+internal fun Modifier.pointerTracking(onMove: (Offset) -> Unit): Modifier {
+    val coordinates = remember { PanelCoordinates() }
+    val follow by rememberUpdatedState(onMove)
+    val move = remember { { point: Offset -> follow(point) } }
+    return onGloballyPositioned { layout -> coordinates.layout = layout }
+        .pointerTracking(coordinates = coordinates, onMove = move)
+}
 
 internal fun Modifier.pointerTracking(coordinates: PanelCoordinates, onMove: (Offset) -> Unit): Modifier =
     pointerInput(coordinates, onMove) {

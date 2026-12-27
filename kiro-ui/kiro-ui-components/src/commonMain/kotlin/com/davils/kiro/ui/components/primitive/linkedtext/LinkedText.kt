@@ -23,12 +23,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Shape
@@ -46,9 +46,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.Constraints
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
 import com.davils.kiro.ui.core.focus.focusAnchor
+import com.davils.kiro.ui.core.layout.boundedNaturalSize
+import com.davils.kiro.ui.core.layout.fittingConstraints
 import com.davils.kiro.ui.core.state.pressableCursor
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.math.roundToInt
@@ -74,19 +75,17 @@ public fun LinkedText(
     modifier: Modifier = Modifier,
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
 ) {
-    var measured by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val current = measured?.takeIf { result -> result.layoutInput.text == text }
+    val measured = remember { mutableStateOf<TextLayoutResult?>(null) }
     Layout(
         content = {
             BasicText(
                 text = text,
+                modifier = Modifier.boundedNaturalSize(),
                 style = style,
-                onTextLayout = { result -> measured = result },
+                onTextLayout = { result -> measured.value = result },
                 inlineContent = inlineContent,
             )
-            links.forEachIndexed { index, link ->
-                key(index) { Link(link = link, segments = current.segmentsOf(link), shape = linkShape) }
-            }
+            if (links.isNotEmpty()) Links(text = text, links = links, measured = measured, shape = linkShape)
         },
         modifier = modifier,
     ) { measurables, constraints ->
@@ -99,6 +98,14 @@ public fun LinkedText(
                 placeable.place(x = bounds.left.roundToInt(), y = bounds.top.roundToInt())
             }
         }
+    }
+}
+
+@Composable
+private fun Links(text: AnnotatedString, links: List<TextLink>, measured: State<TextLayoutResult?>, shape: Shape) {
+    val current = measured.value?.takeIf { result -> result.layoutInput.text == text }
+    links.forEachIndexed { index, link ->
+        key(index) { Link(link = link, segments = current.segmentsOf(link), shape = shape) }
     }
 }
 
@@ -124,7 +131,9 @@ private fun Link(link: TextLink, segments: List<Rect>, shape: Shape) {
 
 private fun overlayOf(measurable: Measurable): Pair<Placeable, Rect> {
     val bounds = measurable.layoutId as? Rect ?: Rect.Zero
-    val size = Constraints.fixed(width = bounds.width.roundToInt(), height = bounds.height.roundToInt())
+    val width = bounds.width.roundToInt()
+    val height = bounds.height.roundToInt()
+    val size = fittingConstraints(minWidth = width, maxWidth = width, minHeight = height, maxHeight = height)
     return measurable.measure(size) to bounds
 }
 

@@ -19,9 +19,10 @@ package com.davils.kiro.ui.components.primitive.roving
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 
 internal fun Modifier.rovingKeys(
     orientation: Orientation,
@@ -29,9 +30,9 @@ internal fun Modifier.rovingKeys(
     isEnabled: () -> List<Boolean>,
     current: () -> Int,
     onTarget: (Int) -> Unit,
-): Modifier = onPreviewKeyEvent { event ->
+): Modifier = onKeyEvent { event ->
     val move = rovingMoveOf(key = event.key, orientation = orientation, isReversed = isReversed)
-        ?.takeIf { event.type == KeyEventType.KeyDown }
+        ?.takeIf { event.type == KeyEventType.KeyDown && !event.isChord }
     val target = move?.let { step ->
         rovingTarget(move = step, current = maxOf(a = current(), b = 0), isEnabled = isEnabled())
     }

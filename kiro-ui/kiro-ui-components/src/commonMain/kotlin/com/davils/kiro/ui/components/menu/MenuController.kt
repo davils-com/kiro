@@ -21,44 +21,68 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import com.davils.kiro.ui.components.menu.intent.isInSafeArea
+import com.davils.kiro.ui.components.menu.intent.MenuPointer
+import com.davils.kiro.ui.components.primitive.item.ItemKey
+import com.davils.kiro.ui.components.primitive.item.ItemPlace
+import com.davils.kiro.ui.components.primitive.item.KeyPress
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
 
 @Stable
 internal class MenuController {
-    private var marked: Int? by mutableStateOf(null)
+    private val marked = ItemPlace()
+    private val opened = ItemPlace()
+    private val wanted = ItemPlace()
+    private val waiting = ItemPlace()
+    private val hovered = ItemPlace()
+
+    val pointer = MenuPointer()
+    val press = KeyPress()
+
+    var entries: List<MenuEntry> = emptyList()
+        private set
+
+    var keys: List<ItemKey> = emptyList()
+        private set
 
     var isPointed: Boolean by mutableStateOf(false)
         private set
 
+    var isSpent: Boolean by mutableStateOf(false)
+        private set
+
     var highlighted: Int?
-        get() = marked
+        get() = marked.index
         set(value) {
             isPointed = false
-            marked = value
+            marked.index = value
+            wanted.index = opened.index
+            pointer.rest()
         }
 
-    var openSub: Int? by mutableStateOf(null)
-        private set
+    val highlightedKey: ItemKey? get() = marked.key
 
-    var wantedSub: Int? by mutableStateOf(null)
-        private set
+    val openSub: Int? get() = opened.index
 
-    var deferred: Int? by mutableStateOf(null)
-        private set
+    val wantedSub: Int? get() = wanted.index
 
-    var subBounds: Rect? = null
+    val deferred: Int? get() = waiting.index
 
-    private var pointer: Offset? = null
-    private var anchor: Offset? = null
+    fun bind(entries: List<MenuEntry>) {
+        val current = itemKeysOf(entries.map { entry -> entry.identity })
+        if (keys.isNotEmpty() && current != keys) pointer.rest()
+        this.entries = entries
+        keys = current
+        listOf(marked, waiting, hovered).forEach { place -> place.bind(current) }
+        listOf(opened, wanted).forEach { place -> place.bind(keys = current, isKept = ::isOpenable) }
+    }
 
-    fun activate(entries: List<MenuEntry>, index: Int, onCloseAll: () -> Unit) {
+    fun activate(index: Int, onCloseAll: () -> Unit) {
         val entry = entries.getOrNull(index) as? MenuEntry.Interactive ?: return
-        if (!entry.isEnabled) return
+        if (!entry.isEnabled || isSpent) return
         when (entry) {
             is MenuEntry.Action -> {
                 entry.onClick()
-                onCloseAll()
+                finish(onCloseAll)
             }
 
             is MenuEntry.Check -> {
@@ -67,7 +91,7 @@ internal class MenuController {
 
             is MenuEntry.Radio -> {
                 entry.onSelect()
-                if (entry.isClosing) onCloseAll()
+                if (entry.isClosing) finish(onCloseAll)
             }
 
             is MenuEntry.Sub -> {
@@ -76,64 +100,85 @@ internal class MenuController {
         }
     }
 
-    fun point(index: Int) {
-        marked = index
-        isPointed = true
+    fun renew() {
+        isSpent = false
     }
 
-    fun hover(entries: List<MenuEntry>, index: Int) {
-        val isHeldBack = openSub != null && index != openSub && isInSafeArea()
-        if (isHeldBack) {
-            deferred = index
+    fun startAt(index: Int?) {
+        renew()
+        highlighted = index
+        pointer.awaitFirst()
+    }
+
+    fun hover(index: Int) {
+        hovered.index = index
+        if (pointer.isResting) return
+        val isElsewhere = opened.index.let { sub -> sub != null && sub != index }
+        if (isElsewhere && pointer.isHeadingForSub) {
+            waiting.index = index
             return
         }
-        deferred = null
+        waiting.index = null
         point(index)
-        wantedSub = index.takeIf { entries.getOrNull(it) is MenuEntry.Sub }
     }
 
-    fun track(entries: List<MenuEntry>, point: Offset) {
-        pointer = point
-        val isOverSubRow = highlighted != null && highlighted == openSub
-        if (isOverSubRow && deferred == null) anchor = point
-        val waiting = deferred ?: return
-        if (!isInSafeArea()) hover(entries = entries, index = waiting)
+    fun leave(index: Int) {
+        listOf(hovered, waiting).forEach { place -> place.take(index = index, isTaken = false) }
     }
 
-    fun release(entries: List<MenuEntry>) {
-        val waiting = deferred ?: return
-        anchor = null
-        hover(entries = entries, index = waiting)
+    fun track(point: Offset) {
+        val hasRested = pointer.isResting
+        pointer.moveTo(point = point, isOverSub = highlighted != null && highlighted == openSub && deferred == null)
+        val next = deferred.takeUnless { pointer.isHeadingForSub } ?: hovered.index.takeIf { hasRested }
+        next?.let(::hover)
+    }
+
+    fun release() {
+        val index = deferred ?: return
+        pointer.turnAway()
+        hover(index)
     }
 
     fun settle() {
-        openSub = wantedSub
+        opened.index = wanted.index
     }
 
     fun open(index: Int) {
-        wantedSub = index
-        openSub = index
+        wanted.index = index
+        opened.index = index
     }
 
     fun close() {
-        wantedSub = null
-        openSub = null
-        deferred = null
-        subBounds = null
+        listOf(wanted, opened, waiting).forEach { place -> place.index = null }
+        pointer.subBounds = null
+    }
+
+    fun fold() {
+        close()
+        pointer.rest()
     }
 
     fun reset() {
+        renew()
         close()
         highlighted = null
-        pointer = null
-        anchor = null
+        press.clear()
+        pointer.reset()
     }
 
-    private fun isInSafeArea(): Boolean {
-        val apex = anchor
-        val target = subBounds
-        val point = pointer
-        if (apex == null || target == null || point == null) return false
-        return isInSafeArea(apex = apex, target = target, point = point)
+    private fun finish(onCloseAll: () -> Unit) {
+        isSpent = true
+        onCloseAll()
+    }
+
+    private fun point(index: Int) {
+        marked.index = index
+        isPointed = true
+        wanted.index = index.takeIf(::isOpenable)
+    }
+
+    private fun isOpenable(index: Int): Boolean {
+        val entry = entries.getOrNull(index)
+        return entry is MenuEntry.Sub && entry.isEnabled
     }
 }

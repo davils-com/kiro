@@ -17,6 +17,8 @@
 package com.davils.kiro.ui.components.actionbar
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -27,6 +29,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,11 +40,15 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
 import com.davils.kiro.ui.components.primitive.overlay.Physical
 import com.davils.kiro.ui.components.primitive.overlay.Side
+import com.davils.kiro.ui.components.primitive.overlay.inputGate
 import com.davils.kiro.ui.components.primitive.overlay.latched
 import com.davils.kiro.ui.components.primitive.overlay.physicalSideOf
 import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
@@ -101,15 +108,17 @@ public fun ActionBar(
         .boxShadow(shape = style.shape, shadow = style.shadow)
         .surface(shape = style.shape, color = style.containerColor, border = style.border)
         .pane(title = style.label)
+        .inputGate(isClosed = !open)
         .then(escape)
     ActionRow(entries = entries, style = style, modifier = modifier.then(bar))
 }
 
 @Composable
 private fun ActionRow(entries: List<ActionBarEntry>, style: ActionBarStyle, modifier: Modifier) {
+    val places = itemKeysOf(entries.map { entry -> entry.key })
     val stops = entries.filter { entry -> entry.isStop }
     val enabled = stops.map { entry -> entry.isEnabled }
-    val roving = rememberRovingFocus(count = stops.size)
+    val roving = rememberRovingFocus(stops.map { entry -> entry.key })
     val stop = rovingStop(preferred = roving.stop, isEnabled = enabled)
     val keys = Modifier.rovingKeys(
         orientation = Orientation.Horizontal,
@@ -133,14 +142,24 @@ private fun ActionRow(entries: List<ActionBarEntry>, style: ActionBarStyle, modi
             LocalContentColor provides style.contentColor,
             LocalTextStyle provides style.textStyle,
         ) {
-            entries.forEach { entry ->
+            entries.forEachIndexed { index, entry ->
                 val order = stops.indexOf(entry)
                 val holding = Modifier.takeIf { order < 0 } ?: roving.item(order).focusProperties {
-                    canFocus = order == stop
+                    canFocus = order == stop || order == roving.pressed
                 }
-                Box(modifier = holding) { entry.content() }
+                val pressing = Modifier.pressing { if (order in stops.indices && entry.isEnabled) roving.press(order) }
+                key(places[index]) {
+                    Box(modifier = pressing.then(holding)) { entry.content() }
+                }
             }
         }
+    }
+}
+
+private fun Modifier.pressing(onPress: () -> Unit): Modifier = pointerInput(onPress) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        onPress()
     }
 }
 

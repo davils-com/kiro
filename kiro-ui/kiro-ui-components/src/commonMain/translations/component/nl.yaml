@@ -39,6 +39,7 @@ chart:
 codeBlock:
   copy: Kopiëren
   copied: Gekopieerd
+  more: 'Meer regels tonen, {$hidden :integer} verborgen'
 
 colorPicker:
   area: Verzadiging en helderheid
@@ -62,6 +63,9 @@ command:
   all: Alles
   empty: Geen resultaten gevonden.
   placeholder: Typ een opdracht of zoek...
+
+contextMenu:
+  open: Contextmenu openen
 
 copyField:
   copy: Kopiëren
@@ -105,6 +109,9 @@ datePicker:
 
 dialog:
   close: Sluiten
+
+drawer:
+  resize: Hoogte wijzigen
 
 dropZone:
   title: Zet het hier neer

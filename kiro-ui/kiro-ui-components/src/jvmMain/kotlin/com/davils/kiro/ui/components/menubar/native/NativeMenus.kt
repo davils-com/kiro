@@ -19,6 +19,7 @@
 package com.davils.kiro.ui.components.menubar.native
 
 import com.davils.kiro.ui.components.menu.MenuEntry
+import com.davils.kiro.ui.components.menu.MenuIdentity
 import com.davils.kiro.ui.components.menu.MenuScope
 import com.davils.kiro.ui.components.menu.MenuScopeImpl
 import com.davils.kiro.ui.components.menubar.MenubarMenu
@@ -47,6 +48,9 @@ internal fun nativeMenusOf(menus: List<MenubarMenu>): List<NativeMenuEntry.Menu>
 
 private fun nativeEntriesOf(entries: List<MenuEntry>): List<NativeMenuEntry> = entries.map(::nativeEntryOf)
 
+private fun keyOf(identity: Any, label: String): Any? =
+    (identity as? MenuIdentity)?.value?.takeIf { key -> key != label }
+
 private fun nativeEntryOf(entry: MenuEntry): NativeMenuEntry = when (entry) {
     is MenuEntry.Action -> {
         NativeMenuEntry.Item(
@@ -54,6 +58,7 @@ private fun nativeEntryOf(entry: MenuEntry): NativeMenuEntry = when (entry) {
             isEnabled = entry.isEnabled,
             shortcut = entry.shortcut?.let(ShortcutParser::parse),
             onClick = entry.onClick,
+            key = keyOf(identity = entry.identity, label = entry.label),
         )
     }
 
@@ -64,6 +69,7 @@ private fun nativeEntryOf(entry: MenuEntry): NativeMenuEntry = when (entry) {
             isEnabled = entry.isEnabled,
             shortcut = entry.shortcut?.let(ShortcutParser::parse),
             onCheckedChange = entry.onCheckedChange,
+            key = keyOf(identity = entry.identity, label = entry.label),
         )
     }
 
@@ -74,6 +80,7 @@ private fun nativeEntryOf(entry: MenuEntry): NativeMenuEntry = when (entry) {
             isEnabled = entry.isEnabled,
             shortcut = entry.shortcut?.let(ShortcutParser::parse),
             onSelect = entry.onSelect,
+            key = keyOf(identity = entry.identity, label = entry.label),
         )
     }
 
@@ -82,6 +89,7 @@ private fun nativeEntryOf(entry: MenuEntry): NativeMenuEntry = when (entry) {
             label = entry.label,
             isEnabled = entry.isEnabled,
             entries = nativeEntriesOf(entry.entries),
+            key = keyOf(identity = entry.identity, label = entry.label),
         )
     }
 

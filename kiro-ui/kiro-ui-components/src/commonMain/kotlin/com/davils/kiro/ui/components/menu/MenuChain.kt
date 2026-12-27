@@ -21,16 +21,7 @@ import kotlinx.coroutines.delay
 
 @Stable
 internal class MenuChain {
-    private var hovered: Int = 0
-
     private val controllers = mutableMapOf<Int, MenuController>()
-
-    val isPointerInside: Boolean
-        get() = hovered > 0
-
-    fun hover(isOver: Boolean) {
-        hovered = (hovered + (1.takeIf { isOver } ?: -1)).coerceAtLeast(0)
-    }
 
     fun register(depth: Int, controller: MenuController) {
         controllers[depth] = controller

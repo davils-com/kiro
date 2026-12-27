@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -44,6 +43,7 @@ import com.davils.kiro.ui.components.Orientation
 import com.davils.kiro.ui.components.primitive.interaction.animate
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
+import com.davils.kiro.ui.components.primitive.interaction.rememberFocusGate
 import com.davils.kiro.ui.components.primitive.layout.InlineScopeImpl
 import com.davils.kiro.ui.components.primitive.surface.boxShadow
 import com.davils.kiro.ui.components.primitive.surface.surface
@@ -69,6 +69,7 @@ internal fun <T> TabTrigger(
 ) {
     val source = remember { MutableInteractionSource() }
     val requester = remember { FocusRequester() }
+    val gate = rememberFocusGate()
     LaunchedEffect(state.isFocusRequested) { if (state.isFocusRequested) requester.requestFocus() }
     val interaction = source.collectInteractionState(isDisabled = !entry.isEnabled, isSelected = state.isSelected)
     val colors = style.colors.animate(state = interaction, animation = style.colorAnimation)
@@ -91,7 +92,7 @@ internal fun <T> TabTrigger(
         indication = null,
         enabled = entry.isEnabled,
         role = Role.Tab,
-        onClick = onSelect,
+        onClick = gate.first(onSelect),
     )
     Row(
         modifier = modifier.then(
@@ -102,7 +103,7 @@ internal fun <T> TabTrigger(
                 .drawBehind { drawIndicator(color = indicator.value, orientation = orientation, style = style) }
                 .then(face)
                 .focusRequester(requester)
-                .focusProperties { canFocus = state.isTabbable }
+                .then(gate.item(state.isTabbable))
                 .hoverable(interactionSource = source, enabled = entry.isEnabled)
                 .then(select)
                 .padding(horizontal = style.triggerHorizontalPadding),

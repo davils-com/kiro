@@ -28,9 +28,17 @@ internal class DockScopeImpl : DockScope {
         onClick: () -> Unit,
         isActive: Boolean,
         enabled: Boolean,
+        key: Any?,
         icon: @Composable () -> Unit,
     ) {
-        collected += DockEntry(label = label, isActive = isActive, isEnabled = enabled, onClick = onClick, icon = icon)
+        collected += DockEntry(
+            key = key ?: label,
+            label = label,
+            isActive = isActive,
+            isEnabled = enabled,
+            onClick = onClick,
+            icon = icon,
+        )
     }
 
     override fun separator() {

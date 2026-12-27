@@ -26,10 +26,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.interaction.rememberFocusGate
 import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
 import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
 import com.davils.kiro.ui.components.primitive.roving.rovingKeys
@@ -58,7 +59,7 @@ internal fun ColorSwatches(
 ) {
     val available = List(colors.size) { enabled }
     val stop = rovingStop(preferred = chosen, isEnabled = available)
-    val roving = rememberRovingFocus(count = colors.size)
+    val roving = rememberRovingFocus(colors)
     val keys = Modifier.rovingKeys(
         orientation = Orientation.Horizontal,
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl,
@@ -76,16 +77,18 @@ internal fun ColorSwatches(
         verticalArrangement = Arrangement.spacedBy(style.swatchGap),
     ) {
         colors.forEachIndexed { index, color ->
-            ColorSwatch(
-                color = color,
-                label = labelOf(color),
-                isSelected = index == chosen,
-                isTabbable = index == stop,
-                enabled = enabled,
-                style = style,
-                modifier = roving.item(index),
-                onSelect = { onChoose(color) },
-            )
+            key(roving.keys[index]) {
+                ColorSwatch(
+                    color = color,
+                    label = labelOf(color),
+                    isSelected = index == chosen,
+                    isTabbable = index == stop,
+                    enabled = enabled,
+                    style = style,
+                    modifier = roving.item(index),
+                    onSelect = { onChoose(color) },
+                )
+            }
         }
     }
 }
@@ -101,6 +104,7 @@ private fun ColorSwatch(
     modifier: Modifier,
     onSelect: () -> Unit,
 ) {
+    val gate = rememberFocusGate()
     val source = remember { MutableInteractionSource() }
     val isFocusVisible by source.collectIsFocusVisibleAsState()
     val choosing = Modifier.selectable(
@@ -109,7 +113,7 @@ private fun ColorSwatch(
         indication = null,
         enabled = enabled,
         role = Role.RadioButton,
-        onClick = onSelect,
+        onClick = gate.first(onSelect),
     )
     val frame = Modifier.surface(
         shape = style.swatchShape,
@@ -124,7 +128,7 @@ private fun ColorSwatch(
                 .semantics { contentDescription = label }
                 .colorFill(color = color, shape = style.swatchShape, style = style)
                 .then(frame)
-                .focusProperties { canFocus = isTabbable && enabled }
+                .then(gate.item(isTabbable && enabled))
                 .pressableCursor(enabled = enabled)
                 .focusAnchor()
                 .then(choosing),

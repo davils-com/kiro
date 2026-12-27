@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
-import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.primitive.textfield.disabledAlphaOf
 import com.davils.kiro.ui.components.text.Text
@@ -54,11 +53,13 @@ import com.davils.kore.core.annotation.DavilsInternal
 @Composable
 internal fun MenuRow(
     entry: MenuEntry.Interactive,
-    isHighlighted: Boolean,
+    index: Int,
+    controller: MenuController,
     style: MenuStyle,
-    onHover: () -> Unit,
-    onActivate: () -> Unit,
+    onCloseAll: () -> Unit,
 ) {
+    val isHighlighted = controller.highlighted == index
+    val onActivate = { controller.activate(index = index, onCloseAll = onCloseAll) }
     val isDestructive = entry.isDestructive
     val content = contentOf(isHighlighted = isHighlighted, isDestructive = isDestructive, style = style)
     val container = containerOf(isHighlighted = isHighlighted, isDestructive = isDestructive, style = style)
@@ -68,7 +69,7 @@ internal fun MenuRow(
             .alpha(disabledAlphaOf(isDisabled = !entry.isEnabled, alpha = style.disabledAlpha))
             .surface(shape = style.itemShape, color = container)
             .clip(style.itemShape)
-            .hoverTracking(onHover = { isOver -> if (isOver && entry.isEnabled) onHover() })
+            .highlightedBy(controller = controller, index = index, isEnabled = entry.isEnabled)
             .then(interactionOf(entry = entry, onActivate = onActivate))
             .padding(start = startOf(entry, style), end = endOf(entry, style))
             .padding(vertical = style.itemVerticalPadding),

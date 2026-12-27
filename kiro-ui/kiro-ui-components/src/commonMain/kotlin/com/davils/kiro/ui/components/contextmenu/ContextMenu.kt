@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,10 +28,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuPanel
@@ -41,7 +48,9 @@ import com.davils.kiro.ui.components.primitive.overlay.Align
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
+import com.davils.kiro.ui.components.texts.ComponentTexts
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.translation.text
 import kotlin.math.roundToInt
 
 /**
@@ -67,22 +76,25 @@ public fun ContextMenu(
     var isOpen by remember { mutableStateOf(false) }
     var position by remember { mutableStateOf(Offset.Zero) }
     val cascade = rememberMenuCascade { isOpen = false }
-    val press = Modifier.pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent()
-                val isSecondary = event.type == PointerEventType.Press && event.buttons.isSecondaryPressed
-                val isTaken = event.changes.any { change -> change.isConsumed }
-                if (isSecondary && !isTaken) {
-                    event.changes.forEach { change -> change.consume() }
-                    position = event.changes.first().position
-                    isOpen = true
-                }
-            }
-        }
+    val open = { place: Offset ->
+        position = place
+        isOpen = true
     }
-    Box(modifier = modifier.then(press)) {
-        content()
+    val isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val outer = LocalLongTouch.current
+    val touch = remember(outer) { LongTouch(outer) }
+    val name = ComponentTexts.contextMenu.open.text()
+    val asked = {
+        open(Offset.Zero)
+        true
+    }
+    val ways = Modifier
+        .semantics { onLongClick(label = name, action = asked) }
+        .contextMenuKeys(onOpen = { focused -> open(cornerOf(focused = focused, isReversed = isReversed)) })
+        .pointerInput(touch) { touch.detect(scope = this, onOpen = open) }
+        .pointerInput(Unit) { awaitPointerEventScope { while (true) secondaryPress()?.let(open) } }
+    Box(modifier = modifier.then(ways)) {
+        CompositionLocalProvider(LocalLongTouch provides touch, content = content)
         val anchor = Modifier.align(AbsoluteAlignment.TopLeft)
         val placed = anchor.absoluteOffset { IntOffset(x = position.x.roundToInt(), y = position.y.roundToInt()) }
         Box(modifier = placed.size(0.dp)) {
@@ -105,4 +117,16 @@ public fun ContextMenu(
             }
         }
     }
+}
+
+private fun cornerOf(focused: Rect, isReversed: Boolean): Offset =
+    focused.bottomRight.takeIf { isReversed } ?: focused.bottomLeft
+
+private suspend fun AwaitPointerEventScope.secondaryPress(): Offset? {
+    val event = awaitPointerEvent()
+    val isSecondary = event.type == PointerEventType.Press && event.buttons.isSecondaryPressed
+    val isTaken = event.changes.any { change -> change.isConsumed }
+    if (!isSecondary || isTaken) return null
+    event.changes.forEach { change -> change.consume() }
+    return event.changes.first().position
 }

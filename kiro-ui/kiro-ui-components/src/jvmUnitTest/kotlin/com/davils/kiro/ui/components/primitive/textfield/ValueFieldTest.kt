@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -33,24 +34,35 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.fixture.TAG
 import com.davils.kiro.ui.components.fixture.Themed
+import com.davils.kiro.ui.components.fixture.runLoggingComposeUiTest
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.input.InputOptions
+import com.davils.kiro.ui.components.input.Textarea
 import com.davils.kiro.ui.components.inputotp.InputOtp
+import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
 private const val CLEAR: String = "Clear"
 private const val DOT: String = "\u2022"
+private const val PASTED: String = "Plan"
+private const val TITLE: String = "Report 2026"
+private const val DRAFT: String = "draft"
+
+private val shortcut: Key = Key.MetaLeft.takeIf { DesktopPlatform.current() == DesktopPlatform.MacOs } ?: Key.CtrlLeft
 
 @Composable
 private fun OwnedInput(initial: String, accept: (current: String, typed: String) -> String) {
@@ -70,6 +82,22 @@ private fun ComposeUiTest.field(): SemanticsNodeInteraction {
     node.performClick()
     waitForIdle()
     return node
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.replaceUndoAndRedo() {
+    val node = field()
+    node.performTextInputSelection(TextRange(start = 0, end = 11))
+    node.performTextInput(PASTED)
+    waitForIdle()
+    node.performKeyInput { withKeyDown(shortcut) { pressKey(Key.Z) } }
+    waitForIdle()
+    node.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(TITLE)))
+    node.performKeyInput {
+        withKeyDown(shortcut) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Z) } }
+    }
+    waitForIdle()
+    node.assertShows(PASTED)
 }
 
 private fun digitsOnly(current: String, typed: String): String {
@@ -143,9 +171,9 @@ class ValueFieldTest : FunSpec({
 
         test("follows a text its owner sets and goes on from there") {
             runComposeUiTest {
-                setContent { Themed { OwnedInput(initial = "draft", accept = { _, typed -> typed }) } }
+                setContent { Themed { OwnedInput(initial = DRAFT, accept = { _, typed -> typed }) } }
 
-                onNodeWithTag(TAG).assertShows("draft")
+                onNodeWithTag(TAG).assertShows(DRAFT)
                 onNodeWithText(CLEAR).performClick()
                 waitForIdle()
                 val node = field()
@@ -153,6 +181,80 @@ class ValueFieldTest : FunSpec({
                 node.performTextInput("new")
                 waitForIdle()
                 node.assertShows("new")
+            }
+        }
+    }
+
+    context("undo and redo") {
+        test("tell the owner about the text they bring back") {
+            val texts = runLoggingComposeUiTest<String> { log ->
+                setContent {
+                    Themed {
+                        var value by remember { mutableStateOf(TITLE) }
+                        Input(
+                            value = value,
+                            onValueChange = { typed ->
+                                value = typed
+                                log(typed)
+                            },
+                            modifier = Modifier.testTag(TAG),
+                        )
+                    }
+                }
+
+                replaceUndoAndRedo()
+            }
+
+            texts shouldBe listOf(PASTED, TITLE, PASTED)
+        }
+
+        test("work in a field of several lines") {
+            val texts = runLoggingComposeUiTest<String> { log ->
+                setContent {
+                    Themed {
+                        var value by remember { mutableStateOf(TITLE) }
+                        Textarea(
+                            value = value,
+                            onValueChange = { typed ->
+                                value = typed
+                                log(typed)
+                            },
+                            modifier = Modifier.testTag(TAG),
+                        )
+                    }
+                }
+
+                replaceUndoAndRedo()
+            }
+
+            texts shouldBe listOf(PASTED, TITLE, PASTED)
+        }
+
+        test("show only what the owner accepts") {
+            runComposeUiTest {
+                setContent { Themed { OwnedInput(initial = "12", accept = { _, typed -> typed.ifEmpty { "0" } }) } }
+
+                val node = field()
+                node.performTextInputSelection(TextRange(start = 0, end = 2))
+                node.performTextInput("7")
+                waitForIdle()
+                node.assertShows("7")
+                node.performKeyInput { withKeyDown(shortcut) { pressKey(Key.Z) } }
+                waitForIdle()
+                node.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("12")))
+            }
+        }
+
+        test("do not bring back a text the owner replaced") {
+            runComposeUiTest {
+                setContent { Themed { OwnedInput(initial = DRAFT, accept = { _, typed -> typed }) } }
+
+                onNodeWithText(CLEAR).performClick()
+                waitForIdle()
+                val node = field()
+                node.performKeyInput { withKeyDown(shortcut) { pressKey(Key.Z) } }
+                waitForIdle()
+                node.assertShows("")
             }
         }
     }

@@ -33,10 +33,11 @@ public interface NavigationMenuScope {
      * @param label the text of the trigger.
      * @param width the width of the panel, which grows with the size of the text, or `null` for the panel width of the
      * style.
+     * @param key identifies the trigger among the others while they change, or `null` to go by its label.
      * @param content the content of the panel, laid out in a column.
      * @since 1.0.0
      */
-    public fun item(label: String, width: Dp? = null, content: @Composable ColumnScope.() -> Unit)
+    public fun item(label: String, width: Dp? = null, key: Any? = null, content: @Composable ColumnScope.() -> Unit)
 
     /**
      * Adds a trigger without a panel that acts as a link.
@@ -44,16 +45,18 @@ public interface NavigationMenuScope {
      * @param label the text of the trigger.
      * @param onClick called when the trigger is clicked.
      * @param isActive whether the link leads to the current page, which the trigger shows with the open background.
+     * @param key identifies the trigger among the others while they change, or `null` to go by its label.
      * @since 1.0.0
      */
-    public fun link(label: String, onClick: () -> Unit, isActive: Boolean = false)
+    public fun link(label: String, onClick: () -> Unit, isActive: Boolean = false, key: Any? = null)
 
     /**
      * Adds a trigger that opens a menu of actions, separators and submenus.
      *
      * @param label the text of the trigger.
+     * @param key identifies the trigger among the others while they change, or `null` to go by its label.
      * @param content declares the entries of the menu.
      * @since 1.0.0
      */
-    public fun menu(label: String, content: MenuScope.() -> Unit)
+    public fun menu(label: String, key: Any? = null, content: MenuScope.() -> Unit)
 }

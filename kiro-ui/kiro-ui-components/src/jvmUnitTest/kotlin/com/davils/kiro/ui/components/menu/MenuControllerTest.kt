@@ -37,11 +37,11 @@ private fun entries(): List<MenuEntry> {
 
 private fun opened(): MenuController {
     val controller = MenuController()
-    val menu = entries()
-    controller.hover(entries = menu, index = SUB)
+    controller.bind(entries())
+    controller.hover(SUB)
     controller.settle()
-    controller.subBounds = subPanel
-    controller.track(entries = menu, point = onRow)
+    controller.pointer.subBounds = subPanel
+    controller.track(onRow)
     return controller
 }
 
@@ -49,7 +49,8 @@ class MenuControllerTest : FunSpec({
     context("hover intent") {
         test("wants a sub menu on hover and opens it once it settles") {
             val controller = MenuController()
-            controller.hover(entries = entries(), index = SUB)
+            controller.bind(entries())
+            controller.hover(SUB)
 
             controller.wantedSub shouldBe SUB
             controller.openSub shouldBe null
@@ -59,8 +60,8 @@ class MenuControllerTest : FunSpec({
 
         test("holds back the next row while the pointer heads for the sub menu") {
             val controller = opened()
-            controller.track(entries = entries(), point = towardsPanel)
-            controller.hover(entries = entries(), index = NEXT)
+            controller.track(towardsPanel)
+            controller.hover(NEXT)
 
             controller.highlighted shouldBe SUB
             controller.deferred shouldBe NEXT
@@ -68,9 +69,9 @@ class MenuControllerTest : FunSpec({
 
         test("moves on as soon as the pointer leaves the safe area") {
             val controller = opened()
-            controller.track(entries = entries(), point = towardsPanel)
-            controller.hover(entries = entries(), index = NEXT)
-            controller.track(entries = entries(), point = awayFromPanel)
+            controller.track(towardsPanel)
+            controller.hover(NEXT)
+            controller.track(awayFromPanel)
 
             controller.highlighted shouldBe NEXT
             controller.wantedSub shouldBe null
@@ -78,16 +79,16 @@ class MenuControllerTest : FunSpec({
 
         test("moves on when the pointer rests in the safe area") {
             val controller = opened()
-            controller.track(entries = entries(), point = towardsPanel)
-            controller.hover(entries = entries(), index = NEXT)
-            controller.release(entries())
+            controller.track(towardsPanel)
+            controller.hover(NEXT)
+            controller.release()
 
             controller.highlighted shouldBe NEXT
         }
 
         test("ignores a release without a held back row") {
             val controller = opened()
-            controller.release(entries())
+            controller.release()
 
             controller.highlighted shouldBe SUB
         }
@@ -100,7 +101,7 @@ class MenuControllerTest : FunSpec({
 
             controller.openSub shouldBe null
             controller.wantedSub shouldBe null
-            controller.subBounds shouldBe null
+            controller.pointer.subBounds shouldBe null
         }
     }
 })

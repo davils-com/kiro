@@ -28,13 +28,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -57,6 +57,7 @@ import com.davils.kiro.ui.components.primitive.indicator.slidingIndicator
 import com.davils.kiro.ui.components.primitive.interaction.animateColor
 import com.davils.kiro.ui.components.primitive.interaction.collectInteractionState
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.rememberFocusGate
 import com.davils.kiro.ui.components.primitive.roving.RovingFocusEffect
 import com.davils.kiro.ui.components.primitive.roving.rememberRovingFocus
 import com.davils.kiro.ui.components.primitive.roving.rovingKeys
@@ -122,9 +123,9 @@ public fun <T> TableOfContents(
                 color = style.titleColor,
             )
         }
-        Outline(entries = entries, active = state.active, style = style) { key ->
-            scope.launch { state.jumpTo(key) }
-            onJump(key)
+        Outline(entries = entries, active = state.active, style = style) { section ->
+            scope.launch { state.jumpTo(section) }
+            onJump(section)
         }
     }
 }
@@ -138,7 +139,7 @@ private fun <T> Outline(
 ) {
     val current = entries.indexOfFirst { entry -> entry.key == active }
     val enabled = List(entries.size) { true }
-    val roving = rememberRovingFocus(count = entries.size)
+    val roving = rememberRovingFocus(entries.map { entry -> entry.key })
     val stop = rovingStop(preferred = roving.stop.takeIf { index -> index >= 0 } ?: current, isEnabled = enabled)
     val edges = remember { mutableStateOf(emptyList<IndicatorEdges>()) }
     val keys = Modifier.rovingKeys(
@@ -171,14 +172,16 @@ private fun <T> Outline(
     Layout(
         content = {
             entries.forEachIndexed { index, entry ->
-                OutlineEntry(
-                    entry = entry,
-                    isActive = index == current,
-                    isTabbable = index == stop,
-                    style = style,
-                    modifier = roving.item(index),
-                    onFollow = { onFollow(entry.key) },
-                )
+                key(roving.keys[index]) {
+                    OutlineEntry(
+                        entry = entry,
+                        isActive = index == current,
+                        isTabbable = index == stop,
+                        style = style,
+                        modifier = roving.item(index),
+                        onFollow = { onFollow(entry.key) },
+                    )
+                }
             }
         },
         modifier = list,
@@ -195,6 +198,7 @@ private fun <T> OutlineEntry(
     modifier: Modifier,
     onFollow: () -> Unit,
 ) {
+    val gate = rememberFocusGate()
     val source = remember { MutableInteractionSource() }
     val state = source.collectInteractionState(isSelected = isActive)
     val content by animateColor(targetValue = style.content.resolve(state), animationSpec = style.colorAnimation)
@@ -206,7 +210,7 @@ private fun <T> OutlineEntry(
         interactionSource = source,
         indication = null,
         role = Role.Button,
-        onClick = onFollow,
+        onClick = gate.first(onFollow),
     )
     Box(
         modifier = modifier.then(
@@ -214,7 +218,7 @@ private fun <T> OutlineEntry(
                 .heightIn(min = style.entryHeight.scaledWithText())
                 .surface(shape = style.entryShape, color = hover)
                 .focusOutline(source = source, shape = style.entryShape)
-                .focusProperties { canFocus = isTabbable }
+                .then(gate.item(isTabbable))
                 .hoverable(interactionSource = source)
                 .pressableCursor()
                 .focusAnchor()

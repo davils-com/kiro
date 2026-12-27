@@ -19,14 +19,17 @@ package com.davils.kiro.ui.components.buttongroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.item.itemKeysOf
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.layout.naturalHeight
+import com.davils.kiro.ui.core.layout.naturalWidth
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.typography.textStyleOf
@@ -52,6 +55,7 @@ public fun ButtonGroup(
     content: ButtonGroupScope.() -> Unit,
 ) {
     val items = ButtonGroupScopeImpl().apply(content).items
+    val keys = itemKeysOf(items.map { item -> item.key })
     val placed: @Composable () -> Unit = {
         items.forEachIndexed { index, item ->
             val position = GroupItem(
@@ -60,12 +64,12 @@ public fun ButtonGroup(
                 isLast = index == items.lastIndex,
                 radius = style.radius,
             )
-            CompositionLocalProvider(LocalGroupItem provides position, content = item)
+            key(keys[index]) { CompositionLocalProvider(LocalGroupItem provides position, content = item.content) }
         }
     }
     when (orientation) {
-        Orientation.Horizontal -> Row(modifier = modifier.height(IntrinsicSize.Min)) { placed() }
-        Orientation.Vertical -> Column(modifier = modifier.width(IntrinsicSize.Min)) { placed() }
+        Orientation.Horizontal -> Row(modifier = modifier.naturalHeight(IntrinsicSize.Min)) { placed() }
+        Orientation.Vertical -> Column(modifier = modifier.naturalWidth(IntrinsicSize.Min)) { placed() }
     }
 }
 

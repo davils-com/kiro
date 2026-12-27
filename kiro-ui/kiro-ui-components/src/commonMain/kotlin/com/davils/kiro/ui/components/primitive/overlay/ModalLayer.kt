@@ -42,6 +42,8 @@ import androidx.compose.ui.window.PopupProperties
 import com.davils.kiro.ui.components.field.OutsideField
 import com.davils.kiro.ui.core.accessibility.pane
 import com.davils.kiro.ui.core.focus.layerInput
+import com.davils.kiro.ui.core.layer.LocalOpenLayers
+import com.davils.kiro.ui.core.layer.openLayer
 
 @Composable
 internal fun ModalLayer(
@@ -55,22 +57,24 @@ internal fun ModalLayer(
 ) {
     val presence = remember { MutableTransitionState(false) }
     val bond = remember { PaneBond() }
-    val dismiss by rememberUpdatedState(onDismiss)
+    val dismiss by rememberUpdatedState { if (isOpen) onDismiss() }
     presence.targetState = isOpen
     val isShown = presence.currentState || presence.targetState
     if (!isShown) return
+    val layers = openLayer(isModal = true)
     val transition = rememberTransition(presence)
     val escape = Modifier.onKeyEvent { event ->
         val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
-        if (isEscape) onDismiss()
+        if (isEscape) dismiss()
         isEscape
     }
     Popup(
         popupPositionProvider = WindowPositionProvider,
-        onDismissRequest = {},
+        onDismissRequest = { dismiss() },
         properties = PopupProperties(focusable = true, dismissOnClickOutside = false),
     ) {
-        Box(modifier = Modifier.fillMaxSize().layerInput().then(escape)) {
+        val input = Modifier.inputGate(isClosed = !isOpen).then(escape)
+        Box(modifier = Modifier.fillMaxSize().layerInput().then(input)) {
             transition.AnimatedVisibility(
                 visible = { isVisible -> isVisible },
                 enter = transitions.scrimEnter,
@@ -92,7 +96,7 @@ internal fun ModalLayer(
                 val panel = Modifier
                     .pointerInput(Unit) { detectTapGestures {} }
                     .pane(title = bond.title, description = bond.description, isModal = true)
-                CompositionLocalProvider(LocalPane provides bond) {
+                CompositionLocalProvider(LocalPane provides bond, LocalOpenLayers provides layers) {
                     Box(modifier = panel) { OutsideField(content) }
                 }
             }

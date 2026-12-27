@@ -20,7 +20,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -30,10 +29,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
@@ -45,14 +46,19 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.components.menu.intent.PanelCoordinates
 import com.davils.kiro.ui.components.menu.intent.pointerTracking
 import com.davils.kiro.ui.components.primitive.overlay.Align
+import com.davils.kiro.ui.components.primitive.overlay.LocalOverlayRoom
 import com.davils.kiro.ui.components.primitive.overlay.OverlayPopup
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
 import com.davils.kiro.ui.components.primitive.overlay.Placement
 import com.davils.kiro.ui.components.primitive.overlay.Side
 import com.davils.kiro.ui.components.primitive.overlay.hoverTracking
 import com.davils.kiro.ui.components.primitive.overlay.panel
+import com.davils.kiro.ui.components.primitive.overlay.within
+import com.davils.kiro.ui.components.scrollarea.ScrollArea
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.content.LocalContentColor
+import com.davils.kiro.ui.core.layout.fittingConstraints
+import com.davils.kiro.ui.core.layout.naturalWidth
 import kotlinx.coroutines.delay
 
 @Composable
@@ -120,61 +126,66 @@ private fun MenuPanelBody(
 ) {
     val closeAll = links.closeAll
     val focus = remember { FocusRequester() }
+    controller.bind(entries)
     val isOpenSub = controller.openSub != null
     LaunchedEffect(key1 = isOpenSub, key2 = isFocusRequested) {
         if (isFocusRequested && !isOpenSub) focus.requestFocus()
     }
-    SubMenuTimers(controller = controller, entries = entries, style = style)
-    HighlightAnnouncement(entries = entries, controller = controller)
+    SubMenuTimers(controller = controller, style = style)
+    HighlightAnnouncement(controller)
+    MenuRenewal(controller)
     val coordinates = remember { PanelCoordinates() }
     val keys = MenuKeys(
-        entries = entries,
         controller = controller,
         isReversed = LocalLayoutDirection.current == LayoutDirection.Rtl,
         onCloseAll = closeAll,
         onCloseSelf = nesting.onCloseSelf,
     )
-    val chain = links.chain
-    ChainRegistration(chain = chain, depth = nesting.depth, controller = controller)
-    val hovering = Modifier.hoverTracking(
-        onHover = { isOver -> hoverOf(chain = chain, nesting = nesting, isOver = isOver) },
-    )
-    val inner = innerOf(nesting = nesting, chain = chain, panelStyle = panelStyle, onCloseAll = closeAll)
+    ChainRegistration(chain = links.chain, depth = nesting.depth, controller = controller)
+    val hovering = nesting.onHover?.let { onHover -> Modifier.hoverTracking(onHover = onHover) } ?: Modifier
+    val inner = nesting.copy(chain = links.chain, edge = panelStyle.padding + panelStyle.ring.width)
     val positioned = Modifier.onGloballyPositioned { layout ->
         coordinates.layout = layout
         nesting.onBounds(layout.boundsInWindow())
     }
-    val tracking = Modifier.pointerTracking(coordinates) { point -> controller.track(entries = entries, point = point) }
+    val tracking = Modifier.pointerTracking(coordinates = coordinates, onMove = controller::track)
     CompositionLocalProvider(LocalContentColor provides panelStyle.content) {
-        Column(
+        Box(
             modifier = Modifier
+                .within(LocalOverlayRoom.current)
                 .widthIn(min = minWidth)
-                .width(IntrinsicSize.Max)
+                .naturalWidth()
                 .then(positioned)
                 .then(tracking)
                 .then(hovering)
                 .panel(panelStyle)
                 .focusRequester(focus)
+                .onFocusChanged { state -> if (isFocusRequested) controller.press.follow(state.isFocused) }
                 .onKeyEvent(keys::handle)
                 .focusable(),
         ) {
-            entries.forEachIndexed { index, entry ->
-                MenuEntryView(
-                    index = index,
-                    entry = entry,
-                    entries = entries,
-                    controller = controller,
-                    style = style,
-                    onCloseAll = closeAll,
-                    nesting = inner,
-                )
+            ScrollArea {
+                Column {
+                    entries.forEachIndexed { index, entry ->
+                        key(controller.keys[index]) {
+                            MenuEntryView(
+                                index = index,
+                                entry = entry,
+                                controller = controller,
+                                style = style,
+                                onCloseAll = closeAll,
+                                nesting = inner,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SubMenuTimers(controller: MenuController, entries: List<MenuEntry>, style: MenuStyle) {
+private fun SubMenuTimers(controller: MenuController, style: MenuStyle) {
     val wanted = controller.wantedSub
     LaunchedEffect(wanted) {
         delay(style.subOpenDelay.takeIf { wanted != null } ?: style.subCloseDelay)
@@ -183,7 +194,7 @@ private fun SubMenuTimers(controller: MenuController, entries: List<MenuEntry>, 
     val deferred = controller.deferred
     LaunchedEffect(deferred) {
         delay(style.subCloseDelay)
-        controller.release(entries)
+        controller.release()
     }
 }
 
@@ -199,7 +210,6 @@ private fun ChainRegistration(chain: MenuChain, depth: Int, controller: MenuCont
 private fun MenuEntryView(
     index: Int,
     entry: MenuEntry,
-    entries: List<MenuEntry>,
     controller: MenuController,
     style: MenuStyle,
     onCloseAll: () -> Unit,
@@ -234,10 +244,10 @@ private fun MenuEntryView(
             Box {
                 MenuRow(
                     entry = entry,
-                    isHighlighted = controller.highlighted == index,
+                    index = index,
+                    controller = controller,
                     style = style,
-                    onHover = { controller.hover(entries = entries, index = index) },
-                    onActivate = { controller.activate(entries = entries, index = index, onCloseAll = onCloseAll) },
+                    onCloseAll = onCloseAll,
                 )
                 if (entry is MenuEntry.Sub) {
                     SubPopup(
@@ -272,8 +282,8 @@ private fun SubPopup(
             alignOffset = -style.subPanel.padding,
         ),
         isFocusable = nesting.isSubFocusable,
-        onDismiss = { dismissSub(chain = nesting.chain, controller = controller, onOutside = nesting.onOutside) },
-        onEscape = controller::close,
+        onDismiss = controller::fold,
+        isOutsideShared = true,
     ) {
         MenuPanel(
             entries = sub.entries,
@@ -284,37 +294,12 @@ private fun SubPopup(
             onCloseAll = onCloseAll,
             isFocusRequested = nesting.isSubFocusable,
             nesting = nesting.copy(
-                onCloseSelf = controller::close,
-                onBounds = { bounds -> controller.subBounds = bounds },
+                onCloseSelf = controller::fold,
+                onBounds = { bounds -> controller.pointer.subBounds = bounds },
                 depth = nesting.depth + 1,
             ),
         )
     }
-}
-
-private fun innerOf(
-    nesting: MenuNesting,
-    chain: MenuChain,
-    panelStyle: PanelStyle,
-    onCloseAll: () -> Unit,
-): MenuNesting = nesting.copy(
-    chain = chain,
-    onOutside = nesting.onOutside ?: onCloseAll,
-    edge = panelStyle.padding + panelStyle.ring.width,
-)
-
-private fun hoverOf(chain: MenuChain, nesting: MenuNesting, isOver: Boolean) {
-    chain.hover(isOver)
-    nesting.onHover?.invoke(isOver)
-}
-
-private fun dismissSub(chain: MenuChain?, controller: MenuController, onOutside: (() -> Unit)?) {
-    val isInside = chain?.isPointerInside != false
-    if (isInside || onOutside == null) {
-        controller.close()
-        return
-    }
-    onOutside()
 }
 
 private fun Modifier.bleed(amount: Dp): Modifier = layout { measurable, constraints ->
@@ -328,7 +313,12 @@ private fun Modifier.bleed(amount: Dp): Modifier = layout { measurable, constrai
 
 private fun widened(constraints: Constraints, extra: Int): Constraints {
     if (!constraints.hasBoundedWidth) return constraints
-    return constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra)
+    return fittingConstraints(
+        minWidth = constraints.minWidth + extra,
+        maxWidth = constraints.maxWidth + extra,
+        minHeight = constraints.minHeight,
+        maxHeight = constraints.maxHeight,
+    )
 }
 
 private fun widthOf(constraints: Constraints, measured: Int): Int {

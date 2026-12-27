@@ -16,34 +16,16 @@
 
 package com.davils.kiro.ui.components.menu
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-
 internal class HighlightKeeper(private val controller: MenuController) {
     private var subject: Any? = null
+    private var isPlaced: Boolean = false
 
-    private var labels: List<String> = emptyList()
-
-    fun follow(subject: Any, entries: List<MenuEntry.Interactive>, start: Int?) {
-        val held = controller.highlighted?.let(labels::getOrNull)?.takeIf { subject == this.subject }
-        val kept = entries.indexOfFirst { entry -> entry.isEnabled && entry.label == held }
+    fun follow(entries: List<MenuEntry.Interactive>, subject: Any, start: Int?) {
+        controller.bind(entries)
+        val isSettled = isPlaced || start == null || controller.highlighted != null
+        if (isSettled && subject == this.subject) return
         this.subject = subject
-        labels = entries.map { entry -> entry.label }
-        controller.highlighted = kept.takeIf { index -> index >= 0 } ?: start
-    }
-}
-
-@Composable
-internal fun HighlightKeeping(
-    controller: MenuController,
-    entries: List<MenuEntry.Interactive>,
-    subject: Any,
-    start: Int?,
-) {
-    val keeper = remember(controller) { HighlightKeeper(controller) }
-    val offered = entries.map { entry -> entry.label to entry.isEnabled }
-    LaunchedEffect(key1 = subject, key2 = offered) {
-        keeper.follow(subject = subject, entries = entries, start = start)
+        isPlaced = start != null
+        controller.highlighted = start
     }
 }

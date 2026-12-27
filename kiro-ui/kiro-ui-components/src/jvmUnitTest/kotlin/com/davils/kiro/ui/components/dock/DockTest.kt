@@ -45,6 +45,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -207,6 +208,19 @@ class DockTest : FunSpec({
                 waitForIdle()
                 onNodeWithContentDescription(MAIL).assertWidthIsEqualTo(40.dp)
                 onNodeWithContentDescription(NOTES).assertWidthIsEqualTo(40.dp)
+            }
+        }
+
+        test("lets the items rest when a finger is lifted") {
+            runComposeUiTest {
+                setContent { Themed { Measured() } }
+
+                onNodeWithTag(TAG).performTouchInput { down(Offset(x = OVER_FIRST, y = OVER_FIRST)) }
+                waitForIdle()
+                onNodeWithContentDescription(MAIL).assertWidthIsEqualTo(80.dp)
+                onNodeWithTag(TAG).performTouchInput { up() }
+                waitForIdle()
+                onNodeWithContentDescription(MAIL).assertWidthIsEqualTo(40.dp)
             }
         }
 

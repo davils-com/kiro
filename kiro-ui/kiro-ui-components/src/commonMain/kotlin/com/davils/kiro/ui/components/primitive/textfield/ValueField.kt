@@ -20,11 +20,14 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 
 @Stable
@@ -35,6 +38,11 @@ internal class ValueField(
 ) : InputTransformation {
     val state: TextFieldState = TextFieldState(initialText = initial)
     private var beforeEdit: Pair<String, TextRange>? = null
+    private var known: String = initial
+    private var shown: String = initial
+
+    var round: Int by mutableIntStateOf(0)
+        private set
 
     override fun TextFieldBuffer.transformInput() {
         val limit = maxLength.value
@@ -43,19 +51,38 @@ internal class ValueField(
         val original = originalText.toString()
         if (proposed == original) return
         beforeEdit = original to originalSelection
+        known = proposed
         onValueChange.value(proposed)
     }
 
-    fun isShowing(value: String): Boolean = state.text.contentEquals(value)
+    fun settle(value: String) {
+        val isForeign = value != shown
+        shown = value
+        val isShowing = state.text.contentEquals(value)
+        if (isShowing) beforeEdit = null
+        if (isShowing) known = value
+        val isRestored = !isForeign && !state.text.contentEquals(known)
+        if (isRestored) restore()
+        if (!isShowing && !isRestored) show(value)
+    }
 
-    fun show(value: String) {
-        val restored = beforeEdit?.takeIf { (text, _) -> text == value }?.second
+    private fun restore() {
+        known = state.text.toString()
+        onValueChange.value(known)
+        round += 1
+    }
+
+    private fun show(value: String) {
+        val edited = beforeEdit
+        val restored = edited?.takeIf { (text, _) -> text == value }?.second
         beforeEdit = null
+        known = value
         state.edit {
             val kept = selectionOf(previous = selection, previousLength = length, value = value)
             replace(start = 0, end = length, text = value)
             selection = restored ?: kept
         }
+        if (edited == null) state.undoState.clearHistory()
     }
 }
 
@@ -70,7 +97,10 @@ internal fun rememberValueField(
     val field = remember {
         ValueField(initial = value, maxLength = currentMaxLength, onValueChange = currentOnValueChange)
     }
-    if (!field.isShowing(value)) SideEffect { field.show(value) }
+    DisposableEffect(key1 = value, key2 = field.state.text.toString(), key3 = field.round) {
+        field.settle(value)
+        onDispose {}
+    }
     return field
 }
 

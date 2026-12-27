@@ -36,6 +36,7 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.command.CommandDialog
 import com.davils.kiro.ui.components.dialog.Dialog
 import com.davils.kiro.ui.components.drawer.Drawer
+import com.davils.kiro.ui.components.drawer.drawerStyle
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.reducedMotion
 import com.davils.kiro.ui.components.input.Input
@@ -49,6 +50,7 @@ import com.davils.kiro.ui.core.focus.initialFocus
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val HALF: Float = 0.5f
 private const val TRIGGER: String = "trigger"
 
 private const val FIRST: String = "first"
@@ -60,7 +62,10 @@ private const val ROUNDS: Int = 6
 private val overlays: Map<String, @Composable (Boolean, (Boolean) -> Unit, @Composable () -> Unit) -> Unit> = mapOf(
     "dialog" to { isOpen, onOpen, content -> Dialog(open = isOpen, onOpenChange = onOpen) { content() } },
     "sheet" to { isOpen, onOpen, content -> Sheet(open = isOpen, onOpenChange = onOpen) { content() } },
-    "drawer" to { isOpen, onOpen, content -> Drawer(open = isOpen, onOpenChange = onOpen) { content() } },
+    "drawer" to { isOpen, onOpen, content ->
+        val style = drawerStyle().copy(snapPoints = listOf(HALF))
+        Drawer(open = isOpen, onOpenChange = onOpen, style = style) { content() }
+    },
     "popover" to { isOpen, onOpen, content ->
         Popover(expanded = isOpen, onExpandedChange = onOpen, trigger = {}) { content() }
     },

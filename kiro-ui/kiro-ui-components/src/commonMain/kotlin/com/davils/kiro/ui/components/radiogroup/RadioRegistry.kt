@@ -17,30 +17,39 @@
 package com.davils.kiro.ui.components.radiogroup
 
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import com.davils.kiro.ui.components.primitive.roving.rovingStop
 
 @Stable
-internal class RadioRegistry<T> {
-    val values = mutableStateListOf<T>()
+internal class RadioRegistry {
+    private var asked: RadioItem? = null
 
-    val enabled = mutableStateListOf<Boolean>()
+    var group: RadioGroupNode? = null
 
-    var focused: T? by mutableStateOf(null)
+    val items: List<RadioItem> get() = group?.items.orEmpty()
 
-    var requested: T? by mutableStateOf(null)
+    val focused: Int get() = items.indexOfFirst { item -> item.isFocused }
 
-    fun register(value: T, isEnabled: Boolean) {
-        values += value
-        enabled += isEnabled
+    val flags: List<Boolean>
+        get() {
+            val flags = items.map { item -> item.isEnabled }
+            return flags.takeIf { focused >= 0 }.orEmpty()
+        }
+
+    fun isStop(item: RadioItem, selected: Any?): Boolean {
+        val held = items
+        val preferred = held.indexOfFirst { shown -> shown.value == selected }
+        val stop = rovingStop(preferred = preferred, isEnabled = held.map { shown -> shown.isEnabled })
+        return item.isFocused || item === asked || held.getOrNull(stop) === item
     }
 
-    fun unregister(value: T) {
-        val index = values.indexOf(value)
-        if (index < 0) return
-        values.removeAt(index)
-        enabled.removeAt(index)
+    fun choose(index: Int) {
+        choose(items[index])
+    }
+
+    fun choose(item: RadioItem) {
+        asked = item
+        item.requester.requestFocus()
+        item.onSelect()
+        asked = null
     }
 }

@@ -18,6 +18,7 @@ package com.davils.kiro.ui.components.autocomplete
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -272,6 +273,25 @@ class AutocompleteTest : FunSpec({
 
                 onNodeWithText(BE).assertIsNotEnabled()
                 onNodeWithText(BERLIN).assertDoesNotExist()
+            }
+        }
+
+        test("offers a suggestion that is added to the list it was given") {
+            runComposeUiTest {
+                val offered = mutableStateListOf(BERLIN)
+                setContent {
+                    Themed {
+                        var city by remember { mutableStateOf("") }
+                        Autocomplete(value = city, onValueChange = { next -> city = next }, suggestions = offered)
+                    }
+                }
+                type(BER)
+                onNodeWithText(BERN).assertDoesNotExist()
+
+                offered += BERN
+                waitForIdle()
+
+                onNodeWithText(BERN).assertExists()
             }
         }
 

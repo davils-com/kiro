@@ -34,6 +34,8 @@ public interface CommandGroupScope {
      * @param shortcut the keyboard shortcut shown at the end of the row, or `null` for none.
      * @param keywords further terms the query is matched against.
      * @param detail a text shown at the end of the row when there is no [shortcut], or `null` for none.
+     * @param key identifies the command among the others while they change, or `null` to go by its group and its label;
+     * needed where the label changes with a value or repeats within its group.
      * @since 1.0.0
      */
     public fun item(
@@ -44,6 +46,7 @@ public interface CommandGroupScope {
         shortcut: String? = null,
         keywords: List<String> = emptyList(),
         detail: String? = null,
+        key: Any? = null,
     )
 
     /**
@@ -52,6 +55,8 @@ public interface CommandGroupScope {
      * @param label the text of the item and the name of the page in the path; the query is matched against it.
      * @param icon the icon before the label, or `null` for none.
      * @param keywords further terms the query is matched against.
+     * @param key identifies the page among the others while they change, or `null` to go by its group and its label;
+     * needed where the label changes with a value or repeats within its group.
      * @param content declares the groups and separators of the page.
      * @since 1.0.0
      */
@@ -59,6 +64,7 @@ public interface CommandGroupScope {
         label: String,
         icon: IconGraphic? = null,
         keywords: List<String> = emptyList(),
+        key: Any? = null,
         content: CommandSectionsScope.() -> Unit,
     )
 }

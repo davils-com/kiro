@@ -39,6 +39,7 @@ chart:
 codeBlock:
   copy: Kopyala
   copied: Kopyalandı
+  more: 'Daha fazla satır göster, {$hidden :integer} gizli'
 
 colorPicker:
   area: Doygunluk ve parlaklık
@@ -62,6 +63,9 @@ command:
   all: Tümü
   empty: Sonuç bulunamadı.
   placeholder: Bir komut yazın veya arayın...
+
+contextMenu:
+  open: Bağlam menüsünü aç
 
 copyField:
   copy: Kopyala
@@ -105,6 +109,9 @@ datePicker:
 
 dialog:
   close: Kapat
+
+drawer:
+  resize: Yüksekliği değiştir
 
 dropZone:
   title: Buraya bırakın

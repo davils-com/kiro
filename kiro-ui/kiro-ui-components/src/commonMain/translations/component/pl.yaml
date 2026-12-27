@@ -39,6 +39,7 @@ chart:
 codeBlock:
   copy: Kopiuj
   copied: Skopiowano
+  more: 'Pokaż więcej wierszy, ukryte: {$hidden :integer}'
 
 colorPicker:
   area: Nasycenie i jasność
@@ -62,6 +63,9 @@ command:
   all: Wszystko
   empty: Nie znaleziono wyników.
   placeholder: Wpisz polecenie lub szukaj...
+
+contextMenu:
+  open: Otwórz menu kontekstowe
 
 copyField:
   copy: Kopiuj
@@ -105,6 +109,9 @@ datePicker:
 
 dialog:
   close: Zamknij
+
+drawer:
+  resize: Zmień wysokość
 
 dropZone:
   title: Upuść tutaj

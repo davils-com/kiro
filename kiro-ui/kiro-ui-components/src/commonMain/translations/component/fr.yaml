@@ -39,6 +39,7 @@ chart:
 codeBlock:
   copy: Copier
   copied: Copié
+  more: 'Afficher plus de lignes, {$hidden :integer} masquées'
 
 colorPicker:
   area: Saturation et luminosité
@@ -62,6 +63,9 @@ command:
   all: Tout
   empty: Aucun résultat trouvé.
   placeholder: Saisir une commande ou rechercher...
+
+contextMenu:
+  open: Ouvrir le menu contextuel
 
 copyField:
   copy: Copier
@@ -105,6 +109,9 @@ datePicker:
 
 dialog:
   close: Fermer
+
+drawer:
+  resize: Modifier la hauteur
 
 dropZone:
   title: Déposez ici

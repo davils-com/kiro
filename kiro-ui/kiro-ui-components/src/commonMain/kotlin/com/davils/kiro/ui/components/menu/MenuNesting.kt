@@ -28,7 +28,6 @@ internal data class MenuNesting(
     val onHover: ((Boolean) -> Unit)? = null,
     val onBounds: (Rect) -> Unit = {},
     val chain: MenuChain? = null,
-    val onOutside: (() -> Unit)? = null,
     val edge: Dp = 0.dp,
     val depth: Int = 0,
 )

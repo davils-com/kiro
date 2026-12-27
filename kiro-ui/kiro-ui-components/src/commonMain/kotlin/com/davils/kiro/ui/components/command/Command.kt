@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.davils.kiro.ui.components.IconPlacement
 import com.davils.kiro.ui.components.command.search.SearchField
@@ -31,7 +32,7 @@ import com.davils.kiro.ui.components.command.search.SearchList
 import com.davils.kiro.ui.components.command.search.SearchLook
 import com.davils.kiro.ui.components.command.search.SearchSection
 import com.davils.kiro.ui.components.command.search.entriesOf
-import com.davils.kiro.ui.components.menu.HighlightKeeping
+import com.davils.kiro.ui.components.menu.HighlightKeeper
 import com.davils.kiro.ui.components.menu.MenuController
 import com.davils.kiro.ui.components.menu.MenuEntry
 import com.davils.kiro.ui.components.menu.MenuKeys
@@ -96,21 +97,23 @@ internal fun CommandLayout(
     val scope = CommandScopeImpl().apply(content)
     val tabs = scope.tabs
     val tab = tabs.getOrNull(state.tab)
-    val page = pageOf(sections = tab?.sections ?: scope.sections, path = state.path)
-    val visible = visibleSections(sections = page, query = state.query)
-    val items = itemsOf(visible)
-    val sections = searchSectionsOf(visible)
-    val entries = entriesOf(sections)
     val controller = remember { MenuController() }
-    HighlightKeeping(
-        controller = controller,
-        entries = entries,
-        subject = listOf(state.query, state.path, state.tab),
-        start = highlightAfter(entries = entries, current = null, move = RovingMove.First),
-    )
-    LaunchedEffect(controller.openSub) { openPage(controller = controller, items = items, state = state) }
+    val keeper = remember { HighlightKeeper(controller) }
+    val search = {
+        searchSectionsOf(visibleSections(sections = sectionsOf(scope = scope, state = state), query = state.query))
+    }
+    val follow = { found: List<SearchSection> ->
+        val entries = entriesOf(found)
+        keeper.follow(
+            entries = entries,
+            subject = listOf(state.query, state.pages, state.tab),
+            start = highlightAfter(entries = entries, current = null, move = RovingMove.First),
+        )
+    }
+    val sections = search()
+    follow(sections)
+    LaunchedEffect(controller.openSub) { openPage(controller = controller, state = state) }
     val menuKeys = MenuKeys(
-        entries = entries,
         controller = controller,
         isReversed = false,
         onCloseAll = onClose,
@@ -120,7 +123,7 @@ internal fun CommandLayout(
     val keys = CommandKeys(state = state, tabCount = tabs.size, menu = menuKeys)
     CompositionLocalProvider(LocalContentColor provides panel.content) {
         Column(
-            modifier = modifier.panel(panel).onPreviewKeyEvent(keys::handle),
+            modifier = modifier.panel(panel).handledBy(keys = keys, controller = controller) { follow(search()) },
             verticalArrangement = Arrangement.spacedBy(style.gap),
         ) {
             SearchField(
@@ -167,11 +170,22 @@ private fun pathOf(state: CommandState, style: CommandStyle): (@Composable () ->
     return { Text(text = path, style = style.pathStyle, color = style.pathColor, maxLines = 1) }
 }
 
-private fun openPage(controller: MenuController, items: List<CommandItem>, state: CommandState) {
+private fun sectionsOf(scope: CommandScopeImpl, state: CommandState): List<CommandSection> {
+    val tab = scope.tabs.getOrNull(state.tab)
+    return pageOf(sections = tab?.sections ?: scope.sections, pages = state.pages)
+}
+
+private fun Modifier.handledBy(keys: CommandKeys, controller: MenuController, onKey: () -> Unit): Modifier = this
+    .onFocusChanged { held -> controller.press.follow(held.hasFocus) }
+    .onPreviewKeyEvent { event ->
+        onKey()
+        keys.handle(event)
+    }
+
+private fun openPage(controller: MenuController, state: CommandState) {
     val index = controller.openSub ?: return
-    val item = items.getOrNull(index)
-    val page = item?.takeIf { candidate -> candidate.page != null }
-    page?.let { opened -> state.open(opened.label) }
+    val page = controller.entries[index] as? MenuEntry.Sub
+    page?.let { opened -> state.open(CommandPage(label = opened.label, identity = controller.keys[index])) }
     controller.close()
 }
 
@@ -184,15 +198,17 @@ private fun searchSectionsOf(sections: List<CommandSection>): List<SearchSection
         is CommandSection.Group -> {
             SearchSection.Group(
                 heading = section.heading,
-                entries = section.items.map(::entryOf),
+                entries = section.items.map { item -> entryOf(item = item, heading = section.heading) },
             )
         }
     }
 }
 
-private fun entryOf(item: CommandItem): MenuEntry.Interactive {
+private fun entryOf(item: CommandItem, heading: String?): MenuEntry.Interactive {
+    val identity = identityOf(item = item, heading = heading)
     if (item.page != null) {
         return MenuEntry.Sub(
+            identity = identity,
             label = item.label,
             icon = item.icon,
             isEnabled = item.isEnabled,
@@ -201,6 +217,7 @@ private fun entryOf(item: CommandItem): MenuEntry.Interactive {
         )
     }
     return MenuEntry.Action(
+        identity = identity,
         label = item.label,
         onClick = item.onSelect,
         isEnabled = item.isEnabled,

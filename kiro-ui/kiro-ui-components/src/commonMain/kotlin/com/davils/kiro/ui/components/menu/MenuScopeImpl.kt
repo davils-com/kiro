@@ -21,6 +21,8 @@ import com.davils.kiro.ui.icons.IconGraphic
 internal class MenuScopeImpl : MenuScope {
     private val collected = mutableListOf<MenuEntry>()
 
+    private var group: String? = null
+
     val entries: List<MenuEntry> get() = collected.toList()
 
     override fun item(
@@ -32,7 +34,30 @@ internal class MenuScopeImpl : MenuScope {
         variant: MenuItemVariant,
         isInset: Boolean,
     ) {
+        item(
+            label = label,
+            onClick = onClick,
+            enabled = enabled,
+            icon = icon,
+            shortcut = shortcut,
+            variant = variant,
+            isInset = isInset,
+            key = label,
+        )
+    }
+
+    override fun item(
+        label: String,
+        onClick: () -> Unit,
+        enabled: Boolean,
+        icon: IconGraphic?,
+        shortcut: String?,
+        variant: MenuItemVariant,
+        isInset: Boolean,
+        key: Any,
+    ) {
         collected += MenuEntry.Action(
+            identity = MenuIdentity(group = group, value = key),
             label = label,
             onClick = onClick,
             isEnabled = enabled,
@@ -52,7 +77,30 @@ internal class MenuScopeImpl : MenuScope {
         shortcut: String?,
         isInset: Boolean,
     ) {
+        checkbox(
+            label = label,
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            icon = icon,
+            shortcut = shortcut,
+            isInset = isInset,
+            key = label,
+        )
+    }
+
+    override fun checkbox(
+        label: String,
+        checked: Boolean,
+        onCheckedChange: (Boolean) -> Unit,
+        enabled: Boolean,
+        icon: IconGraphic?,
+        shortcut: String?,
+        isInset: Boolean,
+        key: Any,
+    ) {
         collected += MenuEntry.Check(
+            identity = MenuIdentity(group = group, value = key),
             label = label,
             isChecked = checked,
             onCheckedChange = onCheckedChange,
@@ -74,6 +122,7 @@ internal class MenuScopeImpl : MenuScope {
         isInset: Boolean,
     ) {
         collected += MenuEntry.Radio(
+            identity = MenuIdentity(group = group, value = value),
             label = label,
             isSelected = value == selected,
             onSelect = { onSelect(value) },
@@ -85,6 +134,7 @@ internal class MenuScopeImpl : MenuScope {
     }
 
     override fun label(text: String, isInset: Boolean) {
+        group = text
         collected += MenuEntry.Label(text = text, isInset = isInset)
     }
 
@@ -100,7 +150,28 @@ internal class MenuScopeImpl : MenuScope {
         isInset: Boolean,
         content: MenuScope.() -> Unit,
     ) {
+        sub(
+            label = label,
+            icon = icon,
+            enabled = enabled,
+            variant = variant,
+            isInset = isInset,
+            key = label,
+            content = content,
+        )
+    }
+
+    override fun sub(
+        label: String,
+        icon: IconGraphic?,
+        enabled: Boolean,
+        variant: MenuItemVariant,
+        isInset: Boolean,
+        key: Any,
+        content: MenuScope.() -> Unit,
+    ) {
         collected += MenuEntry.Sub(
+            identity = MenuIdentity(group = group, value = key),
             label = label,
             icon = icon,
             isEnabled = enabled,

@@ -36,11 +36,13 @@ import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -189,6 +191,19 @@ class ActionBarTest : FunSpec({
                 onNodeWithText(ARCHIVE).assertIsFocused()
                 onNodeWithText(ARCHIVE).performKeyInput { pressKey(Key.DirectionLeft) }
                 onNodeWithContentDescription(CLOSE).assertIsFocused()
+            }
+        }
+
+        test("goes on with the arrow keys from the action that was clicked") {
+            runComposeUiTest {
+                setContent { Themed(theme = reducedMotion) { Bar(open = true) } }
+
+                onNodeWithText(DELETE).performMouseInput { click() }
+                onNodeWithText(DELETE).assertIsFocused()
+                onNodeWithText(DELETE).performKeyInput { pressKey(Key.DirectionRight) }
+                onNodeWithContentDescription(CLOSE).assertIsFocused()
+                onNodeWithText(DELETE).requestFocus()
+                onNodeWithText(DELETE).assertIsNotFocused()
             }
         }
 

@@ -24,27 +24,30 @@ internal class ActionBarScopeImpl(private val style: ActionBarStyle, private val
     val entries: List<ActionBarEntry> get() = collected.toList()
 
     override fun selection(count: Int) {
-        collected += ActionBarEntry(isStop = false, isEnabled = false) {
+        collected += passive(ActionBarPart.Selection) {
             ActionBarSelection(count = count, style = style)
         }
     }
 
-    override fun content(content: @Composable () -> Unit) {
-        collected += ActionBarEntry(isStop = false, isEnabled = false, content = content)
+    override fun content(key: Any?, content: @Composable () -> Unit) {
+        collected += passive(key = key, content = content)
     }
 
-    override fun action(enabled: Boolean, content: @Composable () -> Unit) {
-        collected += ActionBarEntry(isStop = true, isEnabled = enabled, content = content)
+    override fun action(enabled: Boolean, key: Any?, content: @Composable () -> Unit) {
+        collected += ActionBarEntry(key = key, isStop = true, isEnabled = enabled, content = content)
     }
 
     override fun separator() {
-        collected += ActionBarEntry(isStop = false, isEnabled = false) { ActionBarSeparator(style = style) }
+        collected += passive(ActionBarPart.Separator) { ActionBarSeparator(style = style) }
     }
 
     override fun close(content: (@Composable (onClose: () -> Unit) -> Unit)?) {
         val closing = onClose
         val look = style
         val button = content ?: { close -> ActionBarClose(onClick = close, style = look) }
-        collected += ActionBarEntry(isStop = true, isEnabled = true) { button(closing) }
+        collected += ActionBarEntry(key = ActionBarPart.Close, isStop = true, isEnabled = true) { button(closing) }
     }
+
+    private fun passive(key: Any?, content: @Composable () -> Unit): ActionBarEntry =
+        ActionBarEntry(key = key, isStop = false, isEnabled = false, content = content)
 }
