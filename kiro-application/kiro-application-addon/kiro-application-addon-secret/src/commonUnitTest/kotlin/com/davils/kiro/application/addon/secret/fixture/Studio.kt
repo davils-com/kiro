@@ -33,6 +33,7 @@ import com.davils.kiro.application.addon.secret.Secrets
 import com.davils.kiro.application.addon.secret.SecretsBuilder
 import com.davils.kiro.application.addon.secret.SecretsConfiguration
 import com.davils.kiro.application.addon.secret.guard.internal.PlatformKeys
+import com.davils.kiro.application.addon.secret.guard.internal.platformKeys
 import com.davils.kiro.application.addon.secret.internal.SecretSession
 import com.davils.kiro.application.core.Application
 import com.davils.kiro.application.core.kiro
@@ -79,7 +80,7 @@ internal class Studio(
     isRoaming: Boolean = false,
 ) {
     private val secrets: Addon<SecretsBuilder, SecretsConfiguration, SecretVault> =
-        Secrets.takeUnless { isRoaming } ?: secretsOf(PlatformKeys(isRoaming = true))
+        Secrets.takeIf { platformKeys(name).isRoaming == isRoaming } ?: secretsOf(PlatformKeys(isRoaming = isRoaming))
 
     val logging: RecordingLogging = RecordingLogging()
 
