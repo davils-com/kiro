@@ -20,18 +20,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntSize
+import com.davils.kiro.ui.components.primitive.number.within
 
 internal class Camera(val pan: Offset, val zoom: Float, private val minZoom: Float, private val maxZoom: Float) {
     fun toScreen(world: Offset): Offset = world * zoom + pan
 
     fun toWorld(screen: Offset): Offset = (screen - pan) / zoom
 
-    fun panBy(delta: Offset): Camera = Camera(pan = pan + delta, zoom = zoom, minZoom = minZoom, maxZoom = maxZoom)
+    fun panBy(delta: Offset): Camera = movedTo(pan = Offset(x = pan.x + delta.x, y = pan.y + delta.y), zoom = zoom)
 
     fun zoomAt(factor: Float, focus: Offset): Camera {
-        val next = (zoom * factor).coerceIn(minimumValue = minZoom, maximumValue = maxZoom)
+        val next = (zoom * factor).takeUnless(Float::isNaN)?.within(minZoom..maxZoom) ?: zoom
         val anchor = toWorld(focus)
-        return Camera(pan = focus - anchor * next, zoom = next, minZoom = minZoom, maxZoom = maxZoom)
+        return movedTo(pan = focus - anchor * next, zoom = next)
     }
 
     fun fit(bounds: Rect, viewport: Size, padding: Float): Camera {
@@ -39,12 +40,18 @@ internal class Camera(val pan: Offset, val zoom: Float, private val minZoom: Flo
         val isFittable = !bounds.isEmpty && room.width > 0f && room.height > 0f
         if (!isFittable) return this
         val wanted = minOf(a = room.width / bounds.width, b = room.height / bounds.height)
-        val next = wanted.coerceIn(minimumValue = minZoom, maximumValue = maxZoom)
+        val next = wanted.within(minZoom..maxZoom)
         val middle = Offset(x = viewport.width / 2f, y = viewport.height / 2f)
-        return Camera(pan = middle - bounds.center * next, zoom = next, minZoom = minZoom, maxZoom = maxZoom)
+        return movedTo(pan = middle - bounds.center * next, zoom = next)
     }
 
-    fun reset(): Camera = Camera(pan = Offset.Zero, zoom = 1f, minZoom = minZoom, maxZoom = maxZoom)
+    fun reset(): Camera = movedTo(pan = Offset.Zero, zoom = 1f)
+
+    private fun movedTo(pan: Offset, zoom: Float): Camera {
+        val isPlace = pan.x.isFinite() && pan.y.isFinite() && zoom.isFinite()
+        if (!isPlace) return this
+        return Camera(pan = pan, zoom = zoom, minZoom = minZoom, maxZoom = maxZoom)
+    }
 }
 
 internal fun boundsOf(positions: Map<String, Offset>, sizes: Map<String, IntSize>): Rect {

@@ -73,6 +73,7 @@ import com.davils.kiro.ui.components.button.ButtonStyles
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.hovercard.HoverCardStyles
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.primitive.overlay.PanelStyle
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
@@ -114,7 +115,8 @@ private val resetKeys: Set<Key> = setOf(Key.Zero, Key.NumPad0)
  * mouse wheel zooms around the pointer, and while the canvas is focused the arrow keys pan, plus and minus zoom and
  * zero resets the view. An edge runs as a curve from the right side of one node to the left side of another.
  *
- * @param nodes the nodes at the positions the caller keeps.
+ * @param nodes the nodes at the positions the caller keeps; a node whose position is not specified or not finite is
+ * left out, together with its edges.
  * @param edges the edges between the nodes; an edge to a node that is not there is left out.
  * @param onNodeMove called with the identifier and the new position of a node the user moves.
  * @param modifier the modifier of the canvas; give it a size, since it fills the room it gets.
@@ -140,7 +142,9 @@ public fun NodeCanvas(
     val visibility = rememberVisibility()
     val hasFlow = edges.any { edge -> edge.kind == CanvasEdgeKind.Animated }
     val time = frameSecondsOf(isRunning = style.isAnimated && visibility.isShown && hasFlow)
-    val positions = nodes.associate { item -> item.id to worldOf(position = item.position, density = density) }
+    val worlds = nodes.map { item -> item to worldOf(position = item.position, density = density) }
+    val placed = worlds.filter { (_, world) -> isPlace(world) }
+    val positions = placed.associate { (item, world) -> item.id to world }
     SideEffect {
         state.positions = positions
         state.fitPadding = with(density) { style.fitPadding.toPx() }
@@ -166,7 +170,8 @@ public fun NodeCanvas(
                 drawEdges(edges = edges, positions = positions, state = state, style = style, time = time, path = path)
             },
         )
-        NodeLayer(nodes = nodes, positions = positions, state = state, style = style, onNodeMove = onNodeMove) { item ->
+        val shown = placed.map { (item, _) -> item }
+        NodeLayer(nodes = shown, positions = positions, state = state, style = style, onNodeMove = onNodeMove) { item ->
             node(item)
         }
         overlay()
@@ -221,7 +226,7 @@ private fun NodeFrame(
     val position by rememberUpdatedState(node.position)
     val move by rememberUpdatedState(onNodeMove)
     val step = with(density) { style.moveStep.toPx() }
-    DisposableEffect(node.id) { onDispose { state.sizes.remove(node.id) } }
+    DisposableEffect(state, node.id) { onDispose { state.forget(id = node.id, owner = source) } }
     val handles = Modifier.drawWithContent {
         drawContent()
         drawHandles(style = style)
@@ -238,7 +243,8 @@ private fun NodeFrame(
         dragNode(focus = focus, position = { position }, density = density) { moved -> move(node.id, moved) }
     }
     val named = Modifier.semantics(mergeDescendants = true) { contentDescription = node.label }
-    val frame = Modifier.onSizeChanged { size -> state.sizes[node.id] = size }.then(handles).then(face)
+    val measured = Modifier.onSizeChanged { size -> state.measure(id = node.id, owner = source, size = size) }
+    val frame = measured.then(handles).then(face)
     val input = Modifier.focusRequester(focus).then(keys).focusable(interactionSource = source)
     val reach = named.then(drag).padding(style.nodePadding)
     Box(modifier = frame.then(input).then(reach)) {
@@ -279,10 +285,14 @@ private fun worldOf(position: DpOffset, density: Density): Offset = with(density
     Offset(x = position.x.toPx(), y = position.y.toPx())
 }
 
-private fun directionOf(event: KeyEvent): Offset? = directions[event.key].takeIf { event.type == KeyEventType.KeyDown }
+private fun isPlace(position: Offset): Boolean = position.x.isFinite() && position.y.isFinite()
+
+private fun isPlainPress(event: KeyEvent): Boolean = event.type == KeyEventType.KeyDown && !event.isChord
+
+private fun directionOf(event: KeyEvent): Offset? = directions[event.key].takeIf { isPlainPress(event) }
 
 private fun isViewKey(event: KeyEvent, state: NodeCanvasState, step: Float): Boolean {
-    if (event.type != KeyEventType.KeyDown) return false
+    if (!isPlainPress(event)) return false
     val direction = directions[event.key]
     if (direction != null) state.panBy(direction * -step)
     if (event.key in zoomInKeys) state.zoomIn()
@@ -369,8 +379,8 @@ private fun curveOf(
     state: NodeCanvasState,
     curve: Float,
 ): EdgeCurve? {
-    val start = sideOf(position = positions[edge.from], size = state.sizes[edge.from], isRight = true)
-    val end = sideOf(position = positions[edge.to], size = state.sizes[edge.to], isRight = false)
+    val start = sideOf(position = positions[edge.from], size = state.sizeOf(edge.from), isRight = true)
+    val end = sideOf(position = positions[edge.to], size = state.sizeOf(edge.to), isRight = false)
     if (start == null || end == null) return null
     return EdgeCurve(start = state.toScreen(start), end = state.toScreen(end), curve = curve)
 }

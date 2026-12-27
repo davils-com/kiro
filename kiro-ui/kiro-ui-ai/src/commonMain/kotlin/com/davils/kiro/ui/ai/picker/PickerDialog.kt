@@ -17,9 +17,7 @@
 package com.davils.kiro.ui.ai.picker
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,13 +32,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -78,15 +80,16 @@ internal fun PickerDialog(
     LaunchedEffect(open) { if (!open) state.reset() }
     Dialog(open = open, onOpenChange = onOpenChange, modifier = modifier, style = look.dialog) {
         DialogHeader(style = look.dialog) { DialogTitle(text = look.title, style = look.dialog) }
-        val groups = groupsOf(entries = entries, query = state.query)
-        val shown = groups.flatMap { group -> group.entries }
+        val find = { groupsOf(entries = entries, query = state.query) }
+        val groups = find()
+        val shown = groups.flatMap(PickerGroup::entries)
         val listed = shown.map(PickerEntry::key)
         remember(listed) { state.follow(listed) }
         val choose = { key: String ->
             onSelect(key)
             onOpenChange(false)
         }
-        val keys = PickerKeys(state = state, entries = shown, onChoose = choose)
+        val keys = PickerKeys(state = state, entries = { find().flatMap(PickerGroup::entries) }, onChoose = choose)
         Input(
             value = state.query,
             onValueChange = state::type,
@@ -98,7 +101,7 @@ internal fun PickerDialog(
             style = look.search,
         )
         HighlightSpeech(text = shown.getOrNull(state.highlighted)?.label, isMoved = state.isMoved)
-        PickerList(groups = groups, shown = shown, look = look) { entry, index ->
+        PickerList(groups = groups, shown = shown, motion = state.motion, look = look) { entry, index ->
             PickerRow(
                 entry = entry,
                 index = index,
@@ -116,6 +119,7 @@ internal fun PickerDialog(
 private fun PickerList(
     groups: List<PickerGroup>,
     shown: List<PickerEntry>,
+    motion: PointerMotion,
     look: PickerLook,
     item: @Composable (entry: PickerEntry, index: Int) -> Unit,
 ) {
@@ -124,6 +128,8 @@ private fun PickerList(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(max = look.listMaxHeight.scaledWithText())
+            .onGloballyPositioned { area -> motion.area = area }
+            .pointerInput(motion) { watchMotion(motion) }
             .announced(results),
     ) {
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(look.listGap)) {
@@ -145,7 +151,9 @@ private fun PickerList(
                     style = look.headingStyle,
                     color = look.headingColor,
                 )
-                group.entries.forEachIndexed { offset, entry -> item(entry, starts[position] + offset) }
+                group.entries.forEachIndexed { offset, entry ->
+                    key(entry.key) { item(entry, starts[position] + offset) }
+                }
             }
         }
     }
@@ -163,11 +171,10 @@ private fun PickerRow(
     row: @Composable RowScope.(key: String) -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
-    val isHovered by source.collectIsHoveredAsState()
     val isFocusVisible by source.collectIsFocusVisibleAsState()
     val isHighlighted = state.highlighted == index
     val requester = remember { BringIntoViewRequester() }
-    LaunchedEffect(isHovered) { if (isHovered) state.point(index) }
+    val place by rememberUpdatedState(index)
     LaunchedEffect(key1 = isHighlighted, key2 = state.isPointed) {
         if (isHighlighted && !state.isPointed) requester.bringIntoView()
     }
@@ -186,7 +193,7 @@ private fun PickerRow(
             .heightIn(min = look.rowHeight.scaledWithText())
             .bringIntoViewRequester(requester)
             .surface(shape = look.rowShape, color = fill, ring = ring)
-            .hoverable(interactionSource = source)
+            .pointerInput(state) { awaitMotion(state.motion) { state.point(place) } }
             .pointerHoverIcon(PointerIcon.Hand)
             .focusAnchor()
             .then(choosing)

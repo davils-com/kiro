@@ -55,6 +55,12 @@ class CameraTest : FunSpec({
         still.zoomAt(factor = 0.1f, focus = Offset.Zero).zoom shouldBe MIN
     }
 
+    test("stays where it is for a factor that is no number and for limits that leave no zoom") {
+        still.zoomAt(factor = Float.NaN, focus = Offset.Zero).zoom shouldBe 1f
+        val narrow = Camera(pan = Offset.Zero, zoom = 1f, minZoom = MAX, maxZoom = MIN)
+        narrow.zoomAt(factor = 1f, focus = Offset.Zero).zoom shouldBe 1f
+    }
+
     test("fits bounds into the middle of the viewport") {
         val bounds = Rect(left = 100f, top = 100f, right = 200f, bottom = 150f)
 

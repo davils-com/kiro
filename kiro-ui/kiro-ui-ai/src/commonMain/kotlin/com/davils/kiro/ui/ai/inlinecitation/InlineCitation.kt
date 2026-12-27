@@ -55,11 +55,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.ui.ai.disclosure.announcedOnChange
 import com.davils.kiro.ui.ai.sources.Source
+import com.davils.kiro.ui.ai.sources.addressTextOf
 import com.davils.kiro.ui.ai.texts.AiTexts
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.guardedBy
+import com.davils.kiro.ui.components.primitive.interaction.rememberPressGuard
 import com.davils.kiro.ui.components.primitive.layout.mirroredInRtl
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.components.tooltip.Tooltip
@@ -85,7 +89,10 @@ private const val CARD_STEPS: Float = 72f
  *
  * With more than one source, the card pages through them with its buttons, and the Left and Right arrow keys page
  * while the pill has the focus; the shown source is said to a screen reader when it changes. Nothing is opened: a
- * press on the pill hands the shown source to [onSourceClick]. An empty list shows nothing.
+ * press on the pill hands the source that was shown when it began to [onSourceClick]. An empty list shows nothing.
+ *
+ * The site is the host a browser would open. A web address without a host that can be read, such as one without its
+ * two slashes, is shown itself; a source that is no page of the web goes by its title.
  *
  * @param sources the sources of the passage, in their order.
  * @param modifier the modifier of the pill.
@@ -101,10 +108,11 @@ public fun InlineCitation(
     onSourceClick: ((Source) -> Unit)? = null,
     style: InlineCitationStyle = inlineCitationStyle(),
 ) {
-    if (sources.isEmpty()) return
-    var index by remember(sources) { mutableIntStateOf(0) }
-    val shown = sources[index.coerceIn(minimumValue = 0, maximumValue = sources.lastIndex)]
-    val count = sources.size
+    val cited = sources.toList()
+    if (cited.isEmpty()) return
+    var index by remember(cited) { mutableIntStateOf(0) }
+    val shown = cited[index]
+    val count = cited.size
     val label = style.label(index + 1, count, shown.title)
     val page = { step: Int -> index = (index + step).mod(count) }
     Tooltip(
@@ -114,7 +122,7 @@ public fun InlineCitation(
         style = style.tooltip,
     ) {
         val click = onSourceClick
-        Pill(sources = sources, shown = shown, label = label, onPage = page, onSourceClick = click, style = style)
+        Pill(sources = cited, shown = shown, label = label, onPage = page, onSourceClick = click, style = style)
     }
 }
 
@@ -142,11 +150,13 @@ private fun Pill(
         if (isPaging) onPage(step)
         isPaging
     }
+    val guard = rememberPressGuard(subject = shown, canRest = false)
     val press = onSourceClick?.let { click ->
-        Modifier.clickable(interactionSource = source, indication = null, role = Role.Button) { click(shown) }
+        Modifier.guardedBy(guard).clickable(interactionSource = source, indication = null, role = Role.Button) {
+            guard.act { click(shown) }
+        }
     }
-    val first = sources.first()
-    val host = hostOf(first.address).ifEmpty { first.title }
+    val host = siteOf(sources.first())
     val text = host.takeIf { sources.size == 1 } ?: "$host ${style.more(sources.size - 1)}"
     Text(
         text = text,
@@ -162,7 +172,13 @@ private fun Pill(
         style = style.pillTextStyle,
         color = style.pillTextColor,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
+}
+
+private fun siteOf(source: Source): String {
+    val unread = addressTextOf(source.address).takeIf { isWebAddress(source.address) } ?: source.title
+    return hostOf(source.address).ifEmpty { unread }
 }
 
 private fun isPlain(event: KeyEvent): Boolean =
@@ -176,7 +192,13 @@ private fun SourceCard(source: Source, index: Int, count: Int, onPage: (Int) -> 
     ) {
         val gap = Arrangement.spacedBy(style.cardGap)
         Row(horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
-            Text(text = hostOf(source.address), modifier = Modifier.weight(1f), style = style.pagerStyle, maxLines = 1)
+            Text(
+                text = hostOf(source.address).ifEmpty { addressTextOf(source.address) },
+                modifier = Modifier.weight(1f),
+                style = style.pagerStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (count > 1) {
                 PagerButton(icon = style.previousIcon, label = style.previousLabel, style = style) { onPage(-1) }
                 Text(text = style.page(index + 1, count), style = style.pagerStyle)

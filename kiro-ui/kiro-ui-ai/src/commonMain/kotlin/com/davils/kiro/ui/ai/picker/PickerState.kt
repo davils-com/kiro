@@ -35,6 +35,8 @@ internal class PickerState {
     var isMoved: Boolean by mutableStateOf(false)
         private set
 
+    val motion: PointerMotion = PointerMotion()
+
     private var keys: List<String> = emptyList()
 
     fun type(text: String) {
@@ -66,6 +68,7 @@ internal class PickerState {
     }
 
     fun reset() {
+        motion.rest()
         type(text = "")
     }
 

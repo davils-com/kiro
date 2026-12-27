@@ -51,7 +51,7 @@ class NodeCanvasStateTest : FunSpec({
         val state = NodeCanvasState()
         state.viewport = IntSize(width = 200, height = 100)
         state.positions = mapOf("a" to Offset(x = 50f, y = 25f))
-        state.sizes["a"] = IntSize(width = 100, height = 50)
+        state.measure(id = "a", owner = state, size = IntSize(width = 100, height = 50))
 
         state.panBy(Offset(x = 5f, y = 6f))
         state.pan shouldBe Offset(x = 5f, y = 6f)
@@ -60,5 +60,18 @@ class NodeCanvasStateTest : FunSpec({
         state.reset()
         state.pan shouldBe Offset.Zero
         state.zoom shouldBe 1f
+    }
+
+    test("a node that leaves one place keeps the size it has at the other") {
+        val state = NodeCanvasState()
+        val size = IntSize(width = 100, height = 50)
+        val [first, second] = List(2) { Any() }
+
+        state.measure(id = "a", owner = first, size = IntSize.Zero)
+        state.measure(id = "a", owner = second, size = size)
+        state.forget(id = "a", owner = first)
+        state.sizeOf("a") shouldBe size
+        state.forget(id = "a", owner = second)
+        state.sizeOf("a") shouldBe null
     }
 })

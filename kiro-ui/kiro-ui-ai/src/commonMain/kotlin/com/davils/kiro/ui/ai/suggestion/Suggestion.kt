@@ -31,6 +31,8 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.primitive.interaction.guardedBy
+import com.davils.kiro.ui.components.primitive.interaction.rememberPressGuard
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.invoke
@@ -83,9 +85,10 @@ public fun Suggestion(
     style: SuggestionStyle = suggestionStyle(),
     content: @Composable InlineScope.() -> Unit = { Text(suggestion) },
 ) {
+    val guard = rememberPressGuard(subject = suggestion, canRest = false)
     Button(
-        onClick = { onClick(suggestion) },
-        modifier = modifier,
+        onClick = { guard.act { onClick(suggestion) } },
+        modifier = modifier.guardedBy(guard),
         variant = ButtonVariant.Outline,
         size = ButtonSize.Sm,
         enabled = enabled,

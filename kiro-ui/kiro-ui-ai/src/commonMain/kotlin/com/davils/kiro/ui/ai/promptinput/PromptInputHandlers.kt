@@ -29,6 +29,11 @@ import androidx.compose.ui.Modifier
  * so that the caller can look for files on its clipboard; the text on it is pasted as usual. `null` to do nothing.
  * @property dropTarget a modifier for the whole prompt input that takes what is dropped onto it, such as the drop
  * target of a transfer library, which then calls [PromptInputState.attach].
+ * @property onRemove called with an attachment the person removed with its cross, so that the caller can end its
+ * upload, or `null` to do nothing.
+ * @property onRetry called when the button tries the failed message again, which the caller knows from
+ * [PromptInput]'s `onSubmit`; the text in the field stays. `null` to send the message through `onSubmit` instead, as
+ * [PromptStatus.Error] describes.
  * @since 1.0.0
  */
 @Immutable
@@ -37,6 +42,8 @@ public class PromptInputHandlers(
     public val onAttach: (() -> Unit)? = null,
     public val onPaste: (() -> Unit)? = null,
     public val dropTarget: Modifier = Modifier,
+    public val onRemove: ((PromptAttachment) -> Unit)? = null,
+    public val onRetry: (() -> Unit)? = null,
 ) {
     /**
      * Returns a copy of these handlers with the given values changed.
@@ -48,31 +55,28 @@ public class PromptInputHandlers(
         onAttach: (() -> Unit)? = this.onAttach,
         onPaste: (() -> Unit)? = this.onPaste,
         dropTarget: Modifier = this.dropTarget,
-    ): PromptInputHandlers =
-        PromptInputHandlers(onStop = onStop, onAttach = onAttach, onPaste = onPaste, dropTarget = dropTarget)
+        onRemove: ((PromptAttachment) -> Unit)? = this.onRemove,
+        onRetry: (() -> Unit)? = this.onRetry,
+    ): PromptInputHandlers = PromptInputHandlers(
+        onStop = onStop,
+        onAttach = onAttach,
+        onPaste = onPaste,
+        dropTarget = dropTarget,
+        onRemove = onRemove,
+        onRetry = onRetry,
+    )
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is PromptInputHandlers) return false
-        return onStop == other.onStop &&
-            onAttach == other.onAttach &&
-            onPaste == other.onPaste &&
-            dropTarget == other.dropTarget
-    }
+    override fun equals(other: Any?): Boolean = other is PromptInputHandlers && values() == other.values()
 
-    override fun hashCode(): Int {
-        var result = onStop.hashCode()
-        result = HASH * result + onAttach.hashCode()
-        result = HASH * result + onPaste.hashCode()
-        result = HASH * result + dropTarget.hashCode()
-        return result
-    }
+    override fun hashCode(): Int = values().hashCode()
 
     override fun toString(): String = "PromptInputHandlers(" +
         "onStop=${onStop ?: "null"}, " +
         "onAttach=${onAttach ?: "null"}, " +
         "onPaste=${onPaste ?: "null"}, " +
-        "dropTarget=$dropTarget)"
-}
+        "dropTarget=$dropTarget, " +
+        "onRemove=${onRemove ?: "null"}, " +
+        "onRetry=${onRetry ?: "null"})"
 
-private const val HASH: Int = 31
+    private fun values(): List<Any?> = listOf(onStop, onAttach, onPaste, dropTarget, onRemove, onRetry)
+}

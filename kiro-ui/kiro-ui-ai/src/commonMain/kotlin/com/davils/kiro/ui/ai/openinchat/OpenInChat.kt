@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.davils.kiro.ui.ai.texts.AiTexts
@@ -41,7 +42,8 @@ import com.davils.kiro.ui.icons.lucide.Lucide
  * [onCopy] is set, an entry that copies the prompt.
  *
  * Kiro brings no chat, brand or clipboard of its own: every chat is an [OpenInChatTarget] that opens the prompt
- * itself, and [onCopy] puts it on the clipboard of the application.
+ * itself, and [onCopy] puts it on the clipboard of the application. An open menu keeps the chats it was opened with, so
+ * that none moves under the pointer; a chosen chat that is no longer among [targets] is not opened.
  *
  * @param prompt the prompt that a chosen chat receives.
  * @param targets the chats of the menu, in the order they are shown.
@@ -74,6 +76,8 @@ public fun OpenInChat(
     },
 ) {
     var isOpen by remember { mutableStateOf(false) }
+    val offered by rememberUpdatedState(targets)
+    val shown = remember(isOpen) { targets.toList() }
     DropdownMenu(
         expanded = isOpen,
         onExpandedChange = { open -> isOpen = open },
@@ -82,8 +86,12 @@ public fun OpenInChat(
         style = style.menu,
     ) {
         label(text = style.heading)
-        targets.forEach { target ->
-            item(label = target.label, onClick = { target.onOpen(prompt) }, icon = target.icon)
+        shown.forEach { target ->
+            item(
+                label = target.label,
+                onClick = { currentOf(target = target, targets = offered)?.run { onOpen(prompt) } },
+                icon = target.icon,
+            )
         }
         onCopy?.let { copy ->
             separator()
@@ -91,6 +99,9 @@ public fun OpenInChat(
         }
     }
 }
+
+private fun currentOf(target: OpenInChatTarget, targets: List<OpenInChatTarget>): OpenInChatTarget? =
+    target.takeIf { chosen -> chosen in targets } ?: targets.firstOrNull { other -> other.label == target.label }
 
 internal fun defaultOpenInChatStyle(theme: Theme): OpenInChatStyle {
     val buttons = theme.components.resolve(ButtonStyleKey, theme)

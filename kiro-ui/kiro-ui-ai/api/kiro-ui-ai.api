@@ -429,7 +429,7 @@ public final class com/davils/kiro/ui/ai/checkpoint/CheckpointStylesKt {
 }
 
 public final class com/davils/kiro/ui/ai/confirmation/ConfirmationKt {
-	public static final fun Confirmation (Ljava/lang/String;Lcom/davils/kiro/ui/ai/confirmation/Decision;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyle;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Confirmation (Ljava/lang/String;Lcom/davils/kiro/ui/ai/confirmation/Decision;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/ai/confirmation/ConfirmationStyle;Ljava/lang/Object;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/ai/confirmation/ConfirmationStyle {
@@ -1054,14 +1054,16 @@ public final class com/davils/kiro/ui/ai/promptinput/PromptAttachment {
 public final class com/davils/kiro/ui/ai/promptinput/PromptInputHandlers {
 	public static final field $stable I
 	public fun <init> ()V
-	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;)V
-	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;)Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;
+	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;
+	public static synthetic fun copy$default (Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/davils/kiro/ui/ai/promptinput/PromptInputHandlers;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDropTarget ()Landroidx/compose/ui/Modifier;
 	public final fun getOnAttach ()Lkotlin/jvm/functions/Function0;
 	public final fun getOnPaste ()Lkotlin/jvm/functions/Function0;
+	public final fun getOnRemove ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnRetry ()Lkotlin/jvm/functions/Function0;
 	public final fun getOnStop ()Lkotlin/jvm/functions/Function0;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1084,6 +1086,7 @@ public final class com/davils/kiro/ui/ai/promptinput/PromptInputState {
 	public final fun remove (Ljava/lang/String;)V
 	public final fun setText (Ljava/lang/String;)V
 	public fun toString ()Ljava/lang/String;
+	public final fun update (Lcom/davils/kiro/ui/ai/promptinput/PromptAttachment;)V
 }
 
 public final class com/davils/kiro/ui/ai/promptinput/PromptInputStateKt {

@@ -30,6 +30,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.ai.fixture.TAG
 import com.davils.kiro.ui.ai.fixture.Themed
 import com.davils.kiro.ui.ai.fixture.reasoningTheme
+import com.davils.kiro.ui.ai.fixture.rest
 import com.davils.kiro.ui.ai.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyles
@@ -89,6 +90,7 @@ class ConfirmationTest : FunSpec({
                 }
 
                 onNodeWithText(REQUEST).assertExists()
+                rest()
                 onNodeWithText(APPROVE).performClick()
                 waitForIdle()
                 onNodeWithText(APPROVE).assertDoesNotExist()
@@ -115,6 +117,7 @@ class ConfirmationTest : FunSpec({
                 }
 
                 onNodeWithTag(TAG).assertExists()
+                rest()
                 onNodeWithText("Deny").performClick()
                 waitForIdle()
                 onNodeWithText("Denied", useUnmergedTree = true).assertExists()

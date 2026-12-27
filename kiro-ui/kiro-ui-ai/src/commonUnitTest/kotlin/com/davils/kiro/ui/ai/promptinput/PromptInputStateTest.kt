@@ -21,12 +21,13 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 
+private const val REPORT_FILE: String = "report.pdf"
 private const val REPORT: String = "report"
 
 class PromptInputStateTest : FunSpec({
     test("adds attachments, replaces one with the same id and removes one by its id") {
         val state = PromptInputState()
-        val uploading = PromptAttachment(id = REPORT, name = "report.pdf", state = AttachmentState.Uploading)
+        val uploading = PromptAttachment(id = REPORT, name = REPORT_FILE, state = AttachmentState.Uploading)
         val done = uploading.copy(state = AttachmentState.Done, description = "2 MB")
 
         state.isEmpty shouldBe true
@@ -41,13 +42,29 @@ class PromptInputStateTest : FunSpec({
         state.attachments.map { attachment -> attachment.id } shouldBe listOf("chart")
     }
 
+    test("changes an attachment only while it is there, not after it was removed or sent") {
+        val state = PromptInputState()
+        val uploading = PromptAttachment(id = REPORT, name = REPORT_FILE, state = AttachmentState.Uploading)
+        val done = uploading.copy(state = AttachmentState.Done)
+
+        state.attach(uploading)
+        state.update(done)
+        state.attachments shouldBe listOf(done)
+        state.remove(id = REPORT)
+        state.update(done)
+        state.attach(uploading)
+        state.clear()
+        state.update(done)
+        state.attachments shouldBe emptyList()
+    }
+
     test("counts a text as something to send unless it is blank and clears everything") {
         val state = PromptInputState(text = "  ")
 
         state.isEmpty shouldBe true
         state.text = "Check the disks"
         state.isEmpty shouldBe false
-        state.attach(PromptAttachment(id = REPORT, name = "report.pdf"))
+        state.attach(PromptAttachment(id = REPORT, name = REPORT_FILE))
         state.toString() shouldStartWith "PromptInputState("
         state.clear()
         state.text shouldBe ""

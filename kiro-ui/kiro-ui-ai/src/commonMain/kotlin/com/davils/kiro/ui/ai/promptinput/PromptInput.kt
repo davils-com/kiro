@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,6 +56,8 @@ import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.input.Textarea
 import com.davils.kiro.ui.components.input.TextareaStyleKey
+import com.davils.kiro.ui.components.primitive.interaction.guardedBy
+import com.davils.kiro.ui.components.primitive.interaction.rememberPressGuard
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.spinner.Spinner
 import com.davils.kiro.ui.components.spinner.SpinnerStyleKey
@@ -80,15 +83,21 @@ import com.davils.kiro.ui.icons.lucide.X
  * button then stops the answer through [PromptInputHandlers.onStop]. The prompt input clears nothing itself: the
  * caller usually calls [PromptInputState.clear] in [onSubmit].
  *
+ * A press does only what the button showed when it began, and after it changed between sending, stopping and trying
+ * again the button rests for the time in which the platform counts two presses as a double click. Unchanged content is
+ * not sent twice within that time, and a held Enter sends once.
+ *
  * Attachments come from the caller, who reads its clipboard on [PromptInputHandlers.onPaste], its drop target given as
  * [PromptInputHandlers.dropTarget] or its file chooser on [PromptInputHandlers.onAttach], and adds them with
- * [PromptInputState.attach].
+ * [PromptInputState.attach]. It reports the end of an upload with [PromptInputState.update], which leaves out what the
+ * person removed or sent meanwhile, and hears of a removal through [PromptInputHandlers.onRemove].
  *
  * @param state the text and the attachments.
- * @param onSubmit called with the text and the attachments to send.
+ * @param onSubmit called with the text and the attachments to send. An empty text without attachments asks to try the
+ * failed message again, see [PromptStatus.Error].
  * @param modifier the modifier of the prompt input, which fills the available width.
  * @param status where the conversation stands, which decides what the button does.
- * @param handlers stopping an answer and taking files.
+ * @param handlers stopping an answer, trying again and taking files.
  * @param enabled whether text can be written and sent.
  * @param style the look and the texts of the prompt input.
  * @param tools more buttons for the toolbar, such as a model selector trigger, shown after the attach button.
@@ -107,10 +116,13 @@ public fun PromptInput(
 ) {
     var hasFocus by remember { mutableStateOf(false) }
     val ring = style.focusRing.takeIf { hasFocus }
-    val isReady = status == PromptStatus.Ready || status == PromptStatus.Error
-    val submit = { onSubmit(state.text, state.attachments) }
+    val lock = rememberPromptLock()
+    val action = actionOf(state = state, status = status, handlers = handlers, last = lock.last)
+    val submit = { lock.send(contentOf(state)) { onSubmit(state.text, state.attachments) } }
+    val click = clickOf(action = action, state = state, handlers = handlers, submit = submit)
     val keys = PromptKeys(
-        canSubmit = { enabled && isReady && !state.isEmpty },
+        lock = lock,
+        canSubmit = { enabled && action != PromptAction.Stop && !state.isEmpty },
         submit = submit,
         paste = { handlers.onPaste?.invoke() },
     )
@@ -120,11 +132,14 @@ public fun PromptInput(
                 .fillMaxWidth()
                 .then(handlers.dropTarget)
                 .surface(shape = style.shape, color = style.container, border = style.border, ring = ring)
-                .onFocusChanged { focus -> hasFocus = focus.hasFocus },
+                .onFocusChanged { focus ->
+                    hasFocus = focus.hasFocus
+                    if (!focus.hasFocus) lock.loosen()
+                },
         ),
     ) {
         if (state.attachments.isNotEmpty()) {
-            Attachments(state = state, style = style)
+            Attachments(state = state, onRemove = handlers.onRemove, style = style)
         }
         Textarea(
             value = state.text,
@@ -139,44 +154,77 @@ public fun PromptInput(
             horizontalArrangement = Arrangement.spacedBy(style.gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            handlers.onAttach?.let { attach ->
-                Button(
-                    onClick = attach,
-                    modifier = Modifier.semantics { contentDescription = style.attachLabel },
-                    variant = ButtonVariant.Ghost,
-                    size = ButtonSize.IconSm,
-                    enabled = enabled,
-                    style = style.tool,
-                ) { Icon(style.attachIcon, IconPlacement.Inline) }
-            }
+            handlers.onAttach?.let { attach -> AttachButton(onClick = attach, enabled = enabled, style = style) }
             tools()
             Spacer(modifier = Modifier.weight(1f))
             SubmitButton(
-                status = status,
-                isEnabled = enabled && (status == PromptStatus.Error || !state.isEmpty),
-                onSubmit = submit,
-                onStop = handlers.onStop.takeIf { enabled },
+                action = action,
+                isWaiting = status == PromptStatus.Submitted,
+                onClick = click.takeIf { enabled },
                 style = style,
             )
         }
     }
 }
 
+private fun contentOf(state: PromptInputState): List<Any?> = listOf(state.text, state.attachments)
+
 @Composable
-private fun Attachments(state: PromptInputState, style: PromptInputStyle) {
+private fun actionOf(
+    state: PromptInputState,
+    status: PromptStatus,
+    handlers: PromptInputHandlers,
+    last: List<Any?>?,
+): PromptAction {
+    val first = remember(status) { contentOf(state) }
+    val isNew = handlers.onRetry == null && !state.isEmpty && contentOf(state) != (last ?: first)
+    return when (status) {
+        PromptStatus.Ready -> PromptAction.Send
+        PromptStatus.Submitted, PromptStatus.Streaming -> PromptAction.Stop
+        PromptStatus.Error -> PromptAction.Send.takeIf { isNew } ?: PromptAction.Retry
+    }
+}
+
+private fun clickOf(
+    action: PromptAction,
+    state: PromptInputState,
+    handlers: PromptInputHandlers,
+    submit: () -> Unit,
+): (() -> Unit)? = when (action) {
+    PromptAction.Send -> submit.takeUnless { state.isEmpty }
+    PromptAction.Stop -> handlers.onStop
+    PromptAction.Retry -> handlers.onRetry ?: submit
+}
+
+@Composable
+private fun AttachButton(onClick: () -> Unit, enabled: Boolean, style: PromptInputStyle) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = style.attachLabel },
+        variant = ButtonVariant.Ghost,
+        size = ButtonSize.IconSm,
+        enabled = enabled,
+        style = style.tool,
+    ) { Icon(style.attachIcon, IconPlacement.Inline) }
+}
+
+@Composable
+private fun Attachments(state: PromptInputState, onRemove: ((PromptAttachment) -> Unit)?, style: PromptInputStyle) {
+    val guard = rememberPressGuard(subject = state.attachments.map(PromptAttachment::id))
     AttachmentGroup(modifier = Modifier.padding(horizontal = style.padding), style = style.attachment) {
         state.attachments.forEach { attachment ->
-            Attachment(state = attachment.state, size = AttachmentSize.Sm, style = style.attachment) {
-                attachment.icon?.let { icon -> AttachmentMedia { Icon(icon = icon, contentDescription = null) } }
-                AttachmentContent {
-                    AttachmentTitle(text = attachment.name)
-                    attachment.description?.let { line -> AttachmentDescription(text = line) }
-                }
-                AttachmentActions {
+            key(attachment.id) {
+                AttachmentChip(attachment = attachment, style = style) {
                     AttachmentAction(
-                        onClick = { state.remove(attachment.id) },
+                        onClick = {
+                            guard.act {
+                                state.remove(attachment.id)
+                                onRemove?.invoke(attachment)
+                            }
+                        },
                         icon = style.removeIcon,
                         contentDescription = style.removeLabel(attachment.name),
+                        modifier = Modifier.guardedBy(guard),
                     )
                 }
             }
@@ -185,45 +233,44 @@ private fun Attachments(state: PromptInputState, style: PromptInputStyle) {
 }
 
 @Composable
-private fun SubmitButton(
-    status: PromptStatus,
-    isEnabled: Boolean,
-    onSubmit: () -> Unit,
-    onStop: (() -> Unit)?,
-    style: PromptInputStyle,
-) {
-    val isBusy = status == PromptStatus.Submitted || status == PromptStatus.Streaming
-    val label = labelOf(status = status, style = style)
-    val icon = iconOf(status = status, style = style)
-    Button(
-        onClick = { (onStop.takeIf { isBusy } ?: onSubmit).invoke() },
-        modifier = Modifier.semantics { contentDescription = label },
-        variant = ButtonVariant.Default,
-        size = ButtonSize.IconSm,
-        enabled = (onStop != null).takeIf { isBusy } ?: isEnabled,
-        style = style.submit,
-    ) {
-        if (status == PromptStatus.Submitted) {
-            Spinner(contentDescription = label, style = style.spinner)
+private fun AttachmentChip(attachment: PromptAttachment, style: PromptInputStyle, remove: @Composable () -> Unit) {
+    Attachment(state = attachment.state, size = AttachmentSize.Sm, style = style.attachment) {
+        attachment.icon?.let { icon -> AttachmentMedia { Icon(icon = icon, contentDescription = null) } }
+        AttachmentContent {
+            AttachmentTitle(text = attachment.name)
+            attachment.description?.let { line -> AttachmentDescription(text = line) }
         }
-        if (status != PromptStatus.Submitted) {
-            Icon(icon, IconPlacement.Inline)
-        }
+        AttachmentActions { remove() }
     }
 }
 
-private fun labelOf(status: PromptStatus, style: PromptInputStyle): String = when (status) {
-    PromptStatus.Ready -> style.submitLabel
-    PromptStatus.Submitted -> style.stopLabel
-    PromptStatus.Streaming -> style.stopLabel
-    PromptStatus.Error -> style.retryLabel
+@Composable
+private fun SubmitButton(action: PromptAction, isWaiting: Boolean, onClick: (() -> Unit)?, style: PromptInputStyle) {
+    val guard = rememberPressGuard(subject = action)
+    val label = labelOf(action = action, style = style)
+    Button(
+        onClick = { onClick?.let(guard::act) },
+        modifier = Modifier.guardedBy(guard).semantics { contentDescription = label },
+        variant = ButtonVariant.Default,
+        size = ButtonSize.IconSm,
+        enabled = onClick != null,
+        style = style.submit,
+    ) {
+        if (isWaiting) Spinner(contentDescription = label, style = style.spinner)
+        if (!isWaiting) Icon(iconOf(action = action, style = style), IconPlacement.Inline)
+    }
 }
 
-private fun iconOf(status: PromptStatus, style: PromptInputStyle): IconGraphic = when (status) {
-    PromptStatus.Ready -> style.submitIcon
-    PromptStatus.Submitted -> style.stopIcon
-    PromptStatus.Streaming -> style.stopIcon
-    PromptStatus.Error -> style.retryIcon
+private fun labelOf(action: PromptAction, style: PromptInputStyle): String = when (action) {
+    PromptAction.Send -> style.submitLabel
+    PromptAction.Stop -> style.stopLabel
+    PromptAction.Retry -> style.retryLabel
+}
+
+private fun iconOf(action: PromptAction, style: PromptInputStyle): IconGraphic = when (action) {
+    PromptAction.Send -> style.submitIcon
+    PromptAction.Stop -> style.stopIcon
+    PromptAction.Retry -> style.retryIcon
 }
 
 internal fun defaultPromptInputStyle(theme: Theme): PromptInputStyle {

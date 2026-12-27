@@ -23,6 +23,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -36,6 +40,8 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyles
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.primitive.interaction.guardedBy
+import com.davils.kiro.ui.components.primitive.interaction.rememberPressGuard
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -53,11 +59,17 @@ import com.davils.kiro.ui.icons.lucide.ShieldCheck
  * The decision is said to a screen reader when it appears. Nothing is run: [onDecide] hands the decision to the
  * caller, who sets [decision].
  *
+ * A press decides only the request it began on, and a request is decided at most once. A request that just appeared,
+ * also in the place of another one, takes no decision for the time in which the platform counts two presses as a
+ * double click, so that the second click of the last decision does not decide it unread.
+ *
  * @param request what the assistant asks to do.
  * @param decision what was decided, or `null` while the request waits.
  * @param onDecide called with the decision when a button is pressed.
  * @param modifier the modifier of the card, which fills the width of its parent.
  * @param style the look and the texts of the confirmation.
+ * @param requestId what tells this request from the one before it, by default its text; give each request an
+ * identifier of its own when two requests with the same text can follow each other in one place.
  * @param details more about the request below its text, such as the input of the call as code, or `null` for none.
  * @since 1.0.0
  */
@@ -68,6 +80,7 @@ public fun Confirmation(
     onDecide: (Decision) -> Unit,
     modifier: Modifier = Modifier,
     style: ConfirmationStyle = confirmationStyle(),
+    requestId: Any = request,
     details: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Column(
@@ -91,16 +104,35 @@ public fun Confirmation(
             horizontalArrangement = Arrangement.spacedBy(style.actionGap, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (decision == null) Choice(onDecide = onDecide, style = style)
+            if (decision == null) Choice(request = request, requestId = requestId, onDecide = onDecide, style = style)
             decision?.let { made -> Decided(decision = made, style = style) }
         }
     }
 }
 
 @Composable
-private fun Choice(onDecide: (Decision) -> Unit, style: ConfirmationStyle) {
-    Button(onClick = { onDecide(Decision.Rejected) }, style = style.rejectButton) { Text(text = style.rejectLabel) }
-    Button(onClick = { onDecide(Decision.Approved) }, style = style.approveButton) { Text(text = style.approveLabel) }
+private fun Choice(request: String, requestId: Any, onDecide: (Decision) -> Unit, style: ConfirmationStyle) {
+    val guard = rememberPressGuard(subject = requestId to request, isRestingAtFirst = true)
+    var isDecided by remember(requestId) { mutableStateOf(false) }
+    val decide = { decision: Decision ->
+        guard.act {
+            isDecided = true
+            onDecide(decision)
+        }
+    }
+    val guarded = Modifier.guardedBy(guard)
+    Button(
+        onClick = { decide(Decision.Rejected) },
+        modifier = guarded,
+        enabled = !isDecided,
+        style = style.rejectButton,
+    ) { Text(text = style.rejectLabel) }
+    Button(
+        onClick = { decide(Decision.Approved) },
+        modifier = guarded,
+        enabled = !isDecided,
+        style = style.approveButton,
+    ) { Text(text = style.approveLabel) }
 }
 
 @Composable

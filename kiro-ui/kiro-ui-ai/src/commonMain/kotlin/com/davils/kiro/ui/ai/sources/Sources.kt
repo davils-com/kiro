@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +58,9 @@ import com.davils.kiro.ui.icons.lucide.Lucide
  * link per source with its title and address.
  *
  * A source is announced as a button, since Compose knows no role for a link; [onSourceClick] decides what opening it
- * means, such as handing its address to the browser.
+ * means, such as handing its address to the browser. A press opens only the source it began on, also when the list
+ * changes before it ends. The address is shown without its line breaks, and an invisible character in it is shown as
+ * a replacement character, so that no part of it is hidden.
  *
  * @param sources the sources, in the order they are listed.
  * @param expanded whether the list of sources is shown.
@@ -91,7 +94,12 @@ public fun Sources(
             modifier = Modifier.padding(start = style.indent),
             verticalArrangement = Arrangement.spacedBy(style.listGap),
         ) {
-            sources.forEach { source -> SourceLink(source = source, style = style) { onSourceClick(source) } }
+            val repeats = mutableMapOf<Source, Int>()
+            sources.forEach { source ->
+                val repeat = repeats[source] ?: 0
+                repeats[source] = repeat + 1
+                key(source, repeat) { SourceLink(source = source, style = style) { onSourceClick(source) } }
+            }
         }
     }
 }
@@ -129,7 +137,7 @@ private fun SourceLink(source: Source, style: SourcesStyle, onClick: () -> Unit)
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = source.address,
+                text = addressTextOf(source.address),
                 style = style.addressStyle,
                 color = style.addressColor,
                 maxLines = 1.linesScaledWithText(),

@@ -35,6 +35,8 @@ import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyle
 import com.davils.kiro.ui.components.button.ButtonStyles
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.primitive.interaction.guardedBy
+import com.davils.kiro.ui.components.primitive.interaction.rememberPressGuard
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.announced
 import com.davils.kiro.ui.icons.Icon
@@ -61,6 +63,9 @@ private const val HALF: Float = 0.5f
  * [state] back. The rings rest as one still ring when the motion is reduced and pause while the button is not on the
  * screen. A screen reader hears the name of the button for each state and is told when listening or processing starts.
  *
+ * A press counts only for the [state] it began in, and after a change of the state the button rests for the time of a
+ * double click, so that nobody who wants to stop starts to listen again.
+ *
  * @param state the state the caller reports.
  * @param onToggle called when the button is pressed while it does not process, to start or to stop listening.
  * @param modifier the modifier of the button.
@@ -80,6 +85,7 @@ public fun SpeechInput(
     val isMoving = style.isAnimated && visibility.isShown && state != SpeechInputState.Idle
     val time = frameSecondsOf(isRunning = isMoving)
     val isListening = state == SpeechInputState.Listening
+    val guard = rememberPressGuard(subject = state)
     Box(
         modifier = modifier.then(
             visibility.modifier
@@ -89,8 +95,10 @@ public fun SpeechInput(
         contentAlignment = Alignment.Center,
     ) {
         Button(
-            onClick = onToggle,
-            modifier = Modifier.semantics { contentDescription = labelOf(state = state, style = style) },
+            onClick = { guard.act(onToggle) },
+            modifier = Modifier
+                .guardedBy(guard)
+                .semantics { contentDescription = labelOf(state = state, style = style) },
             enabled = enabled && state != SpeechInputState.Processing,
             style = buttonOf(state = state, style = style),
         ) {

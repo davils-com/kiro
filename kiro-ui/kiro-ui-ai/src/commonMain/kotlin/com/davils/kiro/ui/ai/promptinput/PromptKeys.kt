@@ -33,15 +33,17 @@ private val sendKeys: Set<Key> = setOf(Key.Enter, Key.NumPadEnter)
 private const val PASTE_LETTER: Char = 'v'
 
 internal class PromptKeys(
+    private val lock: PromptLock,
     private val canSubmit: () -> Boolean,
     private val submit: () -> Unit,
     private val paste: () -> Unit,
 ) {
     fun handle(event: KeyEvent): Boolean {
+        val isFirst = lock.isFirst(event)
         if (event.type != KeyEventType.KeyDown || isComposing(event)) return false
         if (isPaste(event)) paste()
         val isSend = event.key in sendKeys && !event.isShiftPressed
-        if (isSend && canSubmit()) submit()
+        if (isSend && isFirst && canSubmit()) submit()
         return isSend
     }
 

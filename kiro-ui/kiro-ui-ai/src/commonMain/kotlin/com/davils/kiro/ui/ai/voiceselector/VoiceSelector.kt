@@ -37,6 +37,8 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.button.ButtonSize
 import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
+import com.davils.kiro.ui.components.primitive.interaction.guardedBy
+import com.davils.kiro.ui.components.primitive.interaction.rememberPressGuard
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.icons.lucide.Lucide
@@ -109,9 +111,10 @@ public fun VoiceSelector(
 private fun PreviewButton(voice: VoiceOption, preview: VoicePreview, style: VoiceSelectorStyle) {
     val isPlaying = preview.playing == voice.id
     val label = style.stopLabel.takeIf { isPlaying } ?: style.previewLabel(voice.label)
+    val guard = rememberPressGuard(subject = isPlaying, canRest = false)
     Button(
-        onClick = { preview.onPreview(voice.id.takeUnless { isPlaying }) },
-        modifier = Modifier.semantics { contentDescription = label },
+        onClick = { guard.act { preview.onPreview(voice.id.takeUnless { isPlaying }) } },
+        modifier = Modifier.guardedBy(guard).semantics { contentDescription = label },
         variant = ButtonVariant.Ghost,
         size = ButtonSize.IconXs,
         style = style.preview,

@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.ai.transcription
 
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
@@ -94,6 +95,21 @@ class TranscriptionTest : FunSpec({
     }
 
     context("transcription") {
+        test("takes a segment that joins a list it watches") {
+            val live = mutableStateListOf(segments.first())
+            runComposeUiTest {
+                setContent { Themed { Transcription(segments = live, currentTime = 5.seconds, onSeek = {}) } }
+
+                onNodeWithText(WELCOME).assertExists()
+                live += segments.last()
+                waitForIdle()
+                onNode(hasClickAction() and hasText(AGENDA, substring = true)).assertIsSelected()
+                live.clear()
+                waitForIdle()
+                onNodeWithText(WELCOME).assertDoesNotExist()
+            }
+        }
+
         test("shows the segments with their times and speakers and marks the current one") {
             runComposeUiTest {
                 setContent {

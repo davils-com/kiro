@@ -51,7 +51,7 @@ public class NodeCanvasState(
     private var camera by mutableStateOf(Camera(pan = Offset.Zero, zoom = 1f, minZoom = minZoom, maxZoom = maxZoom))
     internal var viewport: IntSize by mutableStateOf(IntSize.Zero)
     internal var fitPadding: Float = 0f
-    internal val sizes: MutableMap<String, IntSize> = mutableStateMapOf()
+    private val measured: MutableMap<String, NodeSize> = mutableStateMapOf()
     internal var positions: Map<String, Offset> = emptyMap()
 
     /**
@@ -69,7 +69,7 @@ public class NodeCanvasState(
     public val zoom: Float get() = camera.zoom
 
     /**
-     * Pans the canvas by [delta] pixels on the screen.
+     * Pans the canvas by [delta] pixels on the screen; a distance that is not finite changes nothing.
      *
      * @param delta the distance to pan by.
      * @since 1.0.0
@@ -80,6 +80,7 @@ public class NodeCanvasState(
 
     /**
      * Multiplies the zoom by [factor] within [minZoom] and [maxZoom], keeping the point [focus] of the screen in place.
+     * A factor or a point that is not finite changes nothing.
      *
      * @param factor the factor to multiply the zoom by.
      * @param focus the point of the canvas that stays, by default its middle.
@@ -114,7 +115,7 @@ public class NodeCanvasState(
      */
     public fun fit() {
         val size = Size(width = viewport.width.toFloat(), height = viewport.height.toFloat())
-        val bounds = boundsOf(positions = positions, sizes = sizes)
+        val bounds = boundsOf(positions = positions, sizes = measured.mapValues { (_, found) -> found.size })
         camera = camera.fit(bounds = bounds, viewport = size, padding = fitPadding)
     }
 
@@ -125,6 +126,16 @@ public class NodeCanvasState(
      */
     public fun reset() {
         camera = camera.reset()
+    }
+
+    internal fun sizeOf(id: String): IntSize? = measured[id]?.size
+
+    internal fun measure(id: String, owner: Any, size: IntSize) {
+        measured[id] = NodeSize(owner = owner, size = size)
+    }
+
+    internal fun forget(id: String, owner: Any) {
+        if (measured[id]?.owner === owner) measured.remove(id)
     }
 
     internal fun toScreen(world: Offset): Offset = camera.toScreen(world)

@@ -94,11 +94,14 @@ class ConversationValuesTest : FunSpec({
                 handlers.copy(onStop = null),
                 handlers.copy(onAttach = null),
                 handlers.copy(onPaste = null),
+                handlers.copy(onRemove = { _ -> }),
+                handlers.copy(onRetry = stop),
             ),
         )
         PromptInputHandlers().hashCode() shouldBe PromptInputHandlers().hashCode()
         PromptInputHandlers().toString() shouldBe
-            "PromptInputHandlers(onStop=null, onAttach=null, onPaste=null, dropTarget=Modifier)"
+            "PromptInputHandlers(onStop=null, onAttach=null, onPaste=null, dropTarget=Modifier, " +
+            "onRemove=null, onRetry=null)"
         val preview = VoicePreview(onPreview = {}, playing = "a")
         checkVariants(base = preview, variants = listOf(preview.copy(onPreview = {}), preview.copy(playing = null)))
         preview.copy(playing = null).hashCode() shouldBe preview.copy(playing = null).hashCode()

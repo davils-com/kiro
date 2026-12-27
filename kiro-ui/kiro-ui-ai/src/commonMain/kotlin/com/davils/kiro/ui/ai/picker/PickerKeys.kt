@@ -22,6 +22,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import com.davils.kiro.ui.ai.conversation.isComposing
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 
 private val confirmKeys: Set<Key> = setOf(Key.Enter, Key.NumPadEnter)
 
@@ -29,21 +30,21 @@ private val steps: Map<Key, Int> = mapOf(Key.DirectionDown to 1, Key.DirectionUp
 
 internal class PickerKeys(
     private val state: PickerState,
-    private val entries: List<PickerEntry>,
+    private val entries: () -> List<PickerEntry>,
     private val onChoose: (String) -> Unit,
 ) {
     fun handle(event: KeyEvent): Boolean {
-        if (event.type != KeyEventType.KeyDown || isComposing(event)) return false
+        if (event.type != KeyEventType.KeyDown || event.isChord || isComposing(event)) return false
         return steps[event.key]?.let { step -> move(delta = step) } ?: (event.key in confirmKeys && choose())
     }
 
     private fun move(delta: Int): Boolean {
-        state.move(delta = delta, size = entries.size)
+        state.move(delta = delta, size = entries().size)
         return true
     }
 
     private fun choose(): Boolean {
-        val entry = entries.getOrNull(state.highlighted) ?: return false
+        val entry = entries().getOrNull(state.highlighted) ?: return false
         onChoose(entry.key)
         return true
     }

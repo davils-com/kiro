@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,7 +87,8 @@ public fun Transcription(
     modifier: Modifier = Modifier,
     style: TranscriptionStyle = transcriptionStyle(),
 ) {
-    val locator = remember(segments) { SegmentLocator(segments) }
+    val spoken = segments.toList()
+    val locator = remember(spoken) { SegmentLocator(spoken) }
     val active = locator.indexAt(currentTime)
     val state = rememberLazyListState()
     LaunchedEffect(key1 = active, key2 = state) { reveal(state = state, index = active, style = style) }
@@ -101,8 +103,10 @@ public fun Transcription(
         contentPadding = PaddingValues(),
         style = style.scrollArea,
     ) {
-        itemsIndexed(segments) { index, segment ->
-            SegmentRow(segment = segment, isActive = index == active, style = style) { onSeek(segment.start) }
+        itemsIndexed(spoken) { index, segment ->
+            key(segment.start) {
+                SegmentRow(segment = segment, isActive = index == active, style = style) { onSeek(segment.start) }
+            }
         }
     }
 }

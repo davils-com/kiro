@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.ai.inlinecitation
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
@@ -93,6 +94,27 @@ class InlineCitationTest : FunSpec({
     }
 
     context("citation") {
+        test("counts the sources that are left when the shown one goes from a list it watches") {
+            val live = sources.toMutableStateList()
+            val said = runRecordingComposeUiTest(initial = "") { record ->
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(LocalAnnouncer provides Announcer { text, _ -> record(text) }) {
+                            InlineCitation(sources = live, onSourceClick = {})
+                        }
+                    }
+                }
+
+                onNodeWithText(PILL).requestFocus()
+                onNodeWithText(PILL).performKeyInput { pressKey(Key.DirectionLeft) }
+                waitForIdle()
+                live.removeAt(live.lastIndex)
+                waitForIdle()
+            }
+
+            said shouldBe "Source 1 of 2: $FIRST"
+        }
+
         test("names the site of the first source and the number of the others") {
             runComposeUiTest {
                 setContent {

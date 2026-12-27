@@ -40,6 +40,7 @@ import com.davils.kiro.ui.ai.fixture.TAG
 import com.davils.kiro.ui.ai.fixture.Themed
 import com.davils.kiro.ui.ai.fixture.meterTheme
 import com.davils.kiro.ui.ai.fixture.reducedMotion
+import com.davils.kiro.ui.ai.fixture.rest
 import com.davils.kiro.ui.ai.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.ai.fixture.runRecordingComposeUiTest
 import com.davils.kiro.ui.core.Theme
@@ -108,6 +109,7 @@ class SpeechInputTest : FunSpec({
                 }
 
                 onNodeWithContentDescription(START).performClick()
+                rest()
                 onNodeWithContentDescription(STOP).performClick()
                 onNodeWithContentDescription(START).assertIsEnabled()
             }

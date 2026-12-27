@@ -44,7 +44,12 @@ public enum class PromptStatus {
     Streaming,
 
     /**
-     * The last message failed; the button tries again, and Enter sends what the field holds.
+     * The last message failed; the button tries it again, and Enter sends what the field holds.
+     *
+     * The button calls [PromptInputHandlers.onRetry]. Without it, the button hands what the field holds to `onSubmit`:
+     * the failed message when the caller left it there, or an empty text without attachments when the caller emptied
+     * the field, which nothing else sends and so means the last message. Once the field holds something new, the
+     * button sends that and is named so.
      *
      * @since 1.0.0
      */

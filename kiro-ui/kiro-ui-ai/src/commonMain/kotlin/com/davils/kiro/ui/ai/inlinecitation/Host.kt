@@ -16,15 +16,44 @@
 
 package com.davils.kiro.ui.ai.inlinecitation
 
-private const val DELIMITERS: String = "/\\?#"
+import com.davils.kiro.ui.ai.sources.addressTextOf
 
-private val scheme: Regex = Regex("^[A-Za-z][A-Za-z0-9+.-]*:[/\\\\]{2}")
+private const val DELIMITERS: String = "/\\?#"
+private const val HOST_SIGNS: String = "-._"
+private const val ADDRESS_SIGNS: String = ".:%"
+private const val SLASHES: Int = 2
+
+private val scheme: Regex = Regex("^([A-Za-z][A-Za-z0-9+.-]*):")
+private val port: Regex = Regex("^[0-9]+([/\\\\?#]|$)")
+private val webSchemes: Set<String> = setOf("http", "https", "ftp", "ws", "wss")
 
 internal fun hostOf(address: String): String {
-    val rest = scheme.replaceFirst(input = address.trim(), replacement = "")
+    val shown = addressTextOf(address)
+    val name = schemeOf(shown) ?: return serverOf(shown)
+    val rest = shown.drop(name.length + 1)
+    val slashes = rest.takeWhile { char -> char == '/' || char == '\\' }.length
+    val isReadable = isWeb(name) && slashes >= SLASHES
+    val isBare = !isWeb(name) && port.containsMatchIn(rest)
+    val server = serverOf(shown).takeIf { isBare } ?: serverOf(rest.drop(slashes)).takeIf { isReadable }
+    return server.orEmpty()
+}
+
+internal fun isWebAddress(address: String): Boolean {
+    val name = schemeOf(addressTextOf(address))
+    return name != null && isWeb(name)
+}
+
+private fun schemeOf(shown: String): String? = scheme.find(shown)?.run { groupValues.last() }
+
+private fun isWeb(name: String): Boolean = name.lowercase() in webSchemes
+
+private fun serverOf(rest: String): String {
     val authority = rest.takeWhile { char -> char !in DELIMITERS }
     val server = authority.substringAfterLast(delimiter = '@')
+    val isBracketed = server.startsWith('[')
     val bracketed = server.substringBefore(delimiter = ']').removePrefix(prefix = "[")
     val named = server.substringBefore(delimiter = ':').removePrefix(prefix = "www.")
-    return bracketed.takeIf { server.startsWith('[') } ?: named
+    val host = bracketed.takeIf { isBracketed } ?: named
+    val signs = ADDRESS_SIGNS.takeIf { isBracketed } ?: HOST_SIGNS
+    return host.takeIf { name -> name.all { char -> char.isLetterOrDigit() || char in signs } }.orEmpty()
 }

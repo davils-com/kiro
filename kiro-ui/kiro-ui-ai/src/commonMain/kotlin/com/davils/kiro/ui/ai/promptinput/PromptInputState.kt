@@ -26,8 +26,8 @@ import androidx.compose.runtime.setValue
 /**
  * What a [PromptInput] holds: the text being written and the attachments that go with it.
  *
- * The caller adds attachments, such as those dropped or pasted onto the prompt input, and usually clears the state
- * once a message was sent.
+ * The caller adds attachments, such as those dropped or pasted onto the prompt input, reports the progress of their
+ * upload with [update], and usually clears the state once a message was sent.
  *
  * @param text the text at first.
  * @param attachments the attachments at first.
@@ -58,8 +58,10 @@ public class PromptInputState(text: String = "", attachments: List<PromptAttachm
     public val isEmpty: Boolean get() = text.isBlank() && attachments.isEmpty()
 
     /**
-     * Adds [attachment], or replaces the attachment with the same [PromptAttachment.id], such as when its upload
-     * finished.
+     * Adds [attachment], or replaces the attachment with the same [PromptAttachment.id].
+     *
+     * It adds the attachment again when it was removed or sent meanwhile, so report the progress of an upload with
+     * [update].
      *
      * @since 1.0.0
      */
@@ -70,6 +72,17 @@ public class PromptInputState(text: String = "", attachments: List<PromptAttachm
             return
         }
         attachments = attachments.toMutableList().also { list -> list[index] = attachment }
+    }
+
+    /**
+     * Replaces the attachment with the same [PromptAttachment.id], such as when its upload finished. Nothing happens
+     * when it is no longer there, because the person removed it or the message was sent.
+     *
+     * @param attachment the new state of the attachment.
+     * @since 1.0.0
+     */
+    public fun update(attachment: PromptAttachment) {
+        if (attachments.any { present -> present.id == attachment.id }) attach(attachment)
     }
 
     /**

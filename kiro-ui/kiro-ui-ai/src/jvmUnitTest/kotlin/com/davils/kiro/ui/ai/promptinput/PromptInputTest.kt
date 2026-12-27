@@ -37,12 +37,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.ai.fixture.TAG
 import com.davils.kiro.ui.ai.fixture.Themed
 import com.davils.kiro.ui.ai.fixture.conversationThemeIn
+import com.davils.kiro.ui.ai.fixture.rest
 import com.davils.kiro.ui.ai.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.components.attachment.AttachmentSize
 import com.davils.kiro.ui.components.attachment.AttachmentStyles
@@ -61,6 +63,8 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
 private const val SEND: String = "Send"
+private const val LOG: String = "syslog.txt"
+private const val RETRY: String = "Try again"
 private const val STOP: String = "Stop the answer"
 private const val PROMPT: String = "Check the disks"
 private const val PASTES: Int = 3
@@ -97,7 +101,7 @@ class PromptInputTest : FunSpec({
 
             english.placeholder shouldBe "Write a message…"
             english.submitLabel shouldBe SEND
-            english.retryLabel shouldBe "Try again"
+            english.retryLabel shouldBe RETRY
             english.removeLabel("report.pdf") shouldBe "Remove report.pdf"
             german.submitLabel shouldBe "Senden"
             german.removeLabel("report.pdf") shouldBe "report.pdf entfernen"
@@ -194,20 +198,86 @@ class PromptInputTest : FunSpec({
 
                 onNodeWithContentDescription(STOP).performClick()
                 status.value = PromptStatus.Streaming
-                waitForIdle()
+                rest()
                 onNodeWithContentDescription(STOP).performClick()
                 status.value = PromptStatus.Error
-                waitForIdle()
-                onNodeWithContentDescription("Try again").performClick()
+                rest()
+                onNodeWithContentDescription(RETRY).performClick()
             }
 
             stopped shouldBe 2
             sent.messages shouldBe listOf("" to emptyList())
         }
 
+        test("tries the failed message again through its own handler and leaves the draft in the field") {
+            val sent = Sent()
+            val state = PromptInputState(text = PROMPT)
+            val retried = runCountingComposeUiTest { count ->
+                setContent {
+                    Themed {
+                        PromptInput(
+                            state = state,
+                            onSubmit = sent::record,
+                            status = PromptStatus.Error,
+                            handlers = PromptInputHandlers(onRetry = count),
+                        )
+                    }
+                }
+
+                onNodeWithContentDescription(RETRY).performClick()
+                rest()
+                val field = onNode(hasSetTextAction()).requestFocus()
+                field.performKeyInput { pressKey(Key.Enter) }
+            }
+
+            retried shouldBe 1
+            sent.messages shouldBe listOf(PROMPT to emptyList())
+            state.text shouldBe PROMPT
+        }
+
+        test("is named after sending once something new was written after an error") {
+            val sent = Sent()
+            val status = mutableStateOf(PromptStatus.Ready)
+            val state = PromptInputState(text = PROMPT)
+            runComposeUiTest {
+                setContent { Themed { PromptInput(state = state, onSubmit = sent::record, status = status.value) } }
+
+                onNodeWithContentDescription(SEND).performClick()
+                status.value = PromptStatus.Error
+                rest()
+                onNodeWithContentDescription(RETRY).performClick()
+                state.text = "Something new"
+                rest()
+                onNodeWithContentDescription(RETRY).assertDoesNotExist()
+                onNodeWithContentDescription(SEND).assertIsEnabled()
+            }
+
+            sent.messages shouldBe listOf(PROMPT to emptyList(), PROMPT to emptyList())
+        }
+
+        test("tells which attachment was removed") {
+            val removed = mutableListOf<PromptAttachment>()
+            val attachment = PromptAttachment(id = "log", name = LOG)
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        PromptInput(
+                            state = PromptInputState(attachments = listOf(attachment)),
+                            onSubmit = { _, _ -> },
+                            handlers = PromptInputHandlers(onRemove = { gone -> removed += gone }),
+                        )
+                    }
+                }
+
+                onNodeWithContentDescription("Remove syslog.txt").performClick()
+            }
+
+            removed shouldBe listOf(attachment)
+        }
+
         test("sends with the button, shows the tools and attaches through the attach button") {
             val sent = Sent()
-            val attachment = PromptAttachment(id = "log", name = "syslog.txt", description = "14 KB")
+            val attachment = PromptAttachment(id = "log", name = LOG, description = "14 KB")
             val attached = runCountingComposeUiTest { count ->
                 val state = PromptInputState(text = PROMPT, attachments = listOf(attachment))
                 setContent {
@@ -227,7 +297,7 @@ class PromptInputTest : FunSpec({
                 button.performClick()
                 onNodeWithContentDescription("Remove syslog.txt").performClick()
                 waitForIdle()
-                onNodeWithText("syslog.txt").assertDoesNotExist()
+                onNodeWithText(LOG).assertDoesNotExist()
             }
 
             attached shouldBe 1

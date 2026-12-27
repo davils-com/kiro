@@ -41,6 +41,34 @@ class HostTest : FunSpec({
         hostOf(address = "evil.example/?next=https://bank.example") shouldBe EVIL
     }
 
+    test("reads an address like a browser, which skips further slashes, tabs and line breaks") {
+        hostOf(address = "https:///evil.example/a") shouldBe EVIL
+        hostOf(address = "https:/\\/evil.example") shouldBe EVIL
+        hostOf(address = "ht\ttps://ev\nil.exa\rmple/a") shouldBe EVIL
+        hostOf(address = "https://kotlinlang.org\n.evil.example") shouldBe "kotlinlang.org.evil.example"
+    }
+
+    test("reads an address without a scheme that has a port") {
+        hostOf(address = "localhost:8080/a") shouldBe "localhost"
+    }
+
+    test("is empty for a web address without two slashes and for a scheme without a host") {
+        val addresses = listOf(
+            "https:/kotlinlang.org",
+            "https:kotlinlang.org",
+            "javascript://github.com/",
+            "mailto:anna@example.com",
+            "data:text/html,kotlinlang.org",
+            "https://",
+        )
+        addresses.map(::hostOf) shouldBe addresses.map { "" }
+    }
+
+    test("is empty for a host with characters that could hide what it is") {
+        hostOf(address = "https://kotlinlang.org\u202Egro.elpmaxe/") shouldBe ""
+        hostOf(address = "https://kotlinlang.org%2Eexample/") shouldBe ""
+    }
+
     test("is empty for an address without a host") {
         hostOf(address = "") shouldBe ""
         hostOf(address = "file:///home/notes.txt") shouldBe ""
