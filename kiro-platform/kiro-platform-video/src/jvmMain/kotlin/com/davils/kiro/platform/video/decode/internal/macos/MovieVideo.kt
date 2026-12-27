@@ -19,9 +19,11 @@
 package com.davils.kiro.platform.video.decode.internal.macos
 
 import com.davils.kiro.platform.foreign.NativeBytes
+import com.davils.kiro.platform.foreign.NativeLibrary
 import com.davils.kiro.platform.foreign.builtOn
 import com.davils.kiro.platform.foreign.macos.Completions
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
+import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kiro.platform.video.VideoContainer
 import com.davils.kiro.platform.video.VideoFailureReason
 import com.davils.kiro.platform.video.VideoInfo
@@ -126,8 +128,9 @@ internal class MovieVideo private constructor(
     }
 
     private fun stop() {
-        reader?.close()
+        val open = reader
         reader = null
+        open?.close()
     }
 
     override suspend fun seek(position: Duration) {
@@ -144,13 +147,15 @@ internal class MovieVideo private constructor(
 
     override fun close() {
         source.close()
-        stop()
-        ObjectiveC.pooled {
-            movie?.run { ObjectiveC.release(track) }
-            ObjectiveC.tell(asset, "cancelLoading")
-            ObjectiveC.release(asset)
-        }
-        loader.close()
+        releaseAll(::stop, { ObjectiveC.pooled(::leave) }, loader::close)
+    }
+
+    private fun leave() {
+        releaseAll(
+            { movie?.run { ObjectiveC.release(track) } },
+            { ObjectiveC.tell(asset, "cancelLoading") },
+            { ObjectiveC.release(asset) },
+        )
     }
 
     companion object {
@@ -163,6 +168,7 @@ internal class MovieVideo private constructor(
         )
 
         suspend fun open(film: SystemFilm, source: NativeBytes): RawVideo {
+            if (!NativeLibrary.isPresent) throw VideoException(VideoFailureReason.NoCodecs)
             val type = types[film.container] ?: throw VideoException(VideoFailureReason.Unsupported)
             val loader = MovieLoader(bytes = source, type = type)
             val video = builtOn(loader::close) {

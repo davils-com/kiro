@@ -19,7 +19,6 @@
 package com.davils.kiro.platform.video.decode.internal.macos
 
 import com.davils.kiro.platform.foreign.Foreign
-import com.davils.kiro.platform.foreign.ForeignRecord
 import com.davils.kiro.platform.foreign.macos.CoreFoundation
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kore.core.annotation.DavilsInternal
@@ -81,10 +80,8 @@ internal object Movies {
         return (value.toDouble() / scale).seconds
     }
 
-    fun from(position: Duration): ForeignRecord {
-        val start = listOf(position.inWholeMicroseconds, SCALE or (VALID shl Int.SIZE_BITS), 0L)
-        return ForeignRecord.ofWords(start + listOf(0L, ENDLESS shl Int.SIZE_BITS, 0L))
+    fun begin(reader: MemorySegment, position: Duration) {
+        val start = position.inWholeMicroseconds
+        ObjectiveC.tell(reader, "setTimeRange:", start, SCALE, VALID, 0L, 0L, 0, ENDLESS, 0L)
     }
-
-    private infix fun Int.or(other: Long): Long = toLong() or other
 }

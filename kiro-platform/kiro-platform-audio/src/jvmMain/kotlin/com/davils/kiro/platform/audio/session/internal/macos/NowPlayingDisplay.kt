@@ -24,11 +24,13 @@ import com.davils.kiro.platform.audio.session.internal.SessionChange
 import com.davils.kiro.platform.audio.session.internal.SessionClock
 import com.davils.kiro.platform.audio.session.internal.SessionDisplay
 import com.davils.kiro.platform.audio.tag.AudioCover
-import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.NativeLibrary
 import com.davils.kiro.platform.foreign.macos.CoreFoundation
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
+import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
+import com.davils.kore.core.failure.isolated
 import java.lang.foreign.MemorySegment
 import kotlin.time.DurationUnit
 
@@ -43,7 +45,9 @@ internal class NowPlayingDisplay private constructor(
         ObjectiveC.pooled {
             val state = clock.state
             val now = state.now
-            if (now?.cover != cover) CoverArt.use(now?.cover)
+            if (now?.cover != cover) {
+                val _ = isolated { CoverArt.use(now?.cover) }
+            }
             cover = now?.cover
             val center = center()
             val shown = now?.let(::infoOf) ?: MemorySegment.NULL
@@ -57,9 +61,11 @@ internal class NowPlayingDisplay private constructor(
     override suspend fun close() {
         if (!RemoteCommands.leave(onCommand)) return
         ObjectiveC.pooled {
-            ObjectiveC.tell(center(), "setNowPlayingInfo:", MemorySegment.NULL)
-            ObjectiveC.tell(center(), "setPlaybackState:", STOPPED)
-            CoverArt.use(null)
+            releaseAll(
+                { ObjectiveC.tell(center(), "setNowPlayingInfo:", MemorySegment.NULL) },
+                { ObjectiveC.tell(center(), "setPlaybackState:", STOPPED) },
+                { CoverArt.use(null) },
+            )
         }
     }
 
@@ -97,7 +103,7 @@ internal class NowPlayingDisplay private constructor(
             ObjectiveC.ask(MediaPlayer.type("MPNowPlayingInfoCenter"), "defaultCenter")
 
         fun open(clock: SessionClock, onCommand: (MediaCommand) -> Unit): SessionDisplay? {
-            if (!Foreign.isAllowed) return null
+            if (!NativeLibrary.isPresent) return null
             ObjectiveC.pooled { RemoteCommands.enter(onCommand) }
             return NowPlayingDisplay(clock = clock, onCommand = onCommand)
         }

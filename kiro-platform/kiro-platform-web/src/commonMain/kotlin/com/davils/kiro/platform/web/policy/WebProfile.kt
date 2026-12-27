@@ -37,7 +37,8 @@ public sealed interface WebProfile {
      * in the data of the user, and Kiro does not encrypt it.
      *
      * On macOS any number of pages can use a name at the same time, on Windows those of one process with the same
-     * policy, and on Linux one. Another one ends in `WebFailureReason.Unsupported`.
+     * policy, and on Linux one. Another one ends in `WebFailureReason.Unsupported`, and so does every one on a macOS
+     * before version 14, which has no such stores.
      *
      * @property name the name of the store, made of Latin letters in lower case, digits and hyphens.
      * @throws IllegalArgumentException if [name] is not such a name of at most 64 characters.

@@ -37,11 +37,18 @@ internal class WebKitDialog(
 
     fun answer(answer: String?) {
         val handler = waiting.getAndSet(null) ?: return
+        try {
+            tell(handler = handler, answer = answer)
+        } finally {
+            ObjectiveC.release(handler)
+        }
+    }
+
+    private fun tell(handler: MemorySegment, answer: String?) {
         when (kind) {
             WebDialogKind.Message -> ObjectiveC.run(handler)
             WebDialogKind.Question -> ObjectiveC.run(handler, WebKit.flag(answer != null))
             WebDialogKind.Input -> ObjectiveC.run(handler, answer?.let(ObjectiveC::string) ?: MemorySegment.NULL)
         }
-        ObjectiveC.release(handler)
     }
 }

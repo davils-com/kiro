@@ -41,13 +41,20 @@ internal class WebKitPress {
 
     fun replay() {
         val event = missed.getAndSet(null) ?: return
+        try {
+            repeat(event)
+        } finally {
+            ObjectiveC.release(event)
+        }
+    }
+
+    private fun repeat(event: MemorySegment) {
         cleared = ObjectiveC.decimal(event, TIME)
         val type = ObjectiveC.number(event, "type")
         val held = ObjectiveC.number(WebKit.type("NSEvent"), "pressedMouseButtons")
         val isHeld = held and (buttons[type] ?: 0L) != 0L
         if (!isHeld) post(releaseOf(event = event, type = type + 1))
         post(event)
-        ObjectiveC.release(event)
     }
 
     fun forget() {

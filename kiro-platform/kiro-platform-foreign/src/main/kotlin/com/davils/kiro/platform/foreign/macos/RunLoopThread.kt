@@ -19,6 +19,7 @@
 package com.davils.kiro.platform.foreign.macos
 
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.NativeLibrary
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.isolated
@@ -42,9 +43,12 @@ private const val CONTEXT_PERFORM: Long = 72
 
 private const val MAX_TASKS: Int = 256
 
+private const val PAUSE: Long = 100
+
 /**
  * A thread of its own that runs `CFRunLoopRun`, independent of AWT and of the main thread. A source of its own keeps
- * the loop alive and runs the actions that are handed to it; other sources are added and removed from any thread.
+ * the loop alive and runs the actions that are handed to it; other sources are added and removed from any thread. An
+ * exception of Objective-C that a source raises ends neither the process nor the loop.
  *
  * @since 1.0.0
  */
@@ -177,9 +181,24 @@ public class RunLoopThread private constructor(private val timeout: Duration) : 
         loops[id] = this
         loop = current
         source = created
-        add(created)
-        val _ = started.complete(current)
-        while (isRunning) Foreign.run(CoreFoundation.symbol("CFRunLoopRun"), emptyList())
+        try {
+            add(created)
+            val _ = started.complete(current)
+            turn()
+        } finally {
+            end(created)
+        }
+    }
+
+    private fun turn() {
+        while (isRunning) {
+            val turned = isolated(ObjectiveC::runLoop)
+            if (turned.isFailure) Thread.sleep(PAUSE)
+        }
+    }
+
+    private fun end(created: MemorySegment) {
+        isRunning = false
         remove(created)
         synchronized(gate) {
             source = MemorySegment.NULL
@@ -213,11 +232,12 @@ public class RunLoopThread private constructor(private val timeout: Duration) : 
          *
          * @param timeout how long the start and an action on the thread may take.
          * @param isNativeAllowed whether native code may run.
-         * @return the loop, or `null` if native access is not allowed or the loop did not start in time.
+         * @return the loop, or `null` if native access is not allowed, the native library of Kiro is missing or the
+         *   loop did not start in time.
          * @since 1.0.0
          */
         public fun start(timeout: Duration, isNativeAllowed: Boolean = Foreign.isAllowed): RunLoopThread? {
-            if (!isNativeAllowed) return null
+            if (!isNativeAllowed || !NativeLibrary.isPresent) return null
             val started = RunLoopThread(timeout)
             started.thread.start()
             val loop = runCatching { started.started.get(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS) }

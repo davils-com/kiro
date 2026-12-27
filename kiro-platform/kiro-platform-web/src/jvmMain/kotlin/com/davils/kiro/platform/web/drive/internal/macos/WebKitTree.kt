@@ -23,6 +23,7 @@ import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kiro.platform.foreign.macos.ObjectiveMethod
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
+import com.davils.kore.core.failure.isolated
 import java.lang.foreign.MemorySegment
 import java.lang.foreign.ValueLayout
 import java.util.concurrent.ConcurrentHashMap
@@ -51,6 +52,10 @@ internal object WebKitTree {
 
     private fun childrenOf(window: MemorySegment, parent: MemorySegment): MemorySegment {
         val known = ObjectiveC.inherited(receiver = window, parent = parent, message = CHILDREN)
+        return isolated { joined(window = window, known = known) }.getOrDefault(known)
+    }
+
+    private fun joined(window: MemorySegment, known: MemorySegment): MemorySegment {
         val views = ObjectiveC.ask(ObjectiveC.ask(window, "contentView"), "subviews")
         val containers = WebKit.elementsOf(views).filter(WebKitContainer::isShown)
         return containers.fold(known) { children, container ->

@@ -19,7 +19,6 @@
 package com.davils.kiro.platform.foreign
 
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.isolated
 import java.lang.foreign.MemorySegment
 import java.lang.invoke.MethodHandles
 import java.lang.invoke.MethodType
@@ -39,18 +38,8 @@ internal class ContainedCallback(
     }
 
     override fun call(arguments: Array<Any?>): Any? {
-        val answered = runCatching {
-            val answer = isolated { action.call(arguments) }
-            answer.getOrNull()
-        }
-        answered.exceptionOrNull()?.let(::handOver)
-        return answered.getOrNull()?.takeIf(type::isInstance) ?: refusal
-    }
-
-    private fun handOver(failure: Throwable) {
-        val thread = Thread.currentThread()
-        if (failure is InterruptedException) return thread.interrupt()
-        val _ = runCatching { thread.uncaughtExceptionHandler.uncaughtException(thread, failure) }
+        val answer = contained(refusal = null) { action.call(arguments) }
+        return answer?.takeIf(type::isInstance) ?: refusal
     }
 
     private companion object {

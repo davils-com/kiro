@@ -21,7 +21,9 @@ package com.davils.kiro.platform.audio.session.internal.macos
 import com.davils.kiro.platform.audio.session.MediaCommand
 import com.davils.kiro.platform.audio.session.SessionState
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.builtOn
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
+import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.MemorySegment
@@ -58,24 +60,31 @@ internal object RemoteCommands {
     fun enter(onCommand: (MediaCommand) -> Unit) {
         listener = onCommand
         if (targets.isNotEmpty()) return
-        blocks.forEach { [name, block] ->
-            val target = ObjectiveC.ask(commandOf(name), "addTargetWithHandler:", block)
-            targets[name] = ObjectiveC.ask(target, "retain")
+        builtOn(::drop) {
+            blocks.forEach { [name, block] ->
+                val target = ObjectiveC.ask(commandOf(name), "addTargetWithHandler:", block)
+                targets[name] = ObjectiveC.ask(target, "retain")
+            }
         }
     }
 
     @Synchronized
     fun leave(onCommand: (MediaCommand) -> Unit): Boolean {
         if (listener !== onCommand) return false
-        listener = null
-        ObjectiveC.pooled {
-            targets.forEach { [name, target] ->
-                ObjectiveC.tell(commandOf(name), "removeTarget:", target)
-                ObjectiveC.tell(target, "release")
-            }
-        }
-        targets.clear()
+        ObjectiveC.pooled(::drop)
         return true
+    }
+
+    private fun drop() {
+        listener = null
+        val added = targets.toMap()
+        targets.clear()
+        added.forEach { [name, target] ->
+            releaseAll(
+                { ObjectiveC.tell(commandOf(name), "removeTarget:", target) },
+                { ObjectiveC.release(target) },
+            )
+        }
     }
 
     fun allow(state: SessionState) {

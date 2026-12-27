@@ -65,6 +65,10 @@ public final class com/davils/kiro/platform/foreign/NativeLibrary {
 	public final fun isPresent ()Z
 }
 
+public final class com/davils/kiro/platform/foreign/ReleasingKt {
+	public static final fun releaseAll ([Lkotlin/jvm/functions/Function0;)V
+}
+
 public final class com/davils/kiro/platform/foreign/SystemLocale {
 	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -562,6 +566,7 @@ public final class com/davils/kiro/platform/foreign/macos/ObjectiveC {
 	public final fun pooled (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 	public final fun release (Ljava/lang/foreign/MemorySegment;)V
 	public final fun run (Ljava/lang/foreign/MemorySegment;[Ljava/lang/Object;)V
+	public final fun runLoop ()V
 	public final fun selector (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
 	public final fun string (Ljava/lang/String;)Ljava/lang/foreign/MemorySegment;
 	public final fun subclass (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/lang/foreign/MemorySegment;

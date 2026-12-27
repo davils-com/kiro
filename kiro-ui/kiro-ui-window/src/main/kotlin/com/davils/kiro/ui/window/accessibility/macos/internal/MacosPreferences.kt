@@ -18,7 +18,7 @@
 
 package com.davils.kiro.ui.window.accessibility.macos.internal
 
-import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.NativeLibrary
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.Contrast
@@ -52,7 +52,7 @@ internal class MacosPreferences(private val dispatcher: CoroutineDispatcher = Di
     override fun toString(): String = "MacosPreferences"
 
     private fun current(): AccessibilityPreferences? {
-        if (!Foreign.isAllowed) return null
+        if (!NativeLibrary.isPresent) return null
         return isolated { ObjectiveC.pooled { read(DisplayOptions.workspace()) } }.getOrNull()
     }
 

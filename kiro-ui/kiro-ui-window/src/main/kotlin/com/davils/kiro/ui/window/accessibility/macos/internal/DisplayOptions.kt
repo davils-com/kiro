@@ -19,6 +19,7 @@
 package com.davils.kiro.ui.window.accessibility.macos.internal
 
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.NativeLibrary
 import com.davils.kiro.platform.foreign.macos.CocoaSystem
 import com.davils.kiro.platform.foreign.macos.NotificationCenter
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
@@ -43,7 +44,7 @@ internal object DisplayOptions {
     }
 
     fun follow(listener: () -> Unit) {
-        if (!Foreign.isAllowed) return
+        if (!NativeLibrary.isPresent) return
         if (observation != null) listeners += listener
     }
 

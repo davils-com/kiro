@@ -19,8 +19,8 @@
 package com.davils.kiro.platform.video.decode.internal.macos
 
 import com.davils.kiro.platform.foreign.Foreign
-import com.davils.kiro.platform.foreign.macos.CoreFoundation
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
+import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kiro.platform.video.VideoSize
 import com.davils.kiro.platform.video.decode.internal.NativePicture
 import com.davils.kiro.platform.video.frame.VideoFrame
@@ -51,7 +51,7 @@ internal class MovieReader(
             check(!ObjectiveC.isNil(reader)) { "AVFoundation cannot read the video" }
             val output = outputOf(movie.lying(size))
             ObjectiveC.tell(output, "setAlwaysCopiesSampleData:", 0.toByte())
-            ObjectiveC.tell(reader, "setTimeRange:", Movies.from(start))
+            Movies.begin(reader = reader, position = start)
             check(ObjectiveC.flag(reader, "canAddOutput:", output)) { "AVFoundation cannot decode the video" }
             ObjectiveC.tell(reader, "addOutput:", output)
             val _ = ObjectiveC.flag(reader, "startReading")
@@ -83,7 +83,7 @@ internal class MovieReader(
         try {
             return frameOf(sample)
         } finally {
-            CoreFoundation.release(sample)
+            ObjectiveC.release(sample)
         }
     }
 
@@ -124,9 +124,11 @@ internal class MovieReader(
 
     fun close() {
         ObjectiveC.pooled {
-            ObjectiveC.tell(reader, "cancelReading")
-            ObjectiveC.release(output)
-            ObjectiveC.release(reader)
+            releaseAll(
+                { ObjectiveC.tell(reader, "cancelReading") },
+                { ObjectiveC.release(output) },
+                { ObjectiveC.release(reader) },
+            )
         }
     }
 

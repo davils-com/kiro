@@ -18,14 +18,16 @@
 
 package com.davils.kiro.platform.web.drive.internal.macos
 
-import com.davils.kiro.platform.foreign.ForeignRecord
+import com.davils.kiro.platform.foreign.builtOn
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
+import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kiro.platform.web.address.WebOrigin
 import com.davils.kiro.platform.web.drive.internal.BridgeScript
 import com.davils.kiro.platform.web.policy.WebPolicy
 import com.davils.kiro.platform.web.policy.WebProfile
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
+import com.davils.kore.core.failure.isolated
 import java.lang.foreign.MemorySegment
 
 @DavilsPlatformBinding
@@ -45,11 +47,14 @@ internal class WebKitSetup(
         )
         restrict(configuration)
         connect(ObjectiveC.ask(configuration, "userContentController"))
-        val frame = ForeignRecord(listOf(0.0, 0.0, WIDTH, HEIGHT))
         val allocated = ObjectiveC.ask(WebKit.type("WKWebView"), "alloc")
-        val view = ObjectiveC.ask(allocated, "initWithFrame:configuration:", frame, configuration)
-        listen(view)
+        val view = ObjectiveC.ask(allocated, CREATE, 0.0, 0.0, WIDTH, HEIGHT, configuration)
+        builtOn({ abandon(view) }) { listen(view) }
         return view
+    }
+
+    private fun abandon(view: MemorySegment) {
+        releaseAll({ release(view = view, delegate = delegate) }, { ObjectiveC.release(view) })
     }
 
     private fun restrict(configuration: MemorySegment) {
@@ -94,14 +99,16 @@ internal class WebKitSetup(
     private fun storeOf(profile: WebProfile): MemorySegment {
         val stores = WebKit.type("WKWebsiteDataStore")
         if (profile !is WebProfile.Stored) return ObjectiveC.ask(stores, "nonPersistentDataStore")
-        return ObjectiveC.ask(stores, "dataStoreForIdentifier:", WebKit.id(WebKitProfiles.idOf(profile)))
+        return ObjectiveC.ask(stores, STORE, WebKit.id(WebKitProfiles.idOf(profile)))
     }
 
     companion object {
         const val CHANNEL: String = "kiro"
         const val RECEIVE: String = "__kiroReceive"
 
+        private const val CREATE: String = "initWithFrame:configuration:"
         private const val INSPECT: String = "setInspectable:"
+        private const val STORE: String = "dataStoreForIdentifier:"
         private const val WITHOUT: String = "for (const name of " +
             "['RTCPeerConnection', 'webkitRTCPeerConnection', 'WebTransport']) delete globalThis[name];"
         private const val CONNECT: String = "(receive) => { " +
@@ -120,13 +127,23 @@ internal class WebKitSetup(
             "URL",
         )
 
+        fun isKeeping(): Boolean = WebKit.isAble(receiver = WebKit.type("WKWebsiteDataStore"), message = STORE)
+
         fun release(view: MemorySegment, delegate: MemorySegment) {
             observed.forEach { path ->
-                ObjectiveC.tell(view, "removeObserver:forKeyPath:", delegate, ObjectiveC.string(path))
+                val _ = isolated {
+                    ObjectiveC.tell(view, "removeObserver:forKeyPath:", delegate, ObjectiveC.string(path))
+                }
             }
-            ObjectiveC.tell(view, "stopLoading")
-            ObjectiveC.tell(view, "setNavigationDelegate:", MemorySegment.NULL)
-            ObjectiveC.tell(view, "setUIDelegate:", MemorySegment.NULL)
+            releaseAll(
+                { ObjectiveC.tell(view, "stopLoading") },
+                { ObjectiveC.tell(view, "setNavigationDelegate:", MemorySegment.NULL) },
+                { ObjectiveC.tell(view, "setUIDelegate:", MemorySegment.NULL) },
+                { disconnect(view) },
+            )
+        }
+
+        private fun disconnect(view: MemorySegment) {
             val controller = ObjectiveC.ask(ObjectiveC.ask(view, "configuration"), "userContentController")
             ObjectiveC.tell(controller, "removeScriptMessageHandlerForName:", ObjectiveC.string(CHANNEL))
         }

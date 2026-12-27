@@ -25,6 +25,7 @@ import com.davils.kiro.platform.web.drive.internal.Handover
 import com.davils.kiro.platform.web.policy.WebPolicy
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
+import com.davils.kore.core.failure.isolated
 import java.lang.foreign.MemorySegment
 import java.util.UUID
 
@@ -35,21 +36,26 @@ internal object WebKitFilters {
         val name = "kiro-${UUID.nameUUIDFromBytes(filter.toByteArray())}"
         val compiled = Handover(::release)
         MainThread.insist {
-            val done = Completions.of { list, _ ->
-                compiled.give(ObjectiveC.ask(list, "retain"))
-                erase(name)
-            }
-            ObjectiveC.tell(
-                store(),
-                "compileContentRuleListForIdentifier:encodedContentRuleList:completionHandler:",
-                ObjectiveC.string(name),
-                ObjectiveC.string(filter),
-                done,
-            )
+            val started = isolated { compile(name = name, filter = filter, compiled = compiled) }
+            started.exceptionOrNull()?.let(compiled::fail)
         }
         val list = compiled.take(MainThread.patience)
         check(!ObjectiveC.isNil(list)) { "WebKit did not take the rules of the policy" }
         return list
+    }
+
+    private fun compile(name: String, filter: String, compiled: Handover<MemorySegment>) {
+        val done = Completions.of { list, _ ->
+            compiled.give(ObjectiveC.ask(list, "retain"))
+            erase(name)
+        }
+        ObjectiveC.tell(
+            store(),
+            "compileContentRuleListForIdentifier:encodedContentRuleList:completionHandler:",
+            ObjectiveC.string(name),
+            ObjectiveC.string(filter),
+            done,
+        )
     }
 
     fun release(filter: MemorySegment) {

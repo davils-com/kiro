@@ -44,7 +44,8 @@ public enum class NotificationObstacle {
     NoBundle,
 
     /**
-     * The desktop runs no service for notifications, or it does not answer.
+     * The desktop runs no service for notifications, it does not answer, or the native library of Kiro that speaks to
+     * it is missing.
      *
      * @since 1.0.0
      */

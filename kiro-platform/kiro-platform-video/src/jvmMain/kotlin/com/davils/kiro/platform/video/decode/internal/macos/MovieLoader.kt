@@ -24,6 +24,7 @@ import com.davils.kiro.platform.foreign.builtOn
 import com.davils.kiro.platform.foreign.macos.DispatchQueue
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kiro.platform.foreign.macos.ObjectiveMethod
+import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.isolated
@@ -52,8 +53,7 @@ internal class MovieLoader(private val bytes: NativeBytes, private val type: Str
     fun close() {
         isClosed = true
         val _ = loaders.remove(delegate.address())
-        ObjectiveC.pooled { ObjectiveC.release(delegate) }
-        queue?.close()
+        releaseAll({ ObjectiveC.pooled { ObjectiveC.release(delegate) } }, { queue?.close() })
     }
 
     private fun answer(request: MemorySegment) {
@@ -86,12 +86,16 @@ internal class MovieLoader(private val bytes: NativeBytes, private val type: Str
     }
 
     private fun finish(request: MemorySegment, isWhole: Boolean) {
-        ObjectiveC.pooled {
-            val isOpen = !ObjectiveC.flag(request, "isCancelled")
-            if (isOpen && isWhole) ObjectiveC.tell(request, "finishLoading")
-            if (isOpen && !isWhole) ObjectiveC.tell(request, "finishLoadingWithError:", MemorySegment.NULL)
-        }
-        ObjectiveC.release(request)
+        releaseAll(
+            { ObjectiveC.pooled { end(request = request, isWhole = isWhole) } },
+            { ObjectiveC.release(request) },
+        )
+    }
+
+    private fun end(request: MemorySegment, isWhole: Boolean) {
+        val isOpen = !ObjectiveC.flag(request, "isCancelled")
+        if (isOpen && isWhole) ObjectiveC.tell(request, "finishLoading")
+        if (isOpen && !isWhole) ObjectiveC.tell(request, "finishLoadingWithError:", MemorySegment.NULL)
     }
 
     private fun describe(about: MemorySegment) {

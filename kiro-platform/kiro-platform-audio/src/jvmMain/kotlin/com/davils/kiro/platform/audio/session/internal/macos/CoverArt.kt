@@ -40,7 +40,9 @@ internal object CoverArt {
 
     @Synchronized
     fun use(cover: AudioCover?) {
-        if (!ObjectiveC.isNil(image)) ObjectiveC.tell(image, "release")
+        val old = image
+        image = MemorySegment.NULL
+        if (!ObjectiveC.isNil(old)) ObjectiveC.release(old)
         image = cover?.let(::imageOf) ?: MemorySegment.NULL
     }
 

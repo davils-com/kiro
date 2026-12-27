@@ -21,6 +21,7 @@ package com.davils.kiro.platform.web.drive.internal.macos
 import com.davils.kiro.platform.foreign.builtOn
 import com.davils.kiro.platform.foreign.macos.Completions
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
+import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kiro.platform.web.drive.internal.DriverEvent
 import com.davils.kiro.platform.web.drive.internal.DriverHost
 import com.davils.kiro.platform.web.drive.internal.ScriptText
@@ -30,6 +31,7 @@ import com.davils.kiro.platform.web.page.WebFailureReason
 import com.davils.kiro.platform.web.policy.WebProfile
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
@@ -66,17 +68,15 @@ internal class WebKitDriver(private val host: DriverHost, filter: MemorySegment)
     }
 
     override fun load(address: String) {
-        act { view ->
+        visit { view ->
             val url = WebKit.url(address)
-            val isAddress = !ObjectiveC.isNil(url)
-            if (!isAddress) host.onEvent(DriverEvent.Failed(WebFailure(WebFailureReason.NotLoaded)))
-            val request = url.takeIf { isAddress }?.let(::requestOf)
-            request?.let { wanted -> ObjectiveC.tell(view, "loadRequest:", wanted) }
+            check(!ObjectiveC.isNil(url)) { "WebKit knows no such address" }
+            ObjectiveC.tell(view, "loadRequest:", requestOf(url))
         }
     }
 
     override fun reload() {
-        act { view -> ObjectiveC.tell(view, "reload") }
+        visit { view -> ObjectiveC.tell(view, "reload") }
     }
 
     override fun stop() {
@@ -84,7 +84,7 @@ internal class WebKitDriver(private val host: DriverHost, filter: MemorySegment)
     }
 
     override fun move(steps: Int) {
-        act { view -> ObjectiveC.tell(view, "goBack".takeIf { steps < 0 } ?: "goForward") }
+        visit { view -> ObjectiveC.tell(view, "goBack".takeIf { steps < 0 } ?: "goForward") }
     }
 
     override fun zoom(factor: Float) {
@@ -103,7 +103,8 @@ internal class WebKitDriver(private val host: DriverHost, filter: MemorySegment)
 
     override suspend fun evaluate(script: String): Outcome<String, WebFailure> {
         val closed: Outcome<String, WebFailure> = Outcome.Failure(WebFailure(WebFailureReason.Closed))
-        return asked(closed) { view, onDone ->
+        val failed = Outcome.Failure(WebFailure(WebFailureReason.ScriptFailed))
+        return asked(closed = closed, failed = failed) { view, onDone ->
             run(view = view, script = script) { result, failure ->
                 onDone(answerOf(result = result, failure = failure))
             }
@@ -123,7 +124,7 @@ internal class WebKitDriver(private val host: DriverHost, filter: MemorySegment)
     override suspend fun close() {
         val isStored = host.options.policy.profile is WebProfile.Stored
         if (isStored) {
-            val _ = withTimeoutOrNull(saving) { asked(Unit, WebKitCookies::save) }
+            val _ = withTimeoutOrNull(saving) { asked(closed = Unit, action = WebKitCookies::save) }
         }
         MainThread.run(action = ::release)
     }
@@ -132,28 +133,37 @@ internal class WebKitDriver(private val host: DriverHost, filter: MemorySegment)
         val view = web
         web = MemorySegment.NULL
         if (ObjectiveC.isNil(view)) return
-        WebKitSetup.release(view = view, delegate = delegate)
-        tasks.close()
-        surface.close()
-        WebKitDelegate.dispose(delegate)
+        releaseAll(
+            { WebKitSetup.release(view = view, delegate = delegate) },
+            tasks::close,
+            surface::close,
+            { WebKitDelegate.dispose(delegate) },
+        )
     }
 
     private fun abandon() {
-        WebKitDelegate.dispose(delegate)
-        WebKitContainer.dispose(container)
+        releaseAll({ WebKitDelegate.dispose(delegate) }, { WebKitContainer.dispose(container) })
     }
 
     private fun act(action: (MemorySegment) -> Unit) {
         MainThread.insist { shown()?.let(action) }
     }
 
+    private fun visit(action: (MemorySegment) -> Unit) {
+        MainThread.insist {
+            val visited = isolated { shown()?.let(action) }
+            if (visited.isFailure) host.onEvent(DriverEvent.Failed(WebFailure(WebFailureReason.NotLoaded)))
+        }
+    }
+
     private fun shown(): MemorySegment? = web.takeUnless(ObjectiveC::isNil)
 
-    private suspend fun <T> asked(otherwise: T, action: (MemorySegment, (T) -> Unit) -> Unit): T {
+    private suspend fun <T> asked(closed: T, failed: T = closed, action: (MemorySegment, (T) -> Unit) -> Unit): T {
         val done = CompletableDeferred<T>()
         val onDone: (T) -> Unit = { answer -> val _ = done.complete(answer) }
         MainThread.insist {
-            shown()?.let { view -> action(view, onDone) } ?: onDone(otherwise)
+            val asked = isolated { shown()?.let { view -> action(view, onDone) } ?: onDone(closed) }
+            if (asked.isFailure) onDone(failed)
         }
         return done.await()
     }

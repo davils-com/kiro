@@ -24,6 +24,7 @@ import com.davils.kiro.platform.web.drive.internal.ServedFile
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.attempted
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.launch
 import java.lang.foreign.Arena
 import java.lang.foreign.MemorySegment
@@ -50,8 +51,9 @@ internal class WebKitTasks(private val host: DriverHost) {
     }
 
     fun close() {
-        running.values.forEach(::drop)
+        val left = running.values.toList()
         running.clear()
+        left.forEach { wanted -> val _ = isolated { drop(wanted) } }
     }
 
     private fun answer(wanted: WebKitTask, file: ServedFile) {
@@ -66,16 +68,20 @@ internal class WebKitTasks(private val host: DriverHost) {
 
     private fun refuse(wanted: WebKitTask) {
         if (!isRunning(wanted)) return
-        val failure = ObjectiveC.ask(
-            WebKit.type("NSError"),
-            "errorWithDomain:code:userInfo:",
-            ObjectiveC.string("NSURLErrorDomain"),
-            NOT_LOADED,
-            MemorySegment.NULL,
-        )
-        ObjectiveC.tell(wanted.task, "didFailWithError:", failure)
-        finish(wanted)
+        try {
+            ObjectiveC.tell(wanted.task, "didFailWithError:", failureOf())
+        } finally {
+            finish(wanted)
+        }
     }
+
+    private fun failureOf(): MemorySegment = ObjectiveC.ask(
+        WebKit.type("NSError"),
+        "errorWithDomain:code:userInfo:",
+        ObjectiveC.string("NSURLErrorDomain"),
+        NOT_LOADED,
+        MemorySegment.NULL,
+    )
 
     private fun isRunning(wanted: WebKitTask): Boolean = running[wanted.task.address()] === wanted
 

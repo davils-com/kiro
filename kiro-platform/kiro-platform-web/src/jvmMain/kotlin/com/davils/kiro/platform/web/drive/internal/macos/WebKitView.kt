@@ -19,6 +19,7 @@
 package com.davils.kiro.platform.web.drive.internal.macos
 
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
+import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kiro.platform.web.view.NativeView
 import com.davils.kiro.platform.web.view.ViewBounds
 import com.davils.kore.core.annotation.DavilsInternal
@@ -40,6 +41,7 @@ internal class WebKitView(
     private val focused = MutableStateFlow(false)
     private val left = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
     private var watched: MemorySegment = MemorySegment.NULL
+    private var isClosed: Boolean = false
 
     override val focus: StateFlow<Boolean> = focused.asStateFlow()
 
@@ -50,7 +52,7 @@ internal class WebKitView(
     }
 
     override fun attach(window: Long, isBelow: Boolean) {
-        MainThread.post {
+        whileOpen {
             leave()
             watch(MemorySegment.ofAddress(window))
             val content = ObjectiveC.ask(watched, "contentView")
@@ -64,7 +66,7 @@ internal class WebKitView(
     }
 
     override fun place(bounds: ViewBounds, clip: ViewBounds) {
-        MainThread.post {
+        whileOpen {
             val content = ObjectiveC.ask(container, "superview")
             if (!ObjectiveC.isNil(content)) move(content = content, bounds = bounds, clip = clip)
         }
@@ -75,11 +77,11 @@ internal class WebKitView(
     }
 
     override fun replay() {
-        MainThread.post { WebKitContainer.replay(container) }
+        whileOpen { WebKitContainer.replay(container) }
     }
 
     override fun focus(isFocused: Boolean) {
-        MainThread.post {
+        whileOpen {
             val window = ObjectiveC.ask(container, "window")
             val target = web.takeIf { isFocused } ?: ObjectiveC.ask(window, "contentView")
             if (!ObjectiveC.isNil(window)) {
@@ -90,14 +92,17 @@ internal class WebKitView(
     }
 
     override fun detach() {
-        MainThread.post(::leave)
+        whileOpen(::leave)
     }
 
     fun close() {
-        leave()
-        ObjectiveC.tell(web, LEAVE)
-        WebKitContainer.dispose(container)
-        ObjectiveC.release(web)
+        isClosed = true
+        releaseAll(
+            ::leave,
+            { ObjectiveC.tell(web, LEAVE) },
+            { WebKitContainer.dispose(container) },
+            { ObjectiveC.release(web) },
+        )
     }
 
     fun look() {
@@ -107,15 +112,24 @@ internal class WebKitView(
         focused.value = isView && ObjectiveC.flag(responder, "isDescendantOf:", web)
     }
 
+    private fun whileOpen(action: () -> Unit) {
+        MainThread.post { if (!isClosed) action() }
+    }
+
     private fun leave() {
-        reach(false)
-        ObjectiveC.tell(container, LEAVE)
-        if (!ObjectiveC.isNil(watched)) {
-            ObjectiveC.tell(watched, "removeObserver:forKeyPath:", observer, ObjectiveC.string(KEYBOARD))
-            ObjectiveC.release(watched)
-        }
+        val window = watched
         watched = MemorySegment.NULL
+        reach(false)
+        releaseAll({ ObjectiveC.tell(container, LEAVE) }, { unwatch(window) })
         focused.value = false
+    }
+
+    private fun unwatch(window: MemorySegment) {
+        if (ObjectiveC.isNil(window)) return
+        releaseAll(
+            { ObjectiveC.tell(window, "removeObserver:forKeyPath:", observer, ObjectiveC.string(KEYBOARD)) },
+            { ObjectiveC.release(window) },
+        )
     }
 
     private fun watch(window: MemorySegment) {

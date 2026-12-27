@@ -24,6 +24,14 @@ kreate {
             "does: sleep and wake, the lock of the screen and the session, the network, jumps of the clock, the time " +
             "zone, the locale and a pending shutdown, with tasks that run before the sleep, inhibitors that keep the " +
             "system awake only as far as a policy allows and a detector that notices what the system did not tell."
+
+        tests {
+            suites {
+                named("unitTest") {
+                    jvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
+                }
+            }
+        }
     }
 }
 

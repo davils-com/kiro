@@ -19,8 +19,10 @@
 package com.davils.kiro.platform.web.drive.internal.macos
 
 import com.davils.kiro.platform.foreign.Foreign
+import com.davils.kiro.platform.foreign.builtOn
 import com.davils.kiro.platform.foreign.macos.ObjectiveC
 import com.davils.kiro.platform.foreign.macos.ObjectiveMethod
+import com.davils.kiro.platform.foreign.releaseAll
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.lang.foreign.MemorySegment
@@ -83,8 +85,11 @@ internal object WebKitContainer {
 
     fun create(): MemorySegment {
         val container = ObjectiveC.ask(ObjectiveC.ask(type, "alloc"), "init")
-        ObjectiveC.tell(container, "setWantsLayer:", WebKit.flag(true))
-        ObjectiveC.tell(container, "setClipsToBounds:", WebKit.flag(true))
+        builtOn({ ObjectiveC.release(container) }) {
+            ObjectiveC.tell(container, "setWantsLayer:", WebKit.flag(true))
+            ObjectiveC.tell(container, "setClipsToBounds:", WebKit.flag(true))
+        }
+        open[container.address()] = false
         missed[container.address()] = WebKitPress()
         return container
     }
@@ -93,7 +98,7 @@ internal object WebKitContainer {
         ObjectiveC.flag(view, "isKindOfClass:", type) && !ObjectiveC.flag(view, "isHidden")
 
     fun reach(container: MemorySegment, isOpen: Boolean) {
-        open[container.address()] = isOpen
+        val _ = open.replace(container.address(), isOpen)
     }
 
     fun replay(container: MemorySegment) {
@@ -102,9 +107,9 @@ internal object WebKitContainer {
 
     fun dispose(container: MemorySegment) {
         open.remove(container.address())
-        missed.remove(container.address())?.forget()
         val _ = leaving.remove(container.address())
-        ObjectiveC.release(container)
+        val press = missed.remove(container.address())
+        releaseAll({ press?.forget() }, { ObjectiveC.release(container) })
     }
 
     fun onLeave(container: MemorySegment, action: (Boolean) -> Unit) {

@@ -28,6 +28,7 @@ import com.davils.kiro.ui.window.notification.NotificationUrgency
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.attempted
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -45,6 +46,8 @@ private const val NOT_DETERMINED: Long = 0L
 
 private const val DENIED: Long = 1L
 
+private const val SETTINGS: String = "getNotificationSettingsWithCompletionHandler:"
+
 private val ANSWER: Duration = 5.seconds
 
 @DavilsPlatformBinding
@@ -61,18 +64,20 @@ internal class MacosHost(private val center: MemorySegment) : NotificationHost {
     override suspend fun requestPermission(): NotificationPermission = asking.withLock {
         val before = permission()
         if (before == NotificationPermission.Undecided) {
-            val answer = MacosCallbacks.asking { block ->
-                val message = "requestAuthorizationWithOptions:completionHandler:"
-                ObjectiveC.pooled { ObjectiveC.tell(center, message, SOUND_AND_ALERT, block) }
+            val answer = isolated {
+                MacosCallbacks.asking { block ->
+                    val message = "requestAuthorizationWithOptions:completionHandler:"
+                    ObjectiveC.pooled { ObjectiveC.tell(center, message, SOUND_AND_ALERT, block) }
+                }
             }
-            val _ = answer.await()
+            val _ = answer.getOrNull()?.await()
         }
         permission()
     }
 
     override suspend fun show(spec: NotificationSpec): Boolean = calls.withLock {
-        val added = MacosCallbacks.adding { block -> ObjectiveC.pooled { add(spec, block) } }
-        withTimeoutOrNull(ANSWER) { added.await() } ?: false
+        val added = isolated { MacosCallbacks.adding { block -> ObjectiveC.pooled { add(spec, block) } } }
+        withTimeoutOrNull(ANSWER) { added.getOrNull()?.await() } ?: false
     }
 
     override suspend fun withdraw(id: String) {
@@ -86,36 +91,45 @@ internal class MacosHost(private val center: MemorySegment) : NotificationHost {
     override fun toString(): String = "MacosHost"
 
     private suspend fun current(): NotificationPermission {
-        val status = MacosCallbacks.settings { block ->
-            ObjectiveC.pooled {
-                ObjectiveC.tell(center, "getNotificationSettingsWithCompletionHandler:", block)
+        val status = isolated {
+            MacosCallbacks.settings { block ->
+                ObjectiveC.pooled { ObjectiveC.tell(center, SETTINGS, block) }
             }
         }
         val known = mapOf(
             NOT_DETERMINED to NotificationPermission.Undecided,
             DENIED to NotificationPermission.Denied,
         )
-        val answer = withTimeoutOrNull(ANSWER) { status.await() } ?: DENIED
+        val answer = withTimeoutOrNull(ANSWER) { status.getOrNull()?.await() } ?: DENIED
         return known[answer] ?: NotificationPermission.Granted
     }
 
     private fun add(spec: NotificationSpec, block: MemorySegment) {
         val content = ObjectiveC.ask(ObjectiveC.type("UNMutableNotificationContent"), "new")
+        try {
+            fill(content = content, spec = spec)
+            val request = requestOf(id = spec.id, content = content)
+            ObjectiveC.tell(center, "addNotificationRequest:withCompletionHandler:", request, block)
+        } finally {
+            ObjectiveC.release(content)
+        }
+    }
+
+    private fun requestOf(id: String, content: MemorySegment): MemorySegment = ObjectiveC.ask(
+        ObjectiveC.type("UNNotificationRequest"),
+        "requestWithIdentifier:content:trigger:",
+        ObjectiveC.string(id),
+        content,
+        MemorySegment.NULL,
+    )
+
+    private fun fill(content: MemorySegment, spec: NotificationSpec) {
         ObjectiveC.tell(content, "setTitle:", ObjectiveC.string(spec.title))
         ObjectiveC.tell(content, "setBody:", ObjectiveC.string(spec.message))
         ObjectiveC.tell(content, "setCategoryIdentifier:", ObjectiveC.string(categoryOf(spec.buttons)))
         ObjectiveC.tell(content, "setInterruptionLevel:", levelOf(spec.urgency))
         val sound = ObjectiveC.type("UNNotificationSound")
         if (!spec.isSilent) ObjectiveC.tell(content, "setSound:", ObjectiveC.ask(sound, "defaultSound"))
-        val request = ObjectiveC.ask(
-            ObjectiveC.type("UNNotificationRequest"),
-            "requestWithIdentifier:content:trigger:",
-            ObjectiveC.string(spec.id),
-            content,
-            MemorySegment.NULL,
-        )
-        ObjectiveC.tell(center, "addNotificationRequest:withCompletionHandler:", request, block)
-        ObjectiveC.tell(content, "release")
     }
 
     private fun categoryOf(buttons: List<NotificationButton>): String {

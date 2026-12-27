@@ -20,6 +20,7 @@ package com.davils.kiro.platform.foreign.macos
 
 import com.davils.kiro.platform.foreign.Foreign
 import com.davils.kiro.platform.foreign.SystemLocale
+import com.davils.kiro.platform.foreign.builtOn
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import com.davils.kore.core.failure.isolated
@@ -261,6 +262,11 @@ public class CocoaSystem(
         val observer = ObjectiveC.ask(observerType, "new")
         if (ObjectiveC.isNil(observer)) return observer
         observers[observer.address()] = listener
+        builtOn({ dropped(observer) }) { add(observer, center, name) }
+        return observer
+    }
+
+    private fun add(observer: MemorySegment, center: NotificationCenter, name: String) {
         val receiver = centerOf(center)
         val selector = ObjectiveC.selector(RECEIVE)
         val text = ObjectiveC.string(name)
@@ -272,13 +278,17 @@ public class CocoaSystem(
         if (!isDistributed) {
             ObjectiveC.tell(receiver, "addObserver:selector:name:object:", observer, selector, text, MemorySegment.NULL)
         }
-        return observer
+    }
+
+    private fun dropped(observer: MemorySegment) {
+        val _ = observers.remove(observer.address())
+        ObjectiveC.release(observer)
     }
 
     private fun removed(center: NotificationCenter, observer: MemorySegment) {
-        ObjectiveC.tell(centerOf(center), "removeObserver:", observer)
         val _ = observers.remove(observer.address())
-        ObjectiveC.tell(observer, "release")
+        ObjectiveC.tell(centerOf(center), "removeObserver:", observer)
+        ObjectiveC.release(observer)
     }
 
     private fun centerOf(center: NotificationCenter): MemorySegment {
