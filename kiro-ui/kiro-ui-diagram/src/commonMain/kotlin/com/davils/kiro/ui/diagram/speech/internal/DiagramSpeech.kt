@@ -76,56 +76,63 @@ internal class DiagramSpeech(private val formats: Formats) {
     }
 
     private fun flowLines(model: FlowModel): List<String> {
+        val names = SpokenNames(namesOf(model))
         val points = model.nodes.indices.map { index -> FlowPoint(index = index, isGroup = false) }
         val groups = model.groups.mapIndexed { index, group ->
             val members = points.filter { point -> model.nodes[point.index].group == index }
-            val names = members.joinToString { point -> nameOf(model = model, point = point) }
-            texts.group(title = group.title, names = names).text(formats)
+            val listed = members.joinToString { point -> names.of(point.index) }
+            texts.group(title = group.title, names = listed).text(formats)
         }
         val shown = model.links.filter { link -> link.stroke.line != LinkLine.Hidden }
         val ends = shown.flatMap { link -> listOf(link.from, link.to) }.toSet()
         val alone = points.filter { point -> point !in ends }
         return listOf(
             groups,
-            alone.map { point -> nameOf(model = model, point = point) },
-            shown.map { link -> linkOf(model = model, link = link) },
+            alone.map { point -> names.of(point.index) },
+            shown.map { link -> linkOf(link = link, ends = endsOf(model = model, link = link, names = names)) },
         ).flatten()
     }
 
-    private fun linkOf(model: FlowModel, link: FlowLink): String {
+    private fun endsOf(model: FlowModel, link: FlowLink, names: SpokenNames): List<String> =
+        listOf(link.from, link.to).map { point ->
+            val before = model.nodes.size.takeIf { point.isGroup } ?: 0
+            names.of(before + point.index)
+        }
+
+    private fun linkOf(link: FlowLink, ends: List<String>): String {
         val isTurned = link.stroke.start != LinkEnd.None && link.stroke.end == LinkEnd.None
         val isBoth = link.stroke.start != LinkEnd.None && link.stroke.end != LinkEnd.None
-        val names = listOf(link.from, link.to).map { point -> nameOf(model = model, point = point) }
-        val [from, to] = names.reversed().takeIf { isTurned } ?: names
+        val [from, to] = ends.reversed().takeIf { isTurned } ?: ends
         val label = link.stroke.label
         val labeled = texts.labeledLink(from = from, to = to, label = label).takeIf { label.isNotEmpty() }
         val both = texts.both(from = from, to = to).takeIf { isBoth }
         return (labeled ?: both ?: texts.link(from = from, to = to)).text(formats)
     }
 
-    private fun nameOf(model: FlowModel, point: FlowPoint): String {
-        val group = model.groups.getOrNull(point.index).takeIf { point.isGroup }
-        val node = model.nodes.getOrNull(point.index).takeUnless { point.isGroup }
-        val label = group?.title ?: node?.label.orEmpty()
-        val shape = node?.let { found -> shapeName(found.shape) }
-        return label.ifEmpty { shape?.text(formats).orEmpty() }
+    private fun namesOf(model: FlowModel): List<String> {
+        val nodes = model.nodes.map { node -> node.label.ifEmpty { shapeName(node.shape) } }
+        return nodes + model.groups.map { group -> group.title }
     }
 
-    private fun shapeName(shape: NodeShape): Message? = mapOf(
-        NodeShape.Start to texts.start,
-        NodeShape.End to texts.end,
-        NodeShape.Bar to texts.fork,
-        NodeShape.Diamond to texts.choice,
-    )[shape]
+    private fun shapeName(shape: NodeShape): String {
+        val names = mapOf(
+            NodeShape.Start to texts.start,
+            NodeShape.End to texts.end,
+            NodeShape.Bar to texts.fork,
+            NodeShape.Diamond to texts.choice,
+        )
+        return names[shape]?.text(formats).orEmpty()
+    }
 
     private fun sequenceLines(model: SequenceModel): List<String> {
         val open = ArrayDeque<FrameKind>()
-        val names = model.actors.map { actor -> actor.label }
+        val actors = model.actors.map { actor -> actor.label }
+        val names = SpokenNames(actors)
         val lines = model.steps.mapNotNull { step -> stepOf(step = step, names = names, open = open) }
-        return lines.ifEmpty { names }
+        return lines.ifEmpty { actors }
     }
 
-    private fun stepOf(step: SequenceStep, names: List<String>, open: ArrayDeque<FrameKind>): String? = when (step) {
+    private fun stepOf(step: SequenceStep, names: SpokenNames, open: ArrayDeque<FrameKind>): String? = when (step) {
         is SequenceStep.Message -> messageOf(step = step, names = names)
         is SequenceStep.Note -> noteOf(step = step, names = names)
         is SequenceStep.Activation -> null
@@ -134,8 +141,10 @@ internal class DiagramSpeech(private val formats: Formats) {
         SequenceStep.Closing -> closingOf(open)
     }
 
-    private fun noteOf(step: SequenceStep.Note, names: List<String>): String {
-        val places = setOf(names[step.first], names[step.last])
+    private fun noteOf(step: SequenceStep.Note, names: SpokenNames): String {
+        val first = names.of(step.first)
+        val last = first.takeIf { step.first == step.last } ?: names.of(step.last)
+        val places = setOf(first, last)
         return say(texts.note(names = places.joinToString(), text = step.text))
     }
 
@@ -152,9 +161,9 @@ internal class DiagramSpeech(private val formats: Formats) {
 
     private fun say(message: Message): String = message.text(formats)
 
-    private fun messageOf(step: SequenceStep.Message, names: List<String>): String {
-        val from = names[step.from]
-        val to = names[step.to]
+    private fun messageOf(step: SequenceStep.Message, names: SpokenNames): String {
+        val from = names.of(step.from)
+        val to = names.of(step.to)
         val text = step.stroke.label
         val message = texts.message(from = from, to = to, text = text).takeIf { text.isNotEmpty() }
         return say(message ?: texts.link(from = from, to = to))

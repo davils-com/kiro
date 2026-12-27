@@ -26,13 +26,13 @@ import kotlin.math.roundToInt
 private const val THOUSAND: Double = 1000.0
 
 internal class PieTexts(private val formats: Formats, private val model: PieModel) {
+    private val texts = DiagramTexts.spoken
     private val total = model.slices.sumOf { slice -> slice.value }
 
     fun of(slice: PieSlice): String {
         val share = formats.percent(Decimal.of((slice.value / total * THOUSAND).roundToInt() / THOUSAND))
-        val short = DiagramTexts.spoken.slice(label = slice.label, share = share)
-        val value = formats.number(Decimal.of(slice.value))
-        val long = DiagramTexts.spoken.valueSlice(label = slice.label, value = value, share = share)
-        return (long.takeIf { model.isValueShown } ?: short).text(formats)
+        val value = slice.value.takeIf { model.isValueShown }?.let { shown -> formats.number(Decimal.of(shown)) }
+        val long = value?.let { shown -> texts.valueSlice(label = slice.label, value = shown, share = share) }
+        return (long ?: texts.slice(label = slice.label, share = share)).text(formats)
     }
 }

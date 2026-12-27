@@ -17,13 +17,12 @@
 package com.davils.kiro.ui.diagram.drawing.internal
 
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.toSize
+import com.davils.kiro.ui.code.text.textPiecesOf
 import com.davils.kiro.ui.diagram.picture.internal.WordKind
 import com.davils.kiro.ui.diagram.picture.internal.WordRuler
 import com.davils.kiro.ui.diagram.picture.internal.Words
@@ -34,16 +33,20 @@ internal class MeasuredWords(
     private val style: DiagramStyle,
     private val width: Int,
 ) : WordRuler {
-    private val layouts = HashMap<Words, TextLayoutResult>()
+    private val layouts = HashMap<Words, WordsLayout>()
 
-    override fun sizeOf(words: Words): Size = layoutOf(words).size.toSize()
+    override fun sizeOf(words: Words): Size = layoutOf(words).size
 
-    fun layoutOf(words: Words): TextLayoutResult = layouts.getOrPut(words) {
-        measurer.measure(
-            text = words.text,
-            style = styleOf(words.kind).copy(textAlign = TextAlign.Center),
-            constraints = Constraints(maxWidth = width),
-        )
+    fun layoutOf(words: Words): WordsLayout = layouts.getOrPut(words) {
+        val look = styleOf(words.kind).copy(textAlign = TextAlign.Center)
+        val pieces = textPiecesOf(words.text).map { piece ->
+            measurer.measure(
+                text = words.text.substring(startIndex = piece.start, endIndex = piece.end),
+                style = look,
+                constraints = Constraints(maxWidth = width),
+            )
+        }
+        WordsLayout(pieces)
     }
 
     private fun styleOf(kind: WordKind): TextStyle = when (kind) {

@@ -22,12 +22,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import com.davils.kiro.ui.code.text.LongText
 import com.davils.kiro.ui.components.chart.ChartConfig
 import com.davils.kiro.ui.components.chart.ChartContainer
 import com.davils.kiro.ui.components.chart.ChartKey
@@ -69,7 +69,7 @@ internal fun PieDiagram(model: PieModel, style: DiagramStyle, modifier: Modifier
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(modifier = Modifier.size(theme.spacing(steps = 3f)).background(colors[index]))
-                    BasicText(text = texts.of(slice), style = style.labelStyle.copy(color = style.line.labelColor))
+                    LongText(text = texts.of(slice), style = style.labelStyle.copy(color = style.line.labelColor))
                 }
             }
         }

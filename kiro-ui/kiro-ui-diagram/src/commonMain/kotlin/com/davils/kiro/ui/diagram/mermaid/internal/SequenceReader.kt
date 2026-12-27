@@ -28,6 +28,7 @@ private const val AS: String = " as "
 
 internal class SequenceReader(private val problem: Problem) {
     private val actors = LinkedHashMap<String, SequenceActor>()
+    private val places = HashMap<String, Int>()
     private val steps = mutableListOf<SequenceStep>()
     private val frames = ArrayDeque<FrameKind>()
     private val active = HashMap<Int, Int>()
@@ -86,14 +87,19 @@ internal class SequenceReader(private val problem: Problem) {
         val id = statement.rest.substringBefore(AS).trim()
         if (id.isEmpty()) problem.incomplete(statement.position)
         val label = Labels.clean(statement.rest.substringAfter(AS))
-        actors[id] = SequenceActor(label = label, isPerson = isPerson)
+        add(id = id, actor = SequenceActor(label = label, isPerson = isPerson))
+    }
+
+    private fun add(id: String, actor: SequenceActor) {
+        actors[id] = actor
+        val _ = places.getOrPut(id) { places.size }
     }
 
     private fun actorOf(name: String, position: Int): Int {
         val id = name.trim()
         if (id.isEmpty()) problem.incomplete(position)
-        if (id !in actors) actors[id] = SequenceActor(label = Labels.clean(id), isPerson = false)
-        return actors.keys.indexOf(id)
+        if (id !in actors) add(id = id, actor = SequenceActor(label = Labels.clean(id), isPerson = false))
+        return places.getValue(id)
     }
 
     private fun activate(name: String, isStart: Boolean, position: Int) {
@@ -132,7 +138,8 @@ internal class SequenceReader(private val problem: Problem) {
         val side = Sides.entries.firstOrNull { side -> place.startsWith(side.key, ignoreCase = true) }
         if (side == null || !statement.rest.contains(':')) return unexpected(statement)
         val names = place.drop(side.key.length).split(',')
-        val indices = names.map { name -> actorOf(name = name, position = statement.position) }
+        if (names.size > Limits.NODES) problem.tooComplex(statement.position)
+        val indices = names.take(Limits.NODES).map { name -> actorOf(name = name, position = statement.position) }
         steps += SequenceStep.Note(
             side = side.value,
             first = indices.min(),

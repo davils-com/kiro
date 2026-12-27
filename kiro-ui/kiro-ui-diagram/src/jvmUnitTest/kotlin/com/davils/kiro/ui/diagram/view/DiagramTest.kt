@@ -25,10 +25,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -40,6 +42,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.ComponentStyles
+import com.davils.kiro.ui.diagram.fixture.Dense
 import com.davils.kiro.ui.diagram.fixture.Themed
 import com.davils.kiro.ui.diagram.fixture.lines
 import com.davils.kiro.ui.diagram.markdown.markdownDiagrams
@@ -48,12 +51,20 @@ import com.davils.kiro.ui.markdown.view.Markdown
 import com.davils.kiro.ui.markdown.view.MarkdownState
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.shouldBe
 
 private const val UNKNOWN: String = "gantt"
 
 private const val OPENING: String = "```mermaid"
 
 private const val CLOSING: String = "```"
+
+private const val FLOWCHART: String = "Flowchart"
+private const val HEAD: String = "graph LR"
+private const val DENSEST: Float = 4f
+private const val ROW: Int = 190
+private const val WORDS: Int = 20
+private const val LONG: Int = 5_000
 
 private val wide: String = List(12) { index -> "n$index" }.joinToString(separator = " --> ")
 
@@ -89,8 +100,13 @@ private val everyStep: String = lines(
     "end",
 )
 
+private fun SemanticsNodeInteraction.shownText(): String {
+    val texts = fetchSemanticsNode().config[SemanticsProperties.Text]
+    return texts.joinToString(separator = "\n") { text -> text.text }
+}
+
 class DiagramTest : FunSpec({
-    val kinds = mapOf("Flowchart" to everyShape, "State diagram" to everyState, "Sequence diagram" to everyStep)
+    val kinds = mapOf(FLOWCHART to everyShape, "State diagram" to everyState, "Sequence diagram" to everyStep)
     kinds.forEach { [kind, source] ->
         test("a ${kind.lowercase()} is a picture that is said in words, drawn in the colors of its style") {
             val changed = DiagramStyles { theme ->
@@ -128,6 +144,56 @@ class DiagramTest : FunSpec({
         }
     }
 
+    context("a diagram that is larger than a window can hold") {
+        val names = List(ROW) { index -> "n$index[${"wide ".repeat(WORDS)}]" }
+        val row = lines(HEAD, names.zipWithNext { from, to -> "$from ---------> $to" }.joinToString("\n"))
+        listOf(1f, 2f, DENSEST).forEach { density ->
+            test("shows its source and is said in words at a density of $density") {
+                runComposeUiTest {
+                    setContent { Themed { Dense(density = density) { Diagram(row) } } }
+                    val node = onNode(hasContentDescription(value = FLOWCHART, substring = true))
+                    node.assertIsDisplayed()
+                    if (density == DENSEST) node.shownText() shouldBe row
+                }
+            }
+        }
+
+        test("shows its source in Markdown") {
+            runComposeUiTest {
+                val state = stateOf(lines(OPENING, row, CLOSING))
+                setContent { Themed { Dense(density = 4f) { Markdown(state) } } }
+                val node = onNode(hasContentDescription(value = FLOWCHART, substring = true))
+                node.shownText() shouldBe row
+            }
+        }
+
+        test("may have a title, names and slices as long as its text") {
+            val long = "wide".repeat(LONG)
+            val sources = listOf(
+                lines("pie title $long", "\"a\" : 1"),
+                lines("pie", "\"$long\" : 1"),
+                lines("graph TD", "a[$long]"),
+                lines("sequenceDiagram", "participant $long", "Note over $long: b"),
+            )
+            sources.forEach { source ->
+                runComposeUiTest {
+                    setContent { Themed { Dense(density = 4f) { Markdown(stateOf(lines(OPENING, source, CLOSING))) } } }
+                    onRoot().assertExists()
+                }
+            }
+        }
+    }
+
+    test("a long text that is no diagram shows its source line by line, however long it is") {
+        val source = UNKNOWN + "\n" + "a".repeat(LONG) + "\n" + "b".repeat(LONG)
+        runComposeUiTest {
+            setContent { Themed { Diagram(source) } }
+            onNodeWithText(UNKNOWN).assertExists()
+            onNodeWithText("a".repeat(LONG)).assertExists()
+            onNodeWithText("b".repeat(LONG)).assertExists()
+        }
+    }
+
     test("a diagram that cannot be read shows its source") {
         runComposeUiTest {
             setContent { Themed { Diagram(UNKNOWN) } }
@@ -137,10 +203,10 @@ class DiagramTest : FunSpec({
 
     test("in Markdown a block of code in the language mermaid is a diagram that scrolls") {
         runComposeUiTest {
-            val state = stateOf(lines(OPENING, "graph LR", wide, CLOSING, "", OPENING, UNKNOWN, CLOSING))
+            val state = stateOf(lines(OPENING, HEAD, wide, CLOSING, "", OPENING, UNKNOWN, CLOSING))
             setContent { Themed { Markdown(state = state, modifier = Modifier.width(300.dp)) } }
 
-            onNodeWithContentDescription("Flowchart", substring = true).assertExists()
+            onNodeWithContentDescription(FLOWCHART, substring = true).assertExists()
             onNodeWithText(UNKNOWN, substring = true).assertExists()
             val scrolling = onAllNodes(hasScrollAction())
             scrolling.onFirst().assertExists()
@@ -149,7 +215,7 @@ class DiagramTest : FunSpec({
 
     test("in Markdown the keyboard stops at a diagram that is too wide") {
         runComposeUiTest {
-            val state = stateOf(lines(OPENING, "graph LR", wide, CLOSING))
+            val state = stateOf(lines(OPENING, HEAD, wide, CLOSING))
             setContent { Themed { Markdown(state = state, modifier = Modifier.width(300.dp)) } }
             onRoot().performKeyInput { pressKey(Key.Tab) }
 

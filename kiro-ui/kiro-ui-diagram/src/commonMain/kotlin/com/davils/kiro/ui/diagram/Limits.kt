@@ -49,4 +49,18 @@ public object Limits {
      * @since 1.0.0
      */
     public const val DEPTH: Int = 8
+
+    /**
+     * The most steps that an arrow of a flowchart is long; one that is written longer is drawn this long.
+     *
+     * @since 1.0.0
+     */
+    public const val SPAN: Int = 10
+
+    /**
+     * The most points at which the links of a flowchart pass a level between their ends, in all groups together.
+     *
+     * @since 1.0.0
+     */
+    public const val POINTS: Int = 20_000
 }

@@ -18,12 +18,14 @@ package com.davils.kiro.ui.diagram.drawing.internal
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.davils.kiro.ui.core.layout.isDrawable
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.diagram.flow.internal.FlowPicture
 import com.davils.kiro.ui.diagram.model.internal.DiagramModel
@@ -36,6 +38,7 @@ import com.davils.kiro.ui.diagram.picture.internal.Picture
 import com.davils.kiro.ui.diagram.sequence.internal.SequencePicture
 import com.davils.kiro.ui.diagram.speech.internal.FrameNames
 import com.davils.kiro.ui.diagram.view.DiagramStyle
+import kotlin.math.roundToInt
 
 internal class DiagramDrawing(
     private val picture: Picture,
@@ -47,6 +50,8 @@ internal class DiagramDrawing(
     private val links = LinkDrawing(style = style.line, unit = unit)
 
     val size: Size get() = picture.size
+    val isDrawable: Boolean
+        get() = isDrawable(width = size.width.roundToInt(), height = size.height.roundToInt())
 
     fun draw(scope: DrawScope) {
         scope.translate(left = -picture.origin.x, top = -picture.origin.y) {
@@ -61,16 +66,16 @@ internal class DiagramDrawing(
     }
 
     private fun DrawScope.text(mark: Mark.Text) {
-        val layout = words.layoutOf(mark.words)
         if (mark.look == null) {
             drawRect(color = style.line.labelFill, topLeft = mark.place.topLeft, size = mark.place.size)
         }
-        val left = mark.place.left + (mark.place.width - layout.size.width) / 2
-        drawText(
-            textLayoutResult = layout,
-            color = shapes.textColorOf(mark.look),
-            topLeft = mark.place.topLeft.copy(x = left),
-        )
+        val color = shapes.textColorOf(mark.look)
+        var top = mark.place.top
+        words.layoutOf(mark.words).pieces.forEach { piece ->
+            val left = mark.place.left + (mark.place.width - piece.size.width) / 2
+            drawText(textLayoutResult = piece, color = color, topLeft = Offset(x = left, y = top))
+            top += piece.size.height
+        }
     }
 }
 

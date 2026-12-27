@@ -34,18 +34,19 @@ internal object Labels {
     private fun decoded(text: String): String = buildString {
         var index = 0
         while (index < text.length) {
-            val end = text.indexOf(char = ';', startIndex = index).takeIf { text[index] == '#' } ?: -1
-            val name = nameOf(text = text, start = index + 1, end = end)
+            val name = nameAt(text = text, index = index)
             val sign = name?.let(::signOf)
             append(sign ?: text[index])
-            val last = end.takeIf { sign != null } ?: index
+            val last = (index + name.orEmpty().length + 1).takeIf { sign != null } ?: index
             index = last + 1
         }
     }
 
-    private fun nameOf(text: String, start: Int, end: Int): String? {
-        val isName = end in start..start + LONGEST_ENTITY
-        return text.takeIf { isName }?.substring(startIndex = start, endIndex = end)
+    private fun nameAt(text: String, index: Int): String? {
+        if (text[index] != '#') return null
+        val start = index + 1
+        val near = text.substring(startIndex = start, endIndex = minOf(a = text.length, b = start + LONGEST_ENTITY + 1))
+        return near.substringBefore(delimiter = ';', missingDelimiterValue = "").ifEmpty { null }
     }
 
     private fun signOf(name: String): String? {

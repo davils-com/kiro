@@ -4,6 +4,8 @@ public final class com/davils/kiro/ui/diagram/Limits {
 	public static final field INSTANCE Lcom/davils/kiro/ui/diagram/Limits;
 	public static final field LINKS I
 	public static final field NODES I
+	public static final field POINTS I
+	public static final field SPAN I
 	public static final field TEXT I
 }
 

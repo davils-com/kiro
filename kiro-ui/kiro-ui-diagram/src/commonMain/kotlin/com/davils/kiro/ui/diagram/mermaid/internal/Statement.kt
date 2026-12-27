@@ -43,8 +43,8 @@ internal class Statement(val text: String, val position: Int) {
     }
 
     private fun isEntity(end: Int): Boolean {
-        val before = text.substring(startIndex = 0, endIndex = end)
-        val name = before.substringAfterLast(delimiter = '#', missingDelimiterValue = " ")
-        return name.isNotEmpty() && name.all(Char::isLetterOrDigit)
+        var start = end
+        while (start > 0 && text[start - 1].isLetterOrDigit()) start -= 1
+        return start < end && text.getOrNull(start - 1) == '#'
     }
 }

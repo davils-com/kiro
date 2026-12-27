@@ -148,6 +148,10 @@ final object com.davils.kiro.ui.diagram/Limits { // com.davils.kiro.ui.diagram/L
         final fun <get-LINKS>(): kotlin/Int // com.davils.kiro.ui.diagram/Limits.LINKS.<get-LINKS>|<get-LINKS>(){}[0]
     final const val NODES // com.davils.kiro.ui.diagram/Limits.NODES|{}NODES[0]
         final fun <get-NODES>(): kotlin/Int // com.davils.kiro.ui.diagram/Limits.NODES.<get-NODES>|<get-NODES>(){}[0]
+    final const val POINTS // com.davils.kiro.ui.diagram/Limits.POINTS|{}POINTS[0]
+        final fun <get-POINTS>(): kotlin/Int // com.davils.kiro.ui.diagram/Limits.POINTS.<get-POINTS>|<get-POINTS>(){}[0]
+    final const val SPAN // com.davils.kiro.ui.diagram/Limits.SPAN|{}SPAN[0]
+        final fun <get-SPAN>(): kotlin/Int // com.davils.kiro.ui.diagram/Limits.SPAN.<get-SPAN>|<get-SPAN>(){}[0]
     final const val TEXT // com.davils.kiro.ui.diagram/Limits.TEXT|{}TEXT[0]
         final fun <get-TEXT>(): kotlin/Int // com.davils.kiro.ui.diagram/Limits.TEXT.<get-TEXT>|<get-TEXT>(){}[0]
 }

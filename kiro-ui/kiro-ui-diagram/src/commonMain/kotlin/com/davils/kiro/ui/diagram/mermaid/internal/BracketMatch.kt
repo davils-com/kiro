@@ -29,9 +29,9 @@ internal class BracketMatch(val bracket: NodeBracket, val label: String, val end
         private fun match(cursor: Cursor, bracket: NodeBracket): BracketMatch? {
             val text = cursor.text
             val from = cursor.index + bracket.open.length
-            val quote = text.indexOf(char = '"', startIndex = from)
-            val isQuoted = quote >= 0 && text.substring(startIndex = from, endIndex = quote).isBlank()
-            val behind = text.indexOf(char = '"', startIndex = quote + 1).takeIf { isQuoted } ?: from
+            val first = (from..<text.length).firstOrNull { index -> !text[index].isWhitespace() }
+            val quote = first?.takeIf { index -> text[index] == '"' }
+            val behind = quote?.let { index -> text.indexOf(char = '"', startIndex = index + 1) } ?: from
             val end = text.indexOf(string = bracket.close, startIndex = maxOf(a = behind, b = from))
             if (end < 0) return null
             val label = text.substring(startIndex = from, endIndex = end)

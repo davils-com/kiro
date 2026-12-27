@@ -60,6 +60,11 @@ internal class LevelGraph private constructor(
         private const val STRAIGHT: Float = 8f
         private const val BENT: Float = 2f
 
+        fun pointsOf(items: List<LevelItem>, edges: List<LevelEdge>): Long {
+            val ranks = Ranks.of(items = items, edges = edges)
+            return edges.sumOf { edge -> (ranks[edge.to] - ranks[edge.from] - 1).coerceAtLeast(0).toLong() }
+        }
+
         fun of(items: List<LevelItem>, edges: List<LevelEdge>): LevelGraph {
             val ranks = Ranks.of(items = items, edges = edges)
             val vertices = mutableListOf<Vertex>()

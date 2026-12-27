@@ -27,10 +27,15 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 
+private const val HEAD: String = "graph TD"
+private const val SEQUENCE: String = "sequenceDiagram"
+private const val LONG: Int = 500
+private const val SHORT: Int = 120
+
 class DiagramSpeechTest : FunSpec({
     test("says a flowchart link by link, with groups first and lonely nodes") {
         val source = lines(
-            "graph TD",
+            HEAD,
             "subgraph Plant",
             "A[Pump] -- opens --> B[Valve<br>B]",
             "end",
@@ -50,7 +55,7 @@ class DiagramSpeechTest : FunSpec({
 
     test("says a sequence step by step") {
         val source = lines(
-            "sequenceDiagram",
+            SEQUENCE,
             "title Start",
             "A->>+B: Open",
             "B->>A:",
@@ -65,7 +70,16 @@ class DiagramSpeechTest : FunSpec({
         )
         spoken(source) shouldBe "Sequence diagram. Start. A to B: Open. B to A. Loop, often. Note at A, B: Wait. " +
             "End of Loop. Alternative, a. Otherwise, b. End of Alternative"
-        spoken(lines("sequenceDiagram", "participant A", "participant B")) shouldBe "Sequence diagram. A. B"
+        spoken(lines(SEQUENCE, "participant A", "participant B")) shouldBe "Sequence diagram. A. B"
+    }
+
+    test("says a long name in full once and shortened from then on") {
+        val name = "n".repeat(LONG)
+        val short = "n".repeat(SHORT) + "\u2026"
+        spoken(lines(HEAD, "A[$name] --> B", "B --> A", "A --> C")) shouldBe
+            "Flowchart. $name to B. B to $short. $short to C"
+        spoken(lines(SEQUENCE, "participant A as $name", "A->>B: a", "Note over A,B: b")) shouldBe
+            "Sequence diagram. $name to B: a. Note at $short, B: b"
     }
 
     test("says the slices of a pie with their share") {
@@ -74,7 +88,7 @@ class DiagramSpeechTest : FunSpec({
     }
 
     test("says the description of the text instead of the links") {
-        spoken(lines("graph TD", "accDescr: The way of an alarm", "A --> B")) shouldBe
+        spoken(lines(HEAD, "accDescr: The way of an alarm", "A --> B")) shouldBe
             "Flowchart. The way of an alarm"
     }
 

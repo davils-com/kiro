@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.diagram.mermaid.internal
 
+import com.davils.kiro.ui.diagram.Limits
 import com.davils.kiro.ui.diagram.model.internal.FlowDirection
 import com.davils.kiro.ui.diagram.model.internal.FlowKind
 import com.davils.kiro.ui.diagram.model.internal.FlowModel
@@ -62,16 +63,17 @@ internal class FlowReader(private val problem: Problem) {
             val position = cursor.position
             val stroke = links.read(cursor) ?: return
             val to = nodes(cursor)
-            from.forEach { start ->
-                to.forEach { end -> builder.link(from = start, to = end, stroke = stroke, position = position) }
-            }
+            builder.links(from = from, to = to, stroke = stroke, position = position)
             from = to
         }
     }
 
     private fun nodes(cursor: Cursor): List<String> {
         val ids = mutableListOf<String>()
-        do ids += node(cursor) while (cursor.take("&"))
+        do {
+            ids += node(cursor)
+            if (ids.size > Limits.LINKS) problem.tooComplex(cursor.position)
+        } while (problem.isNone && cursor.take("&"))
         return ids
     }
 

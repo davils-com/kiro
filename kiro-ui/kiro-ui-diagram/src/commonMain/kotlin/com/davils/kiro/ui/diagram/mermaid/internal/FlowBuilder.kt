@@ -52,8 +52,15 @@ internal class FlowBuilder(private val kind: FlowKind, private val problem: Prob
     }
 
     fun link(from: String, to: String, stroke: FlowStroke, position: Int) {
-        links += LinkDraft(from = from, to = to, stroke = stroke, position = position)
-        if (links.size > Limits.LINKS) problem.tooComplex(position)
+        links(from = listOf(from), to = listOf(to), stroke = stroke, position = position)
+    }
+
+    fun links(from: List<String>, to: List<String>, stroke: FlowStroke, position: Int) {
+        if (links.size + from.size.toLong() * to.size > Limits.LINKS) problem.tooComplex(position)
+        if (!problem.isNone) return
+        from.forEach { start ->
+            links += to.map { end -> LinkDraft(from = start, to = end, stroke = stroke, position = position) }
+        }
     }
 
     fun open(id: String, title: String, position: Int) {
@@ -71,6 +78,7 @@ internal class FlowBuilder(private val kind: FlowKind, private val problem: Prob
 
     fun build(position: Int): FlowModel? {
         if (current != null) problem.incomplete(position)
+        if (!problem.isNone) return null
         val places = groups.withIndex().associate { [index, group] -> group.id to index }
         val shown = nodes.filterKeys { id -> id !in places }
         val points = places.mapValues { place -> FlowPoint(index = place.value, isGroup = true) } +

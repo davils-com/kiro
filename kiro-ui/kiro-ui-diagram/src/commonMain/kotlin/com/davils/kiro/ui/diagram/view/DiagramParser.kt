@@ -17,7 +17,9 @@
 package com.davils.kiro.ui.diagram.view
 
 import com.davils.kiro.ui.diagram.Limits
+import com.davils.kiro.ui.diagram.flow.internal.FlowPoints
 import com.davils.kiro.ui.diagram.mermaid.internal.DiagramReader
+import com.davils.kiro.ui.diagram.model.internal.FlowModel
 import com.davils.kore.core.outcome.Outcome
 
 /**
@@ -36,16 +38,17 @@ public object DiagramParser {
      * @since 1.0.0
      */
     public fun parse(source: String): Outcome<ParsedDiagram, DiagramFailure> {
-        val isTooLong = source.length > Limits.TEXT
-        if (isTooLong) {
+        if (source.length > Limits.TEXT) {
             return Outcome.Failure(DiagramFailure(reason = DiagramFailureReason.TooLong, position = Limits.TEXT))
         }
         val reader = DiagramReader()
         val model = reader.read(source.replace(oldValue = "\r\n", newValue = " \n"))
-        val diagram = model?.let { found ->
+        val isTooWide = model is FlowModel && FlowPoints(model).count() > Limits.POINTS
+        val tooWide = DiagramFailure(reason = DiagramFailureReason.TooComplex, position = 0).takeIf { isTooWide }
+        val diagram = model.takeUnless { isTooWide }?.let { found ->
             ParsedDiagram(source = source, title = reader.title, description = reader.description, model = found)
         }
-        return diagram?.let { found -> Outcome.Success(found) } ?: Outcome.Failure(failureOf(reader))
+        return diagram?.let { found -> Outcome.Success(found) } ?: Outcome.Failure(tooWide ?: failureOf(reader))
     }
 
     private fun failureOf(reader: DiagramReader): DiagramFailure =

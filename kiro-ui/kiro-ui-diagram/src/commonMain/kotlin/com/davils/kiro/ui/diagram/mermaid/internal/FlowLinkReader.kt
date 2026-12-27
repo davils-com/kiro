@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.diagram.mermaid.internal
 
+import com.davils.kiro.ui.diagram.Limits
 import com.davils.kiro.ui.diagram.model.internal.FlowStroke
 import com.davils.kiro.ui.diagram.model.internal.LinkEnd
 
@@ -65,15 +66,17 @@ internal class FlowLinkReader(private val problem: Problem) {
             line = LinkFamily.Dotted.line,
             start = start,
             end = endOf(cursor),
-            span = maxOf(a = dots, b = trailing + 1),
+            span = spanOf(maxOf(a = dots, b = trailing + 1)),
             label = Labels.clean(text.trimEnd('.')),
         )
     }
 
     private fun stroke(family: LinkFamily, start: LinkEnd, end: LinkEnd, count: Int): FlowStroke {
         val marks = 2.takeIf { end == LinkEnd.None } ?: 1
-        return FlowStroke(line = family.line, start = start, end = end, span = maxOf(a = count - marks, b = 1))
+        return FlowStroke(line = family.line, start = start, end = end, span = spanOf(count - marks))
     }
+
+    private fun spanOf(count: Int): Int = count.coerceIn(minimumValue = 1, maximumValue = Limits.SPAN)
 
     private fun endOf(cursor: Cursor): LinkEnd {
         val end = cursor.peek()?.let { char -> Ends[char] } ?: return LinkEnd.None

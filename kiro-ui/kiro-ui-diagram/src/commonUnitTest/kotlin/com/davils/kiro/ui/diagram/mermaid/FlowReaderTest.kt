@@ -36,6 +36,10 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 
 private const val HEAD: String = "graph TD"
+private const val SIDE: Int = 20
+private const val LONG: Int = 1_000
+private const val CHAIN: Int = 150
+private const val DASHES: Int = 100
 
 private fun strokeOf(link: String): FlowStroke = flowOf("graph TD\nA $link B").links.single().stroke
 
@@ -46,7 +50,39 @@ private fun pairsOf(source: String): List<String> {
     return flow.links.map { link -> flow.nodes[link.from.index].label + flow.nodes[link.to.index].label }
 }
 
+private fun namesOf(prefix: String, count: Int): String = List(count) { index -> "$prefix$index" }.joinToString(" & ")
+
 class FlowReaderTest : FunSpec({
+    context("the size of a flowchart") {
+        test("may be the most links at once, and not one more") {
+            val links = lines(HEAD, "${namesOf(prefix = "a", count = SIDE)} --> ${namesOf(prefix = "b", count = SIDE)}")
+            flowOf(links).links.size shouldBe Limits.LINKS
+            failureOf("$links\nc --> d").reason shouldBe DiagramFailureReason.TooComplex
+        }
+
+        test("ends at the first name that is missing") {
+            failureOf(lines(HEAD, "a --> &&&&")) shouldBe
+                DiagramFailure(reason = DiagramFailureReason.Unexpected, position = "$HEAD\na --> ".length)
+        }
+
+        test("counts how far its links reach, in every group") {
+            strokeOf("-".repeat(LONG) + ">").span shouldBe Limits.SPAN
+            strokeOf("-".repeat(LONG)).span shouldBe Limits.SPAN
+            strokeOf("-" + ".".repeat(LONG) + "->").span shouldBe Limits.SPAN
+            strokeOf("-. a " + ".".repeat(LONG) + "->").span shouldBe Limits.SPAN
+            strokeOf("-- a " + "-".repeat(LONG) + ">").span shouldBe Limits.SPAN
+            val chain = List(CHAIN) { index -> "n$index ${"-".repeat(DASHES)}> n${index + 1}" }
+            val across = List(Limits.LINKS - CHAIN) { "n0 --> n$CHAIN" }
+            flowOf(lines(HEAD, chain.joinToString("\n"))).links.size shouldBe CHAIN
+            failureOf(lines(HEAD, (chain + across).joinToString("\n"))) shouldBe
+                DiagramFailure(reason = DiagramFailureReason.TooComplex, position = 0)
+            val groups = List(Limits.DEPTH) { index -> "subgraph g$index" }
+            val ends = List(Limits.DEPTH) { "end" }
+            val nested = listOf(HEAD) + groups + chain + across + ends
+            failureOf(nested.joinToString("\n")).reason shouldBe DiagramFailureReason.TooComplex
+        }
+    }
+
     context("the first line") {
         test("names the direction, which is down by default") {
             val names = listOf("graph", "graph TB", "flowchart TD", "graph BT", "graph LR", "flowchart RL")
