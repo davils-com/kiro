@@ -40,6 +40,13 @@ bool isPlain(char letter) {
     return (letter >= ' ' && letter <= '~') || letter == '\r' || letter == '\n';
 }
 
+const wchar_t* reasonOf(int status) {
+    if (status == FOUND) {
+        return L"OK";
+    }
+    return status == MISSING ? L"Not Found" : L"Forbidden";
+}
+
 ComPtr<IStream> streamOf(std::span<const std::byte> bytes) {
     ComPtr<IStream> stream;
     auto const* const start = reinterpret_cast<const BYTE*>(bytes.data());
@@ -69,7 +76,7 @@ void Content::connect(ICoreWebView2Environment* creator, ICoreWebView2* page) {
 
 void Content::answer(const Request& request, int status, IStream* body, const std::wstring& headers) {
     ComPtr<ICoreWebView2WebResourceResponse> response;
-    must(environment->CreateWebResourceResponse(body, status, L"", headers.c_str(), &response));
+    must(environment->CreateWebResourceResponse(body, status, reasonOf(status), headers.c_str(), &response));
     must(request.args->put_Response(response.Get()));
 }
 
