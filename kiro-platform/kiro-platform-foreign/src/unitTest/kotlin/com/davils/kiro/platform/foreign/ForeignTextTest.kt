@@ -27,13 +27,11 @@ class ForeignTextTest : FunSpec({
     test("a text ends at its zero") {
         Arena.ofConfined().use { arena ->
             ForeignText.narrow(arena.allocateFrom(TEXT)) shouldBe TEXT
-            ForeignText.wide(arena.allocateFrom(TEXT, Charsets.UTF_16LE)) shouldBe TEXT
         }
     }
 
     test("a text without an end is cut where the memory ends") {
         val narrow = MemorySegment.ofArray(TEXT.encodeToByteArray())
         ForeignText.narrow(narrow) shouldBe TEXT
-        ForeignText.wide(MemorySegment.ofArray(TEXT.toByteArray(Charsets.UTF_16LE))) shouldBe TEXT
     }
 })

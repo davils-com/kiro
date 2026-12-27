@@ -32,8 +32,8 @@ import kotlin.reflect.KClass
 import java.lang.invoke.MethodHandle as ForeignHandle
 
 /**
- * Calls native functions through the foreign function API of the JDK. Integers are passed as `Int` or `Long`,
- * structures of numbers as [ForeignRecord], every other argument as a pointer.
+ * Calls native functions through the foreign function API of the JDK. Integers are passed as `Int` or `Long`, floating
+ * point numbers as `Double`, every other argument as a pointer.
  *
  * @since 1.0.0
  */
@@ -204,19 +204,6 @@ public object Foreign {
         return ForeignText.narrow(address.reinterpret(limit.toLong()))
     }
 
-    /**
-     * Reads a text of Windows in UTF-16 that ends with a zero. A longer one is cut.
-     *
-     * @param address where the text begins.
-     * @param limit how many characters are read at most.
-     * @return the text, or `null` for no address.
-     * @since 1.0.0
-     */
-    public fun wideText(address: MemorySegment, limit: Int = LONGEST_TEXT): String? {
-        if (address.address() == 0L) return null
-        return ForeignText.wide(address.reinterpret(limit.toLong() * Char.SIZE_BYTES))
-    }
-
     private inline fun <reified T : Any> result(
         function: MemorySegment,
         layout: MemoryLayout,
@@ -231,13 +218,11 @@ public object Foreign {
         val handle = handles.computeIfAbsent(function to descriptor) {
             Linker.nativeLinker().downcallHandle(function, descriptor)
         }
-        val passed = arguments.map { argument -> (argument as? ForeignRecord)?.content ?: argument }
-        return handle.invokeWithArguments(passed)
+        return handle.invokeWithArguments(arguments)
     }
 
     private fun descriptorOf(parameters: List<MemoryLayout>): FunctionDescriptor =
         parameters.fold(FunctionDescriptor.ofVoid()) { found, layout -> found.appendArgumentLayouts(layout) }
 
-    private fun layoutOf(argument: Any): MemoryLayout =
-        (argument as? ForeignRecord)?.layout ?: layouts[argument::class] ?: ValueLayout.ADDRESS
+    private fun layoutOf(argument: Any): MemoryLayout = layouts[argument::class] ?: ValueLayout.ADDRESS
 }

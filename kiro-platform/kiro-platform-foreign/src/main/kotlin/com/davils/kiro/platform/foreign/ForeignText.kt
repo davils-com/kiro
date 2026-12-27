@@ -24,22 +24,8 @@ internal object ForeignText {
 
     fun narrow(memory: MemorySegment): String {
         val letter = ValueLayout.JAVA_BYTE
-        val end = endOf(memory.byteSize()) { index -> memory.get(letter, index) == NONE }
-        val content = ByteArray(end) { index -> memory.get(letter, index.toLong()) }
+        val end = (0L until memory.byteSize()).firstOrNull { index -> memory.get(letter, index) == NONE }
+        val content = ByteArray((end ?: memory.byteSize()).toInt()) { index -> memory.get(letter, index.toLong()) }
         return content.decodeToString()
-    }
-
-    fun wide(memory: MemorySegment): String {
-        val letter = ValueLayout.JAVA_CHAR_UNALIGNED
-        val end = endOf(memory.byteSize() / Char.SIZE_BYTES) { index ->
-            memory.getAtIndex(letter, index) == Char.MIN_VALUE
-        }
-        val content = CharArray(end) { index -> memory.getAtIndex(letter, index.toLong()) }
-        return content.concatToString()
-    }
-
-    private inline fun endOf(limit: Long, isEnd: (Long) -> Boolean): Int {
-        val end = (0L until limit).firstOrNull(isEnd)
-        return (end ?: limit).toInt()
     }
 }
