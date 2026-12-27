@@ -22,9 +22,13 @@ import com.davils.katalog.directories.StorageArea
 import com.davils.katalog.directories.StorageDirectories
 import com.davils.katalog.directories.directories
 import com.davils.knot.environment.Environment
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 
 internal class DirectorySource(
     private val shared: HostPath?,
+    private val administrators: Administrators = Administrators.OfThisSystem,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val configure: DirectoriesBuilder.() -> Unit,
 ) : StorageSource {
     override fun storageOf(application: String): Storage {
@@ -33,7 +37,15 @@ internal class DirectorySource(
             describe(application)
             autostart = autostartPlace(system = host.system.operatingSystem, environment = environment, home = home)
         }
-        return DiskStorage(directories = directories, shared = shared ?: sharedOf(application), autostart = autostart)
+        val places = (shared ?: sharedOf(application))?.let { root ->
+            SharedPlaces(root = root, administrators = administrators, dispatcher = dispatcher)
+        }
+        return DiskStorage(
+            directories = directories,
+            autostart = autostart,
+            dispatcher = dispatcher,
+            shared = places ?: NoSharedStorage,
+        )
     }
 
     private fun sharedOf(application: String): HostPath? {

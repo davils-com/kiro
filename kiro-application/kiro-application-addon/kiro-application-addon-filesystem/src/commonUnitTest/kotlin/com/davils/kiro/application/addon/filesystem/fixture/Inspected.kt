@@ -17,27 +17,19 @@
 package com.davils.kiro.application.addon.filesystem.fixture
 
 import com.davils.katalog.core.FileSystemBuilder
-import com.davils.katalog.core.path.Scheme
-import com.davils.kiro.application.addon.filesystem.internal.Storage
+import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
+import com.davils.kiro.application.addon.filesystem.internal.PolicyState
+import com.davils.kiro.application.addon.filesystem.internal.SharedStorage
 
-private const val ROUNDS: Int = 3
+internal class Inspected(private val rounds: List<() -> PolicyState>) : SharedStorage {
+    var count: Int = 0
+        private set
 
-internal class Missing(private val isPolicyChangeable: Boolean) : Storage {
-    private var rounds: Int = 0
-
-    val isDone: Boolean get() = rounds > ROUNDS
-
-    override val backend: String get() = "missing"
-
-    override val areas: List<Scheme> get() = emptyList()
-
-    override val polled: List<Scheme>
-        get() {
-            rounds += 1
-            return listOf(Scheme.of("policy")).filterNot { isDone }
-        }
-
-    override suspend fun isPolicyChangeable(): Boolean = isPolicyChangeable
+    override suspend fun inspect(tolerance: ChangeablePolicy): PolicyState {
+        val round = rounds[count.coerceAtMost(rounds.lastIndex)]
+        count += 1
+        return round()
+    }
 
     override fun mount(builder: FileSystemBuilder) = Unit
 }

@@ -18,15 +18,18 @@ package com.davils.kiro.application.addon.filesystem.internal
 
 import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kaddon.core.addon.AddonId
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.katalog.core.FileSystem
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.fileSystem
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.path.Scheme
-import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
 import com.davils.kiro.application.addon.filesystem.FileSystemConfiguration
+import com.davils.kiro.application.core.stage.ApplicationStage
 import com.davils.knot.shutdown.ShutdownPhase
+import com.davils.knot.shutdown.ShutdownRegistration
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -38,28 +41,60 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val APPLICATION: AddonId = AddonId("com.davils.kiro.application")
+@OptIn(DavilsInternal::class)
+private val APPLICATION: AddonId = AddonId(ApplicationStage.ADDON)
 
+@OptIn(DavilsInternal::class)
 internal class FileSystemSession(private val configuration: FileSystemConfiguration, private val storage: Storage) {
     private val current: MutableStateFlow<Opened?> = MutableStateFlow(null)
+    private val closing: MutableStateFlow<ShutdownRegistration.Registered?> = MutableStateFlow(null)
+    private val fleeting: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     suspend fun open(context: AddonContext): FileSystem {
         val log = FileSystemLog(context.logger)
-        verifyPolicy(log)
-        val opened = reachable(context, log, storage) ?: volatile(context, log)
+        val watch = PolicyWatch(shared = storage.shared, tolerance = configuration.changeablePolicy, log = log)
+        val opened = reachable(Opening(context, watch), log) ?: volatile(Opening(context, watch), log)
         current.value = opened
+        closing.value = closingOf(context)
         val _ = context.scope.coroutineContext.job.invokeOnCompletion { _ ->
-            if (!context.shutdown.isStarted) opened.scope.cancel()
+            if (!opened.isOutliving) opened.scope.cancel()
         }
         val files = opened.files
-        val polling = Polling(files = files, storage = opened.storage, log = log)
-        val _ = opened.scope.launch { polling.run() }
+        val _ = opened.scope.launch { watch.run() }
+        val _ = opened.scope.launch { ask(log) }
         log.opened(backend = opened.storage.backend, mounts = files.mounts.size)
         return files
     }
 
-    fun flushing(): List<String> {
-        val context = current.value?.context ?: return emptyList()
+    fun health(): HealthStatus {
+        val opened = current.value ?: return HealthStatus.Down
+        val isLasting = opened.storage === storage && !fleeting.value
+        val status = HealthStatus.Up.takeIf { isLasting && opened.watch.isTrusted } ?: HealthStatus.Degraded
+        return HealthStatus.Down.takeIf { opened.files.isClosed } ?: status
+    }
+
+    suspend fun release() {
+        val isOutliving = current.value?.isOutliving == true
+        if (isOutliving) return
+        close()
+        val _ = closing.getAndUpdate { null }?.unregister()
+    }
+
+    private fun closingOf(context: AddonContext): ShutdownRegistration.Registered {
+        val longest = configuration.closeTimeout
+        val registration = context.shutdown.register {
+            flush {
+                task(ApplicationStage.FILES) {
+                    timeout = longest
+                    flushing(context).forEach { task -> after(task) }
+                    action { close() }
+                }
+            }
+        }
+        return registration.getOrThrow()
+    }
+
+    private fun flushing(context: AddonContext): List<String> {
         val tasks = context.shutdown.configuration.tasks
         val flushing = tasks.filter { task -> task.phase == ShutdownPhase.Flush }
         val application = context.addons.find(APPLICATION, Any::class)
@@ -67,7 +102,7 @@ internal class FileSystemSession(private val configuration: FileSystemConfigurat
         return flushing.map { task -> task.name.value } + listOfNotNull("kaddon.${context.host.name}.finish", logging)
     }
 
-    suspend fun close() {
+    private suspend fun close() {
         val opened = current.getAndUpdate { null } ?: return
         close(opened)
     }
@@ -80,16 +115,14 @@ internal class FileSystemSession(private val configuration: FileSystemConfigurat
         }
     }
 
-    private suspend fun verifyPolicy(log: FileSystemLog) {
-        if (!storage.isPolicyChangeable()) return
-        check(configuration.changeablePolicy == ChangeablePolicy.Warn) {
-            "The user of the application can change the directory of the policy"
-        }
-        log.changeablePolicy()
+    private suspend fun ask(log: FileSystemLog) {
+        val isLasting = storage.isLasting()
+        if (!isLasting) log.fleeting()
+        fleeting.value = !isLasting
     }
 
-    private suspend fun reachable(context: AddonContext, log: FileSystemLog, storage: Storage): Opened? {
-        val opened = opened(context, storage)
+    private suspend fun reachable(opening: Opening, log: FileSystemLog): Opened? {
+        val opened = opened(opening, storage)
         var isKept = false
         try {
             val failed = storage.areas.firstNotNullOfOrNull { area -> failureOf(opened.files, area)?.let(area::to) }
@@ -103,16 +136,18 @@ internal class FileSystemSession(private val configuration: FileSystemConfigurat
         return opened.takeIf { isKept }
     }
 
-    private suspend fun volatile(context: AddonContext, log: FileSystemLog): Opened {
+    private suspend fun volatile(opening: Opening, log: FileSystemLog): Opened {
         check(configuration.isVolatileAllowed) { "The storage of the application cannot be reached" }
         log.volatile()
-        return opened(context, MemoryStorage(storage.areas))
+        return opened(opening, MemoryStorage(storage))
     }
 
-    private suspend fun opened(context: AddonContext, storage: Storage): Opened {
+    private suspend fun opened(opening: Opening, storage: Storage): Opened {
+        opening.watch.inspect()
+        opening.watch.verify()
+        val context = opening.context
         val inherited = context.scope.coroutineContext.minusKey(Job)
         val scope = CoroutineScope(inherited + SupervisorJob())
-        val surveyed = storage.surveyed()
         val files = fileSystem(scope) {
             timeSource = context.timeSource
             entropy = context.entropy
@@ -120,10 +155,11 @@ internal class FileSystemSession(private val configuration: FileSystemConfigurat
             events = context.events
             meters = context.meters
             logging { logger = context.logger }
-            surveyed.mount(this)
+            storage.mount(this)
+            storage.shared.mount(this)
             configuration.configure(this)
         }
-        return Opened(files = files, scope = scope, context = context, storage = surveyed)
+        return Opened(files = files, scope = scope, opening = opening, storage = storage)
     }
 
     private suspend fun failureOf(files: FileSystem, area: Scheme): FileFailure? {
@@ -131,10 +167,21 @@ internal class FileSystemSession(private val configuration: FileSystemConfigurat
         return (listed as? FileResult.Failure)?.failure
     }
 
+    private class Opening(val context: AddonContext, val watch: PolicyWatch)
+
     private class Opened(
         val files: FileSystem,
         val scope: CoroutineScope,
-        val context: AddonContext,
         val storage: Storage,
-    )
+        opening: Opening,
+    ) {
+        val context: AddonContext = opening.context
+
+        val watch: PolicyWatch = opening.watch
+
+        private val stage: ApplicationStage? =
+            context.addons.find(APPLICATION, Any::class) as? ApplicationStage
+
+        val isOutliving: Boolean get() = context.shutdown.isStarted || stage?.isStarting == true
+    }
 }

@@ -48,6 +48,18 @@ internal class FileSystemLog(private val logger: Logger) {
         write(LogLevel.Warn) { "The user of the application can change the directory of the policy" }
     }
 
+    fun uncheckedPolicy() {
+        write(LogLevel.Warn) { "The policy of an administrator could not be checked" }
+    }
+
+    fun trustedPolicy() {
+        write(LogLevel.Info) { "The policy of an administrator can be trusted again" }
+    }
+
+    fun fleeting() {
+        write(LogLevel.Warn) { "The browser may delete the storage of the application when space runs short" }
+    }
+
     private inline fun write(level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
         val _ = isolated { logger.log(level) { event() } }
     }

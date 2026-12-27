@@ -17,30 +17,38 @@
 package com.davils.kiro.application.addon.filesystem
 
 import com.davils.kaddon.core.StartFailure
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.katalog.core.file.getOrNull
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.readText
 import com.davils.katalog.core.writeText
 import com.davils.katalog.directories.HostPath
-import com.davils.katalog.files.Disk
-import com.davils.katalog.files.DiskDirectory
-import com.davils.katalog.files.Entry
 import com.davils.katalog.files.create
-import com.davils.katalog.files.deleteRecursively
+import com.davils.katalog.files.delete
+import com.davils.katalog.files.ensureExists
 import com.davils.katalog.files.find
 import com.davils.katalog.files.info
+import com.davils.katalog.files.list
 import com.davils.katalog.files.permissions
-import com.davils.katalog.files.realPath
 import com.davils.katalog.files.setPermissions
-import com.davils.katalog.files.walk
 import com.davils.katalog.files.write
 import com.davils.kiro.application.addon.filesystem.fixture.APPLICATION
 import com.davils.kiro.application.addon.filesystem.fixture.RecordingLogging
+import com.davils.kiro.application.addon.filesystem.fixture.TEXT
+import com.davils.kiro.application.addon.filesystem.fixture.administratorsOf
 import com.davils.kiro.application.addon.filesystem.fixture.allowWriting
+import com.davils.kiro.application.addon.filesystem.fixture.enforcing
+import com.davils.kiro.application.addon.filesystem.fixture.folder
 import com.davils.kiro.application.addon.filesystem.fixture.forbidWriting
+import com.davils.kiro.application.addon.filesystem.fixture.host
+import com.davils.kiro.application.addon.filesystem.fixture.protect
 import com.davils.kiro.application.addon.filesystem.fixture.scoped
 import com.davils.kiro.application.addon.filesystem.fixture.studio
+import com.davils.kiro.application.addon.filesystem.fixture.unprotect
+import com.davils.kiro.application.addon.filesystem.internal.Administrators
+import com.davils.kiro.application.addon.filesystem.internal.DirectorySource
+import com.davils.kiro.application.addon.filesystem.internal.PolicyState
 import com.davils.kiro.application.addon.filesystem.internal.SharedDirectory
 import com.davils.knot.environment.Environment
 import com.davils.knot.platform.Host
@@ -48,7 +56,6 @@ import com.davils.knot.platform.OperatingSystem
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.core.TestConfiguration
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
@@ -58,10 +65,14 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.single
-import kotlinx.coroutines.flow.toList
-import kotlin.uuid.Uuid
 
-private const val TEXT: String = "port: 1"
+private const val PRIVATE_FILE: String = "rw-------"
+
+private const val PRIVATE_FOLDER: String = "rwx------"
+
+private const val OCCUPIED: String = "occupied"
+
+private const val ROOT_USER: String = "root"
 
 private const val USER: String = "nobody"
 
@@ -73,47 +84,19 @@ private val EMPTY: Environment = Environment.EMPTY
 
 private val Server: Path = Path.parse("config://server.yaml")
 
-private fun diskOn(dispatcher: CoroutineDispatcher = Dispatchers.IO): Disk = Disk(dispatcher)
-
-private val disk: Disk = diskOn()
-
-private suspend fun TestConfiguration.folder(): DiskDirectory {
-    val folder = disk.temp.directory("kiro-${Uuid.random()}")
-    folder.create { ownerOnly() }
-    afterSpec { val _ = folder.deleteRecursively() }
-    return folder
-}
-
-private suspend fun Entry.host(): HostPath = HostPath.parse("${realPath()}")
-
 private fun FileSystemBuilder.below(root: HostPath, shared: HostPath? = null) {
     directories(shared = shared) { portableRoot = root }
 }
 
-private suspend fun changeable(
+private suspend fun stateOf(
     directory: HostPath,
     user: String,
+    administrators: Administrators,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
-): Boolean = SharedDirectory(directory = directory, dispatcher = dispatcher, user = user).isChangeable()
-
-private suspend fun enforcing(parent: DiskDirectory): DiskDirectory {
-    val shared = parent.directory(APPLICATION)
-    val policy = shared.directory(SharedDirectory.POLICY)
-    policy.file("server.yaml").write(TEXT) { createParents() }
-    return shared
-}
-
-private suspend fun DiskDirectory.entriesBelow(): List<Entry> {
-    val found = walk().toList()
-    return found.map { visited -> visited.entry }
-}
-
-private suspend fun DiskDirectory.protect() {
-    entriesBelow().forEach { entry -> entry.forbidWriting() }
-}
-
-private suspend fun DiskDirectory.unprotect() {
-    entriesBelow().forEach { entry -> entry.allowWriting() }
+): PolicyState {
+    val shared =
+        SharedDirectory(directory = directory, dispatcher = dispatcher, administrators = administrators, user = user)
+    return shared.state()
 }
 
 class DiskStorageTest : FunSpec({
@@ -142,10 +125,42 @@ class DiskStorageTest : FunSpec({
                 if (isPlaced) {
                     files.writeText(entry, TEXT).getOrNull() shouldNotBe null
                     val written = root.find("**/studio.desktop").single()
-                    written.info().permissions shouldBe permissions("rw-------")
+                    written.info().permissions shouldBe permissions(PRIVATE_FILE)
                 }
                 application.stop().isClean shouldBe true
             }
+        }
+
+        test("does not need the autostart directory of the user and creates it only when it is used") {
+            val root = folder()
+            val place = root.host()
+            val occupied = root.directory(OCCUPIED)
+            occupied.file("Library/LaunchAgents").write(TEXT) { createParents() }
+            occupied.file(".config/autostart").write(TEXT) { createParents() }
+            val empty = root.directory("empty")
+            empty.create()
+            scoped { scope ->
+                listOf(occupied, empty).forEach { home ->
+                    val folder = home.host()
+                    val application = studio(scope) {
+                        install(FileSystem) {
+                            isVolatileAllowed = true
+                            directories {
+                                portableRoot = place
+                                this.home = "$folder"
+                                environment = EMPTY
+                            }
+                        }
+                    }
+                    application.start().failureOrNull() shouldBe null
+                    val files = checkNotNull(application.host.addons.find(FileSystem))
+                    files.writeText(Server, TEXT).getOrNull() shouldNotBe null
+                    application.stop().isClean shouldBe true
+                    val written = root.find("**/config/server.yaml").single()
+                    written.delete()
+                }
+            }
+            empty.list() shouldBe emptyList()
         }
 
         test("lies below the directories of the application and belongs to its user only") {
@@ -159,13 +174,13 @@ class DiskStorageTest : FunSpec({
                 val schemes = files.mounts.map { mount -> mount.scheme.value }
                 schemes shouldContainAll listOf("config", "data", "cache", "state", "logs")
                 val written = root.find("**/server.yaml").single()
-                written.info().permissions?.let { granted -> granted shouldBe permissions("rw-------") }
+                written.info().permissions?.let { granted -> granted shouldBe permissions(PRIVATE_FILE) }
                 application.stop().isClean shouldBe true
             }
         }
 
         test("refuses the start when it cannot be reached, unless a storage in memory is allowed") {
-            val occupied = folder().file("occupied")
+            val occupied = folder().file(OCCUPIED)
             occupied.write(TEXT)
             val blocked = occupied.host()
             scoped { scope ->
@@ -204,10 +219,16 @@ class DiskStorageTest : FunSpec({
             val place = folder().host()
             val shared = enforcing(folder())
             val enforced = shared.host()
+            val owner = administratorsOf(shared)
             shared.protect()
             scoped { scope ->
-                val application = studio(scope) { install(FileSystem) { below(root = place, shared = enforced) } }
+                val application = studio(scope) {
+                    install(FileSystem) {
+                        storeIn(DirectorySource(enforced, owner) { portableRoot = place })
+                    }
+                }
                 application.start().failureOrNull() shouldBe null
+                application.host.health().status shouldBe HealthStatus.Up
                 val files = checkNotNull(application.host.addons.find(FileSystem))
                 files.readText(Path.parse("policy://server.yaml")).getOrNull() shouldBe TEXT
                 files.mount(Scheme.of(SHARED))?.isReadOnly shouldBe true
@@ -239,17 +260,62 @@ class DiskStorageTest : FunSpec({
             }
         }
 
-        test("is changeable through a file or its parent, and never for the superuser or without a policy") {
+        test("is changeable through a file, its parent or its owner, and never without a policy") {
             val shared = enforcing(folder())
-            changeable(shared.host(), user = "root") shouldBe false
-            changeable(folder().host(), user = USER) shouldBe false
-            changeable(shared.host(), user = USER) shouldBe true
+            val owner = administratorsOf(shared)
+            val others = Administrators.OfThisSystem
+            stateOf(folder().host(), USER, others) shouldBe PolicyState.Sound
+            stateOf(shared.host(), user = ROOT_USER, administrators = owner) shouldBe PolicyState.Sound
+            stateOf(shared.host(), USER, owner) shouldBe PolicyState.Changeable
             shared.forbidWriting()
-            changeable(shared.host(), user = USER) shouldBe true
+            stateOf(shared.host(), USER, owner) shouldBe PolicyState.Changeable
             shared.allowWriting()
             shared.protect()
-            changeable(shared.host(), user = USER) shouldBe false
+            stateOf(shared.host(), USER, owner) shouldBe PolicyState.Sound
+            stateOf(shared.host(), USER, others) shouldBe PolicyState.Changeable
+            stateOf(shared.host(), user = ROOT_USER, administrators = others) shouldBe PolicyState.Changeable
             shared.unprotect()
+        }
+
+        test("is changeable when its group or everybody may write") {
+            val shared = enforcing(folder())
+            val policy = shared.directory(SharedDirectory.POLICY)
+            val group = policy.info().group
+            if (policy.info().permissions != null) {
+                val owner = policy.info().owner.orEmpty()
+                val strangers = Administrators(owners = setOf(owner), groups = emptySet())
+                val trusted = Administrators(owners = setOf(owner), groups = setOfNotNull(group))
+                policy.setPermissions(permissions("rwxrwxr-x"))
+                stateOf(shared.host(), user = ROOT_USER, administrators = strangers) shouldBe PolicyState.Changeable
+                stateOf(shared.host(), user = ROOT_USER, administrators = trusted) shouldBe PolicyState.Sound
+                policy.setPermissions(permissions("rwxr-xrwx"))
+                stateOf(shared.host(), user = ROOT_USER, administrators = trusted) shouldBe PolicyState.Changeable
+            }
+        }
+
+        test("is checked where a link leads") {
+            val shared = enforcing(folder())
+            val policy = shared.directory(SharedDirectory.POLICY)
+            if (policy.info().permissions != null) {
+                val owner = administratorsOf(shared)
+                val target = policy.moveTo(folder().directory("elsewhere"))
+                shared.link(SharedDirectory.POLICY).create(target.path)
+                target.forbidWriting()
+                shared.forbidWriting()
+                stateOf(shared.host(), USER, owner) shouldBe PolicyState.Changeable
+                target.protect()
+                stateOf(shared.host(), USER, owner) shouldBe PolicyState.Sound
+                shared.allowWriting()
+                target.unprotect()
+            }
+        }
+
+        test("is not checked completely when it is too deep") {
+            val shared = enforcing(folder())
+            val policy = shared.directory(SharedDirectory.POLICY)
+            policy.directory("a/b/c/d/e/f/g/h").ensureExists()
+            stateOf(shared.host(), user = ROOT_USER, administrators = administratorsOf(shared)) shouldBe
+                PolicyState.Unchecked
         }
     }
 
@@ -257,16 +323,25 @@ class DiskStorageTest : FunSpec({
         test("still has its policy checked") {
             val shared = enforcing(folder())
             val place = shared.host()
+            val owner = administratorsOf(shared)
             val isPosix = shared.info().permissions != null
             if (isPosix) shared.setPermissions(permissions("--x--x--x"))
-            changeable(place, user = USER) shouldBe true
-            if (isPosix) shared.setPermissions(permissions("rwx------"))
+            stateOf(place, USER, owner) shouldBe PolicyState.Changeable
+            if (isPosix) shared.setPermissions(permissions(PRIVATE_FOLDER))
         }
 
-        test("has no policy below a file") {
-            val occupied = folder().file("occupied")
+        test("has no policy below a file, and one that cannot be reached is not checked") {
+            val occupied = folder().file(OCCUPIED)
             occupied.write(TEXT)
-            changeable(occupied.host(), user = USER) shouldBe false
+            val owner = administratorsOf(occupied)
+            stateOf(occupied.host(), USER, owner) shouldBe PolicyState.Sound
+            val shared = enforcing(folder())
+            val place = shared.host()
+            if (shared.info().permissions != null) {
+                shared.setPermissions(permissions(PRIVATE_FILE))
+                stateOf(place, USER, owner) shouldBe PolicyState.Unchecked
+                shared.setPermissions(permissions(PRIVATE_FOLDER))
+            }
         }
     }
 

@@ -25,9 +25,7 @@ internal class EndlessStorage(private val provider: Endless) : Storage {
 
     override val areas: List<Scheme> get() = listOf(Scheme.of("config"))
 
-    override val polled: List<Scheme> get() = emptyList()
-
-    override suspend fun isPolicyChangeable(): Boolean = false
+    override val optional: List<Scheme> get() = listOf(Scheme.of("autostart"))
 
     override fun mount(builder: FileSystemBuilder) {
         builder.mount(areas.single()) { provider = this@EndlessStorage.provider }

@@ -19,25 +19,29 @@ package com.davils.kiro.application.addon.filesystem.internal
 import com.davils.katalog.core.FileSystemBuilder
 import com.davils.katalog.core.path.RelativePath
 import com.davils.katalog.core.path.Scheme
+import com.davils.katalog.core.provider.getOrNull
+import com.davils.katalog.web.OpfsProvider
 import com.davils.katalog.web.opfs
 import com.davils.katalog.web.opfsProvider
 
-internal class BrowserStorage(private val application: String) : Storage {
+internal class BrowserStorage(application: String) : Storage {
     override val backend: String get() = "opfs"
 
     override val areas: List<Scheme> = listOf("config", "data", "cache", "state", "logs").map(Scheme::of)
 
-    override val polled: List<Scheme> get() = emptyList()
+    private val providers: Map<Scheme, OpfsProvider> = areas.associateWith { area ->
+        opfsProvider {
+            root = RelativePath.parse("$application/${area.value}")
+            namespace = "$application:${area.value}:"
+        }
+    }
 
-    override suspend fun isPolicyChangeable(): Boolean = false
+    override suspend fun isLasting(): Boolean {
+        val provider = providers.values.first()
+        return provider.isPersisted().getOrNull() == true || provider.requestPersistence().getOrNull() == true
+    }
 
     override fun mount(builder: FileSystemBuilder) {
-        areas.forEach { area ->
-            val provider = opfsProvider {
-                root = RelativePath.parse("$application/${area.value}")
-                namespace = "$application:${area.value}:"
-            }
-            builder.mount(area) { opfs(provider) }
-        }
+        providers.forEach { [area, provider] -> builder.mount(area) { opfs(provider) } }
     }
 }

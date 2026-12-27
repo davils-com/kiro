@@ -16,6 +16,8 @@
 
 package com.davils.kiro.application.addon.filesystem
 
+import com.davils.kaddon.core.addon.AddonContext
+import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kaddon.testing.testHost
 import com.davils.katalog.core.file.getOrNull
@@ -25,11 +27,14 @@ import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.readText
 import com.davils.katalog.core.writeText
+import com.davils.kiro.application.addon.filesystem.fixture.Endless
+import com.davils.kiro.application.addon.filesystem.fixture.EndlessStorage
 import com.davils.kiro.application.addon.filesystem.fixture.RecordingLogging
 import com.davils.kiro.application.addon.filesystem.fixture.scoped
 import com.davils.kiro.application.addon.filesystem.fixture.studio
 import com.davils.kiro.application.addon.filesystem.internal.MemoryStorage
 import com.davils.kiro.application.addon.filesystem.internal.NoStorage
+import com.davils.kiro.application.addon.filesystem.internal.PolicyState
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kore.core.validation.violation.ViolationCode
@@ -42,6 +47,8 @@ import kotlin.time.Duration
 import com.davils.katalog.core.FileSystem as KatalogFileSystem
 
 private const val TEXT: String = "kept"
+
+private const val DONE: String = "acme.done"
 
 private val Notes: Path = Path.parse("notes://today.txt")
 
@@ -88,6 +95,34 @@ class FileSystemTest : FunSpec({
             }
         }
 
+        test("stays open for the logging when a later addon fails or concludes the start") {
+            val starts = listOf<suspend AddonContext.() -> Unit>({ error("broken") }, { conclude(DONE) }, {})
+            starts.forEach { starting ->
+                scoped { scope ->
+                    val found = mutableListOf<KatalogFileSystem>()
+                    val openAtTheEnd = mutableListOf<Boolean>()
+                    val logging = RecordingLogging(onClose = { openAtTheEnd += found.map { files -> !files.isClosed } })
+                    val later = createAddon<Unit>(id = "com.acme.later") {
+                        val files = requires(FileSystem)
+                        start {
+                            found += files.get()
+                            starting()
+                        }
+                        started { error("broken") }
+                    }
+                    val application = studio(scope, logging) {
+                        install(FileSystem, configure = inMemory)
+                        install(later)
+                    }
+                    val _ = application.start()
+                    found.single().isClosed shouldBe false
+                    val _ = application.stop()
+                    openAtTheEnd shouldBe listOf(true)
+                    found.single().isClosed shouldBe true
+                }
+            }
+        }
+
         test("closes when it is unloaded and opens again when it is loaded") {
             scoped { scope ->
                 val application = studio(scope) { install(FileSystem, configure = inMemory) }
@@ -115,19 +150,21 @@ class FileSystemTest : FunSpec({
     }
 
     context("a storage in memory") {
-        test("has the areas of the one it stands in for, and none shares anything") {
+        test("has the areas of the one it stands in for and shares what that one shares") {
             scoped { scope ->
-                val storage = MemoryStorage(listOf(Scheme.of("config")))
+                val replaced = EndlessStorage(Endless())
+                val storage = MemoryStorage(replaced)
                 val files = fileSystem(scope) {
                     storage.mount(this)
                     NoStorage.mount(this)
+                    NoStorage.shared.mount(this)
                 }
-                files.mounts.map { mount -> mount.scheme } shouldBe storage.areas
-                storage.polled shouldBe emptyList()
-                storage.isPolicyChangeable() shouldBe false
+                files.mounts.map { mount -> mount.scheme }.toSet() shouldBe storage.areas.toSet()
+                storage.areas shouldBe replaced.areas + replaced.optional
+                storage.shared shouldBe replaced.shared
                 NoStorage.backend shouldBe "none"
-                NoStorage.polled shouldBe emptyList()
-                NoStorage.isPolicyChangeable() shouldBe false
+                NoStorage.isLasting() shouldBe true
+                NoStorage.shared.inspect(ChangeablePolicy.Refuse) shouldBe PolicyState.Sound
                 files.close()
             }
         }

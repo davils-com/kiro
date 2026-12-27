@@ -43,6 +43,9 @@ public class FileSystemBuilder internal constructor() : ValidatingBuilder<FileSy
      * The name of the application in the paths of its storage, a lower-case kebab name; the name of its identity by
      * default. An application that changes its name keeps its files by setting the old one here.
      *
+     * Other addons take it as their default name too: `Secrets` for its entries in the keychain and `Autostart` for the
+     * entry of the system. An application that names those itself has to keep these names as well.
+     *
      * @since 1.0.0
      */
     public var application: String? = null
@@ -66,7 +69,8 @@ public class FileSystemBuilder internal constructor() : ValidatingBuilder<FileSy
     /**
      * Whether the application starts with a storage in memory when it cannot reach its own, such as in a browser
      * without a private file system; `false` by default, so that nothing the user enters is lost unnoticed. Everything
-     * in memory is gone when the application ends, which the log says at the level `Warn`.
+     * in memory is gone when the application ends, which the log says at the level `Warn` and the health as degraded.
+     * The directories every user shares stay mounted from the disk, so a policy is enforced all the same.
      *
      * @since 1.0.0
      */
@@ -77,8 +81,8 @@ public class FileSystemBuilder internal constructor() : ValidatingBuilder<FileSy
         }
 
     /**
-     * What happens when the user of the application can change the directory of the policy;
-     * [ChangeablePolicy.Refuse] by default.
+     * What happens when the user of the application can change the directory of the policy or anything in it;
+     * [ChangeablePolicy.Refuse] by default. A policy that cannot be checked always refuses the start.
      *
      * @since 1.0.0
      */

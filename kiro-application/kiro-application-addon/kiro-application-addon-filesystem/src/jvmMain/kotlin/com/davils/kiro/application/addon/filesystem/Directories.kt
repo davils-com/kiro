@@ -25,7 +25,7 @@ import com.davils.kiro.application.addon.filesystem.internal.DirectorySource
  *
  * @param shared the directory the schemes `system` and `policy` are mounted from; by default the directory the
  *   operating system has for the configuration every user shares, such as `/etc/xdg/studio`, and none with a portable
- *   root. Only an administrator may be able to write to it.
+ *   root. It has to belong to an administrator, and only an administrator may be able to write to it.
  * @param block the directories, as Katalog describes them; the name of the application is set.
  * @since 1.0.0
  */

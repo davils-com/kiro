@@ -20,12 +20,14 @@ import com.davils.katalog.core.FileSystemBuilder
 import com.davils.katalog.core.memory.memory
 import com.davils.katalog.core.path.Scheme
 
-internal class MemoryStorage(override val areas: List<Scheme>) : Storage {
+internal class MemoryStorage(private val replaced: Storage) : Storage {
     override val backend: String get() = "memory"
 
-    override val polled: List<Scheme> get() = emptyList()
+    override val areas: List<Scheme> get() = replaced.areas + replaced.optional
 
-    override suspend fun isPolicyChangeable(): Boolean = false
+    override val shared: SharedStorage get() = replaced.shared
+
+    override suspend fun isLasting(): Boolean = false
 
     override fun mount(builder: FileSystemBuilder) {
         areas.forEach { area -> builder.mount(area) { memory() } }

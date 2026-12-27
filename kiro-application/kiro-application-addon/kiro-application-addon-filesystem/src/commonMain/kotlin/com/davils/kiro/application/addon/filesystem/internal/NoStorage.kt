@@ -24,9 +24,5 @@ internal object NoStorage : Storage {
 
     override val areas: List<Scheme> get() = emptyList()
 
-    override val polled: List<Scheme> get() = emptyList()
-
-    override suspend fun isPolicyChangeable(): Boolean = false
-
     override fun mount(builder: FileSystemBuilder) = Unit
 }

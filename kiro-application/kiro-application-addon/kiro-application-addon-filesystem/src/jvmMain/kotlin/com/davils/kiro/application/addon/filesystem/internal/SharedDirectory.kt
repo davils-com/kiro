@@ -19,30 +19,58 @@ package com.davils.kiro.application.addon.filesystem.internal
 import com.davils.katalog.directories.HostPath
 import com.davils.katalog.files.Disk
 import com.davils.katalog.files.DiskDirectory
+import com.davils.katalog.files.FileError
+import com.davils.katalog.files.FileException
+import com.davils.katalog.files.FilePath
 import com.davils.katalog.files.NativeUse
 import com.davils.katalog.files.access
+import com.davils.katalog.files.infoOrNull
+import com.davils.katalog.files.realPath
 import com.davils.katalog.files.walk
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.flow.any
 import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 
 internal class SharedDirectory(
     directory: HostPath,
     dispatcher: CoroutineDispatcher,
+    private val administrators: Administrators = Administrators.OfThisSystem,
     private val user: String = System.getProperty("user.name"),
 ) {
-    private val disk: Disk = Disk(dispatcher) { native = NativeUse.Never }
+    private val disk: Disk = Disk(dispatcher)
+    private val plain: Disk = Disk(dispatcher) { native = NativeUse.Never }
     private val parent: DiskDirectory = disk.directory("$directory")
     private val policy: DiskDirectory = parent.directory(POLICY)
 
-    suspend fun isChangeable(): Boolean {
-        val isEnforcing = user != SUPERUSER && policy.isThere()
-        return isEnforcing && (parent.access().isWritable || isAnyWritable())
+    suspend fun state(): PolicyState = try {
+        PolicyState.Sound.takeUnless { isEnforcing() } ?: enforcedState()
+    } catch (_: FileException) {
+        PolicyState.Unchecked
     }
 
-    private suspend fun isAnyWritable(): Boolean {
-        val entries = policy.walk { maxDepth = MAX_DEPTH }.take(MAX_ENTRIES)
-        return entries.any { found -> found.entry.access().isWritable }
+    private suspend fun isEnforcing(): Boolean = try {
+        policy.infoOrNull()?.isDirectory == true
+    } catch (failure: FileException) {
+        if (failure.error != FileError.NotDirectory) throw failure
+        false
+    }
+
+    private suspend fun enforcedState(): PolicyState {
+        val root = disk.directory(policy.realPath())
+        val walked = root.walk { maxDepth = MAX_DEPTH }
+        val entries = walked.take(MAX_ENTRIES + 1).toList()
+        val isDeep = entries.any { found -> found.depth == MAX_DEPTH && found.info.isDirectory }
+        val isComplete = entries.size <= MAX_ENTRIES && !isDeep
+        val paths = listOf(parent.path, root.path) + entries.map { found -> found.path }
+        val changeable = paths.firstOrNull { path -> isChangeable(path) }
+        val state = PolicyState.Sound.takeIf { changeable == null } ?: PolicyState.Changeable
+        return state.takeIf { isComplete } ?: PolicyState.Unchecked
+    }
+
+    private suspend fun isChangeable(path: FilePath): Boolean {
+        val info = disk.file(path).infoOrNull() ?: return false
+        val isWritable = user != SUPERUSER && plain.file(path).access().isWritable
+        return isWritable || !administrators.isOnlyTheirs(info)
     }
 
     companion object {

@@ -18,7 +18,8 @@ package com.davils.kiro.application.addon.filesystem
 
 /**
  * What happens when the user of the application can change the directory an administrator enforces values in, so that
- * nothing is enforced.
+ * nothing is enforced: when a file, a directory or the target of a link does not belong to an administrator or lets
+ * someone else write.
  *
  * @since 1.0.0
  */

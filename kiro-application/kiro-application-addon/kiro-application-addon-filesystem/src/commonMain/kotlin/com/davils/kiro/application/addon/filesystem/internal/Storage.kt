@@ -24,11 +24,11 @@ internal interface Storage {
 
     val areas: List<Scheme>
 
-    val polled: List<Scheme>
+    val optional: List<Scheme> get() = emptyList()
 
-    suspend fun isPolicyChangeable(): Boolean
+    val shared: SharedStorage get() = NoSharedStorage
 
-    suspend fun surveyed(): Storage = this
+    suspend fun isLasting(): Boolean = true
 
     fun mount(builder: FileSystemBuilder)
 }

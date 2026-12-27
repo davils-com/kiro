@@ -16,12 +16,11 @@
 
 package com.davils.kiro.application.addon.filesystem.internal
 
-import com.davils.katalog.files.DiskDirectory
-import com.davils.katalog.files.FileException
-import com.davils.katalog.files.infoOrNull
+import com.davils.katalog.core.FileSystemBuilder
+import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
 
-internal suspend fun DiskDirectory.isThere(): Boolean = try {
-    infoOrNull()?.isDirectory == true
-} catch (_: FileException) {
-    false
+internal interface SharedStorage {
+    suspend fun inspect(tolerance: ChangeablePolicy): PolicyState
+
+    fun mount(builder: FileSystemBuilder)
 }
