@@ -150,7 +150,7 @@ internal class NumberFormatter(
         writer: NumberWriter = this.writer,
     ): String {
         val chosen: NumberPattern = pattern.patternOf(number = number, sign = style.sign)
-        val text = writer.write(number = number, style = style, pattern = chosen)
-        return symbols.affix(chosen.prefix) + text + symbols.affix(chosen.suffix)
+        val text = writer.write(number = number, style = style, pattern = chosen).takeIf { chosen.hasDigits }
+        return symbols.affix(chosen.prefix) + text.orEmpty() + symbols.affix(chosen.suffix)
     }
 }

@@ -160,6 +160,9 @@ public class Formats(
     /**
      * Writes a date of the Gregorian calendar.
      *
+     * A year before the first one is written in every language as [LocalDate.year] counts it, with the minus sign and
+     * the digits of the language: the year 0 is the first one before the era, and -5 is five years earlier.
+     *
      * @param date the date.
      * @param style how it is shown.
      * @return the text, such as `31.12.2026`.

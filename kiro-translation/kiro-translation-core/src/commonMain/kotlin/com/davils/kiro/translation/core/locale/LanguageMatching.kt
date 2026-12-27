@@ -24,7 +24,8 @@ import com.davils.kore.core.annotation.DavilsInternal
  *
  * Immutable and thread-safe.
  *
- * @param likely the likely script and region of a language or a language with a region, such as `zh-TW=Hant-TW`.
+ * @param likely the likely script and region of a language or a language with a region, such as `zh-TW=Hant-TW`, also
+ *   of a language in [matches] that is usually written in another script than the offered one.
  * @param aliases the languages that go by another tag, such as `iw=he`.
  * @param matches the languages whose speakers understand an offered one, the closest first, such as `gsw=de`.
  * @param parents the regions that follow a wider one, such as `es-MX=es-419`.

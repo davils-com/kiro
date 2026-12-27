@@ -28,6 +28,8 @@ private const val ARGENTINA: String = "es-AR"
 
 private const val LATIN_AMERICA: String = "es-419"
 
+private const val SIMPLIFIED: String = "zh-Hans"
+
 private const val TRADITIONAL: String = "zh-Hant"
 
 private fun Languages.choose(vararg wanted: String, isDraftAllowed: Boolean = false): String? {
@@ -53,12 +55,22 @@ class NegotiationTest : FunSpec({
     }
 
     test("a script is never taken for another one") {
-        val languages = Offered.languagesOf("en", "zh-Hans", TRADITIONAL, "sr-Latn")
-        languages.choose("zh") shouldBe "zh-Hans"
+        val languages = Offered.languagesOf("en", SIMPLIFIED, TRADITIONAL, "sr-Latn")
+        languages.choose("zh") shouldBe SIMPLIFIED
         languages.choose("zh-TW") shouldBe TRADITIONAL
         languages.choose("zh-HK") shouldBe TRADITIONAL
         languages.choose("sr") shouldBe null
         languages.choose("sr-Latn-RS") shouldBe "sr-Latn"
+    }
+
+    test("a language that is understood is offered in the script of the wish") {
+        val both = Offered.languagesOf("en", SIMPLIFIED, TRADITIONAL)
+        listOf("yue", "yue-Hant-HK", "yue-HK", "nan-TW").forEach { wish -> both.choose(wish) shouldBe TRADITIONAL }
+        listOf("yue-Hans-CN", "yue-CN").forEach { wish -> both.choose(wish) shouldBe SIMPLIFIED }
+        Offered.languagesOf("en", TRADITIONAL).choose("yue-Hant-HK") shouldBe TRADITIONAL
+        Offered.languagesOf("en", TRADITIONAL).choose("yue-CN") shouldBe null
+        Offered.languagesOf("en", "az", "az-Arab").choose("azb") shouldBe "az-Arab"
+        Offered.languagesOf("en", TRADITIONAL, "zh-Hant-HK").choose("yue-HK") shouldBe "zh-Hant-HK"
     }
 
     test("a variant is chosen only when it is wanted") {

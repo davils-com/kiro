@@ -31,6 +31,10 @@ private const val REPORT: String = "report.pdf"
 
 private const val HELLO: String = "Hello"
 
+private const val TRADITIONAL: String = "你好"
+
+private const val SIMPLIFIED: String = "你们好"
+
 private const val HALLO: String = "Hallo"
 
 private val catalogs: TextCatalogs<String> = TextCatalogs(
@@ -38,7 +42,7 @@ private val catalogs: TextCatalogs<String> = TextCatalogs(
     translations = listOf(
         TextCatalog(tag = "de", isDraft = false) { HALLO },
         TextCatalog(tag = "fr", isDraft = true) { "Bonjour" },
-        TextCatalog(tag = "zh-Hant", isDraft = false) { "你好" },
+        TextCatalog(tag = "zh-Hant", isDraft = false) { TRADITIONAL },
     ),
 )
 
@@ -57,9 +61,20 @@ class MessageTest : FunSpec({
     test("a language without texts takes those of its fallback, at last those of the source") {
         catalogs.of(Formats(Offered.Bavarian)) shouldBe HALLO
         catalogs.of(Formats(Offered.languageOf("de-AT"))) shouldBe HALLO
-        catalogs.of(Formats(Offered.languageOf("zh-Hant-TW"))) shouldBe "你好"
+        catalogs.of(Formats(Offered.languageOf("zh-Hant-TW"))) shouldBe TRADITIONAL
         catalogs.of(Formats(Offered.languageOf("zh"))) shouldBe HELLO
         catalogs.of(Formats(Offered.Arabic)) shouldBe HELLO
+    }
+
+    test("a language written in another script than usual never takes the texts of the usual one") {
+        val taiwan = Formats(Offered.languageOf(tag = "zh-TW", text = "script=Hant"))
+        catalogs.of(taiwan) shouldBe TRADITIONAL
+        val simplified = TextCatalogs(
+            source = TextCatalog(tag = "en", isDraft = false) { HELLO },
+            translations = listOf(TextCatalog(tag = "zh", isDraft = false) { SIMPLIFIED }),
+        )
+        simplified.of(taiwan) shouldBe HELLO
+        simplified.of(Formats(Offered.languageOf("zh-SG"))) shouldBe SIMPLIFIED
     }
 
     test("a draft is shown only where drafts are allowed") {

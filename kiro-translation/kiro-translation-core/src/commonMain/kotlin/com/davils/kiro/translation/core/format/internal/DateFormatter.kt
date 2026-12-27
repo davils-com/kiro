@@ -27,6 +27,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
+import kotlin.math.absoluteValue
 
 private const val TWO_DIGITS: Int = 2
 
@@ -87,8 +88,10 @@ internal class DateFormatter(private val data: LocaleData, private val symbols: 
         data.find("d.av.$skeleton") ?: data.find("d.av.${skeleton.replace(oldValue = "MMMM", newValue = "MMM")}")
 
     private fun yearOf(date: LocalDate, width: Int): String {
-        val year = (date.year % CENTURY).takeIf { width == TWO_DIGITS } ?: date.year
-        return digits(value = year, width = width)
+        val years = date.year.absoluteValue
+        val shown = (years % CENTURY).takeIf { width == TWO_DIGITS } ?: years
+        val sign = symbols.affix("-").takeIf { date.year < 0 }
+        return sign.orEmpty() + digits(value = shown, width = width)
     }
 
     private fun monthOf(date: LocalDate, width: Int, form: String): String {

@@ -97,9 +97,10 @@ internal object Offered {
         val languages = tags.map { tag -> languageOf(tag = tag, isDraft = tag in drafts) }
         val matching = LanguageMatching(
             likely = "zh=Hans-CN zh-TW=Hant-TW zh-HK=Hant-HK sr=Cyrl-RS de=Latn-DE es=Latn-ES en=Latn-US pt=Latn-BR " +
-                "he=Hebr-IL gsw=Latn-CH",
+                "he=Hebr-IL gsw=Latn-CH yue=Hant-HK yue-CN=Hans-CN nan=Hans-CN nan-TW=Hant-TW " +
+                "az=Latn-AZ az-IR=Arab-IR azb=Arab-IR",
             aliases = "iw=he",
-            matches = "gsw=de lb=de",
+            matches = "gsw=de lb=de yue=zh nan=zh azb=az",
             parents = "es-MX=es-419 zh-HK=zh-Hant-HK",
         )
         return Languages(source = languages.first(), all = languages, matching = matching)

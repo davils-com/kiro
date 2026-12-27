@@ -26,20 +26,21 @@ import com.davils.kore.core.annotation.DavilsInternal
 internal class Negotiation(private val offered: List<Language>, private val matching: LanguageMatching) {
     fun languageFor(wanted: LanguageTag): Language? {
         val language = matching.aliases[wanted.language] ?: wanted.language
-        val direct = closestOf(wanted = wanted, language = language)
+        val script = wanted.script ?: scriptOf(language = language, region = wanted.region)
+        val direct = closestOf(wanted = wanted, language = language, script = script, variants = wanted.variants)
         if (direct != null) return direct
         val understood = matching.matches[language].orEmpty()
-        return understood.firstNotNullOfOrNull { other -> closestOf(wanted = null, language = other) }
+        return understood.firstNotNullOfOrNull { other ->
+            val written = script ?: scriptOf(language = other, region = null)
+            closestOf(wanted = wanted, language = other, script = written, variants = emptyList())
+        }
     }
 
-    private fun closestOf(wanted: LanguageTag?, language: String): Language? {
-        val region = wanted?.region
-        val script = wanted?.script ?: scriptOf(language = language, region = region)
+    private fun closestOf(wanted: LanguageTag, language: String, script: String?, variants: List<String>): Language? {
         val candidates = offered.filter { candidate ->
             candidate.tag.language == language && scriptOf(candidate.tag) == script
         }
-        val variants = wanted?.variants.orEmpty()
-        val regions = regionsOf(language = language, region = region)
+        val regions = regionsOf(language = language, region = wanted.region)
         return candidates.minByOrNull { candidate -> distanceOf(candidate.tag, variants, regions) }
     }
 

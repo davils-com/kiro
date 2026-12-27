@@ -26,12 +26,17 @@ private const val HEBREW_AND_DASH: String = " \u05D5-{1}"
 
 private val HEBREW_LETTERS: CharRange = '\u05D0'..'\u05EA'
 
+private val DIRECTIONS: Set<Char> =
+    ('\u202A'..'\u202E').toSet() + ('\u2066'..'\u2069').toSet() + setOf('\u200E', '\u200F', '\u061C')
+
 internal object Euphony {
     private val adaptations: Map<String, (pattern: String, next: String) -> String> =
         mapOf(SPANISH to ::spanish, HEBREW to ::hebrew)
 
-    fun adapted(pattern: String, language: String, next: String): String =
-        adaptations[language]?.invoke(pattern, next) ?: pattern
+    fun adapted(pattern: String, language: String, next: String): String {
+        val word = next.filterNot { character -> character in DIRECTIONS }
+        return adaptations[language]?.invoke(pattern, word) ?: pattern
+    }
 
     private fun spanish(pattern: String, next: String): String {
         val word = next.lowercase()

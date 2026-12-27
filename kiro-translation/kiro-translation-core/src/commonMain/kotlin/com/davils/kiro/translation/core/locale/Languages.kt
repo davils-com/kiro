@@ -62,8 +62,8 @@ public class Languages @DavilsInternal constructor(
      *
      * The first wanted language that has a match wins, as in the lookup of RFC 4647, so a worse match for the first
      * wish goes before an exact one for the second. A match speaks the same language in the same script, or is one the
-     * speakers of the wanted language understand according to CLDR. A text is never offered in another script of the
-     * same language, such as `zh-Hans` for `zh-Hant`.
+     * speakers of the wanted language understand according to CLDR, in the script of the wish. A text is never offered
+     * in another script, such as `zh-Hans` for `zh-Hant` or for `yue`, which is usually written in the script `Hant`.
      *
      * @param wanted the languages the user wants, the most wanted first; those after
      *   [Limits.MAX_WANTED_LANGUAGES] are ignored.

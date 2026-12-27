@@ -18,7 +18,6 @@ package com.davils.kiro.translation.core.message
 
 import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.locale.Language
-import com.davils.kiro.translation.core.tag.LanguageTag
 import com.davils.kore.core.annotation.DavilsInternal
 
 /**
@@ -37,7 +36,8 @@ public class TextCatalogs<T : Any>(private val source: TextCatalog<T>, translati
 
     /**
      * Returns the texts for a language: its own, those of the closest language it falls back to, or those of the
-     * source, so that a library with fewer languages than an application still shows a text.
+     * source, so that a library with fewer languages than an application still shows a text. An application in `zh-TW`
+     * finds the texts of `zh-Hant`, never those of `zh`, which are written in another script.
      *
      * @param formats the language and whether drafts are allowed.
      * @return the texts.
@@ -45,16 +45,16 @@ public class TextCatalogs<T : Any>(private val source: TextCatalog<T>, translati
      */
     public fun of(formats: Formats): T {
         val languages = generateSequence(formats.language, Language::fallback)
-        val tags = languages.flatMap { language -> tagsOf(language.tag) }
+        val tags = languages.flatMap(::tagsOf)
         val found = tags.mapNotNull(catalogs::get).firstOrNull { catalog -> !catalog.isDraft || formats.isDraftAllowed }
         return (found ?: source).texts
     }
 
     override fun toString(): String = "TextCatalogs(source=$source, languages=${catalogs.keys})"
 
-    private fun tagsOf(tag: LanguageTag): Sequence<String> {
-        val script = tag.script
-        val wider = listOfNotNull(tag.language, script).joinToString("-")
+    private fun tagsOf(language: Language): Sequence<String> {
+        val tag = language.tag
+        val wider = listOfNotNull(tag.language, language.script).joinToString("-")
         val regional = listOfNotNull(wider, tag.region).joinToString("-")
         return sequenceOf(tag.toString(), regional, wider)
     }

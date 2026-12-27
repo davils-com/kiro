@@ -16,7 +16,9 @@
 
 package com.davils.kiro.translation.core.format
 
+import com.davils.kiro.translation.core.fixture.Cldr
 import com.davils.kiro.translation.core.fixture.Comparison
+import com.davils.kiro.translation.core.number.Decimal
 import com.ibm.icu.text.DateFormat
 import com.ibm.icu.text.RelativeDateTimeFormatter
 import com.ibm.icu.text.RelativeDateTimeFormatter.RelativeDateTimeUnit
@@ -24,11 +26,17 @@ import com.ibm.icu.util.Calendar
 import com.ibm.icu.util.GregorianCalendar
 import com.ibm.icu.util.TimeZone
 import com.ibm.icu.util.ULocale
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone.Companion.UTC
 import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
 import java.util.Date
+import kotlin.time.Instant
 import com.ibm.icu.text.ListFormatter as IcuLists
 
 private val MOMENTS: List<LocalDateTime> = listOf(
@@ -56,6 +64,18 @@ private val SKELETONS: Map<DateStyle, String> = mapOf(
     DateStyle(DateFields.YearMonth, DateLength.Short) to "yM",
 )
 
+private const val YEAR: Int = 5
+
+private val NOON: LocalTime = LocalTime(hour = 12, minute = 0)
+
+private val EDGES: List<LocalDate> =
+    listOf(Instant.DISTANT_PAST, Instant.DISTANT_FUTURE).map { moment -> moment.toLocalDateTime(UTC).date } +
+        listOf(LocalDate(year = 0, month = 1, day = 1), LocalDate(year = -44, month = 3, day = 15))
+
+private val STYLES: List<DateStyle> = DateFields.entries.flatMap { fields ->
+    DateLength.entries.map { length -> DateStyle(fields = fields, length = length) }
+}
+
 private val LISTS: List<List<String>> = listOf(
     listOf("A", "B"),
     listOf("A", "B", "C"),
@@ -63,6 +83,19 @@ private val LISTS: List<List<String>> = listOf(
     listOf("A", "ocho"),
     listOf("A", "hielo"),
 )
+
+private const val ALEF: String = "\u05D0"
+
+private const val BET: String = "\u05D1"
+
+private val HEBREW: List<List<String>> =
+    listOf(listOf(ALEF, BET), listOf(ALEF, BET, ALEF), listOf("A", BET), listOf(ALEF, "5"))
+
+private const val START_OF_ISOLATE: Char = '\u2068'
+
+private const val END_OF_ISOLATE: Char = '\u2069'
+
+private val ISOLATES: Set<Char> = setOf(START_OF_ISOLATE, END_OF_ISOLATE)
 
 private val UNITS: Map<RelativeUnit, RelativeDateTimeUnit> = mapOf(
     RelativeUnit.Second to RelativeDateTimeUnit.SECOND,
@@ -124,6 +157,24 @@ class DateComparisonTest : FunSpec({
         } shouldBe emptySet()
     }
 
+    test("every year is written in every locale, one before the first with the minus sign of the locale in front") {
+        val year = DateStyle(fields = DateFields.YearMonth, length = DateLength.Short)
+        Cldr.database.locales.forEach { tag ->
+            val formats = Cldr.formatsOf(tag)
+            val number = formats.number(Decimal.of(YEAR.toLong()))
+            val minus = formats.number(Decimal.of(-YEAR.toLong())).removeSuffix(number)
+            STYLES.forEach { style ->
+                EDGES.forEach { date ->
+                    formats.date(date, style).isNotEmpty() shouldBe true
+                    formats.dateTime(LocalDateTime(date, NOON)).isNotEmpty() shouldBe true
+                }
+            }
+            val after = formats.date(LocalDate(year = YEAR, month = 1, day = 1), year)
+            val before = formats.date(LocalDate(year = -YEAR, month = 1, day = 1), year)
+            withClue(tag) { before.replaceFirst(oldValue = minus, newValue = "") shouldBe after }
+        }
+    }
+
     test("times are written as ICU does, except where its data for a locale is older") {
         Comparison.differing { formats, locale ->
             MOMENTS.flatMap { moment ->
@@ -135,6 +186,16 @@ class DateComparisonTest : FunSpec({
                 )
             }
         } shouldBe setOf("fa-AF", "ku-Latn-IQ", "nds", "nds-NL", "oc", "oc-ES", "so-DJ", "so-ET", "yo-BJ")
+    }
+
+    test("a list reads the same when its items are isolated") {
+        Comparison.differing { formats, _ ->
+            (LISTS + HEBREW).map { items ->
+                val isolated = items.map { item -> "$START_OF_ISOLATE$item$END_OF_ISOLATE" }
+                val written = formats.list(isolated)
+                written.filterNot { character -> character in ISOLATES } to formats.list(items)
+            }
+        } shouldBe emptySet()
     }
 
     test("lists are written as ICU does") {

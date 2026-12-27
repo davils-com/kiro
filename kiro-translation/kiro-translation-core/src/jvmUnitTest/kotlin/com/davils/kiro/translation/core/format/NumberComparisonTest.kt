@@ -46,8 +46,10 @@ private const val PERCENT_PLACES: Int = 2
 
 private val NUMBERS: List<String> = listOf("0", "1", "2", "1.5", "1234.5", "-9876543.219", "12345", "0.005")
 
-private val LARGE_NUMBERS: List<String> =
-    listOf("950", "999", "1234", "999999", "1500000", "12345678", "1000000", "123456789012", "15000")
+private val LARGE_NUMBERS: List<String> = listOf(
+    "950", "999", "1234", "999999", "1500000", "12345678", "1000000", "123456789012", "15000", "1000", "999.6", "1040",
+    "1000.4", "2000", "10000", "100000", "1000000000", "-1000", "-1234", "-1000000", "-1000000000",
+)
 
 private val CURRENCIES: List<String> = listOf("EUR", "USD", "JPY", "CHF")
 

@@ -30,6 +30,7 @@ internal class NumberPattern private constructor(
     val minimumFraction: Int,
     val maximumFraction: Int,
     val zeros: Int,
+    val hasDigits: Boolean,
 ) {
     companion object {
         fun parse(pattern: String): NumberPattern {
@@ -65,6 +66,7 @@ internal class NumberPattern private constructor(
                 minimumFraction = fraction.count { digit -> digit == '0' },
                 maximumFraction = fraction.length,
                 zeros = integer.count { digit -> digit == '0' },
+                hasDigits = digits.isNotEmpty(),
             )
         }
     }

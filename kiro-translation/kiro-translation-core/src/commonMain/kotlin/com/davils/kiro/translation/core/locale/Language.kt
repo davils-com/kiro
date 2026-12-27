@@ -62,6 +62,8 @@ public class Language @DavilsInternal constructor(
      */
     public val nativeName: String get() = data.find("name.$tag") ?: tag.toString()
 
+    internal val script: String? get() = tag.script ?: data.find("script")
+
     internal val cardinals: PluralRules by lazy { rulesOf("pl.c.") }
 
     internal val ordinals: PluralRules by lazy { rulesOf("pl.o.") }
