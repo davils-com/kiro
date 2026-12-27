@@ -20,23 +20,27 @@ version: 1
 gradle:
   args: ["--stacktrace"]
 
-# The native part of kiro-platform-web is configured with CMake and Ninja on every runner. It is compiled with MSVC on
-# Windows and against WebKitGTK on Linux, with clang-tidy on both, in the check as well as on the native runners.
+# The native part of kiro-platform-foreign is configured with CMake and Ninja on every runner and compiled with MSVC on
+# Windows, with the Clang of Xcode on macOS and against WebKitGTK on Linux, in the check as well as for a snapshot.
+# clang-tidy is a package of Ubuntu and a part of Visual Studio. The runners of macOS have none, and `clang-tidy: true`
+# would fetch the whole LLVM from Homebrew, which has no bottles for Intel any more.
 tools:
   cmake: true
   ninja: true
-  clang-tidy: true
+  clang-tidy: false
   msvc: true
   packages:
-    apt: [libwebkit2gtk-4.1-dev, pkg-config]
+    apt: [clang-tidy, libwebkit2gtk-4.1-dev, pkg-config]
 
-# The web engines of Windows and Linux need a native part, built where it is native and published per platform. macOS
-# needs none.
+# COM, WinRT and WebView2 on Windows, the exceptions of Objective-C on macOS and WebKitGTK on Linux need a native part,
+# built where it is native and published per platform. A snapshot and a release wait for all of these runners.
 native:
   stage-task: kreateJniStage
   runners:
     - { platform: linux-x86_64, runs-on: ubuntu-latest }
     - { platform: linux-aarch64, runs-on: ubuntu-24.04-arm }
+    - { platform: macos-x86_64, runs-on: macos-26-intel }
+    - { platform: macos-aarch64, runs-on: macos-latest }
     - { platform: windows-x86_64, runs-on: windows-latest }
     - { platform: windows-aarch64, runs-on: windows-11-arm, jdk: { distribution: microsoft } }
 
@@ -177,7 +181,8 @@ check:
 
 policy:
   # Compose Desktop renders through the native libraries of Skiko, so develop, main and a tag run on Windows and on
-  # macOS too. On develop and main kotlin-workflow makes macOS an optional runner, which holds nothing up; a tag needs it.
+  # macOS too. On develop and main kotlin-workflow makes the check on macOS optional, which holds nothing up; a tag
+  # needs it. The native part of a snapshot is built on macOS in any case.
   push-develop:
     stages: [check, snapshot]
     os: [ubuntu-latest, windows-latest, macos-latest]
@@ -378,6 +383,27 @@ release:
       - path: com/davils/kiro-ui-web
         artifact: kiro-ui-web
         task: ":kiro-ui:kiro-ui-web:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-foreign-linux-x86_64
+        artifact: kiro-platform-foreign-linux-x86_64
+        task: ":kiro-platform:kiro-platform-foreign:publishKreateNativeLinuxX86_64PublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-foreign-linux-aarch64
+        artifact: kiro-platform-foreign-linux-aarch64
+        task: ":kiro-platform:kiro-platform-foreign:publishKreateNativeLinuxAarch64PublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-foreign-macos-x86_64
+        artifact: kiro-platform-foreign-macos-x86_64
+        task: ":kiro-platform:kiro-platform-foreign:publishKreateNativeMacosX86_64PublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-foreign-macos-aarch64
+        artifact: kiro-platform-foreign-macos-aarch64
+        task: ":kiro-platform:kiro-platform-foreign:publishKreateNativeMacosAarch64PublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-foreign-windows-x86_64
+        artifact: kiro-platform-foreign-windows-x86_64
+        task: ":kiro-platform:kiro-platform-foreign:publishKreateNativeWindowsX86_64PublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-foreign-windows-aarch64
+        artifact: kiro-platform-foreign-windows-aarch64
+        task: ":kiro-platform:kiro-platform-foreign:publishKreateNativeWindowsAarch64PublicationToDavilsRepository"
+      - path: com/davils/kiro-platform-foreign
+        artifact: kiro-platform-foreign
+        task: ":kiro-platform:kiro-platform-foreign:publishMavenPublicationToDavilsRepository"
       - path: com/davils/kiro-ui-transfer-jvm
         artifact: kiro-ui-transfer-jvm
         task: ":kiro-ui:kiro-ui-transfer:publishJvmPublicationToDavilsRepository"
@@ -396,21 +422,6 @@ release:
       - path: com/davils/kiro-ui-motion
         artifact: kiro-ui-motion
         task: ":kiro-ui:kiro-ui-motion:publishKotlinMultiplatformPublicationToDavilsRepository"
-      - path: com/davils/kiro-platform-foreign
-        artifact: kiro-platform-foreign
-        task: ":kiro-platform:kiro-platform-foreign:publishMavenPublicationToDavilsRepository"
-      - path: com/davils/kiro-platform-web-linux-x86_64
-        artifact: kiro-platform-web-linux-x86_64
-        task: ":kiro-platform:kiro-platform-web:publishKreateNativeLinuxX86_64PublicationToDavilsRepository"
-      - path: com/davils/kiro-platform-web-linux-aarch64
-        artifact: kiro-platform-web-linux-aarch64
-        task: ":kiro-platform:kiro-platform-web:publishKreateNativeLinuxAarch64PublicationToDavilsRepository"
-      - path: com/davils/kiro-platform-web-windows-x86_64
-        artifact: kiro-platform-web-windows-x86_64
-        task: ":kiro-platform:kiro-platform-web:publishKreateNativeWindowsX86_64PublicationToDavilsRepository"
-      - path: com/davils/kiro-platform-web-windows-aarch64
-        artifact: kiro-platform-web-windows-aarch64
-        task: ":kiro-platform:kiro-platform-web:publishKreateNativeWindowsAarch64PublicationToDavilsRepository"
       - path: com/davils/kiro-platform-web-jvm
         artifact: kiro-platform-web-jvm
         task: ":kiro-platform:kiro-platform-web:publishJvmPublicationToDavilsRepository"
