@@ -50,6 +50,15 @@ class TickerLogicTest : FunSpec({
         texts.changeOf(0.0) shouldBe "0.00%"
     }
 
+    test("prices that no market knows are written without an error") {
+        val texts = TickerTexts(Theme.light().formats)
+        val largest = texts.priceOf(Double.MAX_VALUE)
+        largest shouldBe texts.priceOf(Double.MAX_VALUE / 2)
+        texts.priceOf(-Double.MAX_VALUE) shouldBe "-$largest"
+        texts.priceOf(Double.MIN_VALUE) shouldBe "0.00"
+        texts.changeOf(Double.POSITIVE_INFINITY) shouldBe "0.00%"
+    }
+
     test("a ticker says its symbol, its price and where the price went") {
         val texts = TickerTexts(Theme.light().formats)
         val spoken: (String?, TickerTrend) -> String = { change, trend ->

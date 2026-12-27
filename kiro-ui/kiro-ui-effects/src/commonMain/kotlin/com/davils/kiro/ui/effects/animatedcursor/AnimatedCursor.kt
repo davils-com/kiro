@@ -89,21 +89,22 @@ public fun AnimatedCursor(
     val activity = rememberEffectActivity()
     val isRunning = activity.isRunning(playback = playback, isRestedWhenEngaged = false)
     val clock = rememberEffectClock(isRunning = isRunning)
-    val script = remember(stops, style) {
+    val route = stops.toList()
+    val script = remember(route, style) {
         CursorScript(
-            stops = stops,
+            stops = route,
             travel = style.travel.inWholeNanoseconds,
             dwell = style.dwell.inWholeNanoseconds,
             click = style.click.inWholeNanoseconds,
             easing = style.easing,
         )
     }
-    DisposableEffect(stops) {
+    DisposableEffect(route) {
         clock.restart()
         onDispose {}
     }
     val index by remember(script) { derivedStateOf { script.indexAt(clock.nanos) } }
-    val label = stops.getOrNull(index)?.label
+    val label = route.getOrNull(index)?.label
     Layout(
         content = { CursorFigure(label = label, script = script, clock = clock, style = style, pointer = pointer) },
         modifier = modifier.effectActivity(activity = activity, isWatchingPointer = false).clearAndSetSemantics {},

@@ -20,6 +20,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
@@ -43,6 +45,7 @@ import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val LABEL: String = "Open"
+private const val OTHER: String = "Close"
 private const val STEP: Long = 1_000L
 private const val QUARTER: Long = 250L
 private const val TRAVEL_DURATIONS: Int = 4
@@ -101,6 +104,21 @@ private fun ComposeUiTest.isAt(position: Int): Boolean =
 
 @OptIn(ExperimentalTestApi::class)
 class AnimatedCursorTest : FunSpec({
+    test("goes to the stops of a list it watches when they change") {
+        val live = mutableStateListOf(stops.first())
+        runComposeUiTest {
+            setContent {
+                Themed { AnimatedCursor(stops = live, modifier = Modifier.size(200.dp), playback = EffectPlayback()) }
+            }
+
+            waitForIdle()
+            onNodeWithText(text = LABEL, useUnmergedTree = true).assertExists()
+            live[0] = CursorStop(x = 0.5f, y = 0.5f, label = OTHER)
+            waitForIdle()
+            onNodeWithText(text = OTHER, useUnmergedTree = true).assertExists()
+        }
+    }
+
     test("the default style takes its sizes, its colors and its durations from the theme") {
         val style = defaultAnimatedCursorStyle(tokens)
         style.pointerSize shouldBe tokens.sizes.md.icon

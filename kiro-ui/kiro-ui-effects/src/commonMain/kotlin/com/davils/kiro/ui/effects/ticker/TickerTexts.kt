@@ -21,8 +21,11 @@ import com.davils.kiro.translation.core.number.Decimal
 import com.davils.kiro.translation.core.number.NumberStyle
 import com.davils.kiro.translation.core.number.SignDisplay
 import com.davils.kiro.ui.effects.texts.EffectsTexts
+import kotlin.math.abs
 
 private const val FRACTION_DIGITS: Int = 2
+private const val LEAST: Double = 1e-9
+private const val MOST: Double = 1e15
 
 private val priceStyle: NumberStyle = NumberStyle(
     minimumFractionDigits = FRACTION_DIGITS,
@@ -56,4 +59,8 @@ internal class TickerTexts(private val formats: Formats) {
     override fun hashCode(): Int = formats.hashCode()
 }
 
-private fun decimalOf(value: Double): Decimal = Decimal.of(value.takeIf(Double::isFinite) ?: 0.0)
+private fun decimalOf(value: Double): Decimal {
+    val isShown = value.isFinite() && abs(value) >= LEAST
+    val shown = value.takeIf { isShown } ?: 0.0
+    return Decimal.of(shown.coerceIn(minimumValue = -MOST, maximumValue = MOST))
+}
