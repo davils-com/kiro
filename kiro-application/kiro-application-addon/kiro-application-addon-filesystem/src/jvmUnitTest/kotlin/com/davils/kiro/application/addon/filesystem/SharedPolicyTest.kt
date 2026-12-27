@@ -36,6 +36,7 @@ import com.davils.kiro.application.addon.filesystem.fixture.protect
 import com.davils.kiro.application.addon.filesystem.fixture.scoped
 import com.davils.kiro.application.addon.filesystem.fixture.studio
 import com.davils.kiro.application.addon.filesystem.fixture.unprotect
+import com.davils.kiro.application.addon.filesystem.internal.Administrators
 import com.davils.kiro.application.core.Application
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
@@ -69,8 +70,10 @@ class SharedPolicyTest : FunSpec({
             val shared = enforcing(folder())
             val enforced = shared.host()
             shared.protect()
+            val isOfAdministrator = Administrators.OfThisSystem.isOnlyTheirs(shared.info())
             scoped { scope ->
-                refusalOf(scope, place, enforced).shouldBeInstanceOf<StartFailure.AddonFailed>()
+                val refusal = refusalOf(scope, place, enforced)
+                (refusal is StartFailure.AddonFailed) shouldBe !isOfAdministrator
             }
             shared.unprotect()
         }

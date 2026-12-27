@@ -286,7 +286,7 @@ class DiskStorageTest : FunSpec({
         test("is changeable through a file, its parent or its owner, and never without a policy") {
             val shared = enforcing(folder())
             val owner = administratorsOf(shared)
-            val others = Administrators.OfThisSystem
+            val others = Administrators(owners = setOf("somebody else"), groups = emptySet())
             stateOf(folder().host(), USER, others) shouldBe PolicyState.Sound
             stateOf(shared.host(), user = ROOT_USER, administrators = owner) shouldBe PolicyState.Sound
             stateOf(shared.host(), USER, owner) shouldBe PolicyState.Changeable
