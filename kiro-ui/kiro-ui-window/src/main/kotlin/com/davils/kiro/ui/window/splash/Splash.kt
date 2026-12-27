@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.window.splash
 
 import androidx.compose.runtime.Immutable
+import com.davils.kiro.ui.components.primitive.number.fraction
 
 /**
  * What a splash screen shows while an application starts: its name and version, the steps of the start and,
@@ -73,7 +74,7 @@ public class Splash(
     public val fraction: Float?
         get() {
             val explicit = progress
-            if (explicit != null) return explicit.coerceIn(minimumValue = 0f, maximumValue = 1f)
+            if (explicit != null) return explicit.takeUnless(Float::isNaN)?.fraction()
             if (steps.isEmpty()) return null
             val finished = steps.count { step -> step.status.isFinished }
             return finished.toFloat() / steps.size

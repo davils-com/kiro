@@ -33,6 +33,8 @@ private const val HOSTILE: String = "</text><action content=\"x\"/>&'\u0000\uD80
 
 private const val HARMLESS: String = "</text><action content=\"x\"/>&'\uFFFD\uFFFD\uFFFD😀"
 
+private const val NUMBER: Long = 7L
+
 private fun parsed(xml: String): Element {
     val factory = DocumentBuilderFactory.newInstance()
     factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
@@ -42,19 +44,23 @@ private fun parsed(xml: String): Element {
 
 private fun NodeList.elements(): List<Element> = List(length) { index -> item(index) as Element }
 
-private fun specOf(
+private fun toastOf(
     message: String,
+    title: String = "Done",
     urgency: NotificationUrgency = NotificationUrgency.Normal,
     isSilent: Boolean = false,
     buttons: List<NotificationButton> = emptyList(),
-): NotificationSpec = NotificationSpec(
-    id = "export",
-    title = "Done",
-    message = message,
-    urgency = urgency,
-    isSilent = isSilent,
-    buttons = buttons,
-)
+): ExpectedToast {
+    val spec = NotificationSpec(
+        id = "export",
+        title = title,
+        message = message,
+        urgency = urgency,
+        isSilent = isSilent,
+        buttons = buttons,
+    )
+    return ExpectedToast(tag = "tag", number = NUMBER, spec = spec)
+}
 
 class ToastXmlTest : FunSpec({
     context("the document of a toast") {
@@ -65,7 +71,7 @@ class ToastXmlTest : FunSpec({
             )
             val toast = parsed(
                 ToastXml.of(
-                    specOf(
+                    toastOf(
                         message = HOSTILE,
                         urgency = NotificationUrgency.Critical,
                         isSilent = true,
@@ -79,12 +85,24 @@ class ToastXmlTest : FunSpec({
             texts.map { text -> text.textContent } shouldBe listOf("Done", HARMLESS)
             val actions = toast.getElementsByTagName("action").elements()
             actions.map { action -> action.getAttribute("content") } shouldBe listOf(HARMLESS, "No")
-            actions.map { action -> action.getAttribute("arguments") } shouldBe listOf("0", "1")
+            actions.map { action -> action.getAttribute("arguments") } shouldBe listOf("7:0", "7:1")
+            toast.getAttribute("launch") shouldBe "7"
             toast.getElementsByTagName("audio").length shouldBe 1
         }
 
+        test("keeps the lines and the tabs of a text, and joins the lines of a button") {
+            val lines = "Three files\tdone\nOne is missing"
+            val buttons = listOf(NotificationButton(id = "open", label = "Open\nfolder"))
+            val toast = parsed(ToastXml.of(toastOf(message = lines, title = lines, buttons = buttons)))
+
+            val texts = toast.getElementsByTagName("text").elements()
+            texts.map { text -> text.textContent } shouldBe listOf(lines, lines)
+            val actions = toast.getElementsByTagName("action").elements()
+            actions.map { action -> action.getAttribute("content") } shouldBe listOf("Open folder")
+        }
+
         test("has nothing it was not given") {
-            val toast = parsed(ToastXml.of(specOf(message = "")))
+            val toast = parsed(ToastXml.of(toastOf(message = "")))
 
             toast.getAttribute("duration") shouldBe "short"
             toast.getElementsByTagName("text").length shouldBe 1
@@ -96,12 +114,12 @@ class ToastXmlTest : FunSpec({
     context("the toasts that are remembered") {
         test("are only the latest") {
             val toasts = RecentToasts()
-            repeat(RecentToasts.LIMIT + 1) { index -> toasts["$index"] = specOf(message = "") }
+            repeat(RecentToasts.LIMIT + 1) { index -> toasts["$index"] = toastOf(message = "") }
 
             toasts.tags.size shouldBe RecentToasts.LIMIT
             toasts.tags.first() shouldBe "1"
             toasts["0"] shouldBe null
-            toasts["1"]?.title shouldBe "Done"
+            toasts["1"]?.number shouldBe NUMBER
             toasts.remove("1")
             toasts.tags.first() shouldBe "2"
         }

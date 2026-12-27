@@ -26,11 +26,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.size
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import com.davils.kiro.ui.window.ChromeWindowState
+import com.davils.kiro.ui.window.screen.centeredOn
+import com.davils.kiro.ui.window.screen.isVisibleOnAny
 import com.davils.kiro.ui.window.screen.workAreaOf
 import com.davils.kiro.ui.window.titlebar.TitleBarChrome
 import com.davils.kiro.ui.window.titlebar.WindowActions
@@ -42,6 +45,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 private val SETTLED_AFTER: Duration = 200.milliseconds
+
+private val Handle: DpSize = DpSize(width = 96.dp, height = 48.dp)
 
 internal class ChromeFrame(
     private val chrome: ChromeWindowState,
@@ -109,7 +114,7 @@ internal class ChromeFrame(
         val restore = chrome.restoreBounds
         if (restore != null) {
             chrome.restoreBounds = null
-            place(restore)
+            place(reachable(restore))
             return
         }
         if (isSystemManaged) {
@@ -152,7 +157,15 @@ internal class ChromeFrame(
 
     private fun maximizeOnWorkArea() {
         chrome.restoreBounds = boundsOf(state)
-        place(workAreaOf(screen = api.screenBounds(), insets = api.screenInsets()))
+        place(workArea())
+    }
+
+    private fun workArea(): DpRect = workAreaOf(screen = api.screenBounds(), insets = api.screenInsets())
+
+    private fun reachable(bounds: DpRect): DpRect {
+        val screens = api.screens()
+        val isReachable = screens.isEmpty() || isVisibleOnAny(bounds = bounds, screens = screens, minimum = Handle)
+        return bounds.takeIf { isReachable } ?: centeredOn(area = workArea(), size = bounds.size)
     }
 
     private fun beginManualDrag(): FrameDrag? {

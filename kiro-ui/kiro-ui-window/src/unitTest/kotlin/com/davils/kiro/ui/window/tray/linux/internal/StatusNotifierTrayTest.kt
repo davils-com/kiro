@@ -27,6 +27,7 @@ import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import kotlinx.coroutines.CoroutineDispatcher
@@ -42,6 +43,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
+private const val LAYOUT_UPDATED: String = "LayoutUpdated"
+
 private const val LABEL: String = "label"
 
 private const val OPEN: String = "Open"
@@ -49,6 +52,8 @@ private const val OPEN: String = "Open"
 private const val TITLE: String = "Title"
 
 private const val QUIT: String = "Quit"
+
+private const val LAST: String = "Export"
 
 private const val PROTOCOL: Int = 3
 
@@ -210,7 +215,13 @@ class StatusNotifierTrayTest : FunSpec({
                     item("Open_file", shortcut = KeyShortcut(key = Key.O, ctrl = true, shift = true)),
                     NativeMenuEntry.Separator,
                     checkbox {},
-                    NativeMenuEntry.Radio(label = "Dark", isSelected = false, isEnabled = false, shortcut = null) {},
+                    NativeMenuEntry.Radio(
+                        label = "Dark",
+                        isSelected = false,
+                        isEnabled = false,
+                        shortcut = null,
+                        onSelect = {},
+                    ),
                     NativeMenuEntry.Menu(label = "More", isEnabled = true, entries = listOf(item("Deep"))),
                 )
                 isShown()
@@ -316,13 +327,53 @@ class StatusNotifierTrayTest : FunSpec({
             }
         }
 
+        listOf(
+            "swap" to listOf(QUIT, OPEN, LAST),
+            "move up" to listOf(QUIT, LAST, "Help"),
+            "move down" to listOf("Help", OPEN, QUIT),
+        ).forEach { [name, labels] ->
+            test("gives new ids when entries of one kind $name") {
+                staged {
+                    show(item(OPEN), item(QUIT), item(LAST))
+                    isShown()
+                    val old = children().map(::idOf)
+                    show(labels.map { label -> item(label) })
+                    val _ = signal(LAYOUT_UPDATED)
+
+                    old.forEach { id -> click(id)?.errorName shouldBe INVALID }
+                    done.shouldBeEmpty()
+                    click(idOf(children().first()))?.errorName.shouldBeNull()
+                    eventually(Within) { done shouldBe labels.take(1) }
+                }
+            }
+        }
+
+        test("gives new ids when an entry with a key takes the place of another one, and keeps them for a new text") {
+            staged {
+                val keyed = { label: String, key: String ->
+                    item(label).copy(key = key)
+                }
+                show(keyed(OPEN, "file"))
+                isShown()
+                val old = idOf(children().single())
+                show(keyed(LAST, "file"))
+                val _ = signal("ItemsPropertiesUpdated")
+                idOf(children().single()) shouldBe old
+                show(keyed(LAST, "other"))
+                val _ = signal(LAYOUT_UPDATED)
+
+                click(old)?.errorName shouldBe INVALID
+                done.shouldBeEmpty()
+            }
+        }
+
         test("gives new ids when its entries change, so that a late click hits nothing else") {
             staged {
                 show(item(OPEN))
                 isShown()
                 val old = idOf(children().single())
                 show(NativeMenuEntry.Separator, item("Delete"))
-                val reader = signal("LayoutUpdated").reader()
+                val reader = signal(LAYOUT_UPDATED).reader()
 
                 reader.int() shouldBe layout().first
                 reader.int() shouldBe 0

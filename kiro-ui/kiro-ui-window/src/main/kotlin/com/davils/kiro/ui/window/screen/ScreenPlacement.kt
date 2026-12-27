@@ -38,16 +38,12 @@ import androidx.compose.ui.unit.width
  */
 public fun visibleBoundsOf(saved: DpRect, screens: List<Screen>, fallback: DpSize, minimumVisible: DpSize): DpRect {
     val primary = screens.firstOrNull { screen -> screen.isPrimary }
-    val isVisible = screens.any { screen ->
-        isVisibleOn(
-            bounds = saved,
-            area = screen.workArea,
-            minimum = minimumVisible,
-        )
-    }
-    if (primary == null || isVisible) return saved
+    if (primary == null || isVisibleOnAny(bounds = saved, screens = screens, minimum = minimumVisible)) return saved
     return centeredOn(area = primary.workArea, size = fallback)
 }
+
+internal fun isVisibleOnAny(bounds: DpRect, screens: List<Screen>, minimum: DpSize): Boolean =
+    screens.any { screen -> isVisibleOn(bounds = bounds, area = screen.workArea, minimum = minimum) }
 
 internal fun workAreaOf(screen: DpRect, insets: ScreenInsets): DpRect = DpRect(
     left = screen.left + insets.left,

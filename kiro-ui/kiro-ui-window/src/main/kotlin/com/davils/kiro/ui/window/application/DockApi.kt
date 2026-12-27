@@ -22,8 +22,8 @@ import java.awt.Image
 
 /**
  * Changes the icon of the application in the dock of macOS or the taskbar of Windows. The default implementation uses
- * `java.awt.Taskbar` and ignores what the platform does not support; a test provides another one through
- * [LocalDockApi].
+ * `java.awt.Taskbar` and ignores what the platform does not support, which on Windows is everything but the progress
+ * and the request for attention; a test provides another one through [LocalDockApi].
  *
  * Every setter replaces what it set before; `null` removes it.
  *

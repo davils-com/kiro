@@ -22,17 +22,21 @@ import com.davils.kiro.platform.foreign.windows.WindowsToastListener
 import com.davils.kiro.ui.window.notification.NotificationSignal
 import com.davils.kiro.ui.window.notification.NotificationSpec
 import com.davils.kore.core.annotation.DavilsInternal
+import java.util.concurrent.atomic.AtomicLong
 
 internal class ToastReactions(private val onSignal: (NotificationSignal) -> Unit) : WindowsToastListener {
     private val shown: RecentToasts = RecentToasts()
 
+    private val numbers: AtomicLong = AtomicLong()
+
     @Volatile
     private var isClosed: Boolean = false
 
-    fun expect(spec: NotificationSpec): String {
+    fun expect(spec: NotificationSpec): ExpectedToast {
         val tag = toastTagOf(spec.id)
-        shown[tag] = spec
-        return tag
+        val toast = ExpectedToast(tag = tag, number = numbers.incrementAndGet(), spec = spec)
+        shown[tag] = toast
+        return toast
     }
 
     fun forget(id: String): String {
@@ -46,8 +50,14 @@ internal class ToastReactions(private val onSignal: (NotificationSignal) -> Unit
     }
 
     override fun activated(tag: String, arguments: String) {
-        val spec = shown[tag] ?: return
-        val button = arguments.toIntOrNull()?.let(spec.buttons::getOrNull)
+        val toast = shown[tag] ?: return
+        val number = arguments.substringBefore(ToastXml.BETWEEN).toLongOrNull()
+        val isReplaced = number != null && number != toast.number
+        if (!isReplaced) choose(spec = toast.spec, place = arguments.substringAfter(ToastXml.BETWEEN, ""))
+    }
+
+    private fun choose(spec: NotificationSpec, place: String) {
+        val button = place.toIntOrNull()?.let(spec.buttons::getOrNull)
         val signal = button?.let { found -> NotificationSignal.Pressed(id = spec.id, button = found.id) }
         tell(signal ?: NotificationSignal.Activated(spec.id))
     }
@@ -61,7 +71,7 @@ internal class ToastReactions(private val onSignal: (NotificationSignal) -> Unit
     }
 
     private fun leave(tag: String) {
-        val spec = shown[tag] ?: return
+        val spec = shown[tag]?.spec ?: return
         shown.remove(tag)
         tell(NotificationSignal.Closed(spec.id))
     }

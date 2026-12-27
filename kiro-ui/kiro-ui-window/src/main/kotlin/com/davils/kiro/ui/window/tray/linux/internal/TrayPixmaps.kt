@@ -20,9 +20,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 
@@ -36,13 +38,16 @@ internal object TrayPixmaps {
         val area = Size(width = size.toFloat(), height = size.toFloat())
         val fitted = fittedIn(area, painter.intrinsicSize)
         val scope = CanvasDrawScope()
-        scope.draw(density = Density(1f), layoutDirection = LayoutDirection.Ltr, canvas = Canvas(image), size = area) {
+        val canvas = Canvas(image)
+        scope.draw(density = Density(1f), layoutDirection = LayoutDirection.Ltr, canvas = canvas, size = area) {
             val left = (area.width - fitted.width) / 2
             val top = (area.height - fitted.height) / 2
             translate(left = left, top = top) { with(painter) { draw(fitted) } }
         }
         val pixels = IntArray(size * size)
         image.readPixels(pixels)
+        canvas.skiaCanvas.close()
+        image.asSkiaBitmap().close()
         return TrayPixmap(size = size, pixels = pixels)
     }
 

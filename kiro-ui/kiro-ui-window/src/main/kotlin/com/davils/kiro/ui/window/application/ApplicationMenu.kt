@@ -33,6 +33,9 @@ import java.net.URI
  * behavior of the system. Windows and Linux have no such menu; there [applicationMenu] adds the same items to the
  * menubar of a window.
  *
+ * The menu belongs to the application and not to a window, so About and Settings also reach it while a dialog is open.
+ * An application whose dialog has to be answered first leaves [onSettings] without an effect meanwhile.
+ *
  * @param onQuitRequest called when the user or the system asks the application to quit; the application answers the
  * request, confirming it to quit or cancelling it to keep running, for example while work is unsaved.
  * @param onAbout called when the user chooses About, or `null` for the panel of the system.

@@ -30,24 +30,34 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val WHITE: Int = -1
 
+private const val NAME: String = "Kiro"
+
 private val Within: Duration = 5.seconds
 
 internal class TrayStage(val shell: FakeShell, val tray: StatusNotifierTray, val seen: List<Boolean>) {
     val done: MutableList<String> = CopyOnWriteArrayList()
 
-    fun show(vararg entries: NativeMenuEntry, tooltip: String = "Kiro", color: Int = WHITE) {
+    fun show(vararg entries: NativeMenuEntry, tooltip: String = NAME, color: Int = WHITE) {
+        update(entries = entries.toList(), tooltip = tooltip, color = color)
+    }
+
+    fun show(entries: List<NativeMenuEntry>) {
+        update(entries = entries, tooltip = NAME, color = WHITE)
+    }
+
+    private fun update(entries: List<NativeMenuEntry>, tooltip: String, color: Int) {
         val content = TrayContent(
             id = "com.davils.kiro",
             tooltip = tooltip,
             pixmaps = listOf(TrayPixmap(size = 1, pixels = intArrayOf(color))),
-            entries = entries.toList(),
+            entries = entries,
             onAction = { done += "action" },
         )
         tray.update(content)
     }
 
-    fun item(label: String, isEnabled: Boolean = true, shortcut: KeyShortcut? = null): NativeMenuEntry =
-        NativeMenuEntry.Item(label = label, isEnabled = isEnabled, shortcut = shortcut) { done += label }
+    fun item(label: String, isEnabled: Boolean = true, shortcut: KeyShortcut? = null): NativeMenuEntry.Item =
+        NativeMenuEntry.Item(label = label, isEnabled = isEnabled, shortcut = shortcut, onClick = { done += label })
 
     suspend fun isShown(isExpected: Boolean = true) {
         eventually(Within) { seen.lastOrNull() shouldBe isExpected }

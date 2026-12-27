@@ -25,7 +25,7 @@ private const val ROOT: Int = 0
 
 internal class MenuTree private constructor(
     private val first: Int,
-    private val shape: List<String>,
+    private val entries: List<NativeMenuEntry>,
     val revision: Int,
     val root: MenuNode,
 ) {
@@ -38,11 +38,18 @@ internal class MenuTree private constructor(
     fun node(id: Int): MenuNode? = nodes[id]
 
     fun next(entries: List<NativeMenuEntry>): MenuTree {
-        val shapes = shapeOf(entries)
-        val isSame = shapes == shape
+        val isSame = shapeOf(entries) == shapeOf(this.entries) && !isMoved(entries)
         val start = first.takeIf { isSame } ?: first + nodes.size
         val number = revision.takeIf { isSame } ?: revision + 1
-        return MenuTree(first = start, shape = shapes, revision = number, root = rootOf(entries, start))
+        return MenuTree(first = start, entries = entries, revision = number, root = rootOf(entries, start))
+    }
+
+    private fun isMoved(next: List<NativeMenuEntry>): Boolean {
+        val labels = labelsOf(entries)
+        val nextLabels = labelsOf(next)
+        if (keysOf(entries) != keysOf(next)) return true
+        val renamed = labels.zip(nextLabels).filter { [old, new] -> old != new }
+        return renamed.any { [old, new] -> old in nextLabels || new in labels }
     }
 
     fun changedFrom(previous: MenuTree): List<MenuNode> =
@@ -52,7 +59,7 @@ internal class MenuTree private constructor(
 
     companion object {
         val Empty: MenuTree =
-            MenuTree(first = 1, shape = emptyList(), revision = 1, root = rootOf(emptyList(), start = 1))
+            MenuTree(first = 1, entries = emptyList(), revision = 1, root = rootOf(emptyList(), start = 1))
 
         private fun rootOf(entries: List<NativeMenuEntry>, start: Int): MenuNode {
             val ids = generateSequence(start, Int::inc).iterator()
@@ -61,6 +68,26 @@ internal class MenuTree private constructor(
         }
 
         private fun flattened(node: MenuNode): List<MenuNode> = listOf(node) + node.children.flatMap(::flattened)
+
+        private fun labelsOf(entries: List<NativeMenuEntry>): List<String> = entries.flatMap { entry ->
+            when (entry) {
+                is NativeMenuEntry.Item -> listOf(entry.label)
+                is NativeMenuEntry.Checkbox -> listOf(entry.label)
+                is NativeMenuEntry.Radio -> listOf(entry.label)
+                is NativeMenuEntry.Menu -> listOf(entry.label) + labelsOf(entry.entries)
+                NativeMenuEntry.Separator -> emptyList()
+            }
+        }
+
+        private fun keysOf(entries: List<NativeMenuEntry>): List<Any?> = entries.flatMap { entry ->
+            when (entry) {
+                is NativeMenuEntry.Item -> listOf(entry.key)
+                is NativeMenuEntry.Checkbox -> listOf(entry.key)
+                is NativeMenuEntry.Radio -> listOf(entry.key)
+                is NativeMenuEntry.Menu -> listOf(entry.key) + keysOf(entry.entries)
+                NativeMenuEntry.Separator -> emptyList()
+            }
+        }
 
         private fun shapeOf(entries: List<NativeMenuEntry>): List<String> = entries.flatMap { entry ->
             val inner = (entry as? NativeMenuEntry.Menu)?.run { listOf("(") + shapeOf(this.entries) + ")" }

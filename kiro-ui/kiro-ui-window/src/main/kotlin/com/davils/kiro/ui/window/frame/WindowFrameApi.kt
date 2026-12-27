@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
+import com.davils.kiro.ui.window.screen.Screen
 import com.davils.kiro.ui.window.screen.ScreenInsets
 import com.davils.kore.core.annotation.DavilsInternal
 
@@ -46,6 +47,14 @@ public interface WindowFrameApi {
      * @since 1.0.0
      */
     public fun screenInsets(): ScreenInsets
+
+    /**
+     * Returns the screens attached now, or an empty list if the operating system does not tell.
+     *
+     * @return the attached screens.
+     * @since 1.0.0
+     */
+    public fun screens(): List<Screen> = emptyList()
 
     /**
      * Returns the position of the pointer on the desktop, or `null` if the operating system does not tell.

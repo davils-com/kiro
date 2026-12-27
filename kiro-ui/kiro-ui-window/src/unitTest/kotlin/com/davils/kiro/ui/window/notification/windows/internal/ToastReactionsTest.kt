@@ -26,6 +26,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
 
 private const val ID: String = "mail"
 
@@ -44,17 +45,19 @@ private val spec: NotificationSpec = NotificationSpec(
     buttons = listOf(NotificationButton(id = "read", label = "Read"), NotificationButton(id = "drop", label = "Drop")),
 )
 
-private fun reacted(react: ToastReactions.(String) -> Unit): List<NotificationSignal> {
+private fun reacted(react: ToastReactions.(String, Long) -> Unit): List<NotificationSignal> {
     val heard = mutableListOf<NotificationSignal>()
     val reactions = ToastReactions(heard::add)
-    reactions.react(reactions.expect(spec))
+    val toast = reactions.expect(spec)
+    reactions.react(toast.tag, toast.number)
     return heard
 }
 
 class ToastReactionsTest : FunSpec({
     test("a button is pressed by its place, and anything else chooses the toast") {
-        val heard = reacted { tag ->
-            listOf("1", "0", "", "7", "-1", "read").forEach { arguments -> activated(tag, arguments) }
+        val heard = reacted { tag, number ->
+            val places = listOf("$number:1", "$number:0", "$number", "$number:7", "", "read")
+            places.forEach { arguments -> activated(tag, arguments) }
         }
         heard shouldContainExactly listOf(
             NotificationSignal.Pressed(id = ID, button = "drop"),
@@ -68,25 +71,33 @@ class ToastReactionsTest : FunSpec({
 
     test("a toast a person closes or Windows does not show is closed, once") {
         val closed = listOf(NotificationSignal.Closed(ID))
-        reacted { tag -> repeat(2) { dismissed(tag, PERSON) } } shouldContainExactly closed
-        reacted { tag -> repeat(2) { failed(tag, REFUSED) } } shouldContainExactly closed
+        reacted { tag, _ -> repeat(2) { dismissed(tag, PERSON) } } shouldContainExactly closed
+        reacted { tag, _ -> repeat(2) { failed(tag, REFUSED) } } shouldContainExactly closed
     }
 
     test("a toast that went into the notification center can still be chosen") {
-        val heard = reacted { tag ->
+        val heard = reacted { tag, _ ->
             dismissed(tag, TIMEOUT)
             activated(tag, "")
         }
         heard shouldContainExactly listOf(NotificationSignal.Activated(ID))
     }
 
+    test("a late click on a toast that another one replaced does nothing") {
+        reacted { tag, number ->
+            val next = expect(spec)
+            listOf("$number:1", "$number").forEach { arguments -> activated(tag, arguments) }
+            next.tag shouldBe tag
+        }.shouldBeEmpty()
+    }
+
     test("a toast nobody knows, a withdrawn one and a closed host say nothing") {
-        reacted { activated(tag = "other", arguments = "") }.shouldBeEmpty()
-        reacted { tag ->
+        reacted { _, _ -> activated(tag = "other", arguments = "") }.shouldBeEmpty()
+        reacted { tag, _ ->
             forget(ID)
             activated(tag, "")
         }.shouldBeEmpty()
-        reacted { tag ->
+        reacted { tag, _ ->
             close()
             activated(tag, "")
             failed(tag, REFUSED)

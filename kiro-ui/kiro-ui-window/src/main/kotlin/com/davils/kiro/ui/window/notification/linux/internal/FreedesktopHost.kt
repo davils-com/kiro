@@ -31,7 +31,9 @@ import com.davils.kiro.ui.window.notification.NotificationSpec
 import com.davils.kiro.ui.window.notification.NotificationUrgency
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.atomic.AtomicReference
@@ -92,7 +94,7 @@ internal class FreedesktopHost(
 
     override suspend fun withdraw(id: String) {
         val bubble = shown.remove(id) ?: return
-        val _ = link.get()?.call(service(member = "CloseNotification", signature = "u") { int(bubble.number) })
+        val _ = link.get()?.call(closing(bubble.number))
     }
 
     override suspend fun close() {
@@ -105,16 +107,29 @@ internal class FreedesktopHost(
     private suspend fun isSent(connection: DbusConnection, spec: NotificationSpec): Boolean {
         val replaced = shown.numberOf(spec.id) ?: 0
         val call = service(member = "Notify", signature = "susssasa{sv}i") { write(spec, replaced) }
-        val reply = connection.call(call)
-        val number = attempted { reply?.run { reader().int() } }
-        val sent = number.getOrNull() ?: return false
-        val bubble = SentBubble(
-            number = sent,
-            owner = reply?.sender.orEmpty(),
-            buttons = spec.buttons.map { button -> button.id },
-        )
-        shown.keep(id = spec.id, bubble = bubble).forEach { early -> heard(early) }
+        val reply = connection.call(call, onLate = { late -> answeredLate(connection, spec, late) })
+        val bubble = reply?.let { answer -> bubbleOf(spec, answer) } ?: return false
+        keep(spec, bubble)
         return true
+    }
+
+    private fun answeredLate(connection: DbusConnection, spec: NotificationSpec, reply: DbusMessage) {
+        val bubble = bubbleOf(spec, reply) ?: return
+        if (shown.numberOf(spec.id) != null) return keep(spec, bubble)
+        val _ = scope.launch { val _ = connection.call(closing(bubble.number)) }
+    }
+
+    private fun keep(spec: NotificationSpec, bubble: SentBubble) {
+        shown.keep(id = spec.id, bubble = bubble).forEach { early -> heard(early) }
+    }
+
+    private fun bubbleOf(spec: NotificationSpec, reply: DbusMessage): SentBubble? {
+        if (reply.type != DbusMessage.REPLY) return null
+        val number = isolated { reply.reader().int() }
+        val buttons = spec.buttons.map { button -> button.id }
+        return number.getOrNull()?.let { sent ->
+            SentBubble(number = sent, owner = reply.sender.orEmpty(), buttons = buttons)
+        }
     }
 
     private suspend fun connected(): DbusConnection? = opening.withLock {
@@ -202,6 +217,8 @@ internal class FreedesktopHost(
         val button = action.toIntOrNull()?.let(bubble.buttons::getOrNull)
         return button?.let { pressed -> NotificationSignal.Pressed(id = id, button = pressed) }
     }
+
+    private fun closing(number: Int): DbusCall = service(member = "CloseNotification", signature = "u") { int(number) }
 
     private fun bus(member: String, signature: String = "", write: DbusWriter.() -> Unit = {}): DbusCall = DbusCall(
         destination = BUS,

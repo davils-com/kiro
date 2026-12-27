@@ -33,11 +33,12 @@ public class DockState {
     private var dock: DockApi? = null
 
     /**
-     * Asks the user to look at the application, such as by bouncing its icon in the dock of macOS or flashing it in
-     * the taskbar of Windows. Nothing happens while no [Dock] shows this state or where the platform does not support
-     * it.
+     * Asks the user to look at the application, by bouncing its icon in the dock of macOS or flashing its first window
+     * in the taskbar of Windows. Nothing happens while no [Dock] shows this state or where the platform does not
+     * support it, such as on most desktops of Linux.
      *
-     * @param isCritical whether the request lasts until the user activates the application, rather than once.
+     * @param isCritical whether the request lasts until the user activates the application, rather than once; Windows
+     * makes no difference.
      * @since 1.0.0
      */
     public fun requestAttention(isCritical: Boolean = false) {

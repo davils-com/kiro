@@ -18,28 +18,27 @@
 
 package com.davils.kiro.ui.window.notification.windows.internal
 
-import com.davils.kiro.ui.window.notification.NotificationSpec
 import com.davils.kore.core.annotation.DavilsInternal
 
 internal class RecentToasts {
-    private val specs: LinkedHashMap<String, NotificationSpec> = LinkedHashMap()
+    private val toasts: LinkedHashMap<String, ExpectedToast> = LinkedHashMap()
 
     val tags: List<String>
-        @Synchronized get() = specs.keys.toList()
+        @Synchronized get() = toasts.keys.toList()
 
     @Synchronized
-    operator fun get(tag: String): NotificationSpec? = specs[tag]
+    operator fun get(tag: String): ExpectedToast? = toasts[tag]
 
     @Synchronized
-    operator fun set(tag: String, spec: NotificationSpec) {
-        specs.remove(tag)
-        specs[tag] = spec
-        if (specs.size > LIMIT) specs.remove(specs.keys.first())
+    operator fun set(tag: String, toast: ExpectedToast) {
+        toasts.remove(tag)
+        toasts[tag] = toast
+        if (toasts.size > LIMIT) toasts.remove(toasts.keys.first())
     }
 
     @Synchronized
     fun remove(tag: String) {
-        specs.remove(tag)
+        toasts.remove(tag)
     }
 
     companion object {

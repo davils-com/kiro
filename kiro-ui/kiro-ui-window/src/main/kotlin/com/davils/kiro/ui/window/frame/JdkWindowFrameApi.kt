@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.ui.window.screen.Screen
+import com.davils.kiro.ui.window.screen.ScreenApi
 import com.davils.kiro.ui.window.screen.ScreenInsets
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
@@ -62,6 +64,8 @@ internal class JdkWindowFrameApi(private val window: ComposeWindow) : WindowFram
             bottom = insets.bottom.dp,
         )
     }
+
+    override fun screens(): List<Screen> = ScreenApi.System.screens()
 
     override fun pointer(): DpOffset? {
         val location = MouseInfo.getPointerInfo()?.location ?: return null

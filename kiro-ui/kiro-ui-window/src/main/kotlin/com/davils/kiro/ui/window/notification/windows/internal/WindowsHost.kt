@@ -52,8 +52,8 @@ internal class WindowsHost(
     override suspend fun requestPermission(): NotificationPermission = permission()
 
     override suspend fun show(spec: NotificationSpec): Boolean = withContext(dispatcher) {
-        val tag = reactions.expect(spec)
-        val sent = isolated { toaster.show(tag = tag, content = ToastXml.of(spec)) }
+        val toast = reactions.expect(spec)
+        val sent = isolated { toaster.show(tag = toast.tag, content = ToastXml.of(toast)) }
         if (sent.isFailure) reactions.forget(spec.id)
         sent.isSuccess
     }

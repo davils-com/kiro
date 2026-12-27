@@ -23,11 +23,14 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.annotation.DavilsPlatformBinding
 import java.awt.Image
 import java.awt.Taskbar
+import java.awt.Window
 
 private const val NO_PROGRESS: Int = -1
 
 @DavilsPlatformBinding
 internal object NativeDockApi : DockApi {
+    private val windows: WindowDock<Window> = WindowDock(AwtWindowTaskbar)
+
     private var originalIcon: Image? = null
 
     override fun setBadge(badge: String?) {
@@ -36,6 +39,7 @@ internal object NativeDockApi : DockApi {
 
     override fun setProgress(percent: Int?) {
         taskbarFor(Taskbar.Feature.PROGRESS_VALUE)?.setProgressValue(percent ?: NO_PROGRESS)
+        windows.setProgress(percent)
     }
 
     override fun setIcon(image: Image?) {
@@ -54,9 +58,10 @@ internal object NativeDockApi : DockApi {
 
     override fun requestAttention(isCritical: Boolean) {
         taskbarFor(Taskbar.Feature.USER_ATTENTION)?.requestUserAttention(true, isCritical)
+        windows.requestAttention()
     }
 
-    private fun taskbarFor(feature: Taskbar.Feature): Taskbar? {
+    fun taskbarFor(feature: Taskbar.Feature): Taskbar? {
         if (!Taskbar.isTaskbarSupported()) return null
         return Taskbar.getTaskbar().takeIf { taskbar -> taskbar.isSupported(feature) }
     }

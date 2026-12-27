@@ -18,19 +18,24 @@
 
 package com.davils.kiro.ui.window.notification.windows.internal
 
-import com.davils.kiro.ui.window.notification.NotificationSpec
 import com.davils.kiro.ui.window.notification.NotificationUrgency
 import com.davils.kore.core.annotation.DavilsInternal
 
 internal object ToastXml {
+    const val BETWEEN: Char = ':'
+
     private const val REPLACEMENT: String = "\uFFFD"
+
+    private const val WHITESPACE: String = "\t\n\r"
 
     private val entities: Map<Char, String> =
         mapOf('&' to "&amp;", '<' to "&lt;", '>' to "&gt;", '"' to "&quot;", '\'' to "&apos;")
 
-    fun of(spec: NotificationSpec): String {
+    fun of(toast: ExpectedToast): String {
+        val spec = toast.spec
         val buttons = spec.buttons.mapIndexed { index, button ->
-            element(name = "action", attributes = mapOf("content" to button.label, "arguments" to "$index"))
+            val place = "${toast.number}$BETWEEN$index"
+            element(name = "action", attributes = mapOf("content" to button.label, "arguments" to place))
         }
         val lines = listOf(spec.title, spec.message).filter(String::isNotEmpty)
         val texts = lines.map { line -> element(name = "text", children = listOf(escaped(line))) }
@@ -41,7 +46,8 @@ internal object ToastXml {
             element(name = "audio", attributes = mapOf("silent" to "true")).takeIf { spec.isSilent },
         )
         val duration = "long".takeIf { spec.urgency == NotificationUrgency.Critical } ?: "short"
-        return element(name = "toast", attributes = mapOf("duration" to duration), children = parts)
+        val attributes = mapOf("duration" to duration, "launch" to "${toast.number}")
+        return element(name = "toast", attributes = attributes, children = parts)
     }
 
     private fun element(
@@ -63,7 +69,8 @@ internal object ToastXml {
         val isHead = character.isHighSurrogate() && text.getOrNull(index + 1)?.isLowSurrogate() == true
         val isTail = character.isLowSurrogate() && text.getOrNull(index - 1)?.isHighSurrogate() == true
         val isLone = character.isSurrogate() && !isHead && !isTail
-        val isForbidden = character < ' ' || character in '\uFFFE'..'\uFFFF' || isLone
+        val isControl = character < ' ' && character !in WHITESPACE
+        val isForbidden = isControl || character in '\uFFFE'..'\uFFFF' || isLone
         return REPLACEMENT.takeIf { isForbidden } ?: "$character"
     }
 }

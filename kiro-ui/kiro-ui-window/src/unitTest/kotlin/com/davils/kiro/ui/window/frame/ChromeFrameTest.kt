@@ -28,6 +28,8 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import com.davils.kiro.ui.window.ChromeWindowState
+import com.davils.kiro.ui.window.screen.Screen
+import com.davils.kiro.ui.window.screen.ScreenId
 import com.davils.kiro.ui.window.testing.WindowFrameMock
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
@@ -145,6 +147,41 @@ class ChromeFrameTest : FunSpec({
 
             frame.isMaximized shouldBe false
             boundsOf(state) shouldBe restored
+        }
+    }
+
+    context("restoring after the screens changed") {
+        val primary = Screen(
+            id = ScreenId("primary"),
+            bounds = DpRect(left = 0.dp, top = 0.dp, right = 1920.dp, bottom = 1080.dp),
+            workArea = DpRect(left = 0.dp, top = 32.dp, right = 1920.dp, bottom = 1032.dp),
+            isPrimary = true,
+        )
+        val beside = DpRect(left = 1920.dp, top = 0.dp, right = 3840.dp, bottom = 1080.dp)
+        val second = Screen(id = ScreenId("second"), bounds = beside, workArea = beside, isPrimary = false)
+        val saved = DpRect(left = 2500.dp, top = 100.dp, right = 3300.dp, bottom = 700.dp)
+
+        fun restored(left: List<Screen>): DpRect {
+            val state = WindowState(
+                position = WindowPosition(x = saved.left, y = saved.top),
+                size = saved.size,
+            )
+            val api = WindowFrameMock()
+            api.screens = listOf(primary, second)
+            val frame = frameOf(state, api)
+            frame.toggleMaximize()
+            api.screens = left
+            frame.toggleMaximize()
+            return boundsOf(state)
+        }
+
+        test("returns to its place while the screen is there") {
+            restored(listOf(primary, second)) shouldBe saved
+            restored(emptyList()) shouldBe saved
+        }
+
+        test("lands in the middle of the screen it is on when its old one is gone") {
+            restored(listOf(primary)) shouldBe DpRect(left = 560.dp, top = 232.dp, right = 1360.dp, bottom = 832.dp)
         }
     }
 

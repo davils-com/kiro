@@ -327,6 +327,7 @@ public abstract interface class com/davils/kiro/ui/window/frame/WindowFrameApi {
 	public abstract fun requestFocus ()V
 	public abstract fun screenBounds ()Landroidx/compose/ui/unit/DpRect;
 	public abstract fun screenInsets ()Lcom/davils/kiro/ui/window/screen/ScreenInsets;
+	public fun screens ()Ljava/util/List;
 	public abstract fun startSystemMove ()V
 	public abstract fun toFront ()V
 }
@@ -1028,6 +1029,7 @@ public final class com/davils/kiro/ui/window/testing/WindowFrameMock : com/davil
 	public final fun getLimited-rqqXlrw ()Landroidx/compose/ui/unit/DpSize;
 	public final fun getPointer-Ctc3-3Q ()Landroidx/compose/ui/unit/DpOffset;
 	public final fun getRaises ()I
+	public final fun getScreens ()Ljava/util/List;
 	public final fun getSystemMoves ()I
 	public fun hitTest (Z)V
 	public final fun isDecoratedDark ()Z
@@ -1038,7 +1040,9 @@ public final class com/davils/kiro/ui/window/testing/WindowFrameMock : com/davil
 	public fun requestFocus ()V
 	public fun screenBounds ()Landroidx/compose/ui/unit/DpRect;
 	public fun screenInsets ()Lcom/davils/kiro/ui/window/screen/ScreenInsets;
+	public fun screens ()Ljava/util/List;
 	public final fun setPointer-IXka2vM (Landroidx/compose/ui/unit/DpOffset;)V
+	public final fun setScreens (Ljava/util/List;)V
 	public fun startSystemMove ()V
 	public fun toFront ()V
 }

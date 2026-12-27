@@ -43,9 +43,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -62,6 +68,8 @@ private const val DEFAULT: String = "default"
 
 private const val NOTIFY: String = "Notify"
 
+private const val CLOSE: String = "CloseNotification"
+
 private const val SERVICE: String = "org.freedesktop.Notifications"
 
 private const val SERVICE_PATH: String = "/org/freedesktop/Notifications"
@@ -71,6 +79,8 @@ private const val INVOKED: String = "ActionInvoked"
 private const val LONG: Int = 2_000
 
 private const val SIZE_OFFSET: Int = 4
+
+private const val PATIENCE: Long = 10
 
 private val Identity: NotificationIdentity = NotificationIdentity(applicationId = "com.acme.studio", name = NAME)
 
@@ -82,6 +92,10 @@ private val Export: NotificationSpec = NotificationSpec(
     isSilent = true,
     buttons = listOf(NotificationButton(id = OPEN, label = "Open")),
 )
+
+private fun waitingFor(gate: () -> CompletableFuture<Unit>): DbusMock.(DbusMessage) -> Unit = { call ->
+    if (call.member == NOTIFY) gate().get(PATIENCE, TimeUnit.SECONDS)
+}
 
 private suspend fun opened(
     capabilities: List<String>? = listOf("actions", "body-markup"),
@@ -143,7 +157,7 @@ class FreedesktopNotificationsTest : FunSpec({
                 replaced.int() shouldBe 1
                 host.withdraw(EXPORT)
                 host.withdraw("unknown")
-                val closed = bus.callsOf("CloseNotification").single()
+                val closed = bus.callsOf(CLOSE).single()
                 closed.reader().int() shouldBe 2
             }
         }
@@ -191,6 +205,41 @@ class FreedesktopNotificationsTest : FunSpec({
                 val host = checkNotNull(outcome.getOrNull())
                 host.show(Export) shouldBe true
                 eventually(5.seconds) { signals shouldBe listOf(NotificationSignal.Activated(EXPORT)) }
+                host.close()
+            }
+        }
+
+        test("are taken back when the service answers after the application has given up") {
+            val gate = CompletableFuture<Unit>()
+            opened(beforeReply = waitingFor { gate }) { bus, outcome, _ ->
+                val host = checkNotNull(outcome.getOrNull())
+                coroutineScope {
+                    val showing = launch { val _ = host.show(Export) }
+                    eventually(5.seconds) { bus.callsOf(NOTIFY).size shouldBe 1 }
+                    showing.cancelAndJoin()
+                }
+                val _ = gate.complete(Unit)
+                eventually(5.seconds) { bus.callsOf(CLOSE).map { call -> call.reader().int() } shouldBe listOf(1) }
+                host.close()
+            }
+        }
+
+        test("keep the one they replaced when the service answers after the application has given up") {
+            val current = AtomicReference(CompletableFuture.completedFuture(Unit))
+            opened(beforeReply = waitingFor(current::get)) { bus, outcome, signals ->
+                val host = checkNotNull(outcome.getOrNull())
+                host.show(Export) shouldBe true
+                val late = CompletableFuture<Unit>()
+                current.set(late)
+                coroutineScope {
+                    val showing = launch { val _ = host.show(Export) }
+                    eventually(5.seconds) { bus.callsOf(NOTIFY).size shouldBe 2 }
+                    showing.cancelAndJoin()
+                }
+                val _ = late.complete(Unit)
+                bus.signal(member = INVOKED, number = 2) { string(DEFAULT) }
+                eventually(5.seconds) { signals shouldBe listOf(NotificationSignal.Activated(EXPORT)) }
+                bus.callsOf(CLOSE) shouldBe emptyList()
                 host.close()
             }
         }

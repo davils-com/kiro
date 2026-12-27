@@ -85,6 +85,11 @@ private fun samples(): List<ValueSample> {
 }
 
 class SplashValueTypesTest : FunSpec({
+    test("shows an unknown progress for one that is no number") {
+        sample.copy(progress = Float.NaN).fraction shouldBe null
+        sample.copy(progress = 2f).fraction shouldBe 1f
+    }
+
     context("every splash value type") {
         samples().forEach { sample ->
             test("${sample.name} equals its copy and differs from a copy with a changed value") {

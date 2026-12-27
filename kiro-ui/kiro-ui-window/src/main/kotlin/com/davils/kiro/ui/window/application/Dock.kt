@@ -28,15 +28,20 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.window.ApplicationScope
 import com.davils.kiro.ui.components.menu.MenuScope
 import com.davils.kiro.ui.components.menubar.native.nativeEntriesOf
+import com.davils.kiro.ui.components.primitive.number.fraction
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.math.roundToInt
 
 private const val PERCENT: Int = 100
 
 /**
- * Shows a badge, a progress, an icon and a menu on the icon of the application in the dock of macOS or the taskbar
- * of Windows for as long as this call stays in the composition, and removes them when it leaves. What the platform
- * does not support is left out.
+ * Shows a badge, a progress, an icon and a menu on the icon of the application for as long as this call stays in the
+ * composition, and removes them when it leaves. What the platform does not support is left out:
+ *
+ * - The dock of macOS shows all of them.
+ * - The taskbar of Windows shows the progress, on every window of the application. It has no badge, no icon and no menu
+ *   from here; the icon there is the one of the window.
+ * - On Linux only the desktop Unity shows a progress and a menu, and other desktops show nothing.
  *
  * @param badge the text of the badge, such as a count of unread messages, or `null` for none.
  * @param progress the progress from `0` to `1`, or `null` for none.
@@ -72,6 +77,6 @@ public fun ApplicationScope.Dock(
 }
 
 internal fun percentOf(progress: Float): Int {
-    val fraction = progress.coerceIn(minimumValue = 0f, maximumValue = 1f)
+    val fraction = progress.fraction()
     return (fraction * PERCENT).roundToInt()
 }

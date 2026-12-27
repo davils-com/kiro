@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.window.frame.CaptionInsets
 import com.davils.kiro.ui.window.frame.WindowFrameApi
+import com.davils.kiro.ui.window.screen.Screen
 import com.davils.kiro.ui.window.screen.ScreenInsets
 import com.davils.kore.core.annotation.DavilsInternal
 
@@ -50,6 +51,13 @@ public class WindowFrameMock(
     private val isSystemMoving: Boolean = false,
 ) : WindowFrameApi {
     private val tests = mutableListOf<Boolean>()
+
+    /**
+     * The screens attached now, none by default. A test changes them to take a screen away.
+     *
+     * @since 1.0.0
+     */
+    public var screens: List<Screen> = emptyList()
 
     /**
      * The smallest size the chrome gave the window, or `null` before it gave one.
@@ -118,6 +126,8 @@ public class WindowFrameMock(
     override fun screenBounds(): DpRect = screen
 
     override fun screenInsets(): ScreenInsets = insets
+
+    override fun screens(): List<Screen> = screens
 
     override fun pointer(): DpOffset? {
         val current = pointer ?: return null

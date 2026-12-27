@@ -33,7 +33,8 @@ import com.davils.kiro.ui.window.frame.boundsOf
  * Kiro maximized it on its own, and the keyboard focus of the window.
  *
  * Kiro maximizes a window on its own where the operating system would cover its task bar, and keeps the bounds of
- * the window from before in [restoreBounds].
+ * the window from before in [restoreBounds]. When their screen is gone by the time the window is restored, it lands in
+ * the middle of the screen it is on.
  *
  * [isFocused] tells whether the user works in the window, such as for a router that follows the focused window, and
  * [requestFocus] brings the window to the front.
