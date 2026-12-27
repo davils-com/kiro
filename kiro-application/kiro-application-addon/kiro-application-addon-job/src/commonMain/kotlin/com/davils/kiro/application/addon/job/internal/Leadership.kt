@@ -17,7 +17,6 @@
 package com.davils.kiro.application.addon.job.internal
 
 import com.davils.kiro.application.addon.job.JobStatus
-import com.davils.kron.core.JobStore
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -27,7 +26,6 @@ internal class Leadership(
     private val state: SessionState,
     private val placements: Placements,
     private val exclusivity: Exclusivity,
-    private val store: JobStore,
 ) {
     private val telemetry: JobTelemetry get() = state.telemetry
 
@@ -56,16 +54,17 @@ internal class Leadership(
         if (state.isClosed) return false
         val lane = state.exclusiveLane.value
         if (lane == null) attempt(isFirst = false)
-        if (lane != null && !exclusivity.isHeld) lost(lane)
+        if (lane != null && !exclusivity.isKept()) lost(lane)
         return true
     }
 
     private suspend fun acquired() {
-        state.exclusiveLane.value = state.opened(name = Lane.EXCLUSIVE, store = store)
+        state.exclusiveLane.value = state.opened(name = Lane.EXCLUSIVE, store = state.records)
         state.exclusive.value = true
         telemetry.exclusivity(isHeld = true)
         val waiting = state.entries.value.filter { entry -> entry.definition.isPersistent && entry.placement == null }
         waiting.forEach { entry -> val _ = placements.replaced(entry) }
+        placements.settled()
     }
 
     private suspend fun lost(lane: Lane) {
@@ -78,6 +77,8 @@ internal class Leadership(
             entry.show(JobStatus.Standby.takeIf { entry.override.isEnabled } ?: JobStatus.Disabled)
         }
         lane.stop()
+        val running = persistent.filter { entry -> state.runs.isActive(entry.id) }
+        running.forEach { entry -> telemetry.runs.cutOff(entry.id) }
         lane.close()
         exclusivity.release()
     }

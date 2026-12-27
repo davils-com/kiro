@@ -22,20 +22,24 @@ import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.readBytes
 import com.davils.katalog.core.writeText
 import com.davils.kron.core.JobId
+import com.davils.kron.kaml.JobRecordCodec
+import com.davils.kron.kaml.RecordDecoding
 import com.davils.kron.kaml.RecordLimits
 import com.davils.kron.kaml.RecordStorage
 import kotlinx.io.bytestring.decodeToString
 
 private const val BYTES_PER_CHARACTER: Long = 4L
 
-private const val TOO_LARGE: String = "TooLarge"
+private const val INVALID: String = "Invalid"
 
 internal class KatalogRecordStorage(private val files: FileSystem, private val telemetry: JobTelemetry) :
     RecordStorage {
+    private val codec: JobRecordCodec = JobRecordCodec()
+
     override suspend fun read(id: JobId): String? {
         val limit = RecordLimits.MAX_TEXT_LENGTH * BYTES_PER_CHARACTER
         return when (val read = files.readBytes(path = Places.recordOf(id), length = limit + 1)) {
-            is FileResult.Success -> textOf(id, read.value.size > limit, read.value.decodeToString())
+            is FileResult.Success -> textOf(id, read.value.decodeToString())
             is FileResult.Failure -> unread(id, read.failure)
         }
     }
@@ -59,14 +63,15 @@ internal class KatalogRecordStorage(private val files: FileSystem, private val t
         telemetry.recordKept(id)
     }
 
-    private fun textOf(id: JobId, isTooLarge: Boolean, text: String): String? {
-        if (!isTooLarge) return text
-        telemetry.recordFailed(id, operation = "read", failure = TOO_LARGE)
+    private fun textOf(id: JobId, text: String): String? {
+        val decoded = codec.decode(text) as? RecordDecoding.Decoded
+        if (decoded != null && decoded.record.id == id) return text
+        telemetry.recordUnknown(id, INVALID)
         return null
     }
 
     private fun unread(id: JobId, failure: FileFailure): String? {
-        if (failure != FileFailure.NotFound) failed(id, operation = "read", failure = failure)
+        if (failure != FileFailure.NotFound) telemetry.recordUnknown(id, failure::class.simpleName.orEmpty())
         return null
     }
 

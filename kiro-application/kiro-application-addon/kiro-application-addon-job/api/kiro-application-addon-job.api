@@ -207,6 +207,11 @@ public final class com/davils/kiro/application/addon/job/JobsEvent$Companion {
 	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
 }
 
+public final class com/davils/kiro/application/addon/job/JobsEvent$CutOff : com/davils/kiro/application/addon/job/JobsEvent {
+	public final fun getId-YTacQAU ()Ljava/lang/String;
+	public final fun isRepeated ()Z
+}
+
 public final class com/davils/kiro/application/addon/job/JobsEvent$Disabled : com/davils/kiro/application/addon/job/JobsEvent {
 	public final fun getId-YTacQAU ()Ljava/lang/String;
 }

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package com.davils.kiro.application.addon.job
 
 import com.davils.kaddon.core.health.HealthStatus
@@ -27,16 +29,27 @@ import com.davils.kiro.application.addon.job.fixture.awaitRun
 import com.davils.kiro.application.addon.job.fixture.awaitStatus
 import com.davils.kiro.application.addon.job.fixture.job
 import com.davils.kiro.application.addon.job.fixture.scoped
+import com.davils.kiro.application.addon.job.fixture.virtually
+import com.davils.kiro.application.addon.job.fixture.yaml
 import com.davils.kron.core.trigger.every
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 
 private const val RECORD: String = "state://jobs/plant.backup.yaml"
+
+private const val TOO_LONG: Int = 5_000
+
+private const val UNKNOWN: String =
+    "The record of a job cannot be read, so the times it missed are not known and it starts as a new job"
 
 class RecordTest : FunSpec({
     test("forgets the record of a persistent job that is cancelled") {
@@ -55,6 +68,33 @@ class RecordTest : FunSpec({
                 while (plant.read(scope = scope, path = RECORD) != null) delay(POLL)
             }
             application.stop().isClean shouldBe true
+        }
+    }
+
+    test("tells once that a record is not valid and degrades the health until the job ran") {
+        val texts = listOf(
+            "version: 1",
+            "",
+            yaml("version: 99", "id: plant.backup", "fingerprint: 'every:1h:FixedRate'"),
+            yaml("version: 1", "id: plant.ticks", "fingerprint: 'every:1h:FixedRate'"),
+            "x".repeat(TOO_LONG),
+        )
+        texts.forEach { text ->
+            virtually { plant, scope ->
+                plant.write(scope = scope, path = RECORD, text = text)
+                val application = plant.started(scope) {
+                    job(BACKUP, every(1.hours, initialDelay = 1.hours)) { action {} }
+                }
+                advanceTimeBy(30.minutes)
+                application.host.health().status shouldBe HealthStatus.Degraded
+                val status = application.job(BACKUP).status.value
+                status.shouldBeInstanceOf<JobStatus.Waiting>()
+                plant.recordsOf(UNKNOWN, BACKUP) shouldBe 1
+                advanceTimeBy(1.hours)
+                application.host.health().status shouldBe HealthStatus.Up
+                plant.recordsOf(UNKNOWN, BACKUP) shouldBe 1
+                application.stop().isClean shouldBe true
+            }
         }
     }
 

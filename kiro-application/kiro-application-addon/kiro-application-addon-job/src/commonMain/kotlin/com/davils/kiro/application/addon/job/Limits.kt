@@ -112,8 +112,9 @@ public object Limits {
     public val MAX_DRAIN: Duration = 5.minutes
 
     /**
-     * How long the stop waits for runs to end unless the application says otherwise; shorter than the default stop
-     * timeout of Kaddon, so that the runs are cancelled before Kaddon gives up on the stop.
+     * How long the end waits for runs unless the application says otherwise; shorter than the default stop timeout of
+     * Kaddon, so that the runs are cancelled before Kaddon gives up on the stop. A shutdown gives them at most half of
+     * the time it has left.
      *
      * @since 1.0.0
      */

@@ -102,8 +102,9 @@ public class JobsBuilder internal constructor() : ValidatingBuilder<JobsConfigur
         }
 
     /**
-     * How long the stop of the addon waits for the runs that still run before it cancels them, from [Limits.MIN_DRAIN]
-     * to [Limits.MAX_DRAIN]; [Limits.DEFAULT_DRAIN] by default. Keep it below the stop timeout of the host.
+     * How long a shutdown, before the first addon stops, or an unload waits for the runs that still run before it
+     * cancels them, from [Limits.MIN_DRAIN] to [Limits.MAX_DRAIN]; [Limits.DEFAULT_DRAIN] by default. A shutdown never
+     * waits longer than half of the time it has left. Keep it below the stop timeout of the host.
      *
      * @throws IllegalStateException if the builder was already built.
      * @since 1.0.0

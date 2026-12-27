@@ -27,9 +27,10 @@ import com.davils.kiro.application.addon.job.config.internal.JobsConnector
 public const val DEFAULT_ENVIRONMENT_PREFIX: String = "JOBS"
 
 /**
- * Lets an administrator steer the jobs of the addon `Jobs` through the configuration `jobs`, at `config://jobs.yaml`
- * with the layers of the addon Config: the defaults, the shared defaults, the text of the user, profiles, the
- * environment and the policy, which wins.
+ * Lets an administrator steer the jobs of the addon `Jobs` through the configuration `jobs`, at `config://jobs.yaml`,
+ * or `config://jobs/jobs.yaml` next to the texts of its profiles once the application declares profiles, with the
+ * layers of the addon Config: the defaults, the shared defaults, the text of the user, profiles, the environment and
+ * the policy, which wins and lies at `policy://jobs.yaml` or `policy://jobs/jobs.yaml` by the same rule.
  *
  * ```yaml
  * zone: Europe/Berlin

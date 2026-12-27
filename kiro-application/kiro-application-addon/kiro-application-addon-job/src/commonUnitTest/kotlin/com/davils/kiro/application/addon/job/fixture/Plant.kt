@@ -40,10 +40,16 @@ import com.davils.knot.environment.environment
 import com.davils.knot.testing.RecordingFailureSink
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.version.SemanticVersion
+import com.davils.kron.core.JobId
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 
-internal class Plant {
+internal class Plant(
+    val time: VirtualTime? = null,
+    private val dispatcher: CoroutineDispatcher = time?.dispatcher ?: Dispatchers.Default,
+) {
     private val providers: Map<String, KeptProvider> = SCHEMES.associateWith { _ -> KeptProvider() }
 
     val logging: RecordingLogging = RecordingLogging()
@@ -67,6 +73,16 @@ internal class Plant {
         return text
     }
 
+    suspend fun delete(scope: CoroutineScope, path: String) {
+        val files = fileSystem(scope) { mounted(isWritable = true) }
+        files.delete(Path.parse(path)).getOrThrow()
+        files.close()
+    }
+
+    fun recordsOf(message: String, id: JobId): Int = logging.logger.records.count { record ->
+        record.message == message && "${record.fields["job"]}".trim('"') == id.value
+    }
+
     fun application(
         scope: CoroutineScope,
         config: (ConfigBuilder.() -> Unit)? = null,
@@ -77,7 +93,13 @@ internal class Plant {
             extend(ApplicationLoggings, logging)
             start { logging }
         }
-        return kiro(scope) {
+        return kiro(scope = scope, dispatcher = dispatcher) {
+            telemetry {
+                time?.let { virtual ->
+                    clock = virtual
+                    timeSource = virtual.source
+                }
+            }
             identity {
                 name = "plant"
                 version = SemanticVersion(major = 1, minor = 0, patch = 0)

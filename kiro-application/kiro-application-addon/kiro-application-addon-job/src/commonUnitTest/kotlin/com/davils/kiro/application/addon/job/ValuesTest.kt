@@ -73,6 +73,8 @@ class ValuesTest : FunSpec({
         refused shouldNotBe JobResult.Done
         JobsEvent.ExclusivityChanged(isHeld = false).toString() shouldBe "ExclusivityChanged(false)"
         JobsEvent.Disabled(TICKS) shouldNotBe JobsEvent.Enabled(TICKS)
+        JobsEvent.CutOff(TICKS, isRepeated = true).toString() shouldBe "CutOff(${TICKS.value}, true)"
+        JobsEvent.CutOff(TICKS, isRepeated = true) shouldNotBe JobsEvent.CutOff(TICKS, isRepeated = false)
     }
 
     test("refuses settings that name more jobs than the limit and invalid texts") {

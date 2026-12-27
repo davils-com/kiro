@@ -69,6 +69,9 @@ private const val RECORD: String = "state://jobs/plant.backup.yaml"
 private const val UNKEPT: String =
     "The record of a job cannot be kept, so it may not continue its schedule after a restart"
 
+private const val UNKNOWN: String =
+    "The record of a job cannot be read, so the times it missed are not known and it starts as a new job"
+
 private fun Plant.lastRefusal(): String {
     val refused = logging.logger.records.filter { record -> record.message == "A job was refused" }
     val field = refused.last().fields["refusal"]
@@ -326,7 +329,7 @@ class JobsTest : FunSpec({
                     job(BACKUP, every(1.hours)) { action {} }
                 }
                 application.job(BACKUP).awaitStatus { status -> status is JobStatus.Waiting }
-                plant.logging.messages shouldContain UNKEPT
+                plant.recordsOf(UNKNOWN, BACKUP) shouldBe 1
                 application.awaitHealth(HealthStatus.Up)
                 plant.read(scope = scope, path = RECORD).orEmpty().length shouldNotBe OVERSIZED
                 application.stop().isClean shouldBe true

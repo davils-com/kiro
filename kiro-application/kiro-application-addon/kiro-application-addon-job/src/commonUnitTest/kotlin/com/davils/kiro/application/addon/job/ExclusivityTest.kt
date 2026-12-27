@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package com.davils.kiro.application.addon.job
 
 import com.davils.kaddon.core.health.HealthStatus
@@ -28,12 +30,19 @@ import com.davils.kiro.application.addon.job.fixture.board
 import com.davils.kiro.application.addon.job.fixture.counting
 import com.davils.kiro.application.addon.job.fixture.job
 import com.davils.kiro.application.addon.job.fixture.scoped
+import com.davils.kiro.application.addon.job.fixture.virtually
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
+
+private const val LOCK: String = "state://jobs/jobs.lock"
 
 private fun JobsBuilder.both(persistent: Counter, volatile: Counter) {
     standbyPoll = 1.seconds
@@ -85,6 +94,38 @@ class ExclusivityTest : FunSpec({
             withTimeout(WAIT) { application.board.exclusivity.first { isHeld -> isHeld } }
             job.awaitStatus(::isScheduled)
             application.stop().isClean shouldBe true
+        }
+    }
+
+    test("gives the lock up when its file is deleted or replaced and takes it again") {
+        listOf(false, true).forEach { isReplaced ->
+            virtually { plant, scope ->
+                val application = plant.started(scope) {
+                    both(persistent = Counter(), volatile = Counter())
+                }
+                val changes = mutableListOf<Boolean>()
+                val _ = scope.launch { application.board.exclusivity.collect { isHeld -> changes += isHeld } }
+                advanceTimeBy(3.seconds)
+                changes shouldBe listOf(true)
+                plant.delete(scope = scope, path = LOCK)
+                if (isReplaced) plant.write(scope = scope, path = LOCK, text = "")
+                advanceTimeBy(3.seconds)
+                changes shouldBe listOf(true, false, true)
+                application.stop().isClean shouldBe true
+            }
+        }
+    }
+
+    test("gives the lock back when the start is cancelled as it gets it") {
+        virtually { plant, scope ->
+            val application = plant.application(scope) { both(persistent = Counter(), volatile = Counter()) }
+            val starting = scope.launch { val _ = application.start() }
+            plant.state.onLock = { starting.cancel() }
+            starting.join()
+            starting.isCancelled shouldBe true
+            runCurrent()
+            plant.state.isLocked shouldBe false
+            val _ = application.stop()
         }
     }
 

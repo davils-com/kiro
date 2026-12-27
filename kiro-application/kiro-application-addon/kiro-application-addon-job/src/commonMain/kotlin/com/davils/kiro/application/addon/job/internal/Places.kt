@@ -26,5 +26,7 @@ internal object Places {
 
     fun recordOf(id: JobId): Path = Path.parse("state://jobs/${id.value}.yaml")
 
+    fun markOf(id: JobId): Path = Path.parse("state://jobs/${id.value}.run")
+
     fun temporaryOf(id: JobId): Path = Path.parse("state://jobs/${id.value}.yaml.tmp")
 }

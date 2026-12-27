@@ -39,13 +39,17 @@ private const val ID: String = "com.davils.kiro.jobs"
  * - **Every run is bounded.** A job without a timeout of its own gets `defaultTimeout`, and an infinite one is refused.
  * - **A job never stops the others.** A failure or a timeout ends the run, is logged with the id of the job, reported
  *   to the failure handler of the application and counted; `failureThreshold` failed runs in a row degrade the health.
+ *   A timeout cancels the coroutine of the run; one that blocks its thread goes on, is logged and degrades the health.
+ * - **Runs of a job never overlap** unless its options allow it, also not when it is scheduled anew.
  * - **Persistent jobs run in one instance at a time.** Their records lie below `state://jobs`, and they run only in the
  *   instance that holds the lock `state://jobs/jobs.lock`; another one waits in [JobStatus.Standby], tries again every
  *   `standbyPoll` and takes over once the lock is free. An instance that loses the lock cancels their runs at once.
- * - **The settings of an administrator win.** A disabled job never fires, not even by [JobHandle.runNow], and a run
- *   that runs while it is disabled ends as it would.
- * - **Its stop closes what its start opened.** The stop waits up to `drainTimeout` for the runs, cancels the rest and
- *   releases the lock; no task of the shutdown is added.
+ *   A run that was cut off runs once more after the takeover or the next start, or not at all with `Misfire.Skip`.
+ * - **The settings of an administrator win.** A disabled job never fires, not even by [JobHandle.runNow]; a run that
+ *   waits for its turn is left out, and one that runs while the job is disabled ends as it would.
+ * - **Its stop closes what its start opened.** A shutdown first waits for the runs, before any addon stops, up to
+ *   `drainTimeout` and at most half of the time it has left, and cancels the rest; an unload waits in the stop. Then
+ *   the lock is released. No run starts once the shutdown began.
  * - **Jobs follow the clock of the system.** With the addon `System`, a sleep and a jump of the clock reconcile every
  *   scheduler of kron, and so does a new time zone while neither the application nor the settings name a zone. A job
  *   with `keepsAwake` keeps the system awake while it runs, as far as the policy of `System` allows.
@@ -76,6 +80,14 @@ public val Jobs: Addon<JobsBuilder, JobsConfiguration, JobBoard> =
             session
         }
         started { running.value?.begin() }
+        shutdown { _ ->
+            drain {
+                task("$ID.drain") {
+                    timeout = settings.drainTimeout * 2
+                    action { running.value?.drain(remaining / 2) }
+                }
+            }
+        }
         stop { _ ->
             val session = running.value
             running.value = null

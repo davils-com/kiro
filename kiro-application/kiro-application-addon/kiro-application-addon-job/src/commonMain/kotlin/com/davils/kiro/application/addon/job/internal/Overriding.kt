@@ -58,6 +58,7 @@ internal class Overriding(private val state: SessionState, private val placement
         state.overrides = next
         noticed(next)
         val results = state.entries.value.map { entry -> reconciled(entry, next.of(entry.id)) }
+        placements.settled()
         return results.all { result -> result == JobResult.Done }
     }
 
@@ -72,24 +73,35 @@ internal class Overriding(private val state: SessionState, private val placement
         if (!override.isEnabled) return disabled(entry, isAnnounced = previous.isEnabled)
         if (!previous.isEnabled) telemetry.enabled(entry.id)
         val placement = entry.placement
-        if (placement != null && !placement.override.isPlacedLike(override)) {
-            placements.unplaced(entry, isForgotten = true)
-            telemetry.rescheduled(entry.id)
-        }
+        if (placement != null && !placement.override.isPlacedLike(override)) moved(entry, placement, override)
         val current = entry.placement
         return current?.let { found -> resumed(entry, found, isEnabling = !previous.isEnabled) }
             ?: placements.replaced(entry)
     }
 
+    private suspend fun moved(entry: JobEntry, placement: Placement, override: JobOverride) {
+        val isDone = entry.isSpent || entry.status.value == JobStatus.Completed
+        if (isDone && placement.override.isTriggeredLike(override)) {
+            entry.placement = placement.overriddenBy(override)
+            return
+        }
+        placements.unplaced(entry, isForgotten = true)
+        telemetry.rescheduled(entry.id)
+    }
+
     private fun disabled(entry: JobEntry, isAnnounced: Boolean): JobResult {
-        entry.placement?.run { job.pause() }
-        entry.show(JobStatus.Disabled)
         if (isAnnounced) telemetry.disabled(entry.id)
+        entry.placement?.run {
+            ticket.block(entry.blockade)
+            job.pause()
+        }
+        entry.show(JobStatus.Disabled)
         return JobResult.Done
     }
 
     private fun resumed(entry: JobEntry, placement: Placement, isEnabling: Boolean): JobResult {
         val isResumed = isEnabling && !entry.isPausedByUser
+        placement.ticket.block(entry.blockade)
         if (isResumed) placement.job.resume()
         if (isEnabling && entry.isPausedByUser) entry.show(JobStatus.Paused)
         return JobResult.Done

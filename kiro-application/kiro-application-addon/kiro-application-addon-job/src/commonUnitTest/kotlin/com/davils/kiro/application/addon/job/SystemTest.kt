@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.addon.job
 
+import com.davils.kaddon.core.addon.AddonId
 import com.davils.kiro.application.addon.job.fixture.FakeSystem
 import com.davils.kiro.application.addon.job.fixture.Plant
 import com.davils.kiro.application.addon.job.fixture.WAIT
@@ -27,6 +28,7 @@ import com.davils.kiro.application.addon.system.EventSource
 import com.davils.kiro.application.addon.system.InhibitRefusal
 import com.davils.kiro.application.addon.system.Inhibition
 import com.davils.kiro.application.addon.system.SystemEvent
+import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kron.core.ClockDisruption
 import com.davils.kron.core.JobId
 import com.davils.kron.core.JobOutcome
@@ -84,6 +86,20 @@ class SystemTest : FunSpec({
             waitFor { plant.disruptions().size == expected.size }
             plant.disruptions() shouldBe expected
             application.stop().isClean shouldBe true
+        }
+    }
+
+    test("hears a system that was started anew") {
+        scoped { scope ->
+            val plant = Plant()
+            val [first, second] = List(2) { FakeSystem() }
+            val application = plant.started(scope, more = { install(first.addon()) })
+            application.host.unload(AddonId("com.davils.kiro.system")).failureOrNull() shouldBe null
+            application.host.load(second.addon()).failureOrNull() shouldBe null
+            second.emit(SystemEvent.Resumed(EventSource.Os, AT, 1.hours))
+            waitFor { plant.disruptions().isNotEmpty() }
+            plant.disruptions() shouldBe listOf("Resumed")
+            application.stop()
         }
     }
 

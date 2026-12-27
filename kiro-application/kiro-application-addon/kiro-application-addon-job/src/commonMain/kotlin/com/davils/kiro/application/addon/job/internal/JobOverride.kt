@@ -22,7 +22,9 @@ import kotlin.time.Duration
 internal class JobOverride(val isEnabled: Boolean, val cron: CronExpression?, val timeout: Duration?) {
     private val parts: List<Any?> get() = listOf(isEnabled, cron?.text, timeout)
 
-    fun isPlacedLike(other: JobOverride): Boolean = cron?.text == other.cron?.text && timeout == other.timeout
+    fun isPlacedLike(other: JobOverride): Boolean = isTriggeredLike(other) && timeout == other.timeout
+
+    fun isTriggeredLike(other: JobOverride): Boolean = cron?.text == other.cron?.text
 
     override fun equals(other: Any?): Boolean = other is JobOverride && other.parts == parts
 

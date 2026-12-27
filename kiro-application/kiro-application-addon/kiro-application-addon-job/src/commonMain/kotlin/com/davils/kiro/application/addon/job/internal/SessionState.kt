@@ -19,8 +19,13 @@ package com.davils.kiro.application.addon.job.internal
 import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kiro.application.addon.job.JobsConfiguration
 import com.davils.kiro.application.addon.system.SystemSession
+import com.davils.kron.core.JobEvent
 import com.davils.kron.core.JobId
+import com.davils.kron.core.JobRun
 import com.davils.kron.core.JobStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.datetime.TimeZone
@@ -29,8 +34,13 @@ internal class SessionState(
     val context: AddonContext,
     val configuration: JobsConfiguration,
     val telemetry: JobTelemetry,
+    val records: JobRecords,
     val system: () -> SystemSession?,
 ) {
+    val helpers: CoroutineScope = childOf(context.scope)
+
+    val runs: JobRuns = JobRuns(this)
+
     val awake: KeptAwake = KeptAwake(context.id, system, telemetry)
 
     val guard: Mutex = Mutex()
@@ -61,9 +71,28 @@ internal class SessionState(
         zone = zone,
         name = name,
         store = store,
-        onRun = { run -> entryOf(run.id)?.ran(run) },
+        onEvent = ::noticed,
     )
 
     override fun toString(): String =
         "SessionState(jobs=${entries.value.size}, isExclusive=${exclusive.value}, isClosed=$isClosed)"
+
+    private fun noticed(event: JobEvent) {
+        val run = (event as? JobEvent.Finished)?.run
+        if (run != null) ran(run)
+        if (event is JobEvent.Completed) entryOf(event.id)?.isSpent = true
+    }
+
+    private fun ran(run: JobRun) {
+        if (runs.isSkipped(run)) return
+        entryOf(run.id)?.ran(run)
+        telemetry.ran(run)
+    }
+
+    private companion object {
+        fun childOf(scope: CoroutineScope): CoroutineScope {
+            val parent = scope.coroutineContext
+            return CoroutineScope(parent + SupervisorJob(parent[Job]))
+        }
+    }
 }

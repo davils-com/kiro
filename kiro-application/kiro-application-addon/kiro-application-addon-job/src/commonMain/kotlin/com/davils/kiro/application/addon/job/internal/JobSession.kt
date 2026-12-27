@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.job.internal
 
 import com.davils.kaddon.core.addon.AddonContext
@@ -27,18 +29,19 @@ import com.davils.kiro.application.addon.job.JobRefusal
 import com.davils.kiro.application.addon.job.JobResult
 import com.davils.kiro.application.addon.job.JobStatus
 import com.davils.kiro.application.addon.job.JobsConfiguration
+import com.davils.kiro.application.addon.system.System
+import com.davils.kiro.application.addon.system.SystemEvent
 import com.davils.kiro.application.addon.system.SystemSession
+import com.davils.kiro.application.core.addon.FollowedAddon
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kron.core.ClockDisruption
 import com.davils.kron.core.JobId
 import com.davils.kron.core.JobStore
-import com.davils.kron.kaml.YamlJobStore
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -46,6 +49,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZoneContext
+import kotlin.time.Duration
 
 internal class JobSession(
     context: AddonContext,
@@ -60,18 +64,15 @@ internal class JobSession(
         context = context,
         configuration = configuration,
         telemetry = telemetry,
+        records = JobRecords(files = files, clock = context.clock, telemetry = telemetry),
         system = system,
     )
+    private val system: FollowedAddon<SystemSession> =
+        FollowedAddon(context = context, addon = System.id, name = "${context.id}.system", find = system)
     private val placements: Placements = Placements(state = state, operations = this)
     private val overriding: Overriding = Overriding(state = state, placements = placements)
     private val contributions: Contributions = Contributions(state, placements, definitions)
-    private val leadership: Leadership = Leadership(
-        state = state,
-        placements = placements,
-        exclusivity = Exclusivity(files),
-        store = YamlJobStore(KatalogRecordStorage(files, telemetry)),
-    )
-    private val helpers: CoroutineScope = childOf(context.scope)
+    private val leadership: Leadership = Leadership(state, placements, Exclusivity(files))
 
     override val jobs: StateFlow<List<JobHandle>> = state.entries.asStateFlow()
 
@@ -80,7 +81,9 @@ internal class JobSession(
     override fun get(id: JobId): JobHandle? = state.entryOf(id)
 
     override suspend fun schedule(definition: JobDefinition): JobResult = state.guard.withLock {
-        placements.added(definition = definition, origin = state.context.id, isContributed = false)
+        val result = placements.added(definition = definition, origin = state.context.id, isContributed = false)
+        placements.settled()
+        result
     }
 
     suspend fun begin() {
@@ -92,10 +95,10 @@ internal class JobSession(
                 opened()
                 overriding.noticed(state.overrides)
             }
-            val _ = helpers.launch { contributions.follow() }
-            val _ = helpers.launch { overriding.follow(overlays) }
-            val _ = helpers.launch { leadership.poll() }
-            val _ = helpers.launch { followSystem() }
+            val _ = state.helpers.launch { contributions.follow() }
+            val _ = state.helpers.launch { overriding.follow(overlays) }
+            val _ = state.helpers.launch { leadership.poll() }
+            val _ = state.helpers.launch { followSystem() }
             telemetry.began(jobs = state.entries.value.size, isExclusive = state.exclusive.value)
             isBegun = true
         } finally {
@@ -110,20 +113,37 @@ internal class JobSession(
         return statuses.maxBy { status -> status.ordinal }
     }
 
-    suspend fun close() {
+    suspend fun drain(limit: Duration) {
         val closing = state.guard.withLock { closed() }
-        helpers.cancel()
+        state.helpers.cancel()
         closing.forEach(Lane::stop)
-        val _ = withTimeoutOrNull(state.configuration.drainTimeout) { closing.forEach { lane -> lane.drain() } }
-        closing.forEach { lane -> lane.close() }
-        leadership.release()
+        try {
+            val _ = withTimeoutOrNull(minOf(a = limit, b = state.configuration.drainTimeout)) {
+                closing.forEach { lane -> lane.drain() }
+            }
+        } finally {
+            if (closing.isNotEmpty()) state.runs.ids.forEach(telemetry.runs::cutOff)
+            withContext(NonCancellable) { closing.forEach { lane -> lane.close() } }
+            state.entries.value.forEach(JobEntry::settle)
+        }
+    }
+
+    suspend fun close() {
+        try {
+            drain(state.configuration.drainTimeout)
+        } finally {
+            withContext(NonCancellable) { leadership.release() }
+        }
     }
 
     override suspend fun pause(entry: JobEntry): JobResult = state.guard.withLock {
         val refusal = refusalOf(entry)
         if (refusal != null) return@withLock JobResult.Refused(refusal)
         entry.isPausedByUser = true
-        entry.placement?.run { job.pause() }
+        entry.placement?.run {
+            ticket.block(entry.blockade)
+            job.pause()
+        }
         JobResult.Done
     }
 
@@ -131,15 +151,19 @@ internal class JobSession(
         val refusal = refusalOf(entry) ?: JobRefusal.Disabled.takeUnless { entry.override.isEnabled }
         if (refusal != null) return@withLock JobResult.Refused(refusal)
         entry.isPausedByUser = false
-        entry.placement?.run { job.resume() }
+        entry.placement?.run {
+            ticket.block(entry.blockade)
+            job.resume()
+        }
         JobResult.Done
     }
 
     override suspend fun runNow(entry: JobEntry): JobResult = state.guard.withLock {
         val placement = entry.placement
         val refusal = refusalOf(entry) ?: runRefusalOf(entry, isPlaced = placement != null)
-        if (refusal != null || placement == null) return@withLock JobResult.Refused(refusal ?: JobRefusal.Unknown)
-        placement.job.runNow()
+        if (refusal != null) return@withLock JobResult.Refused(refusal)
+        entry.isRequested = true
+        placement?.let(entry::requested)
         JobResult.Done
     }
 
@@ -153,10 +177,14 @@ internal class JobSession(
     override fun toString(): String = "JobSession($state)"
 
     private suspend fun followSystem() {
-        val events = state.system()?.events ?: return
-        events.collect { event ->
-            disruptionOf(event, isZoneFollowed = state.isZoneFollowed)?.let { disruption -> reconciled(disruption) }
+        val _ = system.follow(state.helpers)
+        system.values.collectLatest { session ->
+            session?.run { events.collect { event -> disrupted(event) } }
         }
+    }
+
+    private suspend fun disrupted(event: SystemEvent) {
+        disruptionOf(event, isZoneFollowed = state.isZoneFollowed)?.let { disruption -> reconciled(disruption) }
     }
 
     private suspend fun reconciled(disruption: ClockDisruption) {
@@ -179,6 +207,7 @@ internal class JobSession(
         state.volatileLane.value = state.opened(name = Lane.VOLATILE, store = JobStore.None)
         leadership.attempt(isFirst = true)
         state.configuration.definitions.forEach { definition -> declared(definition) }
+        placements.settled()
     }
 
     private suspend fun declared(definition: JobDefinition) {
@@ -190,6 +219,7 @@ internal class JobSession(
     private fun closed(): List<Lane> {
         if (state.isClosed) return emptyList()
         state.isClosed = true
+        state.entries.value.forEach { entry -> entry.placement?.run { ticket.block(SkipReason.ShuttingDown) } }
         val lanes = listOfNotNull(state.volatileLane.value, state.exclusiveLane.value, state.probe.value)
         state.volatileLane.value = null
         state.exclusiveLane.value = null
@@ -207,14 +237,7 @@ internal class JobSession(
         val disabled = JobRefusal.Disabled.takeUnless { entry.override.isEnabled }
         val isWaiting = !isPlaced && entry.definition.isPersistent && !state.exclusive.value
         val standby = JobRefusal.Standby.takeIf { isWaiting }
-        val completed = JobRefusal.Completed.takeIf { entry.status.value == JobStatus.Completed }
+        val completed = JobRefusal.Completed.takeIf { entry.isSpent || entry.status.value == JobStatus.Completed }
         return disabled ?: standby ?: completed
-    }
-
-    private companion object {
-        fun childOf(scope: CoroutineScope): CoroutineScope {
-            val parent = scope.coroutineContext
-            return CoroutineScope(parent + SupervisorJob(parent[Job]))
-        }
     }
 }

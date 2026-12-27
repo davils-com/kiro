@@ -21,31 +21,34 @@ import com.davils.kaddon.core.health.HealthStatus
 import com.davils.katalog.core.file.FileFailure
 import com.davils.kiro.application.addon.job.JobRefusal
 import com.davils.kiro.application.addon.job.JobsEvent
-import com.davils.konfetti.core.publish.Emitter
-import com.davils.kore.core.failure.isolated
+import com.davils.knot.failure.FailureOrigin
 import com.davils.kore.kheck.LogLevel
-import com.davils.kore.kheck.log
-import com.davils.kore.kheck.record.LogEventBuilder
 import com.davils.kron.core.ClockDisruption
 import com.davils.kron.core.JobId
+import com.davils.kron.core.JobOutcome
+import com.davils.kron.core.JobRun
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
 internal class JobTelemetry(private val context: AddonContext) {
-    private val emitter: Emitter<JobsEvent> = Emitter(context.events, JobsEvent.TOPIC)
+    private val journal: JobJournal = JobJournal(context)
     private val lockBroken: MutableStateFlow<Boolean> = MutableStateFlow(false)
     private val failingRecords: MutableStateFlow<Set<JobId>> = MutableStateFlow(emptySet())
+    private val unknownRecords: MutableStateFlow<Set<JobId>> = MutableStateFlow(emptySet())
     private val refusals: MutableStateFlow<Set<JobId>> = MutableStateFlow(emptySet())
     private val contributionRefusals: MutableStateFlow<Set<JobId>> = MutableStateFlow(emptySet())
 
+    val runs: RunTelemetry = RunTelemetry(journal)
+
     fun health(): HealthStatus {
         val isRefused = refusals.value.isNotEmpty() || contributionRefusals.value.isNotEmpty()
-        val isDegraded = lockBroken.value || failingRecords.value.isNotEmpty() || isRefused
+        val isUnkept = failingRecords.value.isNotEmpty() || unknownRecords.value.isNotEmpty()
+        val isDegraded = lockBroken.value || isUnkept || runs.isOverrun || isRefused
         return HealthStatus.Degraded.takeIf { isDegraded } ?: HealthStatus.Up
     }
 
     fun began(jobs: Int, isExclusive: Boolean) {
-        write(LogLevel.Info) {
+        journal.write(LogLevel.Info) {
             field(name = "jobs", value = jobs)
             field(name = "exclusive", value = isExclusive)
             "The jobs were scheduled"
@@ -54,34 +57,34 @@ internal class JobTelemetry(private val context: AddonContext) {
 
     fun exclusivity(isHeld: Boolean) {
         lockBroken.value = false
-        write(LogLevel.Info) {
+        journal.write(LogLevel.Info) {
             "This instance runs the persistent jobs".takeIf { isHeld }
                 ?: "Another instance runs the persistent jobs, this one waits in standby"
         }
-        emit { JobsEvent.ExclusivityChanged(isHeld) }
+        journal.emit { JobsEvent.ExclusivityChanged(isHeld) }
     }
 
     fun lockBroken(failure: FileFailure) {
         val isAlreadyBroken = lockBroken.value
         lockBroken.value = true
         if (isAlreadyBroken) return
-        write(LogLevel.Error) {
+        journal.write(LogLevel.Error) {
             field(name = FAILURE, value = nameOf(failure))
             "The lock of the persistent jobs cannot be taken, so they do not run here"
         }
     }
 
     fun lockLost() {
-        write(LogLevel.Error) { "The lock of the persistent jobs was lost, so they stopped here" }
-        emit { JobsEvent.ExclusivityChanged(isHeld = false) }
+        journal.write(LogLevel.Error) { "The lock of the persistent jobs was lost, so they stopped here" }
+        journal.emit { JobsEvent.ExclusivityChanged(isHeld = false) }
     }
 
     fun recordFailed(id: JobId, operation: String, failure: String) {
         val isAlreadyFailing = id in failingRecords.value
         failingRecords.update { failing -> failing + id }
         if (isAlreadyFailing) return
-        write(LogLevel.Error) {
-            field(name = JOB, value = id.value)
+        journal.write(LogLevel.Error) {
+            field(name = JobJournal.JOB, value = id.value)
             field(name = "operation", value = operation)
             field(name = FAILURE, value = failure)
             "The record of a job cannot be kept, so it may not continue its schedule after a restart"
@@ -92,21 +95,49 @@ internal class JobTelemetry(private val context: AddonContext) {
         val isRecovered = id in failingRecords.value
         failingRecords.update { failing -> failing - id }
         if (!isRecovered) return
-        write(LogLevel.Info) {
-            field(name = JOB, value = id.value)
+        journal.write(LogLevel.Info) {
+            field(name = JobJournal.JOB, value = id.value)
             "The record of a job is kept again"
         }
+    }
+
+    fun recordUnknown(id: JobId, failure: String) {
+        unknownRecords.update { unknown -> unknown + id }
+        journal.write(LogLevel.Error) {
+            field(name = JobJournal.JOB, value = id.value)
+            field(name = FAILURE, value = failure)
+            "The record of a job cannot be read, so the times it missed are not known and it starts as a new job"
+        }
+    }
+
+    fun recordAhead(id: JobId) {
+        unknownRecords.update { unknown -> unknown + id }
+        journal.write(LogLevel.Warn) {
+            field(name = JobJournal.JOB, value = id.value)
+            "The last run of a job lies in the future, so the clock was wrong and the job may wait until then"
+        }
+    }
+
+    fun ran(run: JobRun) {
+        unknownRecords.update { unknown -> unknown - run.id }
+        if (run.outcome != JobOutcome.TimedOut) return
+        val failure = IllegalStateException("The job ${run.id} ran out of time")
+        context.failures.submit(failure, FailureOrigin.Job(run.id.value))
+    }
+
+    fun forgotten(id: JobId) {
+        unknownRecords.update { unknown -> unknown - id }
     }
 
     fun refused(id: JobId, refusal: JobRefusal, isContribution: Boolean = false) {
         val target = contributionRefusals.takeIf { isContribution } ?: refusals
         target.update { refused -> refused + id }
-        write(LogLevel.Error) {
-            field(name = JOB, value = id.value)
+        journal.write(LogLevel.Error) {
+            field(name = JobJournal.JOB, value = id.value)
             field(name = "refusal", value = refusal.toString())
             "A job was refused"
         }
-        emit { JobsEvent.Refused(id, refusal) }
+        journal.emit { JobsEvent.Refused(id, refusal) }
     }
 
     fun accepted(id: JobId) {
@@ -118,38 +149,38 @@ internal class JobTelemetry(private val context: AddonContext) {
     }
 
     fun disabled(id: JobId) {
-        write(LogLevel.Warn) {
-            field(name = JOB, value = id.value)
+        journal.write(LogLevel.Warn) {
+            field(name = JobJournal.JOB, value = id.value)
             "The settings disabled a job"
         }
-        emit { JobsEvent.Disabled(id) }
+        journal.emit { JobsEvent.Disabled(id) }
     }
 
     fun enabled(id: JobId) {
-        write(LogLevel.Info) {
-            field(name = JOB, value = id.value)
+        journal.write(LogLevel.Info) {
+            field(name = JobJournal.JOB, value = id.value)
             "The settings enabled a job again"
         }
-        emit { JobsEvent.Enabled(id) }
+        journal.emit { JobsEvent.Enabled(id) }
     }
 
     fun rescheduled(id: JobId) {
-        write(LogLevel.Info) {
-            field(name = JOB, value = id.value)
+        journal.write(LogLevel.Info) {
+            field(name = JobJournal.JOB, value = id.value)
             "The settings changed a job, which was scheduled anew"
         }
-        emit { JobsEvent.Rescheduled(id) }
+        journal.emit { JobsEvent.Rescheduled(id) }
     }
 
     fun unknownOverride(id: JobId) {
-        write(LogLevel.Warn) {
-            field(name = JOB, value = id.value)
+        journal.write(LogLevel.Warn) {
+            field(name = JobJournal.JOB, value = id.value)
             "The settings name a job that does not exist yet"
         }
     }
 
     fun reconciled(disruption: ClockDisruption, lanes: Int) {
-        write(LogLevel.Info) {
+        journal.write(LogLevel.Info) {
             field(name = "disruption", value = disruption::class.simpleName.orEmpty())
             field(name = "lanes", value = lanes)
             "The clock of the system changed, so the jobs were reconciled"
@@ -157,28 +188,18 @@ internal class JobTelemetry(private val context: AddonContext) {
     }
 
     fun notKeptAwake(id: JobId, refusal: String) {
-        write(LogLevel.Warn) {
-            field(name = JOB, value = id.value)
+        journal.write(LogLevel.Warn) {
+            field(name = JobJournal.JOB, value = id.value)
             field(name = "refusal", value = refusal)
             "A job runs without keeping the system awake"
         }
     }
 
     fun overlayWithdrawn() {
-        write(LogLevel.Warn) { "The settings of the jobs were withdrawn, so the last of them still apply" }
-    }
-
-    private fun emit(event: () -> JobsEvent) {
-        val _ = emitter.emit(event)
-    }
-
-    private inline fun write(level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
-        val _ = isolated { context.logger.log(level) { event() } }
+        journal.write(LogLevel.Warn) { "The settings of the jobs were withdrawn, so the last of them still apply" }
     }
 
     private companion object {
-        const val JOB: String = "job"
-
         const val FAILURE: String = "failure"
 
         fun nameOf(failure: FileFailure): String = failure::class.simpleName.orEmpty()

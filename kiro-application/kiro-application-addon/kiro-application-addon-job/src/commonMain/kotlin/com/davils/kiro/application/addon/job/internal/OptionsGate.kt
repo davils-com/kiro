@@ -20,6 +20,8 @@ import com.davils.kiro.application.addon.job.JobDefinition
 import com.davils.kiro.application.addon.job.JobRefusal
 import com.davils.kore.core.failure.isolated
 import com.davils.kron.core.job.JobBuilder
+import com.davils.kron.core.job.Misfire
+import com.davils.kron.core.job.Overlap
 import kotlin.time.Duration
 
 internal class OptionsGate(
@@ -33,6 +35,12 @@ internal class OptionsGate(
     var timeout: Duration = defaultTimeout
         private set
 
+    var overlap: Overlap = Overlap.Skip
+        private set
+
+    var misfire: Misfire = Misfire.RunOnce
+        private set
+
     fun configure(builder: JobBuilder) {
         builder.timeout = defaultTimeout
         builder.isPersistent = definition.isPersistent
@@ -41,6 +49,8 @@ internal class OptionsGate(
         val found = refusalOf(builder, isFailed = applied.isFailure)
         refusal = found
         timeout = builder.timeout
+        overlap = builder.overlap
+        misfire = builder.misfire
         if (found != null) builder.timeout = Duration.ZERO
     }
 

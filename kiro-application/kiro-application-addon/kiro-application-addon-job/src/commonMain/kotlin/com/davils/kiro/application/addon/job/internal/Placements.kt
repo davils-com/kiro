@@ -22,24 +22,29 @@ import com.davils.kiro.application.addon.job.JobRefusal
 import com.davils.kiro.application.addon.job.JobResult
 import com.davils.kiro.application.addon.job.JobScope
 import com.davils.kiro.application.addon.job.JobStatus
+import com.davils.kron.core.ClockDisruption
 import com.davils.kron.core.ScheduleResult
 import com.davils.kron.core.ScheduledJob
+import com.davils.kron.core.job.Overlap
 import com.davils.kron.core.trigger.Trigger
 import com.davils.kron.core.trigger.cron
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 
 internal class Placements(private val state: SessionState, private val operations: JobOperations) {
     private val telemetry: JobTelemetry get() = state.telemetry
 
     suspend fun added(definition: JobDefinition, origin: AddonId, isContributed: Boolean): JobResult {
         val override = state.overrides.of(definition.id)
-        val refusal = admissionOf(definition) ?: probed(definition, override)
+        val refusal = admissionOf(definition) ?: probed(definition, override, gateOf(definition, override))
         if (refusal != null) return JobResult.Refused(refusal)
         val entry = JobEntry(
             definition = definition,
             origin = origin,
             isContributed = isContributed,
             operations = operations,
+            runs = state.runs,
         )
         entry.override = override
         state.entries.update { current -> current + entry }
@@ -55,7 +60,7 @@ internal class Placements(private val state: SessionState, private val operation
             entry.show(JobStatus.Disabled.takeUnless { entry.override.isEnabled } ?: JobStatus.Standby)
             return JobResult.Done
         }
-        return scheduled(entry, lane)
+        return held(entry) ?: scheduled(entry, lane)
     }
 
     suspend fun replaced(entry: JobEntry): JobResult {
@@ -72,6 +77,7 @@ internal class Placements(private val state: SessionState, private val operation
     suspend fun unplaced(entry: JobEntry, isForgotten: Boolean) {
         val placement = entry.placement ?: return
         entry.placement = null
+        placement.ticket.block(SkipReason.Cancelled)
         placement.detach()
         if (isForgotten) placement.job.cancel()
     }
@@ -79,6 +85,42 @@ internal class Placements(private val state: SessionState, private val operation
     suspend fun removed(entry: JobEntry) {
         state.entries.update { current -> current - entry }
         unplaced(entry, isForgotten = true)
+        telemetry.forgotten(entry.id)
+    }
+
+    suspend fun withdrawn(entry: JobEntry) {
+        entry.placement?.run { ticket.cut() }
+        removed(entry)
+    }
+
+    suspend fun settled() {
+        val lane = state.exclusiveLane.value ?: return
+        if (state.records.takeAhead()) lane.scheduler.reconcile(ClockDisruption.Unknown)
+    }
+
+    private suspend fun held(entry: JobEntry): JobResult? {
+        if (!state.runs.isActive(entry.id)) return null
+        val gate = gateOf(entry.definition, entry.override)
+        val refusal = probed(entry.definition, entry.override, gate)
+        val isConcurrent = refusal == null && gate.overlap == Overlap.Concurrent
+        if (refusal == null && !isConcurrent) waiting(entry)
+        val answer = refusal?.let { found -> JobResult.Refused(found) } ?: JobResult.Done
+        return answer.takeUnless { isConcurrent }
+    }
+
+    private fun waiting(entry: JobEntry) {
+        entry.show(JobStatus.Pending)
+        val _ = state.helpers.launch {
+            state.runs.awaitIdle(entry.id)
+            state.guard.withLock { resumed(entry) }
+        }
+    }
+
+    private suspend fun resumed(entry: JobEntry) {
+        val isAwaited = entry in state.entries.value && entry.placement == null && !state.isClosed
+        if (!isAwaited) return
+        val _ = replaced(entry)
+        settled()
     }
 
     private fun admissionOf(definition: JobDefinition): JobRefusal? {
@@ -88,9 +130,8 @@ internal class Placements(private val state: SessionState, private val operation
         return closed ?: duplicate ?: full
     }
 
-    private suspend fun probed(definition: JobDefinition, override: JobOverride): JobRefusal? {
+    private suspend fun probed(definition: JobDefinition, override: JobOverride, gate: OptionsGate): JobRefusal? {
         val lane = state.probe.value ?: return JobRefusal.Closed
-        val gate = gateOf(definition, override)
         val trigger = triggerOf(definition, override)
         val result = lane.scheduler.schedule(definition.id, trigger, configure = { gate.configure(this) }) {}
         val invalid = result as? ScheduleResult.Invalid
@@ -98,18 +139,20 @@ internal class Placements(private val state: SessionState, private val operation
     }
 
     private suspend fun scheduled(entry: JobEntry, lane: Lane): JobResult {
-        val override = entry.override
-        val gate = gateOf(entry.definition, override)
-        val action = entry.definition.action
-        val addons = state.context.addons
-        val trigger = triggerOf(entry.definition, override)
         val definition = entry.definition
+        val gate = gateOf(definition, entry.override)
+        val trigger = triggerOf(definition, entry.override)
+        val addons = state.context.addons
+        val ticket = RunTicket(entry.blockade)
+        val plan = RunPlan(definition = definition, lane = lane, ticket = ticket, gate = gate)
+        entry.isSpent = false
+        if (definition.isPersistent) state.records.expect(trigger, gate)
         val result = lane.scheduler.schedule(entry.id, trigger, configure = { gate.configure(this) }) {
             val context = this
-            state.awake.around(definition, gate.timeout) { action.invoke(JobScope(context, addons)) }
+            state.runs.run(plan, context) { definition.action.invoke(JobScope(context, addons)) }
         }
         return when (result) {
-            is ScheduleResult.Scheduled -> attached(entry = entry, lane = lane, job = result.job, override = override)
+            is ScheduleResult.Scheduled -> attached(entry, plan, result.job)
             is ScheduleResult.Invalid -> JobResult.Refused(gate.refusal ?: JobRefusal.Invalid(result.report))
             is ScheduleResult.Duplicate -> JobResult.Refused(JobRefusal.Duplicate)
             ScheduleResult.Full -> JobResult.Refused(JobRefusal.Full)
@@ -117,10 +160,12 @@ internal class Placements(private val state: SessionState, private val operation
         }
     }
 
-    private fun attached(entry: JobEntry, lane: Lane, job: ScheduledJob, override: JobOverride): JobResult {
+    private fun attached(entry: JobEntry, plan: RunPlan, job: ScheduledJob): JobResult {
         if (entry.isPausedByUser) job.pause()
-        val follower = lane.follow { job.state.collect(entry::follow) }
-        entry.placement = Placement(job = job, override = override, follower = follower)
+        val follower = plan.lane.follow { job.state.collect(entry::follow) }
+        val placement = Placement(job = job, ticket = plan.ticket, override = entry.override, follower = follower)
+        entry.placement = placement
+        if (entry.isRequested) entry.requested(placement)
         return JobResult.Done
     }
 

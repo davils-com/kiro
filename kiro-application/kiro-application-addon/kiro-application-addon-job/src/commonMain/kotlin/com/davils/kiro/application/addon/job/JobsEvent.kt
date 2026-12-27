@@ -88,6 +88,18 @@ public sealed class JobsEvent : Event {
     }
 
     /**
+     * The last run of a persistent job never ended, because its instance lost the lock, was ended by the system or
+     * stopped before the run did; published by the instance that runs the persistent jobs now.
+     *
+     * @property id the job.
+     * @property isRepeated whether the job runs once more now, as its misfire policy says; a run is repeated only once.
+     * @since 1.0.0
+     */
+    public class CutOff internal constructor(public val id: JobId, public val isRepeated: Boolean) : JobsEvent() {
+        override val parts: List<Any> get() = listOf(id, isRepeated)
+    }
+
+    /**
      * The topic of the events of the addon.
      *
      * @since 1.0.0

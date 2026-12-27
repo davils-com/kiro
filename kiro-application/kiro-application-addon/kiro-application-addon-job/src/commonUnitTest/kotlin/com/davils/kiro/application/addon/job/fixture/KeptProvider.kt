@@ -58,8 +58,16 @@ internal class KeptProvider(private val provider: MemoryProvider = memoryProvide
 
     var isDeleteBroken: Boolean = false
 
+    var onLock: () -> Unit = {}
+
+    val isLocked: Boolean get() = holds.value.any { hold -> hold.isHeld }
+
     fun revokeLocks() {
         holds.value.forEach { hold -> hold.isRevoked = true }
+    }
+
+    suspend fun releaseLocks() {
+        holds.value.forEach { hold -> hold.release() }
     }
 
     override suspend fun attributes(path: RelativePath): ProviderResult<FileAttributes> =
@@ -106,6 +114,7 @@ internal class KeptProvider(private val provider: MemoryProvider = memoryProvide
         val held = (result as? ProviderResult.Success)?.value ?: return result
         val hold = RevocableLock(held)
         holds.update { current -> current + hold }
+        onLock()
         return ProviderResult.Success(hold)
     }
 

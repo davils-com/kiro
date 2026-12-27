@@ -37,9 +37,10 @@ internal class Contributions(
         val withdrawn = state.entries.value.filter { entry ->
             entry.isContributed && offered[entry.id]?.value !== entry.definition
         }
-        withdrawn.forEach { entry -> placements.removed(entry) }
+        withdrawn.forEach { entry -> placements.withdrawn(entry) }
         val fresh = found.filter { extension -> state.entryOf(extension.value.id)?.definition !== extension.value }
         fresh.forEach { extension -> offer(extension) }
+        placements.settled()
         state.telemetry.retainContributionRefusals(offered.keys)
     }
 

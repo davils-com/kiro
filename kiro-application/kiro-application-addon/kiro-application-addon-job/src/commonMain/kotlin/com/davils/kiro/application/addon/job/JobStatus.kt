@@ -48,7 +48,7 @@ public sealed interface JobStatus {
     }
 
     /**
-     * A run of the job runs.
+     * A run of the job runs, also one from before the job was scheduled anew.
      *
      * @since 1.0.0
      */

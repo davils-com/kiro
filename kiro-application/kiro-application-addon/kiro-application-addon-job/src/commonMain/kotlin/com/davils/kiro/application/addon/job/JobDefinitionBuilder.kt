@@ -84,6 +84,11 @@ public class JobDefinitionBuilder internal constructor(private val id: JobId, pr
      * Sets what the job does. The action runs contained: a failure or a timeout ends its run, is reported to the
      * failure handler of the application and never stops the other jobs.
      *
+     * A timeout, the loss of the lock and the end of the shutdown cancel the action, which a call that blocks its
+     * thread does not notice: it keeps its place among the `parallelism` of the addon and degrades the health. Wrap
+     * such a call, on the JVM in `runInterruptible`, or give it a timeout of its own. The action of a persistent job
+     * that was cut off runs once more after the next start, unless its misfire policy skips it.
+     *
      * @param block the action, with what it sees of its run.
      * @throws IllegalStateException if the builder was already built.
      * @since 1.0.0

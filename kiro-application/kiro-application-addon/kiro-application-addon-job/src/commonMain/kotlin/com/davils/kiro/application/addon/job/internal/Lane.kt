@@ -20,7 +20,6 @@ import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kiro.application.addon.job.JobsConfiguration
 import com.davils.kron.core.JobEvent
-import com.davils.kron.core.JobRun
 import com.davils.kron.core.JobStore
 import com.davils.kron.core.Scheduler
 import com.davils.kron.core.logTo
@@ -32,16 +31,22 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZone
+import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import com.davils.kollect.core.health.HealthStatus as KollectStatus
 
 internal class Lane private constructor(val scheduler: Scheduler, private val scope: CoroutineScope) {
+    @Volatile
+    private var isClosing: Boolean = false
+
+    val isCut: Boolean get() = isClosing || !scope.isActive
+
     fun follow(block: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = block)
 
     suspend fun health(): HealthStatus = when (scheduler.check().status) {
@@ -59,6 +64,7 @@ internal class Lane private constructor(val scheduler: Scheduler, private val sc
     }
 
     suspend fun close() {
+        isClosing = true
         withContext(NonCancellable) {
             scheduler.close()
             scope.cancel()
@@ -81,7 +87,7 @@ internal class Lane private constructor(val scheduler: Scheduler, private val sc
             zone: TimeZone,
             name: String,
             store: JobStore,
-            onRun: (JobRun) -> Unit,
+            onEvent: (JobEvent) -> Unit,
         ): Lane {
             val parent = context.scope.coroutineContext
             val scope = CoroutineScope(parent + SupervisorJob(parent[Job]))
@@ -102,8 +108,7 @@ internal class Lane private constructor(val scheduler: Scheduler, private val sc
             val _ = opened.logTo(context.logger, scope)
             val _ = opened.reportFailures(context.failures, scope)
             val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-                val finished = opened.events.filterIsInstance<JobEvent.Finished>()
-                finished.collect { event -> onRun(event.run) }
+                opened.events.collect { event -> onEvent(event) }
             }
             return Lane(opened, scope)
         }

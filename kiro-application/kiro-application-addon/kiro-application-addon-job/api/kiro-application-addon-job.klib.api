@@ -228,6 +228,13 @@ sealed class com.davils.kiro.application.addon.job/JobsEvent : com.davils.konfet
     open fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.job/JobsEvent.hashCode|hashCode(){}[0]
     open fun toString(): kotlin/String // com.davils.kiro.application.addon.job/JobsEvent.toString|toString(){}[0]
 
+    final class CutOff : com.davils.kiro.application.addon.job/JobsEvent { // com.davils.kiro.application.addon.job/JobsEvent.CutOff|null[0]
+        final val id // com.davils.kiro.application.addon.job/JobsEvent.CutOff.id|{}id[0]
+            final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobsEvent.CutOff.id.<get-id>|<get-id>(){}[0]
+        final val isRepeated // com.davils.kiro.application.addon.job/JobsEvent.CutOff.isRepeated|{}isRepeated[0]
+            final fun <get-isRepeated>(): kotlin/Boolean // com.davils.kiro.application.addon.job/JobsEvent.CutOff.isRepeated.<get-isRepeated>|<get-isRepeated>(){}[0]
+    }
+
     final class Disabled : com.davils.kiro.application.addon.job/JobsEvent { // com.davils.kiro.application.addon.job/JobsEvent.Disabled|null[0]
         final val id // com.davils.kiro.application.addon.job/JobsEvent.Disabled.id|{}id[0]
             final fun <get-id>(): com.davils.kron.core/JobId // com.davils.kiro.application.addon.job/JobsEvent.Disabled.id.<get-id>|<get-id>(){}[0]

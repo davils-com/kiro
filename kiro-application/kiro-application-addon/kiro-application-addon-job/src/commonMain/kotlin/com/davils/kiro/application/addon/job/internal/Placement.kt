@@ -19,7 +19,15 @@ package com.davils.kiro.application.addon.job.internal
 import com.davils.kron.core.ScheduledJob
 import kotlinx.coroutines.Job
 
-internal class Placement(val job: ScheduledJob, val override: JobOverride, private val follower: Job) {
+internal class Placement(
+    val job: ScheduledJob,
+    val ticket: RunTicket,
+    val override: JobOverride,
+    private val follower: Job,
+) {
+    fun overriddenBy(next: JobOverride): Placement =
+        Placement(job = job, ticket = ticket, override = next, follower = follower)
+
     fun detach() {
         follower.cancel()
     }

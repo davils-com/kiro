@@ -17,10 +17,12 @@
 package com.davils.kiro.application.addon.job.internal
 
 import com.davils.katalog.core.FileSystem
+import com.davils.katalog.core.file.FileAttributes
 import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.FileLock
 import com.davils.katalog.core.file.FileResult
 import com.davils.katalog.core.file.WriteMode
+import com.davils.katalog.core.file.getOrNull
 import com.davils.katalog.core.write
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -29,16 +31,18 @@ import kotlin.time.Duration
 
 internal class Exclusivity(private val files: FileSystem) {
     private var lock: FileLock? = null
+    private var stamp: FileAttributes? = null
 
-    val isHeld: Boolean get() = lock?.isHeld == true
+    suspend fun isKept(): Boolean {
+        val isHeld = lock?.isHeld == true
+        return isHeld && isUnchanged(files.stat(Places.guard))
+    }
 
     suspend fun attempt(): Attempt {
         val unprepared = preparationFailure()
         if (unprepared != null) return Attempt.Broken(unprepared)
-        return when (val acquired = files.lock(path = Places.guard, timeout = Duration.ZERO)) {
-            is FileResult.Success -> held(acquired.value)
-            is FileResult.Failure -> attemptOf(acquired.failure)
-        }
+        val before = files.stat(Places.guard).getOrNull()
+        return withContext(NonCancellable) { taken(before) }
     }
 
     suspend fun release() {
@@ -46,6 +50,12 @@ internal class Exclusivity(private val files: FileSystem) {
         lock = null
         withContext(NonCancellable) { held?.release() }
     }
+
+    private suspend fun taken(before: FileAttributes?): Attempt =
+        when (val acquired = files.lock(path = Places.guard, timeout = Duration.ZERO)) {
+            is FileResult.Success -> held(acquired.value, before)
+            is FileResult.Failure -> attemptOf(acquired.failure)
+        }
 
     private suspend fun preparationFailure(): FileFailure? {
         val created = files.createDirectory(Places.directory)
@@ -55,9 +65,22 @@ internal class Exclusivity(private val files: FileSystem) {
         return failure.takeUnless { found -> found == FileFailure.AlreadyExists }
     }
 
-    private fun held(acquired: FileLock): Attempt {
+    private suspend fun held(acquired: FileLock, before: FileAttributes?): Attempt {
         lock = acquired
-        return Attempt.Acquired
+        stamp = before
+        if (isUnchanged(files.stat(Places.guard))) return Attempt.Acquired
+        release()
+        return Attempt.Busy
+    }
+
+    private fun isUnchanged(found: FileResult<FileAttributes>): Boolean = when (found) {
+        is FileResult.Success -> isSame(found = found.value, known = stamp)
+        is FileResult.Failure -> found.failure != FileFailure.NotFound
+    }
+
+    private fun isSame(found: FileAttributes, known: FileAttributes?): Boolean {
+        val isNew = known?.createdAt != found.createdAt || known?.modifiedAt != found.modifiedAt
+        return known == null || !isNew
     }
 
     private fun attemptOf(failure: FileFailure): Attempt {
