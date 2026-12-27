@@ -38,6 +38,11 @@ private const val ID: String = "com.davils.kiro.config"
  *   may have several, because it has profiles, lies in a directory of its own, such as `server/server.yaml` and
  *   `server/server.production.yaml`. When that changes, the text of the user moves along; when both are there, the
  *   application does not start.
+ * - **Places of an administrator.** The shared defaults and the policy have the same names below `system://` and
+ *   `policy://`, such as `policy://server/server.yaml` for a configuration with profiles. One at the place the
+ *   configuration has with or without profiles, whichever is not its own, applies and is enforced all the same, but the
+ *   health is [degraded][com.davils.kaddon.core.health.HealthStatus.Degraded] and the log names the right place. Two
+ *   different ones refuse the start, two equal ones prepare an update.
  * - **Live.** A change of a text shows at once in the value of its configuration. A text that is not valid keeps the
  *   last good value, which the log and the health tell.
  * - **Start.** A text that is not valid refuses the start, unless the configuration falls back to its defaults; a

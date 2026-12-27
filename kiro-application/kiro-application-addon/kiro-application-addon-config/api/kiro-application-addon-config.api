@@ -57,8 +57,16 @@ public final class com/davils/kiro/application/addon/config/ConfigExtensionsKt {
 	public static final fun getConfigurations ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
 
+public final class com/davils/kiro/application/addon/config/ConfigFollowingKt {
+	public static final fun follow (Lcom/davils/konfig/store/Config;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class com/davils/kiro/application/addon/config/ConfigKt {
 	public static final fun getConfig ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kiro/application/addon/config/ConfigReloadingKt {
+	public static final fun reloadAll (Lcom/davils/kiro/application/addon/config/Configs;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class com/davils/kiro/application/addon/config/Configs {

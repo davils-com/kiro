@@ -41,6 +41,14 @@ internal class OpenConfigs(override val profiles: List<String>) : Configs {
         return found?.getOrNull()
     }
 
+    fun openOf(id: String): Config<*>? = opened.value[id]?.getOrNull()
+
+    fun isFailing(resource: String): Boolean {
+        val failing = all.filter { config -> config.isDegraded }
+        val ids = failing.map { config -> config.definition.id }
+        return ids.any { id -> resource.startsWith("$id.") || resource.startsWith("$id/") }
+    }
+
     override fun <T> find(definition: ConfigDefinition<T>): Config<T>? {
         val config = opened.value[definition.id]?.getOrNull() ?: return null
         return typed(config, definition)

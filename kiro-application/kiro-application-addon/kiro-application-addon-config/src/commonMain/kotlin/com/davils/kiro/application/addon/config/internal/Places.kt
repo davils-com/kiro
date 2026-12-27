@@ -22,25 +22,20 @@ import com.davils.katalog.core.file.getOrNull
 import com.davils.katalog.core.file.getOrThrow
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.path.Scheme
+import com.davils.katalog.core.readText
 import com.davils.kiro.application.addon.config.ConfigDeclaration
 
 private const val EXTENSION: String = ".yaml"
 
 internal class Places(private val files: FileSystem, private val hasProfiles: Boolean, private val log: ConfigLog) {
-    val shared: List<Path>
-        get() {
-            val mounted = listOf(SYSTEM, POLICY).filter { scheme -> files.mount(Scheme.of(scheme)) != null }
-            return mounted.map { scheme -> Path.parse("$scheme://") }
-        }
+    private val mounted: List<String>
+        get() = listOf(SYSTEM, POLICY).filter { scheme -> files.mount(Scheme.of(scheme)) != null }
 
-    val hasSystem: Boolean get() = files.mount(Scheme.of(SYSTEM)) != null
+    val shared: List<Path> get() = mounted.map { scheme -> Path.parse("$scheme://") }
 
-    val hasPolicy: Boolean get() = files.mount(Scheme.of(POLICY)) != null
+    val hasSystem: Boolean get() = SYSTEM in mounted
 
-    suspend fun isEnforcing(): Boolean {
-        val isFound = files.exists(Path.parse("$POLICY://")).getOrNull()
-        return hasPolicy && isFound == true
-    }
+    val hasPolicy: Boolean get() = POLICY in mounted
 
     fun of(declaration: ConfigDeclaration<*>): String {
         val id = declaration.definition.id
@@ -48,10 +43,39 @@ internal class Places(private val files: FileSystem, private val hasProfiles: Bo
         return folded(id).takeIf { isFoldered } ?: flat(id)
     }
 
+    fun otherOf(declaration: ConfigDeclaration<*>): String {
+        val id = declaration.definition.id
+        return listOf(flat(id), folded(id)).single { candidate -> candidate != of(declaration) }
+    }
+
+    fun namesOf(declaration: ConfigDeclaration<*>, profiles: List<String>): TextNames {
+        val endings = endingsOf(declaration, profiles)
+        val places = listOf(of(declaration), otherOf(declaration))
+        val shared = mounted.flatMap { scheme -> places.map { place -> "$scheme://$place" } }
+        return TextNames(
+            ofUser = endings.map { ending -> of(declaration).named(ending) }.toSet(),
+            shared = shared.flatMap { place -> endings.map { ending -> place.named(ending) } }.toSet(),
+        )
+    }
+
+    suspend fun compare(declaration: ConfigDeclaration<*>, profiles: List<String>) {
+        val names = endingsOf(declaration, profiles)
+        mounted.forEach { scheme ->
+            val place = "$scheme://${of(declaration)}"
+            val other = "$scheme://${otherOf(declaration)}"
+            names.forEach { name ->
+                val isDifferent = isDifferent(place = place.named(name), other = other.named(name))
+                check(!isDifferent) {
+                    "The configuration ${declaration.definition.id} has different texts at $place and $other"
+                }
+            }
+        }
+    }
+
     suspend fun settle(declaration: ConfigDeclaration<*>) {
         val id = declaration.definition.id
         val place = of(declaration)
-        val former = listOf(flat(id), folded(id)).single { candidate -> candidate != place }
+        val former = otherOf(declaration)
         val target = userPath(place)
         val source = userPath(former)
         if (!files.exists(source).getOrThrow()) return
@@ -62,6 +86,18 @@ internal class Places(private val files: FileSystem, private val hasProfiles: Bo
         val _ = files.move(source = source, target = target).getOrThrow()
         log.moved(id)
     }
+
+    private fun endingsOf(declaration: ConfigDeclaration<*>, profiles: List<String>): List<String> {
+        val active = profiles.takeIf { declaration.isProfiled }.orEmpty()
+        return listOf(EXTENSION) + active.map { profile -> ".$profile$EXTENSION" }
+    }
+
+    private suspend fun isDifferent(place: String, other: String): Boolean {
+        val texts = listOf(place, other).mapNotNull { path -> files.readText(Path.parse(path)).getOrNull() }
+        return texts.distinct().size > 1
+    }
+
+    private fun String.named(name: String): String = removeSuffix(EXTENSION) + name
 
     private fun userPath(resource: String): Path = Path.parse("$CONFIG://$resource")
 

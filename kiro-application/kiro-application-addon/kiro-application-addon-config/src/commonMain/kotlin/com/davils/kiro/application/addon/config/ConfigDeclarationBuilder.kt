@@ -49,7 +49,8 @@ public class ConfigDeclarationBuilder<T> internal constructor(
 
     /**
      * Whether the active profiles apply; `true` by default. It decides the place as well: a configuration with profiles
-     * lies in a directory of its own once the application declares profiles.
+     * lies in a directory of its own once the application declares profiles, and so does the policy of an administrator
+     * for it, such as `policy://server/server.yaml`.
      *
      * @since 1.0.0
      */

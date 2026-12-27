@@ -39,6 +39,22 @@ internal class ConfigLog(private val logger: Logger) {
         }
     }
 
+    fun misplaced(configuration: String, place: String, found: String) {
+        write(LogLevel.Warn) {
+            field(name = CONFIGURATION, value = configuration)
+            field(name = "place", value = place)
+            field(name = "found", value = found)
+            "A text of an administrator is not where the configuration reads it from"
+        }
+    }
+
+    fun held(configuration: String) {
+        write(LogLevel.Warn) {
+            field(name = CONFIGURATION, value = configuration)
+            "A text of the user is not valid, so its last valid one stays in force below the policy"
+        }
+    }
+
     fun waiting(configuration: String, values: Int) {
         write(LogLevel.Info) {
             field(name = CONFIGURATION, value = configuration)
