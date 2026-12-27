@@ -20,6 +20,7 @@ package com.davils.kiro.application.addon.desktop.notification
 
 import com.davils.kiro.application.addon.desktop.Limits
 import com.davils.kiro.application.addon.desktop.fixture.HeldHosts
+import com.davils.kiro.application.addon.desktop.fixture.LateDispatcher
 import com.davils.kiro.application.addon.desktop.fixture.PatientHosts
 import com.davils.kiro.application.addon.desktop.fixture.notificationTest
 import com.davils.kiro.translation.core.message.Message
@@ -164,6 +165,21 @@ class NotificationsTest : FunSpec({
             held.overlapping.value shouldBe false
             mock.isClosed shouldBe true
             mock.withdrawn shouldBe listOf(EXPORT)
+        }
+
+        test("is taken back as well when its sender only hears of it after the end") {
+            val host = NotificationHostMock()
+            notificationTest(host = host) {
+                val late = LateDispatcher { host.shown.isNotEmpty() }
+                withTimeout(WAIT) {
+                    val sending = async(late) { notifications.send(export(mutableListOf())).isSuccess }
+                    eventually(WAIT) { host.shown.size shouldBe 1 }
+                    val _ = application.stop()
+                    late.release()
+                    sending.await() shouldBe true
+                }
+            }
+            host.withdrawn shouldBe listOf(EXPORT)
         }
 
         test("with actions is taken back when the application ends") {

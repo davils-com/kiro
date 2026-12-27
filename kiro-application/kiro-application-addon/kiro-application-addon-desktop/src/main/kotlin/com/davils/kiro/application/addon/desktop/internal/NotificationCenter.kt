@@ -181,12 +181,16 @@ internal class NotificationCenter(
 
     private suspend fun taken(host: NotificationHost, spec: NotificationSpec, notification: Notification): Boolean? {
         clicks.announce(id = spec.id, notification = notification)
-        var isShown: Boolean? = null
         try {
-            isShown = gate.enter { host.show(spec) }
+            return gate.enter { settled(host, spec) }
         } finally {
-            clicks.settle(id = spec.id, isShown = isShown == true)
+            clicks.dismiss(spec.id)
         }
+    }
+
+    private suspend fun settled(host: NotificationHost, spec: NotificationSpec): Boolean {
+        val isShown = host.show(spec)
+        clicks.settle(id = spec.id, isShown = isShown)
         return isShown
     }
 

@@ -60,6 +60,12 @@ internal class NotificationClicks(private val telemetry: NotificationTelemetry) 
     }
 
     @Synchronized
+    fun dismiss(id: String) {
+        val isOpen = coming?.first == id
+        if (isOpen) settle(id = id, isShown = false)
+    }
+
+    @Synchronized
     fun forget(id: String, notification: Notification): Boolean {
         val isReplaced = coming?.first == id
         return expected.remove(id, notification) && !isReplaced
