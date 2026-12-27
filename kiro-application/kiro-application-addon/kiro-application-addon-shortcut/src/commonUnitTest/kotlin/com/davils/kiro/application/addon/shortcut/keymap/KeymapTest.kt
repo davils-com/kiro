@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.shortcut.fixture.actionOf
 import com.davils.kiro.application.addon.shortcut.fixture.keys
 import com.davils.kiro.application.addon.shortcut.key.KeyPlatform
 import com.davils.kiro.application.addon.shortcut.keymap
+import com.davils.kiro.application.addon.shortcut.keymap.internal.VolatileStore
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -138,9 +139,24 @@ class KeymapTest : FunSpec({
                 override suspend fun change(action: String, bindings: List<String>?): Boolean = error("broken")
             }
             val map = shown()
-            map.impl.keepIn(failing)
+            map.impl.keepIn { failing }
             map.rebind(save, listOf(keys(FREE))) shouldBe RebindResult.NotStored
             map.bindingsOf(save) shouldBe listOf(keys(SAVE_KEYS))
+        }
+
+        test("counts in the store that is there now, whichever a late round refreshes for") {
+            val former = VolatileStore()
+            val present = VolatileStore()
+            val kept = MutableStateFlow<ShortcutStore>(former)
+            val map = shown()
+            map.impl.keepIn(kept::value)
+            present.change(action = save.id, bindings = listOf(FREE)) shouldBe true
+            kept.value = present
+            map.impl.refresh()
+            map.bindingsOf(save) shouldBe listOf(keys(FREE))
+            former.change(action = save.id, bindings = listOf(OPEN_KEYS)) shouldBe true
+            map.impl.refresh()
+            map.bindingsOf(save) shouldBe listOf(keys(FREE))
         }
 
         test("needs an action of the keymap") {

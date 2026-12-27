@@ -40,11 +40,11 @@ internal class KeymapImpl(
     actions: List<ShortcutAction>,
     override val platform: KeyPlatform,
     val runner: ActionRunner,
-    store: ShortcutStore,
+    store: () -> ShortcutStore,
 ) : Keymap {
     private val resolver: KeymapResolver = KeymapResolver(platform)
-    private val storing: MutableStateFlow<ShortcutStore> = MutableStateFlow(store)
-    private val state: MutableStateFlow<KeymapState> = MutableStateFlow(begun(actions, store))
+    private val storing: MutableStateFlow<() -> ShortcutStore> = MutableStateFlow(store)
+    private val state: MutableStateFlow<KeymapState> = MutableStateFlow(begun(actions, store()))
     private val shownActions: MutableStateFlow<List<ShortcutAction>> = MutableStateFlow(emptyList())
     private val shownFindings: MutableStateFlow<List<KeymapFinding>> = MutableStateFlow(emptyList())
     private val shownRevision: MutableStateFlow<Long> = MutableStateFlow(0L)
@@ -107,10 +107,10 @@ internal class KeymapImpl(
     }
 
     fun refresh() {
-        change { inputs -> inputs.copy(overrides = storing.value.overrides.value) }
+        change { inputs -> inputs.copy(overrides = storing.value().overrides.value) }
     }
 
-    fun keepIn(store: ShortcutStore) {
+    fun keepIn(store: () -> ShortcutStore) {
         storing.value = store
         refresh()
     }
@@ -139,7 +139,7 @@ internal class KeymapImpl(
     }
 
     private suspend fun stored(action: ShortcutAction, texts: List<String>?): RebindResult {
-        val store = storing.value
+        val store = storing.value()
         val kept = attempted { store.change(action = action.id, bindings = texts) }
         kept.onFailure { cause -> runner.observer.failed(call = STORE, cause = cause) }
         if (kept.getOrNull() != true) return RebindResult.NotStored

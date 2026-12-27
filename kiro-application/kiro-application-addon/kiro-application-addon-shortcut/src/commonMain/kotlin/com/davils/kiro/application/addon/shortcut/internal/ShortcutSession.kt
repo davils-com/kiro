@@ -62,7 +62,7 @@ internal class ShortcutSession(
         actions = configuration.actions,
         platform = KeyPlatform.current(),
         runner = runner,
-        store = store.current,
+        store = store::current,
     )
 
     fun begin() {
@@ -70,21 +70,21 @@ internal class ShortcutSession(
             found = actions.values.value.map { extension -> extension.value },
             handled = handlings.values.value.map { extension -> extension.value },
         )
-        keymap.keepIn(store.current)
+        keymap.refresh()
         val changes = combine(actions.values, handlings.values) { found, handled ->
             found.map { extension -> extension.value } to handled.map { extension -> extension.value }
         }
         val _ = scope.launch { changes.collect { [found, handled] -> contributed(found = found, handled = handled) } }
         val _ = scope.launch {
             store.values.collectLatest { found ->
-                keymap.keepIn(found)
+                keymap.refresh()
                 found.overrides.collect { _ -> keymap.refresh() }
             }
         }
     }
 
     fun watch() {
-        keymap.keepIn(store.current)
+        keymap.refresh()
         val _ = scope.launch {
             keymap.findings.collectLatest { findings ->
                 delay(SETTLING)

@@ -528,7 +528,7 @@ class ShortcutHostTest : FunSpec({
                 override suspend fun change(action: String, bindings: List<String>?): Boolean = false
             }
             bench({ log -> handle(all) { log += ALL } }) {
-                keymap.impl.keepIn(endless)
+                keymap.impl.keepIn { endless }
                 show {}
                 primary(Key.K)
                 mainClock.advanceTimeBy(MINUTES)

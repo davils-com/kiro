@@ -46,11 +46,12 @@ public fun keymap(
     val configuration = builder.build()
     val runner = ActionRunner(principal = configuration.principal, observer = KeymapObserver.NONE)
     runner.handle(handlingsIn(scope = scope, handlings = configuration.handlings))
+    val store = VolatileStore()
     return KeymapImpl(
         actions = configuration.actions,
         platform = platform,
         runner = runner,
-        store = VolatileStore(),
+        store = { store },
     )
 }
 
