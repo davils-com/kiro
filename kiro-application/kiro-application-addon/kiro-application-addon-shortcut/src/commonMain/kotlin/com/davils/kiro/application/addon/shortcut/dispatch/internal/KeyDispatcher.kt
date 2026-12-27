@@ -58,10 +58,20 @@ internal class KeyDispatcher(
         if (!level.isLayerRoot) return false
         follow(event)
         if (pending?.run { this.level.layer !== level.layer } == true) cancel()
-        val stroke = strokeOf(event).takeIf { isPress(event) }
-        val begun = pending.takeIf { isPress(event) }
-        val isContinued = begun?.let { keys -> advance(begun = keys, stroke = stroke, event = event) }
-        return isContinued ?: stroke?.let { found -> preempt(stroke = found, event = event, level = level) } ?: false
+        return isPress(event) && pressed(event = event, level = level)
+    }
+
+    private fun pressed(event: KeyEvent, level: ShortcutLevel): Boolean {
+        val stroke = strokeOf(event)
+        val isPreempted = stroke?.let { found -> preempt(stroke = found, event = event, level = level) } == true
+        if (isPreempted) cancel()
+        return isPreempted || continued(stroke = stroke, event = event)
+    }
+
+    fun press(stroke: Stroke, level: ShortcutLevel): Boolean {
+        val isTaken = !keymap.paused.value && preempt(stroke = stroke, event = null, level = level)
+        if (isTaken) cancel()
+        return isTaken
     }
 
     fun handle(event: KeyEvent, level: ShortcutLevel): Boolean {
@@ -71,7 +81,7 @@ internal class KeyDispatcher(
         val strokes = listOf(stroke)
         val isLeft = isText || isClaimed(strokes)
         val found = matchAt(level = level, strokes = strokes).takeUnless { isLeft }
-        return apply(found = found, strokes = strokes, event = event)
+        return apply(found = found, strokes = strokes, event = event, level = level)
     }
 
     fun startableAt(level: ShortcutLevel): List<ShortcutAction> {
@@ -107,7 +117,15 @@ internal class KeyDispatcher(
         repeated = event.nativeKeyEvent.takeIf { repetitionOf(event) ?: isHeld }
     }
 
-    private fun preempt(stroke: Stroke, event: KeyEvent, level: ShortcutLevel): Boolean {
+    private fun continued(stroke: Stroke?, event: KeyEvent): Boolean {
+        val begun = pending ?: return false
+        if (!isRepetition(event)) advance(begun = begun, stroke = stroke, event = event)
+        return true
+    }
+
+    private fun isRepetition(event: KeyEvent): Boolean = event.nativeKeyEvent === repeated
+
+    private fun preempt(stroke: Stroke, event: KeyEvent?, level: ShortcutLevel): Boolean {
         val strokes = listOf(stroke)
         val match = keymap.resolved.matchOf(context = null, strokes = strokes).takeUnless { isClaimed(strokes) }
         val found = (match as? KeyMatch.Found)?.run { action }
@@ -138,22 +156,26 @@ internal class KeyDispatcher(
         return match.takeIf { isReachable } ?: KeyMatch.None
     }
 
-    private fun apply(found: LevelMatch?, strokes: List<Stroke>, event: KeyEvent): Boolean {
+    private fun apply(found: LevelMatch?, strokes: List<Stroke>, event: KeyEvent, level: ShortcutLevel): Boolean {
         val place = found ?: return false
         return when (val match = place.match) {
             is KeyMatch.Found -> start(action = match.action, level = place.level, event = event)
-            is KeyMatch.Begun -> begin(strokes = strokes, level = place.level, actions = match.actions)
+            is KeyMatch.Begun -> begin(PendingKeys(strokes, level, possible(match, place.level)), event)
             KeyMatch.None -> false
         }
     }
 
-    private fun begin(strokes: List<Stroke>, level: ShortcutLevel, actions: List<ShortcutAction>): Boolean {
-        val possible = actions.filter { action -> isHandled(action = action, level = level) }
-        if (possible.isEmpty()) return false
+    private fun possible(match: KeyMatch.Begun, level: ShortcutLevel): List<ShortcutAction> =
+        match.actions.filter { action -> isHandled(action = action, level = level) }
+
+    private fun begin(keys: PendingKeys, event: KeyEvent): Boolean {
+        val isPossible = keys.actions.isNotEmpty()
+        if (!isPossible || isRepetition(event)) return isPossible
         waiting?.cancel()
-        pending = PendingKeys(strokes = strokes, level = level, actions = possible)
+        pending = keys
         val timeout = keymap.resolved.sequenceTimeout
-        waiting = scope.launch { expire(timeout) }.takeIf { timeout.isPositive() }
+        waiting = null
+        if (timeout.isPositive()) waiting = scope.launch { expire(timeout) }
         return true
     }
 
@@ -162,23 +184,22 @@ internal class KeyDispatcher(
         pending = null
     }
 
-    private fun advance(begun: PendingKeys, stroke: Stroke?, event: KeyEvent): Boolean {
+    private fun advance(begun: PendingKeys, stroke: Stroke?, event: KeyEvent) {
         cancel()
-        val strokes = begun.strokes + (stroke ?: return true)
+        val strokes = begun.strokes + (stroke ?: return)
         val levels = begun.level.layerPath.asSequence()
         val found = levels.firstNotNullOfOrNull { level -> matchAt(level = level, strokes = strokes) }
-        val _ = apply(found = found, strokes = strokes, event = event)
-        return true
+        val _ = apply(found = found, strokes = strokes, event = event, level = begun.level)
     }
 
-    private fun start(action: ShortcutAction, level: ShortcutLevel, event: KeyEvent): Boolean {
+    private fun start(action: ShortcutAction, level: ShortcutLevel, event: KeyEvent?): Boolean {
         val composed = level.handlerOf(action)
         val global = keymap.runner.handlingOf(action).takeIf { action.context == null }
         val scope = composed?.scope ?: global?.scope ?: return false
-        val isRepetition = event.nativeKeyEvent === repeated && !action.isRepeatable
+        val isIgnored = event?.let(::isRepetition) == true && !action.isRepeatable
         val trigger = composed?.let { handler -> suspend { handler.run() } } ?: global?.run { onTrigger }
         val run = trigger?.let { block -> ActionRun(action = action, owner = composed ?: action, onTrigger = block) }
-        run?.takeUnless { isRepetition }?.let { found -> keymap.runner.run(run = found, scope = scope) }
+        run?.takeUnless { isIgnored }?.let { found -> keymap.runner.run(run = found, scope = scope) }
         return true
     }
 

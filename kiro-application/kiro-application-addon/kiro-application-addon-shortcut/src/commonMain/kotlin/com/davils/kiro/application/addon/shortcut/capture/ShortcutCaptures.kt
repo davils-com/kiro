@@ -23,8 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import com.davils.kiro.application.addon.shortcut.capture.internal.CaptureElement
 import com.davils.kiro.application.addon.shortcut.dispatch.LocalKeymap
 import com.davils.kiro.application.addon.shortcut.key.KeyModifier
 import com.davils.kiro.application.addon.shortcut.key.KeyPlatform
@@ -52,7 +52,8 @@ public fun rememberShortcutCapture(): ShortcutCapture {
 }
 
 /**
- * Hands the keys that go to this element to [capture] while it records. Escape ends the recording.
+ * Hands the keys that go to this element to [capture] while it records. Escape ends the recording, and so does leaving
+ * the element, with the Tab key, with the mouse or in any other way.
  *
  * @param capture the capture.
  * @param platform the platform, which decides the key that is recorded as the primary modifier.
@@ -62,13 +63,14 @@ public fun rememberShortcutCapture(): ShortcutCapture {
 public fun Modifier.shortcutCapture(
     capture: ShortcutCapture,
     platform: KeyPlatform = KeyPlatform.current(),
-): Modifier = onPreviewKeyEvent { event -> capture.take(event = event, platform = platform) }
+): Modifier = this then CaptureElement(capture = capture, platform = platform)
 
-private fun ShortcutCapture.take(event: KeyEvent, platform: KeyPlatform): Boolean {
+internal fun ShortcutCapture.take(event: KeyEvent, platform: KeyPlatform): Boolean {
+    val isRepeated = isRepeated(event)
     val stroke = strokeOf(event)
     val isLeft = !isRecording || stroke?.isTraversal == true
     if (isLeft) return false
-    val isPress = event.type == KeyEventType.KeyDown && !isModifier(event.key)
+    val isPress = event.type == KeyEventType.KeyDown && !isModifier(event.key) && !isRepeated
     if (isPress) stroke?.let { pressed -> take(stroke = pressed, platform = platform) }
     return true
 }

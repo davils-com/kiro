@@ -251,9 +251,71 @@ class KeymapResolverTest : FunSpec({
             enforced.startedBy(STOP_KEYS) shouldBe SAVE
         }
 
+        test("keeps its keys inside a context too, also when the context is described with them") {
+            val local = actionOf(EDITOR_SAVE, FREE, context = Editor)
+            val changed = resolved(stop, local, changes = mapOf(EDITOR_SAVE to listOf(STOP_KEYS)))
+            changed.startedBy(STOP_KEYS, context = Editor.id) shouldBe null
+            changed.startedBy(STOP_KEYS) shouldBe STOP
+            changed.findings.single().kind shouldBe FindingKind.Overridden
+            changed.findings.single().rival shouldBe STOP
+            val described = resolved(stop, actionOf(EDITOR_SAVE, STOP_KEYS, context = Editor))
+            described.startedBy(STOP_KEYS, context = Editor.id) shouldBe null
+            described.kinds shouldBe listOf(FindingKind.Overridden)
+        }
+
+        test("gives way inside a context to a policy and to another protected action") {
+            val policy = resolved(
+                stop,
+                actionOf(EDITOR_SAVE, FREE, context = Editor),
+                changes = mapOf(EDITOR_SAVE to listOf(STOP_KEYS)),
+                enforced = setOf(EDITOR_SAVE),
+            )
+            policy.startedBy(STOP_KEYS, context = Editor.id) shouldBe EDITOR_SAVE
+            val local = actionOf(EDITOR_SAVE, STOP_KEYS, context = Editor) { isProtected = true }
+            val both = resolved(stop, local)
+            both.startedBy(STOP_KEYS, context = Editor.id) shouldBe EDITOR_SAVE
+            both.startedBy(STOP_KEYS) shouldBe STOP
+            both.kinds shouldBe listOf(FindingKind.Shadowed)
+        }
+
+        test("keeps its defaults against another protected action that is changed to them") {
+            val pump = actionOf(ONE, FREE) { isProtected = true }
+            val map = resolved(stop, pump, changes = mapOf(ONE to listOf(STOP_KEYS)))
+            map.startedBy(STOP_KEYS) shouldBe STOP
+            map.startedBy(FREE) shouldBe ONE
+            map.sources[ONE] shouldBe BindingSource.Default
+            map.kinds shouldContainExactlyInAnyOrder listOf(FindingKind.Overridden, FindingKind.Protected)
+        }
+
+        test("falls back to its defaults when two of them are changed to the same keys") {
+            val pump = actionOf(ONE, FREE) { isProtected = true }
+            val changes = mapOf(ONE to listOf(FIRST_KEY), STOP to listOf(FIRST_KEY), SAVE to listOf(FREE))
+            val map = resolved(stop, pump, save, changes = changes)
+            map.startedBy(FIRST_KEY) shouldBe null
+            map.startedBy(STOP_KEYS) shouldBe STOP
+            map.startedBy(FREE) shouldBe ONE
+            map.bindingsOf(SAVE).shouldBeEmpty()
+        }
+
         test("can be bound to other keys") {
             resolved(stop, changes = mapOf(STOP to listOf("F9"))).startedBy("F9") shouldBe STOP
         }
+    }
+
+    test("keys of a policy start their action in every context") {
+        val local = actionOf(EDITOR_SAVE, SAVE_KEYS, context = Editor)
+        val changes = mapOf(SAVE to listOf(FREE), EDITOR_SAVE to listOf(FREE))
+        val map = resolved(save, local, changes = changes, enforced = setOf(SAVE))
+        map.startedBy(FREE, context = Editor.id) shouldBe null
+        map.startedBy(FREE) shouldBe SAVE
+        map.findings.single() shouldBe KeymapFinding(
+            kind = FindingKind.Overridden,
+            action = EDITOR_SAVE,
+            rival = SAVE,
+            context = Editor.id,
+            binding = keys(FREE),
+            source = BindingSource.Changed,
+        )
     }
 
     context("what the store holds") {

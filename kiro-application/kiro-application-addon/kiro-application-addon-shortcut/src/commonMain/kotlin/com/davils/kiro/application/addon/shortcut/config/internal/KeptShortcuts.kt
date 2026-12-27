@@ -14,20 +14,25 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.shortcut.config.internal
 
 import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kiro.application.addon.config.follow
 import com.davils.kiro.application.addon.shortcut.config.ShortcutSettings
 import com.davils.kiro.application.addon.shortcut.key.KeySequence
 import com.davils.kiro.application.addon.shortcut.keymap.ShortcutOverrides
 import com.davils.kiro.application.addon.shortcut.keymap.ShortcutStore
 import com.davils.konfig.store.Config
 import com.davils.konfig.store.ConfigResult
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -45,7 +50,7 @@ internal class KeptShortcuts : ShortcutStore {
         check(broken.isEmpty()) { "The policy binds ${broken.size} shortcuts to keys that cannot be read" }
         kept.value = config
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            config.value.collect { settings -> current.value = overridesOf(config = config, settings = settings) }
+            config.follow { _ -> refresh(config) }
         }
     }
 
@@ -57,11 +62,15 @@ internal class KeptShortcuts : ShortcutStore {
             ShortcutSettings(bindings = changed, sequenceTimeoutMillis = settings.sequenceTimeoutMillis)
         }
         val isKept = result is ConfigResult.Applied || result == ConfigResult.Unchanged
-        if (isKept) current.value = overridesOf(config = config, settings = config.value.value)
+        if (isKept) refresh(config)
         return isKept
     }
 
     override fun toString(): String = "KeptShortcuts(${current.value})"
+
+    private fun refresh(config: Config<ShortcutSettings>) {
+        current.update { _ -> overridesOf(config = config, settings = config.value.value) }
+    }
 
     private fun overridesOf(config: Config<ShortcutSettings>, settings: ShortcutSettings): ShortcutOverrides {
         val enforced = settings.bindings.keys.filter { action -> config.isEnforced(JsonPointer.of(BINDINGS, action)) }

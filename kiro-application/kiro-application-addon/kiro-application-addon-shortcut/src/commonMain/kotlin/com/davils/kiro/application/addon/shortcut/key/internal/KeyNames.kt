@@ -126,6 +126,8 @@ internal object KeyNames {
 
     fun nameOf(key: Key): String? = keys[key]
 
+    fun keysOf(name: String): List<Key> = keys.filterValues { found -> found == name }.keys.toList()
+
     fun nameOf(character: Char): String? {
         val upper = character.uppercaseChar().toString()
         return upper.takeIf { text -> text in singles } ?: characters[character]

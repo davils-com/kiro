@@ -104,7 +104,7 @@ public sealed interface Keymap {
      * @param action the action.
      * @param bindings the bindings; empty takes the action off the keyboard.
      * @param isForced whether the change is made although [check] finds something. A protected action and a policy win
-     *   even then.
+     *   even then, and a protected action that would take the keys of another one is refused.
      * @return how it ended.
      * @since 1.0.0
      */

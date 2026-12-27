@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.shortcut.dispatch
 
 import androidx.compose.foundation.layout.Box
@@ -43,24 +45,39 @@ import com.davils.kiro.application.addon.shortcut.fixture.Listing
 import com.davils.kiro.application.addon.shortcut.fixture.actionOf
 import com.davils.kiro.application.addon.shortcut.fixture.keys
 import com.davils.kiro.application.addon.shortcut.key.KeyPlatform
+import com.davils.kiro.application.addon.shortcut.keymap.ShortcutOverrides
+import com.davils.kiro.application.addon.shortcut.keymap.ShortcutStore
+import com.davils.kiro.application.addon.shortcut.keymap.impl
 import com.davils.kiro.application.addon.shortcut.overview.PendingShortcut
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.dialog.Dialog
 import com.davils.kiro.ui.components.input.Input
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.ThemeProvider
+import com.davils.kiro.ui.core.focus.HostKey
+import com.davils.kiro.ui.core.focus.HostKeys
+import com.davils.kiro.ui.core.focus.LocalHostKeys
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.principal.Principal
 import com.davils.kore.core.principal.PrincipalKind
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlin.time.Duration
+
+private const val ALARM: String = "alarm"
 
 private const val LONG_WAIT: Long = 2_000L
 
 private const val HOLD: Long = 1_000L
+private const val REPEAT: Long = 50L
+private const val MINUTES: Long = 180_000L
 
 private const val CLOSE: String = "close"
 
@@ -91,6 +108,10 @@ private const val STOP: String = "stop"
 private const val STOP_KEYS: String = "F12"
 
 private const val ALL: String = "all"
+private const val ALL_KEYS: String = "Primary+K S"
+private const val EDITOR_ALL: String = "editor.all"
+
+private val isApple: Boolean = KeyPlatform.current().isApple
 
 private val save: ShortcutAction = actionOf("save", SAVE_KEYS)
 
@@ -255,6 +276,65 @@ class ShortcutHostTest : FunSpec({
         }
     }
 
+    context("a part that hides its keys from the window") {
+        val stop = actionOf(STOP, STOP_KEYS, SAVE_KEYS) { isPreemptive = true }
+        val f12 = HostKey(Key.F12)
+        val primaryS = HostKey(key = Key.S, isControlHeld = !isApple, isMetaHeld = isApple)
+
+        test("is told the keys that go first, follows a changed binding and starts them") {
+            val found = MutableStateFlow<HostKeys?>(null)
+            bench({ log ->
+                handle(stop) { log += STOP }
+                handle(actionOf("later", "F3")) { log += REMOVED }
+            }) {
+                show { found.value = LocalHostKeys.current }
+                val host = found.value.shouldNotBeNull()
+                runBlocking { host.keys.first() } shouldBe setOf(f12, primaryS)
+                host.press(f12) shouldBe true
+                waitForIdle()
+                host.press(HostKey(Key.F3)) shouldBe false
+                host.press(HostKey(Key.VolumeUp)) shouldBe false
+                runOnIdle { runBlocking { keymap.rebind(stop, listOf(keys("Primary+Alt+Shift+F2"))) } }
+                val changed = HostKey(
+                    key = Key.F2,
+                    isControlHeld = !isApple,
+                    isAltHeld = true,
+                    isShiftHeld = true,
+                    isMetaHeld = isApple,
+                )
+                runBlocking { host.keys.first() } shouldBe setOf(changed)
+                host.press(f12) shouldBe false
+                host.press(changed) shouldBe true
+                waitForIdle()
+                log shouldBe listOf(STOP, STOP)
+                "$host" shouldBe "PreemptiveKeys()"
+            }
+        }
+
+        test("starts in a dialog only what is meant for it") {
+            val inDialogs = actionOf(ALARM, "F9") {
+                isPreemptive = true
+                isAvailableInDialogs = true
+            }
+            val found = MutableStateFlow<HostKeys?>(null)
+            bench({ log ->
+                handle(stop) { log += STOP }
+                handle(inDialogs) { log += ALARM }
+            }) {
+                show {
+                    Dialog(open = true, onOpenChange = {}) {
+                        ShortcutLayer { ShortcutScope(Editor) { found.value = LocalHostKeys.current } }
+                    }
+                }
+                val host = found.value.shouldNotBeNull()
+                host.press(f12) shouldBe false
+                host.press(HostKey(Key.F9)) shouldBe true
+                waitForIdle()
+                log shouldBe listOf(ALARM)
+            }
+        }
+    }
+
     context("a dialog") {
         test("lets the whole application rest, but not its own scopes and what is meant for dialogs") {
             val stop = actionOf(STOP, STOP_KEYS) { isAvailableInDialogs = true }
@@ -284,7 +364,7 @@ class ShortcutHostTest : FunSpec({
     }
 
     context("a sequence") {
-        val all = actionOf("save.all", "Primary+K S")
+        val all = actionOf("save.all", ALL_KEYS)
         val none = actionOf("close.all", "Primary+K Primary+W")
 
         test("starts after its last key and shows what it waits for") {
@@ -354,7 +434,7 @@ class ShortcutHostTest : FunSpec({
         }
 
         test("ends when the focus leaves the context it began in") {
-            val local = actionOf("editor.all", "Primary+K S", context = Editor)
+            val local = actionOf(EDITOR_ALL, ALL_KEYS, context = Editor)
             bench {
                 show {
                     ShortcutScope(Editor) {
@@ -387,6 +467,108 @@ class ShortcutHostTest : FunSpec({
                 waitForIdle()
                 press(Key.S)
                 log.shouldBeEmpty()
+            }
+        }
+
+        test("ends for an action that goes first, which starts at once") {
+            val stop = actionOf(STOP, STOP_KEYS) {
+                isPreemptive = true
+                isAvailableInDialogs = true
+            }
+            var isOpen by mutableStateOf(false)
+            val local = actionOf(EDITOR_ALL, ALL_KEYS, context = Editor)
+            bench({ log ->
+                handle(all) { log += ALL }
+                handle(stop) { log += STOP }
+            }) {
+                show {
+                    PendingShortcut(Modifier.testTag(PENDING))
+                    Dialog(open = isOpen, onOpenChange = {}) {
+                        ShortcutLayer {
+                            ShortcutScope(Editor, isFocusTaken = true) {
+                                ShortcutHandler(local) { log += ALL }
+                                Button(onClick = {}) { Text(LABEL) }
+                            }
+                        }
+                    }
+                }
+                primary(Key.K)
+                press(Key.F12)
+                log shouldBe listOf(STOP)
+                onNodeWithTag(PENDING).assertDoesNotExist()
+                press(Key.S)
+                isOpen = true
+                waitForIdle()
+                primary(Key.K)
+                press(Key.F12)
+                press(Key.S)
+                log shouldBe listOf(STOP, STOP)
+            }
+        }
+
+        test("goes on when an action that goes first has no handler") {
+            val first = actionOf("first", STOP_KEYS) { isPreemptive = true }
+            val late = actionOf("late", "Primary+K F12")
+            bench({ log ->
+                actions(first)
+                handle(late) { log += "late" }
+            }) {
+                show {}
+                primary(Key.K)
+                press(Key.F12)
+                log shouldBe listOf("late")
+            }
+        }
+
+        test("waits without an end when its time is zero") {
+            val endless = object : ShortcutStore {
+                override val overrides: StateFlow<ShortcutOverrides> =
+                    MutableStateFlow(ShortcutOverrides(sequenceTimeout = Duration.ZERO))
+
+                override suspend fun change(action: String, bindings: List<String>?): Boolean = false
+            }
+            bench({ log -> handle(all) { log += ALL } }) {
+                keymap.impl.keepIn(endless)
+                show {}
+                primary(Key.K)
+                mainClock.advanceTimeBy(MINUTES)
+                waitForIdle()
+                press(Key.S)
+                log shouldBe listOf(ALL)
+            }
+        }
+
+        test("of the whole application works in a dialog when its action does") {
+            val lasting = actionOf("help.all", ALL_KEYS) { isAvailableInDialogs = true }
+            bench({ log -> handle(lasting) { log += ALL } }) {
+                show {
+                    Dialog(open = true, onOpenChange = {}) {
+                        ShortcutLayer { Button(onClick = {}, Modifier.testTag(INSIDE)) { Text(LABEL) } }
+                    }
+                }
+                onNodeWithTag(INSIDE).requestFocus()
+                primary(Key.K)
+                press(Key.S)
+                log shouldBe listOf(ALL)
+            }
+        }
+
+        test("counts its first key once, however long it is held") {
+            bench({ log -> handle(all) { log += ALL } }) {
+                show { PendingShortcut(Modifier.testTag(PENDING)) }
+                listOf(HOLD, HOLD + REPEAT).forEach { time ->
+                    focusedNode().performKeyInput {
+                        keyDown(PrimaryKey)
+                        keyDown(Key.K)
+                        advanceEventTime(time)
+                        keyUp(Key.K)
+                        keyUp(PrimaryKey)
+                    }
+                    waitForIdle()
+                    onNodeWithTag(PENDING).assertExists()
+                    press(Key.S)
+                }
+                log shouldBe listOf(ALL, ALL)
             }
         }
 

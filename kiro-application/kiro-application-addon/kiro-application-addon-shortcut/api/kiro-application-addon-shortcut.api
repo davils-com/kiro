@@ -207,12 +207,19 @@ public final class com/davils/kiro/application/addon/shortcut/dispatch/KeyClaims
 	public static final field $stable I
 	public fun <init> ()V
 	public final fun claim (Ljava/lang/Object;Ljava/util/Set;)V
+	public final fun cover (Ljava/lang/Object;)V
+	public final fun isCovered ()Z
 	public final fun release (Ljava/lang/Object;)V
 	public fun toString ()Ljava/lang/String;
+	public final fun uncover (Ljava/lang/Object;)V
 }
 
 public final class com/davils/kiro/application/addon/shortcut/dispatch/KeyClaimsKt {
 	public static final fun getLocalKeyClaims ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class com/davils/kiro/application/addon/shortcut/dispatch/KeyCoverKt {
+	public static final fun KeyCover (Landroidx/compose/runtime/Composer;I)V
 }
 
 public final class com/davils/kiro/application/addon/shortcut/dispatch/ShortcutHandlersKt {

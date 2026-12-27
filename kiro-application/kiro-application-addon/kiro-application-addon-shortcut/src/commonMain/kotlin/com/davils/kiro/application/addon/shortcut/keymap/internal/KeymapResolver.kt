@@ -20,7 +20,7 @@ import com.davils.kiro.application.addon.shortcut.Limits
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.internal.Names
 import com.davils.kiro.application.addon.shortcut.key.KeyPlatform
-import com.davils.kiro.application.addon.shortcut.key.internal.Stroke
+import com.davils.kiro.application.addon.shortcut.keymap.BindingSource
 import com.davils.kiro.application.addon.shortcut.keymap.FindingKind
 import com.davils.kiro.application.addon.shortcut.keymap.KeymapFinding
 import com.davils.kiro.application.addon.shortcut.keymap.ShortcutOverrides
@@ -36,15 +36,13 @@ internal class KeymapResolver(private val platform: KeyPlatform) {
         findings += unknownIn(known, overrides)
         val reader = BindingReader(platform = platform, overrides = overrides)
         val bound = known.associateWith { action -> reader.read(action = action, findings = findings) }
-        val candidates = bound.flatMap { [action, binding] -> candidatesOf(action = action, binding = binding) }
-        val groups = candidates.groupBy { candidate -> candidate.action.context }
-        val kept = groups.flatMap { [_, found] -> settled(candidates = found, findings = findings) }
-        val global = RivalIndex(kept.filter { candidate -> candidate.action.context == null })
-        kept.forEach { candidate -> findings += remarksOn(candidate = candidate, global = global) }
+        val won = wonBy(bound)
+        findings += won.findings
+        won.kept.forEach { candidate -> findings += remarksOn(candidate = candidate, global = won.global) }
         return ResolvedKeymap(
             actions = known,
-            candidates = kept,
-            sources = bound.entries.associate { [action, binding] -> action.id to binding.source },
+            candidates = won.kept,
+            sources = won.sources,
             findings = findings.distinct(),
             sequenceTimeout = overrides.sequenceTimeout,
         )
@@ -68,25 +66,32 @@ internal class KeymapResolver(private val platform: KeyPlatform) {
         }
     }
 
-    private fun candidatesOf(action: ShortcutAction, binding: BoundAction): List<Candidate> =
-        binding.bindings.map { sequence ->
-            Candidate(
-                action = action,
-                binding = sequence,
-                strokes = Stroke.of(sequence = sequence, platform = platform),
-                source = binding.source,
-            )
+    private fun wonBy(bound: Map<ShortcutAction, BoundAction>): KeptBindings {
+        val held = bound.toMutableMap()
+        val findings = mutableListOf<KeymapFinding>()
+        var contest = Contest(bound = held, platform = platform)
+        while (contest.deprived.isNotEmpty()) {
+            val deprived = contest.deprived
+            val ids = deprived.mapTo(HashSet()) { action -> action.id }
+            findings += contest.findings.filter { finding -> finding.action in ids }
+            deprived.forEach { action ->
+                val source = held[action]?.source ?: BindingSource.Default
+                findings += KeymapFinding(
+                    kind = FindingKind.Protected,
+                    action = action.id,
+                    context = action.context?.id,
+                    source = source,
+                )
+                held[action] = BoundAction(bindings = action.defaultsOn(platform), source = BindingSource.Default)
+            }
+            contest = Contest(bound = held, platform = platform)
         }
-
-    private fun settled(candidates: List<Candidate>, findings: MutableList<KeymapFinding>): List<Candidate> {
-        val index = RivalIndex(candidates)
-        return candidates.filter { candidate ->
-            val rival = index.strongestAgainst(candidate)
-            val isBeaten = rival != null && rival.weight >= candidate.weight
-            val kind = FindingKind.Ambiguous.takeIf { rival?.weight == candidate.weight } ?: FindingKind.Overridden
-            if (isBeaten) findings += candidate.finding(kind = kind, rival = rival)
-            !isBeaten
-        }
+        return KeptBindings(
+            kept = contest.kept,
+            global = contest.global,
+            sources = held.entries.associate { [action, binding] -> action.id to binding.source },
+            findings = findings + contest.findings,
+        )
     }
 
     private fun remarksOn(candidate: Candidate, global: RivalIndex): List<KeymapFinding> {

@@ -50,7 +50,11 @@ public class ShortcutActionBuilder internal constructor(
     /**
      * Whether the action gets its keys before the element with the focus, such as an emergency stop; `false` by
      * default, so that a text field keeps its keys. Only for an action of the whole application, with bindings that
-     * have a modifier or a function key.
+     * have a modifier or a function key. It starts also while a sequence has begun, which it ends.
+     *
+     * A web page that has the keyboard gives these keys up as well, on macOS, Linux and Windows. Only the frame of a
+     * page in a browser takes every key, so that no action starts there until the focus leaves it. Where an action must
+     * always be reachable, such as an emergency stop, give it a button beside the page as well.
      *
      * @since 1.0.0
      */
@@ -73,7 +77,8 @@ public class ShortcutActionBuilder internal constructor(
 
     /**
      * Whether the action must always have a binding: it can be bound to other keys but never to none, and another
-     * action never takes its keys away. `false` by default.
+     * action never takes its keys away, not even one of a context inside that context; only a policy does. Of two
+     * protected actions the one whose keys are its defaults keeps them. `false` by default.
      *
      * @since 1.0.0
      */

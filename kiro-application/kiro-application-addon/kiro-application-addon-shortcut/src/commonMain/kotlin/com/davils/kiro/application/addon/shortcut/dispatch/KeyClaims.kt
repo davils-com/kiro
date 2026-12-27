@@ -17,6 +17,8 @@
 package com.davils.kiro.application.addon.shortcut.dispatch
 
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.davils.kiro.application.addon.shortcut.key.KeyPlatform
 import com.davils.kiro.application.addon.shortcut.key.KeySequence
@@ -38,6 +40,36 @@ public val LocalKeyClaims: ProvidableCompositionLocal<KeyClaims?> = staticCompos
  */
 public class KeyClaims {
     private val claims: MutableMap<Any, Set<KeySequence>> = mutableMapOf()
+    private val covers: SnapshotStateList<Any> = mutableStateListOf()
+
+    /**
+     * Whether a dialog, a sheet or a question lies over the window, so that whoever carries out bindings outside of the
+     * [ShortcutHost] starts only the actions with `isAvailableInDialogs`. Read it in a composition to follow it.
+     *
+     * @since 1.0.0
+     */
+    public val isCovered: Boolean get() = covers.isNotEmpty()
+
+    /**
+     * Tells that [owner] lies over the window. A [ShortcutLayer] does it by itself.
+     *
+     * @param owner what lies over the window, by its identity.
+     * @since 1.0.0
+     */
+    public fun cover(owner: Any) {
+        uncover(owner)
+        covers += owner
+    }
+
+    /**
+     * Tells that [owner] no longer lies over the window.
+     *
+     * @param owner what lay over the window.
+     * @since 1.0.0
+     */
+    public fun uncover(owner: Any) {
+        val _ = covers.removeAll { cover -> cover === owner }
+    }
 
     /**
      * Claims [bindings] for [owner] in place of what it claimed before.

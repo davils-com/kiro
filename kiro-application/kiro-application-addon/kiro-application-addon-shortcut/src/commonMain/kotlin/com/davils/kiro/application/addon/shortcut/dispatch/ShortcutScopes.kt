@@ -64,6 +64,7 @@ public fun ShortcutScope(
  */
 @Composable
 public fun ShortcutLayer(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    KeyCover()
     Level(context = null, modifier = modifier, isFocusTaken = false, content = content)
 }
 

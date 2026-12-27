@@ -16,14 +16,20 @@
 
 package com.davils.kiro.application.addon.shortcut.capture
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
@@ -38,12 +44,16 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 
 private const val RECORDER: String = "recorder"
+private const val OTHER: String = "other"
+private const val SAVED: String = "saved"
+private const val HOLD: Long = 1_000L
 
-private val save: ShortcutAction = actionOf("save", "Primary+S")
+private const val SAVE_KEYS: String = "Primary+S"
+private val save: ShortcutAction = actionOf("save", SAVE_KEYS)
 
 @OptIn(ExperimentalTestApi::class)
-private fun recording(block: Bench.(ShortcutCapture) -> Unit) {
-    bench({ log -> handle(save) { log += "saved" } }) {
+private fun recording(shown: State<Boolean> = mutableStateOf(true), block: Bench.(ShortcutCapture) -> Unit) {
+    bench({ log -> handle(save) { log += SAVED } }) {
         val captures = mutableListOf<ShortcutCapture>()
         show {
             val capture = rememberShortcutCapture()
@@ -53,7 +63,8 @@ private fun recording(block: Bench.(ShortcutCapture) -> Unit) {
                 .size(10.dp)
                 .shortcutCapture(capture)
                 .focusable()
-            Box(recorder)
+            if (shown.value) Box(recorder)
+            Box(Modifier.testTag(OTHER).size(10.dp).clickable {})
         }
         onNodeWithTag(RECORDER).requestFocus()
         block(captures.first())
@@ -65,13 +76,13 @@ class ShortcutCaptureTest : FunSpec({
         recording { capture ->
             runOnIdle { capture.start() }
             primary(Key.S)
-            capture.recorded shouldBe keys("Primary+S")
+            capture.recorded shouldBe keys(SAVE_KEYS)
             primary(Key.K)
             capture.recorded shouldBe keys("Primary+S Primary+K")
             log.shouldBeEmpty()
             runOnIdle { capture.stop() }
             primary(Key.S)
-            log shouldBe listOf("saved")
+            log shouldBe listOf(SAVED)
             capture.recorded shouldBe keys("Primary+S Primary+K")
         }
     }
@@ -86,13 +97,65 @@ class ShortcutCaptureTest : FunSpec({
         }
     }
 
+    test("ends when the focus leaves the element, with a key, with the mouse or because the element is gone") {
+        val shown = mutableStateOf(true)
+        val leaving = listOf<Bench.() -> Unit>(
+            { press(Key.Tab) },
+            { onNodeWithTag(OTHER).performClick() },
+            { onNodeWithTag(OTHER).requestFocus() },
+            { shown.value = false },
+        )
+        recording(shown) { capture ->
+            leaving.forEachIndexed { index, leave ->
+                onNodeWithTag(RECORDER).requestFocus()
+                runOnIdle { capture.start() }
+                keymap.paused.value shouldBe true
+                leave()
+                waitForIdle()
+                capture.isRecording shouldBe false
+                keymap.paused.value shouldBe false
+                primary(Key.S)
+                log.size shouldBe index + 1
+            }
+        }
+    }
+
+    test("holds the shortcuts from when the element has the focus, also when it began before") {
+        recording { capture ->
+            onNodeWithTag(OTHER).requestFocus()
+            runOnIdle { capture.start() }
+            keymap.paused.value shouldBe false
+            onNodeWithTag(RECORDER).requestFocus()
+            waitForIdle()
+            keymap.paused.value shouldBe true
+            primary(Key.S)
+            capture.recorded shouldBe keys(SAVE_KEYS)
+            log.shouldBeEmpty()
+        }
+    }
+
+    test("records a key once, however long it is held") {
+        recording { capture ->
+            runOnIdle { capture.start() }
+            onNodeWithTag(RECORDER).performKeyInput {
+                keyDown(Key.F1)
+                advanceEventTime(HOLD)
+                keyUp(Key.F1)
+            }
+            waitForIdle()
+            capture.recorded shouldBe keys("F1")
+        }
+    }
+
     test("ends with Escape and lets the Tab key through") {
         recording { capture ->
             runOnIdle { capture.start() }
-            press(Key.Tab)
-            capture.recorded shouldBe null
             press(Key.Escape)
             capture.isRecording shouldBe false
+            capture.recorded shouldBe null
+            runOnIdle { capture.start() }
+            press(Key.Tab)
+            onNodeWithTag(OTHER).assertIsFocused()
             capture.recorded shouldBe null
         }
     }

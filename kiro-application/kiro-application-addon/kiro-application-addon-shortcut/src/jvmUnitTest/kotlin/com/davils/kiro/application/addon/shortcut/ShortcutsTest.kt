@@ -39,6 +39,7 @@ import com.davils.kiro.application.addon.shortcut.config.shortcuts
 import com.davils.kiro.application.addon.shortcut.dispatch.internal.ActionRun
 import com.davils.kiro.application.addon.shortcut.fixture.Editor
 import com.davils.kiro.application.addon.shortcut.fixture.Logged
+import com.davils.kiro.application.addon.shortcut.fixture.SlowStore
 import com.davils.kiro.application.addon.shortcut.fixture.actionOf
 import com.davils.kiro.application.addon.shortcut.fixture.keys
 import com.davils.kiro.application.addon.shortcut.fixture.scoped
@@ -241,6 +242,19 @@ class ShortcutsTest : FunSpec({
             }
         }
 
+        test("holds on when the addon of the settings goes away") {
+            enforced("bindings:\n  save: [F9]") { scope, shared ->
+                val root = folder()
+                val application = described(scope = scope, logged = Logged(), root = root, shared = shared).started()
+                application.host.unload(Config.id).failureOrNull() shouldBe null
+                eventually(5.seconds) { application.host.addons.find(Config) shouldBe null }
+
+                application.keymap.rebind(save, listOf(keys(FREE))) shouldBe RebindResult.Enforced
+                application.keymap.bindingsOf(save) shouldBe listOf(keys("F9"))
+                val _ = application.stop()
+            }
+        }
+
         test("refuses the start when a binding in it cannot be read") {
             enforced("bindings:\n  save: [Hyper+X]") { scope, shared ->
                 val application = described(scope = scope, logged = Logged(), root = folder(), shared = shared)
@@ -268,6 +282,26 @@ class ShortcutsTest : FunSpec({
             }
             logged.logger.records.joinToString { record -> "${record.message} ${record.fields}" } shouldNotContain
                 SECRET
+            val _ = application.stop()
+        }
+    }
+
+    test("bindings that are read early and told late do not replace newer ones") {
+        scoped { scope ->
+            val store = SlowStore()
+            val slow = createAddon(id = "com.acme.slow") {
+                extend(ShortcutStores, store)
+                start { store }
+            }
+            val application = testApplication(scope) {
+                kaddon {
+                    install(slow)
+                    install(Shortcuts) { actions(save, search) }
+                }
+            }
+            application.started().keymap.rebind(save, listOf(keys(FREE))) shouldBe RebindResult.Applied
+            store.deliver()
+            application.keymap.bindingsOf(save) shouldBe listOf(keys(FREE))
             val _ = application.stop()
         }
     }

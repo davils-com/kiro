@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.shortcut.keymap
 
 import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
+import com.davils.kiro.application.addon.shortcut.fixture.Editor
 import com.davils.kiro.application.addon.shortcut.fixture.actionOf
 import com.davils.kiro.application.addon.shortcut.fixture.keys
 import com.davils.kiro.application.addon.shortcut.key.KeyPlatform
@@ -106,6 +107,28 @@ class KeymapTest : FunSpec({
             map.bindingsOf(stop) shouldBe listOf(keys(STOP_KEYS))
             map.rebind(save, listOf(keys(STOP_KEYS)), isForced = true) shouldBe RebindResult.Applied
             map.bindingsOf(stop) shouldBe listOf(keys(STOP_KEYS))
+        }
+
+        test("does not give the keys of a protected action to one of a context") {
+            val map = shown()
+            val local = actionOf("editor.save", FREE, context = Editor)
+            map.register(listOf(local))
+            map.check(local, listOf(keys(STOP_KEYS))).single().kind shouldBe FindingKind.Overridden
+            map.rebind(local, listOf(keys(STOP_KEYS))).shouldBeInstanceOf<RebindResult.Refused>()
+            map.bindingsOf(local) shouldBe listOf(keys(FREE))
+        }
+
+        test("does not give the keys of a protected action to another one, not even by force") {
+            val map = shown()
+            val pump = actionOf("pump", FREE) { isProtected = true }
+            map.register(listOf(pump))
+            val refused = map.rebind(pump, listOf(keys(STOP_KEYS)), isForced = true)
+            refused.shouldBeInstanceOf<RebindResult.Refused>()
+            map.bindingsOf(pump) shouldBe listOf(keys(FREE))
+            map.bindingsOf(stop) shouldBe listOf(keys(STOP_KEYS))
+            map.sourceOf(pump) shouldBe BindingSource.Default
+            map.rebind(pump, listOf(keys(SEARCH_KEYS)), isForced = true) shouldBe RebindResult.Applied
+            map.bindingsOf(pump) shouldBe listOf(keys(SEARCH_KEYS))
         }
 
         test("is told when the store fails or refuses") {

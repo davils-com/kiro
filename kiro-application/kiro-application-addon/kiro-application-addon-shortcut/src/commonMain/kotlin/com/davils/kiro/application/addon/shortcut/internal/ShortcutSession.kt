@@ -14,10 +14,11 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.shortcut.internal
 
 import com.davils.kaddon.core.addon.AddonContext
-import com.davils.kaddon.core.extension.Extension
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kiro.application.addon.shortcut.ShortcutHandling
@@ -30,6 +31,8 @@ import com.davils.kiro.application.addon.shortcut.keymap.FindingSeverity
 import com.davils.kiro.application.addon.shortcut.keymap.KeymapImpl
 import com.davils.kiro.application.addon.shortcut.keymap.ShortcutStore
 import com.davils.kiro.application.addon.shortcut.keymap.internal.VolatileStore
+import com.davils.kiro.application.core.addon.KeptExtension
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -46,20 +49,20 @@ internal class ShortcutSession(
     private val configuration: ShortcutsConfiguration,
     private val actions: Extensions<ShortcutAction>,
     private val handlings: Extensions<ShortcutHandling>,
-    private val stores: Extensions<ShortcutStore>,
+    stores: Extensions<ShortcutStore>,
 ) {
     private val scope: CoroutineScope = CoroutineScope(
         context.scope.coroutineContext + SupervisorJob(context.scope.coroutineContext[Job]) + context.dispatcher,
     )
     private val telemetry: Telemetry = Telemetry(context)
-    private val volatile: VolatileStore = VolatileStore()
+    private val store: KeptExtension<ShortcutStore> = KeptExtension(extensions = stores, own = VolatileStore())
     private val runner: ActionRunner = ActionRunner(principal = configuration.principal, observer = telemetry)
 
     val keymap: KeymapImpl = KeymapImpl(
         actions = configuration.actions,
         platform = KeyPlatform.current(),
         runner = runner,
-        store = volatile,
+        store = store.current,
     )
 
     fun begin() {
@@ -67,22 +70,21 @@ internal class ShortcutSession(
             found = actions.values.value.map { extension -> extension.value },
             handled = handlings.values.value.map { extension -> extension.value },
         )
-        keymap.keepIn(storeOf(stores.values.value))
+        keymap.keepIn(store.current)
         val changes = combine(actions.values, handlings.values) { found, handled ->
             found.map { extension -> extension.value } to handled.map { extension -> extension.value }
         }
         val _ = scope.launch { changes.collect { [found, handled] -> contributed(found = found, handled = handled) } }
         val _ = scope.launch {
-            stores.values.collectLatest { found ->
-                val store = storeOf(found)
-                keymap.keepIn(store)
-                store.overrides.collect { overrides -> keymap.override(overrides) }
+            store.values.collectLatest { found ->
+                keymap.keepIn(found)
+                found.overrides.collect { _ -> keymap.refresh() }
             }
         }
     }
 
     fun watch() {
-        keymap.keepIn(storeOf(stores.values.value))
+        keymap.keepIn(store.current)
         val _ = scope.launch {
             keymap.findings.collectLatest { findings ->
                 delay(SETTLING)
@@ -101,8 +103,6 @@ internal class ShortcutSession(
     }
 
     override fun toString(): String = "ShortcutSession($keymap)"
-
-    private fun storeOf(found: List<Extension<ShortcutStore>>): ShortcutStore = found.firstOrNull()?.value ?: volatile
 
     private fun contributed(found: List<ShortcutAction>, handled: List<ShortcutHandling>) {
         keymap.contribute(found + handled.map { handling -> handling.action })

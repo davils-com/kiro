@@ -53,6 +53,9 @@ public val LocalKeymap: ProvidableCompositionLocal<Keymap?> = staticCompositionL
  * with, and only an action described with `isPreemptive` goes before it. A key that types a character never starts an
  * action while a text field has the focus.
  *
+ * A web page in the window is the exception: on Windows, and in its frame in a browser, it keeps every key while it has
+ * the keyboard, also those of an action described with `isPreemptive`.
+ *
  * The host is a focus scope and takes the focus when it appears, so that the keys work before anything is focused.
  *
  * @param keymap the keymap.

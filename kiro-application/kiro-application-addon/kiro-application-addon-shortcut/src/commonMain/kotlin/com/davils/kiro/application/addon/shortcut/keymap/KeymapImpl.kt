@@ -85,7 +85,8 @@ internal class KeymapImpl(
 
     override suspend fun rebind(action: ShortcutAction, bindings: List<KeySequence>, isForced: Boolean): RebindResult {
         val refusal = refusalOf(action)
-        val problems = emptyList<KeymapFinding>().takeIf { isForced } ?: check(action, bindings)
+        val found = check(action, bindings)
+        val problems = found.takeUnless { isForced } ?: found.filter { finding -> isUnyielding(action, finding) }
         val isRefused = refusal == null && problems.isNotEmpty()
         if (isRefused) return RebindResult.Refused(problems)
         return refusal ?: stored(action = action, texts = bindings.map { binding -> binding.text })
@@ -105,13 +106,13 @@ internal class KeymapImpl(
         change { inputs -> inputs.copy(contributed = actions) }
     }
 
-    fun override(overrides: ShortcutOverrides) {
-        change { inputs -> inputs.copy(overrides = overrides) }
+    fun refresh() {
+        change { inputs -> inputs.copy(overrides = storing.value.overrides.value) }
     }
 
     fun keepIn(store: ShortcutStore) {
         storing.value = store
-        override(store.overrides.value)
+        refresh()
     }
 
     fun pause(owner: Any) {
@@ -123,6 +124,12 @@ internal class KeymapImpl(
     }
 
     override fun toString(): String = "Keymap($resolved)"
+
+    private fun isUnyielding(action: ShortcutAction, finding: KeymapFinding): Boolean {
+        val pair = setOf(finding.action, finding.rival)
+        val others = resolved.actions.filter { known -> known.id in pair && known.id != action.id }
+        return action.isProtected && others.any { other -> other.isProtected }
+    }
 
     private fun refusalOf(action: ShortcutAction): RebindResult? {
         val isKnown = resolved.actions.any { known -> known.id == action.id }
@@ -136,7 +143,7 @@ internal class KeymapImpl(
         val kept = attempted { store.change(action = action.id, bindings = texts) }
         kept.onFailure { cause -> runner.observer.failed(call = STORE, cause = cause) }
         if (kept.getOrNull() != true) return RebindResult.NotStored
-        override(store.overrides.value)
+        refresh()
         return RebindResult.Applied
     }
 

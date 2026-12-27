@@ -14,16 +14,21 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.shortcut.dispatch.internal
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import com.davils.kiro.ui.core.focus.LocalHostKeys
 import com.davils.kiro.ui.core.focus.focusScope
+import com.davils.kore.core.annotation.DavilsInternal
 
 @Composable
 internal fun LevelBox(
@@ -41,7 +46,12 @@ internal fun LevelBox(
         .onPreviewKeyEvent { event -> dispatcher.preview(event = event, level = level) }
         .onKeyEvent { event -> dispatcher.handle(event = event, level = level) }
         .focusScope(state = level.focus, isEntered = isFocusTaken)
+    val preemptive = remember(dispatcher, level) { PreemptiveKeys(dispatcher = dispatcher, level = level) }
     Box(modifier = modifier.then(keys), propagateMinConstraints = true) {
-        CompositionLocalProvider(LocalShortcutLevel provides level, content = content)
+        CompositionLocalProvider(
+            LocalShortcutLevel provides level,
+            LocalHostKeys provides preemptive,
+            content = content,
+        )
     }
 }

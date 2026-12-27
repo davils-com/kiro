@@ -31,9 +31,11 @@ internal class Candidate(
 ) {
     val weight: Int
         get() {
-            val protection = PROTECTED.takeIf { action.isProtected } ?: 0
+            val protection = (PROTECTED - source.ordinal).takeIf { action.isProtected } ?: 0
             return maxOf(a = source.ordinal * STEP, b = protection)
         }
+
+    val isFirm: Boolean get() = action.isProtected || source == BindingSource.Enforced
 
     fun finding(kind: FindingKind, rival: Candidate? = null): KeymapFinding = KeymapFinding(
         kind = kind,
@@ -47,8 +49,8 @@ internal class Candidate(
     override fun toString(): String = "Candidate(${action.id}, $source)"
 
     private companion object {
-        const val STEP: Int = 2
+        const val STEP: Int = 3
 
-        const val PROTECTED: Int = 3
+        const val PROTECTED: Int = 5
     }
 }

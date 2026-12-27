@@ -33,7 +33,8 @@ public enum class FindingKind(public val severity: FindingSeverity) {
 
     /**
      * Another action with more weight has the same keys, or keys that begin or continue them, so that this binding
-     * does not work.
+     * does not work. An action of a context also loses to one of the whole application that is protected or whose keys
+     * an administrator enforces.
      *
      * @since 1.0.0
      */
@@ -69,7 +70,8 @@ public enum class FindingKind(public val severity: FindingSeverity) {
     TypesCharacter(FindingSeverity.Info),
 
     /**
-     * A protected action was to lose its last binding and keeps its defaults.
+     * A protected action was to lose its last binding, by a change of its own or to an action with more weight, and
+     * keeps its defaults.
      *
      * @since 1.0.0
      */
