@@ -32,8 +32,9 @@
 
 typedef gboolean (*PageCommand)(Reader* reader);
 
-static const char* const page_closed[] = {"LinkPreconnect", "LinkPreconnectEarlyHints", "ScreenCapture",
-                                          "SpeculationRulesPrefetch", NULL};
+static const char* const page_closed[] = {
+    "LinkPreconnect", "LinkPreconnectEarlyHints", "ScreenCapture", "SpeculationRulesPrefetch", NULL,
+};
 
 static Page page = {.zoom = 1, .scale = 1, .lock = -1};
 

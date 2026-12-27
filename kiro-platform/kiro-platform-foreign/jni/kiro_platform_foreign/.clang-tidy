@@ -18,6 +18,7 @@ Checks: >
   -*,
   bugprone-*,
   -bugprone-easily-swappable-parameters,
+  -bugprone-signed-bitwise,
   cert-*,
   clang-analyzer-*,
   -clang-analyzer-optin.core.EnumCastOutOfRange,
