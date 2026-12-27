@@ -30,15 +30,14 @@ internal class AutostartTelemetry(private val context: AddonContext) {
     private val emitter: Emitter<AutostartEvent> = Emitter(context.events, AutostartEvent.TOPIC)
 
     fun opened(state: AutostartState) {
-        write(LogLevel.Info) {
+        write(levelOf(state)) {
             field(name = "state", value = "$state")
             "The autostart entry was read"
         }
     }
 
     fun changed(state: AutostartState) {
-        val level = LogLevel.Error.takeIf { state is AutostartState.Broken } ?: LogLevel.Info
-        write(level) {
+        write(levelOf(state)) {
             field(name = "state", value = "$state")
             "The autostart changed its state"
         }
@@ -77,7 +76,14 @@ internal class AutostartTelemetry(private val context: AddonContext) {
         write(LogLevel.Warn) { "The settings of the autostart were withdrawn, so the last of them still apply" }
     }
 
+    fun wishLeft() {
+        write(LogLevel.Error) { "A refused change of the autostart could not be taken out of the settings again" }
+    }
+
     override fun toString(): String = "AutostartTelemetry"
+
+    private fun levelOf(state: AutostartState): LogLevel =
+        LogLevel.Error.takeIf { state is AutostartState.Broken } ?: LogLevel.Info
 
     private fun emit(event: () -> AutostartEvent) {
         val _ = emitter.emit(event)

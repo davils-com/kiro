@@ -21,7 +21,7 @@ import com.davils.kiro.application.addon.autostart.AutostartState
 internal object Readings {
     fun stateOf(reading: Reading): AutostartState = when (reading) {
         Reading.Absent, Reading.Foreign, Reading.Unknown -> AutostartState.Disabled
-        Reading.Ours -> AutostartState.Enabled
+        Reading.Ours, Reading.Stale, Reading.Unconfirmed -> AutostartState.Enabled
         Reading.DisabledByUser -> AutostartState.DisabledByUser
         Reading.AwaitingApproval -> AutostartState.AwaitingApproval
         Reading.Managed -> AutostartState.Managed

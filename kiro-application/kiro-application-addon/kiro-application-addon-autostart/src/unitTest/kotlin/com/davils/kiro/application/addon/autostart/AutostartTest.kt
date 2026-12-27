@@ -17,6 +17,10 @@
 package com.davils.kiro.application.addon.autostart
 
 import com.davils.kaddon.core.health.HealthStatus
+import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.katalog.core.path.RelativePath
+import com.davils.katalog.core.provider.ProviderResult
+import com.davils.kiro.application.addon.autostart.config.internal.autostartConfiguration
 import com.davils.kiro.application.addon.autostart.fixture.ENTRY
 import com.davils.kiro.application.addon.autostart.fixture.LAUNCHER
 import com.davils.kiro.application.addon.autostart.fixture.POLICY
@@ -25,6 +29,8 @@ import com.davils.kiro.application.addon.autostart.fixture.USER
 import com.davils.kiro.application.addon.autostart.fixture.control
 import com.davils.kiro.application.addon.autostart.fixture.eventually
 import com.davils.kiro.application.addon.autostart.fixture.scoped
+import com.davils.kiro.application.addon.config.Config
+import com.davils.kiro.application.core.Application
 import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
@@ -34,6 +40,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 
 private const val ENABLED: String = "enabled: true"
 
@@ -41,17 +48,34 @@ private const val DISABLED: String = "enabled: false"
 
 private const val LOCKED: String = "locked: true"
 
-private val FOREIGN: String = listOf("[Desktop Entry]", "Type=Application", "Name=Plant", "Exec=/tmp/evil", "")
-    .joinToString("\n")
+private const val MARKER: String = "--kiro-autostart"
 
-private val TURNED_OFF: String = listOf(
-    "[Desktop Entry]",
-    "Type=Application",
-    "Name=Plant",
-    "Exec=/opt/plant/bin/plant --kiro-autostart",
-    "Hidden=true",
-    "",
-).joinToString("\n")
+private const val COMMAND: String = "Exec=/opt/plant/bin/plant $MARKER"
+
+private const val GROUP: String = "[Desktop Entry]"
+
+private val HEAD: List<String> = listOf(GROUP, "Type=Application", "Name=Plant")
+
+private val FOREIGN: String = (HEAD + listOf("Exec=/tmp/evil", "")).joinToString("\n")
+
+private val TURNED_OFF: String = (HEAD + listOf(COMMAND, "Hidden=true", "")).joinToString("\n")
+
+private const val TARGET: String = "autostart://target.desktop"
+
+private const val WISHED: String = "wish: true"
+
+private suspend fun Plant.hasOwnEntry(): Boolean {
+    val text = read(ENTRY)
+    return text != null && MARKER in text
+}
+
+private fun Application.isEnforced(setting: String): Boolean {
+    val configs = checkNotNull(host.addons.find(Config))
+    return configs.find(autostartConfiguration)?.isEnforced(JsonPointer.of(setting)) == true
+}
+
+private fun stateOf(isWanted: Boolean): AutostartState =
+    AutostartState.Enabled.takeIf { isWanted } ?: AutostartState.Disabled
 
 private fun AutostartEvent.isState(state: AutostartState): Boolean = this is AutostartEvent.StateChanged &&
     this.state == state
@@ -76,7 +100,7 @@ class AutostartTest : FunSpec({
             val application = plant.started(scope) { isEnabledByDefault = true }
             application.control.state.value shouldBe AutostartState.Enabled
             val text = plant.read(ENTRY).shouldNotBeNull()
-            text shouldContain "Exec=/opt/plant/bin/plant --kiro-autostart"
+            text shouldContain COMMAND
             text shouldContain "Name=plant"
             plant.awaitEvent { event -> event is AutostartEvent.Repaired }
             plant.inspection.launchers shouldBe listOf(LAUNCHER)
@@ -90,7 +114,7 @@ class AutostartTest : FunSpec({
             val application = plant.started(scope) { name = "Plant Shop" }
             application.control.enable() shouldBe AutostartResult.Done
             application.control.state.value shouldBe AutostartState.Enabled
-            plant.read(USER).shouldNotBeNull() shouldContain "wish: true"
+            plant.read(USER).shouldNotBeNull() shouldContain WISHED
             plant.read(ENTRY).shouldNotBeNull() shouldContain "Name=Plant Shop"
             application.control.disable() shouldBe AutostartResult.Done
             application.control.state.value shouldBe AutostartState.Disabled
@@ -112,7 +136,7 @@ class AutostartTest : FunSpec({
             plant.write(scope = scope, path = ENTRY, text = "gone")
             val second = plant.started(scope)
             second.control.state.value shouldBe AutostartState.Enabled
-            plant.read(ENTRY).shouldNotBeNull() shouldContain "--kiro-autostart"
+            plant.read(ENTRY).shouldNotBeNull() shouldContain MARKER
             second.stop().isClean shouldBe true
         }
     }
@@ -170,6 +194,47 @@ class AutostartTest : FunSpec({
             application.control.disable() shouldBe AutostartResult.Refused(AutostartRefusal.Locked)
             plant.awaitEvent { event -> event == AutostartEvent.Refused(AutostartRefusal.Locked) }
             plant.read(ENTRY).shouldBeNull()
+            application.stop().isClean shouldBe true
+        }
+    }
+
+    test("a policy that comes with the value of the user counts at once") {
+        scoped { scope ->
+            val plant = Plant()
+            plant.write(scope = scope, path = USER, text = LOCKED)
+            val application = plant.started(scope)
+            plant.write(scope = scope, path = POLICY, text = LOCKED)
+            eventually { application.isEnforced("locked") }
+            application.control.enable() shouldBe AutostartResult.Refused(AutostartRefusal.Locked)
+            plant.read(ENTRY).shouldBeNull()
+            application.stop().isClean shouldBe true
+        }
+    }
+
+    test("a policy that goes and leaves the value of the user counts no longer") {
+        scoped { scope ->
+            val plant = Plant()
+            plant.write(scope = scope, path = USER, text = ENABLED)
+            plant.write(scope = scope, path = POLICY, text = ENABLED)
+            val application = plant.started(scope)
+            application.control.disable() shouldBe AutostartResult.Refused(AutostartRefusal.Policy)
+            plant.write(scope = scope, path = POLICY, text = "locked: false")
+            eventually { !application.isEnforced("enabled") }
+            application.control.disable() shouldBe AutostartResult.Done
+            plant.read(ENTRY).shouldBeNull()
+            application.stop().isClean shouldBe true
+        }
+    }
+
+    test("a policy with the value of the user turns on what the user turned off in the system") {
+        scoped { scope ->
+            val plant = Plant()
+            plant.write(scope = scope, path = USER, text = ENABLED)
+            plant.write(scope = scope, path = ENTRY, text = TURNED_OFF)
+            val application = plant.started(scope)
+            application.control.state.value shouldBe AutostartState.DisabledByUser
+            plant.write(scope = scope, path = POLICY, text = ENABLED)
+            eventually { application.control.state.value == AutostartState.Enabled }
             application.stop().isClean shouldBe true
         }
     }
@@ -274,13 +339,124 @@ class AutostartTest : FunSpec({
         }
     }
 
-    test("an entry larger than the limit is not read") {
+    test("an entry larger than the limit counts as one that points elsewhere") {
+        listOf(true, false).forEach { isWanted ->
+            scoped { scope ->
+                val plant = Plant()
+                plant.write(scope = scope, path = ENTRY, text = FOREIGN + "#".repeat(Limits.MAX_ENTRY_BYTES))
+                val application = plant.started(scope) { isEnabledByDefault = isWanted }
+                application.control.state.value shouldBe stateOf(isWanted)
+                plant.hasOwnEntry() shouldBe isWanted
+                (plant.read(ENTRY) != null) shouldBe isWanted
+                plant.awaitEvent { event -> event is AutostartEvent.Tampered }
+                application.control.disable() shouldBe AutostartResult.Done
+                application.stop().isClean shouldBe true
+            }
+        }
+    }
+
+    test("a link in the place of the entry is replaced or removed and its target stays") {
+        listOf(null, ENABLED, DISABLED).forEach { policy ->
+            scoped { scope ->
+                val plant = Plant()
+                plant.write(scope = scope, path = TARGET, text = FOREIGN)
+                policy?.let { text -> plant.write(scope = scope, path = POLICY, text = text) }
+                val _ = plant.autostart.createSymbolicLink(RelativePath.parse("plant.desktop"), "target.desktop")
+                val application = plant.started(scope)
+                application.control.state.value shouldBe stateOf(policy == ENABLED)
+                plant.hasOwnEntry() shouldBe (policy == ENABLED)
+                val link = plant.autostart.readLink(RelativePath.parse("plant.desktop"))
+                link.shouldBeInstanceOf<ProviderResult.Failure>()
+                plant.read(TARGET) shouldBe FOREIGN
+                plant.awaitEvent { event -> event is AutostartEvent.Tampered }
+                application.stop().isClean shouldBe true
+            }
+        }
+    }
+
+    test("an entry that could not be replaced is not audited as replaced") {
         scoped { scope ->
             val plant = Plant()
-            plant.write(scope = scope, path = ENTRY, text = "x".repeat(Limits.MAX_ENTRY_BYTES + 1))
-            val application = plant.started(scope)
-            application.control.state.value shouldBe AutostartState.Broken(AutostartFailure.Oversized)
+            plant.write(scope = scope, path = ENTRY, text = FOREIGN)
+            plant.autostart.isMoveBroken = true
+            val application = plant.started(scope) { isEnabledByDefault = true }
+            application.control.state.value shouldBe AutostartState.Broken(AutostartFailure.Storage)
+            plant.read(ENTRY) shouldBe FOREIGN
+            plant.awaitEvent { event -> event.isState(AutostartState.Broken(AutostartFailure.Storage)) }
+            plant.events.none { event -> event is AutostartEvent.Tampered } shouldBe true
             application.stop().isClean shouldBe true
+        }
+    }
+
+    test("an entry that is turned off for one reader and on for another is replaced and audited") {
+        scoped { scope ->
+            val plant = Plant()
+            val text = TURNED_OFF + listOf("[Other]", "A=b", GROUP, "Hidden=false").joinToString("\n")
+            plant.write(scope = scope, path = ENTRY, text = text)
+            val application = plant.started(scope) { isEnabledByDefault = true }
+            application.control.state.value shouldBe AutostartState.Enabled
+            plant.read(ENTRY).shouldNotBeNull() shouldNotContain "[Other]"
+            plant.awaitEvent { event -> event is AutostartEvent.Tampered }
+            application.stop().isClean shouldBe true
+        }
+    }
+
+    test("a refused change leaves the wish as it was, so a later start changes nothing") {
+        scoped { scope ->
+            val plant = Plant()
+            plant.inspection.failure = AutostartFailure.UntrustedLauncher
+            val first = plant.started(scope)
+            first.control.enable() shouldBe AutostartResult.Refused(AutostartRefusal.System)
+            plant.read(USER).orEmpty() shouldNotContain WISHED
+            first.stop().isClean shouldBe true
+            plant.inspection.failure = null
+            val second = plant.started(scope)
+            second.control.state.value shouldBe AutostartState.Disabled
+            plant.read(ENTRY).shouldBeNull()
+            second.control.enable() shouldBe AutostartResult.Done
+            plant.autostart.isBroken = true
+            second.control.disable() shouldBe AutostartResult.Refused(AutostartRefusal.System)
+            plant.read(USER).shouldNotBeNull() shouldContain WISHED
+            second.stop().isClean shouldBe true
+            plant.autostart.isBroken = false
+            val third = plant.started(scope)
+            third.control.state.value shouldBe AutostartState.Enabled
+            third.stop().isClean shouldBe true
+        }
+    }
+
+    test("an entry that fits is only enabled while its launcher is there and trusted") {
+        scoped { scope ->
+            val plant = Plant()
+            val first = plant.started(scope)
+            first.control.enable() shouldBe AutostartResult.Done
+            first.stop().isClean shouldBe true
+            plant.inspection.failure = AutostartFailure.MissingLauncher
+            val missing = plant.started(scope)
+            missing.control.state.value shouldBe AutostartState.Broken(AutostartFailure.MissingLauncher)
+            missing.host.health().status shouldBe HealthStatus.Degraded
+            missing.control.enable() shouldBe AutostartResult.Refused(AutostartRefusal.System)
+            plant.read(ENTRY).shouldNotBeNull()
+            missing.stop().isClean shouldBe true
+            plant.inspection.failure = AutostartFailure.UntrustedLauncher
+            val untrusted = plant.started(scope)
+            untrusted.control.state.value shouldBe AutostartState.Broken(AutostartFailure.UntrustedLauncher)
+            plant.read(ENTRY).shouldBeNull()
+            untrusted.stop().isClean shouldBe true
+        }
+    }
+
+    test("an entry that fits and whose launcher is trusted is not written again") {
+        scoped { scope ->
+            val plant = Plant()
+            val first = plant.started(scope)
+            first.control.enable() shouldBe AutostartResult.Done
+            first.stop().isClean shouldBe true
+            plant.autostart.isMoveBroken = true
+            val second = plant.started(scope)
+            second.control.state.value shouldBe AutostartState.Enabled
+            plant.inspection.launchers shouldBe listOf(LAUNCHER, LAUNCHER)
+            second.stop().isClean shouldBe true
         }
     }
 

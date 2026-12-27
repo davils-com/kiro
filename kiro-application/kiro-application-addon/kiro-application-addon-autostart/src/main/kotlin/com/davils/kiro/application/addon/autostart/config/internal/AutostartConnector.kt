@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.autostart.Autostart
 import com.davils.kiro.application.addon.autostart.internal.AutostartOverlay
 import com.davils.kiro.application.addon.autostart.internal.AutostartOverlays
 import com.davils.kiro.application.addon.autostart.internal.Desire
+import com.davils.kiro.application.addon.autostart.internal.KeptWish
 import com.davils.kiro.application.addon.autostart.internal.WishKeeper
 import com.davils.kiro.application.addon.config.ConfigConfiguration
 import com.davils.kiro.application.addon.config.ConfigConnector
@@ -36,10 +37,16 @@ import com.davils.konfig.core.policy.OnPlaintextSecret
 import com.davils.konfig.core.policy.OnUnknown
 import com.davils.konfig.store.ConfigResult
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import com.davils.konfig.store.Config as LiveConfig
 
 private val ENABLED: JsonPointer = JsonPointer.of("enabled")
+
+private val ENFORCEMENT_INTERVAL: Duration = 2.seconds
 
 private val LOCKED: JsonPointer = JsonPointer.of("locked")
 
@@ -68,9 +75,16 @@ internal class AutostartConnector : ConfigConnector {
     override suspend fun start(context: AddonContext, configs: Configs) {
         val config = configs.await(autostartConfiguration)
         overlay.keeper.set(WishKeeper { isWished -> kept(config, isWished) })
-        overlay.desire.value = desireOf(config, config.value.value)
+        overlay.follow.set { follow(config) }
+        follow(config)
+        val _ = context.scope.launch {
+            while (true) {
+                delay(ENFORCEMENT_INTERVAL)
+                follow(config)
+            }
+        }
         val _ = context.scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            config.value.collect { next -> overlay.desire.value = desireOf(config, next) }
+            config.value.collect { _ -> follow(config) }
         }
     }
 
@@ -85,8 +99,26 @@ internal class AutostartConnector : ConfigConnector {
         )
     }
 
-    private suspend fun kept(config: LiveConfig<AutostartSettings>, isWished: Boolean): Boolean {
-        val result = config.update(ConfigScope.User) { found -> found.withWish(isWished) }
+    @Synchronized
+    private fun follow(config: LiveConfig<AutostartSettings>) {
+        overlay.desire.value = desireOf(config, config.value.value)
+    }
+
+    private suspend fun kept(config: LiveConfig<AutostartSettings>, isWished: Boolean): KeptWish? {
+        val before = AtomicReference<Boolean?>(null)
+        val isKept = updated(config) { found ->
+            before.set(found.isWished)
+            isWished
+        }
+        return KeptWish { updated(config) { _ -> before.get() } }.takeIf { isKept }
+    }
+
+    private suspend fun updated(
+        config: LiveConfig<AutostartSettings>,
+        wish: (AutostartSettings) -> Boolean?,
+    ): Boolean {
+        val result = config.update(ConfigScope.User) { found -> found.withWish(wish(found)) }
+        follow(config)
         return result is ConfigResult.Applied || result is ConfigResult.Unchanged || result is ConfigResult.Recorded
     }
 }

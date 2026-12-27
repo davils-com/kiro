@@ -30,5 +30,7 @@ internal class AutostartOverlay {
 
     val keeper: AtomicReference<WishKeeper?> = AtomicReference(null)
 
+    val follow: AtomicReference<() -> Unit> = AtomicReference {}
+
     override fun toString(): String = "AutostartOverlay(hasDesire=${desire.value != null})"
 }

@@ -35,6 +35,8 @@ private const val LABEL: String = "com.acme"
 
 private const val HIDDEN: String = "Hidden=true"
 
+private const val SHOWN: String = "Hidden=false"
+
 private const val TOO_LONG: Int = 5_000
 
 private fun turnedOff(vararg lines: String): Boolean =
@@ -73,6 +75,20 @@ class EscapingTest : FunSpec({
         turnedOff(GROUP, "Exec=/tmp/evil", HIDDEN) shouldBe false
         turnedOff("[Other]", OURS, HIDDEN) shouldBe false
         turnedOff(GROUP, OURS, "[Action]", HIDDEN) shouldBe false
+    }
+
+    test("an entry counts as turned off only when every desktop reads it so") {
+        turnedOff("# Written by a tool", "", GROUP, "Name[de]=Pflanze", OURS, HIDDEN, "") shouldBe true
+        turnedOff(GROUP, OURS, HIDDEN, "[Other]", "A=b", GROUP, SHOWN) shouldBe false
+        turnedOff(GROUP, OURS, HIDDEN, GROUP, SHOWN) shouldBe false
+        turnedOff(GROUP, OURS, HIDDEN, SHOWN) shouldBe false
+        turnedOff(GROUP, OURS, SHOWN, HIDDEN) shouldBe false
+        turnedOff(GROUP, OURS, "# Note\r$HIDDEN") shouldBe false
+        turnedOff(GROUP, OURS, "\u00A0$HIDDEN") shouldBe false
+        turnedOff(GROUP, OURS, "$HIDDEN\u00A0") shouldBe false
+        turnedOff(GROUP, OURS, "Hidden\u2003=true") shouldBe false
+        turnedOff(GROUP, OURS, HIDDEN, "Name=\uFFFD") shouldBe false
+        turnedOff(GROUP, OURS, HIDDEN, "no pair") shouldBe false
     }
 
     test("a property list escapes markup and refuses control characters") {

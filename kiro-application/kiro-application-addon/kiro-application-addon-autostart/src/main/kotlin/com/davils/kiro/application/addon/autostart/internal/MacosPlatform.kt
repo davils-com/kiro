@@ -33,16 +33,18 @@ internal class MacosPlatform(
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AutostartPlatform {
     override suspend fun entryOf(placement: Placement): Entry {
-        val bundle = withContext(dispatcher) { items.bundle() }
-        val status = bundle?.let { _ -> withContext(dispatcher) { items.status() } }
-        if (bundle != null && status != null) return ServiceEntry(items, bundle, dispatcher)
-        return agentOf(placement)
+        val status = withContext(dispatcher) { items.status() }
+        val bundle = status?.let { _ -> withContext(dispatcher) { items.bundle() } }
+        val item = ServiceEntry(items, bundle.orEmpty(), dispatcher)
+        val agent = agentOf(placement, bundle)
+        if (bundle != null) return PairedEntry(chosen = item, other = agent).takeIf { placement.hasMount } ?: item
+        return PairedEntry(chosen = agent, other = item).takeIf { status != null } ?: agent
     }
 
     override fun toString(): String = "MacosPlatform"
 
-    private fun agentOf(placement: Placement): Entry {
-        val launcher = placement.launcher
+    private fun agentOf(placement: Placement, bundle: String?): Entry {
+        val launcher = placement.launcher ?: bundle
         val reason = UnsupportedReason.NoLauncher.takeIf { launcher == null }
             ?: UnsupportedReason.NoMount.takeUnless { placement.hasMount }
         if (reason != null || launcher == null) return UnsupportedEntry(reason ?: UnsupportedReason.NoLauncher)

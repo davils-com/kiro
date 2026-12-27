@@ -44,6 +44,14 @@ internal sealed interface Reading {
         override fun toString(): String = "Managed"
     }
 
+    object Stale : Reading {
+        override fun toString(): String = "Stale"
+    }
+
+    object Unconfirmed : Reading {
+        override fun toString(): String = "Unconfirmed"
+    }
+
     object Unknown : Reading {
         override fun toString(): String = "Unknown"
     }

@@ -31,16 +31,26 @@ internal class Reconciler(private val entry: Entry, private val inspection: Laun
         is Reading.Failed -> Settled(AutostartState.Broken(reading.failure))
         Reading.Managed -> Settled(AutostartState.Managed)
         Reading.Absent -> applied(isWanted, keptIf(AutostartState.Disabled, !isWanted))
-        Reading.Ours -> applied(isWanted, keptIf(AutostartState.Enabled, isWanted))
-        Reading.AwaitingApproval -> applied(isWanted, keptIf(AutostartState.AwaitingApproval, isWanted))
+        Reading.Ours -> standing(AutostartState.Enabled, isWanted)
+        Reading.AwaitingApproval -> standing(AutostartState.AwaitingApproval, isWanted)
         Reading.DisabledByUser -> forced(isWanted, keptIf(AutostartState.DisabledByUser, isWanted && !isForced))
         Reading.Foreign -> foreign(isWanted).tampered()
-        Reading.Unknown -> applied(isWanted = isWanted, kept = null)
+        Reading.Stale, Reading.Unconfirmed, Reading.Unknown -> applied(isWanted = isWanted, kept = null)
     }
 
     override fun toString(): String = "Reconciler($entry)"
 
     private fun keptIf(state: AutostartState, isKept: Boolean): Settled? = Settled(state).takeIf { isKept }
+
+    private suspend fun standing(state: AutostartState, isWanted: Boolean): Settled {
+        if (!isWanted) return removed()
+        return failureOf()?.let { failure -> broken(failure) } ?: Settled(state)
+    }
+
+    private suspend fun broken(failure: AutostartFailure): Settled {
+        val isRemoved = failure == AutostartFailure.UntrustedLauncher && entry.remove() == Reading.Absent
+        return Settled(AutostartState.Broken(failure), isChanged = isRemoved)
+    }
 
     private suspend fun applied(isWanted: Boolean, kept: Settled?): Settled =
         kept ?: changed(isWanted = isWanted, isAllowing = false)
@@ -61,16 +71,18 @@ internal class Reconciler(private val entry: Entry, private val inspection: Laun
     private suspend fun cleaned(written: Settled): Settled {
         val failure = (written.state as? AutostartState.Broken)?.failure
         if (failure !in LauncherFailures) return written
-        val _ = entry.remove()
-        return Settled(written.state, isChanged = true)
+        return Settled(written.state, isChanged = entry.remove() == Reading.Absent)
     }
 
     private suspend fun written(isAllowing: Boolean): Settled {
-        val failure = entry.launcher?.let { launcher -> inspection.failureOf(launcher) }
+        val failure = failureOf()
         if (failure != null) return Settled(AutostartState.Broken(failure))
         val after = allowed(isAllowing) ?: entry.write()
         return Settled(Readings.stateOf(after), isChanged = after !is Reading.Failed)
     }
+
+    private suspend fun failureOf(): AutostartFailure? =
+        entry.launcher?.let { launcher -> inspection.failureOf(launcher) }
 
     private suspend fun allowed(isAllowing: Boolean): Reading? {
         if (!isAllowing) return null

@@ -22,7 +22,8 @@ import com.davils.kiro.application.addon.config.ConfigBuilder
 /**
  * Keeps the wish of the user for the addon `Autostart` and lets an administrator decide it, through the configuration
  * `autostart` with the layers of the addon Config: the text of the user at `config://autostart.yaml`, in which
- * `enable` and `disable` write `wish`, and the policy at `policy://autostart.yaml`, which wins.
+ * `enable` and `disable` write `wish`, and the policy at `policy://autostart.yaml`, which wins. When the application
+ * declares profiles, both lie in a directory `autostart`.
  *
  * ```yaml
  * enabled: true

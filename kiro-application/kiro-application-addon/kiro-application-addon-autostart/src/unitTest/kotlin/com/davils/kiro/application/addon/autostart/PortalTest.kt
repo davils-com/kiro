@@ -20,7 +20,9 @@ package com.davils.kiro.application.addon.autostart
 
 import com.davils.kiro.application.addon.autostart.fixture.FakeInspection
 import com.davils.kiro.application.addon.autostart.fixture.FakePortal
+import com.davils.kiro.application.addon.autostart.fixture.POLICY
 import com.davils.kiro.application.addon.autostart.fixture.Plant
+import com.davils.kiro.application.addon.autostart.fixture.USER
 import com.davils.kiro.application.addon.autostart.fixture.control
 import com.davils.kiro.application.addon.autostart.fixture.eventually
 import com.davils.kiro.application.addon.autostart.fixture.scoped
@@ -30,6 +32,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
@@ -41,6 +44,9 @@ import kotlin.time.Duration.Companion.seconds
 private const val SANDBOX: String = "com.acme.Plant"
 
 private const val FLATPAK_LAUNCHER: String = "/app/bin/plant"
+
+private fun FakePortal.isLastAsked(isAutostart: Boolean): Boolean =
+    requests.lastOrNull()?.get("autostart") == isAutostart
 
 private val TIMEOUT: Duration = 500.milliseconds
 
@@ -133,6 +139,62 @@ class PortalTest : FunSpec({
                 application.control.state.value shouldBe AutostartState.Disabled
                 application.control.enable() shouldBe AutostartResult.Refused(AutostartRefusal.Unsupported)
                 application.control.state.value shouldBe AutostartState.Unsupported(UnsupportedReason.NoPortal)
+                application.stop().isClean shouldBe true
+            }
+        }
+    }
+
+    test("a portal that was asked once is asked to end the autostart when nothing wants it anymore") {
+        scoped { scope ->
+            val portal = FakePortal()
+            sandboxed(scope, portal) { plant ->
+                plant.write(scope = scope, path = POLICY, text = "enabled: true")
+                val first = plant.started(scope) { launcher = FLATPAK_LAUNCHER }
+                eventually { first.control.state.value == AutostartState.Enabled }
+                first.stop().isClean shouldBe true
+                plant.write(scope = scope, path = POLICY, text = "{}")
+                portal.isAnswering = false
+                val second = plant.started(scope) { launcher = FLATPAK_LAUNCHER }
+                eventually { portal.isLastAsked(isAutostart = false) }
+                second.control.state.value shouldNotBe AutostartState.Disabled
+                eventually { second.control.state.value == AutostartState.Broken(AutostartFailure.Portal) }
+                second.stop().isClean shouldBe true
+                portal.isAnswering = true
+                val third = plant.started(scope) { launcher = FLATPAK_LAUNCHER }
+                eventually { third.control.state.value == AutostartState.Disabled }
+                third.stop().isClean shouldBe true
+                val asked = portal.requests.size
+                val fourth = plant.started(scope) { launcher = FLATPAK_LAUNCHER }
+                fourth.control.state.value shouldBe AutostartState.Disabled
+                delay(TIMEOUT)
+                portal.requests.size shouldBe asked
+                fourth.stop().isClean shouldBe true
+            }
+        }
+    }
+
+    test("a wish against the autostart is told to a portal nobody knows the answer of") {
+        scoped { scope ->
+            val portal = FakePortal()
+            sandboxed(scope, portal) { plant ->
+                plant.write(scope = scope, path = USER, text = "wish: false")
+                val application = plant.started(scope) { launcher = FLATPAK_LAUNCHER }
+                eventually { portal.isLastAsked(isAutostart = false) }
+                eventually { application.control.state.value == AutostartState.Disabled }
+                application.stop().isClean shouldBe true
+            }
+        }
+    }
+
+    test("a session bus that leaves while the user is asked breaks the autostart") {
+        scoped { scope ->
+            val portal = FakePortal()
+            portal.isLeaving = true
+            sandboxed(scope = scope, portal = portal, timeout = 1.minutes) { plant ->
+                val application = plant.started(scope) { launcher = FLATPAK_LAUNCHER }
+                val result = withTimeout(10.seconds) { application.control.enable() }
+                result shouldBe AutostartResult.Refused(AutostartRefusal.System)
+                application.control.state.value shouldBe AutostartState.Broken(AutostartFailure.Portal)
                 application.stop().isClean shouldBe true
             }
         }

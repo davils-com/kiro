@@ -26,6 +26,10 @@ private const val HIDDEN: String = "Hidden"
 
 private const val GNOME_ENABLED: String = "X-GNOME-Autostart-enabled"
 
+private const val REPLACED: Char = '\uFFFD'
+
+private val Line: Regex = Regex("""[A-Za-z0-9-]+(\[[A-Za-z0-9_.@-]+])?=.*""")
+
 private val Reserved: Set<Char> =
     setOf(' ', '\t', '\n', '"', '\'', '\\', '>', '<', '~', '|', '&', ';', '$', '*', '?', '#', '(', ')', '`')
 
@@ -53,17 +57,18 @@ internal object DesktopEntries {
     }
 
     fun isTurnedOff(text: String): Boolean {
-        val values = valuesOf(text)
+        val values = valuesOf(text) ?: return false
         val isOff = values[HIDDEN] == "true" || values[GNOME_ENABLED] == "false"
         return isOff && values[EXEC].orEmpty().endsWith(" ${InstanceLimits.AUTOSTART_ARGUMENT}")
     }
 
-    private fun valuesOf(text: String): Map<String, String> {
-        val lines = text.lines().map(String::trim)
-        val after = lines.dropWhile { line -> line != GROUP }.drop(1)
-        val group = after.takeWhile { line -> !line.startsWith("[") }
-        val pairs = group.filter { line -> '=' in line && !line.startsWith("#") }
-        return pairs.associate { line -> line.substringBefore('=').trim() to line.substringAfter('=').trim() }
+    private fun valuesOf(text: String): Map<String, String>? {
+        val lines = text.split('\n').filterNot { line -> line.isEmpty() || line.startsWith("#") }
+        val pairs = lines.drop(1).map { line -> line.substringBefore('=') to line.substringAfter('=') }
+        val values = pairs.toMap()
+        val isPlain = lines.none { line -> REPLACED in line || line.any(Char::isISOControl) }
+        val isOwn = lines.firstOrNull() == GROUP && lines.drop(1).all(Line::matches)
+        return values.takeIf { isPlain && isOwn && values.size == pairs.size }
     }
 
     private fun argumentOf(text: String): String {

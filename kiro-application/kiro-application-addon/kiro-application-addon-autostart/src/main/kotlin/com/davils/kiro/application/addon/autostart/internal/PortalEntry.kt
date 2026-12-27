@@ -26,6 +26,7 @@ private const val CANCELLED: Int = 1
 
 internal class PortalEntry(
     private val portal: BackgroundPortal,
+    private val marker: PortalMarker,
     override val launcher: String,
     private val reason: String?,
 ) : Entry {
@@ -33,10 +34,14 @@ internal class PortalEntry(
 
     private val commandline: List<String> = listOf(launcher, InstanceLimits.AUTOSTART_ARGUMENT)
 
-    override suspend fun read(): Reading = Reading.Unknown
+    override suspend fun read(): Reading {
+        val isAsked = marker.isAsked() ?: return Reading.Unknown
+        return Reading.Unconfirmed.takeIf { isAsked } ?: Reading.Absent
+    }
 
     override suspend fun write(): Reading {
         if (!Launchers.isPosix(launcher)) return Reading.Failed(AutostartFailure.InvalidLauncher)
+        marker.keep(isAsked = true)
         val answer = portal.request(isAutostart = true, commandline = commandline, reason = reason)
         return answer?.let(::readingOf) ?: FAILED
     }
@@ -45,6 +50,7 @@ internal class PortalEntry(
         val answer = portal.request(isAutostart = false, commandline = commandline, reason = reason)
         if (answer == PortalAnswer.Missing) return MISSING
         val isRemoved = answer?.response == ANSWERED && answer.isAutostart != true
+        if (isRemoved) marker.keep(isAsked = false)
         return Reading.Absent.takeIf { isRemoved } ?: FAILED
     }
 

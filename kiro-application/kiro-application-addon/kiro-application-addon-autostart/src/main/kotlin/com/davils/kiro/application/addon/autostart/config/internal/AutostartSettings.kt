@@ -30,7 +30,7 @@ internal class AutostartSettings(
 ) {
     private val facts: List<Any?> get() = listOf(isEnabled, isLocked, isWished)
 
-    fun withWish(isNext: Boolean): AutostartSettings =
+    fun withWish(isNext: Boolean?): AutostartSettings =
         AutostartSettings(isEnabled = isEnabled, isLocked = isLocked, isWished = isNext)
 
     override fun equals(other: Any?): Boolean = other is AutostartSettings && other.facts == facts

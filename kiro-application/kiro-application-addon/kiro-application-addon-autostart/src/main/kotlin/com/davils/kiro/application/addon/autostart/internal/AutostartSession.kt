@@ -83,8 +83,8 @@ internal class AutostartSession(
     suspend fun begin() {
         val settling = CompletableDeferred<Unit>(context.scope.coroutineContext[Job])
         val _ = context.scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            desires().collect { desire ->
-                reconcile(desire)
+            desires().collect { _ ->
+                reconcile()
                 val _ = settling.complete(Unit)
             }
         }
@@ -110,16 +110,18 @@ internal class AutostartSession(
         return overlay?.run { desire.filterNotNull() } ?: emptyFlow()
     }
 
-    private suspend fun reconcile(desire: Desire) {
+    private suspend fun reconcile() {
         guard.withLock {
             val found = reconciler
             val known = entry
-            if (found == null || known == null || desire == settled) return
+            val told = overlay()?.run { desire.value }
+            val desire = told.takeUnless { wish -> wish == settled }
+            if (found == null || known == null || desire == null) return
             val isFirst = settled == null
             settled = desire
             val isWanted = desire.resolved(configuration.isEnabledByDefault)
             val reading = known.read()
-            val isUnasked = isFirst && !isWanted && desire.isPolicyOn == null
+            val isUnasked = isFirst && !isWanted && desire.isPolicyOn == null && desire.isWished == null
             if (isUnasked && reading == Reading.Unknown) return show(AutostartState.Disabled)
             val result = found.settle(reading = reading, isWanted = isWanted, isForced = desire.isPolicyOn == true)
             if (result.isTampered) telemetry.tampered()
@@ -140,6 +142,7 @@ internal class AutostartSession(
     }
 
     private suspend fun applied(isWished: Boolean): AutostartRefusal? {
+        overlay()?.run { follow.get()() }
         val change = changeOf(isWished)
         val desire = change?.run { overlay.desire.value }
         if (change == null || desire == null) return AutostartRefusal.System
@@ -148,23 +151,43 @@ internal class AutostartSession(
         return refusal ?: carried(change)
     }
 
+    private fun overlay(): AutostartOverlay? {
+        val extensions = overlays.values.value
+        return extensions.firstOrNull()?.value
+    }
+
     private fun changeOf(isWished: Boolean): Change? {
         val found = reconciler
         val known = entry
-        val extensions = overlays.values.value
-        val overlay = extensions.firstOrNull()?.value
+        val overlay = overlay()
         if (found == null || known == null || overlay == null) return null
         return Change(reconciler = found, entry = known, overlay = overlay, isWished = isWished)
     }
 
     private suspend fun carried(change: Change): AutostartRefusal? {
-        val desire = change.overlay.desire.value
-        val isPolicyOn = desire?.isPolicyOn
         val reading = change.entry.read()
         val refusal = AutostartRefusal.Unsupported.takeIf { reading is Reading.Unsupported }
             ?: AutostartRefusal.Policy.takeIf { reading == Reading.Managed }
-            ?: kept(overlay = change.overlay, isPolicyOn = isPolicyOn, isWished = change.isWished)
-        if (refusal != null) return refusal
+        return refusal ?: kept(change, reading)
+    }
+
+    private suspend fun kept(change: Change, reading: Reading): AutostartRefusal? {
+        val keeper = change.overlay.keeper.get()
+        val kept = keeper?.takeIf { _ -> change.isPolicyOn == null }?.run { keep(change.isWished) }
+        if (change.isPolicyOn != null || kept == null) {
+            return AutostartRefusal.System.takeIf { change.isPolicyOn == null } ?: settled(change, reading)
+        }
+        val before = settled
+        val refusal = settled(change, reading)
+        if (refusal != null) {
+            settled = before
+            if (!kept.takeBack()) telemetry.wishLeft()
+        }
+        return refusal
+    }
+
+    private suspend fun settled(change: Change, reading: Reading): AutostartRefusal? {
+        val isPolicyOn = change.isPolicyOn
         val isWished = change.isWished.takeIf { _ -> isPolicyOn == null }
         settled = Desire(isPolicyOn = isPolicyOn, isLocked = false, isWished = isWished)
         val isForced = isPolicyOn == true
@@ -174,11 +197,6 @@ internal class AutostartSession(
         val isAccepted = result.state in Accepted.getValue(change.isWished)
         return AutostartRefusal.Unsupported.takeIf { result.state is AutostartState.Unsupported }
             ?: AutostartRefusal.System.takeUnless { isAccepted }
-    }
-
-    private suspend fun kept(overlay: AutostartOverlay, isPolicyOn: Boolean?, isWished: Boolean): AutostartRefusal? {
-        val isKept = isPolicyOn != null || overlay.keeper.get()?.keep(isWished) == true
-        return AutostartRefusal.System.takeUnless { isKept }
     }
 
     private fun show(state: AutostartState) {

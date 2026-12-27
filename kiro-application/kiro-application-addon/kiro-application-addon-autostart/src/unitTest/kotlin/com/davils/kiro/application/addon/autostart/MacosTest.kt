@@ -19,6 +19,7 @@
 package com.davils.kiro.application.addon.autostart
 
 import com.davils.kiro.application.addon.autostart.fixture.FakeInspection
+import com.davils.kiro.application.addon.autostart.fixture.POLICY
 import com.davils.kiro.application.addon.autostart.fixture.Plant
 import com.davils.kiro.application.addon.autostart.fixture.control
 import com.davils.kiro.application.addon.autostart.fixture.scoped
@@ -33,6 +34,8 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 
 private const val AGENT: String = "autostart://com.acme.plant.plist"
+
+private const val APP: String = "com.acme.plant"
 
 private fun plantOn(items: FakeLoginItems): Plant {
     val inspection = FakeInspection()
@@ -86,7 +89,7 @@ class MacosTest : FunSpec({
         listOf(FakeLoginItems(bundlePath = null), FakeLoginItems(current = null)).forEach { items ->
             scoped { scope ->
                 val plant = plantOn(items)
-                val application = plant.started(scope) { appId = "com.acme.plant" }
+                val application = plant.started(scope) { appId = APP }
                 application.control.enable() shouldBe AutostartResult.Done
                 val text = plant.read(AGENT).shouldNotBeNull()
                 text shouldContain "<string>com.acme.plant</string>"
@@ -98,6 +101,94 @@ class MacosTest : FunSpec({
                 plant.read(AGENT).shouldBeNull()
                 application.stop().isClean shouldBe true
             }
+        }
+    }
+
+    test("the login item takes the place of a launch agent, and the other way round") {
+        scoped { scope ->
+            val items = FakeLoginItems(current = null)
+            val plant = plantOn(items)
+            val first = plant.started(scope) { appId = APP }
+            first.control.enable() shouldBe AutostartResult.Done
+            plant.read(AGENT).shouldNotBeNull()
+            first.stop().isClean shouldBe true
+            items.current = LoginItemStatus.NotRegistered
+            val second = plant.started(scope) { appId = APP }
+            second.control.state.value shouldBe AutostartState.Enabled
+            items.current shouldBe LoginItemStatus.Enabled
+            plant.read(AGENT).shouldBeNull()
+            plant.awaitEvent { event -> event is AutostartEvent.Repaired }
+            second.stop().isClean shouldBe true
+            items.bundlePath = null
+            val third = plant.started(scope) { appId = APP }
+            third.control.state.value shouldBe AutostartState.Enabled
+            items.current shouldBe LoginItemStatus.NotRegistered
+            plant.read(AGENT).shouldNotBeNull()
+            third.stop().isClean shouldBe true
+        }
+    }
+
+    test("turning the autostart off removes the launch agent and the login item") {
+        listOf("enabled: false", null).forEach { policy ->
+            listOf("/Applications/Plant.app", null).forEach { bundle ->
+                scoped { scope ->
+                    val items = FakeLoginItems(current = null)
+                    val plant = plantOn(items)
+                    val first = plant.started(scope) { appId = APP }
+                    first.control.enable() shouldBe AutostartResult.Done
+                    first.stop().isClean shouldBe true
+                    items.current = LoginItemStatus.Enabled
+                    items.bundlePath = bundle
+                    policy?.let { text -> plant.write(scope = scope, path = POLICY, text = text) }
+                    val second = plant.started(scope) { appId = APP }
+                    second.control.disable() shouldBe AutostartResult.Done
+                    second.control.state.value shouldBe AutostartState.Disabled
+                    items.current shouldBe LoginItemStatus.NotRegistered
+                    plant.read(AGENT).shouldBeNull()
+                    second.stop().isClean shouldBe true
+                }
+            }
+        }
+    }
+
+    test("a login item that macOS does not remove for the launch agent breaks the autostart") {
+        scoped { scope ->
+            val items = FakeLoginItems(bundlePath = null, current = LoginItemStatus.Enabled)
+            items.isRefusing = true
+            val application = plantOn(items).started(scope) {
+                appId = APP
+                isEnabledByDefault = true
+            }
+            application.control.state.value shouldBe AutostartState.Broken(AutostartFailure.ServiceManagement)
+            application.stop().isClean shouldBe true
+        }
+    }
+
+    test("a login item without a launch agent that could take its place is kept or removed as wished") {
+        scoped { scope ->
+            val items = FakeLoginItems(bundlePath = null, current = LoginItemStatus.Enabled)
+            val plant = plantOn(items)
+            val wanted = plant.started(scope) {
+                launcher = null
+                isEnabledByDefault = true
+            }
+            wanted.control.state.value shouldBe AutostartState.Enabled
+            wanted.control.disable() shouldBe AutostartResult.Done
+            items.current shouldBe LoginItemStatus.NotRegistered
+            wanted.stop().isClean shouldBe true
+        }
+    }
+
+    test("a launch agent that points elsewhere is removed and audited next to a login item") {
+        scoped { scope ->
+            val items = FakeLoginItems()
+            val plant = plantOn(items)
+            plant.write(scope = scope, path = AGENT, text = "<plist/>")
+            val application = plant.started(scope) { appId = APP }
+            application.control.state.value shouldBe AutostartState.Disabled
+            plant.read(AGENT).shouldBeNull()
+            plant.awaitEvent { event -> event is AutostartEvent.Tampered }
+            application.stop().isClean shouldBe true
         }
     }
 

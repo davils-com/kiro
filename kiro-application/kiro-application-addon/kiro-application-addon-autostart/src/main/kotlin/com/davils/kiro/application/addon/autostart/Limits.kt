@@ -55,7 +55,8 @@ public object Limits {
     public const val MAX_REASON: Int = 256
 
     /**
-     * The most bytes of an entry the addon reads; a larger one is [AutostartFailure.Oversized].
+     * The most bytes of an entry the addon reads; a larger one is not its own and is replaced or removed, see
+     * [AutostartEvent.Tampered].
      *
      * @since 1.0.0
      */

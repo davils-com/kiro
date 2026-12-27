@@ -17,5 +17,5 @@
 package com.davils.kiro.application.addon.autostart.internal
 
 internal fun interface WishKeeper {
-    suspend fun keep(isWished: Boolean): Boolean
+    suspend fun keep(isWished: Boolean): KeptWish?
 }

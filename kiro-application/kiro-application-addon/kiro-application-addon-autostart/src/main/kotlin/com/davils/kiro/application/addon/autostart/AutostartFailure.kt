@@ -53,7 +53,8 @@ public enum class AutostartFailure {
     Storage,
 
     /**
-     * The entry is larger than [Limits.MAX_ENTRY_BYTES], so it was not read.
+     * The entry is larger than [Limits.MAX_ENTRY_BYTES]. The addon no longer reports it: it never writes such an entry,
+     * so one that large counts as one that points elsewhere and is replaced or removed, see [AutostartEvent.Tampered].
      *
      * @since 1.0.0
      */

@@ -19,6 +19,7 @@
 package com.davils.kiro.application.addon.autostart
 
 import com.davils.kiro.application.addon.autostart.fixture.FakeInspection
+import com.davils.kiro.application.addon.autostart.fixture.POLICY
 import com.davils.kiro.application.addon.autostart.fixture.Plant
 import com.davils.kiro.application.addon.autostart.fixture.control
 import com.davils.kiro.application.addon.autostart.fixture.scoped
@@ -93,7 +94,7 @@ class WindowsTest : FunSpec({
             }
             application.control.state.value shouldBe AutostartState.DisabledByUser
             application.stop().isClean shouldBe true
-            plant.write(scope = scope, path = "policy://autostart.yaml", text = "enabled: true")
+            plant.write(scope = scope, path = POLICY, text = "enabled: true")
             val forced = plant.started(scope) {
                 launcher = WINDOWS_LAUNCHER
                 appId = NAME
@@ -164,6 +165,24 @@ class WindowsTest : FunSpec({
             registry.run() shouldBe RegistryValue.Text(COMMAND)
             plant.awaitEvent { event -> event is AutostartEvent.Tampered }
             application.stop().isClean shouldBe true
+        }
+    }
+
+    test("a value no application of Kiro writes is replaced or removed and audited") {
+        listOf("enabled: true", "enabled: false").forEach { policy ->
+            scoped { scope ->
+                val registry = FakeRegistry()
+                registry.user(key = RunKeyEntry.RUN, value = RegistryValue.Unreadable)
+                val plant = plantOn(registry)
+                plant.write(scope = scope, path = POLICY, text = policy)
+                val application = plant.started(scope) {
+                    launcher = WINDOWS_LAUNCHER
+                    appId = NAME
+                }
+                registry.run() shouldBe RegistryValue.Text(COMMAND).takeIf { "true" in policy }
+                plant.awaitEvent { event -> event is AutostartEvent.Tampered }
+                application.stop().isClean shouldBe true
+            }
         }
     }
 

@@ -33,7 +33,8 @@ public sealed interface AutostartResult {
     }
 
     /**
-     * It was refused, and nothing changed.
+     * It was refused, and the wish in the settings is what it was before. An entry that points to another program is
+     * removed all the same when it is found on the way, see [AutostartEvent.Tampered].
      *
      * @property refusal why.
      * @since 1.0.0

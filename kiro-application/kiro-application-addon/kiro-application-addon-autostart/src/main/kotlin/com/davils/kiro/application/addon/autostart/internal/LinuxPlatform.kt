@@ -72,6 +72,11 @@ internal class LinuxPlatform(
             busTimeout = Limits.BUS_TIMEOUT,
             responseTimeout = responseTimeout,
         )
-        return PortalEntry(portal = portal, launcher = launcher, reason = placement.reason)
+        return PortalEntry(
+            portal = portal,
+            marker = PortalMarker(placement.files),
+            launcher = launcher,
+            reason = placement.reason,
+        )
     }
 }

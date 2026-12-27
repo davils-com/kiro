@@ -49,6 +49,8 @@ class ValuesTest : FunSpec({
             Reading.DisabledByUser,
             Reading.AwaitingApproval,
             Reading.Managed,
+            Reading.Stale,
+            Reading.Unconfirmed,
             Reading.Unknown,
             Reading.Failed(AutostartFailure.Storage),
             Reading.Unsupported(UnsupportedReason.Platform),
@@ -60,6 +62,8 @@ class ValuesTest : FunSpec({
             "DisabledByUser",
             "AwaitingApproval",
             "Managed",
+            "Stale",
+            "Unconfirmed",
             "Unknown",
             "Failed(Storage)",
             "Unsupported(Platform)",
@@ -68,6 +72,8 @@ class ValuesTest : FunSpec({
         Reading.Unsupported(UnsupportedReason.Platform).hashCode() shouldBe UnsupportedReason.Platform.hashCode()
         Readings.stateOf(Reading.Foreign) shouldBe AutostartState.Disabled
         Readings.stateOf(Reading.Unknown) shouldBe AutostartState.Disabled
+        Readings.stateOf(Reading.Stale) shouldBe AutostartState.Enabled
+        Readings.stateOf(Reading.Unconfirmed) shouldBe AutostartState.Enabled
     }
 
     test("the values of the session show states and flags, never a path") {
@@ -123,10 +129,15 @@ class ValuesTest : FunSpec({
             responseTimeout = 1.seconds,
         )
         "$portal" shouldBe "BackgroundPortal"
-        "${PortalEntry(portal = portal, launcher = OPT, reason = null)}" shouldBe "PortalEntry"
         "${DiskInspection(disk())}" shouldBe "DiskInspection"
         scoped { scope ->
             val files = fileSystem(scope) {}
+            val marker = PortalMarker(files)
+            "$marker" shouldBe "PortalMarker"
+            val asking = PortalEntry(portal = portal, marker = marker, launcher = OPT, reason = null)
+            "$asking" shouldBe "PortalEntry"
+            val unsupported = UnsupportedEntry(UnsupportedReason.Package)
+            "${PairedEntry(unsupported, asking)}" shouldBe "PairedEntry(UnsupportedEntry(Package), PortalEntry)"
             val placement = Placement(files = files, appId = "plant", name = "Plant", launcher = OPT, reason = null)
             "$placement" shouldBe "Placement(appId=plant, hasLauncher=true)"
             val nameless = FileEntry(files = files, name = "plant.desktop", launcher = OPT, content = null)

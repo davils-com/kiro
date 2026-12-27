@@ -40,6 +40,9 @@ internal class FakePortal {
     var isAnswering: Boolean = true
 
     @Volatile
+    var isLeaving: Boolean = false
+
+    @Volatile
     var isRefusing: Boolean = false
 
     @Volatile
@@ -70,7 +73,8 @@ internal class FakePortal {
         asked += options
         val handle = "/org/freedesktop/portal/desktop/request/1_7/${options["handle_token"]}"
         bus.reply(call) { string(handle) }
-        if (!isAnswering) return
+        if (isLeaving) bus.close()
+        if (!isAnswering || isLeaving) return
         val isAutostart = options["autostart"] == true && isGranting
         sender?.let { other ->
             bus.signal(path = handle, interfaceName = REQUEST, member = "Response", sender = other) { int(0) }

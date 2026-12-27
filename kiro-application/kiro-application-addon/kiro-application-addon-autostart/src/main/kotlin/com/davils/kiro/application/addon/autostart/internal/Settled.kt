@@ -19,7 +19,7 @@ package com.davils.kiro.application.addon.autostart.internal
 import com.davils.kiro.application.addon.autostart.AutostartState
 
 internal class Settled(val state: AutostartState, val isChanged: Boolean = false, val isTampered: Boolean = false) {
-    fun tampered(): Settled = Settled(state = state, isChanged = isChanged, isTampered = true)
+    fun tampered(): Settled = Settled(state = state, isChanged = isChanged, isTampered = isChanged)
 
     override fun toString(): String = "Settled($state, isChanged=$isChanged, isTampered=$isTampered)"
 }

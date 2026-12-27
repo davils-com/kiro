@@ -22,5 +22,7 @@ internal class Change(
     val overlay: AutostartOverlay,
     val isWished: Boolean,
 ) {
+    val isPolicyOn: Boolean? = overlay.desire.value?.isPolicyOn
+
     override fun toString(): String = "Change(isWished=$isWished)"
 }

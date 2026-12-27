@@ -36,9 +36,12 @@ internal class FileEntry(
     private val path: Path = Path.parse("${Placement.AUTOSTART}://$name")
     private val temporary: Path = Path.parse("${Placement.AUTOSTART}://.$name.kiro")
 
-    override suspend fun read(): Reading = when (val read = files.readBytes(path, length = MAX_READ)) {
-        is FileResult.Success -> readingOf(read.value.size, read.value.decodeToString())
-        is FileResult.Failure -> Reading.Absent.takeIf { read.failure == FileFailure.NotFound } ?: STORAGE
+    override suspend fun read(): Reading {
+        if (isLink(path)) return Reading.Foreign
+        return when (val read = files.readBytes(path, length = MAX_READ)) {
+            is FileResult.Success -> readingOf(read.value.size, read.value.decodeToString())
+            is FileResult.Failure -> Reading.Absent.takeIf { read.failure == FileFailure.NotFound } ?: STORAGE
+        }
     }
 
     override suspend fun write(): Reading {
@@ -55,8 +58,10 @@ internal class FileEntry(
     override fun toString(): String = "FileEntry"
 
     private suspend fun placed(text: String): Reading {
+        unlinked(temporary)
         val written = files.writeText(path = temporary, text = text)
         val moved = (written as? FileResult.Success)?.let { _ ->
+            unlinked(path)
             files.move(source = temporary, target = path, isOverwriting = true)
         }
         if (moved is FileResult.Success) return Reading.Ours
@@ -65,9 +70,16 @@ internal class FileEntry(
     }
 
     private fun readingOf(size: Int, text: String): Reading {
-        if (size > Limits.MAX_ENTRY_BYTES) return Reading.Failed(AutostartFailure.Oversized)
+        if (size > Limits.MAX_ENTRY_BYTES) return Reading.Foreign
         val turnedOff = Reading.DisabledByUser.takeIf { isTurnedOff(text) } ?: Reading.Foreign
         return Reading.Ours.takeIf { text == content } ?: turnedOff
+    }
+
+    private suspend fun isLink(path: Path): Boolean = files.readLink(path) is FileResult.Success
+
+    private suspend fun unlinked(path: Path) {
+        if (!isLink(path)) return
+        val _ = files.delete(path)
     }
 
     private fun FileResult<*>.failureOrNull(): FileResult.Failure? = this as? FileResult.Failure
