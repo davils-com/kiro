@@ -20,10 +20,8 @@ package com.davils.kiro.platform.video.decode.internal.windows
 
 import com.davils.kiro.platform.foreign.NativeBytes
 import com.davils.kiro.platform.foreign.builtOn
-import com.davils.kiro.platform.foreign.windows.ComObject
-import com.davils.kiro.platform.foreign.windows.MediaFoundation
 import com.davils.kiro.platform.foreign.windows.MediaFoundationReader
-import com.davils.kiro.platform.video.Limits
+import com.davils.kiro.platform.foreign.windows.MediaSample
 import com.davils.kiro.platform.video.VideoContainer
 import com.davils.kiro.platform.video.VideoFailureReason
 import com.davils.kiro.platform.video.VideoInfo
@@ -62,15 +60,17 @@ internal class FoundationVideo private constructor(
             currentCoroutineContext().ensureActive()
             check(!source.isOverdue) { "Media Foundation does not answer" }
             frame = reader.take(::frameOf)
+            if (reader.isChanged) throw VideoException(VideoFailureReason.Unsupported)
         }
         frame
     }
 
-    private fun frameOf(sample: ComObject, time: Duration): VideoFrame? {
-        val end = time + (MediaFoundationReader.durationOf(sample) ?: Duration.ZERO)
+    private fun frameOf(sample: MediaSample): VideoFrame? {
+        val time = sample.time
+        val end = time + (sample.duration ?: Duration.ZERO)
         val isEarly = time < start && end <= start
         if (isEarly) return null
-        return MediaFoundationReader.content(sample) { content ->
+        return sample.content { content ->
             val picture = NativePicture(
                 memory = content,
                 stride = stride,
@@ -91,14 +91,10 @@ internal class FoundationVideo private constructor(
     }
 
     private fun choose(wanted: VideoSize) {
-        reader.choose(format.wanted(wanted))
-        val [width, height, step] = reader.current { type ->
-            val [width, height] = MediaFoundation.pair(owner = type, key = FoundationKeys.SIZE)
-            val known = isolated { MediaFoundation.number(owner = type, key = FoundationKeys.STRIDE) }
-            listOf(width, height, known.getOrDefault(width * Limits.PIXEL))
-        }
-        size = format.lying(VideoSize(width = width, height = height))
-        stride = step.toLong()
+        val raw = format.lying(wanted)
+        val given = reader.watch(width = raw.width, height = raw.height, degrees = format.degrees)
+        size = format.lying(VideoSize(width = given.width, height = given.height))
+        stride = given.stride.toLong()
     }
 
     override fun close() {
@@ -106,7 +102,6 @@ internal class FoundationVideo private constructor(
     }
 
     companion object {
-        private const val STREAM: Int = -4
         private val types: Map<VideoContainer, String> = mapOf(
             VideoContainer.Mp4 to "video/mp4",
             VideoContainer.QuickTime to "video/quicktime",
@@ -116,27 +111,21 @@ internal class FoundationVideo private constructor(
         )
 
         fun open(film: SystemFilm, source: NativeBytes): RawVideo {
-            if (!MediaFoundation.isReady) throw VideoException(VideoFailureReason.NoCodecs)
+            if (!MediaFoundationReader.isReady) throw VideoException(VideoFailureReason.NoCodecs)
             val reader = readerOf(film = film, source = source)
             return builtOn(reader::close) { videoOf(film = film, source = source, reader = reader) }
         }
 
         private fun readerOf(film: SystemFilm, source: NativeBytes): MediaFoundationReader {
             val opened = isolated {
-                MediaFoundationReader(
-                    stream = STREAM,
-                    bytes = source,
-                    type = types[film.container],
-                    options = listOf(FoundationKeys.PROCESSING),
-                )
+                MediaFoundationReader(bytes = source, type = types[film.container], isFilm = true)
             }
             return opened.getOrElse { throw VideoException(VideoFailureReason.Unsupported) }
         }
 
         private fun videoOf(film: SystemFilm, source: NativeBytes, reader: MediaFoundationReader): RawVideo {
-            val format = reader.native { type ->
-                FoundationFormat(type = type, reader = reader, container = film.container)
-            }
+            val format =
+                FoundationFormat(shape = reader.shape(), length = reader.length(), container = film.container)
             val video = FoundationVideo(source = source, reader = reader, format = format)
             val chosen = isolated { video.choose(format.info.size.within(CheckedDecoder.LARGEST)) }
             if (chosen.isFailure) throw VideoException(VideoFailureReason.Unsupported)

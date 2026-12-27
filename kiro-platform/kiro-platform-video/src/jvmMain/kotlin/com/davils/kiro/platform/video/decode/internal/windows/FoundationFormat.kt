@@ -18,68 +18,46 @@
 
 package com.davils.kiro.platform.video.decode.internal.windows
 
-import com.davils.kiro.platform.foreign.windows.ComObject
-import com.davils.kiro.platform.foreign.windows.MediaFoundation
-import com.davils.kiro.platform.foreign.windows.MediaFoundationReader
-import com.davils.kiro.platform.video.Limits
+import com.davils.kiro.platform.foreign.windows.MediaShape
 import com.davils.kiro.platform.video.VideoCodec
 import com.davils.kiro.platform.video.VideoContainer
 import com.davils.kiro.platform.video.VideoInfo
 import com.davils.kiro.platform.video.VideoSize
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.annotation.DavilsPlatformBinding
-import com.davils.kore.core.failure.isolated
 import kotlin.math.roundToInt
+import kotlin.time.Duration
 
-@DavilsPlatformBinding
-internal class FoundationFormat(type: ComObject, reader: MediaFoundationReader, container: VideoContainer) {
-    private val degrees = isolated { MediaFoundation.number(owner = type, key = FoundationKeys.TURN) }.getOrDefault(0)
+internal class FoundationFormat(shape: MediaShape, length: Duration?, container: VideoContainer) {
+    val degrees: Int = shape.degrees
 
     val turns: Int = degrees.mod(CIRCLE) / QUARTER
 
     val info: VideoInfo
 
     init {
-        val [width, height] = MediaFoundation.pair(owner = type, key = FoundationKeys.SIZE)
-        val shape = fractionOf(type = type, key = FoundationKeys.SHAPE)
-        val [across, down] = shape ?: Pair(first = 1, second = 1)
-        val letters = lettersOf(MediaFoundation.code(owner = type, key = FoundationKeys.MINOR))
-        val rate = fractionOf(type = type, key = FoundationKeys.RATE)
+        val pixel = shape.run { fractionOf(over = across, under = down) } ?: 1.0
+        val stored = VideoSize(width = (shape.width * pixel).roundToInt(), height = shape.height)
         info = VideoInfo(
             container = container,
-            codec = codecs[letters] ?: VideoCodec.Other,
-            size = lying(VideoSize(width = (width.toDouble() * across / down).roundToInt(), height = height)),
-            frameRate = rate?.let { [frames, seconds] -> frames.toDouble() / seconds },
-            length = reader.length(),
+            codec = codecs[lettersOf(shape.codec)] ?: VideoCodec.Other,
+            size = lying(stored),
+            frameRate = shape.run { fractionOf(over = frames, under = seconds) },
+            length = length,
         )
     }
-
-    private fun fractionOf(type: ComObject, key: String): Pair<Int, Int>? {
-        val found = isolated { MediaFoundation.pair(owner = type, key = key) }.getOrNull()
-        return found?.takeIf { [first, second] -> first > 0 && second > 0 }
-    }
-
-    private fun lettersOf(code: Int): String =
-        CharArray(Int.SIZE_BYTES) { index -> (code ushr index * Byte.SIZE_BITS and BYTE).toChar() }.concatToString()
 
     fun lying(size: VideoSize): VideoSize {
         val isLying = turns % 2 == 1
         return VideoSize(width = size.height, height = size.width).takeIf { isLying } ?: size
     }
 
-    fun wanted(size: VideoSize): Map<String, Any> {
-        val raw = lying(size)
-        return mapOf(
-            FoundationKeys.MAJOR to FoundationKeys.VIDEO,
-            FoundationKeys.MINOR to FoundationKeys.RGB,
-            FoundationKeys.SIZE to both(first = raw.width, second = raw.height),
-            FoundationKeys.STRIDE to raw.width * Limits.PIXEL,
-            FoundationKeys.SHAPE to both(first = 1, second = 1),
-            FoundationKeys.TURN to degrees,
-        )
+    private fun fractionOf(over: Int, under: Int): Double? {
+        val isKnown = over > 0 && under > 0
+        return (over.toDouble() / under).takeIf { isKnown }
     }
 
-    private fun both(first: Int, second: Int): Long = first.toLong() shl Int.SIZE_BITS or second.toLong()
+    private fun lettersOf(code: Int): String =
+        CharArray(Int.SIZE_BYTES) { index -> (code ushr index * Byte.SIZE_BITS and BYTE).toChar() }.concatToString()
 
     private companion object {
         const val QUARTER: Int = 90

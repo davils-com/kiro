@@ -29,6 +29,8 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 internal class Sounds private constructor(val info: AudioInfo, val samples: FloatArray) {
+    val seconds: Double get() = samples.size.toDouble() / info.format.channels / info.format.sampleRate
+
     fun digest(): String {
         val size = (info.bitDepth ?: 0) / Byte.SIZE_BITS
         val scale = 1L shl size * Byte.SIZE_BITS - 1
@@ -39,6 +41,11 @@ internal class Sounds private constructor(val info: AudioInfo, val samples: Floa
         return digest.digest(bytes).toHexString()
     }
 
+    fun from(frame: Int): Sounds {
+        val rest = samples.copyOfRange(fromIndex = frame * info.format.channels, toIndex = samples.size)
+        return Sounds(info = info, samples = rest)
+    }
+
     fun largestDifference(other: Sounds): Double =
         samples.indices.maxOf { index -> differenceAt(other = other, index = index) }
 
@@ -47,10 +54,23 @@ internal class Sounds private constructor(val info: AudioInfo, val samples: Floa
         return sqrt(sum / samples.size)
     }
 
+    fun pitchOf(channel: Int): Double {
+        val own = samples.filterIndexed { index, _ -> index % info.format.channels == channel }
+        val rises = mutableListOf<Int>()
+        var isLow = false
+        own.forEachIndexed { index, sample ->
+            if (isLow && sample > AUDIBLE) rises += index
+            isLow = sample < -AUDIBLE || (isLow && sample <= AUDIBLE)
+        }
+        return (rises.size - 1).toDouble() * info.format.sampleRate / (rises.last() - rises.first())
+    }
+
     private fun differenceAt(other: Sounds, index: Int): Double =
         abs(samples[index].coerceIn(minimumValue = -1f, maximumValue = 1f).toDouble() - other.samples[index])
 
     companion object {
+        private const val AUDIBLE: Float = 0.05f
+
         fun bytesOf(name: String): ByteArray =
             requireNotNull(Sounds::class.java.getResourceAsStream("/sound/$name")).use { stream -> stream.readBytes() }
 

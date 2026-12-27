@@ -27,11 +27,14 @@ import com.davils.kiro.platform.audio.fixture.FragileReader
 import com.davils.kiro.platform.audio.fixture.Lure
 import com.davils.kiro.platform.audio.fixture.Sounds
 import com.davils.kiro.platform.audio.fixture.isCodecTest
+import com.davils.kiro.platform.audio.output.internal.DesktopSystem
 import com.davils.kiro.platform.audio.source.mediaSourceOf
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -61,8 +64,26 @@ class SystemCodecTest : FunSpec({
         (sound.samples.size >= Sounds.of(PLAIN).samples.size) shouldBe true
     }
 
-    test("Ogg Opus has its sound and its length").config(enabled = isCodecTest) {
-        val sound = sound("tone.opus")
+    test("HE-AAC has its full rate and both channels").config(enabled = isCodecTest) {
+        val names = listOf("spectral", "parametric").flatMap { name -> listOf("$name.m4a", "$name.aac") }
+        names.forEach { name ->
+            val sound = sound(name)
+            withClue(name) {
+                sound.info.codec shouldBe AudioCodec.Aac
+                sound.info.format shouldBe Sounds.of(PLAIN).info.format
+                sound.pitchOf(channel = 0) shouldBe (LOW plusOrMinus LOW * TUNING)
+                sound.pitchOf(channel = 1) shouldBe (HIGH plusOrMinus HIGH * TUNING)
+            }
+        }
+    }
+
+    test("Windows does not open an Ogg file").config(enabled = isCodecTest && isWindows) {
+        val opened = AudioDecoders().open(Sounds.sourceOf(OPUS))
+        opened.failureOrNull()?.reason shouldBe AudioFailureReason.Unsupported
+    }
+
+    test("Ogg Opus has its sound and its length").config(enabled = isCodecTest && !isWindows) {
+        val sound = sound(OPUS)
         sound.info.codec shouldBe AudioCodec.Opus
         sound.info.container shouldBe AudioContainer.Ogg
         sound.info.format.sampleRate shouldBe OPUS_RATE
@@ -77,6 +98,30 @@ class SystemCodecTest : FunSpec({
                 val moved = decoder.seek(place.toLong())
                 moved.getOrNull().shouldNotBeNull()
                 Sounds.rest(decoder).toList() shouldBe whole.drop(place * 2)
+            }
+        }
+    }
+
+    test("a sound in fragments is heard to its end or not opened at all").config(enabled = isCodecTest) {
+        val opened = AudioDecoders().open(Sounds.sourceOf(FRAGMENTS))
+        val sound = opened.getOrNull()?.use { decoder -> Sounds.of(decoder) }
+        val isRefused = opened.failureOrNull()?.reason == AudioFailureReason.Unsupported
+        (isRefused || sound.shouldNotBeNull().seconds >= 1.0) shouldBe true
+    }
+
+    test("a place behind the first fragment is found").config(enabled = isCodecTest && !isWindows) {
+        val places = listOf(30_000, 10_000, 40_000)
+        listOf(FRAGMENTS, "broken.m4a").forEach { name ->
+            val whole = sound(name)
+            (whole.seconds >= 1.0) shouldBe true
+            open(name).use { decoder ->
+                places.forEach { place ->
+                    val moved = decoder.seek(place.toLong())
+                    moved.getOrNull().shouldNotBeNull()
+                    withClue("$name at $place") {
+                        Sounds.of(decoder).meanDifference(whole.from(place)) shouldBeLessThan SLIP
+                    }
+                }
             }
         }
     }
@@ -110,9 +155,17 @@ class SystemCodecTest : FunSpec({
 }) {
     private companion object {
         const val TOLERANCE: Double = 0.001
+        const val SLIP: Double = 0.02
+        const val TUNING: Double = 0.02
+        const val LOW: Double = 440.0
+        const val HIGH: Double = 660.0
         const val OPUS_RATE: Int = 48_000
+        const val OPUS: String = "tone.opus"
         const val LOSSLESS: String = "lossless.m4a"
+        const val FRAGMENTS: String = "fragments.m4a"
         const val PLAIN: String = "plain.flac.wav"
+
+        val isWindows: Boolean = DesktopSystem.current == DesktopSystem.Windows
 
         suspend fun open(name: String): AudioDecoder {
             val reader = Sounds.sourceOf(name).open()

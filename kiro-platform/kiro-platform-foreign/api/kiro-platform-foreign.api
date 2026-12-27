@@ -804,35 +804,53 @@ public final class com/davils/kiro/platform/foreign/windows/FakeWindowsSystem : 
 	public fun window (Ljava/lang/String;Lcom/davils/kiro/platform/foreign/windows/WindowScope;Lcom/davils/kiro/platform/foreign/windows/MessageHandler;)Lcom/davils/kiro/platform/foreign/windows/MessageWindow;
 }
 
-public final class com/davils/kiro/platform/foreign/windows/MediaFoundation {
-	public static final field INSTANCE Lcom/davils/kiro/platform/foreign/windows/MediaFoundation;
-	public final fun code (Lcom/davils/kiro/platform/foreign/windows/ComObject;Ljava/lang/String;)I
-	public final fun describe (Lcom/davils/kiro/platform/foreign/windows/ComObject;Ljava/util/Map;)V
-	public final fun isReady ()Z
-	public final fun mediaType ()Lcom/davils/kiro/platform/foreign/windows/ComObject;
-	public final fun number (Lcom/davils/kiro/platform/foreign/windows/ComObject;Ljava/lang/String;)I
-	public final fun pair (Lcom/davils/kiro/platform/foreign/windows/ComObject;Ljava/lang/String;)Lkotlin/Pair;
-	public final fun reader (Lcom/davils/kiro/platform/foreign/NativeBytes;Ljava/lang/String;Ljava/util/List;)Lcom/davils/kiro/platform/foreign/windows/ComObject;
-	public static synthetic fun reader$default (Lcom/davils/kiro/platform/foreign/windows/MediaFoundation;Lcom/davils/kiro/platform/foreign/NativeBytes;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/davils/kiro/platform/foreign/windows/ComObject;
-}
-
 public final class com/davils/kiro/platform/foreign/windows/MediaFoundationReader {
 	public static final field Companion Lcom/davils/kiro/platform/foreign/windows/MediaFoundationReader$Companion;
-	public fun <init> (ILcom/davils/kiro/platform/foreign/NativeBytes;Ljava/lang/String;Ljava/util/List;)V
-	public synthetic fun <init> (ILcom/davils/kiro/platform/foreign/NativeBytes;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun choose (Ljava/util/Map;)V
+	public fun <init> (Lcom/davils/kiro/platform/foreign/NativeBytes;Ljava/lang/String;Z)V
 	public final fun close ()V
-	public final fun current (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun isChanged ()Z
 	public final fun isOver ()Z
 	public final fun length-FghU774 ()Lkotlin/time/Duration;
-	public final fun native (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun listen ()Lcom/davils/kiro/platform/foreign/windows/MediaSound;
 	public final fun seek-LRDsOJo (J)V
-	public final fun take (Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public final fun shape ()Lcom/davils/kiro/platform/foreign/windows/MediaShape;
+	public final fun take (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun watch (III)Lcom/davils/kiro/platform/foreign/windows/MediaPictures;
 }
 
 public final class com/davils/kiro/platform/foreign/windows/MediaFoundationReader$Companion {
-	public final fun content (Lcom/davils/kiro/platform/foreign/windows/ComObject;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
-	public final fun durationOf-LV8wdWc (Lcom/davils/kiro/platform/foreign/windows/ComObject;)Lkotlin/time/Duration;
+	public final fun isReady ()Z
+}
+
+public final class com/davils/kiro/platform/foreign/windows/MediaPictures {
+	public fun <init> (III)V
+	public final fun getHeight ()I
+	public final fun getStride ()I
+	public final fun getWidth ()I
+}
+
+public final class com/davils/kiro/platform/foreign/windows/MediaSample {
+	public final fun content (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun getDuration-FghU774 ()Lkotlin/time/Duration;
+	public final fun getTime-UwyO8pc ()J
+}
+
+public final class com/davils/kiro/platform/foreign/windows/MediaShape {
+	public fun <init> (IIIIIIII)V
+	public final fun getAcross ()I
+	public final fun getCodec ()I
+	public final fun getDegrees ()I
+	public final fun getDown ()I
+	public final fun getFrames ()I
+	public final fun getHeight ()I
+	public final fun getSeconds ()I
+	public final fun getWidth ()I
+}
+
+public final class com/davils/kiro/platform/foreign/windows/MediaSound {
+	public fun <init> (II)V
+	public final fun getChannels ()I
+	public final fun getRate ()I
 }
 
 public abstract interface class com/davils/kiro/platform/foreign/windows/MessageHandler {
