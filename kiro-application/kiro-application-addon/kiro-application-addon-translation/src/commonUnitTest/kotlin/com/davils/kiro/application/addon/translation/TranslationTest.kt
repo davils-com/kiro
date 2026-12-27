@@ -131,8 +131,8 @@ class TranslationTest : FunSpec({
         val system = FakeSystem()
         translated(system = system) { application, translator ->
             system.emit(localeOf(listOf(GERMAN), "CH"))
-            eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe HALLO }
-            application.formats.value.region shouldBe "CH"
+            eventually(PATIENCE) { application.formats.value.region shouldBe "CH" }
+            Greeting.text(application.formats.value) shouldBe HALLO
             system.emit(SystemEvent.ScreenLocked(EventSource.Os, AT))
             system.emit(localeOf(listOf(LanguageTag.of("en")), "US"))
             eventually(PATIENCE) { Greeting.text(application.formats.value) shouldBe "Hello" }
