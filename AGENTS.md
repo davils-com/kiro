@@ -259,8 +259,20 @@ such as `install(Navigation) { … }` and `install(Process)`. There is no other 
   the points while the host runs. Until then every part logs through `LogRelay`, which keeps at most 256 records and
   hands them on.
 - **`Logging` and `Process` are the exception to "its stop closes".** They only contribute; the application opens and
-  closes what they bring. The logging closes in the phase `Flush` after the task `kaddon.<name>.finish` of Kaddon, whose
+  closes what they bring. The logging closes last in the phase `Flush`, after every other task of it, also one that is
+  registered later, except the two that come after it, which `ApplicationStage` names: the one that closes the files and
+  the one that gives the place of the instance back. Another task that waits for the logging would hold the stop up for
+  half of what is left of the grace period. The task `kaddon.<name>.finish` of Kaddon is among them, whose
   name a test guards, because the host still logs after its addons stopped.
+- **The shutdown leaves time for everything.** The budget is that of `ShutdownTasks`: reports and events are delivered
+  in `Drain`, `HostDispatcher` limits the default stop of an addon to a quarter of the grace period, `AddonStops` turns
+  a stop that failed into a failure and an unclean report in `Release`, and `Flush` waits for the tasks that flush, then
+  writes the last reports, closes the event bus and the logging. A task never takes more than its share of what is left.
+- **A stop ends a start.** `Launch` starts the host under `HostDispatcher`, which ends the time of the addon that starts
+  once the shutdown begins, so Kaddon itself rolls the start back. Nothing in Kiro stops addons itself.
+- **The sinks of addons are foreign code.** `SinkRelay` writes to them at the same time, each for at most five seconds,
+  and turns whatever a sink throws, an error of the machine included, into a log record with the id of its addon. A
+  failure of a sink never becomes a failure of the application.
 - **Only `Process` touches the process of the JVM and the window of the browser**, through Knot; the core never does.
   The failure handler runs the shutdown on a fatal failure, and once it ended `ApplicationProcess.ended` ends the
   process, so the crash report is always written first; `FatalErrorPolicy.Exit` is refused for the same reason. The
@@ -299,16 +311,25 @@ such as `install(Navigation) { … }` and `install(Process)`. There is no other 
   picked through `katalog-files`, up to a limit the caller names; `kiro-ui` cannot depend on an addon.
 - **`FileSystem` is the second exception to "its stop closes".** It closes in the phase `Flush` after the task
   `kiro.<name>.logging`, whose name a test guards, because the logging may write to a file until then, and in its stop
-  only when it is unloaded.
+  only when it is unloaded. A start that fails or is concluded leaves the files open until `Application.stop()`; the
+  addon asks `ApplicationStage` whether the application still starts.
+- **`Instance` is the third.** Its stop closes its server; the lock is released in the phase `Flush` after the last flush
+  of the application, because another start may begin as soon as it is free, and in its stop only when it is unloaded.
 - **There is one `install(Config)`, and the configuration of an addon lives in the addon.** What Kiro has itself is made
   configurable by a function on `ConfigBuilder` that hands it a `ConfigConnector`. The function, its settings and its
   connector lie in the package `config` of the module of the addon they configure, such as
   `com.davils.kiro.application.addon.logging.config`, never in an addon or a module of their own.
 - **One text lies at the root, several in a directory.** The description decides it, never what is on the disk: a
-  configuration with profiles has the directory of its id. A text at both places refuses the start.
+  configuration with profiles has the directory of its id. A text of the user at both places refuses the start. The
+  defaults of the machine and the policy are read at both places, because Kiro cannot move them: one at the other place
+  applies and stays enforced, degrades the health and is told in the log; two different ones refuse the start.
 - **The policy wins and fails closed.** It is the last layer, above the environment; it never comes from a place a
   variable of the user names, one the user can change refuses the start, and so does one that is not valid or has an
-  unknown key, whatever `onInvalid` says.
+  unknown key, whatever `onInvalid` says. Its owner decides, not only its write permissions, and links are checked where
+  they lead. `PolicyWatch` checks it before it is mounted and every 30 seconds after; `SharedPlaces` mounts nothing that
+  was not checked, and withholds one that no longer holds instead of reporting it as gone. `PolicyFirst` applies a
+  changed policy while a text of the user is not valid. What has to read the configurations again, such as once a vault
+  opened, calls `Configs.reloadAll()`, never `reload()` of one, which reads the text that is held back as it was.
 - **Nothing fails silently.** A text that is not valid refuses the start, or with `OnInvalidText.Defaults` leaves the
   defaults; while the application runs the last good value stays. Either way the log and the health say so, and the text
   is never written over.
@@ -320,7 +341,16 @@ such as `install(Navigation) { … }` and `install(Process)`. There is no other 
 - **Files go through Katalog only.** The addons use the file system `FileSystem` hands out, a module below them
   `katalog-files`, and neither ever `java.nio.file` or `java.io`. That holds for tests and their fixtures as well.
 - **The file comes first, the keychain second.** A change is written to the file, and then the root key and the revision
-  to the keychain, so a stop in between never locks anyone out. `VaultStore` is the only place that does either.
+  to the keychain, so a stop in between never locks anyone out. `VaultKeeper` is the only place that does either, for a
+  vault that is open. New keys lie in the keychain as `vault-key-next` before the file needs them, and `StopTest` stops
+  every change after every call to the storage and the keychain. A new change belongs in its list.
+- **Every vault has entries of its own.** The names in the keychain end with the identifier of the vault, so no
+  installation touches the keys of another. The key in use is replaced under the lock of the vault only, and the
+  revision never sinks.
+- **A failed search is not a lost key.** `KeyLost` and `KeyUnknown` are told under the lock, after the file was read
+  again, and never while a part of the keychain is locked.
+- **The first format stays readable.** `FirstFormatTest` opens a vault that an earlier version wrote. A change of the
+  format raises `VaultHeader.FORMAT` and adds a file of the version before it.
 - **A vault never gets weaker by itself.** Only `KeychainFailure.Absent` leads to a passphrase, and only for a new
   vault. Every other failure is told and leaves the vault closed.
 - **Everything that is read from the file is hostile.** `ByteReader` checks a length before it takes it, `AttackTest`
@@ -349,15 +379,26 @@ own. These rules keep it fit for critical infrastructure:
   instance holds the lock `state://jobs/jobs.lock`; their records lie next to it. An instance without the lock shows them
   in `Standby` and tries again every `standbyPoll`; one that loses the lock closes that scheduler at once, without
   draining, and never deletes a record it does not own. A closed scheduler waits up to two seconds for its cancelled
-  runs before the lock is released.
+  runs before the lock is released. `Exclusivity` keeps the times of the lock file and gives the lock up once the file
+  at its place is another one.
+- **Every run passes `JobRuns`.** It counts the runs per `JobId`, over every placement of the job, so a job is placed
+  only once no run of an earlier placement is left, unless its overlap is `Concurrent`. The `RunTicket` of a placement
+  decides right before the action whether the run may start: not when the job was disabled, paused or cancelled or the
+  shutdown began. kron never shows `Running` during a run, so `JobEntry` takes it from `JobRuns` and ignores that state.
+- **A run of a persistent job leaves a mark.** `RunMarks` writes `state://jobs/<id>.run` before the action and deletes it
+  after the run ended, never when the run was cut off. `JobRecords`, the store between kron and `KatalogRecordStorage`,
+  turns a mark into one repetition, drops a record with the fingerprint of another trigger, and notices a record from
+  the future. After every batch of placements the scheduler is reconciled, so that a time of an old clock or zone moves.
 - **The administrator wins and fails closed.** A disabled job is never scheduled or is paused, refuses `resume` and
   `runNow`, and stays disabled while the settings are withdrawn. A changed trigger or timeout cancels the job and
   schedules it anew.
 - **Storage never stops a job.** `KatalogRecordStorage` writes a record to a temporary file and moves it, never throws,
   reads at most what `RecordLimits` allows and reports a failure through the health and one record per job until it
-  heals.
-- **What its start opens, its stop closes**: the schedulers drain for at most `drainTimeout` together, then close, and
-  the lock is released; no task of the shutdown is added.
+  heals. A record that is not valid stays reported until the job ran, not only until the next record was written.
+- **The shutdown drains the jobs before the first addon stops.** The task `com.davils.kiro.jobs.drain` in the phase
+  `Drain` takes at most `drainTimeout` and half of what is left; it is the exception to "never in a task of the
+  shutdown", because a run needs the addons it uses. The stop does the same when the addon is unloaded or rolled back,
+  and releases the lock however it ends.
 - **Nothing leaks.** Records, events and `toString` show ids, states, counts and the names of refusals and failures,
   never an action, a cron text of the settings or the message of an exception.
 
@@ -367,15 +408,25 @@ own. These rules keep it fit for critical infrastructure:
 lock is one of Katalog, the connection one of [konnect](https://github.com/davils-com/konnect). These rules keep it fit
 for critical infrastructure:
 
-- **The lock decides.** The instance that holds `state://instance/instance.lock` is the primary; a later start that finds
-  it taken hands over and ends with the conclusion `instance.handoff` of Kaddon before any job or window. Its order comes
-  from `requires` only: `FileSystem`, `Config` and the application addon. Within its wave Kaddon starts addons in the
-  order they are installed, so a later start still starts every addon placed before it: an addon that asks the person
-  something or reaches outside in its start, such as `Secrets`, is installed after `Instance`, as the README shows.
+- **The lock decides.** The instance that holds `state://instance/instance.lock`, on Linux with a hash of the machine id
+  in its name, is the primary; a later start that finds it taken hands over and ends with the conclusion
+  `instance.handoff` of Kaddon before any job or window. Its order comes from `requires` only: `FileSystem` and the
+  application addon. Within its wave Kaddon starts addons in the order they are installed, so a later start still starts
+  every addon placed before it: an addon that asks the person something or reaches outside in its start, such as
+  `Secrets`, is installed after `Instance`, as the README shows.
+- **`Config` starts after `Instance`.** The connector of `instance()` requires `Instance` and hands it an
+  `InstanceSource`, with which `Instance` reads only its own settings, read-only and by the same layers, before the
+  election. A later start therefore opens and moves no text of the application. What `Config` reads differently later
+  degrades the health and applies from the next start on.
 - **It fails closed.** A later start that cannot reach the primary within `handoffTimeout`, is refused or meets another
   protocol fails its start with a `HandoffException`; one that cannot take or check the lock does as well. It never
-  becomes a second primary. While it waits it asks for the lock again, so that a start during the shutdown of the primary becomes
-  the primary once the lock is free. Only in the browser, where a tab cannot end itself, does it stay as a secondary.
+  becomes a second primary. While it waits it asks for the lock again, so that a start during the shutdown of the
+  primary becomes the primary once the lock is free; a primary that shuts down leaves the mark `instance.ending`, for
+  which a start waits longer than its timeout, but within the start timeout of Kaddon. Only in the browser, where a tab
+  cannot end itself, does it stay as a secondary.
+- **No handoff is lost.** The server is open before the own launch is handled. A handoff waits until the host runs, is
+  closed without a verdict once the shutdown began, and is accepted when it is queued for the handlers, once per request id;
+  the stop drains that queue. A start that left before its turn is not taken.
 - **Everything from the connection is hostile.** Messages are length-prefixed frames of a fixed binary format, read by
   type and never polymorphically, bounded by `Limits` before they are read and within a read deadline, from at most four
   connections and ten handoffs a second. Only declared arguments, absolute normalized files and links of allowed schemes
@@ -418,9 +469,10 @@ rules keep it fit for critical infrastructure:
 
 - **The policy wins and fails closed.** The autostart is `enabled` of `policy://autostart.yaml`, else the wish of the
   user that `enable` and `disable` keep as `wish` in `config://autostart.yaml` through `LiveConfig.update` with
-  `ConfigScope.User`, else `isEnabledByDefault`. `locked` counts only in the policy. A change against the policy is
-  refused with `AutostartRefusal.Policy` or `Locked` and changes nothing. Without `install(Config) { autostart() }` the
-  start is refused, because no wish could be kept.
+  `ConfigScope.User`, else `isEnabledByDefault`. `locked` counts only in the policy. `value` of Config tells no change
+  of the origin alone, so the connector asks `isEnforced` every two seconds and before every `enable` and `disable`. A
+  change against the policy is refused with `AutostartRefusal.Policy` or `Locked` and changes nothing. Without
+  `install(Config) { autostart() }` the start is refused, because no wish could be kept.
 - **The entry follows the wish.** It is read at the start, once every addon started, and at every change of the
   settings, and written or removed when it differs (`AutostartEvent.Repaired`). An entry of the application that points
   elsewhere is replaced or removed and audited (`AutostartEvent.Tampered`). An entry the user turned off in the system
@@ -443,27 +495,37 @@ rules keep it fit for critical infrastructure:
 ## Transfer and notifications
 
 - **What comes from outside is untrusted.** The clipboard and a drop are asked only for the formats of `Flavors`, never
-  for a serialized object, and held to `Limits` of `kiro-ui-transfer`. HTML is handed on as text and never shown.
+  for a serialized object, and held to `Limits` of `kiro-ui-transfer`. HTML is handed on as text and never shown. An
+  image is read out of its file, which `EncodedImages` asks for, after its header said how many pixels it has; the image
+  the JDK makes of it is the last resort, because it is decoded before anything can be checked and, on macOS, scaled.
 - **An object of the application never becomes bytes.** A `TransferKey` finds it by its name and its class, and the
   flavor that carries it has a class that cannot be serialized, so no other program can forge one; a test guards that.
 - **No failure is swallowed.** The clipboard answers with an `Outcome`, a drop target calls `onRefuse`, a notification
-  is refused with a `NotificationRefusal`. Nothing claims a copy the clipboard did not take.
+  is refused with a `NotificationRefusal`. Nothing claims a copy the clipboard did not take, and what it takes after the
+  time was over is taken off again.
 - **Data of a drop is read while it is dropped**, because it is gone afterwards, and only in the forms the target takes.
   In a browser it comes from the DOM event, since Compose hands out the data of an earlier drag that was cancelled.
 - **Dragging is never the only way.** A component that takes a drop takes the clipboard and the keyboard as well.
 - **A notification of the system goes through `NotificationHost`** of `kiro-ui-window`. Linux is reached through D-Bus
   over a socket of the JDK, macOS and Windows through `kiro-platform-foreign`, and only with `--enable-native-access`.
-  An obstacle leads to the tray and is logged once, never to an exception.
+  An obstacle leads to the tray and is logged once, never to an exception. `NotificationCenter` reaches the host only
+  through its `HostGate`, which a stop closes before the host, and it remembers what a click means once the system took
+  the notification.
 - **The tray of Linux is a `StatusNotifierItem`**, never the one of AWT, which Wayland does not show. It speaks D-Bus
-  through `DbusConnection` and registers with its unique name, so that a sandbox needs no name of its own. A changed
-  menu gets fresh ids, so that a late click hits nothing else, and whether a tray is there is observed, never assumed.
+  through `DbusConnection` and registers with its unique name, so that a sandbox needs no name of its own. A menu whose
+  entries change or move gets fresh ids, so that a late click hits nothing else; only a text that changes in its place
+  keeps them. An entry whose place another one can take needs a `key`, which alone tells the two apart. Whether a tray
+  is there is observed, never assumed.
 - **A D-Bus connection ends with the scope that listens.** Reading blocks and ignores a cancellation, so a listener
   that does not close its socket keeps its scope, and its icon in the tray, until the process ends.
 - **On macOS the bundle is checked before the notification center is touched**, which ends the process without one. An
   id alone proves nothing, because the launcher of the JetBrains Runtime has one.
 - **Every native callback is contained**, because an exception that leaves one ends the process. What becomes of a toast
-  is decided by `ToastReactions`, which knows no Windows and has a test.
+  is decided by `ToastReactions`, which knows no Windows and has a test. A toast carries a number, so that a late click
+  on one that was replaced does nothing.
 - **Signals are believed only from the service that answered** the notification, by its unique name on the bus.
+- **Sending waits for no person.** `send` opens the question for the permission at most once in the scope of the addon
+  and refuses while it is open; only `requestPermission` waits for the answer.
 - **Nothing leaks.** No text, name of a file or tag of a notification reaches a log, an event or a `toString`.
 
 ## Keyboard and focus
@@ -471,25 +533,52 @@ rules keep it fit for critical infrastructure:
 - **A key starts an action only when it is certain which.** Two descriptions with the same keys refuse the start,
   checked for every `KeyPlatform` at once. In a running keymap the weight decides: a policy, a protected action, a
   change, a default; two of equal weight start neither. A shortcut that begins a sequence conflicts with it like the
-  same keys.
+  same keys. A policy and a protected action also win over the actions of a context, and a protected action never ends
+  without keys: `KeymapResolver` gives it its defaults back, a finding included.
+- **An action with `isPreemptive` waits for nothing in the window.** It is asked before a sequence that has begun and
+  before the focused element. A page on Windows gives its keys up through `LocalHostKeys`; only the frame of a page in a
+  browser comes before it.
 - **No conflict is silent.** Each one is a `KeymapFinding`, logged once as a warning, published, counted and shown in
   `Keymap.findings`; one without a winner degrades the health. A new way to lose a binding gets a `FindingKind`.
 - **The focused element goes first.** Shortcuts are handled on the way out, never in front of the element, except for an
   action described with `isPreemptive`, whose keys type nothing. A key that types a character, also through AltGr,
   Option or an input method, never starts an action in a text input; every text field carries `Modifier.textInput()`.
+  A component leaves every key that is held with Control, Alt or Meta to the shortcuts, `KeyEvent.isChord`, unless the
+  combination is its own and documented.
 - **An empty last line is held in a browser.** Chrome and Safari name the end of the line before as the place of the
   cursor there, and Compose writes where the browser says. `PageFields` therefore ends the hidden field of Compose with
   one more newline. No test of this build reaches it, so type behind a Return in Chrome after every update of Compose.
 - **Keys are never recorded.** Log, events and meters name the action that was started, never a key that was pressed.
-  Only `ShortcutCapture` keeps keys, while a person records them, and every shortcut rests meanwhile.
+  Only `ShortcutCapture` keeps keys, while a person records them, and every shortcut rests meanwhile. The recording
+  ends with the focus of its element, so that no shortcut rests longer than a person can see.
 - **The letter counts, not its place.** In a browser Compose reports the place of a key; `characterOf` reads the letter,
   so that Y and Z are right on every keyboard.
 - **Handlers run contained, once at a time and under the roles of their action**, and a held key starts an action once.
+- **What lies over a window says so.** A dialog places a `ShortcutLayer` or a `KeyCover`, because the menu bar of macOS
+  starts its actions past the focus and the layers.
 - **The focus never goes dead.** A window, a page, a dialog and a `ShortcutScope` are a `focusScope`, which takes the
   focus when its focused element disappears or is disabled. A focusable component carries `focusAnchor()` in front of
   the modifier that makes it focusable, so that a scope can return to it; no component requests the focus for itself
   where `initialFocus()` says the same.
+- **What is typed belongs to the record it was typed for.** A field that reports later than it is typed in holds its
+  text in a `BoundDraft`, which drops it as soon as the value becomes another one than the field reported or the field
+  is locked. A control that shows another record when it is chosen takes the focus through a `FocusGate` before it
+  calls its owner, so that the field with the text reports first.
+- **What a field shows is what it reads.** `NumberInput` and `DateInput` read what the language of the theme writes, for
+  every locale of CLDR, and refuse the rest visibly instead of guessing. `NumberTextLocalesTest` and `DateTypingTest`
+  check it for all of them.
+- **A finger that scrolls changes nothing.** A control that follows the pointer waits with `awaitGrip` until a finger
+  taps, moves along the control or, on a plane, moves where nothing scrolls. A mouse and a pen are followed from the press on.
 - **A page that comes takes the focus, a page that goes takes none**, and a back returns to the element that had it.
+
+- **An item of a list has a key, not a place.** What a component keeps for an item, such as its focus, its highlight, its
+  press, its measured size and its content, belongs to its `ItemKey`: `itemKeysOf` makes the keys from the values of the
+  application, `ItemPlace` finds the place again when items come and go, `rememberPerItem` keeps an object per item and
+  `key(...)` keeps its content. A scope whose items have no value takes a `key` and goes by the label without one.
+- **A press acts once.** A key that confirms acts when it is released, on the item it was pressed on (`KeyPress`), and a
+  held key acts once. A layer, a bar and a toast that leave take no input any more (`inputGate`).
+- **A key that a component inside needs comes to it first.** A group handles its keys in `onKeyEvent`, not in
+  `onPreviewKeyEvent`, unless it takes them from a text field on purpose.
 
 ## Accessibility
 
@@ -503,6 +592,12 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
 - **A size that holds a text grows with it.** Heights are minimums, `heightIn(min = style.height.scaledWithText())`;
   boxes, icons and widths use `scaledWithText`, a limit of lines `linesScaledWithText`. What is drawn as one picture is
   wrapped in `ZoomedWithText`.
+- **A size that follows from content has a limit.** A measurement of Compose ends at 262,142 pixels, and at 32,766 when
+  the other side is long too. Constraints that are computed go through `fittingConstraints`, a width or height taken from
+  the content through `naturalWidth` and `naturalHeight` instead of `IntrinsicSize`, a text of the application in a
+  container that asks for its size through `boundedNaturalSize`.
+- **A number of the application can be no number.** A fraction and a value within a range go through `within` and
+  `fraction`, a value of a chart through `readingOf`: what is not finite is a gap that shows a dash, never a zero.
 - **A color that carries a text or a mark has enough contrast**, 4.5 to 1 and 3 to 1. Styles take `ringColor`,
   `outlineColor`, `inputTint`, `disabledAlpha` and `tintedDestructive` from `ThemeStyles.kt`, which also follow a strong
   contrast, instead of fading a role themselves. No text is faded to look secondary; it takes `content.subtle`.
@@ -526,9 +621,14 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
   whole text; add a sample there for new syntax.
 - **Time in proportion to the text.** No `Regex`, no search that starts over: a scanner remembers what it did not find.
   `HostileTextTest` holds the texts that break other parsers, every kind of delimiter alone and inside every other; add
-  one for each new kind.
+  one for each new kind. A limit counts what a text turns into, such as the cells a short row leaves out, for the whole
+  document and before the work. Labels, names and ids of a text are keys of a `NameMap`, never of a map of strings,
+  because the hash code of a string can be chosen by whoever writes the text.
 - **Nothing runs and nothing loads.** Raw HTML is shown as its text except for `<br>`, a link counts only when
   `LinkPolicy` allows it, a picture comes only from the `ImageSource` of the application.
+- **Text from outside is laid out in pieces.** The time a paragraph takes can grow with the square of its length: marks
+  on one letter, joined letters, two directions. `textPiecesOf` and `LongText` of `kiro-ui-code` divide it, and
+  everything that shows a text of any length uses them instead of `Text`.
 - **Extensions see the public API only.** `MarkdownExtension` adds block syntax, inline syntax, transforms and views.
   Code of an extension that reads or chooses runs `isolated`; a failure shows the source. A module of Kiro that adds
   syntax uses the same API and is never named in `kiro-ui-markdown`.
@@ -545,7 +645,8 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
 - **Layout knows no Compose.** `MathLayout` turns a tree into boxes measured in em; only `FormulaDrawing` draws them.
   Every distance is a constant of the font or a named one of TeX, never a guess.
 - **What is not understood is shown.** `FormulaParser` returns a `FormulaFailure` with its place; `Formula` and the
-  extension show the source instead. `Limits` holds length, depth and size before any work.
+  extension show the source instead. `Limits` holds length, depth and size before any work, and `isDrawable` decides
+  whether a window can draw the result.
 - **Every formula can be heard.** `FormulaSpeech` covers each `MathNode`; a new one needs its words in every language.
 
 ## Diagrams
@@ -554,7 +655,8 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
   and `SequencePicture` turn a model into a `Picture` of marks, and `DiagramDrawing` draws it. The first two know no
   Compose but its geometry, so their tests need no window.
 - **The layout is bounded and repeatable.** `LevelLayout` turns circles, ranks, orders and places in fixed numbers of
-  rounds. The same text gives the same picture; nothing is random.
+  rounds. The same text gives the same picture; nothing is random. The readers count links and the levels they span
+  before they create them, and `isDrawable` decides whether a window can draw the result.
 - **What is not understood is shown.** `DiagramParser` returns a `DiagramFailure` with its place; `Diagram` and the
   extension show the source instead. Looks, classes and clicks of a text are read and left out: the theme decides.
 - **Every diagram can be heard.** `DiagramSpeech` covers each model; a new kind needs its words in every language.
@@ -617,15 +719,23 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
   reserves or reads, and ends in an `AudioFailure`. A sample that is no number never reaches a filter, which would keep
   it for good. `AttackTest` changes, cuts and repeats bytes of every format; add a sound there for a new one, and one to
   `ReferenceTest`, which compares with a reference decoder.
+- **A head is only a head when its frame is whole.** Samples and pictures hold the marks of frames by chance. A seek
+  in FLAC checks the sum of the frame, MP3 wants a second head behind a gap, and a tag is passed over by its size.
+- **An early end is a failure.** A decoder that finds less than the head promised, foreign bytes for too long or another
+  shape ends in `Damaged` or `Unsupported`, never as if the sound was over; else a conversion is short and nobody knows.
 - **What is written has an end.** A small file can hold hours of silence, so a conversion stops at its `limit`.
 - **Sound comes only from a `MediaSource`.** It is memory, a file of Katalog or a source of the application. Kiro opens
   no address.
 - **One coroutine owns the player.** Every function of `AudioPlayer` sends a request to `PlayerEngine` and returns.
-  `PlayerState` tells what came of it, and its position is what is heard, not what was written.
+  `PlayerState` tells what came of it, and its position is what is heard, not what was written. A line that the browser
+  holds back is `isHeld`: nothing counts as heard then.
+- **Long work shares its thread.** `Breath` lets others run after two milliseconds, since a browser has only one
+  thread. A loop over a whole sound needs it.
 - **A line is a thin shell.** The bindings in `output/internal` hold calls and no decisions, and are marked as
   `@DavilsPlatformBinding`. What can be decided without a device, such as `FrameClock`, lies beside them with a test.
 - **Media controls are a display.** `SessionClock` decides what is worth telling, `DisplayControls` cleans what a
-  foreign file says and keeps failures of the system away. A new system needs only a `SessionDisplay`.
+  foreign file says and keeps failures of the system away. A new system needs only a `SessionDisplay`, whose `awaitLoss`
+  ends when the place is gone for good; `MprisSession` connects again before that.
 - **Tests with a device** run with `KIRO_SYSTEM_TESTS=true`, those of codecs and media controls also on the runners of
   macOS and Windows. Sound itself is not measured there, since a runner has no device.
 - **The user interface stays in `kiro-ui-audio`.** `AudioPlayback` binds a player to `AudioPlayerState`; no composable
@@ -640,7 +750,11 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
   goes back with `release`. Its pixels are only touched inside `read` or `draw`, which hold the frame for that long and
   return `null` once it was released.
 - **The sound is the clock.** `Timekeeper` follows what is heard and falls back to the clock of the system. A late
-  frame is left out and counted, never shown afterwards.
+  frame is left out and counted, never shown afterwards. While the sound is on its way to another place, the clock
+  stays at that place and ignores what the sound still tells of the old one.
+- **What a system tells wrongly, the file tells.** `FilmFacts` reads the few numbers the systems get wrong out of the
+  headers of MP4 and Matroska: where the sound begins, how long a film in fragments lasts and the size without the
+  rows a codec adds. It decodes nothing and reads a limited number of parts.
 - **One coroutine owns the player,** as in Audio. Seeks of a slider overtake each other: `VideoEngine` goes to the
   newest place only.
 - **Native code reads in pieces.** `NativeBytes` hands the bytes of a `MediaSource` to the system, and `lostAt` says
@@ -656,7 +770,8 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
   `DriverHost`: it asks the host before every navigation, permission and message, and decides nothing itself.
 - **Everything a page says is untrusted.** Lengths are cut in `PageHost`, addresses are read by `WebAddress`, never by a
   text comparison. Who speaks is what the engine says, never what the page says. What the engine does not say, such as
-  the frame that asks on Linux, counts against the page: `RemoteGate` then asks for everybody in it.
+  the frame that asks on Linux, counts against the page: `RemoteGate` then asks for everybody in it, and names nobody as
+  the source of a navigation while another origin is there.
 - **`ContentSecurity` turns the policy into the rules of a page**, for the files of the application, for the frame of a
   browser and for foreign pages on Windows; `ContentFilter` turns it into the filter of WebKit. A new way out of a page
   needs a line in the `NAMING` of `HostilePageTest`, which counts the visits of a server nobody may reach.
@@ -664,13 +779,21 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
   document, so a page whose files hang never holds up the one after it. A file the engine asks for while no page of the
   application is there is refused.
 - **On macOS every press goes to Compose first.** `NativeSurface` gives it to the page with `NativeView.replay` when
-  nothing lies over it. Never let `hitTest:` hand a press to the page by a state that Compose set earlier.
+  nothing lies over it, with the time of the press: `PressLog` finds the one that is meant, for a second press may be
+  there already. Never let `hitTest:` hand a press to the page by a state that Compose set earlier.
+- **What changes the view is never dropped.** `MainThread.insist` is for the view and for answers, `MainThread.post`
+  only for messages to the page.
+- **One page, several places.** `PagePlaces` knows where a page is shown. Only the place that came last moves it, reads
+  its pictures and gives it the keyboard, and only the last one to go takes it out of the window.
+- **Keys of a page come back through Compose.** The view of AWT hands keys with Command to nobody below it, so
+  `NativeKeys` claims them for the page and calls `NativeView.edit` for the ones that edit.
 - **In a browser the frame inherits its visibility.** Compose hides the element around a page that scrolled away, and a
   frame that says `visible` itself would stay on the screen.
 - `WebKitTree` puts the page into the accessibility tree of the window, for AWT leaves native views out. Each class of a
   window gets a method of its own that knows its superclass.
 - **Functions Apple does not document** are asked for before they are used, and their absence never opens anything.
-  SECURITY.md names each of them; a new one is agreed on with a maintainer first.
+  SECURITY.md names each of them; a new one is agreed on with a maintainer first. `WebKitDelegateTest` fails when WebKit
+  learns a question for a permission that nobody answers.
 - **Linux and Windows speak one protocol.** `RemoteDriver` sends a `RemoteCommand` and hears a `RemoteEvent`. On Linux
   the other side is a helper process with GTK and WebKitGTK, on Windows a library with WebView2 inside the JVM. A new
   command or event is added on both sides, with its limit. What the other side says is as foreign as the page:
@@ -678,13 +801,16 @@ Kiro keeps the level AA of WCAG 2.2. `ACCESSIBILITY.md` states what is covered; 
 - **The native code of the engines** lies in `src/linux` and `src/windows/web` of the native library, see Native
   functions. It holds no decisions: what is allowed, the policy in Kotlin says. An answer that does not come is a
   refusal, and every question of an engine is answered exactly once.
-- **The helper of Linux** starts from sealed memory and never from a file, with the variables of `HelperEnvironment`
-  only. Its pictures come through shared memory that is sealed against shrinking. It opens nothing when the sandbox of
-  WebKit does not start.
+- **Every search and every menu has a number.** An answer that comes late belongs to the one it was asked for and to no
+  other.
+- **The helper of Linux** runs with GLib 2.70: `HardeningLinux.cmake` holds the calls to that version. It starts from
+  sealed memory and never from a file, with the variables of `HelperEnvironment` only. Its pictures come through
+  shared memory that is sealed against shrinking. It opens nothing when the sandbox of WebKit does not start.
 - **On Windows the policy is written into the page.** WebView2 asks about requests, not about sockets, redirects and
   workers. `PolicyScript` therefore runs before every script and puts the rules into the document, with functions it
-  kept before the page could change them. A `Browser` outlives the apartment of its thread, because WebView2 answers
-  late.
+  kept before the page could change them. Its messages carry a secret of the view that no script of the page sees,
+  because WebView2 does not tell a document its server shut off from one it did not. A `Browser` outlives the
+  apartment of its thread, because WebView2 answers late.
 - `KIRO_SYSTEM_TESTS=true` runs the tests against the real engine, as the runners of macOS and Windows always do. The
   view in a window needs a look by hand: the overlay, the first click without a move, Tab in and out.
 
@@ -744,6 +870,18 @@ A text that is wrong or missing is an error of the build, never a surprise for a
   `redirectWhen` holds or when an addon withdraws its destinations, the affected entries close by force with
   `LeaveReason.Revoked`, `Condition` or `Withdrawn`, past their leave guards, and the window falls back to its start
   page or to the fallback.
+- **The router enforces a hold, the widgets only show it.** While a condition with `isHolding` is true, `Admitted`,
+  the redirects of the guards, the start pages, the links and `MenuTree` all ask the one `Holding` of the window, from
+  the moment the condition changes and not from when its page is open. A new way to open a page or to start an action
+  goes through `Transitions` or `MenuTree.run`, so that it cannot forget the hold.
+- **What belonged to a person ends with that person.** A change of the principal clears the forward history and ends the
+  running and the waiting requests.
+- **A question holds back its window only.** Openings wait per window kind in `OpeningQueue`, bounded by
+  `MAX_WAITING_OPENINGS`, and share one lane only where the platform has a single window. `closeAll` asks again until a
+  round brings no new question, because the other windows stay usable meanwhile.
+- **An action of a menu runs in the scope of the navigation**, through `MenuRuns`, whoever started it. What still runs a
+  second after the stop is cancelled and logged.
+- **A stop saves only what a start restored.** A start that failed keeps the snapshot of the store.
 - **Nothing leaks.** `toString`, events, meters, spans and log records show ids, counts and states, never a route, a
   link, a title, a parameter or the message of an exception.
 - **The shell sees interfaces only.** A `Shell` and the widgets get the `WindowHandle`, the `PageRouter` and the
@@ -756,7 +894,8 @@ A text that is wrong or missing is an error of the build, never a surprise for a
 - **The history of the browser follows the window.** A new page is a new entry, a replaced page the same entry, the
   back and forward buttons go through the leave guards and an address that a guard keeps is restored. Every page gets
   an entry of its own, also when several open at once, and no entry is written while a step of the browser is still
-  pending. A web application is served with a fallback of every path to `index.html`, `.wasm` as
+  pending. A browser may refuse a change: `BrowserApi` says so, the position moves only after a success, and the address
+  follows with a retry, so that the window never waits for it. A web application is served with a fallback of every path to `index.html`, `.wasm` as
   `application/wasm` and a `<base href>` that matches the `basePath` of `WebWindow` and `WebWindowPlatform`.
 
 ## Gallery

@@ -65,8 +65,28 @@ A new dependency other than a library of JetBrains needs the approval of a maint
 `https://repo.davils.com/snapshots`. A release is the tag of that version without a `v`, such as `1.0.0`, pushed
 on a commit of `main`; the pipeline signs it, publishes it to `https://repo.davils.com/releases` and attests it.
 `kreateReleaseGuard` refuses a tag that does not equal the version, a tag on a commit outside `main` and a build with
-snapshot tooling, such as a Kreate snapshot. Protect the tags `[0-9]*` with a GitHub tag ruleset so that only
-maintainers can push them. Before the tag, the version gets its section in [CHANGELOG.md](CHANGELOG.md).
+snapshot tooling, such as a Kreate snapshot. Before the tag, the version gets its section in
+[CHANGELOG.md](CHANGELOG.md) and its line in the table of [SECURITY.md](SECURITY.md); `check` compares that table with the
+version.
+
+### What GitHub has to enforce
+
+The files of this repository cannot protect themselves: whoever can push a commit can change them. These settings are
+part of a release, and an administrator checks them before every tag:
+
+- **The secrets of a release live in environments.** The environment `release` holds `MAVEN_USERNAME`,
+  `MAVEN_PASSWORD`, `SIGNING_KEY`, `SIGNING_KEY_ID` and `SIGNING_PASSWORD`, admits the tags `[0-9]*` only, needs the
+  approval of a person other than the one who started the run and allows no administrator past its rules. The
+  environment `snapshot` holds the two of Maven and admits `develop` only. No secret of the organization reaches this
+  repository, because every workflow of every branch could read it.
+- **Rulesets protect `main`, `develop` and the tags `[0-9]*`.** A change of `main` and `develop` needs a pull request, the
+  status check `Pipeline / Pipeline` and the review of a code owner; only administrators push a tag, and nobody moves or
+  deletes one.
+- **The default branch carries `.github`.** GitHub reads the weekly schedule, `dependabot.yml`, the issue forms and the
+  security policy from the default branch only. Until the first release has brought them to `main`, `develop` is the
+  default branch.
+- **The security features are on**: private vulnerability reporting, which SECURITY.md names first, Dependabot alerts,
+  secret scanning and push protection.
 
 ## Commit Messages
 

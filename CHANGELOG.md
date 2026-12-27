@@ -667,6 +667,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Smaller radii, a faint fill and more durations.** `Radii` has `xs` and `xs2` below `sm`, `FillColors` has `faint`,
   and `Durations` has `caretBlink`, `refusal` and `confirmation`. The components take them in place of values of their
   own.
+- `JobsEvent.CutOff`, published when the last run of a persistent job never ended.
+- `PortalResponse.Lost` tells an answer of the desktop portal that got lost from a portal that is not there.
+- A login start that meets a running instance is handed over as `Autostart` and brings no window to the front.
+- `SystemSession.locales` tells every language of the system from the start on.
+- Secrets: `openWithin` limits how long the start waits for the keychain, 20 seconds by default. After it the
+  application starts with a vault that is `Unusable(Locked)` and opens once the user has answered.
+- Secrets: `keyService(service, ledger)` remembers the revision of a vault behind a key service in a `RevisionLedger`,
+  so that an old file is refused with `Rollback`.
+- Secrets: `SecretFailure.KeyUnknown` tells a vault from another computer or installation from one whose key is lost.
+- Secrets: `VaultMaintenance.resetWithoutKeychain()` begins a vault behind a passphrase when the keychain of the old one
+  is gone for good; `reset()` refuses that with `Unavailable`.
+- Secrets: `AuditReport.brokenIn` names the file of the audit trail that does not fit, is missing or lost a seal.
+- **`PageRouter.hold` tells what a reactive redirect leaves open**, as a `PageHold`: the entry it opened, the
+  destinations and the actions that are allowed. A shell of your own shows nothing below it. A page router of your own
+  keeps working; its hold is empty.
+- **`allowAction` in the block of `redirectWhen`** names the actions of the menus that run while the condition holds the
+  window, such as one that signs the person out.
+- **`KeyCover` and `KeyClaims.isCovered`** tell the menu bar of macOS that a dialog lies over the window. The dialogs,
+  sheets and questions of the navigation and every `ShortcutLayer` do it by themselves; a dialog of your own that has
+  none of them places a `KeyCover`.
+- **`Limits.MAX_WAITING_OPENINGS`** bounds the openings of windows that wait for one another.
+- **A page can be shown in two places for a moment.** While one content fades into another, a `WebViewState` may stand
+  in both. The page is where it came last and goes back when that place goes; before, it disappeared.
+- **The shortcuts for editing work in pages on macOS.** Command with C, X, V, A and Z, and Shift with Command and Z,
+  copy, cut, paste, select, undo and redo in the page that has the keyboard.
+- `AudioLine.isHeld` and `PlayerState.isHeld` tell that the system holds a sound back until a person allows it, as a
+  browser does until the page is touched.
+- `rememberHeldAudioLevels` keeps the clip indicators of a `LevelMeter` lit until `HeldAudioLevels.resetClip`.
+- `ClipboardFailure.Kept` says that `hold` put a content on the clipboard and could not take it off again.
+- `WindowFrameApi.screens()` and `WindowFrameMock.screens` tell which screens are attached.
+- `GStreamerPipeline.capsOf` tells the format an element of a pipeline agreed on.
+- **`PromptInputState.update` changes an attachment only while it is there.** Report the end of an upload with it;
+  `attach` adds an attachment again that the person removed or sent meanwhile.
+- **`PromptInputHandlers.onRemove` and `onRetry`.** The first hears which attachment the person removed, so that its
+  upload can end; the second tries a failed message again and leaves the text in the field.
+- **`Confirmation` takes a `requestId`.** Two requests with the same text are two requests when each has its own.
+- **The translation compiler refuses names it cannot turn into Kotlin**, with the new codes `key.reserved`,
+  `bundle.collision` and `name.invalid`: a key or variable the generated code uses itself, bundles such as `my-shop` and
+  `my_shop` that become one file, and a package that is no name in Kotlin.
+- `CodeBlockStyle.rowLimit`, `rowLength`, `moreStyle` and `moreLabel`: a code block shows the first 1,000 rows of a long
+  code and a button that shows more of them.
+- A `key` for the items of `Menu`, `Menubar`, `NavigationMenu`, `Command`, `ActionBar`, `Dock`, `ButtonGroup`,
+  `ResizablePanelGroup` and for the rows and cells of a `Table`: it keeps the focus, the highlight and the content of an
+  item with it while other items come and go.
+- `QuestionnaireState.reopen()`: a questionnaire that could not be sent can be submitted again.
+- The handle of a `Drawer` with several snap points takes the focus: the arrow keys, Home, End and a screen reader
+  change the height. `DrawerStyle.handleFocusColor` and `handleLabel` style and name it.
+- A `ContextMenu` opens with the menu key, with Shift+F10, with a long press of a finger and for a screen reader.
+- A `HoverCard` opens while its trigger has the focus of the keyboard and closes with Escape.
+- `EnvironmentVariablesStyle.secretDuration`: how long the clipboard holds a copied value, one minute by default.
+- `Limits.DOCUMENT_CELLS` of Markdown, `Limits.SPAN` and `Limits.POINTS` of diagrams.
+- A `key` for `NativeMenuEntry` tells an entry from another one that takes its place, so that a click meant for the
+  first never runs the second.
+- `Limits.BLOCKS` of Markdown: a list, a quote or a footnote with more in it goes on as another one, and `LazyMarkdown`
+  lays out only the footnotes in sight.
 
 ### Changed
 
@@ -718,6 +773,103 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`AttachmentActions` needs its `Attachment`**, as the other parts do, and throws outside of one.
 - **The modules share their helpers for text styles, animations and cursors** in `kiro-ui-core`, marked
   `@DavilsInternal`, in place of a copy in each module.
+- A persistent job whose last run was cut off runs once more after the next start or takeover; `Misfire.Skip` leaves it
+  out.
+- `Instance` starts before `Config`: it reads its own settings, and a later start hands over before any configuration is
+  opened or moved. Install it right after `FileSystem`. `instance()` of `Config` now needs `Instance` to be installed.
+- The running instance keeps its lock until the files of the application are written, and a start during that time waits
+  for it, up to 25 seconds if need be.
+- On Linux, computers that share a home over the network run one instance each.
+- A handoff counts once the running instance took it, however long its handlers need.
+- `System` no longer names `SuspendEvents` in the browser, which never tells of a sleep.
+- On macOS the login item and the launch agent replace each other, and turning the autostart off removes both.
+- Secrets: the file of the vault has a new format. A vault in the former one opens as before, is written in the new one
+  with its next change and is not readable by earlier versions then.
+- Secrets: every vault has entries of its own in the keychain, and a mark, `vault.mark`, beside its file. The keys of an
+  existing vault move there when it is opened.
+- Secrets: on Windows a vault behind the Credential Manager lies in `state://secrets`, because its key does not move
+  with the profile. An existing one is moved when it is opened.
+- Secrets: a vault behind a key service without a ledger degrades the health and is logged, because an old file goes
+  unnoticed there.
+- Secrets: `changePassphrase` replaces the keys of the secrets as well.
+- Secrets: a reference in a configuration has a minute instead of five seconds, and a configuration that changes while
+  the vault is locked behind a passphrase asks nobody: the change waits, is logged and applies once the vault is open.
+- **Actions of menus rest while a redirect holds the window.** They run again when its condition ends, or meanwhile when
+  `allowAction` names them. Menus show only what works.
+- **An action of a menu runs on the dispatcher of the host and to its end.** It no longer ends with its entry or its
+  window, and it does not start a second time in a window while it runs. When the application stops it has one second
+  before it is cancelled, which the log tells. An action that touches Compose or AWT switches to their thread itself.
+- **`send` of a notification no longer waits for the answer to the question of macOS.** While the person has not
+  answered, it says `NoPermission` after two seconds at most; only `requestPermission` waits.
+- **A protected action always keeps keys.** It wins over an action of a context, and a change that would leave it
+  without keys gives it its defaults back; `rebind` refuses to take them for another protected action, also by force.
+- **Recording keys ends when its element loses the focus**, with the Tab key as well, and the shortcuts rest only while
+  it has the focus.
+- **`closeAll` brings the window that asks to the front** and asks again what changed or opened while another window
+  asked.
+- **`isCovered` takes the keyboard from a page**, also where the application draws over it, and gives it back
+  afterwards.
+- **An application without `jpackage` keeps its stored web profiles by where its jar or its main class lies.** Profiles
+  such an application stored before are left behind once. An application that nothing tells apart from others gets
+  `WebFailureReason.Unsupported` for a stored profile.
+- **A page never gets what is dropped on it on macOS.** The file goes to the application, also when it was dropped on a
+  dialog above the page.
+- **A browser shows a file of the application as what it is.** Only HTML gets the bridge, pictures stand alone, and a
+  type a frame cannot show ends in `WebFailureReason.Unsupported`.
+- **An IP address in a rule of a policy is written the way a browser writes it.** Any other form is refused at once, for
+  it never matched.
+- **A server with a full name that macOS refuses over `http` ends in `WebFailureReason.NotAllowed`** and no longer looks
+  like a network that is missing. The README shows the entry of the `Info.plist` it needs.
+- **Beside a frame of another origin a link to a page of the application is refused on Linux and Windows**, where the
+  engine does not say which frame follows it. `WebEvent.Blocked` then has no `origin`. Open such a page from the
+  application.
+- **The helper of Linux needs GLib 2.70** and no longer the version of the machine it was built on.
+- **A page never gets what is dropped on it on Windows.**
+- Audio: A browser only gets files of at most 32 mebibytes that take at most one gibibyte unpacked. Larger ones, and
+  long ones that do not tell their length, end in `TooLarge`.
+- Audio: A file that ends too early, goes on in another shape or loses its sound for more than a mebibyte ends in an
+  `AudioFailure` after what could be heard, so that a conversion no longer reports a short file as whole. This holds for
+  FLAC, MP3, Ogg and, under Linux, for the codecs of the system.
+- Audio: A chosen output device that is missing or refused ends in `NoDevice` instead of playing through another one.
+- Audio: `AudioPlayer` gives its output back two seconds after the end of the queue.
+- Audio: `MediaControls.present` also returns when the place is gone for good.
+- One caption shows at most 2000 letters.
+- A `QrCode` grows beyond the size of its style when its text needs more modules than the size has pixels.
+- `clipboard.write` waits longer for a large image, and takes off again what the clipboard accepts after its time.
+- `dropTarget` calls `onRefuse` for a drop whose source hands over nothing the target takes.
+- `VideoInfo.frameRate` is `null` for a Matroska film on Windows, whose rate the system only makes up.
+- `Slider`, `RangeSlider`, `CircularSlider`, `AngleSlider`, `ColorPicker` and `Rating` wait with a finger until it taps
+  or moves along the control, so that a page can be scrolled over them. The mouse sets a value on the press as before; a
+  `Rating` takes a whole click of the main button.
+- `NumberInput`, `DateInput` and the other fields and choices leave keys held with Control, Alt or Meta to the shortcuts
+  of the application.
+- `InputOtp` goes on behind the last character after a click, and the ring marks the slot of the cursor.
+- Enter and the space bar run an entry of a menu, a select or a search when they are released, once, however long they
+  are held.
+- A `Questionnaire` calls its `onSubmit` once until an answer changes or `reopen()` is called, and its submit button is
+  disabled meanwhile.
+- `ToasterState.task` shows an error until it is dismissed, like every other error.
+- A `ToasterState` may be used from any thread.
+- The time of a toast runs on while newer ones hide it.
+- A `DropZone` never reports a move to the source of a drag.
+- A value of a chart that is not finite is a gap and shows a dash; `Progress` and `CircularProgress` take `Float.NaN` as
+  an unknown progress.
+- The focus ring is opaque by default (`FocusRing.alpha` is 1 instead of 0.5), so that it keeps 3 to 1 on every surface.
+- Markdown in a browser opens a link in a tab of its own that knows nothing of the page. It no longer asks the
+  `LocalUriHandler` there; pass `onLink` to open links yourself.
+- `TreeView` with `TreeCheckStrategy.Cascade` keeps `TreeState.checked` in line with its nodes: children that arrive
+  below a checked branch are checked too.
+- `Gantt` shows at most 5,000 columns, those around today or the middle of the plan.
+- A shortcut with `isPreemptive` runs while a page has the keyboard on Windows too, and F6 leaves a page in every
+  window. In a browser the frame of the page keeps its keys.
+- A page of `WebView` steps back by itself and gives the keyboard up while a dialog, a sheet or a menu of Kiro is open
+  in its window. `isCovered` is for everything else that lies over it.
+- An activation handler that activates the application itself does not wait for its own activation; it is held and
+  follows.
+- Handlers, guards and audit sinks that ignore that they were cancelled hold nothing up any more: they are left alone
+  after their time and not asked again until they have ended.
+- The settings an administrator enforced stay in force while the addon that brought them restarts.
+- A profile of the web view that another window uses is told as such, with a button to try again.
 
 ### Fixed
 
@@ -920,3 +1072,322 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI components: The scrollbar of a `ScrollArea` no longer flickers where the content fits only beside it.
 - **The indicator of a `SegmentGroup` covers the chosen segment.** It took the padding of the track into account twice
   and sat too far in and too low; it now shares the indicator of the tabs.
+- The policy and the shared defaults of an administrator apply and stay enforced wherever of the two places of a
+  configuration they lie, `policy/<id>.yaml` or `policy/<id>/<id>.yaml` with profiles. One at the other place degrades
+  the health and the log names the right place; two different ones refuse the start.
+- `FileSystem` trusts a policy only when its files and directories, a link at the place it leads to, belong to an
+  administrator and nobody else may write to them. It checks this before the start and every 30 seconds, takes up an
+  exchanged directory, withholds a policy that no longer holds the rule so that its last values stay, and degrades the
+  health. A policy that cannot be read refuses the start, also with `ChangeablePolicy.Warn`.
+- A storage in memory (`isVolatileAllowed`) keeps the policy and the defaults of the machine, and degrades the health.
+- A missing runtime or autostart directory no longer keeps `FileSystem` from starting.
+- `FileSystem` asks the browser to keep the storage of the application; a refusal is logged and degrades the health.
+- A changed policy applies while the text of the user is not valid; the last valid values of the user stay below it.
+- One addon that hangs in its stop uses at most a quarter of the grace period, so the others stop, release and flush and
+  the logging is written. `timeouts { stop = … }` in `kaddon` keeps its value.
+- `Application.stop()` gives up a start that is still under way; `start()` then returns `StartFailure.ShuttingDown`.
+- A start that fails in `Application.run()` ends the process with the exit code of a failure.
+- An addon that does not stop cleanly reaches the failure handler and makes the shutdown report unclean.
+- Reports of failures from the end of the shutdown are written; one that is cut off is logged and makes the report
+  unclean.
+- The sinks of `ApplicationFailureSinks` write at the same time, each for at most five seconds, and a failure of a sink
+  never becomes a failure of the application.
+- The logging closes after every task that flushes, also after those registered later, and the files close after it,
+  also when the start failed.
+- Runs of a job never overlap under `Overlap.Skip` and `Overlap.Queue`, also not after a change of its settings, a
+  `cancel` followed by a `schedule` or a reload of the addon that contributed it.
+- A run that waits for its turn is left out once its job is disabled, paused or cancelled or the shutdown began.
+- A persistent job keeps its pace after a clock that was ahead was set right; what has to wait is logged and degrades
+  the health.
+- A record of a job that is not valid is logged with its id and degrades the health until the job ran.
+- A shutdown drains the jobs before the first addon stops.
+- A run that goes on after its timeout is logged and degrades the health.
+- `Jobs` gives its lock back when its start is cancelled while it takes it.
+- `Jobs` gives its lock up when the lock file is deleted or replaced, and takes it again.
+- `JobStatus.Running` is shown while a run runs, and `JobHandle.runNow` works on a paused job.
+- A link handed to an instance that is still starting or already ending is no longer lost.
+- Several starts at once all hand over, also beyond the limit per second, and a handoff that is repeated counts once.
+- A handoff that is larger than the policy allows is refused at once instead of after the timeout.
+- Two applications of one origin whose names begin alike are two instances in the browser.
+- A large message on D-Bus no longer ends the connection, and the locks of logind are taken again after a loss.
+- A large selection in the file dialog of the Linux desktop arrives whole and opens no second dialog.
+- Opening a D-Bus connection keeps its time limit and leaves no descriptor open.
+- A hold that the portal granted after its caller left is given back.
+- Signals of other services no longer push out events of the system.
+- Two sleeps or steps of the clock shortly after each other are both told, and a slow drift is none.
+- A `SuspendTask` that blocks no longer holds up the sleep.
+- Windows no longer waits for held inhibitors at the end of a session.
+- `System` starts on versions of Windows that lack one of its functions and names what is missing.
+- The settings of `system()` stay in force when `Config` is unloaded.
+- Libraries of Windows are loaded from its system directory only.
+- An autostart entry that is a link, too large, unreadable or ambiguous is replaced or reported instead of taken for
+  turned off, and a missing launcher is reported while the entry still fits.
+- A refused `enable()` or `disable()` leaves the wish of the user as it was.
+- Turning the autostart off in Flatpak asks the portal to end it.
+- A film or sound with several tracks plays the first one of the file on Windows too.
+- The first seek in a media file in fragments no longer ends the sound on Linux.
+- A policy for the autostart that sets what the user had set already counts at once, and no longer once it is gone.
+- A start whose time runs out while it takes the place of the instance gives the place and its connection back.
+- A platform for the system events that opened as its time ran out is used and closed instead of being left behind.
+- Secrets: a process that did not look at the vault for a while refuses a file older than the keychain remembers, and
+  the remembered revision never sinks.
+- Secrets: a vault that is opened while another process replaces its keys is read again instead of reported as
+  `KeyLost`, and never puts an old key over the new one.
+- Secrets: the reset of one installation leaves the keys of another one with the same name.
+- Secrets: an application that got another name and kept its files opens its vault.
+- Secrets: a cancelled access gives the lock of the file back.
+- Secrets: a reset, a change of keys and an accepted restore are recorded before anything changes; when a required audit
+  does not take them, the vault stays as it is.
+- Secrets: `verifyAudit` reads the archives of the audit trail as well and finds a trail that was linked anew, cut off
+  before the last seal or deleted.
+- Secrets: on Linux a locked collection is `Locked` instead of a lost key, also when the service does not name what lies
+  in it, as KeePassXC does; a value stays in its collection when another one becomes the standard one, and duplicates
+  are removed.
+- Secrets: a call of the keychain that waits for the user no longer holds up the stop of the application.
+- Secrets: a value from a state that was given up with `acceptRestored` cannot take the place of a newer one.
+- Secrets: a damaged, deleted or older file takes the health down at the next access, also while the vault was open, and
+  a keychain that does not take the revision degrades it.
+- Secrets: a copy of an application under another name leaves the original its keys, and a reset deletes no key when the
+  file and the mark name different vaults.
+- Secrets: a reset that is stopped halfway deletes the keys of the former vault with the next start, and behind a key
+  service with a ledger the former file stays closed.
+- Secrets: a vault opens while the keychain or the disk takes nothing new; the move of its keys and its file waits, is
+  logged and degrades the health.
+- Secrets: `lock()` overwrites the keys before it waits for the keychain.
+- Secrets: while the keychain waits for the user, an access answers `Locked` instead of waiting with it.
+- Secrets: `verifyAudit` stays sound after a whole backup came back and was accepted.
+- Secrets: on Linux a value that a collection holds twice keeps what was written last, and a bus that goes away ends a
+  prompt instead of waiting two minutes for it.
+- Secrets: in a browser two pages that begin a vault at the same time do not take each other's key.
+- Shortcuts: a binding of the user or an administrator does not fall back for a moment while the application starts or
+  another binding is changed.
+- Secrets: the log tells when a new vault begins, also after a browser deleted the storage of the old one.
+- Secrets: every configuration is read again once the vault opens, also one that was added later.
+- **A redirect holds its window from the moment its condition is true**, also while its page still opens, when a role
+  changes at the same time and when a route guard leads elsewhere.
+- **Start pages meet their route guards** in sections and after a role was taken away.
+- **The shells show no titles of the pages below a lock page.**
+- **Dialogs and sheets come back with their state** when a redirect ends.
+- **When another person signs in, the pages kept for a step forward and every navigation that waits end.**
+- **A closed window opens no page anymore**, and an addon that was unloaded opens none of its pages.
+- **An open question in one window no longer holds back windows of another kind.**
+- **The stored windows survive a start that fails.**
+- **The navigation keeps its keys when `Shortcuts` is loaded anew.**
+- **A close handler that navigates is answered with `Busy` at once** instead of holding the window up for the timeout.
+- **A stored list of windows is measured before it is read.**
+- **The window in the browser keeps drawing when the browser refuses to change the address**, as Safari does after many
+  quick changes. The address follows a second later.
+- **Dialogs and sheets of the stack play their exit**, for at most `OutletStyle.overlayExit`, and take no key and no
+  click meanwhile.
+- **The menu bar of macOS rests while a dialog, a sheet or a question of the navigation is open**, apart from actions
+  with `isAvailableInDialogs`.
+- **Every link that opens a desktop application tells `links(onOpened)` how it ended**, also one with characters such as
+  `|` or a single `%`; `myapp://` opens the start page.
+- **A notification that is on its way when the application ends arrives before the system is let go**, and one that is
+  sent later is answered with `Unavailable`. An open question for the permission no longer waits then.
+- **A click on a notification runs the action of the one the person sees**, also while another one with the same tag
+  takes its place. When the system did not take the new one, a click only shows the window.
+- **An activation that the navigation has no room for reaches the failure handler** instead of vanishing.
+- **A key described with `isPreemptive` works while a sequence has begun**, a held key counts once in a sequence and in
+  a recording, and `sequenceTimeoutMillis: 0` waits without a limit.
+- **A page that loads itself again stays silenced**, and its next question says that it asked before.
+- **A page may ask again after a load that led nowhere**, such as a download or a jump inside of it.
+- **Trying again loads the page that failed**, not the one before it, and never an empty one.
+- **The page that was asked for last wins**, also while the engine starts again after a crash.
+- **Shortcuts of the application leave a page alone that has the keyboard.** Only one with `isPreemptive` runs before
+  the page.
+- **What is typed while a page asks something goes to the question** and not to the page.
+- **Servers with an IPv6 address or a `_` in their name work in a policy.**
+- **Pages that left no longer take the places of the bridge** from the page that is shown.
+- **A text with a jump mark is there after it is loaded again.**
+- **Every press reaches the page it was meant for on macOS**, in order, also when several come at once.
+- **Many messages to a page no longer keep it in the window** after its view is gone on macOS.
+- **A question of a page that was closed goes with it** and no longer blocks the window.
+- **A page whose engine cannot be started again says so**, and the next try starts it.
+- **An engine that ends while it starts is no longer called missing.** It ends in `WebFailureReason.Crashed` with its
+  number or signal and can be tried again.
+- **Loading a page again after a crash opens the page that was shown** and not the one that was loaded last.
+- **Shortcuts with a digit or a letter reach a page on Linux once** and no longer twice.
+- **Every search in a page gets its own result on Linux**, also when several follow each other quickly.
+- **A choice counts for the list it was made in on Linux**, never for the next one.
+- **The next page of the application opens at once on Linux and Windows** while files of the last one still hang.
+- **Two pages can open a new stored profile at the same time on Windows.**
+- **A profile whose folder cannot be written ends in `WebFailureReason.NotLoaded`** with the reason of the system, and
+  no longer looks like one in use.
+- **Frames without an address of their own load the files of the application on Windows.**
+- **An address with a backslash after its question mark or hash is an address.**
+- **A long answer of a script arrives whole on Windows, whatever its letters are.**
+- **A progress that is no number never reaches the state of a page.**
+- Audio: An ID3 tag with a frame longer than itself is read up to that frame, and the sound opens.
+- Audio: Vorbis files with wide class books, and tags with very long or very many names, no longer take time and memory
+  beyond their size.
+- Audio: An empty WAV file with a title is empty instead of noise.
+- Audio: `AudioDecoders` closes the source when a factory of the application hands on to Kiro.
+- Audio: A seek in a FLAC file finds the right place when the samples look like the head of a frame.
+- Audio: Pictures and tags behind or between the songs of an MP3 file are no longer heard and no longer make it longer.
+- Audio: The first sound after a change of the output device during a pause, and after `pause` at the end, is heard.
+- Audio: `PlayerState` names the right sound when the queue is arranged before its first piece is heard, keeps the
+  position when the device is gone, and an empty sound on repeat no longer keeps a processor busy.
+- Audio: `AudioPlayer` opens the output again in the rate of the next queue.
+- Audio: `outline` measures sounds in more than 32,768 pieces, up to 1,048,576.
+- Audio: Converting and measuring share the only thread of a browser, so that the page keeps moving.
+- Audio: A refused output device leaves no `AudioContext` open in a browser.
+- Audio: MPRIS shows the player again after its connection to the session bus ended.
+- Audio: AAC with a channel in the middle and one behind is placed as five channels on the desktop, so that speech is
+  heard from the middle.
+- Audio: Under Linux a codec GStreamer does not know ends in `Unsupported` instead of `Damaged`.
+- Audio: macOS plays an MP4 recording that broke off to its end instead of only its first part.
+- UI audio: `AudioPlayback` plays the chosen track when `load` gets a queue and its place together.
+- UI audio: Long queues no longer keep a processor busy.
+- UI audio: Meters show short peaks between two frames, light the clip indicator at full scale, and take a new number of
+  bands at once.
+- UI audio: Under reduced motion a long title stands still and goes on in further lines, and the needles of the meters
+  jump.
+- UI audio: The preview of the time leaves the scrubber, the waveform and the clips when a finger is lifted.
+- UI audio: The frequency axis of a `SpectrumAnalyzer` meets its bands at both ends.
+- Audio: `AudioPlayer` ends in `Failed` when there is no memory for the output device, and plays on when asked again.
+- Audio: A second seek behind the end is held to the length of the sound as well.
+- Audio: Under Linux a sound that begins later than its file is found at the right place after a seek, and its length no
+  longer counts the silence before it.
+- UI audio: Titles, artists and names of clips and lanes show their first 2000 letters at most.
+- A film in fragments plays to its end on Linux, and a film larger than a player shows needs less memory there.
+- A film on Windows keeps its own rate and no longer shows the rows its codec adds.
+- Mirrored films are shown the right way round.
+- A sound that begins later than the pictures is heard in its time.
+- The place of a film no longer falls back after a seek, and the last size asked for survives one.
+- The end of a film shows its last picture, and a still picture at the end is no longer missing.
+- A video player that runs out of memory says so instead of standing still.
+- Two captions that want the same place are both to be read.
+- Every module of a `QrCode` lies on whole pixels, so that a long text can be scanned.
+- An image from the clipboard or a drop is measured before it is decoded, and keeps all its pixels on macOS.
+- Links beside a list of files are no longer lost, and a part that cannot be read is reported.
+- The clipboard goes on working after a call for which there was no memory.
+- A password held on the clipboard of a browser that lost the focus leaves when the person comes back to the page.
+- `Dock` shows a progress and `DockState.requestAttention` flashes the window in the taskbar of Windows.
+- A late click in the tray menu of Linux or on a notification of Windows that was replaced no longer runs another
+  action.
+- The lines of a notification are kept on Windows.
+- A window that Kiro maximized is restored on a screen that is still there.
+- **An approval decides only the request that was there to read.** `Confirmation` acts on the request a press began on,
+  once, and rests for the time of a double click when a request appears.
+- **The button of `PromptInput` does what it showed.** A second click right after sending no longer stops the answer,
+  one right after stopping no longer sends the draft, and a held or repeated Enter sends once.
+- **"Try again" never sends a new draft in place of the failed message.** Once the field holds something new, the button
+  sends that and is named so.
+- **A press acts on the item it began on**, also when the list changes before it ends, in the sources, the inline
+  citation, the attachments, the suggestions, the transcription, the speech input, the voice preview and "Open in chat".
+- **A resting pointer no longer takes the highlight of the model and voice selector.** Only a pointer that moves does,
+  and Enter chooses a hit of the text that was typed.
+- **`NodeCanvas` survives a node that is removed or added between two frames** and leaves out a node without a finite
+  position.
+- **`InlineCitation` shows the host a browser would open**, and the address itself where a web address has no host that
+  can be read; line breaks and invisible characters in an address hide nothing.
+- **Exactly a thousand is written as CLDR does**, `mille` in French and Italian instead of `1mille`.
+- **A date before the year 1 is written in every language**, with the minus sign and the digits of the language, instead
+  of failing where a language has its own digits.
+- **Lists in messages follow the sound of the next item in Hebrew and Spanish**, also when the item is isolated for its
+  direction.
+- **Cantonese and other languages find the text in their own script.** `yue` and `nan-TW` lead to `zh-Hant`, and an
+  application in `zh-TW` uses the formats and texts of `zh-Hant` and never those of `zh`; the same holds for `sr-ME`,
+  `pa-PK` and `uz-AF`.
+- **Languages whose speakers understand each other can be offered together**, such as `da` with `nb`, and the source can
+  be a regional language next to the wider one, such as `de-AT` with `de`. Only a circle of explicit fallbacks is
+  refused.
+- **Values of `:kiro:select` that become one name in Kotlin are refused**, such as `male` and `Male`.
+- **`Translator.enforcement` follows a policy that comes or goes with the value of the user**, within seconds and
+  without a restart.
+- **A change of the region of the system changes the formats and never the language.**
+- **The chosen language holds when the system reports other languages at the same moment.**
+- `NumberInput` reads a number as the language of the theme writes it, for every locale of CLDR and with or without
+  groups of digits. A text that is no such number stays in the field, which is marked as invalid and reports `null`.
+- `DateInput` and `DateTimeInput` keep a date as it is typed: a day is no longer shortened to the month that stood there
+  before, a separator ends a part, and a date that does not exist or lies outside of `min` and `max` is marked as
+  invalid and reported as `null`.
+- `DateTimeInput` and `InputOtp` show the time and the code in the right order in languages that are written from right
+  to left.
+- What is typed into a `NumberInput`, an `Editable` or a field of a `ColorPicker` stays with the value it was typed over
+  when another record is shown or the field is disabled. Tabs, lists, calendars, navigations and other choices take the
+  focus before they report a choice.
+- Undo and redo in `Input`, `Textarea` and the fields built on them reach `onValueChange`.
+- `TagsInput` keeps every refused entry of a pasted list in the input and says which ones were added.
+- The Enter key of the number pad works like Enter in `NumberInput`, `TagsInput`, `ColorPicker` and `Questionnaire`.
+- `NumberInput` and `Slider` rest while their range is empty, and `Slider`, the dials, `Rating` and `RatingDisplay` show
+  the start for a value that is no number.
+- `Calendar` and `MiniCalendar` mark the new day after midnight.
+- A code block shows a line of any length; a very long one is continued on further rows.
+- Labels, table cells and rows of any length are laid out in menus, tabs, listboxes, selects, toggle and button groups,
+  tooltips of charts and tables.
+- Tabs, segments and other navigations with an indicator can be laid out in a panel narrower than their gaps.
+- The rows and cells of a `DataTable`, the entries of menus, listboxes and searches and the items of the other lists
+  keep their focus, highlight, press and content when others are added, removed, sorted or filtered.
+- The content of a tab, a step and a stop of a tour starts anew instead of taking over the state of the one before.
+- A dialog, a sheet, a drawer, a menu, an action bar and a toast that is closing takes no input any more.
+- Escape closes a dialog in which nothing has the focus.
+- An open menu, select or calendar closes when its control is disabled.
+- A group of radio buttons and tabs whose chosen item is disabled can be reached with the keyboard, and the arrow keys
+  follow the order on the screen. Arrow keys, Home and End belong to a text field inside a group.
+- A search takes the entry that fits the typed text when Enter follows at once.
+- The entry of a parent level runs when it is clicked while a submenu is open, and Escape keeps a submenu closed under a
+  resting pointer.
+- Enter in a menu runs the highlighted entry. Menus and selects that are higher than the window scroll, and the
+  highlight stays in view.
+- A `PieChart` shows a single value as a full circle or ring.
+- Charts, sliders, dials and ratings draw values that are huge or not finite.
+- A diagram or a formula that is larger than a window can draw shows its source, on its own and in Markdown.
+- A formula of nothing but negative space takes no place.
+- The cells of all tables of a Markdown document together are limited, missing ones included.
+- A value of a pie chart has at most the digits a number can hold exactly; any other shows the source.
+- Flowcharts count the links of joined names and the length of an arrow before they are drawn.
+- Diagram: a long name is said in full once and shortened from then on.
+- Sizes and styles in a formula count to its depth.
+- Long Markdown paragraphs, headings and labels take time in proportion to their length on every platform.
+- `LinkPolicy` reads an address without the white space around it, as a browser does.
+- `MarkdownState` keeps the text that was asked for last when an earlier `load` ends after it.
+- `TypewriterText` takes memory in proportion to its text.
+- `renderFrames` gives every picture back as soon as the next one is drawn, and `renderFrame` works before a user
+  interface has started.
+- `Terminal` reads escape characters in one pass, continues a very long line in the next rows and copies the lines that
+  are there when the button is pressed.
+- `TestResults`, `StackTrace` and the trees follow a list that changes in place.
+- `EnvironmentVariables` marks a copied value as a secret and takes it off the clipboard again.
+- `Gantt` draws plans of any length and says the days of a bar beyond its columns.
+- `Gantt` and `Kanban` go on with a drag when something else on the board changes, and show the days of the plan again
+  when a drag ends without a release.
+- `Kanban` drops a picked card in the column that was announced when columns change meanwhile, and cancels when it is
+  gone. The board lets go of cards that are gone.
+- `Map` leaves out places without finite coordinates and keeps what it shows when it is asked for one.
+- A very long paragraph, heading or HTML block of Markdown, name or source of a diagram, source of a formula and output
+  of a program takes time in proportion to its length, whatever letters it is made of.
+- The button of `SandboxRun` keeps the focus when it changes. It and the buttons of `EnvironmentVariables` that show a
+  value act once on a double click, on what they said when the press began.
+- An application with `Instance` or `FileSystem` ends at once instead of after half of its grace period.
+- On macOS a shortcut that was pressed in a page can be pressed again after the page took the key.
+- Controls that show one thing at several places, such as the title of an alert, of a field or of a dialog, keep the one
+  that is still there when another one goes.
+- A drag that is called off, because the control goes or is disabled, ends for the application too: sliders, dials,
+  colors, panels, dividers, lists, timelines, signatures and comparisons.
+- A finger that scrolls over a card, a scrubber, a comparison or a node of a canvas scrolls and changes nothing.
+- Chords with Control, Alt or Meta pass through menus, charts, lists, trees, maps, canvases, players and croppers to the
+  shortcuts of the application.
+- Ranges and values that are not finite or upside down no longer break timelines, canvases, scrubbers and the splash.
+- A secret that was copied leaves the clipboard after its time from every control that copies one.
+- Enter on the number pad continues a list of the Markdown editor.
+- A date before the year 1 is written with its sign in front.
+- A notification on Linux whose answer comes after the application gave up is taken back or kept under its id.
+- A film without a sound device goes on without sound, and is heard once there is one.
+- **The security policy names the version that is built.** `SECURITY.md` supports `1.0.x`, and `kreateChangelogCheck`, a
+  part of `check`, refuses a version its table does not name.
+- **The check of the pipeline reaches every module after a failure**, so that code scanning no longer takes the findings
+  of a module that was not checked for fixed.
+
+### Security
+
+- **A script that clicks a link connects to nobody the policy does not name on macOS.**
+- **No page gets a picture of the screen on macOS**, and the policy decides about the place of the device from macOS 27
+  on.
+- **Foreign pages stand without cookies and storage in a browser** where `pages` covers the origin of the application
+  itself.
+- **A script that clicks a link connects to nobody the policy does not name on Linux.**
+- **A frame leads only to pages the policy names on Windows**, and WebTransport is closed in every document there.
+- **A page its server shuts off with `sandbox` has no part in the bridge.**
+- **No page gets a picture of the screen on Windows** where the WebView2 Runtime tells of the wish.

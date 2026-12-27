@@ -204,8 +204,11 @@ Modifier.dropTarget(accepts = accepting(InvoiceKey), state = rememberDropTargetS
 - **Objects stay in the application.** A `TransferKey` hands an object from one window to the next as it is; no other
   program sees it or can forge one.
 - **Secrets leave again.** `clipboard.hold(content, 30.seconds)` asks the history of the clipboard to leave a password
-  out and takes it off after its time.
-- **What comes from outside is untrusted.** It is held to `Limits`, never deserialized, and HTML stays text.
+  out and takes it off after its time. A browser empties the clipboard only while its page has the focus, and some only
+  right after a click: `hold` then answers `ClipboardFailure.Kept`, and the password leaves when the person comes back
+  to the page.
+- **What comes from outside is untrusted.** It is held to `Limits`, never deserialized, and HTML stays text. An image
+  that is too large is refused by the size its file names, before its pixels take memory.
 - **`DropZone`** of `kiro-ui-components` is the area for it, which also takes the clipboard, the keyboard and a screen
   reader.
 
@@ -219,14 +222,17 @@ application are not kept on the clipboard.
 ```kotlin
 val state = rememberAudioPlayerState(queue = tracks)
 val playback = rememberAudioPlayback(state) { track -> disk.file(paths.getValue(track.id)).mediaSource() }
-val levels by rememberAudioLevels(playback)
+val levels = rememberHeldAudioLevels(playback)
 
 AudioPlayerCard(state = state, onAction = playback::onAction)
-LevelMeter(levels = levels)
+LevelMeter(levels = levels.value, onResetClip = levels::resetClip)
 AudioSessionEffect(playback = playback, app = SessionApp(id = "console", name = "Console"))
 ```
 
 `AudioSessionEffect` shows the track at the media controls of the operating system and lets the media keys steer it.
+
+A browser holds sound back until somebody touches the page or presses a key. The player waits at its place then, and
+`PlayerState.isHeld` says so.
 
 Without a user interface, a file becomes a WAV file like this:
 
@@ -249,6 +255,10 @@ On the desktop the codecs, the devices and the media keys of macOS and Windows n
 `--enable-native-access=ALL-UNNAMED`. Without it Kiro plays through Java Sound and reads what it reads in Kotlin.
 `AudioDecoders(isAskingSystem = false)` keeps foreign files away from the codecs of the operating system.
 
+A browser unpacks a sound as a whole. So it only gets files of at most 32 mebibytes that take at most one gibibyte
+unpacked; a larger one ends in `TooLarge`. When the file does not tell how long it lasts, as with AC-3, Kiro counts with
+the most it can hold, so that only short ones are opened.
+
 ## Video
 
 `kiro-platform-video` decodes and plays, `kiro-ui-media` shows it:
@@ -266,9 +276,10 @@ VideoPlayer(
 }
 ```
 
-The sound sets the time and the pictures follow it; a picture that comes too late is left out. `VideoSurface` draws in
-Compose, so other content can lie over it. `captionsOf` reads WebVTT and SubRip, and `VideoDecoders().still(…)` takes a
-picture out of a film for a preview, which `toImageBitmap()` turns into a picture of Compose.
+The sound sets the time and the pictures follow it; a picture that comes too late is left out. A sound that begins later
+than the pictures is heard at its own time. `VideoSurface` draws in Compose, so other content can lie over it.
+`captionsOf` reads WebVTT and SubRip, and `VideoDecoders().still(…)` takes a picture out of a film for a preview, which
+`toImageBitmap()` turns into a picture of Compose.
 
 | | Decodes with | Plays |
 |---|---|---|
@@ -278,6 +289,7 @@ picture out of a film for a preview, which `toImageBitmap()` turns into a pictur
 | Browser | its own player | What the browser reads; the whole film is held as a `Blob` of at most one gibibyte |
 
 - The decoder makes the pictures as small as they are shown, and never larger than 1920 by 1920 pixels.
+- One caption shows at most 2000 letters.
 - Linux needs `gstreamer1.0-plugins-base` and `-good`, and for H.264 and H.265 `gstreamer1.0-libav`. Without them a film
   ends in `VideoFailureReason.NoCodecs`.
 - Pictures with a high dynamic range are shown without a tone mapping of their own.
@@ -313,18 +325,41 @@ A page asks with `await kiro.ask('save', text)`, hears with `kiro.on(name, liste
 | | Engine | Files, bridge, history, search and print | Menus and dialogs over the page |
 |---|---|---|---|
 | macOS | WebKit | yes | after `WebEnvironment.prepare()` at the start of `main` |
-| Windows | WebView2 | yes | no, set `isCovered` meanwhile |
+| Windows | WebView2 | yes | the page steps back meanwhile |
 | Linux | WebKitGTK in a process of its own | yes, except that a page cannot open the print dialog by itself | yes |
-| Browser | an `iframe` with `sandbox` | a file or text alone with the bridge; no history, search or print | no, set `isCovered` meanwhile |
+| Browser | an `iframe` with `sandbox` | a file or text alone with the bridge; no history, search or print | the page steps back meanwhile |
 
 - `state.capabilities` says what works where the application runs. Without an engine the page shows a
   `WebFailureReason.EngineMissing`.
 - The desktop needs `--enable-native-access=ALL-UNNAMED`.
 - **macOS** keeps a `WebProfile.Stored` from version 14 on. Before that such a page ends in
   `WebFailureReason.Unsupported`.
+- **macOS** reaches a server with a full name over `http` only when the `Info.plist` of the application names it, beside
+  `allowInsecure`. Name the server and nothing more:
+
+  ```xml
+  <key>NSAppTransportSecurity</key>
+  <dict>
+      <key>NSExceptionDomains</key>
+      <dict>
+          <key>plc.example.com</key>
+          <dict>
+              <key>NSExceptionAllowsInsecureHTTPLoads</key>
+              <true/>
+          </dict>
+      </dict>
+  </dict>
+  ```
+
 - **Windows** needs the WebView2 Runtime 125 or newer, which Windows 11 and an up to date Windows 10 bring along.
-- **Linux** needs `webkit2gtk-4.1` 2.42 or newer, `bubblewrap`, in which WebKit locks up its pages, and X11 or
-  XWayland. A page there has no menu of its own, no drag and drop and no dialog for files or colors.
+- **Linux** needs `webkit2gtk-4.1` 2.42 or newer, GLib 2.70 or newer, `bubblewrap`, in which WebKit locks up its pages,
+  and X11 or XWayland. A page there has no menu of its own, no drag and drop and no dialog for files or colors.
+- While a page has the keyboard, its keys are its own. In a window a shortcut with `isPreemptive` still runs before it,
+  F6 included. In a browser the application hears no key until the frame of the page gives the keyboard up, so no
+  shortcut runs, one for a stop neither: keep a button for it beside the page.
+- While a dialog, a sheet or a menu of Kiro is open in its window, the page gives the keyboard up and gets it back
+  afterwards. On Windows and in a browser, where it would lie over them, it steps back meanwhile. Set `isCovered` for
+  what is not one of them, such as a toast over the page or a layer of your own.
 - A page never opens a window, a file or a download by itself. `state.events` reports what it asked for.
 - Cookies and data go with the page unless the policy names a `WebProfile.Stored`. On Linux one page at a time can use
   a name, on Windows those with the same policy. In a browser they belong to the browser.
@@ -396,11 +431,20 @@ suspend fun main() {
         }
     }
     application.run()
+    application.exit()
 }
 ```
 
 - **The shutdown and the failure handler cannot be switched off or replaced.** `shutdown { }` and `failure { }` only
   tune them, and a fatal failure always runs the shutdown.
+- **A shutdown shares its time.** An addon that hangs in its stop uses at most a quarter of the grace period; then the
+  others stop, release and flush, the reports of failures are written and the logging closes last. A flushing task that
+  itself comes `after` the logging holds it up for half of the time that is left. An application that
+  sets `timeouts { stop = … }` in `kaddon` gives every addon that time instead.
+- **A shutdown tells what went wrong.** An addon whose stop fails or runs out of time, or a report of a failure that was
+  cut off, reaches the failure handler or the log and makes the report unclean, with the exit code of a failure.
+- **A stop gives up a start that is still under way.** The addon that starts is cancelled, every addon that had started
+  stops, and `start()` returns `StartFailure.ShuttingDown`. Only an addon that blocks its thread holds that up.
 - **`Process` ties the application to its process.** It is an addon like any other; `install(Process) { jvm { … } }`
   tunes it on the JVM. An application in production installs it; the record "The application was assembled" shows
   whether it did.
@@ -484,6 +528,24 @@ fun NavigationBuilder.console() {
 A route with values implements `equals` and `hashCode`. Guards, roles, conditional redirects, sections, results,
 dialogs and sheets are declared on the destination; a page moves on with `pages.navigate(Server, ServerRoute(id = 7))`.
 
+A lock page is a `redirectWhen` whose condition is true while the application is locked:
+
+```kotlin
+redirectWhen(condition = locked, to = LockRoute) {
+    allowAction("app.sign-out")
+}
+```
+
+- **The window is held at once**, also while the lock page still opens: every other page is refused, and a menu shows
+  and starts only what `allow` and `allowAction` name. A shell shows no title of the pages below, and one of your own
+  asks `PageRouter.hold` for what it may show.
+- **What was open comes back** with its state when the condition ends, the dialogs included.
+- **An action of a menu belongs to the application**, not to its entry: it goes on when the entry disappears or the
+  window closes, runs once at a time in a window, and does so on the dispatcher of the host. What `Shortcuts` handles
+  itself with `handle` is code of the application and is not held; ask the same condition there.
+- **When another person signs in**, the pages kept for a step forward and every navigation that waits end. The pages
+  that are open stay as far as the roles allow; a `redirectWhen` with `isForced` and `Launch.Reset` begins anew.
+
 `ui { }` shows the navigation: the theme, the shell of every window and its title, next to what exists on one platform
 only, in `desktop { }` or `browser { }`. `run()` of the application then does the rest, on the desktop from the splash
 screen to the end of the shutdown:
@@ -558,7 +620,10 @@ ShortcutScope(Editor) {
 - **The element with the focus goes first**, then the innermost `ShortcutScope` and outwards, last the whole
   application. So a text field keeps its keys, a key that types never starts an action in one, and while a dialog is
   open the rest of the window rests. `isPreemptive` and `isAvailableInDialogs` are for actions such as an emergency
-  stop.
+  stop; such an action also starts while a sequence has begun.
+- **A web page keeps its keys** while it has the keyboard, apart from those of an action with `isPreemptive`. In its
+  frame in a browser it keeps those too, so that no action starts until the focus leaves it: give an emergency stop a
+  button beside the page as well.
 - **Every binding can be changed** in `shortcuts.yaml`, while the application runs, and an administrator can enforce it:
 
   ```yaml
@@ -569,13 +634,17 @@ ShortcutScope(Editor) {
   sequenceTimeoutMillis: 1500
   ```
 
+  With `sequenceTimeoutMillis: 0` a sequence that has begun waits without a limit.
+
 - **Conflicts are told, never guessed.** Two descriptions with the same keys refuse the start, for every platform at
   once. When a changed binding takes the keys of another action, a policy wins over a protected action, over a change,
-  over a default; two of equal weight start neither. Each conflict is a warning in the log with both actions, the keys
+  over a default; two of equal weight start neither. The keys of a policy and of a protected action also win over those
+  of a context, and a protected action that would lose all its keys keeps its defaults. Each conflict is a warning in the log with both actions, the keys
   and where they come from, an event, a meter and an entry of `Keymap.findings`, and one without a winner degrades the
   health.
 - **A settings page of your own** has everything in the `Keymap`: `actions`, `bindingsOf`, `findings`, `check` before a
-  change, `rebind` and `reset`, and `rememberShortcutCapture` to record keys.
+  change, `rebind` and `reset`, and `rememberShortcutCapture` to record keys. Every shortcut rests while the element
+  that records has the focus, and the recording ends when it loses it.
 - **A title is a text or a `Message`**, which follows the language of the application.
 - **`ShortcutOverview`** shows the shortcuts that work right now, `PendingShortcut` a sequence that has begun, and
   `shortcutTextOf` the keys of an action for a tooltip.
@@ -618,14 +687,32 @@ server?.value?.collect { value -> connect(value.host, value.port) }
   else, so the last record of the shutdown still reaches its file.
 - **A value comes from five layers**, each above the one before: the defaults, the defaults of the system, the text of
   the user, the environment and the policy of an administrator. The second and the last lie in the directory every user
-  shares, such as `/etc/xdg/console/server.yaml` and `/etc/xdg/console/policy/server.yaml`. Nothing changes a value of
-  the policy, `isEnforced` tells so, and an application whose user could write the policy does not start.
+  shares. Nothing changes a value of the policy, `isEnforced` tells so, and an application whose user could write the
+  policy does not start. The files and directories of the policy belong to `root`, or to `Administrators` or `SYSTEM` on
+  Windows; while the application runs they are checked again every 30 seconds, and a policy that no longer holds the
+  rule keeps its last values and degrades the health.
 - **Profiles** are declared in the code, and the environment only picks among them. A configuration of one text lies at
   the root, `appearance.yaml`; one with profiles has a directory, `server/server.yaml` and
   `server/server.production.yaml`.
+- **An administrator uses the same names** below the directory of the machine, so the policy of `server` above, which has
+  profiles, is `policy/server/server.yaml`, while the one of `appearance` is `policy/appearance.yaml`. Every
+  configuration of an application that declares profiles has a directory unless it says `isProfiled = false`.
+
+  | System | Defaults of the machine | Policy |
+  |---|---|---|
+  | Linux | `/etc/xdg/console/` | `/etc/xdg/console/policy/` |
+  | macOS | `/Library/Application Support/console/config/` | `/Library/Application Support/console/config/policy/` |
+  | Windows | `C:\ProgramData\console\config\` | `C:\ProgramData\console\config\policy\` |
+
+  A text that lies at the place the configuration would have without its profiles, or with them, still applies and a
+  policy there is still enforced, but the health is degraded and the log names the right place. Two different texts at
+  both places refuse the start; the same text at both is how an administrator prepares an update that adds profiles.
 - **Changes apply while the application runs.** A text that is not valid keeps the last good value, and the log and the
   health say so. When the application starts it refuses to run with one, unless the configuration declares
-  `onInvalid = OnInvalidText.Defaults`, as the appearance does.
+  `onInvalid = OnInvalidText.Defaults`, as the appearance does. A changed policy applies even while the text of the user
+  is not valid: the last valid values of the user stay in force below it.
+- **A browser may delete the files of an origin** when space runs short. The application asks it to keep them as it
+  starts; a refusal is a warning in the log and degrades the health.
 - **Another addon** contributes a configuration with `extend(Configurations, configurationOf(BillingConfig))` and reads
   it with `await`.
 
@@ -668,9 +755,13 @@ SecretText.adopt(typed).use { password -> vault.write(SecretName("database/passw
 vault.read(SecretName("database/password")) { password -> connect(password) }
 ```
 
-- **One encrypted file**, `data://secrets/vault.krypt`, holds every secret, its name and its times. Krypt encrypts it
-  with AES-256-GCM and binds every part to its place, so a file that was changed, mixed or cut off is refused.
+- **One encrypted file**, `data://secrets/vault.krypt`, holds every secret, its name and its times. On Windows it lies
+  in `state://` when its key is in the Credential Manager, which stays on this computer as well. Krypt encrypts it with
+  AES-256-GCM and binds every part to its place, so a file that was changed, mixed or cut off is refused.
 - **The root key lies in the keychain**, and so does the last revision of the file, so an old file is refused as well.
+  Each vault has entries of its own, so two installations of an application do not disturb each other. Give them a
+  `service` of their own where one falls back to a passphrase: such a vault is refused while the keychain knows another
+  one under the same name.
 
 | System | Where the root key lies | Needs |
 |---|---|---|
@@ -679,16 +770,24 @@ vault.read(SecretName("database/password")) { password -> connect(password) }
 | Linux desktop | The Secret Service of GNOME, KDE or KeePassXC, over an encrypted session | - |
 | No keychain | A passphrase, through `Desktop` or the console | `timeouts { start = 5.minutes }` in `kaddon` |
 | Browser | A key of WebCrypto that cannot be read, in IndexedDB | A secure context |
-| Server | A key service of the application, with `keyService(hsm)` | - |
+| Server | A key service of the application, with `keyService(hsm, ledger)` | A ledger, or an old file goes unnoticed |
 
 - **A weaker protection is never silent.** A passphrase and the browser degrade the health and are logged as a warning;
   `minimumProtection = Protection.Keychain` forbids both. A vault never changes to a weaker protection by itself.
+- **A keychain that waits for the user** does not hold up the start: after `openWithin`, 20 seconds by default, the
+  application starts with a vault that is `Unusable(Locked)`, and it opens once the user has answered. Until then every
+  access answers `Locked` at once, and `unlock()` waits for the vault.
+- **A configuration never asks for the passphrase while the application runs.** When the vault is locked, its change
+  waits, which the log tells, and applies as soon as the vault is open again.
 - **The lock** overwrites the keys after `lockAfter` without an access, on `lock()` and when the application stops.
 - **The audit trail** in `logs://secrets/audit.log` tells every access, never a value. Its lines are chained and sealed;
-  `maintenance.verifyAudit()` finds a change. With `isRequired`, an access that cannot be recorded is refused.
+  `maintenance.verifyAudit()` finds a change in the file and its archives. With `isRequired`, an access that cannot be
+  recorded is refused.
 - **There is no way back without the root key.** When the keychain is lost, such as after an administrator reset the
   password of a user, the secrets are lost too, and `maintenance.reset()` begins a new vault. Keep the originals where
-  they can be entered again.
+  they can be entered again. `KeyUnknown` tells instead that the file came from another computer, where it still opens.
+  When the keychain is gone altogether, `reset()` refuses, and `maintenance.resetWithoutKeychain()` begins a vault
+  behind a passphrase.
 
 [SECURITY.md](SECURITY.md#the-vault) tells what the vault protects against and what it does not.
 
@@ -722,7 +821,7 @@ install(Config) { jobs() }
 ```
 
 ```yaml
-# jobs.yaml, or the policy of an administrator
+# jobs.yaml, or the policy of an administrator; jobs/jobs.yaml when the application declares profiles
 jobs:
   billing.export:
     enabled: false
@@ -732,12 +831,24 @@ jobs:
 
 - **Every run is bounded.** A job without a timeout gets `defaultTimeout`, 15 minutes, and an infinite one is refused.
   A failure or a timeout ends the run, reaches the failure handler of the application and never stops another job.
+  A timeout cancels the coroutine of the run. An action that blocks its thread does not notice, so wrap it, such as in
+  `runInterruptible`; a run that goes on after its timeout is logged with its job and degrades the health.
+- **Runs of a job never overlap** under `Overlap.Skip` and `Overlap.Queue`, also not across a change of its settings, a
+  `cancel` followed by a `schedule` or a reload of the addon that brought it: the new schedule waits for the old run.
 - **Persistent jobs**, the default, keep their record in `state://jobs` and continue their schedule after a restart.
   They run only in the instance that holds the lock of that directory; a second instance shows them in standby and takes
   over when the first ends or loses the lock.
+- **A run that was cut off runs once more.** A persistent job whose last run never ended, because the process ended, the
+  lock was lost or the shutdown did not wait any longer, runs again right after the next start, whatever its trigger is.
+  `Misfire.Skip` leaves it out, and a run that is cut off a second time is not tried again. So an action either can be
+  repeated or its job says `Misfire.Skip`.
+- **A shutdown drains the jobs first**, before the first addon stops: no run starts any more, and runs get up to
+  `drainTimeout`, never more than half of the time that is left. What still runs then is cancelled and logged.
 - **Administrators steer the jobs** through `jobs()` with every layer of `Config`. A disabled job never fires, not even
-  through `runNow`; a new cron expression or timeout schedules the job anew.
-- **Addons contribute jobs** through the extension point `JobDefinitions`; they are cancelled with their addon.
+  through `runNow`, and a run that waits for its turn is left out; a new cron expression or timeout schedules the job
+  anew. A one-time job that is done stays done when only its timeout changes.
+- **Addons contribute jobs** through the extension point `JobDefinitions`; they are cancelled with their addon, a run
+  that runs included.
 - The instance of the addon is the `JobBoard`: `jobs`, `exclusivity`, `schedule` and a `JobHandle` per job that
   pauses, resumes, runs now and cancels it, and answers a refusal as a value.
 
@@ -749,7 +860,6 @@ job or window starts.
 
 ```kotlin
 install(FileSystem)
-install(Config) { instance() }
 install(Instance) {
     mode = InstanceMode.Single
     schemes("myapp")
@@ -760,10 +870,11 @@ install(Instance) {
     handoff = Handoff.Show
     handoffTimeout = 10.seconds
 }
+install(Config) { instance() }
 ```
 
 ```yaml
-# instance.yaml, or the policy of an administrator
+# instance.yaml, or the policy of an administrator; instance/instance.yaml when the application declares profiles
 mode: single
 forwarding: enabled
 schemes: [myapp]
@@ -775,19 +886,33 @@ limits:
 - **The running instance** holds the lock `state://instance/instance.lock`. It hands the declared arguments, the
   absolute files and the links of allowed schemes of its own start to the activations of the application, as `Autostart`
   when it was started with `--kiro-autostart`, and opens a Unix domain socket or a named pipe of Windows with konnect.
-- **Install it right after `FileSystem` and `Config`.** Kaddon starts addons in waves of their `requires` and, within a
-  wave, in the order they are installed; a later start still starts what comes before `Instance`. An addon that asks the
-  person something or reaches outside in its start, such as `Secrets` with its passphrase, belongs after `Instance`.
+  A handoff that arrives before the application runs waits until it does.
+- **Install it right after `FileSystem`.** Kaddon starts addons in waves of their `requires` and, within a wave, in the
+  order they are installed; a later start still starts what comes before `Instance`. An addon that asks the person
+  something or reaches outside in its start, such as `Secrets` with its passphrase, belongs after `Instance`. `Config`
+  starts after it by itself once `instance()` is connected, so a later start neither opens nor moves a configuration of
+  the application: `Instance` reads its own settings on its own.
 - **A later start** hands over and ends with `HostOutcome.Concluded`; `Navigation` opens its links and files and, with
   `Handoff.Show`, brings a window to the front. When the running instance does not answer within `handoffTimeout`,
-  refuses what came or speaks another protocol, the start fails closed with a `HandoffException`.
+  refuses what came or speaks another protocol, the start fails closed with a `HandoffException`. A handoff counts once
+  the running instance took it; its handlers may need longer. A login start with `--kiro-autostart` arrives as
+  `Autostart` there too and brings no window to the front.
+- **During a shutdown** the running instance takes no handoff anymore, but keeps its lock until every other addon stopped
+  and the files are written. A start that comes meanwhile waits for that, up to 25 seconds if need be, and becomes the
+  instance; no link gets lost in between.
+- **One instance per computer.** On Linux the lock carries a hash of `/etc/machine-id`, so computers that share a home
+  over the network run one instance each. On macOS and Windows the state lies on the computer itself. Two sessions of
+  one user on one Linux computer count as one instance; one without the `XDG_RUNTIME_DIR` of the other, such as a start
+  by cron, cannot reach it and fails closed.
 - **Everything that comes over the connection is checked** against `Limits`: 64 KiB a message, 256 arguments, 64 files,
   16 links, a read deadline of five seconds, four connections and ten handoffs a second. An undeclared argument, a link of
   another scheme or with a user and a relative file refuse the handoff with a `ForwardRejection`.
 - **Administrators steer it** through `instance()`: `mode`, `forwarding`, `schemes`, which keeps only those of the
   application it names, and `limits`, which may only be stricter.
 - **In the browser** the first tab leads through a Web Lock; a later tab hands its address over a `BroadcastChannel`
-  with the same checks, when the application allows its scheme, and stays open as `InstanceRole.Secondary`.
+  with the same checks, when the application allows its scheme, and stays open as `InstanceRole.Secondary`. The lock
+  carries the whole name of the application and belongs to the origin: one application under two paths of an origin
+  shares its instance, its files and its keys, so give each a name of its own.
 - `InstanceEvent` on `kiro.instance`, the meters `kiro.instance.forwards` and `kiro.instance.rejections` and the health,
   degraded when the server cannot be opened, tell what happens; the instance of the addon is the `InstanceState`.
 
@@ -816,7 +941,7 @@ when (val result = session.inhibit(context.id, Inhibition.Sleep, InhibitReason("
 ```
 
 ```yaml
-# system.yaml, or the policy of an administrator
+# system.yaml, or the policy of an administrator; system/system.yaml when the application declares profiles
 inhibit:
   allowed: [sleep]
   maxDuration: 30m
@@ -838,7 +963,8 @@ events:
   health when the system claims such an event and stays silent. What the system and the detector both report within ten
   seconds is handed out once.
 - **Values come from the system itself.** `TimeZoneChanged` and `LocaleChanged` carry the zone and the languages the
-  system names now; the default zone and locale of the JVM are never changed. In the browser a zone other than UTC needs
+  system names now, and `SystemSession.locales` all languages from the start on; the default zone and locale of the JVM
+  are never changed. In the browser a zone other than UTC needs
   the time zone database of kotlinx-datetime.
 - **Work before a sleep is bounded.** Addons contribute a `SuspendTask` through `SuspendTasks`; the tasks run at once,
   each within its budget of at most 20 seconds and the deadline of the system, and the sleep is let go once they ended.
@@ -850,7 +976,7 @@ events:
 
 | Event or inhibitor | macOS | Windows | Linux | Browser |
 |---|---|---|---|---|
-| Sleep and wake | IOKit, waits up to 25 s for the tasks | `WM_POWERBROADCAST`, does not wait | logind `PrepareForSleep` with a delay inhibitor | `freeze` and `resume`, does not wait |
+| Sleep and wake | IOKit, waits up to 25 s for the tasks | `WM_POWERBROADCAST`, does not wait | logind `PrepareForSleep` with a delay inhibitor | missing; the detector sees a wake where the monotonic clock of the browser stands still in sleep, which it may not on Windows |
 | Lock and session | distributed and workspace notifications | `WM_WTSSESSION_CHANGE` | logind `Lock`, `Unlock`, `LockedHint`, `Active` | missing |
 | Network | `nw_path_monitor` | `NotifyNetworkConnectivityHintChange` | NetworkManager | `online`, `offline`, `navigator.connection` |
 | Clock jumps | `NSSystemClockDidChangeNotification` | `WM_TIMECHANGE` | `timerfd` | detector only |
@@ -884,7 +1010,7 @@ when (val result = autostart.enable()) {
 ```
 
 ```yaml
-# policy://autostart.yaml, the policy of an administrator
+# policy://autostart.yaml, the policy of an administrator; policy://autostart/autostart.yaml when the application declares profiles
 enabled: true
 locked: true
 ```
@@ -893,7 +1019,8 @@ locked: true
   keep in `config://autostart.yaml`, else `isEnabledByDefault`, `false`. A change against the policy is refused with
   `AutostartRefusal.Policy`, every change under `locked: true` with `AutostartRefusal.Locked`, and nothing changes.
 - **The entry follows the wish.** It starts the `launcher` with `--kiro-autostart`, which `Instance` turns into an
-  activation of the kind `Autostart`. An entry that differs is written or removed as `AutostartEvent.Repaired`; one that
+  activation of the kind `Autostart`. The login item of a signed bundle on macOS 13 or later cannot carry an argument,
+  so a start through it is a `Launch`. An entry that differs is written or removed as `AutostartEvent.Repaired`; one that
   points to another program is replaced or removed and audited as `AutostartEvent.Tampered`.
 - **Only a trusted launcher is written.** A launcher that is missing, no file or `.app` bundle, or that lies, also
   through a link, below the temporary directory or the downloads of the user breaks the autostart with
@@ -909,9 +1036,9 @@ locked: true
 |---|---|---|---|---|
 | macOS 13 and later, signed bundle | `SMAppService.mainAppService` | `AwaitingApproval` until the user approves it | not detectable | login items of MDM |
 | macOS without a bundle or before 13 | launch agent `autostart://<appId>.plist` with `RunAtLoad` | not detectable | - | - |
-| Windows | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, value `<appId>` | first byte of `StartupApproved\Run` odd | a value of the same name below `HKLM` | MSIX is `Unsupported(Package)` |
+| Windows | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, value `<appId>` | first byte of `StartupApproved\Run` odd | a value of the same name below `HKLM` | MSIX is `Unsupported(Package)`; a value the application wrote before it became a package stays |
 | Linux | `autostart://<appId>.desktop` | `Hidden=true` or `X-GNOME-Autostart-enabled=false` | - | `/etc/xdg/autostart` is not read |
-| Flatpak | `org.freedesktop.portal.Background.RequestBackground` | denied or cancelled in the portal | - | the portal tells no state, so it is asked at every start |
+| Flatpak | `org.freedesktop.portal.Background.RequestBackground` | denied or cancelled in the portal | - | the portal tells no state, so it is asked at every start; an entry from before the sandbox is out of reach |
 
 ### Translations
 
@@ -968,13 +1095,15 @@ ShopTexts.cart.title.text(application.formats.value)
   `{$host :kiro:select values=|female male other|}` an enum. Markup is refused.
 - **The build finds what is wrong**, with file, line and column, as JSON and SARIF as well: an unknown tag, a missing or
   surplus key, other variables than in the source language, a missing plural form of the language, a variant nothing
-  reaches, invisible characters.
+  reaches, invisible characters, a key, a variable or two bundles that Kotlin or the generated code cannot name.
 - **An outdated translation breaks the build.** When a text of the source language changes, its translations count as
   outdated until `./gradlew kiroTranslationsReview` confirms them in `translations.lock`; `outdated` makes that a
   warning. A language with `draft = true` may lack texts and is shown only with `isDraftAllowed`.
 - **Languages** are tags of BCP 47, checked against the registry of IANA, with scripts, regions, variants and dialects.
   A dialect holds only what differs and takes the rest from its fallback. The wishes of the system or of the browser
-  find the closest language, and a script is never confused with another.
+  find the closest language, and a script is never confused with another: `yue-HK` finds `zh-Hant`, never `zh-Hans`.
+  The JVM tells only the first language of the system, so an application on the desktop that offers none close to it
+  starts in its source language.
 - **The region is apart from the language**, so English texts can have German dates. `LocalFormats.current` and
   `application.formats` format numbers, currencies, units, dates, relative times and lists without a message, too.
 - **The language comes** from the policy, then from `language.yaml`, then from the system. `choose` changes it for every
@@ -1040,7 +1169,9 @@ install(Desktop) {
   )
   ```
 
-  `send` says whether and how it was sent, so that the application can show a toast instead. One with the same `tag`
+  `send` says whether and how it was sent, so that the application can show a toast instead. It never waits for a
+  person: while the question for the permission is open, it says `NoPermission` after two seconds at most, and only
+  `requestPermission` waits for the answer. One with the same `tag`
   takes the place of the one before. Where the system cannot be used, notifications go to the tray, without actions.
 
   | System | What it needs |

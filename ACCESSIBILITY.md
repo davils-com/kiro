@@ -8,20 +8,21 @@ application. It is a statement of the maintainers, not a certificate.
 
 | Criterion | What Kiro does |
 |---|---|
-| 1.1.1 Non-text content | An icon without a description is decoration and stays silent. A chart describes itself, `description` says more, and `ChartTable` shows its values as a table |
+| 1.1.1 Non-text content | An icon without a description is decoration and stays silent. A chart describes itself, `description` says more, and `ChartTable` shows its values as a table, with a dash for a value that is not known |
 | 1.3.1 Info and relationships | A `Field` ties its label, description, requirement and error to its control. Titles are headings, a cell says its column, a row its place |
 | 1.4.1 Use of color | A status has an icon and a text; a strong contrast draws the lines of a chart with different dashes |
 | 1.4.3 Contrast of texts | At least 4.5 to 1 in the light and the dark theme, 7 to 1 in `Theme.highContrast` |
 | 1.4.4 Resize text | Texts can be scaled from half to three times their size. At twice the size nothing is cut |
-| 1.4.11 Contrast of marks | At least 3 to 1 for the borders of fields, the focus ring and the main color |
-| 1.4.13 Content on hover or focus | A tooltip stays while the pointer is on it and closes with Escape |
-| 2.1.1 Keyboard | Every control works with the keyboard, dragging is never the only way. A long document and a table, a formula or a diagram that is wider than its place are a stop of the Tab key and follow the arrows |
+| 1.4.11 Contrast of marks | At least 3 to 1 for the borders of fields, the focus ring, which is opaque, and the main color |
+| 1.4.13 Content on hover or focus | A tooltip and a hover card open for the pointer and for the focus of the keyboard, stay while the pointer is on them and close with Escape |
+| 2.1.1 Keyboard | Every control works with the keyboard, dragging is never the only way. A context menu opens with the menu key and Shift+F10, a group of radio buttons and tabs can be reached even when the chosen one is disabled. A long document and a table, a formula or a diagram that is wider than its place are a stop of the Tab key and follow the arrows |
 | 2.3.3 Animation | Reduced motion stops movement in every component |
 | 2.4.3 Focus order | Focus scopes keep the order and return the focus to where it was |
 | 2.4.7 Focus visible | Every control shows its focus from the first key on |
-| 2.5.7 Dragging movements | What can be dragged can also be clicked; the title of a `FloatingPanel` opens a menu that moves and resizes it |
+| 2.5.2 Pointer cancellation | A finger that scrolls over a slider, a dial, a color area or a rating changes no value; a rating takes a click when the pointer is released on it |
+| 2.5.7 Dragging movements | What can be dragged can also be clicked; the title of a `FloatingPanel` opens a menu that moves and resizes it, the handle of a `Drawer` changes its height with the arrow keys |
 | 2.5.8 Target size | Small controls can be hit in an area of 24 by 24 dp; a click on a label uses its control |
-| 3.3.1, 3.3.2 Errors and labels | A field says what is wrong, at once and with its name; `isRequired` marks and says that it must be filled in |
+| 3.3.1, 3.3.2 Errors and labels | A field says what is wrong, at once and with its name; `isRequired` marks and says that it must be filled in. A number or a date that cannot be read stays as it was typed and is marked as wrong |
 | 4.1.2 Name, role, value | Every control has a role; a choice, a menu and an accordion say whether they are open |
 | 4.1.3 Status messages | Toasts, alerts, errors, results of a search or a filter and the steps of a splash are said |
 
@@ -40,6 +41,8 @@ need `--enable-native-access=ALL-UNNAMED`. An application packaged for Windows i
 
 - **Media keys:** with `AudioSessionEffect` a playback follows the keys of the keyboard, a headset and the controls of
   the system, without the window in front.
+- **Audio players:** a title that does not fit scrolls, and stands still with its end cut off when the person wants less
+  motion. The needles of the meters jump then instead of swinging.
 
 ## What a platform limits
 
