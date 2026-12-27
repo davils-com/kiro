@@ -209,6 +209,7 @@ class SystemWebEngineTest : FunSpec({
         dialog.accept("Ada")
         withTimeout(patience) { page.state.first { it.title == "Ada" } }
         page.shown(WebContent.Text("<title>Two</title>"))
+        page.becomes { state -> state.title == "Two" && state.hasPrevious }
         page.shown(WebContent.Text("<title>Three</title>"))
         withTimeout(patience) { page.state.first { it.title == "Three" && it.hasPrevious } }
         page.back()
