@@ -19,10 +19,10 @@ package com.davils.kiro.ui.markdown.view
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import com.davils.kiro.ui.code.text.LongText
 import com.davils.kiro.ui.components.tableofcontents.TableOfContents
 import com.davils.kiro.ui.components.tableofcontents.TableOfContentsStyle
 import com.davils.kiro.ui.components.tableofcontents.tableOfContentsStyle
-import com.davils.kiro.ui.components.text.Text
 import kotlinx.coroutines.launch
 
 private const val LEVELS: Int = 3
@@ -55,7 +55,7 @@ public fun MarkdownContents(
         style = style,
     ) {
         outline.filter { entry -> entry.heading.level < top + levels }.forEach { entry ->
-            entry(key = entry.id, level = entry.heading.level - top + 1) { Text(entry.text) }
+            entry(key = entry.id, level = entry.heading.level - top + 1) { LongText(entry.text) }
         }
     }
 }

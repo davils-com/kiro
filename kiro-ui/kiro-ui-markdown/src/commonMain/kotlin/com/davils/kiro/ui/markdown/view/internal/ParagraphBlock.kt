@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.markdown.document.MarkdownBlock
 import com.davils.kiro.ui.markdown.document.MarkdownInline
 import com.davils.kiro.ui.markdown.document.flat
+import com.davils.kiro.ui.markdown.internal.distinctNames
 
 @Composable
 internal fun ParagraphBlock(rendering: Rendering, block: MarkdownBlock.Paragraph, modifier: Modifier) {
@@ -77,5 +78,5 @@ private fun isBlank(inline: MarkdownInline): Boolean {
 
 private fun referencesIn(content: List<MarkdownInline>): List<String> {
     val references = flat(content).filterIsInstance<MarkdownInline.FootnoteReference>()
-    return references.map { reference -> "${Anchors.REFERENCE}${reference.label}" }.distinct()
+    return references.map { reference -> "${Anchors.REFERENCE}${reference.label}" }.distinctNames()
 }

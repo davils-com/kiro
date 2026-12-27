@@ -245,6 +245,9 @@ class MarkdownEditorTest : FunSpec({
 
                 press { withKeyDown(Key.AltLeft) { pressKey(Key.B) } }
                 state.text.text.toString() shouldBe "1. one\n2. "
+
+                press { pressKey(Key.NumPadEnter) }
+                state.text.text.toString() shouldBe "1. one\n"
             }
         }
     }

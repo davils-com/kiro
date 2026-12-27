@@ -22,19 +22,23 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import com.davils.kiro.ui.components.tableofcontents.TableOfContentsState
 import com.davils.kiro.ui.markdown.document.MarkdownDocument
 import com.davils.kiro.ui.markdown.parser.MarkdownFailure
 import com.davils.kiro.ui.markdown.parser.MarkdownParser
 import com.davils.kiro.ui.markdown.parser.internal.Reading
 import com.davils.kiro.ui.markdown.view.internal.Anchors
+import com.davils.kiro.ui.markdown.view.internal.TextTurns
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.map
 import com.davils.kore.core.outcome.onFailure
 import com.davils.kore.core.outcome.onSuccess
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
 
 private const val QUICK: Int = 50_000
@@ -51,6 +55,10 @@ private const val QUICK: Int = 50_000
 @Stable
 public class MarkdownState(public val parser: MarkdownParser = MarkdownParser()) {
     private var reading = Reading(parser)
+
+    private var change: Int = 0
+
+    private var late: StringBuilder? = null
 
     internal val anchors: Anchors = Anchors()
 
@@ -80,24 +88,30 @@ public class MarkdownState(public val parser: MarkdownParser = MarkdownParser())
     public val text: String get() = reading.text
 
     /**
-     * Adds a part to the end of the text.
+     * Adds a part to the end of the text. While [load] reads another text, the part also goes to the end of that one.
      *
      * @param more the part, which may end anywhere, also inside a word or a mark.
      * @return nothing, or the reason why the part was not added.
      * @since 1.0.0
      */
-    public fun append(more: String): Outcome<Unit, MarkdownFailure> = shown(reading.append(more))
+    public fun append(more: String): Outcome<Unit, MarkdownFailure> {
+        late?.append(more)
+        return shown(reading.append(more))
+    }
 
     /**
-     * Shows another text. A text that only continues the one before costs as little as [append].
+     * Shows another text. A text that only continues the one before costs as little as [append]. A text that [load]
+     * still reads is not shown any more.
      *
      * @param text the text.
      * @return nothing, or the reason why the text was not read. The document is empty then.
      * @since 1.0.0
      */
     public fun update(text: String): Outcome<Unit, MarkdownFailure> {
-        val isLonger = text.startsWith(prefix = reading.text)
-        if (isLonger) return append(text.substring(reading.text.length))
+        change += 1
+        late = null
+        val known = reading.text
+        if (text.startsWith(prefix = known)) return append(text.substring(known.length))
         reading = Reading(parser)
         document = MarkdownDocument.Empty
         return append(text)
@@ -105,7 +119,7 @@ public class MarkdownState(public val parser: MarkdownParser = MarkdownParser())
 
     /**
      * Shows another text and reads it away from the user interface, for texts of many pages. The document stays as it
-     * is until then.
+     * is until then, and for good if the call is cancelled or if [update] or another [load] comes before its end.
      *
      * @param text the text.
      * @param dispatcher where the text is read.
@@ -116,11 +130,18 @@ public class MarkdownState(public val parser: MarkdownParser = MarkdownParser())
         text: String,
         dispatcher: CoroutineDispatcher = Dispatchers.Default,
     ): Outcome<Unit, MarkdownFailure> {
+        change += 1
+        val own = change
+        val more = StringBuilder()
+        late = more
         val next = Reading(parser)
-        val read = withContext(dispatcher) { next.append(text) }
-        reading = next
-        read.onFailure { document = MarkdownDocument.Empty }
-        return shown(read)
+        try {
+            val read = withContext(dispatcher) { next.appendSharing(text) }
+            if (own == change) show(next = next, read = read, more = more.toString())
+            return read.map { }
+        } finally {
+            if (own == change) late = null
+        }
     }
 
     /**
@@ -131,6 +152,15 @@ public class MarkdownState(public val parser: MarkdownParser = MarkdownParser())
      * @since 1.0.0
      */
     public suspend fun jumpTo(id: String): Boolean = anchors.show(id)
+
+    private fun show(next: Reading, read: Outcome<MarkdownDocument, MarkdownFailure>, more: String) {
+        reading = next
+        read.onFailure { document = MarkdownDocument.Empty }
+        val _ = shown(read)
+        if (failure == null && more.isNotEmpty()) {
+            val _ = shown(next.append(more))
+        }
+    }
 
     private fun shown(read: Outcome<MarkdownDocument, MarkdownFailure>): Outcome<Unit, MarkdownFailure> {
         failure = null
@@ -153,9 +183,21 @@ public class MarkdownState(public val parser: MarkdownParser = MarkdownParser())
 @Composable
 public fun rememberMarkdownState(text: String, parser: MarkdownParser = MarkdownParser()): MarkdownState {
     val state = remember(parser) { MarkdownState(parser) }
-    val isMore = state.text.isNotEmpty() && text.startsWith(prefix = state.text)
-    val isQuick = isMore || text.length <= QUICK
-    remember(state, text) { if (isQuick) state.update(text) }
-    LaunchedEffect(state, text) { if (!isQuick) state.load(text) }
+    val latest by rememberUpdatedState(text)
+    val turns = remember(state) { TextTurns() }
+    val turn = turns.next(text)
+    remember(state, text) { if (state.isQuick(text)) state.update(text) }
+    LaunchedEffect(state, turn) {
+        val texts = snapshotFlow { latest }.conflate()
+        texts.collect { wanted ->
+            val isNew = state.text != wanted
+            val isQuick = state.isQuick(wanted)
+            if (isNew && isQuick) state.update(wanted)
+            if (isNew && !isQuick) state.load(wanted)
+        }
+    }
     return state
 }
+
+private fun MarkdownState.isQuick(next: String): Boolean =
+    next.length <= QUICK || (text.isNotEmpty() && next.startsWith(prefix = text))

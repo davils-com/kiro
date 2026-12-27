@@ -22,7 +22,7 @@ import com.davils.kiro.ui.markdown.document.ColumnAlignment
 internal object TableStart : BlockStart {
     override fun open(cursor: LineCursor, blocks: OpenBlocks): Boolean {
         val paragraph = blocks.container as? ParagraphNode
-        val columns = columnsAt(cursor).takeUnless { cursor.isIndented }
+        val columns = columnsAt(cursor).takeUnless { cursor.isIndented || blocks.cells.isSpent }
         val header = paragraph?.takeIf { columns != null }?.let { above -> TableRows.cellsOf(above.lastText) }
         if (paragraph == null || columns == null || header?.size != columns.size) return false
         val first = blocks.previous
@@ -32,6 +32,7 @@ internal object TableStart : BlockStart {
             columns = columns,
             header = header,
             isBound = paragraph.size > 1,
+            budget = blocks.cells,
         )
         blocks.openTable(paragraph = paragraph, table = table)
         cursor.skip(cursor.text.length)

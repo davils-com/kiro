@@ -21,18 +21,23 @@ import com.davils.kiro.ui.markdown.document.CalloutKind
 import com.davils.kiro.ui.markdown.document.MarkdownBlock
 import com.davils.kiro.ui.markdown.document.MarkdownInline
 import com.davils.kiro.ui.markdown.document.plainText
+import com.davils.kiro.ui.markdown.fixture.cells
 import com.davils.kiro.ui.markdown.fixture.documentOf
+import com.davils.kiro.ui.markdown.fixture.emptyTable
 import com.davils.kiro.ui.markdown.fixture.lines
 import com.davils.kiro.ui.markdown.fixture.read
 import com.davils.kore.core.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
 private const val PLAIN: String = "http"
+private const val TABLES: Int = 6
 
 private fun blockOf(text: String): MarkdownBlock = documentOf(text).blocks.single()
 
@@ -44,6 +49,19 @@ private fun links(text: String): List<String> {
     val paragraph = documentOf(text).blocks.single() as MarkdownBlock.Paragraph
     return paragraph.content.filterIsInstance<MarkdownInline.Link>().map { link -> link.destination }
 }
+
+private fun String.indented(first: String, rest: String): String {
+    val shown = split("\n").mapIndexed { index, line -> (first.takeIf { index == 0 } ?: rest) + line }
+    return shown.joinToString("\n")
+}
+
+private val places: Map<String, (String) -> String> = mapOf(
+    "one after another" to { text -> text },
+    "in a quote" to { text -> text.indented(first = "> ", rest = "> ") },
+    "in a callout" to { text -> "> [!NOTE]\n" + text.indented(first = "> ", rest = "> ") },
+    "in a list" to { text -> text.indented(first = "- ", rest = "  ") },
+    "in a footnote" to { text -> "a[^a]\n\n" + text.indented(first = "[^a]: ", rest = "    ") },
+)
 
 class MarkdownParserTest : FunSpec({
     context("ranges") {
@@ -158,6 +176,23 @@ class MarkdownParserTest : FunSpec({
 
             blockOf("$wide\n|" + "-|".repeat(Limits.COLUMNS + 1)).shouldBeInstanceOf<MarkdownBlock.Paragraph>()
             documentOf(rows).blocks.size shouldBe 2
+        }
+
+        places.forEach { [name, place] ->
+            test("all tables of a document share its cells, also $name") {
+                val text = place(emptyTable.repeat(TABLES))
+                val cells = documentOf(text).cells()
+
+                cells shouldBeGreaterThan Limits.CELLS
+                cells shouldBeLessThanOrEqual Limits.DOCUMENT_CELLS + Limits.COLUMNS
+            }
+        }
+
+        test("a table beyond the cells of a document is text") {
+            val document = documentOf(emptyTable.repeat(TABLES) + lines("| last |", "|---|"))
+            val last = document.blocks.last().shouldBeInstanceOf<MarkdownBlock.Paragraph>()
+
+            last.content.plainText() shouldBe "| last | |---|"
         }
     }
 

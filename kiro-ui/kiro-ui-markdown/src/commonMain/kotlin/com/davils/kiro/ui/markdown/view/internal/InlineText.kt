@@ -17,15 +17,19 @@
 package com.davils.kiro.ui.markdown.view.internal
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.em
 import com.davils.kiro.ui.components.primitive.linkedtext.LinkedText
 import com.davils.kiro.ui.core.content.LocalContentColor
@@ -50,31 +54,57 @@ internal fun InlineText(rendering: Rendering, content: List<MarkdownInline>, mod
         }.apply { write(content) }
     }
     val textStyle = LocalTextStyle.current
+    val style = textStyle.copy(color = LocalContentColor.current)
+    val shape = rendering.style.prose.linkShape
+    val pieces = remember(writer) { inlinePiecesOf(writer) }
+    val boxes = remember(writer) { writer.boxes }
+    pieces.singleOrNull()?.let { piece ->
+        PieceText(piece = piece, style = style, linkShape = shape, boxes = boxes, modifier = modifier)
+        return
+    }
+    Column(modifier = modifier) {
+        pieces.forEach { piece -> PieceText(piece = piece, style = style, linkShape = shape, boxes = boxes) }
+    }
+}
+
+@Composable
+private fun PieceText(
+    piece: InlinePiece,
+    style: TextStyle,
+    linkShape: Shape,
+    boxes: Map<String, InlineTextContent>,
+    modifier: Modifier = Modifier,
+) {
     LinkedText(
-        text = remember(writer) { writer.build() },
-        links = remember(writer) { writer.links },
-        style = textStyle.copy(color = LocalContentColor.current),
-        linkShape = rendering.style.prose.linkShape,
+        text = piece.text,
+        links = piece.links,
+        style = style,
+        linkShape = linkShape,
         modifier = modifier,
-        inlineContent = remember(writer) { writer.boxes },
+        inlineContent = boxes,
     )
 }
 
 @Composable
-private fun drawingsOf(rendering: Rendering, content: List<MarkdownInline>): Map<MarkdownInline, InlineDrawing> {
+private fun drawingsOf(rendering: Rendering, content: List<MarkdownInline>): Map<Int, InlineDrawing> {
     val drawn = remember(rendering, content) {
-        val parts = flat(content).distinct()
-        parts.associateWith(rendering::viewOf)
+        val parts = flat(content)
+        parts.mapIndexedNotNull { place, inline -> partOf(rendering = rendering, inline = inline, place = place) }
     }
-    val found = mutableMapOf<MarkdownInline, InlineDrawing>()
-    drawn.forEach { [inline, view] ->
-        key(inline) {
-            val image = (inline as? MarkdownInline.Image)?.takeIf { view == null }
-            val drawing = view?.invoke(rendering) ?: image?.let { shown -> imageDrawing(rendering, shown) }
-            if (drawing != null) found[inline] = drawing
+    val found = mutableMapOf<Int, InlineDrawing>()
+    drawn.forEach { part ->
+        key(part.place) {
+            val drawing = part.view?.invoke(rendering) ?: part.image?.let { shown -> imageDrawing(rendering, shown) }
+            if (drawing != null) found[part.place] = drawing
         }
     }
     return found
+}
+
+private fun partOf(rendering: Rendering, inline: MarkdownInline, place: Int): DrawnPart? {
+    val view = rendering.viewOf(inline)
+    val image = (inline as? MarkdownInline.Image)?.takeIf { view == null }
+    return DrawnPart(place = place, image = image, view = view).takeIf { view != null || image != null }
 }
 
 @Composable

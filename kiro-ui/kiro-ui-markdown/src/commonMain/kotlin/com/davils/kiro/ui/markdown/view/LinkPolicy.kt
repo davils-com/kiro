@@ -22,8 +22,8 @@ import com.davils.kore.core.collection.immutableSet
 /**
  * Which links of a document can be followed. A link that is not allowed is shown as the text it has.
  *
- * Links inside the document, such as `#installation`, always work. An address that starts with two slashes or hides
- * control characters is never allowed.
+ * Links inside the document, such as `#installation`, always work. An address that starts with two slashes, that hides
+ * control characters, or that starts or ends with white space is never allowed.
  *
  * @param schemes the allowed schemes, such as `https`, in any case.
  * @property isRelativeAllowed whether addresses without a scheme are allowed, such as `guide/start.md`, which only the
@@ -47,7 +47,9 @@ public class LinkPolicy(schemes: Set<String>, public val isRelativeAllowed: Bool
      * @since 1.0.0
      */
     public fun allows(destination: String): Boolean {
-        val isClean = destination.none { character -> character.isISOControl() }
+        val ends = listOfNotNull(destination.firstOrNull(), destination.lastOrNull())
+        val isBare = ends.none { end -> end.isWhitespace() || end == MARK }
+        val isClean = isBare && destination.none { character -> character.isISOControl() }
         val scheme = destination.substringBefore(delimiter = ':', missingDelimiterValue = "")
         val isAbsolute = scheme.isNotEmpty() && scheme.none { character -> character in ENDS }
         if (isAbsolute) return isClean && scheme.lowercase() in schemes
@@ -68,6 +70,7 @@ public class LinkPolicy(schemes: Set<String>, public val isRelativeAllowed: Bool
      * @since 1.0.0
      */
     public companion object {
+        private const val MARK: Char = '\uFEFF'
         private const val ENDS: String = "/?#\\"
         private const val SLASHES: String = "/\\"
 

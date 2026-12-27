@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
@@ -55,6 +57,7 @@ import com.davils.kiro.ui.markdown.Limits
 import com.davils.kiro.ui.markdown.document.withTask
 import com.davils.kiro.ui.markdown.fixture.Swatch
 import com.davils.kiro.ui.markdown.fixture.Themed
+import com.davils.kiro.ui.markdown.fixture.emptyTable
 import com.davils.kiro.ui.markdown.fixture.isLink
 import com.davils.kiro.ui.markdown.fixture.lines
 import io.kotest.core.spec.style.FunSpec
@@ -62,6 +65,8 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 
 private const val LEVELS: Int = 6
+private const val FILLED: Int = 4
+private const val TABLES: Int = 20
 private const val PICTURE: String = "Picture"
 private const val MIDDLE: String = "Middle"
 private val page: String = "Text\n\n".repeat(60)
@@ -96,6 +101,37 @@ class MarkdownTest : FunSpec({
                 setContent { Themed { Markdown("| Name |\n|---|\n| **Kiro** |") } }
 
                 onNode(hasText("Name").and(hasText("Kiro"))).assertIsDisplayed()
+            }
+        }
+
+        test("show many wide tables without content, on their own, in a quote and as a long text") {
+            val tables = emptyTable.repeat(TABLES) + "End"
+            val quoted = tables.lines().joinToString("\n") { line -> "> $line" }
+            listOf(tables, quoted).forEach { text ->
+                val state = MarkdownState().apply { update(text) }
+                runComposeUiTest {
+                    setContent {
+                        Themed {
+                            Column {
+                                Box(Modifier.size(300.dp).verticalScroll(rememberScrollState())) { Markdown(text) }
+                                Box(Modifier.size(300.dp)) { LazyMarkdown(state) }
+                            }
+                        }
+                    }
+
+                    onAllNodesWithText("End")[0].assertExists()
+                }
+            }
+        }
+
+        test("lay out no text for cells that are empty or missing") {
+            val layouts = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
+            runComposeUiTest {
+                val table = lines("| a | b | c |", "|---|---|---|", "| |", "| d | |", "|")
+                setContent { Themed { Markdown(table) } }
+
+                onAllNodes(matcher = layouts, useUnmergedTree = true).assertCountEquals(FILLED)
+                onNode(hasText("a").and(hasText("d"))).assertIsDisplayed()
             }
         }
     }

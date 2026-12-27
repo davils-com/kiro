@@ -19,6 +19,7 @@ package com.davils.kiro.ui.markdown.view
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -31,12 +32,15 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.scrollarea.LazyScrollArea
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.core.focus.SelectableContent
+import com.davils.kiro.ui.markdown.document.Footnote
 import com.davils.kiro.ui.markdown.document.MarkdownDocument
 import com.davils.kiro.ui.markdown.view.internal.Block
 import com.davils.kiro.ui.markdown.view.internal.FailureNote
-import com.davils.kiro.ui.markdown.view.internal.Footnotes
+import com.davils.kiro.ui.markdown.view.internal.FootnoteRow
+import com.davils.kiro.ui.markdown.view.internal.FootnoteTitle
 import com.davils.kiro.ui.markdown.view.internal.LazyAnchors
 import com.davils.kiro.ui.markdown.view.internal.ProseDefaults
+import com.davils.kiro.ui.markdown.view.internal.Rendering
 import com.davils.kiro.ui.markdown.view.internal.documentKeys
 import com.davils.kiro.ui.markdown.view.internal.gapAbove
 import com.davils.kiro.ui.markdown.view.internal.headingPlaces
@@ -81,9 +85,7 @@ public fun LazyMarkdown(
                     val above: Dp = gap.takeIf { index > 0 } ?: 0.dp
                     Block(rendering = rendering, block = block, modifier = width.padding(top = above))
                 }
-                if (document.footnotes.isNotEmpty()) {
-                    item { Footnotes(rendering = rendering, modifier = width.padding(top = style.prose.blockGap)) }
-                }
+                footnotes(rendering = rendering, width = width)
                 state.failure?.let { failure ->
                     item { FailureNote(failure = failure, modifier = width.padding(top = style.prose.blockGap)) }
                 }
@@ -92,13 +94,24 @@ public fun LazyMarkdown(
     }
 }
 
+private fun LazyListScope.footnotes(rendering: Rendering, width: Modifier) {
+    val notes = rendering.document.footnotes
+    if (notes.isEmpty()) return
+    val prose = rendering.style.prose
+    item { FootnoteTitle(rendering = rendering, modifier = width.padding(top = prose.blockGap)) }
+    itemsIndexed(items = notes, contentType = { _, _ -> Footnote::class }) { index, note ->
+        val row = width.padding(top = prose.listGap)
+        FootnoteRow(rendering = rendering, note = note, number = index + 1, modifier = row)
+    }
+}
+
 @Composable
 private fun FollowHeading(state: MarkdownState, document: MarkdownDocument, listState: LazyListState) {
     LaunchedEffect(state, document, listState) {
-        val starts = headingPlaces(document).entries.toList()
+        val starts = headingPlaces(document)
         snapshotFlow { listState.firstVisibleItemIndex }.collect { first ->
-            val reached = starts.lastOrNull { start -> start.value <= first } ?: starts.firstOrNull()
-            reached?.let { start -> state.contents.activate(start.key) }
+            val reached = starts.lastOrNull { start -> start.second <= first } ?: starts.firstOrNull()
+            reached?.let { start -> state.contents.activate(start.first) }
         }
     }
 }

@@ -19,6 +19,7 @@ package com.davils.kiro.ui.markdown.view.internal
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import com.davils.kiro.ui.markdown.internal.NameMap
 
 @Composable
 internal fun LazyAnchors(rendering: Rendering, listState: LazyListState) {
@@ -26,7 +27,8 @@ internal fun LazyAnchors(rendering: Rendering, listState: LazyListState) {
     val anchors = rendering.anchors
     DisposableEffect(document, anchors, listState) {
         val places = headingPlaces(document) + footnotePlaces(document)
-        val distant = places.mapValues { [_, index] -> Anchor { listState.scrollToItem(index) } }
+        val distant = NameMap<Anchor>()
+        places.forEach { [name, index] -> distant[name] = Anchor { listState.scrollToItem(index) } }
         anchors.setDistant(distant)
         onDispose { anchors.removeDistant(distant) }
     }

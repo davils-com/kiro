@@ -24,7 +24,8 @@ import com.davils.kiro.ui.markdown.document.ListItem
  *
  * @property links which links can be followed.
  * @property onLink called with the address of a link that is allowed and leads out of the document, or `null` to open
- *   it with the browser or the mail program of the system.
+ *   it with the browser or the mail program of the system. In a browser, the page opens in a new tab that cannot reach
+ *   the application and does not learn its address.
  * @property onTask called when the reader checks or clears a task, or `null` for tasks that can only be read. Change
  *   the text in it, such as with [com.davils.kiro.ui.markdown.document.withTask].
  * @since 1.0.0

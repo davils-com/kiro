@@ -25,8 +25,11 @@ internal class TableNode(
     val columns: List<ColumnAlignment>,
     val header: List<String>,
     override val isBound: Boolean,
+    private val budget: CellBudget,
 ) : BlockNode(start = start, firstLine = firstLine) {
-    private var cells: Int = header.size
+    var cells: Int = 0
+        private set
+
     private var isOpening: Boolean = true
 
     val rows: List<List<String>>
@@ -34,13 +37,24 @@ internal class TableNode(
 
     override val isText: Boolean = true
 
-    override fun continues(cursor: LineCursor): Continuation =
-        Continuation.Unmatched.takeIf { cursor.isBlank || cells > Limits.CELLS } ?: Continuation.Matched
+    init {
+        spend(header.size)
+    }
+
+    override fun continues(cursor: LineCursor): Continuation {
+        val isFull = cells > Limits.CELLS || budget.isSpent
+        return Continuation.Unmatched.takeIf { cursor.isBlank || isFull } ?: Continuation.Matched
+    }
 
     override fun add(line: String): Boolean {
-        cells += columns.size
+        spend(columns.size)
         if (!isOpening) rows += TableRows.cellsOf(line).take(columns.size)
         isOpening = false
         return false
+    }
+
+    private fun spend(count: Int) {
+        cells += count
+        budget.spend(count)
     }
 }

@@ -21,12 +21,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -39,11 +45,16 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.markdown.fixture.Themed
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 
 private const val NAME: String = "Document"
 
 private const val AFTER: String = "after"
+
+private const val NOTES: Int = 400
+
+private const val SEEN: Int = 40
 
 private val paragraphs: String = List(60) { index -> "Paragraph $index" }.joinToString("\n\n")
 
@@ -113,6 +124,27 @@ class LazyMarkdownTest : FunSpec({
                 press(Key.PageUp)
                 list.isAtStart() shouldBe true
             }
+        }
+    }
+
+    test("only the footnotes in sight are laid out, and the last one is found") {
+        val notes = List(NOTES) { index -> "[^$index]: Note $index" }.joinToString("\n\n")
+        val state = MarkdownState()
+        val list = LazyListState()
+        var target by mutableStateOf("")
+        state.update(List(NOTES) { index -> "[^$index]" }.joinToString(" ") + "\n\n" + notes)
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    LaunchedEffect(target) { val _ = state.jumpTo(target) }
+                    LazyMarkdown(state = state, modifier = Modifier.width(300.dp).height(200.dp), listState = list)
+                }
+            }
+            target = "footnote:^${NOTES - 1}"
+            waitForIdle()
+
+            onNodeWithText("Note ${NOTES - 1}").assertIsDisplayed()
+            onAllNodesWithText(text = "Note ", substring = true).fetchSemanticsNodes().size shouldBeLessThan SEEN
         }
     }
 

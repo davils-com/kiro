@@ -20,21 +20,21 @@ import com.davils.kiro.ui.markdown.document.MarkdownBlock
 import com.davils.kiro.ui.markdown.document.MarkdownDocument
 import com.davils.kiro.ui.markdown.document.MarkdownInline
 import com.davils.kiro.ui.markdown.document.flat
+import com.davils.kiro.ui.markdown.internal.NameMap
 
-internal fun headingPlaces(document: MarkdownDocument): Map<String, Int> {
+internal fun headingPlaces(document: MarkdownDocument): List<Pair<String, Int>> {
     val indices = document.blocks.indices.filter { index -> document.blocks[index] is MarkdownBlock.Heading }
-    return document.outline.zip(indices).associate { [entry, index] -> entry.id to index }
+    return document.outline.zip(indices) { entry, index -> entry.id to index }
 }
 
-internal fun footnotePlaces(document: MarkdownDocument): Map<String, Int> {
-    if (document.footnotes.isEmpty()) return emptyMap()
-    val notes = document.footnotes.associate { note -> "${Anchors.FOOTNOTE}${note.label}" to document.blocks.size }
-    val references = mutableMapOf<String, Int>()
-    document.blocks.forEachIndexed { index, block ->
-        labelsIn(block).forEach { label ->
-            val id = "${Anchors.REFERENCE}$label"
-            if (id !in references) references[id] = index
-        }
+internal fun footnotePlaces(document: MarkdownDocument): List<Pair<String, Int>> {
+    if (document.footnotes.isEmpty()) return emptyList()
+    val first = document.blocks.size + 1
+    val notes = document.footnotes.mapIndexed { index, note -> "${Anchors.FOOTNOTE}${note.label}" to first + index }
+    val seen = NameMap<Unit>()
+    val references = document.blocks.flatMapIndexed { index, block ->
+        val labels = labelsIn(block).filter { label -> seen.add(name = label, value = Unit) }
+        labels.map { label -> "${Anchors.REFERENCE}$label" to index }
     }
     return notes + references
 }

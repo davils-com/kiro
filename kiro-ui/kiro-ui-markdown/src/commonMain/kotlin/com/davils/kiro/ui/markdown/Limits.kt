@@ -44,9 +44,26 @@ public object Limits {
     public const val COLUMNS: Int = 100
 
     /**
-     * The most cells of a table; the rows after them are shown as text.
+     * The most cells of a table, missing ones included; the rows after them are shown as text.
      *
      * @since 1.0.0
      */
     public const val CELLS: Int = 10_000
+
+    /**
+     * The most cells of all tables of a document together, missing ones included. The table that reaches them ends
+     * there, and what follows of it and every later table is shown as text.
+     *
+     * @since 1.0.0
+     */
+    public const val DOCUMENT_CELLS: Int = 20_000
+
+    /**
+     * About how many blocks one list, quote or footnote holds with everything in it, items included. What follows goes
+     * on as a block of its own, so that [LazyMarkdown][com.davils.kiro.ui.markdown.view.LazyMarkdown] never lays out
+     * more of them at once.
+     *
+     * @since 1.0.0
+     */
+    public const val BLOCKS: Int = 5_000
 }

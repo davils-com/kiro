@@ -16,8 +16,22 @@
 
 package com.davils.kiro.ui.markdown.view
 
+import com.davils.kiro.ui.markdown.document.MarkdownBlock
+import com.davils.kiro.ui.markdown.document.MarkdownInline
+import com.davils.kiro.ui.markdown.fixture.documentOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+
+private val foreign: List<String> = listOf("//evil.example", """\\evil.example""", """/\evil.example""")
+
+private val spaces: Map<String, String> = mapOf(
+    "a space" to " ",
+    "a no-break space" to "\u00A0",
+    "an em space" to "\u2003",
+    "an ideographic space" to "\u3000",
+    "a byte order mark" to "\uFEFF",
+)
 
 class LinkPolicyTest : FunSpec({
     context("the default policy") {
@@ -54,9 +68,27 @@ class LinkPolicyTest : FunSpec({
             }
         }
 
-        listOf("//evil.example", """\\evil.example""", """/\evil.example""", "http://a.b", "").forEach { destination ->
+        (foreign + listOf("http://a.b", "")).forEach { destination ->
             test("refuses $destination") {
                 policy.allows(destination) shouldBe false
+            }
+        }
+
+        spaces.forEach { [name, space] ->
+            test("refuses an address with $name around it") {
+                foreign.forEach { address -> policy.allows(space + address) shouldBe false }
+                policy.allows("$space$space//evil.example") shouldBe false
+                policy.allows("guide.md$space") shouldBe false
+            }
+        }
+
+        listOf("[a](< //evil.example>)", "[a](&#32;//evil.example)", "[a](&#8195;/\\\\evil.example)").forEach { text ->
+            test("refuses the address the parser reads from $text") {
+                val block = documentOf(text).blocks.single()
+                val paragraph = block.shouldBeInstanceOf<MarkdownBlock.Paragraph>()
+                val link = paragraph.content.single().shouldBeInstanceOf<MarkdownInline.Link>()
+
+                policy.allows(link.destination) shouldBe false
             }
         }
     }

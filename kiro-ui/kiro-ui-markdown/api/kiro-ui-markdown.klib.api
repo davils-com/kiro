@@ -704,12 +704,16 @@ sealed class com.davils.kiro.ui.markdown.document/MarkdownInline { // com.davils
 }
 
 final object com.davils.kiro.ui.markdown/Limits { // com.davils.kiro.ui.markdown/Limits|null[0]
+    final const val BLOCKS // com.davils.kiro.ui.markdown/Limits.BLOCKS|{}BLOCKS[0]
+        final fun <get-BLOCKS>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.BLOCKS.<get-BLOCKS>|<get-BLOCKS>(){}[0]
     final const val CELLS // com.davils.kiro.ui.markdown/Limits.CELLS|{}CELLS[0]
         final fun <get-CELLS>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.CELLS.<get-CELLS>|<get-CELLS>(){}[0]
     final const val COLUMNS // com.davils.kiro.ui.markdown/Limits.COLUMNS|{}COLUMNS[0]
         final fun <get-COLUMNS>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.COLUMNS.<get-COLUMNS>|<get-COLUMNS>(){}[0]
     final const val DEPTH // com.davils.kiro.ui.markdown/Limits.DEPTH|{}DEPTH[0]
         final fun <get-DEPTH>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.DEPTH.<get-DEPTH>|<get-DEPTH>(){}[0]
+    final const val DOCUMENT_CELLS // com.davils.kiro.ui.markdown/Limits.DOCUMENT_CELLS|{}DOCUMENT_CELLS[0]
+        final fun <get-DOCUMENT_CELLS>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.DOCUMENT_CELLS.<get-DOCUMENT_CELLS>|<get-DOCUMENT_CELLS>(){}[0]
     final const val TEXT // com.davils.kiro.ui.markdown/Limits.TEXT|{}TEXT[0]
         final fun <get-TEXT>(): kotlin/Int // com.davils.kiro.ui.markdown/Limits.TEXT.<get-TEXT>|<get-TEXT>(){}[0]
 }

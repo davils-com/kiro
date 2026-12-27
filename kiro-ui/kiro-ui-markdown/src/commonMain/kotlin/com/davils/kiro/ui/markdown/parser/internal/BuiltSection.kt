@@ -22,6 +22,6 @@ import com.davils.kiro.ui.markdown.document.MarkdownBlock
 internal class BuiltSection(
     val blocks: List<MarkdownBlock>,
     val footnotes: List<Footnote>,
-    val missing: Set<String>,
+    val missing: List<String>,
     val references: List<String>,
 )

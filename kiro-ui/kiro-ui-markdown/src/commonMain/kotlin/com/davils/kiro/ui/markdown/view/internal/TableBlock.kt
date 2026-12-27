@@ -45,14 +45,15 @@ private fun TableRowScope.cells(
     cells: List<TableCell>,
     titles: List<String>,
 ) {
-    block.columns.forEachIndexed { index, column ->
-        val content = cells.getOrNull(index)?.content.orEmpty()
+    block.columns.zip(cells).forEachIndexed { index, [column, shown] ->
         cell(alignment = alignmentOf(column), header = titles.getOrNull(index)) {
             Box(modifier = Modifier.widthIn(max = rendering.style.cellMaxWidth)) {
-                InlineText(rendering = rendering, content = content)
+                if (shown.content.isNotEmpty()) InlineText(rendering = rendering, content = shown.content)
             }
         }
     }
+    val missing = block.columns.size - cells.size
+    if (missing > 0) cell(span = missing) {}
 }
 
 private fun alignmentOf(column: ColumnAlignment): Alignment.Horizontal = when (column) {

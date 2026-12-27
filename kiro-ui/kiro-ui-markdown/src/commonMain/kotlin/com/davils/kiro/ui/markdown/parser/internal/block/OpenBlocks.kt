@@ -18,11 +18,14 @@ package com.davils.kiro.ui.markdown.parser.internal.block
 
 import com.davils.kiro.ui.markdown.Limits
 
-internal class OpenBlocks(start: Int, private val definitions: Definitions) {
+private const val OUTER: Int = 2
+
+internal class OpenBlocks(start: Int, private val definitions: Definitions, val cells: CellBudget) {
     private val path = ArrayDeque<BlockNode>(listOf(DocumentNode(start)))
     private var matched: Int = 1
     private var countBefore: Int = 0
     private var isGoingOn: Boolean = false
+    private var parts: Int = 0
 
     var line: SourceLine = SourceLine(text = "", start = start, end = start, number = 0)
         private set
@@ -40,14 +43,25 @@ internal class OpenBlocks(start: Int, private val definitions: Definitions) {
 
     val hasUnmatched: Boolean get() = matched < path.size
 
+    private val isAtEdge: Boolean
+        get() {
+            val limit = Limits.BLOCKS.takeIf { matched <= OUTER } ?: (2 * Limits.BLOCKS)
+            return hasUnmatched && parts >= limit
+        }
+
     fun match(next: SourceLine, cursor: LineCursor): Continuation {
         previous = line
         line = next
         matched = 1
+        val begin = cursor.mark()
         var result = Continuation.Matched
         while (matched < path.size && result == Continuation.Matched) {
             result = path[matched].continues(cursor)
             if (result == Continuation.Matched) matched += 1
+        }
+        if (result == Continuation.Unmatched && isAtEdge) {
+            matched = 1
+            cursor.reset(begin)
         }
         countBefore = root.children.size
         isGoingOn = tip is ParagraphNode || matched > 1
@@ -64,6 +78,7 @@ internal class OpenBlocks(start: Int, private val definitions: Definitions) {
     fun open(node: BlockNode) {
         closeUnmatched()
         while (!tip.holds(node)) closeTip()
+        parts = (parts + 1).takeIf { path.size > 1 } ?: 0
         tip.adopt(node)
         path.addLast(node)
         matched = path.size

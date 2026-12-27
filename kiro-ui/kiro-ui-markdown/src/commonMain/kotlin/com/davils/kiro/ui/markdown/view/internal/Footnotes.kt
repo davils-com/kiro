@@ -42,6 +42,17 @@ import com.davils.kiro.ui.markdown.texts.MarkdownTexts
 
 @Composable
 internal fun Footnotes(rendering: Rendering, modifier: Modifier = Modifier) {
+    val gap = Arrangement.spacedBy(rendering.style.prose.listGap)
+    Column(modifier = modifier, verticalArrangement = gap) {
+        FootnoteTitle(rendering = rendering)
+        rendering.document.footnotes.forEachIndexed { index, note ->
+            FootnoteRow(rendering = rendering, note = note, number = index + 1)
+        }
+    }
+}
+
+@Composable
+internal fun FootnoteTitle(rendering: Rendering, modifier: Modifier = Modifier) {
     val style = rendering.style
     val prose = style.prose
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(prose.listGap)) {
@@ -52,22 +63,24 @@ internal fun Footnotes(rendering: Rendering, modifier: Modifier = Modifier) {
             style = style.footnoteTitleStyle,
             color = prose.headingColor,
         )
-        CompositionLocalProvider(LocalTextStyle provides style.footnoteStyle) {
-            rendering.document.footnotes.forEachIndexed { index, note ->
-                FootnoteRow(rendering = rendering, note = note, number = index + 1)
-            }
-        }
     }
 }
 
 @Composable
-private fun FootnoteRow(rendering: Rendering, note: Footnote, number: Int) {
+internal fun FootnoteRow(rendering: Rendering, note: Footnote, number: Int, modifier: Modifier = Modifier) {
+    CompositionLocalProvider(LocalTextStyle provides rendering.style.footnoteStyle) {
+        Note(rendering = rendering, note = note, number = number, modifier = modifier)
+    }
+}
+
+@Composable
+private fun Note(rendering: Rendering, note: Footnote, number: Int, modifier: Modifier) {
     val prose = rendering.style.prose
     val ids = listOf("${Anchors.FOOTNOTE}${note.label}")
     val label = MarkdownTexts.footnote.back.text()
     val back = rendering.clickOf("#${Anchors.REFERENCE}${note.label}")
     Row(
-        modifier = Modifier.fillMaxWidth().anchored(anchors = rendering.anchors, ids = ids),
+        modifier = modifier.fillMaxWidth().anchored(anchors = rendering.anchors, ids = ids),
         horizontalArrangement = Arrangement.spacedBy(prose.markerGap),
     ) {
         Text(

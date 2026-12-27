@@ -34,8 +34,8 @@ internal class BlockParser(syntaxes: List<BlockSyntax>, dialect: MarkdownDialect
         if (dialect == MarkdownDialect.GitHub) add(TableStart)
     }
 
-    fun parse(source: CharSequence, range: IntRange, definitions: Definitions): ParsedBlocks {
-        val blocks = OpenBlocks(start = range.first, definitions = definitions)
+    fun parse(source: CharSequence, range: IntRange, definitions: Definitions, cells: Int): ParsedBlocks {
+        val blocks = OpenBlocks(start = range.first, definitions = definitions, cells = CellBudget(cells))
         linesOf(source = source, range = range).forEach { line -> read(line = line, blocks = blocks) }
         blocks.closeAll()
         return ParsedBlocks(nodes = blocks.root.children, settled = blocks.settled(range.last + 1))

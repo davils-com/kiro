@@ -23,13 +23,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import com.davils.kiro.ui.markdown.internal.NameMap
 import kotlinx.coroutines.yield
 
 private const val BELOW: Float = 1_000_000f
 
 internal class Anchors {
-    private val near = mutableMapOf<String, Anchor>()
-    private var distant = emptyMap<String, Anchor>()
+    private val near = NameMap<Anchor>()
+    private var distant = NameMap<Anchor>()
 
     fun set(id: String, anchor: Anchor) {
         near[id] = anchor
@@ -39,22 +40,22 @@ internal class Anchors {
         if (near[id] === anchor) near.remove(id)
     }
 
-    fun setDistant(anchors: Map<String, Anchor>) {
+    fun setDistant(anchors: NameMap<Anchor>) {
         distant = anchors
     }
 
-    fun removeDistant(anchors: Map<String, Anchor>) {
-        if (distant === anchors) distant = emptyMap()
+    fun removeDistant(anchors: NameMap<Anchor>) {
+        if (distant === anchors) distant = NameMap()
     }
 
     suspend fun show(id: String): Boolean {
         val name = listOf(id, id.lowercase()).firstOrNull { known -> known in near || known in distant }
-        val far = distant[name]
+        val far = name?.let(distant::get)
         if (far != null) {
             far.show()
             yield()
         }
-        near[name]?.show()
+        name?.let(near::get)?.show()
         return name != null
     }
 

@@ -17,12 +17,18 @@
 package com.davils.kiro.ui.markdown.parser
 
 import com.davils.kiro.ui.markdown.document.MarkdownDocument
+import com.davils.kiro.ui.markdown.fixture.emptyTable
 import com.davils.kiro.ui.markdown.fixture.lines
 import com.davils.kiro.ui.markdown.fixture.read
 import com.davils.kiro.ui.markdown.parser.internal.Reading
 import com.davils.kore.core.outcome.getOrElse
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 
 private val texts: Map<String, String> = mapOf(
     "blocks of every kind" to """
@@ -72,6 +78,11 @@ private val texts: Map<String, String> = mapOf(
     "line breaks of every kind" to listOf("a", "b\r", "c\n", "d", "", "- e", "- f").joinToString("\r\n"),
 )
 
+private const val TABLES: Int = 4
+private const val PART: Int = 101
+private const val ROUNDS: Int = 100
+private const val PIECE: Int = 16_384
+
 private val sizes: List<Int> = listOf(1, 3, 17)
 
 class ReadingTest : FunSpec({
@@ -90,6 +101,49 @@ class ReadingTest : FunSpec({
                     }
                     reading.text shouldBe text
                 }
+            }
+        }
+
+        test("a long text that shares its thread reads as on its own, and lets others run") {
+            val [head, rest] = texts.entries.partition { [name, _] -> name == "front matter" }
+            val parts = (head + List(ROUNDS) { rest }.flatten()).map { [_, text] -> text }
+            val text = parts.joinToString(separator = "\n\n")
+            runTest {
+                val reading = Reading(parser)
+                val turns = MutableStateFlow(0)
+                val others = launch {
+                    while (true) {
+                        turns.value += 1
+                        yield()
+                    }
+                }
+                val read = reading.appendSharing(text).getOrElse { failure -> error(failure) }
+                others.cancel()
+
+                read shouldBe parser.read(text)
+                reading.text shouldBe text
+                turns.value shouldBeGreaterThan text.length / PIECE
+            }
+        }
+
+        test("one block that is longer than a part reads as on its own") {
+            val text = "word ".repeat(PIECE)
+            val reading = Reading(parser)
+            val read = reading.appendSharing(text).getOrElse { failure -> error(failure) }
+
+            read shouldBe parser.read(text)
+        }
+
+        test("tables that fill the cells of a document read as each text on its own") {
+            val text = List(TABLES) { index -> lines(emptyTable, "> $index", "", "") }.joinToString("")
+            val reading = Reading(parser)
+            val chunks = text.chunked(PART)
+
+            chunks.indices.forEach { index ->
+                val expected: MarkdownDocument = parser.read(chunks.take(index + 1).joinToString(""))
+                val read = reading.append(chunks[index]).getOrElse { failure -> error(failure) }
+
+                read shouldBe expected
             }
         }
     }

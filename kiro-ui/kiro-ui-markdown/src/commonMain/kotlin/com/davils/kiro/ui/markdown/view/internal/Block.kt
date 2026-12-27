@@ -20,9 +20,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.davils.kiro.ui.code.text.LongText
 import com.davils.kiro.ui.components.separator.Separator
 import com.davils.kiro.ui.components.separator.SeparatorStyle
-import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.markdown.document.MarkdownBlock
 
 @Composable
@@ -53,5 +53,5 @@ private fun RuleBlock(rendering: Rendering, modifier: Modifier) {
 @Composable
 private fun SourceText(rendering: Rendering, text: String, modifier: Modifier) {
     val style = rendering.style
-    Text(text = text.trimEnd('\n'), modifier = modifier, style = style.sourceStyle, color = style.sourceColor)
+    LongText(text = text.trimEnd('\n'), modifier = modifier, style = style.sourceStyle, color = style.sourceColor)
 }

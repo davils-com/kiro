@@ -16,6 +16,7 @@
 
 package com.davils.kiro.ui.markdown.parser
 
+import com.davils.kiro.ui.markdown.fixture.emptyTable
 import com.davils.kiro.ui.markdown.fixture.lines
 import com.davils.kiro.ui.markdown.fixture.read
 import io.kotest.core.spec.style.FunSpec
@@ -26,6 +27,8 @@ import kotlin.time.measureTime
 private const val SIZE: Int = 500_000
 private const val ROWS: Int = 25_000
 private const val PARTS: Int = 20_000
+
+private val tableLines: List<String> = emptyTable.trimEnd().lines()
 
 private val patterns: Map<String, String> = mapOf(
     "nested emphasis" to "*a **a ",
@@ -72,6 +75,10 @@ private val patterns: Map<String, String> = mapOf(
     "underlined definitions" to "[a]: b\n===\n",
     "fences that are none" to "```a`\n",
     "rows that are none" to "a|b\n-|-x\n",
+    "wide tables of empty cells" to emptyTable,
+    "wide tables in quotes" to tableLines.joinToString("") { line -> "> $line\n" } + "\n",
+    "wide tables in footnotes" to
+        lines("[^a]", "", "[^a]: " + tableLines.joinToString("") { line -> "$line\n    " }, "", ""),
 )
 
 private val nested: Map<String, Pair<String, String>> = mapOf(

@@ -19,18 +19,19 @@ package com.davils.kiro.ui.markdown.document.internal
 import com.davils.kiro.ui.markdown.document.MarkdownBlock
 import com.davils.kiro.ui.markdown.document.OutlineEntry
 import com.davils.kiro.ui.markdown.document.plainText
+import com.davils.kiro.ui.markdown.internal.NameMap
 
 private const val SECTION: String = "section"
 
 internal fun outlineOf(blocks: List<MarkdownBlock>): List<OutlineEntry> {
-    val taken = mutableMapOf<String, Int>()
+    val taken = NameMap<Int>()
     return blocks.filterIsInstance<MarkdownBlock.Heading>().map { heading ->
         val text = heading.content.plainText().trim()
         OutlineEntry(id = idOf(text = text, taken = taken), text = text, heading = heading)
     }
 }
 
-private fun idOf(text: String, taken: MutableMap<String, Int>): String {
+private fun idOf(text: String, taken: NameMap<Int>): String {
     val slug = slugOf(text)
     var count = taken[slug] ?: 0
     var id = "$slug-$count".takeIf { count > 0 } ?: slug

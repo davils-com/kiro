@@ -54,5 +54,11 @@ internal fun childrenOf(inline: MarkdownInline): List<MarkdownInline> = when (in
     is MarkdownInline.FootnoteReference -> emptyList()
 }
 
-internal fun flat(content: List<MarkdownInline>): List<MarkdownInline> =
-    content.flatMap { inline -> listOf(inline) + flat(childrenOf(inline)) }
+internal fun flat(content: List<MarkdownInline>): List<MarkdownInline> = buildList { addFlat(content) }
+
+private fun MutableList<MarkdownInline>.addFlat(content: List<MarkdownInline>) {
+    content.forEach { inline ->
+        add(inline)
+        addFlat(childrenOf(inline))
+    }
+}

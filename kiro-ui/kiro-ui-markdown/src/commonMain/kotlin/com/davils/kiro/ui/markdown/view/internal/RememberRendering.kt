@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.platform.LocalUriHandler
 import com.davils.kiro.ui.markdown.view.ImageSource
 import com.davils.kiro.ui.markdown.view.MarkdownActions
 import com.davils.kiro.ui.markdown.view.MarkdownState
@@ -36,14 +35,14 @@ internal fun rememberRendering(
     images: ImageSource,
     style: MarkdownStyle,
 ): Rendering {
-    val system = LocalUriHandler.current
+    val system = rememberLinkOpener()
     val scope = rememberCoroutineScope()
     val current by rememberUpdatedState(actions)
     val links = actions.links
     val isReadOnly = actions.onTask == null
     return remember(state, style, images, links, isReadOnly) {
         val open: (String) -> Unit = { destination ->
-            val opener = current.onLink ?: { address -> isolated { system.openUri(address) }.getOrDefault(Unit) }
+            val opener = current.onLink ?: { address -> isolated { system(address) }.getOrDefault(Unit) }
             opener(destination)
         }
         val follow: (String) -> (() -> Unit)? = { destination ->

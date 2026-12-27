@@ -20,26 +20,33 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import com.davils.kiro.ui.components.primitive.linkedtext.TextLink
 import com.davils.kiro.ui.markdown.document.MarkdownInline
+import com.davils.kiro.ui.markdown.document.childrenOf
+import com.davils.kiro.ui.markdown.document.flat
 import com.davils.kiro.ui.markdown.document.plainText
 import com.davils.kiro.ui.markdown.extension.InlineDrawing
+import com.davils.kiro.ui.markdown.internal.NameMap
 import com.davils.kiro.ui.markdown.view.MarkdownStyle
 
 private val Breaks: Set<String> = setOf("<br>", "<br/>", "<br />")
 
 internal class InlineWriter(
     private val rendering: Rendering,
-    private val drawings: Map<MarkdownInline, InlineDrawing>,
-    private val numbers: Map<String, Int>,
+    private val drawings: Map<Int, InlineDrawing>,
+    private val numbers: NameMap<Int>,
     private val reference: (number: Int) -> String,
 ) {
     private val builder = AnnotatedString.Builder()
+
+    private var place: Int = 0
     private val collected = mutableListOf<TextLink>()
     private val boxed = mutableMapOf<String, InlineTextContent>()
+    private val places = mutableListOf<TextRange>()
     private val style: MarkdownStyle = rendering.style
     private val struck = SpanStyle(textDecoration = TextDecoration.LineThrough)
     private val code = SpanStyle(
@@ -52,11 +59,15 @@ internal class InlineWriter(
 
     val boxes: Map<String, InlineTextContent> get() = boxed.toMap()
 
+    val boxRanges: List<TextRange> get() = places.toList()
+
     fun build(): AnnotatedString = builder.toAnnotatedString()
 
     fun write(content: List<MarkdownInline>) {
         content.forEach { inline ->
-            val drawing = drawings[inline]
+            val drawing = drawings[place]
+            place += 1
+            if (drawing != null) place += flat(childrenOf(inline)).size
             if (drawing != null) draw(drawing)
             if (drawing == null) write(inline)
         }
@@ -71,8 +82,10 @@ internal class InlineWriter(
 
     private fun box(box: InlineDrawing.Box) {
         val id = boxed.size.toString()
+        val start = builder.length
         boxed[id] = InlineTextContent(placeholder = box.placeholder) { _ -> box.content() }
         builder.appendInlineContent(id = id, alternateText = box.description.ifEmpty { " " })
+        places += TextRange(start = start, end = builder.length)
     }
 
     private fun write(inline: MarkdownInline) {

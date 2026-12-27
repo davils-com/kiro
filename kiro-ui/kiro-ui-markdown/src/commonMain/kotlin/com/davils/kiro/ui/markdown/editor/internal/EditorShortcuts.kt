@@ -45,12 +45,14 @@ private val Shifted: Map<Key, MarkdownFormat> = mapOf(
     Key.Period to MarkdownFormat.Quote,
 )
 
+private val enterKeys: Set<Key> = setOf(Key.Enter, Key.NumPadEnter)
+
 internal fun MarkdownEditorState.handled(event: KeyEvent): Boolean {
     if (event.type != KeyEventType.KeyDown || event.isAltPressed) return false
     val isShortcut = event.isCtrlPressed || event.isMetaPressed
     val formats = Shifted.takeIf { event.isShiftPressed } ?: Plain
     val format = formats[event.key].takeIf { isShortcut }
-    val isEnter = event.key == Key.Enter && !isShortcut && !event.isShiftPressed
+    val isEnter = event.key in enterKeys && !isShortcut && !event.isShiftPressed
     format?.let(::apply)
     val isContinued = isEnter && continueList()
     return format != null || isContinued

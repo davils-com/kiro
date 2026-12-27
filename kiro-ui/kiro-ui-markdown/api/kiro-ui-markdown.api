@@ -1,8 +1,10 @@
 public final class com/davils/kiro/ui/markdown/Limits {
 	public static final field $stable I
+	public static final field BLOCKS I
 	public static final field CELLS I
 	public static final field COLUMNS I
 	public static final field DEPTH I
+	public static final field DOCUMENT_CELLS I
 	public static final field INSTANCE Lcom/davils/kiro/ui/markdown/Limits;
 	public static final field TEXT I
 }

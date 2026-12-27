@@ -25,6 +25,7 @@ import com.davils.kiro.ui.markdown.document.MarkdownBlock
 import com.davils.kiro.ui.markdown.document.MarkdownDocument
 import com.davils.kiro.ui.markdown.document.MarkdownInline
 import com.davils.kiro.ui.markdown.extension.InlineDrawing
+import com.davils.kiro.ui.markdown.internal.NameMap
 import com.davils.kiro.ui.markdown.view.ImageSource
 import com.davils.kiro.ui.markdown.view.MarkdownScope
 import com.davils.kiro.ui.markdown.view.MarkdownState
@@ -46,10 +47,12 @@ internal class Rendering(
     private val extensions = state.parser.extensions
     private val blockViews = extensions.flatMap { extension -> extension.blockViews }
     private val inlineViews = extensions.flatMap { extension -> extension.inlineViews }
-    private val ids by derivedStateOf { document.outline.associate { entry -> entry.heading to entry.id } }
+    private val entries by derivedStateOf { document.outline.groupBy { entry -> entry.heading.range.start } }
 
-    val numbers: Map<String, Int> by derivedStateOf {
-        document.footnotes.withIndex().associate { [index, note] -> note.label to index + 1 }
+    val numbers: NameMap<Int> by derivedStateOf {
+        NameMap<Int>().apply {
+            document.footnotes.forEachIndexed { index, note -> set(name = note.label, value = index + 1) }
+        }
     }
 
     fun viewOf(block: MarkdownBlock): (@Composable MarkdownScope.() -> Unit)? =
@@ -58,7 +61,11 @@ internal class Rendering(
     fun viewOf(inline: MarkdownInline): (@Composable MarkdownScope.() -> InlineDrawing)? =
         inlineViews.firstNotNullOfOrNull { view -> isolated { view.viewOf(inline) }.getOrNull() }
 
-    fun idOf(heading: MarkdownBlock.Heading): String? = ids[heading]
+    fun idOf(heading: MarkdownBlock.Heading): String? {
+        val near = entries[heading.range.start].orEmpty()
+        val entry = near.firstOrNull { entry -> entry.heading === heading }
+        return (entry ?: near.firstOrNull { other -> other.heading == heading })?.id
+    }
 
     fun clickOf(destination: String): (() -> Unit)? = follow(destination)
 

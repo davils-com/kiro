@@ -17,6 +17,7 @@
 package com.davils.kiro.ui.markdown.parser.internal.inline
 
 import com.davils.kiro.ui.markdown.extension.InlineSyntax
+import com.davils.kiro.ui.markdown.internal.NameMap
 import com.davils.kiro.ui.markdown.parser.MarkdownDialect
 import com.davils.kiro.ui.markdown.parser.internal.block.Definitions
 
@@ -27,8 +28,9 @@ internal class InlineRules(
 ) {
     val triggers: Set<Char> = syntaxes.flatMapTo(mutableSetOf()) { syntax -> syntax.triggers }
 
-    val missing: Set<String>
-        field = mutableSetOf()
+    private val unknown: NameMap<Unit> = NameMap()
+
+    val missing: List<String> get() = unknown.names
 
     val references: List<String>
         field = mutableListOf()
@@ -38,7 +40,7 @@ internal class InlineRules(
     fun link(label: String): LinkTarget? {
         val name = normalized(label)
         val target = definitions.link(name)
-        if (target == null) missing += name
+        if (target == null) unknown[name] = Unit
         return target
     }
 
@@ -46,8 +48,8 @@ internal class InlineRules(
         val isLabel = isGitHub && label.length > 1 && label.startsWith('^') && label.none(Char::isWhitespace)
         val name = label.takeIf { isLabel }?.let(::normalized) ?: return null
         val isKnown = definitions.hasFootnote(name)
-        val target = references.takeIf { isKnown } ?: missing
-        target += name
+        if (isKnown) references += name
+        if (!isKnown) unknown[name] = Unit
         return name.takeIf { isKnown }
     }
 }
