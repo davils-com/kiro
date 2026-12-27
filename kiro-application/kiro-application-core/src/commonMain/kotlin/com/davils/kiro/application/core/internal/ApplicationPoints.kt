@@ -16,6 +16,8 @@
 
 package com.davils.kiro.application.core.internal
 
+import com.davils.kaddon.core.Host
+import com.davils.kaddon.core.HostState
 import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
@@ -34,16 +36,19 @@ import com.davils.kiro.application.core.passphrase.PassphrasePrompt
 import com.davils.kiro.application.core.passphrase.PassphraseRequest
 import com.davils.kiro.application.core.process.ApplicationProcesses
 import com.davils.kiro.application.core.process.ProcessProvider
+import com.davils.kiro.application.core.stage.ApplicationStage
 import com.davils.kiro.application.core.translation.ApplicationTranslation
 import com.davils.kiro.application.core.translation.ApplicationTranslations
 import com.davils.kiro.application.core.ui.ApplicationInterface
 import com.davils.kiro.application.core.ui.ApplicationInterfaces
 import com.davils.knot.failure.sink.FailureSink
+import com.davils.kore.core.annotation.DavilsInternal
+import kotlinx.coroutines.flow.MutableStateFlow
 
-private const val ID: String = "com.davils.kiro.application"
-
-internal class ApplicationPoints(launch: Activation) : PassphrasePrompt, Activations {
+@OptIn(DavilsInternal::class)
+internal class ApplicationPoints(launch: Activation) : PassphrasePrompt, Activations, ApplicationStage {
     private val hub: ActivationHub = ActivationHub(launch)
+    private val host: MutableStateFlow<Host?> = MutableStateFlow(null)
     private var declaredLoggings: Extensions<LoggingProvider>? = null
     private var declaredProcesses: Extensions<ProcessProvider>? = null
     private var declaredSinks: Extensions<FailureSink>? = null
@@ -61,7 +66,7 @@ internal class ApplicationPoints(launch: Activation) : PassphrasePrompt, Activat
 
     val interfaces: Extensions<ApplicationInterface> get() = checkNotNull(declaredInterfaces) { UNDECLARED }
 
-    val addon: Addon<UnconfiguredBuilder, Unconfigured, ApplicationPoints> = createAddon(id = ID) {
+    val addon: Addon<UnconfiguredBuilder, Unconfigured, ApplicationPoints> = createAddon(id = ApplicationStage.ADDON) {
         declaredLoggings = declare(ApplicationLoggings)
         declaredProcesses = declare(ApplicationProcesses)
         declaredSinks = declare(ApplicationFailureSinks)
@@ -77,6 +82,12 @@ internal class ApplicationPoints(launch: Activation) : PassphrasePrompt, Activat
     }
 
     override val launch: Activation get() = hub.launch
+
+    override val isStarting: Boolean get() = host.value?.run { state.value } == HostState.Starting
+
+    fun belongTo(described: Host) {
+        host.value = described
+    }
 
     override suspend fun activate(activation: Activation): ActivationResult = hub.activate(activation)
 

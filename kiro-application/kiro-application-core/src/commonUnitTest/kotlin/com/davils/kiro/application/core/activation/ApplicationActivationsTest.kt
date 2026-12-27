@@ -32,8 +32,11 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
 
@@ -113,6 +116,67 @@ class ApplicationActivationsTest : FunSpec({
 
                 delivered shouldBe ActivationResult.Delivered
                 reached shouldContainExactly listOf(activationOf(ONE))
+                val _ = application.stop()
+            }
+        }
+
+        test("are refused when no handler takes them") {
+            withScope { scope ->
+                val application = studio(scope) {
+                    kaddon { install(handlerAddon(FIRST) { error("full") }) }
+                }
+                application.start().failureOrNull() shouldBe null
+
+                application.activations().activate(activationOf(ONE)) shouldBe ActivationResult.Refused
+                val _ = application.stop()
+            }
+        }
+
+        test("go on when a handler neither returns nor ends when it is cancelled") {
+            withScope { scope ->
+                val gate = CompletableDeferred<Unit>()
+                val reached = mutableListOf<Activation>()
+                val application = studio(scope) {
+                    kaddon {
+                        install(handlerAddon(FIRST) { withContext(NonCancellable) { gate.await() } })
+                        install(handlerAddon(SECOND) { activation -> reached += activation })
+                    }
+                }
+                application.start().failureOrNull() shouldBe null
+
+                withTimeout(Limits.HANDLER_TIMEOUT + wait) {
+                    listOf(ONE, TWO).forEach { link ->
+                        application.activations().activate(activationOf(link)) shouldBe ActivationResult.Delivered
+                    }
+                }
+
+                reached shouldContainExactly listOf(ONE, TWO).map(::activationOf)
+                gate.complete(Unit) shouldBe true
+                val _ = application.stop()
+            }
+        }
+
+        test("that a handler hands over itself follow the one it handles") {
+            withScope { scope ->
+                val reached = Channel<String>(Channel.UNLIMITED)
+                val hub = CompletableDeferred<Activations>()
+                val application = studio(scope) {
+                    kaddon {
+                        val forwarding = handlerAddon(FIRST) { activation ->
+                            val link = activation.links.single()
+                            if (link == ONE) hub.await().activate(activationOf(TWO)) shouldBe ActivationResult.Held
+                            reached.send(link)
+                        }
+                        install(forwarding)
+                    }
+                }
+                application.start().failureOrNull() shouldBe null
+                hub.complete(application.activations()) shouldBe true
+
+                withTimeout(wait) {
+                    application.activations().activate(activationOf(ONE)) shouldBe ActivationResult.Delivered
+                    List(2) { reached.receive() } shouldBe listOf(ONE, TWO)
+                }
                 val _ = application.stop()
             }
         }

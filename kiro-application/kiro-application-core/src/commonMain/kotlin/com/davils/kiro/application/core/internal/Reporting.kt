@@ -24,22 +24,27 @@ import com.davils.knot.failure.render.RenderOptions
 import com.davils.knot.shutdown.Shutdown
 import com.davils.knot.shutdown.log.FailureLogging
 import com.davils.kore.core.validation.violation.ViolationPath
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.plus
 
 internal class Reporting(
     private val plan: Plan,
     private val signals: Signals,
     private val stopping: Shutdown,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     private val refusals: Refusals,
     private val relay: SinkRelay,
+    log: ApplicationLog,
 ) {
+    private val writing: CoroutineScope = scope + CoroutineExceptionHandler { _, cause -> log.handlingFailed(cause) }
+
     @Suppress("MissingUseCall")
-    val failures: FailureHandler = declared() ?: failures(scope) { shutdown = stopping }
+    val failures: FailureHandler = declared() ?: failures(writing) { shutdown = stopping }
 
     @Suppress("MissingUseCall")
     private fun declared(): FailureHandler? = refusals.contained(ViolationPath.named(Plan.FAILURE)) {
-        failures(scope) { declare() }
+        failures(writing) { declare() }
     }
 
     private fun FailureHandlerBuilder.declare() {
@@ -54,6 +59,7 @@ internal class Reporting(
         plan.failure.invoke(this)
         sinks {
             sink(name = ADDONS, sink = relay) {
+                timeout = SinkRelay.OVERALL
                 val hasMessages = plan.failureDetail != FailureLogging.Type
                 renderer = CrashReportRenderer.text(RenderOptions(hasMessages = hasMessages))
             }

@@ -40,8 +40,8 @@ public interface Activations {
      * Hands [activation] to every handler of [ApplicationActivations], one after another and in the order activations
      * come, or holds it while there is none.
      *
-     * A handler that throws is reported to the failure handler of the application; the others still see the
-     * activation.
+     * A handler that throws is reported to the failure handler of the application; the others still see the activation.
+     * A handler that calls this itself does not wait: its activation is held and follows the one it handles.
      *
      * @param activation the activation.
      * @return whether it was delivered, held or refused.

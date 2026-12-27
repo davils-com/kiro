@@ -17,11 +17,14 @@
 package com.davils.kiro.application.core.internal
 
 import com.davils.kaddon.core.Host
+import com.davils.kaddon.core.addon.AddonId
+import com.davils.kollect.core.MeterRegistry
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.Logger
 import com.davils.kore.kheck.log
 import com.davils.kore.kheck.record.LogEventBuilder
+import kotlin.time.Duration
 
 private const val NAME: String = "kiro.application"
 
@@ -45,9 +48,44 @@ internal class ApplicationLog(root: Logger) {
         }
     }
 
+    fun startGivenUp() {
+        write(LogLevel.Info) { "The start was given up because the application shuts down" }
+    }
+
+    fun reportsCutOff(meters: MeterRegistry) {
+        val registration = meters.counter("kiro.application.reports.cut_off") {
+            description = "The shutdowns that ended before every report of a failure was written."
+        }
+        registration.family.meter.increment()
+        write(LogLevel.Warn) { "Reports of failures were cut off because the time of the shutdown was spent" }
+    }
+
+    fun sinkTimedOut(id: AddonId, limit: Duration) {
+        write(LogLevel.Warn) {
+            field(name = ADDON, value = id.value)
+            field(name = "limit", value = limit.toString())
+            "The sink of an addon ran out of time"
+        }
+    }
+
+    fun sinkFailed(id: AddonId, cause: Throwable) {
+        write(LogLevel.Warn) {
+            field(name = ADDON, value = id.value)
+            field(name = CAUSE, value = cause::class.simpleName.orEmpty())
+            "The sink of an addon failed"
+        }
+    }
+
+    fun handlingFailed(cause: Throwable) {
+        write(LogLevel.Error) {
+            field(name = CAUSE, value = cause::class.simpleName.orEmpty())
+            "Writing the report of a failure failed"
+        }
+    }
+
     fun processFailed(cause: Throwable) {
         write(LogLevel.Warn) {
-            field(name = "cause", value = cause::class.simpleName.orEmpty())
+            field(name = CAUSE, value = cause::class.simpleName.orEmpty())
             "The tie to the process failed while the application let go of it"
         }
     }
@@ -57,6 +95,8 @@ internal class ApplicationLog(root: Logger) {
     }
 
     private companion object {
+        const val ADDON: String = "addon"
+        const val CAUSE: String = "cause"
         const val OWN_ADDONS: Int = 1
     }
 }

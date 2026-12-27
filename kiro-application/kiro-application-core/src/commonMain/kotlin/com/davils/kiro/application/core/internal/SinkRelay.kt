@@ -16,20 +16,46 @@
 
 package com.davils.kiro.application.core.internal
 
+import com.davils.kaddon.core.extension.Extension
 import com.davils.knot.failure.sink.CrashReport
 import com.davils.knot.failure.sink.FailureSink
-import com.davils.kore.core.failure.attempted
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
-internal class SinkRelay : FailureSink {
-    private val sinks: MutableStateFlow<List<FailureSink>> = MutableStateFlow(emptyList())
+internal class SinkRelay(private val log: ApplicationLog) : FailureSink {
+    private val sinks: MutableStateFlow<List<Extension<FailureSink>>> = MutableStateFlow(emptyList())
 
-    fun use(found: List<FailureSink>) {
+    fun use(found: List<Extension<FailureSink>>) {
         sinks.value = found
     }
 
     override suspend fun write(report: CrashReport) {
-        val results = sinks.value.map { sink -> attempted { sink.write(report) } }
-        results.forEach { result -> result.getOrThrow() }
+        val taking = sinks.value
+        val results = coroutineScope { taking.map { sink -> async { isWritten(sink, report) } }.awaitAll() }
+        check(results.all { isWritten -> isWritten }) { "The sink of an addon did not keep a report" }
+    }
+
+    private suspend fun isWritten(sink: Extension<FailureSink>, report: CrashReport): Boolean = supervisorScope {
+        val failure = MutableStateFlow<Throwable?>(null)
+        val writing = async { sink.value.write(report) }
+        val _ = writing.invokeOnCompletion { cause -> failure.value = cause }
+        val isInTime = withTimeoutOrNull(LIMIT) { writing.join() } != null
+        writing.cancel()
+        val cause = failure.value
+        if (!isInTime) log.sinkTimedOut(id = sink.addon, limit = LIMIT)
+        if (isInTime && cause != null) log.sinkFailed(id = sink.addon, cause = cause)
+        isInTime && cause == null
+    }
+
+    companion object {
+        val LIMIT: Duration = 5.seconds
+
+        val OVERALL: Duration = LIMIT + 1.seconds
     }
 }

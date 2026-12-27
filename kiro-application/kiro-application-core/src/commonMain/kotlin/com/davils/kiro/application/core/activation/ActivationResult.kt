@@ -23,14 +23,15 @@ package com.davils.kiro.application.core.activation
  */
 public enum class ActivationResult {
     /**
-     * Every handler of [ApplicationActivations] took it.
+     * The handlers of [ApplicationActivations] were told, and at least one of them took it.
      *
      * @since 1.0.0
      */
     Delivered,
 
     /**
-     * No handler is there yet; the application holds it and hands it over once one is.
+     * No handler is there yet, or a handler handed it over while it was told of another one; the application holds it
+     * and hands it over as soon as it can.
      *
      * @since 1.0.0
      */
@@ -38,7 +39,7 @@ public enum class ActivationResult {
 
     /**
      * No handler is there and the application already holds [Limits.MAX_PENDING] activations, or it stopped; the
-     * activation is dropped.
+     * activation is dropped. Also when every handler threw or did not return in time.
      *
      * @since 1.0.0
      */

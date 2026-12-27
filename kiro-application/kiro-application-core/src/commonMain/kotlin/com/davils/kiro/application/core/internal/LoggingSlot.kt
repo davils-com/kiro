@@ -50,7 +50,6 @@ internal class LoggingSlot(
     suspend fun close(budget: Duration = Duration.INFINITE) {
         val opened = current.getAndUpdate { null } ?: return
         close(opened.logging, budget)
-        relay.detach()
     }
 
     private suspend fun close(logging: ApplicationLogging, budget: Duration) {

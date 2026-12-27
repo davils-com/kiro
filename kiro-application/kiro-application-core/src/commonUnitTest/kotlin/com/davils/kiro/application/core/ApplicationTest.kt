@@ -27,6 +27,7 @@ import com.davils.kiro.application.core.fixture.ownJob
 import com.davils.kiro.application.core.fixture.studio
 import com.davils.kiro.application.core.kontext.fixture.withScope
 import com.davils.knot.shutdown.ShutdownReason
+import com.davils.knot.shutdown.exit.ExitCode
 import com.davils.kollect.core.meterRegistry
 import com.davils.konfetti.core.eventBus
 import com.davils.kore.core.outcome.failureOrNull
@@ -92,6 +93,7 @@ class ApplicationTest : FunSpec({
                 val failure = application.run().failureOrNull()
                 failure.shouldBeInstanceOf<StartFailure.AddonFailed>()
                 application.shutdown.isStarted shouldBe true
+                application.stop().exitCode shouldBe ExitCode.FAILURE
             }
         }
 

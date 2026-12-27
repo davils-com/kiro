@@ -83,6 +83,9 @@ public class ApplicationBuilder internal constructor() : ValidatingBuilder<Appli
      * Tunes the coordinated shutdown of the application: its budgets, its exit codes and the tasks of the application.
      * Its name, its telemetry and its logging are those of the application and cannot be changed here.
      *
+     * The grace period is shared: an addon whose stop takes the default time of Kaddon gets at most a quarter of it, so
+     * that one that hangs leaves time for the others, for the tasks that release and flush and for the logging.
+     *
      * @param block the shutdown.
      * @since 1.0.0
      */
@@ -105,7 +108,8 @@ public class ApplicationBuilder internal constructor() : ValidatingBuilder<Appli
     /**
      * Describes the host of the application: the addons it starts with, among them the logging and the tie to the
      * process, their settings, the services it offers them and its timeouts and limits. Its identity, its telemetry,
-     * its logger and its shutdown are those of the application and cannot be changed here.
+     * its logger and its shutdown are those of the application and cannot be changed here. A `stop` of its timeouts
+     * other than the default of Kaddon holds as it is during the shutdown and has to fit its grace period.
      *
      * @param block the host.
      * @since 1.0.0

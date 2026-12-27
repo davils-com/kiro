@@ -99,6 +99,21 @@ public final class com/davils/kiro/application/core/activation/Limits {
 	public final fun getHANDLER_TIMEOUT-UwyO8pc ()J
 }
 
+public final class com/davils/kiro/application/core/addon/FollowedAddon {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/addon/AddonContext;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun follow (Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;)Z
+	public static synthetic fun follow$default (Lcom/davils/kiro/application/core/addon/FollowedAddon;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Z
+	public final fun getValues ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/application/core/addon/KeptExtension {
+	public fun <init> (Lcom/davils/kaddon/core/extension/Extensions;Ljava/lang/Object;)V
+	public final fun getCurrent ()Ljava/lang/Object;
+	public final fun getValues ()Lkotlinx/coroutines/flow/Flow;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kiro/application/core/failure/ApplicationFailureSinksKt {
 	public static final fun getApplicationFailureSinks ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
 }
@@ -214,6 +229,14 @@ public final class com/davils/kiro/application/core/passphrase/PassphraseRequest
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kiro/application/core/patience/Patience {
+	public fun <init> ()V
+	public synthetic fun <init> (JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun toString ()Ljava/lang/String;
+	public final fun wait-7UNtTTY (JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public abstract interface class com/davils/kiro/application/core/process/ApplicationProcess {
 	public fun ended (Lcom/davils/knot/shutdown/report/ShutdownReport;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun release ()V
@@ -231,6 +254,20 @@ public final class com/davils/kiro/application/core/process/ProcessContext {
 
 public abstract interface class com/davils/kiro/application/core/process/ProcessProvider {
 	public abstract fun bind (Lcom/davils/kiro/application/core/process/ProcessContext;)Lcom/davils/kiro/application/core/process/ApplicationProcess;
+}
+
+public abstract interface class com/davils/kiro/application/core/stage/ApplicationStage {
+	public static final field ADDON Ljava/lang/String;
+	public static final field Companion Lcom/davils/kiro/application/core/stage/ApplicationStage$Companion;
+	public static final field FILES Ljava/lang/String;
+	public static final field INSTANCE Ljava/lang/String;
+	public abstract fun isStarting ()Z
+}
+
+public final class com/davils/kiro/application/core/stage/ApplicationStage$Companion {
+	public static final field ADDON Ljava/lang/String;
+	public static final field FILES Ljava/lang/String;
+	public static final field INSTANCE Ljava/lang/String;
 }
 
 public abstract interface class com/davils/kiro/application/core/translation/ApplicationTranslation {

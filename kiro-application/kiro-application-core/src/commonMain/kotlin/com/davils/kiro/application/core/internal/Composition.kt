@@ -43,6 +43,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import com.davils.kaddon.core.kaddon as hostOf
 
 private const val EVENTS_LOGGER: String = "events"
@@ -55,16 +56,21 @@ internal class Composition(
 ) {
     private val scope: CoroutineScope =
         CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext[Job]))
+    private var host: Host? = null
+    private val stopping: HostDispatcher = HostDispatcher(
+        source = HostDispatcher.sourceOf(context = parent.coroutineContext, fallback = dispatcher),
+        isStarting = false,
+        found = { host },
+    )
     private var name: String = ShutdownBuilder.DEFAULT_NAME
     private val relay: LogRelay = LogRelay()
     private val log: ApplicationLog = ApplicationLog(relay.logger)
     private val isBounded: Boolean = Limits.isBounded(arguments)
     private val points: ApplicationPoints = ApplicationPoints(launchOf(arguments.takeIf { isBounded }.orEmpty()))
-    private val sinks: SinkRelay = SinkRelay()
+    private val sinks: SinkRelay = SinkRelay(log)
     private var logging: LoggingSlot? = null
     private var process: ProcessSlot? = null
     private var handler: FailureHandler? = null
-    private var host: Host? = null
     private var isFinished: Boolean = false
 
     val refusals: Refusals = Refusals()
@@ -90,11 +96,13 @@ internal class Composition(
         val composed = checkNotNull(host) { UNFINISHED }
         val bound = checkNotNull(process) { UNFINISHED }
         isFinished = true
+        points.belongTo(composed)
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) { release(after = composed.shutdown) }
         follow(composed.shutdown)
         log.assembled(host = composed, isBound = bound.process != null)
         return Application(
             host = composed,
+            launch = Launch(host = composed, log = log),
             logger = relay.logger,
             arguments = points.launch.arguments,
             slot = bound,
@@ -126,13 +134,21 @@ internal class Composition(
         val tied = ProcessSlot(log = log, context = ProcessContext(wiring.shutdown), failures = wiring.failures)
         logging = writing
         process = tied
-        val kept = points.sinks.values.value
-        sinks.use(kept.map { found -> found.value })
+        sinks.use(points.sinks.values.value)
         val isLogged = contribute(points.loggings, writing::open)
         if (!isLogged) relay.detach()
         val _ = contribute(points.processes, tied::bind)
         val _ = contribute(points.interfaces) { shown -> shown.check(checkNotNull(host) { UNFINISHED }) }
-        if (refusals.isEmpty) ShutdownTasks(name = name, wiring = wiring, refusals = refusals).register(writing)
+        if (refusals.isEmpty) concluding(wiring, writing)
+    }
+
+    private fun concluding(wiring: Wiring, logging: LoggingSlot) {
+        val stops = AddonStops(wiring.failures)
+        val tasks = ShutdownTasks(name = name, wiring = wiring, refusals = refusals, log = log)
+        tasks.register(logging, stops)
+        if (!refusals.isEmpty) return
+        stops.follow(host = checkNotNull(host) { UNFINISHED }, events = wiring.signals.events)
+        val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) { tasks.flushing.follow() }
     }
 
     private fun <T : Any> contribute(extensions: Extensions<T>, use: (T) -> Unit): Boolean {
@@ -149,7 +165,7 @@ internal class Composition(
         }
         val _ = scope.launch {
             points.sinks.values.collect { found ->
-                if (!shutdown.isStarted) sinks.use(found.map { extension -> extension.value })
+                if (!shutdown.isStarted) sinks.use(found)
             }
         }
         val _ = scope.launch {
@@ -206,6 +222,7 @@ internal class Composition(
             scope = scope,
             refusals = refusals,
             relay = sinks,
+            log = log,
         )
         handler = reporting.failures
         events = signals.events
@@ -235,9 +252,9 @@ internal class Composition(
         val path = ViolationPath.named(Plan.SHUTDOWN)
         val ownName = ViolationPath.named("name")
         val declared = refusals.contained(path = path, isShown = { violation -> violation.path != ownName }) {
-            shutdown(parent) { declare(signals) }
+            shutdown(parent + stopping) { declare(signals) }
         }
-        return declared ?: shutdown(parent)
+        return declared ?: shutdown(parent + stopping)
     }
 
     private fun ShutdownBuilder.declare(signals: Signals) {

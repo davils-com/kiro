@@ -44,7 +44,11 @@ public enum class ActivationSource {
     System,
 
     /**
-     * The start of this process at the login of the user, through the autostart entry of the application.
+     * A start at the login of the user, through the autostart entry of the application: that of this process, or a
+     * later one that handed itself over, which brings no window to the front.
+     *
+     * The login item of a signed bundle on macOS 13 or later cannot carry the argument that tells such a start, so it
+     * arrives as [Launch] there.
      *
      * @since 1.0.0
      */

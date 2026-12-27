@@ -27,8 +27,10 @@ import com.davils.knot.failure.sink.FailureSink
  * The application declares it, so an addon that extends it is refused in a host that `kiro { }` did not describe. Every
  * sink gets every report from the moment the host is described, also before its addon started and, while the
  * application shuts down, after it stopped, so that the report of the failure that ended the application is kept too. A
- * report holds the messages of failures only when the application shows them with `failureDetail`. One sink that fails
- * never keeps a report from the others.
+ * report holds the messages of failures only when the application shows them with `failureDetail`.
+ *
+ * The sinks write at the same time and each has five seconds, so one that fails or hangs never keeps a report from the
+ * others; the log names its addon and the failure handler counts the report as one that a sink did not keep.
  *
  * @since 1.0.0
  */

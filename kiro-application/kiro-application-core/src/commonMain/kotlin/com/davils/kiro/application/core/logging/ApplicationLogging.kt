@@ -41,8 +41,8 @@ public interface ApplicationLogging {
 
     /**
      * Writes what is waiting and closes the logging. The application calls it as the last task of its shutdown, after
-     * its host and every task of the application that flushes ended, when its description is refused or when the addon
-     * is unloaded.
+     * its host and every task that flushes ended, whoever registered it, when its description is refused or when the
+     * addon is unloaded. [logger] still takes records afterwards, so that it can count what it no longer writes.
      *
      * @param timeout the longest wait, never longer than the shutdown still has.
      * @since 1.0.0

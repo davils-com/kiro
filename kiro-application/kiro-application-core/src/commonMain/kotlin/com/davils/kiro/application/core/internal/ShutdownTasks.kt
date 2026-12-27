@@ -16,47 +16,97 @@
 
 package com.davils.kiro.application.core.internal
 
-import com.davils.knot.failure.failures
-import com.davils.knot.shutdown.ShutdownPhase
-import com.davils.knot.shutdown.eventBus
+import com.davils.knot.shutdown.ShutdownRegistration
+import com.davils.knot.shutdown.ShutdownRegistrationBuilder
+import com.davils.knot.shutdown.task.ShutdownContext
 import com.davils.kore.core.validation.violation.ViolationPath
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-internal class ShutdownTasks(private val name: String, private val wiring: Wiring, private val refusals: Refusals) {
-    fun register(logging: LoggingSlot) {
+internal class ShutdownTasks(
+    name: String,
+    wiring: Wiring,
+    private val refusals: Refusals,
+    private val log: ApplicationLog,
+) {
+    private val shutdown = wiring.shutdown
+    private val failures = wiring.failures
+    private val signals = wiring.signals
+    private val stopNames: Names = Names("kiro.$name")
+
+    val flushing: Flushing = Flushing(shutdown = shutdown, own = stopNames.last)
+
+    fun register(logging: LoggingSlot, stops: AddonStops) {
         val _ = refusals.contained(ViolationPath.named(Plan.SHUTDOWN)) {
-            registerSignals()
-            registerLogging(logging)
+            val registration: ShutdownRegistration = shutdown.register {
+                registerDrain()
+                release { task(stopNames.addons) { action { stops.verify(remaining / 2) } } }
+                registerEnd(logging)
+            }
+            registration.getOrThrow()
         }
     }
 
-    private fun registerSignals() {
-        val signals = wiring.signals
-        val registration = wiring.shutdown.register {
-            if (signals.isOwningEvents) eventBus(bus = signals.events, name = "kiro.$name.events")
-            failures(handler = wiring.failures, name = "kiro.$name.failures")
-        }
-        val _ = registration.getOrThrow()
-    }
-
-    private fun registerLogging(logging: LoggingSlot) {
-        val configuration = wiring.shutdown.configuration
-        val flushing = configuration.tasks.filter { task -> task.phase == ShutdownPhase.Flush }
-        val earlier = flushing.map { task -> task.name.value } + "kaddon.$name.finish"
-        val registration = wiring.shutdown.register {
-            flush {
-                task("kiro.$name.logging") {
-                    timeout = configuration.gracePeriod
-                    earlier.forEach { task -> after(task) }
-                    action { logging.close(budget = remaining - MARGIN) }
+    private fun ShutdownRegistrationBuilder.registerDrain() {
+        drain {
+            task(stopNames.reportsDrain) {
+                timeout = LIMIT
+                action { failures.drain() }
+            }
+            if (signals.isOwningEvents) {
+                task(stopNames.eventsDrain) {
+                    timeout = LIMIT + MARGIN
+                    action { Delivery(signals.events).settle(remaining - MARGIN) }
                 }
             }
         }
-        val _ = registration.getOrThrow()
+    }
+
+    private fun ShutdownRegistrationBuilder.registerEnd(logging: LoggingSlot) {
+        val grace = shutdown.configuration.gracePeriod
+        flush {
+            task(stopNames.reportsClose) {
+                timeout = grace
+                action { closeReports() }
+            }
+            if (signals.isOwningEvents) {
+                task(stopNames.eventsClose) {
+                    timeout = grace
+                    after(stopNames.reportsClose)
+                    action { signals.events.drain(shareOf(LIMIT)) }
+                }
+            }
+            task(stopNames.logging) {
+                timeout = grace
+                after(stopNames.eventsClose.takeIf { signals.isOwningEvents } ?: stopNames.reportsClose)
+                action { logging.close(budget = remaining - MARGIN) }
+            }
+        }
+    }
+
+    private suspend fun ShutdownContext.closeReports() {
+        flushing.awaitOthers(remaining / 2)
+        val drained = withTimeoutOrNull(shareOf(LIMIT + MARGIN)) { failures.drain() }
+        failures.close()
+        if (drained == null) log.reportsCutOff(signals.meters)
+        checkNotNull(drained) { "Reports of failures were cut off" }
+    }
+
+    private fun ShutdownContext.shareOf(limit: Duration): Duration = minOf(a = limit, b = remaining / 2)
+
+    private class Names(prefix: String) {
+        val addons: String = "$prefix.addons"
+        val reportsDrain: String = "$prefix.failures-drain"
+        val reportsClose: String = "$prefix.failures-close"
+        val eventsDrain: String = "$prefix.events-drain"
+        val eventsClose: String = "$prefix.events-close"
+        val logging: String = "$prefix.logging"
+        val last: Set<String> = setOf(reportsClose, eventsClose, logging)
     }
 
     private companion object {
+        val LIMIT: Duration = 5.seconds
         val MARGIN: Duration = 1.seconds
     }
 }

@@ -80,6 +80,20 @@ abstract interface com.davils.kiro.application.core.process/ProcessProvider { //
     abstract fun bind(com.davils.kiro.application.core.process/ProcessContext): com.davils.kiro.application.core.process/ApplicationProcess // com.davils.kiro.application.core.process/ProcessProvider.bind|bind(com.davils.kiro.application.core.process.ProcessContext){}[0]
 }
 
+abstract interface com.davils.kiro.application.core.stage/ApplicationStage { // com.davils.kiro.application.core.stage/ApplicationStage|null[0]
+    abstract val isStarting // com.davils.kiro.application.core.stage/ApplicationStage.isStarting|{}isStarting[0]
+        abstract fun <get-isStarting>(): kotlin/Boolean // com.davils.kiro.application.core.stage/ApplicationStage.isStarting.<get-isStarting>|<get-isStarting>(){}[0]
+
+    final object Companion { // com.davils.kiro.application.core.stage/ApplicationStage.Companion|null[0]
+        final const val ADDON // com.davils.kiro.application.core.stage/ApplicationStage.Companion.ADDON|{}ADDON[0]
+            final fun <get-ADDON>(): kotlin/String // com.davils.kiro.application.core.stage/ApplicationStage.Companion.ADDON.<get-ADDON>|<get-ADDON>(){}[0]
+        final const val FILES // com.davils.kiro.application.core.stage/ApplicationStage.Companion.FILES|{}FILES[0]
+            final fun <get-FILES>(): kotlin/String // com.davils.kiro.application.core.stage/ApplicationStage.Companion.FILES.<get-FILES>|<get-FILES>(){}[0]
+        final const val INSTANCE // com.davils.kiro.application.core.stage/ApplicationStage.Companion.INSTANCE|{}INSTANCE[0]
+            final fun <get-INSTANCE>(): kotlin/String // com.davils.kiro.application.core.stage/ApplicationStage.Companion.INSTANCE.<get-INSTANCE>|<get-INSTANCE>(){}[0]
+    }
+}
+
 abstract interface com.davils.kiro.application.core.translation/ApplicationTranslation { // com.davils.kiro.application.core.translation/ApplicationTranslation|null[0]
     abstract val formats // com.davils.kiro.application.core.translation/ApplicationTranslation.formats|{}formats[0]
         abstract fun <get-formats>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.translation.core.format/Formats> // com.davils.kiro.application.core.translation/ApplicationTranslation.formats.<get-formats>|<get-formats>(){}[0]
@@ -107,6 +121,27 @@ sealed interface com.davils.kiro.application.core.passphrase/PassphraseAnswer { 
     final object Unavailable : com.davils.kiro.application.core.passphrase/PassphraseAnswer { // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Unavailable|null[0]
         final fun toString(): kotlin/String // com.davils.kiro.application.core.passphrase/PassphraseAnswer.Unavailable.toString|toString(){}[0]
     }
+}
+
+final class <#A: kotlin/Any> com.davils.kiro.application.core.addon/FollowedAddon { // com.davils.kiro.application.core.addon/FollowedAddon|null[0]
+    constructor <init>(com.davils.kaddon.core.addon/AddonContext, com.davils.kaddon.core.addon/AddonId, kotlin/String, kotlin/Function0<#A?>) // com.davils.kiro.application.core.addon/FollowedAddon.<init>|<init>(com.davils.kaddon.core.addon.AddonContext;com.davils.kaddon.core.addon.AddonId;kotlin.String;kotlin.Function0<1:0?>){}[0]
+
+    final val values // com.davils.kiro.application.core.addon/FollowedAddon.values|{}values[0]
+        final fun <get-values>(): kotlinx.coroutines.flow/StateFlow<#A?> // com.davils.kiro.application.core.addon/FollowedAddon.values.<get-values>|<get-values>(){}[0]
+
+    final fun follow(kotlinx.coroutines/CoroutineScope, kotlin/Function1<#A?, kotlin/Unit> = ...): kotlin/Boolean // com.davils.kiro.application.core.addon/FollowedAddon.follow|follow(kotlinx.coroutines.CoroutineScope;kotlin.Function1<1:0?,kotlin.Unit>){}[0]
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.addon/FollowedAddon.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any> com.davils.kiro.application.core.addon/KeptExtension { // com.davils.kiro.application.core.addon/KeptExtension|null[0]
+    constructor <init>(com.davils.kaddon.core.extension/Extensions<#A>, #A) // com.davils.kiro.application.core.addon/KeptExtension.<init>|<init>(com.davils.kaddon.core.extension.Extensions<1:0>;1:0){}[0]
+
+    final val current // com.davils.kiro.application.core.addon/KeptExtension.current|{}current[0]
+        final fun <get-current>(): #A // com.davils.kiro.application.core.addon/KeptExtension.current.<get-current>|<get-current>(){}[0]
+    final val values // com.davils.kiro.application.core.addon/KeptExtension.values|{}values[0]
+        final fun <get-values>(): kotlinx.coroutines.flow/Flow<#A> // com.davils.kiro.application.core.addon/KeptExtension.values.<get-values>|<get-values>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.addon/KeptExtension.toString|toString(){}[0]
 }
 
 final class <#A: kotlin/Any> com.davils.kiro.application.core.kontext/Binding { // com.davils.kiro.application.core.kontext/Binding|null[0]
@@ -193,6 +228,13 @@ final class com.davils.kiro.application.core.passphrase/PassphraseRequest { // c
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.core.passphrase/PassphraseRequest.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.application.core.passphrase/PassphraseRequest.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.application.core.passphrase/PassphraseRequest.toString|toString(){}[0]
+}
+
+final class com.davils.kiro.application.core.patience/Patience { // com.davils.kiro.application.core.patience/Patience|null[0]
+    constructor <init>(kotlin.time/Duration = ...) // com.davils.kiro.application.core.patience/Patience.<init>|<init>(kotlin.time.Duration){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kiro.application.core.patience/Patience.toString|toString(){}[0]
+    final suspend fun <#A1: kotlin/Any?> wait(kotlin.time/Duration, kotlin.coroutines/SuspendFunction0<#A1>): kotlin/Result<#A1>? // com.davils.kiro.application.core.patience/Patience.wait|wait(kotlin.time.Duration;kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
 }
 
 final class com.davils.kiro.application.core.process/ProcessContext { // com.davils.kiro.application.core.process/ProcessContext|null[0]
