@@ -24,7 +24,6 @@ import com.davils.kiro.platform.video.fixture.isCodecTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeSorted
 import io.kotest.matchers.comparables.shouldBeLessThan
-import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.filterNotNull
@@ -35,8 +34,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
-
-private const val FRAMES: Int = 60
 
 class SystemPlaybackTest : FunSpec({
     test("a film plays to its end with its sound, and again from the middle").config(enabled = isCodecTest) {
@@ -52,7 +49,7 @@ class SystemPlaybackTest : FunSpec({
             val taken = measureTime { player.ends() }
             Films.distance(time = taken, other = 2.seconds) shouldBeLessThan 700.milliseconds
             times.shouldBeSorted()
-            times.size shouldBeGreaterThan FRAMES / 2
+            player.standstill(times) shouldBeLessThan 500.milliseconds
             player.now().position shouldBe player.now().info?.length
             player.seek(1.seconds)
             player.play()
@@ -68,6 +65,11 @@ class SystemPlaybackTest : FunSpec({
 
         suspend fun VideoPlayer.shown(times: MutableList<Duration>) {
             frame.filterNotNull().collect { frame -> times += frame.time }
+        }
+
+        fun VideoPlayer.standstill(times: List<Duration>): Duration {
+            val moments = listOf(Duration.ZERO) + times + listOfNotNull(now().info?.length)
+            return moments.zipWithNext { before, after -> after - before }.max()
         }
 
         suspend fun VideoPlayer.startsAfter(place: Duration) {
