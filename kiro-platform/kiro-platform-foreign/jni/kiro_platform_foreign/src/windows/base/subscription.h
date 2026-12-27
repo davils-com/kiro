@@ -31,16 +31,16 @@ public:
     Subscription(ComPtr<Source> source, HRESULT (STDMETHODCALLTYPE Source::*add)(Interface*, EventRegistrationToken*),
                  HRESULT (STDMETHODCALLTYPE Source::*remove)(EventRegistrationToken), Function function) {
         auto const isOpen = std::make_shared<std::atomic<bool>>(true);
-        auto const handler = handleAnywhere<Interface>([isOpen, function = std::move(function)](auto... args) {
+        auto const handler = handleAnywhere<Interface>([isOpen, call = std::move(function)](auto... args) {
             if (*isOpen) {
-                function(args...);
+                call(args...);
             }
         });
         EventRegistrationToken token{};
         must((source.Get()->*add)(handler.Get(), &token));
-        leave = [source = std::move(source), remove, token, isOpen] {
+        leave = [origin = std::move(source), remove, token, isOpen] {
             *isOpen = false;
-            static_cast<void>((source.Get()->*remove)(token));
+            static_cast<void>((origin.Get()->*remove)(token));
         };
     }
     Subscription(const Subscription&) = delete;

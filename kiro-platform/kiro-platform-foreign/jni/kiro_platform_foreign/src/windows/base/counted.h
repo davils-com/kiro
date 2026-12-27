@@ -36,11 +36,11 @@ public:
     virtual ~Counted() = default;
 
     ULONG STDMETHODCALLTYPE AddRef() override {
-        return ++count;
+        return ++owners;
     }
 
     ULONG STDMETHODCALLTYPE Release() override {
-        ULONG const left = --count;
+        ULONG const left = --owners;
         if (left == 0) {
             delete this;
         }
@@ -51,7 +51,7 @@ protected:
     Counted() = default;
 
 private:
-    std::atomic<ULONG> count{1};
+    std::atomic<ULONG> owners{1};
 };
 
 template <class Object, class... Args> [[nodiscard]] ComPtr<Object> made(Args&&... args) {
