@@ -104,18 +104,18 @@ public class MediaFoundationReader(private val bytes: NativeBytes, type: String?
     }
 
     /**
-     * Asks for the pictures in a size, which may change while the film runs.
+     * Asks for the pictures in a size, which may change while the film runs. Windows turns them upright itself, so the
+     * size is the one of an upright picture. It forgets the pictures it decoded ahead, which [seek] brings back.
      *
      * @param width the width in pixels.
      * @param height the height in pixels.
-     * @param degrees how far the pictures stay turned, as [MediaShape.degrees] tells it.
      * @return the format Windows gives.
      * @throws IllegalStateException if Windows cannot decode the pictures.
      * @since 1.0.0
      */
-    public fun watch(width: Int, height: Int, degrees: Int): MediaPictures {
+    public fun watch(width: Int, height: Int): MediaPictures {
         val [givenWidth, givenHeight, stride] =
-            MediaLibrary.watch(media = media, width = width, height = height, degrees = degrees)
+            MediaLibrary.watch(media = media, width = width, height = height)
         return MediaPictures(width = givenWidth, height = givenHeight, stride = stride)
     }
 

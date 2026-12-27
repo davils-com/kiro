@@ -116,11 +116,12 @@ JNIEXPORT jintArray JNICALL Java_com_davils_kiro_platform_foreign_windows_MediaL
     });
 }
 
-JNIEXPORT jintArray JNICALL Java_com_davils_kiro_platform_foreign_windows_MediaLibrary_watch(
-    JNIEnv* env, jobject /*self*/, jlong media, jint width, jint height, jint degrees) {
+JNIEXPORT jintArray JNICALL Java_com_davils_kiro_platform_foreign_windows_MediaLibrary_watch(JNIEnv* env,
+                                                                                             jobject /*self*/,
+                                                                                             jlong media, jint width,
+                                                                                             jint height) {
     return entered(env, [&] {
-        auto const pictures = readerOf(media)->watch(static_cast<UINT32>(width), static_cast<UINT32>(height),
-                                                     static_cast<UINT32>(degrees));
+        auto const pictures = readerOf(media)->watch(static_cast<UINT32>(width), static_cast<UINT32>(height));
         return numbersFrom(env, std::array{numberOf(pictures.width), numberOf(pictures.height), jint{pictures.stride}});
     });
 }

@@ -104,10 +104,8 @@ class FoundationFormatTest : FunSpec({
     test("a film that lies on its side stands up") {
         val upright = VideoSize(width = WIDTH, height = HEIGHT)
         val lying = VideoSize(width = HEIGHT, height = WIDTH)
-        val sizes = listOf(0, QUARTER, HALF, THREE_QUARTERS).map { degrees -> formatOf(degrees = degrees) }
-        sizes.map(FoundationFormat::turns) shouldBe sizes.indices.toList()
-        sizes.map { format -> format.info.size } shouldBe listOf(upright, lying, upright, lying)
-        sizes.map { format -> format.lying(upright) } shouldBe listOf(upright, lying, upright, lying)
-        formatOf(degrees = -QUARTER).turns shouldBe formatOf(degrees = THREE_QUARTERS).turns
+        val turns = listOf(0, QUARTER, HALF, THREE_QUARTERS, -QUARTER)
+        val sizes = turns.map { degrees -> formatOf(degrees = degrees).info.size }
+        sizes shouldBe listOf(upright, lying, upright, lying, lying)
     }
 })

@@ -33,9 +33,7 @@ internal class FoundationFormat(
     container: VideoContainer,
     shown: VideoSize? = null,
 ) {
-    val degrees: Int = shape.degrees
-
-    val turns: Int = degrees.mod(CIRCLE) / QUARTER
+    private val isLying = shape.degrees.mod(HALF) == QUARTER
 
     val info: VideoInfo
 
@@ -47,16 +45,14 @@ internal class FoundationFormat(
         info = VideoInfo(
             container = container,
             codec = codecs[lettersOf(shape.codec)] ?: VideoCodec.Other,
-            size = lying(stored),
+            size = upright(stored),
             frameRate = shape.run { fractionOf(over = frames, under = seconds) }.takeUnless { container in unsure },
             length = length,
         )
     }
 
-    fun lying(size: VideoSize): VideoSize {
-        val isLying = turns % 2 == 1
-        return VideoSize(width = size.height, height = size.width).takeIf { isLying } ?: size
-    }
+    private fun upright(size: VideoSize): VideoSize =
+        VideoSize(width = size.height, height = size.width).takeIf { isLying } ?: size
 
     private fun isPadded(whole: VideoSize, shown: VideoSize): Boolean {
         val padding = 0..<BLOCK
@@ -73,7 +69,7 @@ internal class FoundationFormat(
 
     private companion object {
         const val QUARTER: Int = 90
-        const val CIRCLE: Int = 360
+        const val HALF: Int = 180
         const val BYTE: Int = 0xFF
         const val BLOCK: Int = 64
         val unsure: Set<VideoContainer> = setOf(VideoContainer.Matroska)

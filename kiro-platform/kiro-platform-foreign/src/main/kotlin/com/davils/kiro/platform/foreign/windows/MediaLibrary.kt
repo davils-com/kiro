@@ -34,7 +34,7 @@ internal object MediaLibrary {
 
     external fun listen(media: Long): IntArray
 
-    external fun watch(media: Long, width: Int, height: Int, degrees: Int): IntArray
+    external fun watch(media: Long, width: Int, height: Int): IntArray
 
     external fun seek(media: Long, position: Long)
 

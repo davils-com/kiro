@@ -211,13 +211,12 @@ HRESULT Reader::go(std::int64_t ticks) {
     return reader->SetCurrentPosition(GUID_NULL, position.get());
 }
 
-Pictures Reader::watch(UINT32 width, UINT32 height, UINT32 degrees) {
+Pictures Reader::watch(UINT32 width, UINT32 height) {
     std::scoped_lock const guard(lock);
     ComPtr<IMFMediaType> const wanted = typeOf(MFMediaType_Video, MFVideoFormat_RGB32);
     must(MFSetAttributeSize(wanted.Get(), MF_MT_FRAME_SIZE, width, height));
     must(MFSetAttributeRatio(wanted.Get(), MF_MT_PIXEL_ASPECT_RATIO, 1, 1));
     must(wanted->SetUINT32(MF_MT_DEFAULT_STRIDE, width * PIXEL));
-    must(wanted->SetUINT32(MF_MT_VIDEO_ROTATION, degrees));
     agree(wanted);
     pictures = picturesOf(chosen().Get());
     return pictures;

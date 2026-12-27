@@ -28,7 +28,6 @@ import com.davils.kiro.platform.video.VideoInfo
 import com.davils.kiro.platform.video.VideoSize
 import com.davils.kiro.platform.video.decode.internal.CheckedDecoder
 import com.davils.kiro.platform.video.decode.internal.NativePicture
-import com.davils.kiro.platform.video.decode.internal.PictureTurn
 import com.davils.kiro.platform.video.decode.internal.RawVideo
 import com.davils.kiro.platform.video.decode.internal.SystemFilm
 import com.davils.kiro.platform.video.decode.internal.VideoException
@@ -41,6 +40,7 @@ import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 @DavilsPlatformBinding
 internal class FoundationVideo private constructor(
@@ -50,6 +50,8 @@ internal class FoundationVideo private constructor(
 ) : RawVideo {
     private val pool = FramePool()
     private var start = Duration.ZERO
+    private var last: Duration? = null
+    private var end = Duration.ZERO
     private var size = format.info.size
     private var stride = 0L
 
@@ -71,30 +73,34 @@ internal class FoundationVideo private constructor(
         val end = time + (sample.duration ?: Duration.ZERO)
         val isEarly = time < start && end <= start
         if (isEarly) return null
+        last = time
+        this.end = end
         return sample.content { content ->
-            val picture = NativePicture(
-                memory = content,
-                stride = stride,
-                size = format.lying(size),
-                turn = PictureTurn(format.turns),
-            )
-            picture.frame(time = time, pool = pool)
+            NativePicture(memory = content, stride = stride, size = size).frame(time = time, pool = pool)
         }
     }
 
     override suspend fun seek(position: Duration) {
         source.watched { reader.seek(position) }
         start = position
+        last = null
     }
 
     override suspend fun fit(size: VideoSize) {
-        source.watched { choose(size) }
+        source.watched {
+            choose(size)
+            last?.takeUnless { reader.isOver }?.let(::resume)
+        }
+    }
+
+    private fun resume(shown: Duration) {
+        reader.seek(shown)
+        start = end + SLACK
     }
 
     private fun choose(wanted: VideoSize) {
-        val raw = format.lying(wanted)
-        val given = reader.watch(width = raw.width, height = raw.height, degrees = format.degrees)
-        size = format.lying(VideoSize(width = given.width, height = given.height))
+        val given = reader.watch(width = wanted.width, height = wanted.height)
+        size = VideoSize(width = given.width, height = given.height)
         stride = given.stride.toLong()
     }
 
@@ -103,6 +109,7 @@ internal class FoundationVideo private constructor(
     }
 
     companion object {
+        private val SLACK: Duration = 1.milliseconds
         private val types: Map<VideoContainer, String> = mapOf(
             VideoContainer.Mp4 to "video/mp4",
             VideoContainer.QuickTime to "video/quicktime",

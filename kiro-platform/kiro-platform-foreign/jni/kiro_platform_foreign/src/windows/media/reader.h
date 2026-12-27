@@ -75,7 +75,7 @@ public:
     [[nodiscard]] std::int64_t length() const;
     [[nodiscard]] Shape shape() const;
     [[nodiscard]] Sound listen();
-    [[nodiscard]] Pictures watch(UINT32 width, UINT32 height, UINT32 degrees);
+    [[nodiscard]] Pictures watch(UINT32 width, UINT32 height);
     void seek(std::int64_t ticks);
     [[nodiscard]] Step take();
 

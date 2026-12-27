@@ -803,7 +803,7 @@ public final class com/davils/kiro/platform/foreign/windows/MediaFoundationReade
 	public final fun seek-LRDsOJo (J)V
 	public final fun shape ()Lcom/davils/kiro/platform/foreign/windows/MediaShape;
 	public final fun take (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
-	public final fun watch (III)Lcom/davils/kiro/platform/foreign/windows/MediaPictures;
+	public final fun watch (II)Lcom/davils/kiro/platform/foreign/windows/MediaPictures;
 }
 
 public final class com/davils/kiro/platform/foreign/windows/MediaFoundationReader$Companion {
