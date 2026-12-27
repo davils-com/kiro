@@ -32,10 +32,15 @@ internal class MemoryCourier : Courier {
 
     var isDeaf: Boolean = false
 
+    var onListen: suspend () -> Unit = {}
+
+    val listening: Int get() = servers.value.size
+
     override suspend fun listen(name: String, frameBytes: Int): Listener? {
         if (isBindRefused || name in servers.value) return null
         val listener = MemoryListener(frameBytes) { servers.update { current -> current - name } }
         servers.update { current -> current + (name to listener) }
+        onListen()
         return listener
     }
 

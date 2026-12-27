@@ -25,8 +25,14 @@ class IdentityTest : FunSpec({
     test("names the local server by the host and the installation") {
         Identity.nameOf(host = "My Studio!", id = "0123456789abcdef0123") shouldBe "kiro-my-studio-0123456789abcdef"
         Identity.electionOf(host = "---") shouldBe "kiro-app"
-        Identity.electionOf(host = "a-very-long-application-name") shouldBe "kiro-a-very-long-appl"
-        Identity.electionOf(host = "abcdefghijklmno-x") shouldBe "kiro-abcdefghijklmno"
+        Identity.nameOf(host = "---", id = "01") shouldBe "kiro-app-01"
+        Identity.nameOf(host = "a-very-long-application-name", id = "01") shouldBe "kiro-a-very-long-appl-01"
+        Identity.nameOf(host = "abcdefghijklmno-x", id = "01") shouldBe "kiro-abcdefghijklmno-01"
+    }
+
+    test("names the election by the whole name of the application") {
+        Identity.electionOf(host = "control-center-berlin") shouldBe "kiro-control-center-berlin"
+        Identity.electionOf(host = "control-center-bonn") shouldBe "kiro-control-center-bonn"
     }
 
     test("limits how often a handoff is taken within a second") {

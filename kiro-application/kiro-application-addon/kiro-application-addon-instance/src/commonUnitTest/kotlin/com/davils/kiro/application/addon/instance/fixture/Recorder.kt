@@ -19,12 +19,14 @@ package com.davils.kiro.application.addon.instance.fixture
 import com.davils.kiro.application.addon.instance.InstanceEvent
 import com.davils.kiro.application.core.activation.Activation
 import com.davils.kiro.application.core.activation.ActivationHandler
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration
 
-internal class Recorder : ActivationHandler {
+internal class Recorder(private val pace: Duration = Duration.ZERO) : ActivationHandler {
     private val handled: MutableStateFlow<List<Activation>> = MutableStateFlow(emptyList())
     private val published: MutableStateFlow<List<InstanceEvent>> = MutableStateFlow(emptyList())
 
@@ -33,6 +35,7 @@ internal class Recorder : ActivationHandler {
     val events: List<InstanceEvent> get() = published.value
 
     override suspend fun handle(activation: Activation) {
+        delay(pace)
         handled.update { current -> current + activation }
     }
 

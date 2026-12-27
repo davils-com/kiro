@@ -23,12 +23,16 @@ import com.davils.kiro.application.addon.config.ConfigConnector
 import com.davils.kiro.application.addon.config.ConfigDeclaration
 import com.davils.kiro.application.addon.config.Configs
 import com.davils.kiro.application.addon.config.configurationOf
-import com.davils.kiro.application.addon.instance.internal.Policy
+import com.davils.kiro.application.addon.instance.Instance
 import com.davils.konfig.core.ConfigDefinition
 import com.davils.konfig.core.configuration
 import com.davils.konfig.core.policy.OnPlaintextSecret
 import com.davils.konfig.core.policy.OnUnknown
 import com.davils.konfig.core.validated
+import com.davils.kore.core.failure.isolated
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.log
+import kotlinx.coroutines.flow.MutableStateFlow
 
 internal val instanceConfiguration: ConfigDefinition<InstanceSettings> = configuration("instance") {
     policies {
@@ -38,22 +42,40 @@ internal val instanceConfiguration: ConfigDefinition<InstanceSettings> = configu
     validated()
 }
 
-internal fun policyOf(configs: Configs): Policy? {
-    val live = configs.find(instanceConfiguration) ?: return null
-    return live.value.value.toPolicy()
-}
+internal class InstanceConnector(private val environmentPrefix: String?) : ConfigConnector {
+    private val source: MutableStateFlow<InstanceSource?> = MutableStateFlow(null)
+    private val applied: MutableStateFlow<Boolean> = MutableStateFlow(true)
 
-internal class InstanceConnector(environmentPrefix: String?) : ConfigConnector {
     override val name: String get() = "instance"
 
-    override val configurations: List<ConfigDeclaration<*>> =
-        listOf(configurationOf(instanceConfiguration) { this.environmentPrefix = environmentPrefix })
+    override val configurations: List<ConfigDeclaration<*>> = listOf(declaration())
 
-    override val isApplied: Boolean get() = true
+    override val isApplied: Boolean get() = applied.value
 
-    override fun AddonSetup<ConfigConfiguration, Configs>.declare() = Unit
+    override fun AddonSetup<ConfigConfiguration, Configs>.declare() {
+        val _ = requires(Instance)
+        val created = InstanceSource(configuration, environmentPrefix)
+        source.value = created
+        extend(InstanceSources, created)
+    }
 
     override suspend fun start(context: AddonContext, configs: Configs) {
-        val _ = configs.await(instanceConfiguration)
+        val config = configs.await(instanceConfiguration)
+        val isRead = source.value?.isRead(config.value.value) == true
+        applied.value = isRead
+        if (!isRead) warn(context)
+    }
+
+    private fun declaration(): ConfigDeclaration<InstanceSettings> {
+        val prefix = environmentPrefix
+        return configurationOf(instanceConfiguration) { environmentPrefix = prefix }
+    }
+
+    private fun warn(context: AddonContext) {
+        val _ = isolated {
+            context.logger.log(LogLevel.Warn) {
+                "The settings of the instance changed since it was elected, so they apply from the next start on"
+            }
+        }
     }
 }

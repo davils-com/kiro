@@ -25,8 +25,6 @@ internal class Forward(
     val links: List<String>,
     val token: String?,
 ) {
-    val count: Int get() = arguments.size + files.size + links.size
-
     override fun toString(): String =
         "Forward(arguments=${arguments.size}, files=${files.size}, links=${links.size}, token=${token != null})"
 }

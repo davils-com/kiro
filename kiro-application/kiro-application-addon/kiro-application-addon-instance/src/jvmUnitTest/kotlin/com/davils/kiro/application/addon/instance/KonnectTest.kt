@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.instance.fixture.LINK
 import com.davils.kiro.application.addon.instance.fixture.Plant
 import com.davils.kiro.application.addon.instance.fixture.Recorder
 import com.davils.kiro.application.addon.instance.fixture.WAIT
+import com.davils.kiro.application.addon.instance.fixture.failure
 import com.davils.kiro.application.addon.instance.fixture.instance
 import com.davils.kiro.application.addon.instance.fixture.scoped
 import com.davils.kiro.application.addon.instance.internal.Arrival
@@ -61,6 +62,8 @@ private const val PROCESS: Int = 17
 private const val SMALL: Int = 16
 
 private const val LARGE: Int = 2_048
+
+private const val FRAME: Int = 1_024
 
 private fun courierOf(dispatcher: CoroutineDispatcher = Dispatchers.IO): KonnectCourier = KonnectCourier(dispatcher)
 
@@ -105,11 +108,26 @@ class KonnectTest : FunSpec({
         }
     }
 
+    test("refuses a handoff beyond the limit of the policy at once over a real local connection") {
+        scoped { scope ->
+            val plant = Plant()
+            plant.isDescribed = false
+            plant.policy(scope, "limits:", "  frameBytes: $FRAME")
+            val first = plant.application(scope)
+            first.start().getOrNull() shouldBe HostOutcome.Running
+            val second = plant.application(scope, arguments = listOf("$LINK/" + "x".repeat(LARGE)))
+            second.start().getOrNull() shouldBe null
+            plant.failure() shouldBe HandoffFailure.Rejected.name
+            val _ = second.stop()
+            first.stop().isClean shouldBe true
+        }
+    }
+
     test("reads only frames within their bound and notices a closed connection") {
         scoped { scope ->
             val courier = courierOf()
             val name = nameOf("frames")
-            val listener = courier.listen(name, frameBytes = 1_024).shouldNotBeNull()
+            val listener = courier.listen(name, frameBytes = FRAME).shouldNotBeNull()
             val accepted = scope.async { listener.accept() }
             val client = courier.connect(name, timeout = 5.seconds).shouldNotBeNull()
             val server = withTimeout(WAIT) { accepted.await() }.shouldBeInstanceOf<Arrival.Connected>().link
@@ -133,7 +151,7 @@ class KonnectTest : FunSpec({
         val courier = courierOf()
         courier.connect(nameOf("absent"), timeout = 1.seconds) shouldBe null
         courier.connect("Not A Name", timeout = 1.seconds) shouldBe null
-        courier.listen("Not A Name", frameBytes = 1_024) shouldBe null
+        courier.listen("Not A Name", frameBytes = FRAME) shouldBe null
     }
 
     test("reads the activation token of the desktop only when it is printable and bounded") {

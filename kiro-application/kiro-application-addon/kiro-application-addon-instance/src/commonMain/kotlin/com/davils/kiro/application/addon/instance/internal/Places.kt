@@ -18,10 +18,16 @@ package com.davils.kiro.application.addon.instance.internal
 
 import com.davils.katalog.core.path.Path
 
-internal object Places {
-    val directory: Path = Path.parse("state://instance")
+private const val DIRECTORY: String = "state://instance"
 
-    val guard: Path = Path.parse("state://instance/instance.lock")
+internal class Places(machine: String? = null) {
+    private val suffix: String = machine?.let { name -> "-$name" }.orEmpty()
 
-    val identity: Path = Path.parse("state://instance/instance.id")
+    val directory: Path = Path.parse(DIRECTORY)
+
+    val guard: Path = Path.parse("$DIRECTORY/instance$suffix.lock")
+
+    val identity: Path = Path.parse("$DIRECTORY/instance$suffix.id")
+
+    val ending: Path = Path.parse("$DIRECTORY/instance$suffix.ending")
 }

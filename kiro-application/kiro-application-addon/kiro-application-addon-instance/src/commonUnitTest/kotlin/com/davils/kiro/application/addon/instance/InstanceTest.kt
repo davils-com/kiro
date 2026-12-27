@@ -27,6 +27,9 @@ import com.davils.kiro.application.addon.instance.fixture.PROFILE
 import com.davils.kiro.application.addon.instance.fixture.Plant
 import com.davils.kiro.application.addon.instance.fixture.Recorder
 import com.davils.kiro.application.addon.instance.fixture.absolute
+import com.davils.kiro.application.addon.instance.fixture.failure
+import com.davils.kiro.application.addon.instance.fixture.forwardOf
+import com.davils.kiro.application.addon.instance.fixture.handed
 import com.davils.kiro.application.addon.instance.fixture.instance
 import com.davils.kiro.application.addon.instance.fixture.scoped
 import com.davils.kiro.application.addon.instance.internal.Arrival
@@ -39,10 +42,12 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.async
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 private const val HANDOFF: String = "instance.handoff"
 
@@ -70,9 +75,6 @@ private suspend fun Application.refused() {
     failure.cause shouldBe HandoffException::class
     val _ = stop()
 }
-
-private fun Plant.failure(): String? =
-    logging.logger.records.firstNotNullOfOrNull { record -> record.fields["failure"]?.run { "$this".trim('"') } }
 
 class InstanceTest : FunSpec({
     test("hands a later start over to the running instance, which takes its arguments, files and links") {
@@ -112,6 +114,15 @@ class InstanceTest : FunSpec({
             val first = plant.application(scope).running()
             first.instance.isForwarding shouldBe true
             first.stop().isClean shouldBe true
+        }
+    }
+
+    test("ends at once, for nothing waits for the lock that is given back last") {
+        scoped { scope ->
+            val plant = Plant()
+            val first = plant.application(scope).running()
+            val spent = measureTime { first.stop().isClean shouldBe true }
+            spent shouldBeLessThan 5.seconds
         }
     }
 
@@ -236,6 +247,26 @@ class InstanceTest : FunSpec({
             launch.links shouldBe listOf(LINK)
             launch.arguments shouldBe emptyList()
             leading.awaitEvent(InstanceEvent.Ignored(IGNORED))
+            first.stop().isClean shouldBe true
+        }
+    }
+
+    test("tells an autostart that hands over from a start of the user") {
+        scoped { scope ->
+            val plant = Plant()
+            val leading = Recorder()
+            val first = plant.application(scope, leading).running()
+            val marker = Limits.AUTOSTART_ARGUMENT
+            val second = plant.application(scope, arguments = listOf(MINIMIZED, marker, LINK))
+            second.concluded().reason shouldBe HANDOFF
+            val forwarded = leading.awaitActivations(2).last()
+            forwarded.source shouldBe ActivationSource.Autostart
+            forwarded.arguments shouldBe listOf(MINIMIZED)
+            forwarded.links shouldBe listOf(LINK)
+            leading.awaitEvent(InstanceEvent.Forwarded(count = 2, outcome = ActivationResult.Delivered))
+            plant.raw(scope).handed(forwardOf(arguments = listOf(MINIMIZED, marker))) shouldBe
+                ForwardRejection.UnknownArgument
+            val _ = second.stop()
             first.stop().isClean shouldBe true
         }
     }

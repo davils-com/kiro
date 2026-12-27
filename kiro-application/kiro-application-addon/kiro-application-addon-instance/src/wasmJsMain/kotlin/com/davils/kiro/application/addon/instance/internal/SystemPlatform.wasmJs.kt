@@ -22,6 +22,7 @@ import kotlin.js.ExperimentalWasmJsInterop
 
 internal actual fun systemPlatform(): InstancePlatform = InstancePlatform(
     election = { _, name -> WebLockElection(name) },
+    machine = { null },
     courier = BroadcastCourier(),
     foreground = { _ -> },
     token = { null },

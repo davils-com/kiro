@@ -27,6 +27,7 @@ import com.davils.kiro.application.addon.instance.internal.Verdict
 import com.davils.kiro.application.addon.instance.internal.Welcome
 import com.davils.kiro.application.addon.instance.internal.Wire
 import kotlinx.io.bytestring.ByteString
+import kotlin.uuid.Uuid
 
 internal val REQUEST: ByteString = ByteString(ByteArray(Wire.REQUEST_ID_BYTES) { index -> index.toByte() })
 
@@ -35,7 +36,8 @@ internal fun forwardOf(
     files: List<String> = emptyList(),
     links: List<String> = emptyList(),
     token: String? = null,
-): Forward = Forward(requestId = REQUEST, arguments = arguments, files = files, links = links, token = token)
+    requestId: ByteString = ByteString(Uuid.random().toByteArray()),
+): Forward = Forward(requestId = requestId, arguments = arguments, files = files, links = links, token = token)
 
 internal suspend fun Link.greeted(protocol: Int = Limits.PROTOCOL): Welcome? {
     val _ = send(Wire.encode(Hello(protocol = protocol, version = "1.0.0", processId = MemoryListener.CLIENT)))

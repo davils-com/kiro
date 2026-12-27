@@ -19,11 +19,21 @@ package com.davils.kiro.application.addon.instance.internal
 import com.davils.kiro.application.addon.instance.ForwardRejection
 
 internal sealed interface Handed {
-    object Accepted : Handed
+    val isFinal: Boolean
 
-    class Rejected(val rejection: ForwardRejection) : Handed
+    object Accepted : Handed {
+        override val isFinal: Boolean get() = true
+    }
 
-    class Mismatched(val protocol: Int) : Handed
+    class Rejected(val rejection: ForwardRejection) : Handed {
+        override val isFinal: Boolean get() = rejection != ForwardRejection.RateLimited
+    }
 
-    object Lost : Handed
+    class Mismatched(val protocol: Int) : Handed {
+        override val isFinal: Boolean get() = true
+    }
+
+    object Lost : Handed {
+        override val isFinal: Boolean get() = false
+    }
 }

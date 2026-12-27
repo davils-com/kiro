@@ -18,6 +18,7 @@
 
 package com.davils.kiro.application.addon.instance.internal
 
+import com.davils.katalog.files.Disk
 import com.davils.kiro.application.addon.instance.Limits
 import com.davils.kiro.platform.foreign.windows.Win32System
 import com.davils.kiro.platform.foreign.windows.WindowsSystem
@@ -47,8 +48,10 @@ internal fun platformOf(
     environment: Environment,
     windows: () -> WindowsSystem,
     courier: Courier = KonnectCourier(Dispatchers.IO),
+    machines: Machines = Machines(Disk(Dispatchers.IO)),
 ): InstancePlatform = InstancePlatform(
-    election = { files, _ -> LockElection(files) },
+    election = { installation, _ -> LockElection(installation) },
+    machine = { machines.nameOf(system) },
     courier = courier,
     foreground = foregroundOf(system, windows),
     token = { tokenOf(environment) },

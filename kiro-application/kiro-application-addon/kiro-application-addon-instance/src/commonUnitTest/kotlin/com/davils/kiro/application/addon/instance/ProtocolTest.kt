@@ -26,6 +26,7 @@ import com.davils.kiro.application.addon.instance.fixture.REQUEST
 import com.davils.kiro.application.addon.instance.fixture.Recorder
 import com.davils.kiro.application.addon.instance.fixture.WAIT
 import com.davils.kiro.application.addon.instance.fixture.absolute
+import com.davils.kiro.application.addon.instance.fixture.failure
 import com.davils.kiro.application.addon.instance.fixture.forwardOf
 import com.davils.kiro.application.addon.instance.fixture.frameOf
 import com.davils.kiro.application.addon.instance.fixture.greeted
@@ -87,7 +88,7 @@ private suspend fun Plant.refusedWith(scope: CoroutineScope): String? {
     val failure = refusal.shouldBeInstanceOf<StartFailure.AddonFailed>()
     failure.cause shouldBe HandoffException::class
     val _ = application.stop()
-    return logging.logger.records.firstNotNullOfOrNull { record -> record.fields["failure"]?.run { "$this".trim('"') } }
+    return failure()
 }
 
 class ProtocolTest : FunSpec({
@@ -115,7 +116,8 @@ class ProtocolTest : FunSpec({
             val oversized = ByteString(ByteArray(Limits.MAX_FRAME_BYTES + 1))
             val greeted = plant.raw(scope)
             greeted.greeted()
-            greeted.verdictOf(oversized)?.rejection shouldBe ForwardRejection.TooLarge
+            greeted.verdictOf(oversized) shouldBe null
+            leading.awaitEvent(InstanceEvent.Rejected(ForwardRejection.TooLarge))
             plant.raw(scope).handed(forwardOf(arguments = List(Limits.MAX_ARGUMENTS + 1) { _ -> MINIMIZED })) shouldBe
                 ForwardRejection.TooLarge
             plant.raw(scope).handed(forwardOf(links = List(Limits.MAX_LINKS + 1) { _ -> LINK })) shouldBe

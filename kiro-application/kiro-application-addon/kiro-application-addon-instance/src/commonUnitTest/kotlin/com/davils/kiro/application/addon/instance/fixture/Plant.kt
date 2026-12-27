@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.addon.instance.fixture
 
+import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.katalog.core.FileSystemBuilder
 import com.davils.katalog.core.file.getOrNull
@@ -26,6 +27,7 @@ import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.readText
 import com.davils.katalog.core.writeText
 import com.davils.kiro.application.addon.config.Config
+import com.davils.kiro.application.addon.config.ConfigBuilder
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.instance.Instance
 import com.davils.kiro.application.addon.instance.InstanceBuilder
@@ -44,14 +46,23 @@ import com.davils.kiro.application.core.logging.ApplicationLoggings
 import com.davils.knot.environment.environment
 import com.davils.knot.testing.RecordingFailureSink
 import com.davils.kore.core.version.SemanticVersion
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import com.davils.katalog.core.FileSystem as Files
 
-internal class Plant {
-    private val providers: Map<String, KeptProvider> = SCHEMES.associateWith { _ -> KeptProvider() }
+internal class Plant(
+    val state: KeptProvider = KeptProvider(),
+    private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+) {
+    private val providers: Map<String, KeptProvider> =
+        SCHEMES.associateWith { _ -> KeptProvider() } + mapOf(STATE to state)
     private val allowed: MutableStateFlow<List<Long>> = MutableStateFlow(emptyList())
 
     val logging: RecordingLogging = RecordingLogging()
@@ -59,8 +70,6 @@ internal class Plant {
     val failures: RecordingFailureSink = RecordingFailureSink()
 
     val courier: MemoryCourier = MemoryCourier()
-
-    val state: KeptProvider get() = providers.getValue("state")
 
     val foregrounds: List<Long> get() = allowed.value
 
@@ -78,8 +87,19 @@ internal class Plant {
 
     var custom: InstancePlatform? = null
 
+    var machine: suspend () -> String? = { null }
+
+    var earlier: List<Addon<*, *, *>> = emptyList()
+
+    var later: List<Addon<*, *, *>> = emptyList()
+
+    var stopTimeout: Duration? = null
+
+    var configure: ConfigBuilder.() -> Unit = {}
+
     val platform: InstancePlatform get() = custom ?: InstancePlatform(
-        election = { files, _ -> election?.invoke(files) ?: LockElection(files) },
+        election = { installation, _ -> election?.invoke(installation.files) ?: LockElection(installation) },
+        machine = { machine() },
         courier = courier,
         foreground = { processId -> allowed.update { current -> current + processId } },
         token = { activation },
@@ -125,21 +145,29 @@ internal class Plant {
             start { logging }
         }
         val described = platform
-        return kiro(scope = scope, arguments = arguments) {
+        val before = earlier
+        val after = later
+        val stopping = stopTimeout
+        val time = timeSource
+        return kiro(scope = scope, dispatcher = dispatcher, arguments = arguments) {
             identity {
                 name = NAME
                 version = SemanticVersion(major = 1, minor = 0, patch = 0)
             }
+            telemetry { timeSource = time }
             failure { sinks { sink("recorded", failures) } }
             kaddon {
+                stopping?.let { limit -> timeouts { stop = limit } }
                 install(recording)
                 install(FileSystem) {
                     isStorageMounted = false
                     katalog { mounted(isWritable = false) }
                 }
+                before.forEach { addon -> install(addon) }
                 install(Config) {
                     environment = environment { layer(emptyMap()) }
                     if (isConnected) instance()
+                    configure()
                 }
                 install(Instance) {
                     if (isDescribed) platform = described
@@ -151,6 +179,7 @@ internal class Plant {
                     }
                     describe()
                 }
+                after.forEach { addon -> install(addon) }
             }
         }
     }
@@ -167,10 +196,15 @@ internal class Plant {
     companion object {
         const val NAME: String = "plant"
 
-        private val SCHEMES: List<String> = listOf("config", "state", "system", "policy")
+        private const val STATE: String = "state"
+
+        private val SCHEMES: List<String> = listOf("config", STATE, "system", "policy")
 
         private val SHARED: Set<String> = setOf("system", "policy")
     }
 }
 
 internal val Application.instance: InstanceState get() = checkNotNull(host.addons.find(Instance))
+
+internal fun Plant.failure(): String? =
+    logging.logger.records.firstNotNullOfOrNull { record -> record.fields["failure"]?.run { "$this".trim('"') } }

@@ -42,11 +42,13 @@ private val RELATIVE_NAMES: Set<String> = setOf(".", "..")
 internal class Admission(private val grammar: Grammar, private val schemes: Set<String>, private val bounds: Bounds) {
     fun forwarded(forward: Forward): Decoded<Activation> {
         val files = forward.files.mapNotNull(::fileOf)
-        val problem = problemOf(forward, files)
+        val isAutostart = forward.arguments.firstOrNull() == Limits.AUTOSTART_ARGUMENT
+        val arguments = forward.arguments.drop(1).takeIf { _ -> isAutostart } ?: forward.arguments
+        val problem = problemOf(forward = forward, arguments = arguments, files = files)
         if (problem != null) return Decoded.Refused(problem)
         return activationOf(
-            source = ActivationSource.Forwarded,
-            arguments = forward.arguments,
+            source = ActivationSource.Autostart.takeIf { _ -> isAutostart } ?: ActivationSource.Forwarded,
+            arguments = arguments,
             files = files,
             links = forward.links,
             token = forward.token,
@@ -75,12 +77,12 @@ internal class Admission(private val grammar: Grammar, private val schemes: Set<
             ?: ForwardRejection.DisallowedScheme.takeUnless { _ -> lower in schemes }
     }
 
-    private fun problemOf(forward: Forward, files: List<FilePath>): ForwardRejection? {
-        val isTooLarge = forward.arguments.size > bounds.arguments ||
+    private fun problemOf(forward: Forward, arguments: List<String>, files: List<FilePath>): ForwardRejection? {
+        val isTooLarge = arguments.size > bounds.arguments ||
             forward.files.size > bounds.files ||
             forward.links.size > bounds.links
         return ForwardRejection.TooLarge.takeIf { _ -> isTooLarge }
-            ?: ForwardRejection.UnknownArgument.takeUnless { _ -> grammar.isDeclared(forward.arguments) }
+            ?: ForwardRejection.UnknownArgument.takeUnless { _ -> grammar.isDeclared(arguments) }
             ?: forward.links.firstNotNullOfOrNull(::rejectionOf)
             ?: ForwardRejection.InvalidFile.takeIf { _ -> files.size != forward.files.size }
     }

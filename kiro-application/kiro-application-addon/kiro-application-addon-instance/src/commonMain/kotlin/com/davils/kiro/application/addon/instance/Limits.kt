@@ -134,7 +134,8 @@ public object Limits {
 
     /**
      * The argument with which the autostart of the user starts an application, which makes the activation of its start
-     * one of `Autostart`; it may not be declared.
+     * one of `Autostart`; it may not be declared. The login item of a signed bundle on macOS 13 or later cannot carry
+     * it, so that start is one of `Launch`.
      *
      * @since 1.0.0
      */

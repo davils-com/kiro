@@ -66,7 +66,7 @@ class WireTest : FunSpec({
             token = "t",
         )
         val read = valueOf(Wire.forward(Wire.encode(forward), Bounds())).shouldNotBeNull()
-        read.requestId shouldBe REQUEST
+        read.requestId shouldBe forward.requestId
         read.arguments shouldBe listOf("--a", "ü")
         read.files shouldBe listOf("/f")
         read.links shouldBe listOf("x:y")

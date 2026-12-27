@@ -29,7 +29,9 @@ internal class MemoryLink(
 ) : Link {
     override suspend fun receive(): Received {
         val frame = incoming.receiveCatching().getOrNull() ?: return Received.Closed
-        return Received.TooLarge.takeIf { _ -> frame.size > frameBytes } ?: Received.Frame(frame)
+        val isTooLarge = frame.size > frameBytes
+        if (isTooLarge) close()
+        return Received.TooLarge.takeIf { _ -> isTooLarge } ?: Received.Frame(frame)
     }
 
     override suspend fun send(frame: ByteString): Boolean = outgoing.trySend(frame).isSuccess

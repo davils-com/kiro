@@ -49,6 +49,7 @@ internal class BroadcastLink(
         if (!isOpen) return
         isOpen = false
         val _ = incoming.close()
+        Broadcasts.end(channel, direction, connection)
         onClose()
     }
 

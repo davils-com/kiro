@@ -32,6 +32,8 @@ import com.davils.kore.kheck.log
 import com.davils.kore.kheck.record.LogEventBuilder
 import kotlinx.coroutines.flow.MutableStateFlow
 
+private const val COUNT: String = "count"
+
 private const val OUTCOME: String = "outcome"
 
 private const val REJECTION: String = "rejection"
@@ -68,7 +70,7 @@ internal class InstanceTelemetry(private val context: AddonContext) {
     fun ignored(count: Int) {
         if (count == 0) return
         write(LogLevel.Warn) {
-            field(name = "count", value = count)
+            field(name = COUNT, value = count)
             "The start carried arguments the application does not take, so they were left out"
         }
         emit { InstanceEvent.Ignored(count) }
@@ -89,7 +91,7 @@ internal class InstanceTelemetry(private val context: AddonContext) {
     fun forwarded(count: Int, outcome: ActivationResult) {
         forwards.with(outcome.name).increment()
         write(LogLevel.Info) {
-            field(name = "count", value = count)
+            field(name = COUNT, value = count)
             field(name = OUTCOME, value = outcome.name)
             "A later start handed over to this instance"
         }
@@ -118,6 +120,19 @@ internal class InstanceTelemetry(private val context: AddonContext) {
             "This start handed over to the running instance and ends".takeIf { _ -> isConcluding }
                 ?: "This start handed over to the leading instance"
         }
+    }
+
+    fun waiting() {
+        write(LogLevel.Info) { "The running instance shuts down, so this start waits for it to end" }
+    }
+
+    fun lost(count: Int) {
+        if (count == 0) return
+        write(LogLevel.Error) {
+            field(name = COUNT, value = count)
+            "The application ended or refused before it took handoffs this instance had accepted"
+        }
+        emit { InstanceEvent.Rejected(ForwardRejection.Refused) }
     }
 
     fun duplicate() {

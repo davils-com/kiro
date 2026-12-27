@@ -32,6 +32,8 @@ private const val BYTE_MASK: Int = 0xFF
 
 private const val PARTS: Int = 3
 
+private const val END: String = "-"
+
 private val CONNECTION: Regex = Regex("[0-9a-f-]{1,64}")
 
 private val HEX: Regex = Regex("([0-9a-f]{2})*")
@@ -52,6 +54,10 @@ internal object Broadcasts {
             (byte.toInt() and BYTE_MASK).toString(HEX_RADIX).padStart(HEX_DIGITS, '0')
         }
         posted(channel, "$direction$SEPARATOR$connection$SEPARATOR$hex")
+    }
+
+    fun end(channel: JsAny, direction: String, connection: String) {
+        posted(channel, "$direction$SEPARATOR$connection$SEPARATOR$END")
     }
 
     fun close(channel: JsAny) {

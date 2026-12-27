@@ -16,10 +16,9 @@
 
 package com.davils.kiro.application.addon.instance.internal
 
-import com.davils.katalog.core.FileSystem
-
 internal class InstancePlatform(
-    val election: (files: FileSystem, name: String) -> Election,
+    val election: (installation: Installation, name: String) -> Election,
+    val machine: suspend () -> String?,
     val courier: Courier,
     val foreground: (processId: Long) -> Unit,
     val token: () -> String?,

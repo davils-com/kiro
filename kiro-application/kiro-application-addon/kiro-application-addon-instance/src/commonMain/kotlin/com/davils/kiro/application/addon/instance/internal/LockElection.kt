@@ -27,19 +27,23 @@ import kotlinx.coroutines.withContext
 import kotlinx.io.bytestring.ByteString
 import kotlin.time.Duration
 
-internal class LockElection(private val files: FileSystem) : Election {
+internal class LockElection(private val installation: Installation) : Election {
+    private val files: FileSystem get() = installation.files
+
+    private val places: Places get() = installation.places
+
     override suspend fun elect(): Seat {
         if (!isPrepared()) return Seat.Broken
-        return when (val acquired = files.lock(path = Places.guard, timeout = Duration.ZERO)) {
+        return when (val acquired = files.lock(path = places.guard, timeout = Duration.ZERO)) {
             is FileResult.Success -> held(acquired.value)
             is FileResult.Failure -> seatOf(acquired.failure)
         }
     }
 
     private suspend fun isPrepared(): Boolean {
-        val created = files.createDirectory(Places.directory)
+        val created = files.createDirectory(places.directory)
         if (created is FileResult.Failure) return false
-        val placed = files.write(path = Places.guard, bytes = ByteString(), mode = WriteMode.CreateNew)
+        val placed = files.write(path = places.guard, bytes = ByteString(), mode = WriteMode.CreateNew)
         val failure = (placed as? FileResult.Failure)?.failure
         return failure == null || failure == FileFailure.AlreadyExists
     }

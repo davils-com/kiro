@@ -27,9 +27,10 @@ import com.davils.kiro.application.addon.instance.config.internal.InstanceConnec
 public const val DEFAULT_ENVIRONMENT_PREFIX: String = "INSTANCE"
 
 /**
- * Lets an administrator steer the addon `Instance` through the configuration `instance`, at `config://instance.yaml`
- * with the layers of the addon Config: the defaults, the shared defaults, the text of the user, profiles, the
- * environment and the policy, which wins.
+ * Lets an administrator steer the addon `Instance` through the configuration `instance`, at `config://instance.yaml`,
+ * or at `config://instance/instance.yaml` when the application declares profiles, with the layers of the addon Config:
+ * the defaults, the shared defaults, the text of the user, profiles, the environment and the policy, which wins and
+ * lies at `policy://instance.yaml` or `policy://instance/instance.yaml` by the same rule.
  *
  * ```yaml
  * mode: single
@@ -49,6 +50,9 @@ public const val DEFAULT_ENVIRONMENT_PREFIX: String = "INSTANCE"
  * stricter than the one of `Limits`: `frameBytes` from 1024 to 65536, `arguments` up to 256, `files` up to 64, `links`
  * up to 16 and `forwardsPerSecond` from 1 to 10. Every setting applies when the application starts. A text that is not
  * valid or has an unknown key refuses the start.
+ *
+ * `Instance` has to be installed. It starts before `Config` and reads these settings on its own, so that a later start
+ * hands over before any configuration is opened.
  *
  * @param environmentPrefix the prefix of the environment variables that override the settings, or `null` for none.
  * @throws IllegalStateException if the builder was already built.

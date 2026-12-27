@@ -17,7 +17,7 @@
 package com.davils.kiro.application.addon.instance
 
 /**
- * Whether an application runs once per user and installation or as often as it is started.
+ * Whether an application runs once per user, host and installation or as often as it is started.
  *
  * @since 1.0.0
  */

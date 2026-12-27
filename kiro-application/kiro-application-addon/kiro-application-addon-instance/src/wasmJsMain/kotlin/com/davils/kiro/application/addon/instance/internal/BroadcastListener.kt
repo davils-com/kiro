@@ -35,11 +35,8 @@ internal class BroadcastListener(private val frameBytes: Int) : Listener {
     fun received(message: String) {
         val opened = channel ?: return
         val connection = Broadcasts.connectionOf(message, Broadcasts.TO_LEADER)
-        val incoming = connection?.let { found -> links[found] ?: admitted(opened, found) }
         val parsed = connection?.let { found -> Broadcasts.parse(message, Broadcasts.TO_LEADER, found, frameBytes) }
-        if (incoming != null && parsed != null) {
-            val _ = incoming.trySend(parsed)
-        }
+        if (connection != null && parsed != null) passed(opened, connection, parsed)
     }
 
     override suspend fun accept(): Arrival = arrivals.receiveCatching().getOrNull() ?: Arrival.Closed
@@ -54,6 +51,19 @@ internal class BroadcastListener(private val frameBytes: Int) : Listener {
     }
 
     override fun toString(): String = "BroadcastListener(links=${links.size})"
+
+    private fun passed(opened: JsAny, connection: String, received: Received) {
+        val known = links[connection]
+        val isEnd = received == Received.Closed
+        val incoming = known ?: admitted(opened, connection).takeUnless { _ -> isEnd }
+        if (isEnd) {
+            val _ = known?.close()
+        }
+        if (!isEnd) {
+            val _ = incoming?.trySend(received)
+        }
+        if (!isEnd && incoming == null) Broadcasts.end(opened, Broadcasts.TO_FOLLOWER, connection)
+    }
 
     private fun admitted(opened: JsAny, connection: String): Channel<Received>? {
         if (links.size >= Limits.MAX_CONNECTIONS) return null
