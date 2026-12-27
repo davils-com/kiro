@@ -48,6 +48,7 @@ class SystemPlaybackTest : FunSpec({
             player.settle()
             player.now().failure.shouldBeNull()
             player.play()
+            player.startsAfter(Duration.ZERO)
             val taken = measureTime { player.ends() }
             Films.distance(time = taken, other = 2.seconds) shouldBeLessThan 700.milliseconds
             times.shouldBeSorted()
@@ -55,6 +56,7 @@ class SystemPlaybackTest : FunSpec({
             player.now().position shouldBe player.now().info?.length
             player.seek(1.seconds)
             player.play()
+            player.startsAfter(1.seconds)
             val rest = measureTime { player.ends() }
             Films.distance(time = rest, other = 1.seconds) shouldBeLessThan 700.milliseconds
             watching.cancel()
@@ -66,6 +68,11 @@ class SystemPlaybackTest : FunSpec({
 
         suspend fun VideoPlayer.shown(times: MutableList<Duration>) {
             frame.filterNotNull().collect { frame -> times += frame.time }
+        }
+
+        suspend fun VideoPlayer.startsAfter(place: Duration) {
+            settle()
+            withTimeout(10.seconds) { state.first { now -> now.position > place } }
         }
 
         suspend fun VideoPlayer.ends() {
