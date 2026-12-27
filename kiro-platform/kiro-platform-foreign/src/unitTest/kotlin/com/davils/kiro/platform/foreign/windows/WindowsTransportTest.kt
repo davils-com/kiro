@@ -56,7 +56,7 @@ class WindowsTransportTest : FunSpec({
         enabled = isWindowsSystemTest,
     ) {
         val listener = HeardTransport()
-        val system = Win32System(isNativeAllowed = true)
+        val system = Win32System(isNativeAllowed = true, timeout = 1.minutes)
         val opened = system.window(name = APP, scope = WindowScope.TopLevel) { _, _, _ -> null }
         opened shouldNotBe null
         opened?.use { window ->

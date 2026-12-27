@@ -27,6 +27,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.awaitCancellation
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,6 +44,13 @@ private fun framesOf(reader: MediaFoundationReader): Long {
         frames += taken ?: 0L
     }
     return frames
+}
+
+private fun hearAgain(reader: MediaFoundationReader) {
+    while (true) {
+        val _ = framesOf(reader)
+        reader.seek(Duration.ZERO)
+    }
 }
 
 class MediaFoundationReaderTest : FunSpec({
@@ -72,14 +80,16 @@ class MediaFoundationReaderTest : FunSpec({
 
     test("closing ends a reading that waits for its source").config(enabled = isWindowsSystemTest) {
         val waiting = CountDownLatch(1)
-        val bytes = WaveBytes.of { at ->
-            if (at >= WaveBytes.FRAMES) {
+        val isOpen = AtomicBoolean()
+        val bytes = WaveBytes.of {
+            if (isOpen.get()) {
                 waiting.countDown()
                 awaitCancellation()
             }
         }
         val reader = MediaFoundationReader(bytes = bytes, type = TYPE, isFilm = false)
-        val reading = Thread { val _ = runCatching { framesOf(reader) } }
+        isOpen.set(true)
+        val reading = Thread { val _ = runCatching { hearAgain(reader) } }
         reading.start()
         waiting.await(WAIT, TimeUnit.SECONDS) shouldBe true
         reader.close()
