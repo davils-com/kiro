@@ -81,6 +81,8 @@ public:
 
 private:
     [[nodiscard]] ComPtr<IMFMediaType> chosen() const;
+    [[nodiscard]] UINT32 ownChannels() const;
+    [[nodiscard]] HRESULT go(std::int64_t ticks);
     [[nodiscard]] bool isOther(DWORD flags) const;
     [[nodiscard]] Step first();
     [[nodiscard]] Step read();
@@ -92,7 +94,7 @@ private:
     void requireWhole() const;
 
     Kind kind;
-    DWORD stream;
+    DWORD stream = 0;
     ComPtr<IMFSourceReader> reader;
     ComPtr<IMFMediaType> wish;
     std::mutex lock;

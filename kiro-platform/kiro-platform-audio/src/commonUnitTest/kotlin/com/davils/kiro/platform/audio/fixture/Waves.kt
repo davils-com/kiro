@@ -36,7 +36,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 internal object Waves {
-    private const val MP3: Long = 85L
+    private const val NOBODY: Long = 0x7A6BL
     private const val EMPTY: Int = 16
 
     val format: AudioFormat = AudioFormat(sampleRate = 8_000, channels = 2)
@@ -68,7 +68,7 @@ internal object Waves {
         little(value = 52L, size = Bytes.WORD)
         latin("WAVEfmt ")
         little(value = 16L, size = Bytes.WORD)
-        listOf(MP3, 1L).forEach { value -> little(value = value, size = 2) }
+        listOf(NOBODY, 1L).forEach { value -> little(value = value, size = 2) }
         repeat(2) { little(value = format.sampleRate.toLong(), size = Bytes.WORD) }
         listOf(1L, 0L).forEach { value -> little(value = value, size = 2) }
         latin("data")

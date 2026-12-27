@@ -147,8 +147,11 @@ class SystemCodecTest : FunSpec({
 
     test("a sound that changes its shape ends with a failure").config(enabled = isCodecTest) {
         val file = Sounds.bytesOf("tone.aac") + Sounds.bytesOf("center.aac")
-        val heard = Heard.of(file = file, isAskingSystem = true)
-        (heard.reason in changed) shouldBe true
+        val opened = AudioDecoders(isAskingSystem = true).open(Waves.sourceOf(file))
+        val refused = opened.failureOrNull()?.reason
+        val _ = opened.getOrNull()?.close()
+        val reason = refused ?: Heard.of(file = file, isAskingSystem = true).reason
+        (reason in changed) shouldBe true
     }
 
     test("a codec the system does not know is not supported").config(enabled = isCodecTest) {

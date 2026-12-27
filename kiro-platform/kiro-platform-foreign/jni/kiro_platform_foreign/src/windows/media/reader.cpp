@@ -45,11 +45,6 @@ bool isPresent(LPCWSTR library) {
     return LoadLibraryExW(library, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32) != nullptr;
 }
 
-DWORD streamOf(Kind kind) {
-    return static_cast<DWORD>(kind == Kind::FILM ? MF_SOURCE_READER_FIRST_VIDEO_STREAM
-                                                 : MF_SOURCE_READER_FIRST_AUDIO_STREAM);
-}
-
 bool isMpeg4(IStream* source) {
     constexpr LARGE_INTEGER START{};
     std::array<char, BOX> head{};
@@ -122,8 +117,7 @@ bool isReady() {
     return isStarted;
 }
 
-Reader::Reader(IStream* source, const std::optional<std::wstring>& type, Kind kind)
-    : kind(kind), stream(streamOf(kind)) {
+Reader::Reader(IStream* source, const std::optional<std::wstring>& type, Kind kind) : kind(kind) {
     must(isReady() ? S_OK : MF_E_PLATFORM_NOT_INITIALIZED);
     bool const isBackward = isMpeg4(source);
     must(MFCreateSourceReaderFromByteStream(bytesOf(source, type).Get(), optionsOf(kind).Get(), &reader));
@@ -165,10 +159,8 @@ bool Reader::isPlayable(DWORD candidate) const {
 void Reader::select(bool isBackward) {
     auto const streams = streamsOf(isBackward);
     auto const playable = std::ranges::find_if(streams, [this](DWORD candidate) { return isPlayable(candidate); });
-    if (!streams.empty()) {
-        stream = playable == streams.end() ? streams.front() : *playable;
-    }
-    must(reader->SetStreamSelection(stream, TRUE));
+    must(playable == streams.end() ? MF_E_TOPO_CODEC_NOT_FOUND : S_OK);
+    stream = *playable;
 }
 
 std::int64_t Reader::length() const {
@@ -201,7 +193,22 @@ Sound Reader::listen() {
     kept = first();
     requireWhole();
     sound = soundOf(chosen().Get());
+    if (sound.channels != ownChannels() && SUCCEEDED(go(0))) {
+        kept.reset();
+    }
     return sound;
+}
+
+UINT32 Reader::ownChannels() const {
+    ComPtr<IMFMediaType> type;
+    must(reader->GetNativeMediaType(stream, 0, &type));
+    return MFGetAttributeUINT32(type.Get(), MF_MT_AUDIO_NUM_CHANNELS, sound.channels);
+}
+
+HRESULT Reader::go(std::int64_t ticks) {
+    Variant position;
+    must(InitPropVariantFromInt64(ticks, &position.get()));
+    return reader->SetCurrentPosition(GUID_NULL, position.get());
 }
 
 Pictures Reader::watch(UINT32 width, UINT32 height, UINT32 degrees) {
@@ -219,9 +226,7 @@ Pictures Reader::watch(UINT32 width, UINT32 height, UINT32 degrees) {
 void Reader::seek(std::int64_t ticks) {
     std::scoped_lock const guard(lock);
     requireWhole();
-    Variant position;
-    must(InitPropVariantFromInt64(ticks, &position.get()));
-    must(reader->SetCurrentPosition(GUID_NULL, position.get()));
+    must(go(ticks));
     kept.reset();
 }
 
