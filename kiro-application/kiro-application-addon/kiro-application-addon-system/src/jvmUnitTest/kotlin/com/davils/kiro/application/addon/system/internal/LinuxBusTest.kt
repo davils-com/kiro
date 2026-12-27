@@ -253,8 +253,15 @@ class LinuxBusTest : FunSpec({
                 scheduler.runCurrent()
                 linux.session.callsOf(INHIBIT).size == 1
             }
-            linux.session.reply(linux.session.callsOf(INHIBIT).single()) { string(HANDLE) }
+            val unanswered = linux.session.callsOf(INHIBIT).single()
             linux.bus.isSilent = false
+            val next = async { source.inhibit(Inhibition.Sleep, REASON) }
+            eventually {
+                scheduler.runCurrent()
+                next.isCompleted
+            }
+            next.await() shouldNotBe null
+            linux.session.reply(unanswered) { string(HANDLE) }
             source.inhibit(Inhibition.Sleep, REASON) shouldNotBe null
             linux.session.callsOf(CLOSE).size shouldBe 0
             asking.cancel()
