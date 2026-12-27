@@ -26,7 +26,8 @@ import kotlin.time.Duration.Companion.seconds
 private val ORIGIN_INTERVAL: Duration = 2.seconds
 
 /**
- * Calls [take] with the settings at once, after every change and every two seconds, until the caller is cancelled.
+ * Calls [take] with the settings at once, after every change and every two seconds, until the caller is cancelled. The
+ * first call comes before anything suspends.
  *
  * A policy that comes or goes with the value that already counts changes nothing in the settings, only who decides
  * about them, and [Config.value] does not tell that. What asks [Config.isEnforced] therefore asks it in [take], which
@@ -38,6 +39,7 @@ private val ORIGIN_INTERVAL: Duration = 2.seconds
  */
 @DavilsInternal
 public suspend fun <T : Any> Config<T>.follow(take: (T) -> Unit) {
+    take(value.value)
     value.collectLatest { settings ->
         while (true) {
             take(settings)
