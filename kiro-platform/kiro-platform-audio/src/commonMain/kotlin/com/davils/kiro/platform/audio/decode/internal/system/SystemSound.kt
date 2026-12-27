@@ -27,6 +27,9 @@ import com.davils.kiro.platform.audio.decode.internal.ogg.OggStream
 import com.davils.kiro.platform.audio.source.MediaKind
 import com.davils.kiro.platform.audio.source.MediaReader
 import com.davils.kiro.platform.audio.tag.AudioTags
+import com.davils.kiro.platform.audio.tag.internal.Mp4Cut
+import com.davils.kiro.platform.audio.tag.internal.Mp4Facts
+import com.davils.kiro.platform.audio.tag.internal.Mp4Fragments
 import com.davils.kiro.platform.audio.tag.internal.Mp4Tags
 import com.davils.kiro.platform.audio.tag.internal.VorbisTexts
 import com.davils.kore.core.annotation.DavilsInternal
@@ -42,9 +45,16 @@ internal class SystemSound private constructor(
     val container: AudioContainer,
     val codec: AudioCodec?,
     val tags: AudioTags,
+    val cut: Mp4Cut?,
+    private val fragments: Mp4Fragments?,
 ) {
+    fun lengthOf(told: Duration?): Duration? {
+        val own = told?.takeIf { time -> fragments == null && time.isPositive() }
+        return own ?: fragments?.length
+    }
+
     fun framesOf(length: Duration?, format: AudioFormat): Long? {
-        val isExact = container != AudioContainer.Other
+        val isExact = container != AudioContainer.Other && fragments == null
         val seconds = length?.toDouble(DurationUnit.SECONDS) ?: 0.0
         val frames = round(seconds * format.sampleRate).toLong()
         return frames.takeIf { count -> isExact && count > 0L }
@@ -73,14 +83,16 @@ internal class SystemSound private constructor(
 
         private suspend fun other(feed: ByteFeed, reader: MediaReader, size: Long, kind: MediaKind): SystemSound {
             val isMp4 = feed.array.latin(index = feed.offset + NAME, size = NAME) == "ftyp"
-            val [tags, codec] = Mp4Tags.takeIf { isMp4 }?.of(feed) ?: (AudioTags.None to null)
+            val facts = Mp4Tags.takeIf { isMp4 }?.of(feed) ?: Mp4Facts.None
             return SystemSound(
                 reader = reader,
                 size = size,
                 kind = kind,
                 container = AudioContainer.Mp4.takeIf { isMp4 } ?: AudioContainer.Other,
-                codec = codec ?: AudioCodec.Aac.takeIf { kind == MediaKind.Adts },
-                tags = tags,
+                codec = facts.codec ?: AudioCodec.Aac.takeIf { kind == MediaKind.Adts },
+                tags = facts.tags,
+                cut = facts.cut,
+                fragments = facts.fragments,
             )
         }
 
@@ -98,6 +110,8 @@ internal class SystemSound private constructor(
                 container = AudioContainer.Ogg,
                 codec = codec,
                 tags = tags ?: AudioTags.None,
+                cut = null,
+                fragments = null,
             )
         }
 

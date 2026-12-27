@@ -40,9 +40,9 @@ import kotlinx.io.bytestring.ByteString
  *
  * The factories of the application come first. Then Kiro reads WAV, AIFF, FLAC, MP3 and Ogg Vorbis with decoders of its
  * own, written in Kotlin, which a damaged or hostile file cannot make write past a buffer. For the other kinds of files
- * it knows, such as those with AAC, ALAC or Opus, it asks the operating system or the browser. Their decoders are
- * native code Kiro cannot check, so an application that opens files of strangers may leave them out. A file of no
- * known kind never reaches them.
+ * it knows, such as those with AAC, ALAC or Opus, it asks the operating system or the browser; Windows opens no Ogg
+ * file, so Opus is unsupported there. Their decoders are native code Kiro cannot check, so an application that opens
+ * files of strangers may leave them out. A file of no known kind never reaches them.
  *
  * @property factories the formats the application adds, asked in their order.
  * @property isAskingSystem whether the operating system reads what Kiro cannot.

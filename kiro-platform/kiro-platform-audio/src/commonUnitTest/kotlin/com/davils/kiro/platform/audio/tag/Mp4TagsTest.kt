@@ -21,6 +21,7 @@ import com.davils.kiro.platform.audio.decode.internal.ByteFeed
 import com.davils.kiro.platform.audio.fixture.Bytes
 import com.davils.kiro.platform.audio.fixture.Waves
 import com.davils.kiro.platform.audio.fixture.bytes
+import com.davils.kiro.platform.audio.tag.internal.Mp4Facts
 import com.davils.kiro.platform.audio.tag.internal.Mp4Tags
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -34,7 +35,7 @@ class Mp4TagsTest : FunSpec({
             item(name = DISC, kind = 0, data = byteArrayOf(0, 0, 0, 1, 0, 0)) +
             item(name = COVER, kind = 14, data = byteArrayOf(1, 2)) +
             free(name = "replaygain_track_gain", value = "-3.0 dB")
-        val [tags, _] = read(movie(items))
+        val tags = read(movie(items)).tags
         tags[AudioTag.Title] shouldBe "Title"
         tags[AudioTag.Artist] shouldBe "Artist"
         tags[AudioTag.Track] shouldBe "3/9"
@@ -49,17 +50,17 @@ class Mp4TagsTest : FunSpec({
             Bytes.box(TITLE, ByteArray(0)) +
             Bytes.box(FREE, Bytes.box(DATA, ByteArray(2 * Bytes.WORD))) +
             item(name = COVER, kind = 13, data = byteArrayOf(1))
-        val [tags, _] = read(movie(items))
+        val tags = read(movie(items)).tags
         tags.texts shouldBe emptyMap()
         tags.cover?.type shouldBe "image/jpeg"
     }
 
     test("the codec is the one of the first sound") {
-        read(movie(ByteArray(0), track("avc1"), track("mp4a"))).second shouldBe AudioCodec.Aac
-        read(movie(ByteArray(0), track("alac"))).second shouldBe AudioCodec.Alac
-        read(movie(ByteArray(0), track("none"))).second shouldBe null
-        read(movie(ByteArray(0), Bytes.box("trak", ByteArray(0)))).second shouldBe null
-        read(Bytes.box(MOVIE, tabled(ByteArray(Bytes.WORD)))).second shouldBe null
+        read(movie(ByteArray(0), track("avc1"), track("mp4a"))).codec shouldBe AudioCodec.Aac
+        read(movie(ByteArray(0), track("alac"))).codec shouldBe AudioCodec.Alac
+        read(movie(ByteArray(0), track("none"))).codec shouldBe null
+        read(movie(ByteArray(0), Bytes.box("trak", ByteArray(0)))).codec shouldBe null
+        read(Bytes.box(MOVIE, tabled(ByteArray(Bytes.WORD)))).codec shouldBe null
     }
 
     test("a box with a long size is passed over") {
@@ -69,11 +70,10 @@ class Mp4TagsTest : FunSpec({
             big(value = 20L, size = Long.SIZE_BYTES)
             skip(Bytes.WORD)
         }
-        read(long + movie(text(name = TITLE, value = "A"))).first[AudioTag.Title] shouldBe "A"
+        read(long + movie(text(name = TITLE, value = "A"))).tags[AudioTag.Title] shouldBe "A"
     }
 
     test("a file without a description, or with a broken box, has no texts") {
-        val nothing = AudioTags.None to null
         val short = bytes {
             big(value = 2L, size = Bytes.WORD)
             latin(MOVIE)
@@ -83,10 +83,17 @@ class Mp4TagsTest : FunSpec({
             big(value = 3L, size = Bytes.WORD)
             skip(MORE)
         }
-        read(Bytes.box(SOUND, ByteArray(MORE))) shouldBe nothing
-        read(short) shouldBe nothing
-        read(Bytes.box(MOVIE, inner)) shouldBe nothing
-        read(Bytes.box(MOVIE, ByteArray(MORE))) shouldBe nothing
+        val broken = listOf(
+            Bytes.box(SOUND, ByteArray(MORE)),
+            short,
+            Bytes.box(MOVIE, inner),
+            Bytes.box(MOVIE, ByteArray(MORE)),
+        )
+        broken.map { file -> read(file) }.forEach { facts ->
+            facts.tags shouldBe AudioTags.None
+            facts.codec shouldBe null
+            facts.cut shouldBe null
+        }
     }
 }) {
     private companion object {
@@ -128,7 +135,7 @@ class Mp4TagsTest : FunSpec({
             return Bytes.box(MOVIE, tracks.fold(ByteArray(0)) { all, track -> all + track } + Bytes.box("udta", meta))
         }
 
-        suspend fun read(file: ByteArray): Pair<AudioTags, AudioCodec?> {
+        suspend fun read(file: ByteArray): Mp4Facts {
             val source = Waves.sourceOf(file)
             return source.open().use { reader -> Mp4Tags.of(ByteFeed(reader)) }
         }

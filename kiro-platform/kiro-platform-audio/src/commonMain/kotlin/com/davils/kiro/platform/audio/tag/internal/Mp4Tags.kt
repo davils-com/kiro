@@ -27,53 +27,44 @@ import com.davils.kiro.platform.audio.tag.AudioTags
 import kotlinx.io.bytestring.ByteString
 
 internal class Mp4Tags private constructor(private val bytes: ByteArray) {
+    private val boxes = Mp4Boxes(bytes)
     private val texts = TagTexts()
+    private var gapless = ""
+
+    private fun facts(): Mp4Facts {
+        val tags = read()
+        val sound = sound()
+        val cut = sound?.let { track -> Mp4Cuts(boxes = boxes, gapless = gapless).of(track) }
+        val codec = codecs[sound?.let(::sampleOf)]
+        val fragments = Mp4Fragments.of(boxes = boxes, sound = sound)
+        return Mp4Facts(tags = tags, codec = codec, cut = cut, fragments = fragments)
+    }
 
     private fun read(): AudioTags {
-        val user = child(start = 0, end = bytes.size, name = "udta")
-        val meta = user?.let { box -> child(start = box.first, end = box.last + 1, name = "meta") }
-        val list = meta?.let { box -> child(start = box.first + WORD, end = box.last + 1, name = "ilst") }
-        list?.let { box -> each(start = box.first, end = box.last + 1, action = ::item) }
+        val user = boxes.child(start = 0, end = bytes.size, name = "udta")
+        val meta = user?.let { box -> boxes.child(start = box.first, end = box.last + 1, name = "meta") }
+        val list = meta?.let { box -> boxes.child(start = box.first + WORD, end = box.last + 1, name = "ilst") }
+        list?.let { box -> boxes.each(start = box.first, end = box.last + 1, action = ::item) }
         return texts.build()
     }
 
-    private fun codec(): AudioCodec? {
-        var found: AudioCodec? = null
-        each(start = 0, end = bytes.size) { name, range ->
+    private fun sound(): IntRange? {
+        var found: IntRange? = null
+        boxes.each(start = 0, end = bytes.size) { name, range ->
             val sample = sampleOf(range).takeIf { name == "trak" }
-            found = found ?: codecs[sample]
+            if (found == null && sample in codecs) found = range
         }
         return found
     }
 
     private fun sampleOf(track: IntRange): String? {
-        val table = path.fold(track) { range: IntRange?, name ->
-            range?.let { box -> child(start = box.first, end = box.last + 1, name = name) }
-        }
+        val table = boxes.inside(track, "mdia", "minf", "stbl", "stsd")
         val start = table?.run { (first + HEAD + WORD).takeIf { at -> at + WORD <= last + 1 } }
         return start?.let { at -> bytes.latin(index = at, size = WORD) }
     }
 
-    private fun child(start: Int, end: Int, name: String): IntRange? {
-        var found: IntRange? = null
-        each(start = start, end = end) { box, range -> if (box == name && found == null) found = range }
-        return found
-    }
-
-    private fun each(start: Int, end: Int, action: (String, IntRange) -> Unit) {
-        var at = start
-        var count = 0
-        while (at + HEAD <= end && count < Limits.CHUNKS) {
-            val size = bytes.big(index = at, size = WORD)
-            if (size < HEAD || size > end - at) return
-            action(bytes.latin(index = at + WORD, size = WORD), at + HEAD..<at + size.toInt())
-            at += size.toInt()
-            count++
-        }
-    }
-
     private fun item(name: String, range: IntRange) {
-        val data = child(start = range.first, end = range.last + 1, name = "data")
+        val data = boxes.child(start = range.first, end = range.last + 1, name = "data")
         val isWhole = data != null && data.last + 1 - data.first >= HEAD
         if (!isWhole) return
         val kind = bytes.big(index = data.first, size = WORD).toInt()
@@ -102,10 +93,12 @@ internal class Mp4Tags private constructor(private val bytes: ByteArray) {
     }
 
     private fun free(range: IntRange, start: Int, end: Int) {
-        val name = child(start = range.first, end = range.last + 1, name = "name") ?: return
+        val name = boxes.child(start = range.first, end = range.last + 1, name = "name") ?: return
         val from = minOf(a = name.first + WORD, b = name.last + 1)
         val key = bytes.decodeToString(startIndex = from, endIndex = name.last + 1)
-        texts.addNamed(name = key, text = bytes.decodeToString(startIndex = start, endIndex = end))
+        val text = bytes.decodeToString(startIndex = start, endIndex = end)
+        if (key == GAPLESS) gapless = text.take(Limits.TEXT)
+        texts.addNamed(name = key, text = text)
     }
 
     companion object {
@@ -114,9 +107,7 @@ internal class Mp4Tags private constructor(private val bytes: ByteArray) {
         private const val LONG_HEAD: Int = 16
         private const val NUMBERS: Int = 6
         private const val PNG: Int = 14
-
-        private val NOTHING: Pair<AudioTags, AudioCodec?> = AudioTags.None to null
-        private val path: List<String> = listOf("mdia", "minf", "stbl", "stsd")
+        private const val GAPLESS: String = "iTunSMPB"
 
         private val codecs: Map<String, AudioCodec> = mapOf(
             "mp4a" to AudioCodec.Aac,
@@ -137,7 +128,7 @@ internal class Mp4Tags private constructor(private val bytes: ByteArray) {
             "\u00A9cmt" to AudioTag.Comment,
         )
 
-        suspend fun of(feed: ByteFeed): Pair<AudioTags, AudioCodec?> {
+        suspend fun of(feed: ByteFeed): Mp4Facts {
             var found: Mp4Tags? = null
             var count = 0
             while (found == null && count < Limits.CHUNKS && feed.fill(LONG_HEAD)) {
@@ -145,7 +136,7 @@ internal class Mp4Tags private constructor(private val bytes: ByteArray) {
                 val isLong = head.big(index = 0, size = WORD) == 1L
                 val size = head.big(index = 0, size = WORD).takeUnless { isLong } ?: head.big(index = HEAD, size = HEAD)
                 val headSize = LONG_HEAD.takeIf { isLong } ?: HEAD
-                if (size < headSize) return NOTHING
+                if (size < headSize) return Mp4Facts.None
                 val isFound = head.latin(index = WORD, size = WORD) == "moov" && size <= Limits.TAG
                 if (isFound) {
                     feed.skip(headSize)
@@ -154,7 +145,7 @@ internal class Mp4Tags private constructor(private val bytes: ByteArray) {
                 feed.moveTo(feed.position.takeIf { isFound } ?: (feed.position + size))
                 count++
             }
-            return found?.let { file -> file.read() to file.codec() } ?: NOTHING
+            return found?.facts() ?: Mp4Facts.None
         }
     }
 }
