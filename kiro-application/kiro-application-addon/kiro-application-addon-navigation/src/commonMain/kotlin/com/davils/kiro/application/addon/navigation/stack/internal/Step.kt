@@ -17,6 +17,8 @@
 package com.davils.kiro.application.addon.navigation.stack.internal
 
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
+import com.davils.kiro.application.addon.navigation.stack.BackStack
+import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 
 internal class Step(
@@ -27,4 +29,5 @@ internal class Step(
     val forward: List<Target> = emptyList(),
     val isExempt: Boolean = false,
     val isForced: Boolean = false,
+    val onShown: (before: BackStack, entry: Entry) -> Unit = { _, _ -> },
 )

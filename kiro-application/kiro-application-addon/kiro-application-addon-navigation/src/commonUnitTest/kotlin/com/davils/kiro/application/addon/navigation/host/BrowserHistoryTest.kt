@@ -32,9 +32,12 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.host.internal.BrowserHistory
 import com.davils.kiro.application.addon.navigation.host.internal.HistoryEvent
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
+import com.davils.kiro.application.addon.navigation.stack.Launch
 import com.davils.kiro.application.addon.navigation.stack.navigate
+import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -45,6 +48,8 @@ private const val SERVER: String = "/servers/3"
 
 private const val BASE: String = "/console"
 
+private const val TWO: String = "/servers/2"
+
 private const val SEVEN: String = "/servers/7"
 
 private const val FIVE: String = "$BASE/servers/5"
@@ -52,6 +57,9 @@ private const val FIVE: String = "$BASE/servers/5"
 private const val ROOT: String = "$BASE/"
 
 private const val STEPS: Int = 3
+
+private suspend fun WindowHandle.replace(route: ServerRoute): Boolean =
+    pages.navigate(ServerPage, route) { launch = Launch.Replace }.isSuccess
 
 class BrowserHistoryTest : FunSpec({
     coroutineTestScope = true
@@ -117,7 +125,72 @@ class BrowserHistoryTest : FunSpec({
                 browser.awaitStep("/")
                 browser.stuck.value = false
                 val _ = pages.navigate(ServerPage, ServerRoute(id = 2)) {}
-                browser.awaitStep("/servers/2")
+                browser.awaitStep(TWO)
+            }
+        }
+
+        test("adds the pages it could not write once the browser takes changes again") {
+            browsing("/") {
+                browser.awaitVisits(Visit(marker = 0, url = "/"))
+                val pages = window.pages
+                browser.capacity.value = 0
+                for (id in 1..2) {
+                    pages.navigate(ServerPage, ServerRoute(id = id.toLong())).isSuccess shouldBe true
+                    testCoroutineScheduler.runCurrent()
+                }
+                browser.visits.value shouldBe listOf(Visit(marker = 0, url = "/"))
+                window.routes() shouldBe listOf(HomeRoute, ServerRoute(id = 1), ServerRoute(id = 2))
+                browser.capacity.value = Int.MAX_VALUE
+                browser.awaitVisits(
+                    Visit(marker = 0, url = "/"),
+                    Visit(marker = 1, url = "/servers/1"),
+                    Visit(marker = 2, url = TWO),
+                )
+                browser.back()
+                window.pages.stack.awaiting { stack -> stack.top?.route == ServerRoute(id = 1) }
+            }
+        }
+
+        test("writes the last address of quick changes once the browser takes changes again") {
+            browsing(SERVER) {
+                browser.awaitVisits(Visit(marker = 0, url = SERVER))
+                browser.capacity.value = STEPS
+                for (id in 1..STEPS * 2) {
+                    window.replace(ServerRoute(id = id.toLong())) shouldBe true
+                    testCoroutineScheduler.runCurrent()
+                }
+                browser.visits.value shouldBe listOf(Visit(marker = 0, url = "/servers/$STEPS"))
+                browser.capacity.value = Int.MAX_VALUE
+                browser.awaitVisits(Visit(marker = 0, url = "/servers/${STEPS * 2}"))
+            }
+        }
+
+        test("leads back to the page whose address the browser shows, also after a refusal") {
+            browsing(SERVER) {
+                browser.awaitVisits(Visit(marker = 0, url = SERVER))
+                browser.capacity.value = 0
+                window.replace(ServerRoute(id = 9)) shouldBe true
+                testCoroutineScheduler.runCurrent()
+                browser.capacity.value = Int.MAX_VALUE
+                browser.arrive(SEVEN)
+                window.pages.stack.awaiting { stack -> stack.top?.route == ServerRoute(id = 7) }
+                browser.back()
+                window.pages.stack.awaiting { stack -> stack.top?.route == ServerRoute(id = 3) }
+                browser.visit.url shouldBe SERVER
+            }
+        }
+
+        test("steps back once the browser takes changes again") {
+            browsing("/") {
+                browser.awaitVisits(Visit(marker = 0, url = "/"))
+                val _ = window.pages.navigate(ServerPage, ServerRoute(id = 1)) {}
+                browser.position.awaiting { found -> found == 1 }
+                browser.capacity.value = 0
+                window.pages.back().isSuccess shouldBe true
+                testCoroutineScheduler.runCurrent()
+                browser.position.value shouldBe 1
+                browser.capacity.value = Int.MAX_VALUE
+                browser.position.awaiting { found -> found == 0 }
             }
         }
 
@@ -132,7 +205,7 @@ class BrowserHistoryTest : FunSpec({
                 browser.awaitVisits(
                     Visit(marker = 0, url = "/"),
                     Visit(marker = 1, url = "/servers/1"),
-                    Visit(marker = 2, url = "/servers/2"),
+                    Visit(marker = 2, url = TWO),
                 )
                 browser.back()
                 window.pages.stack.awaiting { stack -> stack.top?.route == ServerRoute(id = 1) }
@@ -235,7 +308,7 @@ class BrowserHistoryTest : FunSpec({
                 browser.awaitVisits(Visit(marker = 1, url = ROOT), Visit(marker = 2, url = FIVE))
                 window.routes() shouldBe listOf(HomeRoute)
                 browser.visits.value = browser.visits.value + Visit(marker = 4, url = "$BASE/servers/6")
-                browser.go(2)
+                browser.move(2)
                 window.pages.stack.awaiting { stack -> stack.top?.route == ServerRoute(id = 6) }
                 browser.awaitVisits(
                     Visit(marker = 1, url = ROOT),
@@ -288,6 +361,7 @@ class BrowserHistoryTest : FunSpec({
                 history.toString() shouldBe "BrowserHistory(${window.id}, position=0)"
                 history.toString() shouldNotContain "123456"
                 HistoryEvent.Changed.toString() shouldBe "Changed"
+                HistoryEvent.Retried.toString() shouldBe "Retried"
                 HistoryEvent.Popped(marker = 1).toString() shouldBe "Popped(1)"
                 HistoryEvent.Popped(marker = null).toString() shouldBe "Popped(none)"
             }

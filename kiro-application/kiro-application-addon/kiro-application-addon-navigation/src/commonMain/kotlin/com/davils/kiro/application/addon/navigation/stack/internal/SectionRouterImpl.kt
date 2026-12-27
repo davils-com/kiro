@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.asStateFlow
 internal class SectionRouterImpl(private val routers: List<Pair<Section, PageRouterImpl>>) : SectionRouter {
     private val chosen: MutableStateFlow<Section> = MutableStateFlow(routers.first().first)
 
+    val nested: List<PageRouterImpl> get() = routers.map { [_, router] -> router }
+
     override val sections: List<Section> = routers.map { [section, _] -> section }.immutableList()
 
     override val selected: StateFlow<Section> = chosen.asStateFlow()

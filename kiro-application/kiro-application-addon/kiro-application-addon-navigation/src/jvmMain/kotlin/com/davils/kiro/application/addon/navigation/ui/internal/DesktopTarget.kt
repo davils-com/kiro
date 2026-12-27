@@ -20,8 +20,6 @@ import com.davils.katalog.files.FilePath
 import com.davils.kiro.application.addon.instance.Handoff
 import com.davils.kiro.application.addon.instance.InstanceState
 import com.davils.kiro.application.addon.navigation.host.internal.linkTextOf
-import com.davils.kore.core.failure.isolated
-import java.net.URI
 
 internal class DesktopTarget(
     private val session: DesktopSessionImpl,
@@ -33,8 +31,7 @@ internal class DesktopTarget(
     override fun allows(link: String): Boolean = instance()?.isAllowed(link) ?: true
 
     override suspend fun link(link: String) {
-        val text = isolated { linkTextOf(URI(link)) }.getOrNull() ?: return
-        val result = session.router.links.open(text = text, target = actions.linkTarget)
+        val result = session.router.links.open(text = linkTextOf(link), target = actions.linkTarget)
         session.call(name = "link") { actions.onLink(this, result) }
     }
 

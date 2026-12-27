@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kiro.application.addon.navigation.bench.BACK
 import com.davils.kiro.application.addon.navigation.bench.HOME_PAGE
 import com.davils.kiro.application.addon.navigation.bench.HomeRoute
@@ -37,6 +38,9 @@ import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
+import com.davils.kiro.application.addon.navigation.bench.waitForGone
+import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.testing.FakeWindowHandle
 import com.davils.kiro.application.testing.RecordingPageRouter
 import com.davils.kiro.ui.components.text.Text
@@ -44,6 +48,19 @@ import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import kotlinx.coroutines.flow.MutableStateFlow
+
+private const val LOCKED: String = "Locked"
+
+private const val SERVER_SIX: String = "Server 6"
+
+private const val PAGES: Long = 6L
+
+private val LockPage: Destination<LockRoute, Unit> = destination(id = "lock", path = "lock") {
+    content { _ -> Text("Lock page") }
+    decode { LockRoute }
+    title { _ -> LOCKED }
+}
 
 private val Labelled = Shell {
     Column {
@@ -104,6 +121,36 @@ class ShellTest : FunSpec({
                 waitFor("Server page 1")
                 waitFor("Server 1")
                 bench.routes() shouldBe listOf(HomeRoute, ServerRoute(id = 1))
+            }
+        }
+    }
+
+    context("a shell of a window that a condition holds") {
+        test("shows nothing of the pages under the page of the condition until it ends") {
+            val locked = MutableStateFlow(false)
+            val navigation: NavigationBuilder.() -> Unit = {
+                menuNavigation()
+                destinations(LockPage)
+                redirectWhen(condition = locked, to = LockRoute)
+            }
+            benchUiTest(navigation = navigation) { bench ->
+                setContent {
+                    Themed {
+                        WindowContent(router = bench.router, window = bench.window, shell = SidebarShell(Primary))
+                    }
+                }
+                bench.openServers(count = PAGES)
+                waitFor(SERVER_SIX)
+                locked.value = true
+                waitFor(LOCKED)
+                waitForGone(SERVER_ONE)
+                onNodeWithText(SERVER_SIX).assertDoesNotExist()
+                onNodeWithText(HOME_PAGE).assertDoesNotExist()
+                onNodeWithContentDescription("Earlier pages").assertDoesNotExist()
+                locked.value = false
+                waitFor(SERVER_SIX)
+                waitFor(SERVER_ONE)
+                onNodeWithContentDescription("Earlier pages").assertExists()
             }
         }
     }

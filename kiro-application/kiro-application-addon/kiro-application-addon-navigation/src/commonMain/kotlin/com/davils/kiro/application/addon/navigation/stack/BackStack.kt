@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
+import com.davils.kore.core.principal.Principal
 
 /**
  * The entries of a [PageRouter], bottom first, and what going forward would open again.
@@ -31,7 +32,11 @@ import com.davils.kore.core.collection.immutableList
  *
  * @since 1.0.0
  */
-public class BackStack internal constructor(entries: List<Entry>, internal val forwardTargets: List<Target>) {
+public class BackStack internal constructor(
+    entries: List<Entry>,
+    internal val forwardTargets: List<Target>,
+    internal val owner: Principal? = null,
+) {
     /**
      * The entries, the bottom first and the top last.
      *

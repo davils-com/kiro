@@ -85,6 +85,14 @@ public object Limits {
     public const val MAX_WINDOWS: Int = 32
 
     /**
+     * The most openings of windows that wait behind another one of the same kind; one more is refused at once with
+     * `Busy`.
+     *
+     * @since 1.0.0
+     */
+    public const val MAX_WAITING_OPENINGS: Int = 32
+
+    /**
      * The most destinations one navigation knows.
      *
      * @since 1.0.0

@@ -28,14 +28,22 @@ internal external fun locationOf(): String
 )
 internal external fun markerOf(): Int
 
-@JsFun("(marker, url) => window.history.pushState({ kiroNavigation: marker }, '', url)")
-internal external fun pushState(marker: Int, url: String)
+@JsFun(
+    "(marker, url) => { try { window.history.pushState({ kiroNavigation: marker }, '', url); " +
+        "return window.history.state?.kiroNavigation === marker " +
+        "&& window.location.href === new URL(url, document.baseURI).href; } catch { return false; } }",
+)
+internal external fun pushState(marker: Int, url: String): Boolean
 
-@JsFun("(marker, url) => window.history.replaceState({ kiroNavigation: marker }, '', url)")
-internal external fun replaceState(marker: Int, url: String)
+@JsFun(
+    "(marker, url) => { try { window.history.replaceState({ kiroNavigation: marker }, '', url); " +
+        "return window.history.state?.kiroNavigation === marker " +
+        "&& window.location.href === new URL(url, document.baseURI).href; } catch { return false; } }",
+)
+internal external fun replaceState(marker: Int, url: String): Boolean
 
-@JsFun("(delta) => window.history.go(delta)")
-internal external fun goBy(delta: Int)
+@JsFun("(delta) => { try { window.history.go(delta); return true; } catch { return false; } }")
+internal external fun goBy(delta: Int): Boolean
 
 @JsFun("(text) => { document.title = text; }")
 internal external fun setTitle(text: String)

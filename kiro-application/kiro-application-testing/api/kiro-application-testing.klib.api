@@ -216,6 +216,8 @@ final class com.davils.kiro.application.testing/RecordingPageRouter : com.davils
         final fun <get-calls>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kiro.application.testing/PageCall>> // com.davils.kiro.application.testing/RecordingPageRouter.calls.<get-calls>|<get-calls>(){}[0]
     final val confirmation // com.davils.kiro.application.testing/RecordingPageRouter.confirmation|{}confirmation[0]
         final fun <get-confirmation>(): com.davils.kiro.application.addon.navigation.guard/LeaveConfirmation // com.davils.kiro.application.testing/RecordingPageRouter.confirmation.<get-confirmation>|<get-confirmation>(){}[0]
+    final val hold // com.davils.kiro.application.testing/RecordingPageRouter.hold|{}hold[0]
+        final fun <get-hold>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.navigation.stack/PageHold?> // com.davils.kiro.application.testing/RecordingPageRouter.hold.<get-hold>|<get-hold>(){}[0]
     final val stack // com.davils.kiro.application.testing/RecordingPageRouter.stack|{}stack[0]
         final fun <get-stack>(): kotlinx.coroutines.flow/StateFlow<com.davils.kiro.application.addon.navigation.stack/BackStack> // com.davils.kiro.application.testing/RecordingPageRouter.stack.<get-stack>|<get-stack>(){}[0]
 

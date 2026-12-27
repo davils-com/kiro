@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.navigation.stack.internal
 
 import com.davils.kiro.application.addon.navigation.Limits
@@ -23,26 +25,32 @@ import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.guard.NavigationRequest
 import com.davils.kiro.application.addon.navigation.guard.RouteGuard
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
-import com.davils.kore.core.failure.attempted
+import com.davils.kiro.application.core.patience.Patience
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
-import kotlinx.coroutines.withTimeoutOrNull
 
 internal class RouteGuards(private val environment: RouterEnvironment) {
-    suspend fun admit(target: Target, kind: NavigationKind, from: Entry?): Outcome<Admitted, NavigationResult> =
-        admitted(attempt = Attempt(target = target, kind = kind, from = from, hops = 0, origin = null))
+    suspend fun admit(wish: Wish, kind: NavigationKind, from: Entry?): Outcome<Admitted, NavigationResult> {
+        val attempt = Attempt(target = wish.target, kind = kind, from = from, hops = 0, origin = null)
+        return when (val outcome = admitted(attempt)) {
+            is Outcome.Failure -> outcome
+            is Outcome.Success -> Outcome.Success(startedOf(admitted = outcome.value, wish = wish, kind = kind))
+        }
+    }
 
     suspend fun admitAll(
-        targets: List<Target>,
+        wishes: List<Wish>,
         from: Entry?,
         kind: NavigationKind,
     ): Outcome<List<Admitted>, NavigationResult> {
-        val admitted = ArrayList<Admitted>(targets.size)
-        targets.forEach { target ->
-            when (val outcome = admit(target = target, kind = kind, from = from)) {
+        val admitted = ArrayList<Admitted>(wishes.size)
+        wishes.forEach { wish ->
+            when (val outcome = admit(wish = wish, kind = kind, from = from)) {
                 is Outcome.Failure -> return outcome
                 is Outcome.Success -> admitted += outcome.value
             }
@@ -51,13 +59,13 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
     }
 
     suspend fun admitPrefix(
-        targets: List<Target>,
+        wishes: List<Wish>,
         from: Entry?,
         kind: NavigationKind,
     ): Outcome<List<Admitted>, NavigationResult> {
-        val admitted = ArrayList<Admitted>(targets.size)
-        targets.forEach { target ->
-            when (val outcome = admit(target = target, kind = kind, from = from)) {
+        val admitted = ArrayList<Admitted>(wishes.size)
+        wishes.forEach { wish ->
+            when (val outcome = admit(wish = wish, kind = kind, from = from)) {
                 is Outcome.Failure -> return outcome.takeIf { admitted.isEmpty() } ?: Outcome.Success(admitted)
                 is Outcome.Success -> admitted += outcome.value
             }
@@ -65,18 +73,45 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
         return Outcome.Success(admitted)
     }
 
-    private suspend fun admitted(attempt: Attempt): Outcome<Admitted, NavigationResult> {
-        val request = NavigationRequest(
-            from = attempt.from,
-            to = attempt.target.route,
-            destination = attempt.target.destination,
-            kind = attempt.kind,
+    private suspend fun startedOf(admitted: Admitted, wish: Wish, kind: NavigationKind): Admitted {
+        val target = admitted.target
+        val starts = target.destination.sections.map { section ->
+            startOf(wish = Wish(target = section.target, isExempt = wish.isExempt), kind = kind)
+        }
+        return Admitted(
+            target = target,
+            redirectedFrom = admitted.redirectedFrom,
+            isExempt = wish.isExempt,
+            starts = starts,
         )
-        return when (val decision = decisionOf(request)) {
+    }
+
+    private suspend fun startOf(wish: Wish, kind: NavigationKind): Target? {
+        val attempt = Attempt(target = wish.target, kind = kind, from = null, hops = 0, origin = null)
+        return when (val outcome = admitted(attempt)) {
+            is Outcome.Failure -> {
+                environment.observer.settled(request = attempt.request, result = outcome.failure)
+                null
+            }
+
+            is Outcome.Success -> {
+                outcome.value.target.takeIf { found -> isStart(target = found, wish = wish) }
+            }
+        }
+    }
+
+    private fun isStart(target: Target, wish: Wish): Boolean {
+        val destination = target.destination
+        val isPlainPage = destination.presentation == Presentation.Page && destination.sections.isEmpty()
+        val isHeld = environment.holding.current?.allows(destination) == false
+        return target === wish.target || (isPlainPage && (wish.isExempt || !isHeld))
+    }
+
+    private suspend fun admitted(attempt: Attempt): Outcome<Admitted, NavigationResult> =
+        when (val decision = decisionOf(attempt.request)) {
             is Outcome.Failure -> decision
             is Outcome.Success -> followed(attempt = attempt, decision = decision.value)
         }
-    }
 
     private suspend fun followed(attempt: Attempt, decision: GuardDecision): Outcome<Admitted, NavigationResult> =
         when (decision) {
@@ -121,7 +156,7 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
         request: NavigationRequest,
     ): Outcome<GuardDecision, NavigationResult> {
         val mark = environment.timing.source.markNow()
-        val result = withTimeoutOrNull(environment.timing.timeouts.guard) { attempted { guard.check(request) } }
+        val result = Patience().wait(environment.timing.timeouts.guard) { guard.check(request) }
         environment.observer.guarded(destination = request.destination, elapsed = mark.elapsedNow())
         val stage = NavigationStage.RouteGuard
         if (result?.isSuccess != true) {
@@ -143,5 +178,12 @@ internal class RouteGuards(private val environment: RouterEnvironment) {
         val from: Entry?,
         val hops: Int,
         val origin: Destination<*, *>?,
-    )
+    ) {
+        val request: NavigationRequest get() = NavigationRequest(
+            from = from,
+            to = target.route,
+            destination = target.destination,
+            kind = kind,
+        )
+    }
 }

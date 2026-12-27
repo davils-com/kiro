@@ -26,7 +26,8 @@ internal class DesktopActivations : ActivationHandler {
     private val pending: Channel<Activation> = Channel(capacity = Limits.MAX_PENDING)
 
     override suspend fun handle(activation: Activation) {
-        val _ = pending.trySend(activation)
+        val isTaken = pending.trySend(activation).isSuccess
+        check(isTaken) { "The navigation dropped an activation, because ${Limits.MAX_PENDING} wait already" }
     }
 
     suspend fun follow(target: ActivationTarget) {

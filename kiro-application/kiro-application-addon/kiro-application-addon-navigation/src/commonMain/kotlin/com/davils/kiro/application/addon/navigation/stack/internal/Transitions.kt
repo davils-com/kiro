@@ -21,7 +21,6 @@ import com.davils.kiro.application.addon.navigation.guard.Denial
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.guard.NavigationRequest
-import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.stack.BackStack
 import com.davils.kiro.application.addon.navigation.stack.Entry
@@ -30,23 +29,40 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
 import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kore.core.failure.attempted
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.fold
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
-private val HELD: NavigationResult = NavigationResult.Denied(Denial.CONDITION_ACTIVE)
-
-internal class Transitions(private val environment: RouterEnvironment, private val pages: PageRouterImpl) {
-    private val routeGuards: RouteGuards = RouteGuards(environment)
+internal class Transitions(private val environment: RouterEnvironment, pages: PageRouterImpl) {
     private val leaveGuards: LeaveGuards = LeaveGuards(environment)
 
     val entries: Entries = Entries(environment)
 
+    private val admissions: Admissions = Admissions(environment = environment, entries = entries, pages = pages)
+
     val stacks: MutableStateFlow<BackStack> = MutableStateFlow(BackStack.EMPTY)
 
-    val hold: MutableStateFlow<Set<Destination<*, *>>?> = MutableStateFlow(null)
+    private val vacancy: MutableStateFlow<List<Wish>> = MutableStateFlow(emptyList())
+
+    val isVacant: Boolean get() = stacks.value.entries.isEmpty() && vacancy.value.isNotEmpty()
+
+    fun current(): BackStack = tidied(stacks.value)
+
+    fun tidy() {
+        stacks.update(::tidied)
+    }
+
+    fun vacate(starts: List<Target>) {
+        vacancy.value = starts.map { target -> Wish(target) }
+    }
+
+    suspend fun refill() {
+        if (isVacant) reopened(kept = emptyList(), wishes = vacancy.value)
+    }
 
     suspend fun refusalOfLeaving(reason: LeaveReason): NavigationResult? {
         val current = stacks.value.entries
@@ -54,9 +70,9 @@ internal class Transitions(private val environment: RouterEnvironment, private v
     }
 
     suspend fun stepped(step: Step, settlement: Settlement): NavigationResult {
-        val held = heldOf(destination = step.target.destination, isExempt = step.isExempt)
+        val held = admissions.heldOf(destination = step.target.destination, isExempt = step.isExempt)
         if (held != null) return held
-        val current = stacks.value
+        val current = current()
         val reached = reachedOf(entries = current.entries, step = step)
         val moved = reached?.let { entry ->
             broughtToFront(current = current, entry = entry, step = step, settlement = settlement)
@@ -80,6 +96,7 @@ internal class Transitions(private val environment: RouterEnvironment, private v
             result = NavigationResult.Navigated(entry),
             waiter = step.waiter,
             waited = entry,
+            onCommit = { step.onShown(current, entry) },
         )
         return commit(change = change, settlement = settlement)
     }
@@ -87,14 +104,20 @@ internal class Transitions(private val environment: RouterEnvironment, private v
     private suspend fun opened(current: BackStack, step: Step, settlement: Settlement): NavigationResult {
         val remaining = remainingOf(entries = current.entries, options = step.options)
         val overflowed = overflowedOf(remaining) ?: return NavigationResult.Denied(Denial.STACK_FULL)
-        val admission = routeGuards.admit(target = step.target, kind = step.kind, from = current.top)
-        return admission.fold(
+        val person = environment.principal.value
+        val wish = Wish(target = step.target, isExempt = step.isExempt)
+        return admissions.admit(wish = wish, kind = step.kind, from = current.top).fold(
             onSuccess = { admitted ->
                 val plan = Plan(
+                    admission = Admission(
+                        admitted = listOf(admitted),
+                        person = person,
+                        from = current.top,
+                        kind = step.kind,
+                    ),
                     current = current,
                     remaining = remaining,
                     step = step,
-                    admitted = admitted,
                     overflowed = overflowed,
                 )
                 proceeded(plan = plan, settlement = settlement)
@@ -117,8 +140,9 @@ internal class Transitions(private val environment: RouterEnvironment, private v
             val reason = reasonOf(plan.step.kind)
             val asked = removed.takeUnless { plan.step.isForced }
             val refusal = asked?.let { found -> leaveGuards.leave(entries = found, reason = reason) }
-            refusal ?: entries.opened(target = target, pages = pages).fold(
-                onSuccess = { entry ->
+            refusal ?: admissions.createdOf(plan.admission).fold(
+                onSuccess = { created ->
+                    val entry = created.single()
                     val change = Change(
                         entries = plan.kept + entry,
                         forward = plan.step.forward,
@@ -127,6 +151,7 @@ internal class Transitions(private val environment: RouterEnvironment, private v
                         reason = reason,
                         waiter = plan.step.waiter,
                         overflowed = plan.overflowed,
+                        onCommit = { plan.step.onShown(plan.current, entry) },
                     )
                     commit(change = change, settlement = settlement)
                 },
@@ -135,48 +160,77 @@ internal class Transitions(private val environment: RouterEnvironment, private v
         }
     }
 
-    suspend fun backed(
-        current: BackStack,
-        index: Int,
-        settlement: Settlement,
-        passage: Passage = Passage.BACK,
-    ): NavigationResult {
+    suspend fun backed(current: BackStack, index: Int, settlement: Settlement): NavigationResult {
         val target = current.entries[index]
         val above = current.entries.drop(index + 1)
-        val early = heldOf(destination = target.destination, isExempt = passage.isExempt)
+        val early = admissions.heldOf(destination = target.destination, isExempt = false)
             ?: NavigationResult.Navigated(target).takeIf { above.isEmpty() }
         if (early != null) return early
         val removed = above.asReversed()
-        val request = requestOf(current = current, target = target.target, kind = passage.kind)
+        val request = requestOf(current = current, target = target.target, kind = NavigationKind.Back)
         return piped(request = request, settlement = settlement) {
-            val left = above.map { entry -> entry.target } + current.forwardTargets
-            val forward = left.takeUnless { passage.isExempt }.orEmpty()
+            val forward = above.map { entry -> entry.target } + current.forwardTargets
             val change = Change(
                 entries = current.entries.take(index + 1),
                 forward = forward.take(Limits.MAX_FORWARD),
                 result = NavigationResult.Navigated(target),
                 removed = removed,
-                reason = passage.reason,
+                reason = LeaveReason.Back,
             )
-            leaveGuards.leave(entries = removed, reason = passage.reason) ?: commit(change, settlement)
+            leaveGuards.leave(entries = removed, reason = LeaveReason.Back)
+                ?: admissions.heldOf(destination = target.destination, isExempt = false)
+                ?: commit(change = change, settlement = settlement)
         }
     }
 
-    suspend fun replaced(targets: List<Target>, kind: NavigationKind, settlement: Settlement): NavigationResult {
-        val held = targets.firstNotNullOfOrNull { target -> heldOf(destination = target.destination, isExempt = false) }
-        if (held != null) return held
+    suspend fun cameBack(comeback: Comeback, settlement: Settlement): NavigationResult {
         val current = stacks.value
-        val admission = when (kind == NavigationKind.Restore) {
-            true -> routeGuards.admitPrefix(targets = targets, from = current.top, kind = kind)
-            false -> routeGuards.admitAll(targets = targets, from = current.top, kind = kind)
+        val kept = comeback.keptOf(current.entries).orEmpty()
+        val removed = current.entries.drop(kept.size).asReversed()
+        val target = kept.lastOrNull()
+        val early = target?.let { entry -> NavigationResult.Navigated(entry).takeIf { removed.isEmpty() } }
+        if (target == null || early != null) return early ?: NavigationResult.NotFound
+        val request = requestOf(current = current, target = target.target, kind = NavigationKind.Condition)
+        return piped(request = request, settlement = settlement) {
+            val change = Change(
+                entries = kept,
+                forward = emptyList(),
+                result = NavigationResult.Navigated(target),
+                removed = removed,
+                reason = LeaveReason.Condition,
+            )
+            val asked = removed.filterNot(comeback::isCover)
+            leaveGuards.leave(entries = asked, reason = LeaveReason.Condition)
+                ?: commit(change = change, settlement = settlement)
         }
-        return admission.fold(
+    }
+
+    suspend fun uncover(comeback: Comeback) {
+        val current = stacks.value.entries
+        val isReplaceable = vacancy.value.isNotEmpty() && current.all(comeback::isCover)
+        val kept = comeback.keptOf(current) ?: emptyList<Entry>().takeIf { isReplaceable } ?: return
+        val removed = current.drop(kept.size).filter(comeback::isCover)
+        if (removed.isEmpty()) return
+        publish(entries = current - removed.toSet(), forward = emptyList())
+        removed.asReversed().forEach { entry -> entries.close(entry = entry, reason = LeaveReason.Condition) }
+        refill()
+    }
+
+    suspend fun replaced(wishes: List<Wish>, kind: NavigationKind, settlement: Settlement): NavigationResult {
+        val held = wishes.firstNotNullOfOrNull { wish ->
+            admissions.heldOf(destination = wish.target.destination, isExempt = wish.isExempt)
+        }
+        if (held != null) return held
+        val current = current()
+        val person = environment.principal.value
+        return admissions.admittedOf(wishes = wishes, from = current.top, kind = kind).fold(
             onSuccess = { admitted ->
-                val replacement = Replacement(current = current, admitted = admitted, kind = kind)
+                val admission = Admission(admitted = admitted, person = person, from = current.top, kind = kind)
+                val replacement = Replacement(current = current, admission = admission)
                 replacedWith(replacement = replacement, settlement = settlement)
             },
             onFailure = { result ->
-                val request = requestOf(current = current, target = targets.last(), kind = kind)
+                val request = requestOf(current = current, target = wishes.last().target, kind = kind)
                 refused(request = request, result = result)
             },
         )
@@ -184,14 +238,14 @@ internal class Transitions(private val environment: RouterEnvironment, private v
 
     private suspend fun replacedWith(replacement: Replacement, settlement: Settlement): NavigationResult {
         val current = replacement.current
-        val targets = replacement.admitted.map { found -> found.target }
+        val targets = replacement.admission.admitted.map { found -> found.target }
         val isPage = targets.first().destination.presentation == Presentation.Page
         if (!isPage) return NavigationResult.Denied(Denial.NOT_A_PAGE)
         val removed = current.entries.asReversed()
-        val request = requestOf(current = current, target = targets.last(), kind = replacement.kind)
+        val request = requestOf(current = current, target = targets.last(), kind = replacement.admission.kind)
         return piped(request = request, settlement = settlement) {
             val refusal = leaveGuards.leave(entries = removed, reason = LeaveReason.Navigate)
-            refusal ?: entries.openedAll(targets = targets, pages = pages).fold(
+            refusal ?: admissions.createdOf(replacement.admission).fold(
                 onSuccess = { created ->
                     val change = Change(
                         entries = created,
@@ -227,6 +281,7 @@ internal class Transitions(private val environment: RouterEnvironment, private v
     }
 
     private suspend fun commit(change: Change, settlement: Settlement): NavigationResult = withContext(NonCancellable) {
+        change.onCommit()
         publish(entries = change.entries, forward = change.forward)
         val waited = change.waited ?: change.entries.last()
         change.waiter?.let { waiter -> waited.state.addWaiter(waiter) }
@@ -255,40 +310,76 @@ internal class Transitions(private val environment: RouterEnvironment, private v
             true -> environment.observer.revoked(removed)
             false -> environment.observer.withdrawn(removed)
         }
-        val last = kept.lastOrNull()
         val homes = environment.homes
-        val candidates = listOfNotNull(homes.fallback, homes.start.takeIf { last == null })
-        val known = candidates.firstOrNull { target -> environment.destinations.isKnown(target.destination) }
-        val fallback = known?.takeIf { target -> last == null || !last.target.isSameAs(target) }
-        val opened = fallback?.let { target -> entries.opened(target = target, pages = pages) }
-        opened?.getOrNull()?.let { entry -> publish(entries = kept + entry, forward = emptyList()) }
+        val candidates = listOfNotNull(homes.fallback, homes.start.takeIf { kept.isEmpty() })
+        val isExempt = !environment.holding.isCovering(kept)
+        val wishes = candidates.map { target -> Wish(target = target, isExempt = isExempt) }
+        vacancy.value = wishes.takeIf { kept.isEmpty() }.orEmpty()
+        reopened(kept = kept, wishes = wishes)
     }
 
+    private suspend fun reopened(kept: List<Entry>, wishes: List<Wish>) {
+        val last = kept.lastOrNull()
+        val known = wishes.filter { wish -> environment.destinations.isKnown(wish.target.destination) }
+        val wanted = known.firstOrNull()?.run { target }
+        val isThere = last != null && wanted?.isSameAs(last.target) == true
+        if (isThere) return
+        val entry = known.firstNotNullOfOrNull { wish -> reopenedOf(wish = wish, from = last) } ?: return
+        publish(entries = kept + entry, forward = emptyList())
+    }
+
+    private suspend fun reopenedOf(wish: Wish, from: Entry?): Entry? {
+        val kind = NavigationKind.Navigate
+        val opened = when (val admission = admissions.admit(wish = wish, kind = kind, from = from)) {
+            is Outcome.Failure -> admission
+            is Outcome.Success -> admissions.openedOf(listOf(admission.value).filter(::isPage))
+        }
+        val request = NavigationRequest(
+            from = from,
+            to = wish.target.route,
+            destination = wish.target.destination,
+            kind = kind,
+        )
+        opened.fold(
+            onSuccess = { _ -> },
+            onFailure = { result -> environment.observer.settled(request = request, result = result) },
+        )
+        return opened.getOrNull()?.singleOrNull()
+    }
+
+    private fun isPage(admitted: Admitted): Boolean = admitted.target.destination.presentation == Presentation.Page
+
     fun publish(entries: List<Entry>, forward: List<Target>) {
-        stacks.value = BackStack(entries = entries, forwardTargets = forward)
+        stacks.value = BackStack(entries = entries, forwardTargets = forward, owner = environment.principal.value)
         entries.forEachIndexed { index, entry ->
             val lifecycle = EntryLifecycle.Inactive.takeIf { index < entries.lastIndex } ?: EntryLifecycle.Active
             entry.state.lifecycle.value = lifecycle
         }
     }
 
-    private fun heldOf(destination: Destination<*, *>, isExempt: Boolean): NavigationResult? {
-        val allowed = hold.value ?: return null
-        return HELD.takeUnless { isExempt || destination in allowed }
+    private fun tidied(stack: BackStack): BackStack {
+        val isReplaced = stack.owner.isReplacedBy(environment.principal.value)
+        val kept = stack.forwardTargets.filter { target ->
+            !isReplaced && environment.destinations.isKnown(target.destination)
+        }
+        val tidy = BackStack(entries = stack.entries, forwardTargets = kept, owner = stack.owner)
+        return stack.takeIf { kept.size == stack.forwardTargets.size } ?: tidy
     }
 
     private fun reasonOf(kind: NavigationKind): LeaveReason =
         LeaveReason.Condition.takeIf { kind == NavigationKind.Condition } ?: LeaveReason.Navigate
 
-    private class Replacement(val current: BackStack, val admitted: List<Admitted>, val kind: NavigationKind)
+    private class Replacement(val current: BackStack, val admission: Admission)
 
     private class Plan(
+        val admission: Admission,
         val current: BackStack,
         val remaining: List<Entry>,
         val step: Step,
-        val admitted: Admitted,
         val overflowed: List<Entry>,
     ) {
+        val admitted: Admitted = admission.admitted.single()
+
         val kept: List<Entry> = remaining.filterNot { entry -> overflowed.any { found -> found === entry } }
 
         fun resultOf(entry: Entry): NavigationResult {

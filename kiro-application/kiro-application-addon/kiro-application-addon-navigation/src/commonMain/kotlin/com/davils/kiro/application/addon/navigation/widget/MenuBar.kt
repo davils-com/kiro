@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.widget
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,8 +38,10 @@ import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.dispatch.LocalKeyClaims
 import com.davils.kiro.application.addon.shortcut.key.KeySequence
 import com.davils.kiro.application.addon.shortcut.key.shortcutText
+import com.davils.kiro.ui.core.layer.LocalOpenLayers
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.core.translation.text
+import com.davils.kore.core.annotation.DavilsInternal
 
 /**
  * Shows the live [menu] as a menubar: on the desktop through the `WindowMenubar` of the window, which goes to the menu
@@ -50,7 +53,9 @@ import com.davils.kiro.ui.core.translation.text
  * Selecting an item navigates through `MenuTree.select` and an action runs through `MenuTree.run`; a disabled item is
  * shown disabled. `NavigationInput` binds the shortcuts. Where the menu bar of macOS draws the menus, it carries out
  * the shortcuts it can show itself, a letter, a digit, an arrow, `Comma` or `Period` with at least one modifier, and
- * the `NavigationInput` around the menubar leaves them to it, so that each shortcut runs once.
+ * the `NavigationInput` around the menubar leaves them to it, so that each shortcut runs once. While a dialog or a
+ * sheet, the question of a leave guard or a `KeyCover` lies over the window, that menu bar rests with its
+ * shortcuts, apart from the actions with `isAvailableInDialogs`.
  *
  * @param menu the menu.
  * @param modifier the modifier of the menubar where it is drawn in the window.
@@ -81,6 +86,7 @@ public fun MenuBar(
         icons = icons,
         formats = formats,
         shortcut = { action -> bindingOf(action)?.let(text) },
+        isCovered = isNative && isWindowCovered(),
     )
     val loose = looseOf(nodes)
     val groups = nodes.filterIsInstance<MenuNode.Group>()
@@ -100,6 +106,14 @@ public fun MenuBar(
             }
         }
     }
+}
+
+@OptIn(DavilsInternal::class)
+@Composable
+@ReadOnlyComposable
+internal fun isWindowCovered(): Boolean {
+    val isClaimed = LocalKeyClaims.current?.isCovered == true
+    return isClaimed || LocalOpenLayers.current?.isBlocked == true
 }
 
 @Composable

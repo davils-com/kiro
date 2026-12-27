@@ -14,16 +14,8 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.application.addon.navigation.stack.internal
+package com.davils.kiro.application.addon.navigation.input
 
-import com.davils.kiro.application.addon.navigation.guard.LeaveReason
-import com.davils.kiro.application.addon.navigation.guard.NavigationKind
+import com.davils.kiro.application.addon.navigation.route.Route
 
-internal class Passage(val kind: NavigationKind, val reason: LeaveReason, val isExempt: Boolean) {
-    companion object {
-        val BACK: Passage = Passage(kind = NavigationKind.Back, reason = LeaveReason.Back, isExempt = false)
-
-        val CONDITION: Passage =
-            Passage(kind = NavigationKind.Condition, reason = LeaveReason.Condition, isExempt = true)
-    }
-}
+internal object HoldRoute : Route

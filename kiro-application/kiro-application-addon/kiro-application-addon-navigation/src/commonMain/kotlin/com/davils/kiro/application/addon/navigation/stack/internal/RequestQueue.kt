@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.stack.internal
 
 import com.davils.kiro.application.addon.navigation.Limits
+import com.davils.kiro.application.addon.navigation.internal.OrderMark
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -35,43 +36,89 @@ import kotlin.coroutines.CoroutineContext
 internal class RequestQueue {
     private val admission: Semaphore = Semaphore(Limits.MAX_PENDING + 1)
     private val order: Mutex = Mutex()
-    private val running: MutableStateFlow<Job?> = MutableStateFlow(null)
+    private val running: MutableStateFlow<Running?> = MutableStateFlow(null)
     private val epoch: MutableStateFlow<Long> = MutableStateFlow(0L)
+    private val closed: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
-    suspend fun submit(work: suspend (Settlement) -> NavigationResult): NavigationResult {
-        val isReentrant = currentCoroutineContext()[Marker]?.queue === this
+    suspend fun submit(
+        isStale: () -> Boolean = { false },
+        work: suspend (Settlement) -> NavigationResult,
+    ): NavigationResult {
+        val isReentrant = currentCoroutineContext()[Marker]?.covers(this) == true
         val isAdmitted = !isReentrant && admission.tryAcquire()
         if (!isAdmitted) return NavigationResult.Busy
         try {
             val admittedAt = epoch.value
-            return order.withLock { resultOf(admittedAt = admittedAt, work = work) }
+            val isLost = { epoch.value != admittedAt || closed.value || isStale() }
+            return order.withLock { resultOf(isLost = isLost, isStale = isStale, work = work) }
         } finally {
             admission.release()
         }
     }
 
     suspend fun force(work: suspend () -> Unit) {
+        interruptAll()
+        exclusively { if (!closed.value) work() }
+    }
+
+    suspend fun close(work: suspend () -> Unit) {
+        closed.value = true
+        interruptAll()
+        exclusively(work)
+    }
+
+    fun interrupt(answer: NavigationResult = NavigationResult.Cancelled): Boolean {
+        val current = running.value
+        current?.interrupt(answer)
+        return current != null
+    }
+
+    fun interruptStale(): Boolean = running.value?.run { isStale() } == true && interrupt()
+
+    private fun interruptAll() {
         epoch.update { value -> value + 1 }
-        running.value?.cancel()
-        withContext(NonCancellable) {
+        val _ = interrupt()
+    }
+
+    private suspend fun exclusively(work: suspend () -> Unit) {
+        withContext(NonCancellable + marked()) {
             order.withLock { work() }
         }
     }
 
-    private suspend fun resultOf(admittedAt: Long, work: suspend (Settlement) -> NavigationResult): NavigationResult {
-        if (epoch.value != admittedAt) return NavigationResult.Cancelled
+    private suspend fun resultOf(
+        isLost: () -> Boolean,
+        isStale: () -> Boolean,
+        work: suspend (Settlement) -> NavigationResult,
+    ): NavigationResult {
+        if (isLost()) return NavigationResult.Cancelled
         val settlement = Settlement()
+        val answer = Settlement()
+        val marker = marked()
         coroutineScope {
-            val job = launch(Marker(this@RequestQueue)) { settlement.settle(work(settlement)) }
-            running.value = job
-            if (epoch.value != admittedAt) job.cancel()
+            val job = launch(marker) { settlement.settle(work(settlement)) }
+            running.value = Running(job = job, answer = answer, isStale = isStale)
+            if (isLost()) job.cancel()
             job.join()
             running.value = null
         }
-        return settlement.result ?: NavigationResult.Cancelled
+        return settlement.result ?: answer.result ?: NavigationResult.Cancelled
     }
 
-    private class Marker(val queue: RequestQueue) : AbstractCoroutineContextElement(Marker) {
+    private suspend fun marked(): Marker = Marker(queue = this, outer = currentCoroutineContext()[Marker])
+
+    private class Running(private val job: Job, private val answer: Settlement, val isStale: () -> Boolean) {
+        fun interrupt(result: NavigationResult) {
+            val _ = answer.settle(result)
+            job.cancel()
+        }
+    }
+
+    private class Marker(private val queue: RequestQueue, private val outer: Marker?) :
+        AbstractCoroutineContextElement(Marker),
+        OrderMark {
+        fun covers(other: RequestQueue): Boolean = queue === other || outer?.covers(other) == true
+
         companion object Key : CoroutineContext.Key<Marker>
     }
 }

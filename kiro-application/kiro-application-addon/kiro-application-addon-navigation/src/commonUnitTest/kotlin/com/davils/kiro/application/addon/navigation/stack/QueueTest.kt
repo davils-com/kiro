@@ -32,7 +32,6 @@ import com.davils.kiro.application.addon.navigation.guard.RouteGuard
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelAndJoin
@@ -134,7 +133,7 @@ class QueueTest : FunSpec({
                 stack.entries shouldBe emptyList()
                 journal.closed.value.map { [_, reason] -> reason } shouldBe
                     listOf(LeaveReason.CloseWindow, LeaveReason.CloseWindow)
-                router.navigate(HomeRoute).shouldBeInstanceOf<NavigationResult.Navigated>()
+                router.navigate(HomeRoute) shouldBe NavigationResult.Cancelled
             }
         }
     }

@@ -31,6 +31,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
@@ -38,7 +42,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.outlet.internal.LocalEntry
 import com.davils.kiro.application.addon.navigation.outlet.internal.LocalHostedConfirmation
 import com.davils.kiro.application.addon.navigation.outlet.internal.LocalParkedGuards
-import com.davils.kiro.application.addon.navigation.outlet.internal.OverlayRetention
+import com.davils.kiro.application.addon.navigation.outlet.internal.OverlayFrame
 import com.davils.kiro.application.addon.navigation.outlet.internal.PageFrame
 import com.davils.kiro.application.addon.navigation.outlet.internal.ParkedGuards
 import com.davils.kiro.application.addon.navigation.outlet.internal.Shown
@@ -49,7 +53,9 @@ import com.davils.kiro.application.addon.navigation.outlet.internal.sideOf
 import com.davils.kiro.application.addon.navigation.outlet.internal.transitionOf
 import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.stack.Entry
+import com.davils.kiro.application.addon.navigation.stack.EntryId
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.addon.shortcut.dispatch.KeyCover
 import com.davils.kiro.application.addon.shortcut.dispatch.ShortcutLayer
 import com.davils.kiro.ui.components.dialog.Dialog
 import com.davils.kiro.ui.components.sheet.Sheet
@@ -58,6 +64,8 @@ import com.davils.kiro.ui.core.focus.FocusScopeState
 import com.davils.kiro.ui.core.focus.focusScope
 import com.davils.kiro.ui.core.focus.rememberFocusScopeState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -107,6 +115,7 @@ public fun Outlet(
         }
         if (!isHosted) {
             val request by confirmation.pending.collectAsState()
+            if (request != null) KeyCover()
             leaveDialog(request, confirmation)
         }
     }
@@ -141,24 +150,26 @@ private fun PageLayer(pages: PageRouter, holder: SaveableStateHolder, style: Out
 
 @Composable
 private fun OverlayLayer(pages: PageRouter, holder: SaveableStateHolder, style: OutletStyle) {
-    val stack by pages.stack.collectAsState()
-    val overlays = stack.overlays
-    val retention = remember { OverlayRetention() }
+    val released = remember(pages) { MutableStateFlow(emptySet<EntryId>()) }
+    val frames = remember(pages) { OverlayFrame.follow(pages = pages, released = released) }
+    val frame by frames.collectAsState(initial = OverlayFrame.of(pages))
     val scope = rememberCoroutineScope()
-    LaunchedEffect(overlays) { retention.follow(overlays) }
-    retention.shownWith(overlays).forEach { entry ->
+    frame.shown.forEach { entry ->
         key(entry.id) {
-            val isOpen = entry in overlays
+            val isOpen = frame.isOpen(entry)
             if (!isOpen) {
                 LaunchedEffect(Unit) {
                     delay(style.overlayExit)
-                    retention.release(entry)
+                    val shown = frame.shown.map { other -> other.id }.toSet()
+                    released.update { found -> found.intersect(shown) + entry.id }
                 }
             }
             val onDismiss = { val _ = scope.launch { dismiss(pages, entry) } }
             Overlay(entry = entry, isOpen = isOpen, style = style, onDismiss = onDismiss) {
                 EntryContent(entry = entry, holder = holder) {
-                    ShortcutLayer { entry.destination.Shown(entry) }
+                    Leaving(isLeaving = !isOpen) {
+                        ShortcutLayer { entry.destination.Shown(entry) }
+                    }
                 }
             }
         }
@@ -198,6 +209,18 @@ private fun Overlay(
             ) { content() }
         }
     }
+}
+
+@Composable
+private fun Leaving(isLeaving: Boolean, content: @Composable () -> Unit) {
+    val still = Modifier
+        .onPreviewKeyEvent { isLeaving }
+        .pointerInput(isLeaving) { if (isLeaving) awaitPointerEventScope { while (true) consumeNext() } }
+    Box(modifier = still, propagateMinConstraints = true) { content() }
+}
+
+private suspend fun AwaitPointerEventScope.consumeNext() {
+    awaitPointerEvent(PointerEventPass.Initial).changes.forEach { change -> change.consume() }
 }
 
 @Composable

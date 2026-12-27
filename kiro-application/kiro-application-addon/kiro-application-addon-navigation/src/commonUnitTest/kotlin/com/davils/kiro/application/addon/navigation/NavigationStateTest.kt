@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation
 
 import com.davils.kaddon.core.Host
+import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.testing.RecordingLogger
 import com.davils.kaddon.testing.testHost
 import com.davils.kiro.application.addon.navigation.fixture.Home
@@ -41,6 +42,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.windowKind
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -227,6 +229,32 @@ class NavigationStateTest : FunSpec({
                     logger.records.joinToString { record -> record.message + record.fields } shouldNotContain SECRET
                     val _ = host.stop()
                 }
+            }
+        }
+
+        test("keeps the stored windows when the start of the application fails") {
+            hosted { scope ->
+                val store = MemoryStore()
+                val first = started(scope = scope, store = store)
+                val window = first.router.windows.windows
+                    .awaiting { found -> found.size == 1 }
+                    .single()
+                window.pages.navigate(ServerPage, ServerRoute(id = 8)).isSuccess shouldBe true
+                val _ = first.stop()
+                val saved = store.text.value
+                val refusing = createAddon(id = "test.refusing") { start { error("not now") } }
+                val second = testHost(scope) {
+                    install(Navigation) {
+                        windows(Main)
+                        destinations(Home, ServerPage)
+                        snapshots(store)
+                    }
+                    install(refusing)
+                }
+                val failure = second.start().failureOrNull()
+                val _ = failure.shouldNotBeNull()
+                val _ = second.stop()
+                store.text.value shouldBe saved
             }
         }
 

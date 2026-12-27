@@ -43,6 +43,8 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 
 private const val CALLS: Int = 7
 
@@ -97,6 +99,22 @@ class RecordingPageRouterTest : FunSpec({
             )
             pages.clear()
             pages.calls.value shouldBe emptyList()
+        }
+
+        test("tells what its delegate leaves open while a condition holds the window") {
+            hosted { scope ->
+                val navigation = testNavigation(scope) {
+                    windows(MainWindow)
+                    destinations(Home, ServerPage)
+                    redirectWhen(condition = MutableStateFlow(true), to = HomeRoute)
+                }
+                val pages = RecordingPageRouter(navigation.awaitWindow(MainWindow).pages)
+                val hold = pages.hold.first { found -> found != null }
+                hold?.allows(Home) shouldBe true
+                hold?.allows(ServerPage) shouldBe false
+                RecordingPageRouter().hold.value shouldBe null
+                val _ = navigation.stop()
+            }
         }
 
         test("asks no one, stays and finds no entry of a real router") {

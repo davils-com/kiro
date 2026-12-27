@@ -26,6 +26,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.net.URI
 
+private val PREFIX: Regex = Regex("^(?:[A-Za-z][A-Za-z0-9+.-]*:)?(?://[^/?]*)?")
+
 internal fun isLastClosed(previous: List<WindowHandle>, current: List<WindowHandle>): Boolean {
     val last = previous.lastOrNull() ?: return false
     return current.isEmpty() && last.kind.onLastClosed == LastWindowPolicy.Exit
@@ -39,9 +41,10 @@ internal fun quit(scope: CoroutineScope, windows: WindowRouter, request: QuitReq
     val _ = job.invokeOnCompletion { _ -> request.cancel() }
 }
 
-internal fun linkTextOf(uri: URI): String {
-    val path = uri.rawPath ?: return uri.rawSchemeSpecificPart.orEmpty()
-    val rooted = path.ifEmpty { "/" }
-    val query = uri.rawQuery?.let { found -> "?$found" }.orEmpty()
-    return rooted + query
+internal fun linkTextOf(uri: URI): String = linkTextOf(uri.toString())
+
+internal fun linkTextOf(link: String): String {
+    val target = link.substringBefore('#').replaceFirst(PREFIX, replacement = "")
+    val path = target.substringBefore('?')
+    return "/".takeIf { path.isEmpty() }.orEmpty() + target
 }

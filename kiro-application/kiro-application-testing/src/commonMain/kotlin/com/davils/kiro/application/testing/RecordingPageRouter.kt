@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.navigation.stack.BackStack
 import com.davils.kiro.application.addon.navigation.stack.EntryId
 import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.PageHold
 import com.davils.kiro.application.addon.navigation.stack.PageResult
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.stack.ResultKey
@@ -64,6 +65,8 @@ public class RecordingPageRouter(private val delegate: PageRouter = IdlePageRout
     override val stack: StateFlow<BackStack> get() = delegate.stack
 
     override val confirmation: LeaveConfirmation get() = delegate.confirmation
+
+    override val hold: StateFlow<PageHold?> get() = delegate.hold
 
     override suspend fun <R : Route> navigate(
         destination: Destination<R, *>,

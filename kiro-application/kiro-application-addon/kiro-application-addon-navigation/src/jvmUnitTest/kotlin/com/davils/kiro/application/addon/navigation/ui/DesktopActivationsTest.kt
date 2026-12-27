@@ -22,19 +22,24 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.katalog.files.FilePath
 import com.davils.katalog.files.PathStyle
+import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.bench.ServerRoute
 import com.davils.kiro.application.addon.navigation.bench.WAIT
+import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.link.LinkTarget
 import com.davils.kiro.application.addon.navigation.ui.fixture.RecordingTarget
+import com.davils.kiro.application.addon.navigation.ui.fixture.Scene
 import com.davils.kiro.application.addon.navigation.ui.fixture.stageUiTest
 import com.davils.kiro.application.addon.navigation.ui.internal.DesktopActivations
 import com.davils.kiro.application.core.activation.Activation
 import com.davils.kiro.application.core.activation.ActivationSource
 import com.davils.kiro.application.core.activation.Activations
 import com.davils.kore.core.annotation.DavilsInternal
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -45,6 +50,11 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val ALLOWED: String = "kiro://app/servers/3"
 
 private const val LATER: String = "kiro://app/servers/4"
+
+private const val START: String = "kiro://"
+
+private val UNREADABLE: List<String> =
+    listOf("kiro://app/servers/3?q=a|b", "kiro://app/servers/{id}", "kiro://app/servers/3?q=100%")
 
 private const val CALLS: Int = 2
 
@@ -69,6 +79,35 @@ class DesktopActivationsTest : FunSpec({
         target.files shouldBe listOf(FILE)
         target.shown shouldBe 1
         activations.toString() shouldBe "DesktopActivations"
+    }
+
+    test("refuses an activation beyond the limit instead of dropping it without a word") {
+        val activations = DesktopActivations()
+        val activation = Activation(ActivationSource.Forwarded, links = listOf(ALLOWED))
+        repeat(Limits.MAX_PENDING) { activations.handle(activation) }
+        val refusal = shouldThrow<IllegalStateException> { activations.handle(activation) }
+        refusal.message.orEmpty() shouldNotContain ALLOWED
+    }
+
+    test("tells how every link ended, also one that is not well-formed") {
+        val results = CopyOnWriteArrayList<LinkResult>()
+        val describe: Scene.() -> Unit = {
+            desktop = { links(target = LinkTarget.Focused) { result -> results += result } }
+        }
+        stageUiTest(describe = describe) { stage ->
+            waitUntil(timeoutMillis = WAIT) { stage.windows.titles.isNotEmpty() }
+            val activations = checkNotNull(
+                stage.application.host.addons
+                    .find(APPLICATION, Activations::class),
+            )
+            (UNREADABLE + START).forEach { link ->
+                val activation = Activation(ActivationSource.Forwarded, links = listOf(link))
+                val _ = stage.real { activations.activate(activation) }
+            }
+            waitUntil(timeoutMillis = WAIT) { results.size == UNREADABLE.size + 1 }
+            results.dropLast(1).filterNot { result -> result is LinkResult.Rejected } shouldBe emptyList()
+            results.last().isSuccess shouldBe true
+        }
     }
 
     test("leaves the windows as they are when the handoff is quiet") {

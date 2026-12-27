@@ -35,7 +35,8 @@ import kotlin.time.Duration
  * @property slideFraction the fraction of the width of the outlet a page slides on a push or a pop.
  * @property initialAlpha the alpha a page fades in from and out to.
  * @property initialScale the scale a page grows from on a reset.
- * @property overlayExit how long a dialog or a sheet that left the stack stays to play its exit.
+ * @property overlayExit how long a dialog or a sheet that left the stack stays at most to play the exit of its style;
+ *   it takes no key and no click anymore.
  * @property dialog the style of the dialog that shows an entry of a dialog destination.
  * @property sheet the style of the sheet that shows an entry of a sheet destination.
  * @property isCloseButtonShown whether the dialogs and sheets show their close button.

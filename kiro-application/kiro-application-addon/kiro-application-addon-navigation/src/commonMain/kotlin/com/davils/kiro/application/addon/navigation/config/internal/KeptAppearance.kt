@@ -14,15 +14,19 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.navigation.config.internal
 
 import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kiro.application.addon.config.follow
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceEnforcement
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
 import com.davils.kiro.application.addon.navigation.config.AppearanceSettings
 import com.davils.konfig.store.Config
 import com.davils.konfig.store.ConfigResult
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,7 +56,7 @@ internal class KeptAppearance(defaults: Appearance) : AppearanceState {
     fun keep(config: Config<AppearanceSettings>, scope: CoroutineScope) {
         kept.value = config
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            config.value.collect { settings ->
+            config.follow { settings ->
                 current.value = settings.appearance()
                 enforced.value = enforcementOf(config)
             }

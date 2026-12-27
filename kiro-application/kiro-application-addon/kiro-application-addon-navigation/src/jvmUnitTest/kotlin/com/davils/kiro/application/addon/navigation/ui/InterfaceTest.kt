@@ -41,6 +41,7 @@ import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.detachedScope
 import com.davils.kiro.application.addon.navigation.bench.standardNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
+import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.application.addon.navigation.ui.fixture.SPLASH
@@ -170,10 +171,14 @@ class InterfaceTest : FunSpec({
         }
 
         test("asks with its own leave dialog") {
+            val asked = MutableStateFlow<LeaveConfirmation?>(null)
             stageUiTest(
                 describe = {
                     ui = {
-                        leaveDialog { request, _ -> if (request != null) Text(text = "Really?") }
+                        leaveDialog { request, confirmation ->
+                            asked.value = confirmation
+                            if (request != null) Text(text = "Really?")
+                        }
                     }
                 },
             ) { stage ->
@@ -184,6 +189,7 @@ class InterfaceTest : FunSpec({
                 waitFor(EDITOR_PAGE)
                 runOnIdle { stage.desktop.requestQuit() }
                 waitFor("Really?")
+                runOnIdle { asked.value?.confirm() }
             }
         }
     }

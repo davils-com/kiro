@@ -30,12 +30,17 @@ internal class RouterEnvironment(
     val timing: Timing = Timing(),
     val observer: NavigationObserver = NavigationObserver.NONE,
     val pipeline: NavigationPipeline = NavigationPipeline.DIRECT,
-    val confirmation: PendingConfirmation = PendingConfirmation(),
     val principal: StateFlow<Principal?> = MutableStateFlow(null),
     val homes: Homes = Homes(),
-    val window: WindowHandle? = null,
     val overflow: StackOverflow = StackOverflow.Refuse,
+    private val place: RouterPlace = RouterPlace(holding = Holding(destinations)),
 ) {
+    val confirmation: PendingConfirmation get() = place.confirmation
+
+    val window: WindowHandle? get() = place.window
+
+    val holding: Holding get() = place.holding
+
     fun within(child: CoroutineScope): RouterEnvironment = copy(scope = child)
 
     fun copy(
@@ -45,16 +50,16 @@ internal class RouterEnvironment(
         confirmation: PendingConfirmation = this.confirmation,
         window: WindowHandle? = this.window,
         homes: Homes = this.homes,
+        holding: Holding = this.holding,
     ): RouterEnvironment = RouterEnvironment(
         scope = scope,
         destinations = destinations,
         timing = timing,
         observer = observer,
         pipeline = pipeline,
-        confirmation = confirmation,
         principal = principal,
         homes = homes,
-        window = window,
         overflow = overflow,
+        place = RouterPlace(window = window, confirmation = confirmation, holding = holding),
     )
 }

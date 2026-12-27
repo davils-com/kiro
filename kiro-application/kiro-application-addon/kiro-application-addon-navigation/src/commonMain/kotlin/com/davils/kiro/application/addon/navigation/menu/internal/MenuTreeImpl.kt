@@ -26,6 +26,7 @@ import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.Launch
 import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.PageHold
 import com.davils.kiro.application.addon.navigation.stack.internal.ForeignCall
 import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
@@ -50,6 +51,7 @@ internal class MenuTreeImpl(
     private val menus: StateFlow<List<Menu>>,
     private val pages: PageRouterImpl,
     private val environment: RouterEnvironment,
+    private val runs: MenuRuns,
     private val shortcuts: (MenuEntry) -> ShortcutAction?,
 ) : MenuTree {
     private val current: MutableStateFlow<List<MenuNode>> = MutableStateFlow(emptyList())
@@ -62,7 +64,7 @@ internal class MenuTreeImpl(
             menus.collectLatest { found ->
                 refresh()
                 val badges: List<Flow<Any?>> = itemsOf(entriesOf(found)).mapNotNull { item -> item.badge }
-                val triggers: List<Flow<Any?>> = listOf(pages.stack, environment.principal) + badges
+                val triggers: List<Flow<Any?>> = listOf(pages.stack, pages.hold, environment.principal) + badges
                 val contained = triggers.map { trigger ->
                     trigger.catch { cause ->
                         contained(call = ForeignCall.Badge, destination = null, cause = cause)
@@ -84,18 +86,27 @@ internal class MenuTreeImpl(
     override suspend fun run(action: MenuNode.Action): Boolean {
         val entry = action.entry
         val principal = environment.principal.value
+        val isHeld = environment.holding.current?.allowsAction(entry.id) == false
         val isOwn = Menu.flattened(entriesOf(menus.value)).any { found -> found === entry }
         val isPermitted = entry.roles.isEmpty() || principal?.hasAllRoles(entry.roles) == true
-        if (!isOwn || !isPermitted) return false
-        val selected = attempted { entry.onSelect(pages) }
-        selected.onFailure { cause -> contained(call = ForeignCall.MenuAction, destination = null, cause = cause) }
-        return selected.isSuccess
+        if (!isOwn || !isPermitted || isHeld) return false
+        return runs.run(tree = this, entry = entry) { selected(entry) }
     }
 
     override fun toString(): String = "MenuTree(${key.id}, entries=${entriesOf(menus.value).size})"
 
+    private suspend fun selected(entry: MenuEntry.Action): Boolean {
+        val result = attempted { entry.onSelect(pages) }
+        result.onFailure { cause -> contained(call = ForeignCall.MenuAction, destination = null, cause = cause) }
+        return result.isSuccess
+    }
+
     private fun refresh() {
-        val view = View(principal = environment.principal.value, top = pages.stack.value.page)
+        val view = View(
+            principal = environment.principal.value,
+            top = pages.stack.value.page,
+            hold = environment.holding.current,
+        )
         current.value = nodesOf(entries = entriesOf(menus.value), prefix = "", view = view)
     }
 
@@ -121,13 +132,14 @@ internal class MenuTreeImpl(
         is MenuEntry.Item -> itemOf(item = entry, id = id, view = view)
         is MenuEntry.Group -> groupOf(group = entry, id = id, view = view)
         is MenuEntry.Separator -> MenuNode.Separator(id)
-        is MenuEntry.Action -> actionOf(action = entry, id = id, principal = view.principal)
+        is MenuEntry.Action -> actionOf(action = entry, id = id, view = view)
     }
 
     private fun itemOf(item: MenuEntry.Item, id: String, view: View): MenuNode.Item? {
         val target = targetOf(item)
         val destination = target?.destination ?: item.destination
-        val isVisible = destination?.isPermittedFor(view.principal) ?: true
+        val isPermitted = destination?.isPermittedFor(view.principal) ?: true
+        val isAllowed = view.hold == null || (destination != null && view.hold.allows(destination))
         val isKnown = destination != null && environment.destinations.isKnown(destination)
         val top = view.top
         val isShown = top != null && destination != null && top.destination === destination
@@ -144,7 +156,7 @@ internal class MenuTreeImpl(
             isEnabled = target != null && isKnown,
             entry = item,
         )
-        return node.takeIf { isVisible }
+        return node.takeIf { isPermitted && isAllowed }
     }
 
     private fun titleOf(target: Target): Message? {
@@ -172,8 +184,9 @@ internal class MenuTreeImpl(
         return node.takeIf { children.isNotEmpty() }
     }
 
-    private fun actionOf(action: MenuEntry.Action, id: String, principal: Principal?): MenuNode.Action? {
-        val isPermitted = action.roles.isEmpty() || principal?.hasAllRoles(action.roles) == true
+    private fun actionOf(action: MenuEntry.Action, id: String, view: View): MenuNode.Action? {
+        val isPermitted = action.roles.isEmpty() || view.principal?.hasAllRoles(action.roles) == true
+        val isAllowed = view.hold?.allowsAction(action.id) ?: true
         val node = MenuNode.Action(
             id = id,
             name = action.id,
@@ -182,7 +195,7 @@ internal class MenuTreeImpl(
             shortcut = shortcuts(action),
             entry = action,
         )
-        return node.takeIf { isPermitted }
+        return node.takeIf { isPermitted && isAllowed }
     }
 
     private fun isActive(node: MenuNode): Boolean = when (node) {
@@ -200,5 +213,5 @@ internal class MenuTreeImpl(
         return kept.dropLastWhile { node -> node is MenuNode.Separator }
     }
 
-    private class View(val principal: Principal?, val top: Entry?)
+    private class View(val principal: Principal?, val top: Entry?, val hold: PageHold?)
 }

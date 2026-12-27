@@ -18,9 +18,12 @@ package com.davils.kiro.application.addon.navigation.window.internal
 
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.internal.PendingConfirmation
+import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.addon.navigation.stack.BackStack
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.stack.internal.ConditionWatcher
+import com.davils.kiro.application.addon.navigation.stack.internal.DestinationLookup
+import com.davils.kiro.application.addon.navigation.stack.internal.Holding
 import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.rootRouterOf
@@ -62,23 +65,34 @@ internal class WindowHandleImpl(
 
     val scope: CoroutineScope = childOf(environment.pages.scope)
 
+    private val fixed: List<RedirectCondition> = environment.conditions + kind.conditions
+
+    private val lookup: DestinationLookup =
+        WindowDestinations(base = environment.pages.destinations, kind = kind, redirects = fixed)
+
+    private val holding: Holding = Holding(destinations = lookup, fixed = fixed)
+
+    private val confirmation: PendingConfirmation = PendingConfirmation(
+        source = environment.pages.timing.source,
+        rest = ANSWER_REST,
+        isHidden = holding::isHidden,
+    )
+
+    val questions: Int get() = confirmation.questions
+
     val routing: RouterEnvironment = environment.pages.copy(
         scope = scope,
-        destinations = WindowDestinations(
-            base = environment.pages.destinations,
-            kind = kind,
-            redirects = environment.conditions + kind.conditions,
-        ),
+        destinations = lookup,
         observer = environment.observer.pagesOf(window = this, base = environment.pages.observer),
-        confirmation = PendingConfirmation(source = environment.pages.timing.source, rest = ANSWER_REST),
+        confirmation = confirmation,
         window = this,
         homes = environment.pages.homes.copy(start = kind.startTarget()),
+        holding = holding,
     )
 
     val router: PageRouterImpl = rootRouterOf(routing)
 
-    val watcher: ConditionWatcher =
-        ConditionWatcher(router = router, environment = routing, fixed = environment.conditions + kind.conditions)
+    val watcher: ConditionWatcher = ConditionWatcher(router = router, environment = routing, fixed = fixed)
 
     override val pages: PageRouter get() = router
 

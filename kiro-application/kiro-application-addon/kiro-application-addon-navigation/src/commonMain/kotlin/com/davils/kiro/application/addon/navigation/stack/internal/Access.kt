@@ -34,3 +34,10 @@ internal fun Entry.isRevokedFor(principal: Principal?): Boolean {
     val nested = sections?.entriesTopDown().orEmpty()
     return !destination.isPermittedFor(principal) || nested.any { entry -> entry.isRevokedFor(principal) }
 }
+
+internal fun Principal?.isSamePersonAs(other: Principal?): Boolean = personOf(this) == personOf(other)
+
+internal fun Principal?.isReplacedBy(other: Principal?): Boolean = this != null && !isSamePersonAs(other)
+
+private fun personOf(principal: Principal?): List<Any?> =
+    principal?.chain.orEmpty().flatMap { found -> listOf(found.kind, found.tenant, found.id) }

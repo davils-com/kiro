@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.navigation.internal
 
 import com.davils.kaddon.core.addon.AddonContext
@@ -33,6 +35,7 @@ import com.davils.kiro.application.addon.navigation.link.internal.LinksImpl
 import com.davils.kiro.application.addon.navigation.menu.Menu
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.MenuTree
+import com.davils.kiro.application.addon.navigation.menu.internal.MenuRuns
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuTreeImpl
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.internal.Homes
@@ -50,7 +53,8 @@ import com.davils.kiro.application.addon.navigation.window.WindowRouter
 import com.davils.kiro.application.addon.navigation.window.internal.WindowEnvironment
 import com.davils.kiro.application.addon.navigation.window.internal.WindowRouterImpl
 import com.davils.kiro.application.addon.shortcut.keymap.Keymap
-import com.davils.kore.core.failure.attempted
+import com.davils.kiro.application.core.patience.Patience
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.fold
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -66,7 +70,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 internal class RouterImpl(
     private val context: AddonContext,
@@ -74,7 +77,7 @@ internal class RouterImpl(
     navigation: Pipeline<NavigationRequest, NavigationExchange>,
     window: Pipeline<WindowRequest, WindowExchange>,
     private val kept: KeptState,
-    private val shortcuts: () -> Keymap?,
+    shortcuts: () -> Keymap?,
 ) : Router {
     private val scope: CoroutineScope = CoroutineScope(
         context.scope.coroutineContext + SupervisorJob(context.scope.coroutineContext[Job]) + context.dispatcher,
@@ -112,13 +115,20 @@ internal class RouterImpl(
     private val trees: MutableStateFlow<Map<TreeKey, MenuTreeImpl>> = MutableStateFlow(emptyMap())
     private val retained: MutableStateFlow<NavigationSnapshot?> = MutableStateFlow(null)
 
+    private val storing: Patience = Patience()
     private val followed: FollowedAppearance = FollowedAppearance(kept.appearances)
 
     private val store: SnapshotStore? get() = kept.store ?: configuration.store
 
     override val windows: WindowRouter = router
 
-    override val keymap: Keymap? get() = shortcuts()
+    private val keys: FollowedKeymap = FollowedKeymap(context = context, find = shortcuts)
+
+    private val runs: MenuRuns = MenuRuns(scope)
+
+    private val ready: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
+    override val keymap: Keymap? get() = keys.current
 
     override val appearance: AppearanceState = followed
 
@@ -155,8 +165,10 @@ internal class RouterImpl(
     }
 
     fun bind() {
+        if (!keys.follow(scope)) telemetry.notFollowed()
+        val changes = combine(keys.keymaps, catalog.shortcuts) { keymap, found -> keymap to found }
         val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            catalog.shortcuts.collectLatest { found ->
+            changes.collectLatest { [keymap, found] ->
                 val registration = keymap?.register(NavigationActions.ALL + found.all)
                 try {
                     awaitCancellation()
@@ -172,12 +184,14 @@ internal class RouterImpl(
         val first = configuration.kinds.firstOrNull()?.takeIf { restored.isEmpty() }
         val result = first?.let { kind -> router.open(kind = kind, route = null) }
         if (result?.isSuccess == false) telemetry.notOpened(result)
+        ready.value = true
     }
 
     suspend fun close() {
         withContext(NonCancellable) {
-            val _ = save()
+            if (ready.value) save()
             router.closeByForce(windows = router.handles, reason = LeaveReason.Exit)
+            telemetry.cutOff(runs.finish())
             scope.cancel()
         }
     }
@@ -192,6 +206,7 @@ internal class RouterImpl(
             menus = catalog.menus,
             pages = handle.router,
             environment = handle.routing,
+            runs = runs,
             shortcuts = { entry -> catalog.shortcuts.value.of(entry) },
         )
         val open = router.handles.map { found -> found.id }.toSet()
@@ -210,7 +225,7 @@ internal class RouterImpl(
         val store = store ?: return false
         val current = snapshot()
         val text = (retained.value.takeIf { current.windows.isEmpty() } ?: current).text
-        val saved = withTimeoutOrNull(timeouts.store) { attempted { store.save(text) } }
+        val saved = storing.wait(timeouts.store) { store.save(text) }
         if (saved?.isSuccess != true) {
             telemetry.storeFailed(
                 operation = SAVE,
@@ -234,7 +249,7 @@ internal class RouterImpl(
     }
 
     private suspend fun restoredFrom(store: SnapshotStore): List<WindowHandle> {
-        val loaded = withTimeoutOrNull(timeouts.store) { attempted { store.load() } }
+        val loaded = storing.wait(timeouts.store) { store.load() }
         if (loaded?.isSuccess != true) {
             telemetry.storeFailed(
                 operation = LOAD,

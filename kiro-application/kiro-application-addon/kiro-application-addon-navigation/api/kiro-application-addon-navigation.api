@@ -24,6 +24,7 @@ public final class com/davils/kiro/application/addon/navigation/Limits {
 	public static final field MAX_SNAPSHOT_BYTES I
 	public static final field MAX_STACK_DEPTH I
 	public static final field MAX_TITLE_LENGTH I
+	public static final field MAX_WAITING_OPENINGS I
 	public static final field MAX_WINDOWS I
 	public static final field MAX_WINDOW_EXTENT I
 	public final fun getMAX_TIMEOUT-UwyO8pc ()J
@@ -425,6 +426,7 @@ public final class com/davils/kiro/application/addon/navigation/config/Navigatio
 public final class com/davils/kiro/application/addon/navigation/guard/ConditionBuilder {
 	public static final field $stable I
 	public final fun allow ([Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
+	public final fun allowAction ([Ljava/lang/String;)V
 	public final fun getLaunch ()Lcom/davils/kiro/application/addon/navigation/stack/Launch;
 	public final fun isForced ()Z
 	public final fun isHolding ()Z
@@ -1319,6 +1321,17 @@ public final class com/davils/kiro/application/addon/navigation/stack/Navigation
 	public static fun values ()[Lcom/davils/kiro/application/addon/navigation/stack/NavigationStage;
 }
 
+public final class com/davils/kiro/application/addon/navigation/stack/PageHold {
+	public static final field $stable I
+	public final fun allows (Lcom/davils/kiro/application/addon/navigation/route/Destination;)Z
+	public final fun allowsAction (Ljava/lang/String;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry-0iDF2ns ()Lcom/davils/kore/core/identity/UuidV7;
+	public fun hashCode ()I
+	public final fun shown (Ljava/util/List;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kiro/application/addon/navigation/stack/PageResult {
 }
 
@@ -1347,6 +1360,7 @@ public abstract interface class com/davils/kiro/application/addon/navigation/sta
 	public abstract fun backTo-euo0h4s (Lcom/davils/kore/core/identity/UuidV7;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun forward (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getConfirmation ()Lcom/davils/kiro/application/addon/navigation/guard/LeaveConfirmation;
+	public fun getHold ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getStack ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun navigate (Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/application/addon/navigation/stack/NavigationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun navigate (Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/application/addon/navigation/stack/NavigationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

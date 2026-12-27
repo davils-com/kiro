@@ -21,14 +21,17 @@ import com.davils.katalog.core.file.FileFailure
 import com.davils.katalog.core.file.failureOrNull
 import com.davils.katalog.core.file.getOrThrow
 import com.davils.katalog.core.path.Path
-import com.davils.katalog.core.readText
+import com.davils.katalog.core.readBytes
 import com.davils.katalog.core.writeText
+import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.state.SnapshotStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.io.bytestring.decodeToString
 
 private val SNAPSHOT: Path = Path.parse("state://windows.snapshot")
+private const val MAX_READ: Long = Limits.MAX_SNAPSHOT_BYTES + 1L
 
 internal class SnapshotFile : SnapshotStore {
     private val opened: MutableStateFlow<FileSystem?> = MutableStateFlow(null)
@@ -39,9 +42,11 @@ internal class SnapshotFile : SnapshotStore {
 
     override suspend fun load(): String? {
         val files = opened.filterNotNull().first()
-        val text = files.readText(SNAPSHOT)
-        val isMissing = text.failureOrNull()?.failure == FileFailure.NotFound
-        return text.takeUnless { isMissing }?.getOrThrow()
+        val bytes = files.readBytes(SNAPSHOT, length = MAX_READ)
+        val isMissing = bytes.failureOrNull()?.failure == FileFailure.NotFound
+        if (isMissing) return null
+        val content = bytes.getOrThrow()
+        return content.decodeToString()
     }
 
     override suspend fun save(text: String) {

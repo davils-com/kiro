@@ -39,7 +39,8 @@ import kotlinx.coroutines.launch
  * Shows the page entries of the stack of [pages] as a `Breadcrumb`, each by its live title: the top entry as the
  * current page and every entry below it as a link that goes back to it through `PageRouter.backTo`, with the leave
  * guards of the entries above. When the stack holds more pages than [HistoryBreadcrumbStyle.maxItems], the pages
- * between the first and the last ones fold into an ellipsis whose menu lists them.
+ * between the first and the last ones fold into an ellipsis whose menu lists them. While a reactive redirect holds the
+ * window, it shows only the page of the redirect and the pages above it, never those under a lock page.
  *
  * @param pages the page router.
  * @param modifier the modifier of the breadcrumb.
@@ -55,8 +56,10 @@ public fun HistoryBreadcrumb(
     style: HistoryBreadcrumbStyle = historyBreadcrumbStyle(),
 ) {
     val stack by pages.stack.collectAsState()
+    val hold by pages.hold.collectAsState()
     val scope = rememberCoroutineScope()
-    val entries = stack.entries.filter { entry -> entry.destination.presentation == Presentation.Page }
+    val shown = hold?.shown(stack.entries) ?: stack.entries
+    val entries = shown.filter { entry -> entry.destination.presentation == Presentation.Page }
     val limit = maxOf(a = style.maxItems, b = 2)
     val isFolded = entries.size > limit
     val tail = entries.takeLast(limit - 1).takeIf { isFolded } ?: entries.drop(1)

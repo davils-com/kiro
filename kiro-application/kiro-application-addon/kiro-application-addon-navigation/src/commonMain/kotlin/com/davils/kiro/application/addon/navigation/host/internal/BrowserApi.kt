@@ -21,11 +21,11 @@ internal interface BrowserApi {
 
     val marker: Int?
 
-    fun push(marker: Int, url: String)
+    fun push(marker: Int, url: String): Boolean
 
-    fun replace(marker: Int, url: String)
+    fun replace(marker: Int, url: String): Boolean
 
-    fun go(delta: Int)
+    fun go(delta: Int): Boolean
 
     fun retitle(text: String)
 

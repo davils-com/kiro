@@ -18,4 +18,9 @@ package com.davils.kiro.application.addon.navigation.stack.internal
 
 import com.davils.kiro.application.addon.navigation.route.Destination
 
-internal class Admitted(val target: Target, val redirectedFrom: Destination<*, *>?)
+internal class Admitted(
+    val target: Target,
+    val redirectedFrom: Destination<*, *>? = null,
+    val isExempt: Boolean = false,
+    val starts: List<Target?> = emptyList(),
+)

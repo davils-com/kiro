@@ -14,39 +14,35 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.navigation.appearance.internal
 
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceEnforcement
 import com.davils.kiro.application.addon.navigation.appearance.AppearanceState
+import com.davils.kiro.application.core.addon.KeptExtension
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 
-internal class FollowedAppearance(private val sources: Extensions<AppearanceState>) : AppearanceState {
-    private val own: AppearanceState = VolatileAppearance()
-
-    private val source: AppearanceState
-        get() {
-            val extension = sources.values.value.firstOrNull()
-            return extension?.value ?: own
-        }
-
-    private val current: MutableStateFlow<Appearance> = MutableStateFlow(source.value.value)
-    private val enforced: MutableStateFlow<AppearanceEnforcement> = MutableStateFlow(source.enforcement.value)
+internal class FollowedAppearance(sources: Extensions<AppearanceState>) : AppearanceState {
+    private val source: KeptExtension<AppearanceState> = KeptExtension(extensions = sources, own = VolatileAppearance())
+    private val current: MutableStateFlow<Appearance> = MutableStateFlow(source.current.value.value)
+    private val enforced: MutableStateFlow<AppearanceEnforcement> = MutableStateFlow(source.current.enforcement.value)
 
     override val value: StateFlow<Appearance> = current.asStateFlow()
 
     override val enforcement: StateFlow<AppearanceEnforcement> = enforced.asStateFlow()
 
-    override suspend fun change(transform: (Appearance) -> Appearance): Boolean = source.change(transform)
+    override suspend fun change(transform: (Appearance) -> Appearance): Boolean = source.current.change(transform)
 
     suspend fun follow() {
-        sources.values.collectLatest { found ->
-            val state = found.firstOrNull()?.value ?: own
+        source.values.collectLatest { state ->
             combine(state.value, state.enforcement, ::Pair).collect { [appearance, enforcement] ->
                 current.value = appearance
                 enforced.value = enforcement

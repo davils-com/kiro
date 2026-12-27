@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
+import com.davils.kiro.application.addon.navigation.NavigationBuilder
 import com.davils.kiro.application.addon.navigation.bench.EditorRoute
 import com.davils.kiro.application.addon.navigation.bench.HomeRoute
 import com.davils.kiro.application.addon.navigation.bench.MainWindow
@@ -37,7 +38,9 @@ import com.davils.kiro.application.addon.navigation.bench.Secondary
 import com.davils.kiro.application.addon.navigation.bench.Themed
 import com.davils.kiro.application.addon.navigation.bench.WAIT
 import com.davils.kiro.application.addon.navigation.bench.menuNavigation
+import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.shell.Shell
 import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.stack.navigate
@@ -52,6 +55,7 @@ import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 import com.davils.kiro.application.addon.shortcut.keymap.RebindResult
 import com.davils.kiro.application.testing.TestNavigation
 import com.davils.kiro.application.testing.testNavigation
+import com.davils.kiro.ui.components.text.Text
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainAll
@@ -61,6 +65,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 private const val EDITOR: String = "navigation.open.editor"
@@ -68,6 +73,11 @@ private const val EDITOR: String = "navigation.open.editor"
 private val Bar = Shell {
     menu(Secondary)?.let { menu -> MenuBar(menu) }
     Outlet(modifier = Modifier)
+}
+
+private val HoldPage: Destination<HoldRoute, Unit> = destination(id = "hold", path = "hold") {
+    content { _ -> Text("Held") }
+    decode { HoldRoute }
 }
 
 private fun routesOf(window: WindowHandle): List<Route> {
@@ -94,13 +104,14 @@ private fun ComposeUiTest.press(key: Key, isPrimary: Boolean = false) {
 @OptIn(ExperimentalTestApi::class)
 private fun withShortcuts(
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    configure: NavigationBuilder.() -> Unit = menuNavigation,
     test: suspend ComposeUiTest.(TestNavigation, WindowHandle, Keymap) -> Unit,
 ) {
     runComposeUiTest {
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
         try {
             val navigation = withContext(dispatcher) {
-                testNavigation(scope = scope, host = { install(Shortcuts) }, configure = menuNavigation)
+                testNavigation(scope = scope, host = { install(Shortcuts) }, configure = configure)
             }
             val window = withContext(dispatcher) { navigation.awaitWindow(MainWindow) }
             val keymap = checkNotNull(navigation.router.keymap)
@@ -145,6 +156,50 @@ class NavigationShortcutsTest : FunSpec({
             routesOf(window) shouldBe listOf(HomeRoute)
             press(Key.F9)
             waitUntil(timeoutMillis = WAIT) { routesOf(window).last() == EditorRoute }
+        }
+    }
+
+    test("the keys work after the addon of the shortcuts was started anew") {
+        withShortcuts { navigation, window, keymap ->
+            val _ = detached { navigation.host.reload(Shortcuts) {} }
+            waitUntil(timeoutMillis = WAIT) { navigation.router.keymap !== keymap }
+            val fresh = checkNotNull(navigation.router.keymap)
+            waitUntil(timeoutMillis = WAIT) {
+                val ids = fresh.actions.value.map { action -> action.id }
+                ids.containsAll(NavigationActions.ALL.map { action -> action.id } + EDITOR)
+            }
+            waitForIdle()
+            press(Key.E, isPrimary = true)
+            waitUntil(timeoutMillis = WAIT) { routesOf(window).last() == EditorRoute }
+        }
+    }
+
+    test("the keys of the menus rest while a condition holds the window") {
+        val locked = MutableStateFlow(false)
+        val runs = MutableStateFlow(0)
+        val navigation: NavigationBuilder.() -> Unit = {
+            menuNavigation()
+            destinations(HoldPage)
+            menu(Primary) {
+                action(id = "app.sync", label = "Sync", shortcut = shortcut("F8")) { _ -> runs.value += 1 }
+            }
+            redirectWhen(condition = locked, to = HoldRoute)
+        }
+        withShortcuts(configure = navigation) { _, window, _ ->
+            press(Key.F8)
+            waitUntil(timeoutMillis = WAIT) { runs.value == 1 }
+            locked.value = true
+            waitUntil(timeoutMillis = WAIT) { routesOf(window).last() == HoldRoute }
+            waitForIdle()
+            press(Key.F8)
+            press(Key.E, isPrimary = true)
+            routesOf(window).last() shouldBe HoldRoute
+            runs.value shouldBe 1
+            locked.value = false
+            waitUntil(timeoutMillis = WAIT) { routesOf(window).last() != HoldRoute }
+            waitForIdle()
+            press(Key.F8)
+            waitUntil(timeoutMillis = WAIT) { runs.value == 2 }
         }
     }
 

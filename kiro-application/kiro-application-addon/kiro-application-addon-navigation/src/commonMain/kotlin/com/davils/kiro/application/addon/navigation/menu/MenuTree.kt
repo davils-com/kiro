@@ -49,11 +49,13 @@ public interface MenuTree {
     public suspend fun select(item: MenuNode.Item): NavigationResult
 
     /**
-     * Runs [action], contained.
+     * Runs [action], contained, and waits for it. However it is started, by a click, by its keys or by this call, the
+     * action belongs to the navigation and not to who started it: it goes on when the caller is cancelled, when its
+     * entry disappears and when the window closes, and while it runs it does not start a second time in this window.
      *
      * @param action an action of this tree.
-     * @return whether the action ran without failure; `false` for an action of another tree or one the principal
-     *   may not see.
+     * @return whether the action ran without failure; `false` for an action of another tree, one the principal may not
+     *   see, one that a condition holds back or one that still runs.
      * @since 1.0.0
      */
     public suspend fun run(action: MenuNode.Action): Boolean

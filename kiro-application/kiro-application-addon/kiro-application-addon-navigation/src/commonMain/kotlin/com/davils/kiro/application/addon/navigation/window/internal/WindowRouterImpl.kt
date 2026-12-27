@@ -26,6 +26,7 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
+import com.davils.kiro.application.addon.navigation.stack.internal.Wish
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
@@ -50,7 +52,8 @@ private val SINGLE_TOP: NavigationOptions = NavigationOptions(launch = Launch.Si
 internal class WindowRouterImpl(private val environment: WindowEnvironment) : WindowRouter {
     private val opened: MutableStateFlow<List<WindowHandleImpl>> = MutableStateFlow(emptyList())
     private val focus: MutableStateFlow<WindowHandleImpl?> = MutableStateFlow(null)
-    private val opening: OpeningQueue = OpeningQueue()
+    private val opening: OpeningQueue = OpeningQueue(isSerial = { !environment.platform.isMultiWindow })
+    private val creating: MutableStateFlow<Int> = MutableStateFlow(0)
 
     override val windows: StateFlow<List<WindowHandle>> = opened.asStateFlow()
 
@@ -63,7 +66,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     suspend fun open(kind: WindowKind, route: Route?, navigation: NavigationKind): WindowOpenResult {
         if (!environment.kinds.isKnown(kind)) return WindowOpenResult.Denied(Denial.UNKNOWN_WINDOW)
-        return opening.run {
+        return opening.run(kind) {
             val single = singleOf(kind)
             single?.let { found -> focusedOn(window = found, route = route, navigation = navigation) }
                 ?: fresh(kind = kind, route = route, navigation = navigation)
@@ -77,7 +80,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         geometry: WindowGeometry? = null,
     ): WindowOpenResult {
         if (!environment.kinds.isKnown(kind)) return WindowOpenResult.Denied(Denial.UNKNOWN_WINDOW)
-        return opening.run {
+        return opening.run(kind) {
             val single = singleOf(kind)
             val opening = Opening(kind = kind, targets = targets, navigation = navigation, geometry = geometry)
             single?.let { found -> replacedIn(window = found, targets = targets, navigation = navigation) }
@@ -87,12 +90,14 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     override suspend fun close(window: WindowHandle): WindowCloseResult {
         val found = handleOf(window)?.takeIf { handle -> handle.beginClosing() } ?: return WindowCloseResult.NotOpen
-        return closed(windows = listOf(found), reason = LeaveReason.CloseWindow)
+        val farewell = Farewell(reason = LeaveReason.CloseWindow, open = { emptyList() }, onQuestion = ::focused)
+        return closed(windows = listOf(found), farewell = farewell, reason = LeaveReason.CloseWindow)
     }
 
     override suspend fun closeAll(reason: LeaveReason): WindowCloseResult {
         val [closing, asked] = opened.value.partition { window -> window.beginClosing() }
-        if (asked.isEmpty()) return closed(windows = closing, reason = reason)
+        val farewell = Farewell(reason = reason, open = { handles }, onQuestion = ::focused)
+        if (asked.isEmpty()) return closed(windows = closing, farewell = farewell, reason = reason)
         closing.forEach { window -> window.stayOpen() }
         return WindowCloseResult.Refused(NavigationResult.Busy)
     }
@@ -103,8 +108,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     override fun focus(window: WindowHandle): Boolean {
         val found = handleOf(window) ?: return false
-        focus.value = found
-        found.requestFocus()
+        focused(found)
         return true
     }
 
@@ -116,17 +120,26 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     override fun toString(): String = "WindowRouter(windows=${opened.value.size})"
 
-    private suspend fun closed(windows: List<WindowHandleImpl>, reason: LeaveReason): WindowCloseResult {
+    private fun focused(window: WindowHandleImpl) {
+        focus.value = window
+        window.requestFocus()
+    }
+
+    private suspend fun closed(
+        windows: List<WindowHandleImpl>,
+        farewell: Farewell,
+        reason: LeaveReason,
+    ): WindowCloseResult {
         var isLeft = false
         val refusal = try {
-            val found = windows.firstNotNullOfOrNull { window -> window.router.asked(reason) }
+            val found = farewell.refusalOf(windows)
             isLeft = found == null
             found
         } finally {
-            if (!isLeft) windows.forEach { window -> window.stayOpen() }
+            if (!isLeft) farewell.windows.forEach { window -> window.stayOpen() }
         }
         if (refusal != null) return WindowCloseResult.Refused(refusal)
-        removed(windows = windows, reason = reason, isGuarded = true)
+        removed(windows = farewell.windows, reason = reason, isGuarded = true)
         return WindowCloseResult.Closed
     }
 
@@ -191,7 +204,16 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
     }
 
     private suspend fun openedOrRefused(opening: Opening): WindowOpenResult {
-        if (opened.value.size >= Limits.MAX_WINDOWS) return WindowOpenResult.LimitReached
+        val others = creating.getAndUpdate { count -> count + 1 }
+        return try {
+            openedBeside(others = others, opening = opening)
+        } finally {
+            creating.update { count -> count - 1 }
+        }
+    }
+
+    private suspend fun openedBeside(others: Int, opening: Opening): WindowOpenResult {
+        if (opened.value.size + others >= Limits.MAX_WINDOWS) return WindowOpenResult.LimitReached
         val isElsewhere = !environment.platform.isMultiWindow && opened.value.isNotEmpty()
         return when (isElsewhere) {
             true -> external(opening.targets.last())
@@ -203,9 +225,13 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         val window = WindowHandleImpl(kind = opening.kind, environment = environment, geometry = opening.geometry)
         var isKept = false
         try {
-            val result = window.router.replace(targets = opening.targets, kind = opening.navigation)
+            window.watcher.watch()
+            val result = window.router.replace(kind = opening.navigation, wishes = opening.wishes)
             isKept = result.isSuccess
             if (!isKept) return WindowOpenResult.Refused(result)
+            isKept = false
+            window.watcher.settle()
+            isKept = true
         } finally {
             if (!isKept) withContext(NonCancellable) { window.dispose(LeaveReason.Abandoned) }
         }
@@ -265,5 +291,10 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         val targets: List<Target>,
         val navigation: NavigationKind,
         val geometry: WindowGeometry? = null,
-    )
+    ) {
+        val wishes: List<Wish> = targets.mapIndexed { index, target ->
+            val isStart = index == 0 && target.destination === kind.start
+            Wish(target = target, isExempt = isStart || navigation == NavigationKind.Restore)
+        }
+    }
 }

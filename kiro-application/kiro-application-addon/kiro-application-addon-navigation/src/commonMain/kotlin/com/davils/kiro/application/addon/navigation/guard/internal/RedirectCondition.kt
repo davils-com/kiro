@@ -29,6 +29,7 @@ internal class RedirectCondition(
     val isHolding: Boolean,
     val launch: Launch,
     val allowed: Set<Destination<*, *>>,
+    val actions: Set<String> = emptySet(),
 ) {
     override fun toString(): String = "RedirectCondition(to=${to::class.simpleName.orEmpty()}, launch=$launch)"
 }

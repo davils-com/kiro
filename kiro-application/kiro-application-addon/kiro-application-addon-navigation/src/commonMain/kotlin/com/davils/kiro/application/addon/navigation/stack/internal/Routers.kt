@@ -20,8 +20,13 @@ import kotlinx.coroutines.launch
 
 internal fun rootRouterOf(environment: RouterEnvironment): PageRouterImpl {
     val router = PageRouterImpl(environment)
+    environment.holding.follow(router.stack)
     environment.scope.launch {
-        environment.principal.collect { _ -> router.revoke() }
+        environment.principal.collect { _ ->
+            router.tidy()
+            router.revoke()
+            val _ = environment.scope.launch { router.refill() }
+        }
     }
     return router
 }

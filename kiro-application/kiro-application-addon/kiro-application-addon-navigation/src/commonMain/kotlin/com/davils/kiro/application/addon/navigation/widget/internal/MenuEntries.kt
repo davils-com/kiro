@@ -31,6 +31,7 @@ internal class MenuEntries(
     private val icons: IconResolver,
     private val formats: Formats,
     private val shortcut: (ShortcutAction) -> String?,
+    private val isCovered: Boolean,
 ) {
     fun add(scope: MenuScope, node: MenuNode) {
         when (node) {
@@ -38,7 +39,7 @@ internal class MenuEntries(
                 scope.item(
                     label = node.label.text(formats),
                     onClick = { launch { val _ = menu.select(node) } },
-                    enabled = node.isEnabled,
+                    enabled = node.isEnabled && isAvailable(node.shortcut),
                     icon = node.icon?.let(icons::resolve),
                     shortcut = node.shortcut?.let(shortcut),
                 )
@@ -48,6 +49,7 @@ internal class MenuEntries(
                 scope.item(
                     label = node.label.text(formats),
                     onClick = { launch { val _ = menu.run(node) } },
+                    enabled = isAvailable(node.shortcut),
                     icon = node.icon?.let(icons::resolve),
                     shortcut = node.shortcut?.let(shortcut),
                 )
@@ -66,6 +68,8 @@ internal class MenuEntries(
     }
 
     override fun toString(): String = "MenuEntries(${menu.key.id})"
+
+    private fun isAvailable(action: ShortcutAction?): Boolean = !isCovered || action?.isAvailableInDialogs == true
 
     private fun launch(block: suspend () -> Unit) {
         val _ = scope.launch { block() }

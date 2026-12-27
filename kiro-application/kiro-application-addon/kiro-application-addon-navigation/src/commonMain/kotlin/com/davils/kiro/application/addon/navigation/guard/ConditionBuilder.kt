@@ -29,7 +29,21 @@ import kotlinx.coroutines.flow.StateFlow
  * While its condition is true, the page router of each window it applies to shows the route it redirects to. The
  * redirect is a navigation of the kind [NavigationKind.Condition]: it runs through the pipeline, the roles and the
  * route guards of its destination like any other. The defaults suit a lock screen: the user is sent there, may go
- * nowhere else while the condition holds, and comes back to the page they left once it ends.
+ * nowhere else while the condition holds, and comes back to the page they left once it ends, with the dialogs and
+ * sheets above it.
+ *
+ * With [isHolding] the redirect holds the window from the moment its condition is true, also before its page is open
+ * and when that page fails to open:
+ *
+ * - every navigation to a destination that is not allowed is denied, also where a route guard leads there, and a
+ *   request that still runs is cancelled with its question;
+ * - the actions of the menus do not run, neither by a click nor by their shortcut, unless [allowAction] lists them,
+ *   and the menus show only what is allowed;
+ * - the pages under its page are not asked whether they may close, so a window with unsaved changes stays open;
+ * - a new window for a page that is not allowed is refused.
+ *
+ * It covers the navigation. Actions the application registers with the addon Shortcuts itself, jobs and everything
+ * the application starts on its own keep running, and an allowed page keeps the shortcuts it handles.
  *
  * Not thread-safe; it lives for one description.
  *
@@ -38,6 +52,7 @@ import kotlinx.coroutines.flow.StateFlow
 @DavilsDsl
 public class ConditionBuilder internal constructor() {
     private val allowed: MutableSet<Destination<*, *>> = linkedSetOf()
+    private val actions: MutableSet<String> = linkedSetOf()
 
     /**
      * Whether the redirect closes what it replaces by force, without asking the leave guards, like a revocation;
@@ -50,7 +65,9 @@ public class ConditionBuilder internal constructor() {
 
     /**
      * Whether the router returns to the page it showed before the redirect when the condition turns false again,
-     * closing the redirect; `true` by default. When that page was closed in between, nothing happens.
+     * closing the redirect; `true` by default. Only the leave guards of allowed pages opened above the redirect are
+     * asked, and when one refuses, only the redirect closes. When the page before was closed in between, nothing
+     * happens.
      *
      * @since 1.0.0
      */
@@ -58,7 +75,8 @@ public class ConditionBuilder internal constructor() {
 
     /**
      * Whether every other navigation is denied with [Denial.CONDITION_ACTIVE] while the condition is true, except
-     * to the destination of the redirect and to the destinations of [allow]; `true` by default.
+     * to the destination of the redirect and to the destinations of [allow]; `true` by default. The section of an
+     * allowed page shows its first page, and any other page there needs [allow] as well.
      *
      * @since 1.0.0
      */
@@ -81,6 +99,18 @@ public class ConditionBuilder internal constructor() {
         allowed += destinations
     }
 
+    /**
+     * Lets the actions of the menus with the given ids run while the condition holds the router, such as one that
+     * signs the person out.
+     *
+     * @param actions the ids of the actions, as [com.davils.kiro.application.addon.navigation.menu.MenuBuilder.action]
+     *   declares them.
+     * @since 1.0.0
+     */
+    public fun allowAction(vararg actions: String) {
+        this.actions += actions
+    }
+
     internal fun build(condition: StateFlow<Boolean>, to: Route): RedirectCondition = RedirectCondition(
         condition = condition,
         to = to,
@@ -89,6 +119,7 @@ public class ConditionBuilder internal constructor() {
         isHolding = isHolding,
         launch = launch,
         allowed = allowed.toSet(),
+        actions = actions.toSet(),
     )
 
     internal companion object {

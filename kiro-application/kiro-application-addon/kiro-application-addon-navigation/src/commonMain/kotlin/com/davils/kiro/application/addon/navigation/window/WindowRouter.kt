@@ -52,6 +52,11 @@ public interface WindowRouter {
      * Opens a window of [kind], with [route] on top of the start of the kind, or with the start alone when [route]
      * is `null`.
      *
+     * The windows of one kind open one after another, and a window that is asked whether it may be left holds back only
+     * those of its own kind. Beyond [com.davils.kiro.application.addon.navigation.Limits.MAX_WAITING_OPENINGS] that
+     * wait, an opening is refused at once with
+     * [com.davils.kiro.application.addon.navigation.stack.NavigationResult.Busy].
+     *
      * @param kind the kind of the window.
      * @param route the route to show, or `null` for the start of the kind.
      * @return how it ended.
@@ -72,6 +77,10 @@ public interface WindowRouter {
     /**
      * Closes every window once the leave guards of all their entries allow it, such as when the user quits; when one
      * refuses, no window is closed.
+     *
+     * A window that asks the person comes to the front. Because the other windows can be used meanwhile, they are asked
+     * again after every answer, and so are windows that opened in between, until nothing new is asked. A window the
+     * person agreed to leave is not asked twice.
      *
      * @param reason why, given to the leave guards and to the entries; usually [LeaveReason.Exit].
      * @return how it ended.

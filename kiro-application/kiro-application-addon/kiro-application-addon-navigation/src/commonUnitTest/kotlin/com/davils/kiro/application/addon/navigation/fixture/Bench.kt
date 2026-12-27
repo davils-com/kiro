@@ -30,11 +30,14 @@ import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImp
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.Timing
 import com.davils.kiro.application.addon.navigation.stack.internal.rootRouterOf
+import com.davils.kore.core.principal.principal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
@@ -65,6 +68,7 @@ internal suspend fun bench(
     timeouts: Timeouts = Timeouts.DEFAULT,
     access: Access = Access(),
     overflow: StackOverflow = StackOverflow.Refuse,
+    gone: StateFlow<Set<Destination<*, *>>> = MutableStateFlow(emptySet()),
     block: suspend Bench.() -> Unit,
 ) {
     val scope = CoroutineScope(currentCoroutineContext().minusKey(Job) + SupervisorJob())
@@ -72,7 +76,7 @@ internal suspend fun bench(
         val journal = Journal()
         val environment = RouterEnvironment(
             scope = scope,
-            destinations = DestinationIndex(listOf(Home, ServerPage) + destinations),
+            destinations = Directory(index = DestinationIndex(listOf(Home, ServerPage) + destinations), gone = gone),
             timing = Timing(timeouts = timeouts),
             observer = journal,
             pipeline = pipeline,

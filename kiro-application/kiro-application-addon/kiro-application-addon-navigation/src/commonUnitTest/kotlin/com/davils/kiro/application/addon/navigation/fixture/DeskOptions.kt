@@ -18,9 +18,12 @@ package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.Timeouts
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
+import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.window.WindowPlatform
 import com.davils.kiro.application.addon.navigation.window.internal.KindLookup
 import com.davils.kiro.application.addon.navigation.window.internal.WindowPipeline
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 internal class DeskOptions(
     val platform: WindowPlatform = WindowPlatform.MULTIPLE,
@@ -29,4 +32,5 @@ internal class DeskOptions(
     val access: Access = Access(),
     val timeouts: Timeouts = Timeouts.DEFAULT,
     val conditions: List<RedirectCondition> = emptyList(),
+    val gone: StateFlow<Set<Destination<*, *>>> = MutableStateFlow(emptySet()),
 )

@@ -17,12 +17,17 @@
 package com.davils.kiro.application.addon.navigation.fixture
 
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Delay
+import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlin.coroutines.CoroutineContext
 
-internal class HeldDispatcher(private val delegate: CoroutineDispatcher) : CoroutineDispatcher() {
+@OptIn(InternalCoroutinesApi::class)
+internal class HeldDispatcher(private val delegate: CoroutineDispatcher) :
+    CoroutineDispatcher(),
+    Delay by delegate as Delay {
     private val held: MutableStateFlow<List<Pair<CoroutineContext, Runnable>>?> = MutableStateFlow(null)
 
     override fun dispatch(context: CoroutineContext, block: Runnable) {

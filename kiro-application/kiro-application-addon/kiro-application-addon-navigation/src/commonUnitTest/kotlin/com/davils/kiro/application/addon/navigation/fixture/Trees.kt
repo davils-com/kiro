@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.menu.Menu
+import com.davils.kiro.application.addon.navigation.menu.internal.MenuRuns
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuShortcuts
 import com.davils.kiro.application.addon.navigation.menu.internal.MenuTreeImpl
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
@@ -30,6 +31,7 @@ internal fun Desk.treeOf(window: WindowHandle, vararg menus: Menu): MenuTreeImpl
         menus = MutableStateFlow(menus.toList()),
         pages = handle.router,
         environment = handle.routing,
+        runs = MenuRuns(scope),
         shortcuts = shortcuts::of,
     )
     tree.start()

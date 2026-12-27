@@ -19,10 +19,12 @@ package com.davils.kiro.application.addon.navigation.guard.internal
 import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
+import com.davils.kiro.application.addon.navigation.stack.Entry
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Duration
@@ -32,20 +34,31 @@ import kotlin.time.TimeSource
 internal class PendingConfirmation(
     private val source: TimeSource = TimeSource.Monotonic,
     private val rest: Duration = Duration.ZERO,
+    private val isHidden: (Entry) -> Boolean = { false },
 ) : LeaveConfirmation {
     private val left: MutableStateFlow<TimeMark?> = MutableStateFlow(null)
     private val asking: Mutex = Mutex()
     private val answer: MutableStateFlow<CompletableDeferred<LeaveDecision>?> = MutableStateFlow(null)
     private val requests: MutableStateFlow<LeaveRequest?> = MutableStateFlow(null)
 
+    private val count: MutableStateFlow<Int> = MutableStateFlow(0)
+
+    val questions: Int get() = count.value
+
     override val pending: StateFlow<LeaveRequest?> = requests.asStateFlow()
 
-    override suspend fun ask(request: LeaveRequest): LeaveDecision = asking.withLock {
+    override suspend fun ask(request: LeaveRequest): LeaveDecision {
+        if (isHidden(request.entry)) return LeaveDecision.Stay
+        return asking.withLock { answered(request) }
+    }
+
+    private suspend fun answered(request: LeaveRequest): LeaveDecision {
         val decision = CompletableDeferred<LeaveDecision>()
         answer.value = decision
         requests.value = request
+        count.update { questions -> questions + 1 }
         try {
-            decision.await()
+            return decision.await()
         } finally {
             requests.value = null
             answer.value = null

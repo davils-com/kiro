@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kiro.application.addon.navigation.stack.internal
 
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
@@ -23,8 +25,8 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.stack.Entry
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
-import com.davils.kore.core.failure.attempted
-import kotlinx.coroutines.withTimeoutOrNull
+import com.davils.kiro.application.core.patience.Patience
+import com.davils.kore.core.annotation.DavilsInternal
 
 internal class LeaveGuards(private val environment: RouterEnvironment) {
     suspend fun leave(entries: List<Entry>, reason: LeaveReason): NavigationResult? =
@@ -40,7 +42,7 @@ internal class LeaveGuards(private val environment: RouterEnvironment) {
 
     private suspend fun checked(guard: LeaveGuard, request: LeaveRequest): NavigationResult? {
         val stage = NavigationStage.LeaveGuard
-        val result = withTimeoutOrNull(environment.timing.timeouts.leave) { attempted { guard.check(request) } }
+        val result = Patience().wait(environment.timing.timeouts.leave) { guard.check(request) }
         if (result?.isSuccess != true) {
             environment.observer.contained(
                 call = ForeignCall.LeaveGuard,

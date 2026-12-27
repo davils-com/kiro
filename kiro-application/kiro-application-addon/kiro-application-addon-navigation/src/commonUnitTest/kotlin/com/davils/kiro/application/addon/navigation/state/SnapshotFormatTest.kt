@@ -163,6 +163,11 @@ class SnapshotFormatTest : FunSpec({
             refusalOf(HEADER, FOCUS_SECOND) shouldBe SnapshotRefusal.InvalidFocus
         }
 
+        test("is refused by its length alone, before any line of it is read") {
+            val garbled = "\u0000\n".repeat(Limits.MAX_SNAPSHOT_BYTES)
+            (NavigationSnapshot.parse(garbled) as Outcome.Failure).failure shouldBe SnapshotRefusal.TooLarge
+        }
+
         test("is bounded") {
             val tooLarge = textOf(HEADER, FOCUS, "x".repeat(Limits.MAX_SNAPSHOT_BYTES))
             (NavigationSnapshot.parse(tooLarge) as Outcome.Failure).failure shouldBe SnapshotRefusal.TooLarge

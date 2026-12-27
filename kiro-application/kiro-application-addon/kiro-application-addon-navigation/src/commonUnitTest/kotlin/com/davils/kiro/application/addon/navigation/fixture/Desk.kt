@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.window.internal.WindowEnviro
 import com.davils.kiro.application.addon.navigation.window.internal.WindowHandleImpl
 import com.davils.kiro.application.addon.navigation.window.internal.WindowRouterImpl
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kore.core.principal.principal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -68,7 +69,7 @@ internal suspend fun desk(
         val known = listOf(Home, ServerPage) + destinations
         val pages = RouterEnvironment(
             scope = scope,
-            destinations = DestinationIndex(known),
+            destinations = Directory(index = DestinationIndex(known), gone = options.gone),
             timing = Timing(timeouts = options.timeouts),
             observer = journal,
             principal = options.access.principal,

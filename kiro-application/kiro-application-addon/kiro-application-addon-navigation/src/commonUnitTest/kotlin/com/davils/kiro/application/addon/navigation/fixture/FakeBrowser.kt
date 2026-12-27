@@ -18,6 +18,7 @@ package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.host.internal.BrowserApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 
 internal class FakeBrowser(url: String, marker: Int? = null) : BrowserApi {
@@ -31,6 +32,8 @@ internal class FakeBrowser(url: String, marker: Int? = null) : BrowserApi {
 
     val stuck: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
+    val capacity: MutableStateFlow<Int> = MutableStateFlow(Int.MAX_VALUE)
+
     val listening: Int get() = listeners.value.size
 
     val visit: Visit get() = visits.value[position.value]
@@ -39,20 +42,24 @@ internal class FakeBrowser(url: String, marker: Int? = null) : BrowserApi {
 
     override val marker: Int? get() = visit.marker
 
-    override fun push(marker: Int, url: String) {
+    override fun push(marker: Int, url: String): Boolean {
+        if (!isAccepted()) return false
         val kept = visits.value.take(position.value + 1)
         visits.value = kept + Visit(marker = marker, url = url)
         position.value = kept.size
+        return true
     }
 
-    override fun replace(marker: Int, url: String) {
+    override fun replace(marker: Int, url: String): Boolean {
+        if (!isAccepted()) return false
         visits.update { found -> found.toMutableList().also { list -> list[position.value] = Visit(marker, url) } }
+        return true
     }
 
-    override fun go(delta: Int) {
-        if (stuck.value) return
-        position.update { found -> (found + delta).coerceIn(minimumValue = 0, maximumValue = visits.value.lastIndex) }
-        pop()
+    override fun go(delta: Int): Boolean {
+        if (!isAccepted()) return false
+        if (!stuck.value) move(delta)
+        return true
     }
 
     override fun retitle(text: String) {
@@ -69,11 +76,16 @@ internal class FakeBrowser(url: String, marker: Int? = null) : BrowserApi {
     }
 
     fun back() {
-        go(-1)
+        move(-1)
     }
 
     fun forward() {
-        go(1)
+        move(1)
+    }
+
+    fun move(delta: Int) {
+        position.update { found -> (found + delta).coerceIn(minimumValue = 0, maximumValue = visits.value.lastIndex) }
+        pop()
     }
 
     fun arrive(url: String) {
@@ -82,6 +94,8 @@ internal class FakeBrowser(url: String, marker: Int? = null) : BrowserApi {
         position.value = kept.size
         pop()
     }
+
+    private fun isAccepted(): Boolean = capacity.getAndUpdate { left -> (left - 1).coerceAtLeast(0) } > 0
 
     private fun pop() {
         val marker = visit.marker

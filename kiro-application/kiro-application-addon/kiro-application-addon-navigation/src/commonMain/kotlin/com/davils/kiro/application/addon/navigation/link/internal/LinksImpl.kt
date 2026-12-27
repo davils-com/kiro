@@ -58,7 +58,7 @@ internal class LinksImpl(
     override fun linkOf(window: WindowHandle): RouteLink? {
         val handle = windows.handleOf(window) ?: return null
         val entries = handle.router.stack.value.entries
-        val origin = handle.watcher.origin
+        val origin = handle.watcher.base?.origin
         val shown = entries.firstOrNull { entry -> entry.id == origin } ?: handle.router.stack.value.page
         return shown?.run { target.linkOf() }
     }

@@ -68,7 +68,8 @@ public interface Router {
 
     /**
      * The keymap of the addon `Shortcuts`, or null when it is not installed; then the keys of the navigation and of its
-     * menus are the ones they are described with.
+     * menus are the ones they are described with. When `Shortcuts` is loaded anew, this is the keymap of the new one;
+     * read it again instead of keeping it.
      *
      * @since 1.0.0
      */

@@ -103,6 +103,20 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         }
     }
 
+    fun notFollowed() {
+        write(LogLevel.Warn) {
+            "The navigation cannot follow the lifecycle of the addons; its keys end when Shortcuts is loaded anew"
+        }
+    }
+
+    fun cutOff(actions: Int) {
+        if (actions == 0) return
+        write(LogLevel.Warn) {
+            field(name = ACTIONS, value = actions)
+            "Actions of a menu still ran when the navigation stopped and were cancelled"
+        }
+    }
+
     fun storeFailed(operation: String, cause: Throwable?) {
         write(LogLevel.Warn) {
             field(name = OPERATION, value = operation)
@@ -323,6 +337,7 @@ internal class Telemetry(private val context: AddonContext) : WindowObserver, Li
         const val REFUSAL: String = "refusal"
         const val WINDOWS: String = "windows"
         const val OPERATION: String = "operation"
+        const val ACTIONS: String = "actions"
         const val CAUSE: String = "cause"
         const val TIMEOUT: String = "timeout"
         const val PIPELINE: String = "pipeline"

@@ -108,7 +108,7 @@ class ConditionTest : FunSpec({
                 window.pages.navigate(ServerPage, ServerRoute(id = 2)) shouldBe HELD
                 window.pages.back() shouldBe HELD
                 window.pages.setStack(listOf(HomeRoute)) shouldBe HELD
-                handleOf(window).watcher.origin shouldBe window.pages.stack.value.entries[1]
+                handleOf(window).watcher.base?.origin shouldBe window.pages.stack.value.entries[1]
                     .id
                 locked.value = false
                 testCoroutineScheduler.runCurrent()
@@ -117,7 +117,7 @@ class ConditionTest : FunSpec({
                 journal.closed.value
                     .last()
                     .second shouldBe LeaveReason.Condition
-                handleOf(window).watcher.origin shouldBe null
+                handleOf(window).watcher.base shouldBe null
                 window.pages.navigate(ServerPage, ServerRoute(id = 2)).isSuccess shouldBe true
             }
         }

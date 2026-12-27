@@ -65,6 +65,7 @@ public object NavigationActions {
     public val NextRegion: ShortcutAction =
         shortcutAction(id = "navigation.region.next", title = NavigationTexts.region.next) {
             binding(shortcut("F6"))
+            isPreemptive = true
         }
 
     /**
@@ -75,6 +76,7 @@ public object NavigationActions {
     public val PreviousRegion: ShortcutAction =
         shortcutAction(id = "navigation.region.previous", title = NavigationTexts.region.previous) {
             binding(shortcut("F6", KeyModifier.Shift))
+            isPreemptive = true
         }
 
     internal val ALL: List<ShortcutAction> = listOf(Back, Forward, NextRegion, PreviousRegion).immutableList()

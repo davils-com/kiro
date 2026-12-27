@@ -26,17 +26,11 @@ internal object WindowBrowser : BrowserApi {
 
     override val marker: Int? get() = markerOf().takeIf { found -> found >= 0 }
 
-    override fun push(marker: Int, url: String) {
-        pushState(marker = marker, url = url)
-    }
+    override fun push(marker: Int, url: String): Boolean = pushState(marker = marker, url = url)
 
-    override fun replace(marker: Int, url: String) {
-        replaceState(marker = marker, url = url)
-    }
+    override fun replace(marker: Int, url: String): Boolean = replaceState(marker = marker, url = url)
 
-    override fun go(delta: Int) {
-        goBy(delta)
-    }
+    override fun go(delta: Int): Boolean = goBy(delta)
 
     override fun retitle(text: String) {
         setTitle(text)

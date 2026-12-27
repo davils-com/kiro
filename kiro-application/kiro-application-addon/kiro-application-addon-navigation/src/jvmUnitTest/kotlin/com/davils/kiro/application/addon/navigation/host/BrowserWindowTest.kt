@@ -38,6 +38,36 @@ import io.kotest.matchers.shouldBe
 @OptIn(ExperimentalTestApi::class)
 class BrowserWindowTest : FunSpec({
     context("the window in the browser") {
+        test("goes on drawing while the browser takes no changes, and writes the address later") {
+            benchUiTest { bench ->
+                val browser = FakeBrowser(url = "/")
+                setContent {
+                    Themed {
+                        BrowserWindow(
+                            router = bench.router,
+                            shell = PageShell,
+                            modifier = Modifier,
+                            title = { _, text -> text },
+                            shortcuts = emptySet(),
+                            leaveDialog = { _, _ -> },
+                            browser = browser,
+                            basePath = "",
+                        )
+                    }
+                }
+                waitFor(HOME_PAGE)
+                waitUntil(timeoutMillis = WAIT) { browser.visit == Visit(marker = 0, url = "/") }
+                browser.capacity.value = 0
+                val _ = bench.real { pages.navigate(ServerPage, ServerRoute(id = 8)) {} }
+                waitFor("Server page 8")
+                val _ = bench.real { pages.navigate(ServerPage, ServerRoute(id = 9)) {} }
+                waitFor("Server page 9")
+                browser.visits.value shouldBe listOf(Visit(marker = 0, url = "/"))
+                browser.capacity.value = Int.MAX_VALUE
+                waitUntil(timeoutMillis = WAIT) { browser.visit == Visit(marker = 2, url = "/servers/9") }
+            }
+        }
+
         test("shows the window, titles the document, writes the history and shows nothing once it closed") {
             benchUiTest { bench ->
                 val browser = FakeBrowser(url = "/app/")

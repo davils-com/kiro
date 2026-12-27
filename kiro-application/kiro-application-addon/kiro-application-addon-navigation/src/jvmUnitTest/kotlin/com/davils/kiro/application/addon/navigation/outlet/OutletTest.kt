@@ -16,9 +16,11 @@
 
 package com.davils.kiro.application.addon.navigation.outlet
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
@@ -27,6 +29,8 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.application.addon.navigation.NavigationBuilder
+import com.davils.kiro.application.addon.navigation.bench.Bench
 import com.davils.kiro.application.addon.navigation.bench.Drawer
 import com.davils.kiro.application.addon.navigation.bench.DrawerRoute
 import com.davils.kiro.application.addon.navigation.bench.EDITOR_PAGE
@@ -45,6 +49,7 @@ import com.davils.kiro.application.addon.navigation.bench.benchUiTest
 import com.davils.kiro.application.addon.navigation.bench.benched
 import com.davils.kiro.application.addon.navigation.bench.framesUntil
 import com.davils.kiro.application.addon.navigation.bench.isShown
+import com.davils.kiro.application.addon.navigation.bench.standardNavigation
 import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
@@ -52,8 +57,11 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.LeaveRequest
 import com.davils.kiro.application.addon.navigation.guard.internal.PendingConfirmation
 import com.davils.kiro.application.addon.navigation.outlet.internal.dismiss
+import com.davils.kiro.application.addon.navigation.route.Presentation
+import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
+import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
 import io.kotest.assertions.throwables.shouldThrow
@@ -63,7 +71,9 @@ import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val SLOW: Int = 10
@@ -77,6 +87,38 @@ private const val CLOSE: String = "Close this window?"
 private const val STAY: String = "Stay"
 
 private const val LEAVE: String = "Leave"
+
+private const val PANEL: String = "Apply"
+
+private const val FRAMES: Int = 5
+
+private const val EXIT: Long = 2_000
+
+private const val SECOND: Long = 1_000
+
+private val slowTheme: Theme = Theme.light().let { theme ->
+    val durations = theme.motion.durations.copy(short = SLOW.seconds, medium = SLOW.seconds)
+    theme.copy(motion = theme.motion.copy(durations = durations))
+}
+
+@Composable
+private fun Leaving(bench: Bench) {
+    Themed(theme = slowTheme) {
+        Outlet(pages = bench.pages, style = outletStyle().copy(overlayExit = EXIT.milliseconds))
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+private suspend fun ComposeUiTest.playExit(bench: Bench, text: String) {
+    waitForIdle()
+    mainClock.autoAdvance = false
+    val _ = bench.real { pages.back() }
+    mainClock.advanceTimeBy(EXIT - SECOND)
+    isShown(text) shouldBe true
+    mainClock.advanceTimeBy(2 * SECOND)
+    isShown(text) shouldBe false
+    mainClock.autoAdvance = true
+}
 
 @OptIn(ExperimentalTestApi::class)
 class OutletTest : FunSpec({
@@ -149,6 +191,53 @@ class OutletTest : FunSpec({
                 onNodeWithText(DRAWER_PAGE).performKeyInput { pressKey(Key.Escape) }
                 waitUntil(timeoutMillis = WAIT) { bench.routes() == listOf(HomeRoute) }
                 waitForGone(DRAWER_PAGE)
+            }
+        }
+
+        test("lets a dialog that left play its exit, for as long as the style says at most") {
+            benchUiTest { bench ->
+                setContent { Leaving(bench) }
+                val _ = bench.real { pages.navigate(Picker, PickerRoute) {} }
+                waitFor(PICKER_PAGE)
+                playExit(bench = bench, text = PICKER_PAGE)
+            }
+        }
+
+        test("lets a sheet that left play its exit, for as long as the style says at most") {
+            benchUiTest { bench ->
+                setContent { Leaving(bench) }
+                val _ = bench.real { pages.navigate(Drawer, DrawerRoute) {} }
+                waitFor(DRAWER_PAGE)
+                playExit(bench = bench, text = DRAWER_PAGE)
+            }
+        }
+
+        test("gives a dialog that is leaving no key and no click") {
+            val clicks = MutableStateFlow(0)
+            val panel = destination<PanelRoute, Unit>(id = "panel", path = "panel") {
+                content { _ -> Button(onClick = { clicks.value += 1 }) { Text(PANEL) } }
+                decode { PanelRoute }
+                presentation = Presentation.Dialog
+            }
+            val navigation: NavigationBuilder.() -> Unit = {
+                standardNavigation()
+                destinations(panel)
+            }
+            benchUiTest(navigation = navigation) { bench ->
+                setContent { Leaving(bench) }
+                val _ = bench.real { pages.navigate(panel, PanelRoute) {} }
+                waitFor(PANEL)
+                onNodeWithText(PANEL).performClick()
+                waitForIdle()
+                clicks.value shouldBe 1
+                mainClock.autoAdvance = false
+                val _ = bench.real { pages.back() }
+                repeat(FRAMES) { mainClock.advanceTimeByFrame() }
+                onNodeWithText(PANEL).performClick()
+                onNodeWithText(PANEL).performKeyInput { pressKey(Key.Enter) }
+                repeat(FRAMES) { mainClock.advanceTimeByFrame() }
+                clicks.value shouldBe 1
+                mainClock.autoAdvance = true
             }
         }
 

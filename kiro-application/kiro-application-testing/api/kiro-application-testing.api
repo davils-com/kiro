@@ -131,6 +131,7 @@ public final class com/davils/kiro/application/testing/RecordingPageRouter : com
 	public fun forward (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getCalls ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getConfirmation ()Lcom/davils/kiro/application/addon/navigation/guard/LeaveConfirmation;
+	public fun getHold ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getStack ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun navigate (Lcom/davils/kiro/application/addon/navigation/route/Destination;Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/application/addon/navigation/stack/NavigationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun navigate (Lcom/davils/kiro/application/addon/navigation/route/Route;Lcom/davils/kiro/application/addon/navigation/stack/NavigationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

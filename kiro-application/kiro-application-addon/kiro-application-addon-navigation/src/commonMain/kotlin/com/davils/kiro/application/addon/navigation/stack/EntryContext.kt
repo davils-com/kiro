@@ -116,6 +116,10 @@ public interface EntryContext<out R : Route> {
      * Registers [handler], which runs once when the entry is closed, contained under `Timeouts.close`; the
      * handlers run in the reverse order of their registration.
      *
+     * The router waits for them before it does anything else. A navigation the handler starts in the window of the
+     * entry is therefore answered with [NavigationResult.Busy] at once; start it in a scope of your own to have it
+     * wait.
+     *
      * @param handler the handler, which gets the reason of the close.
      * @throws IllegalStateException if the entry is closed or holds
      *   [com.davils.kiro.application.addon.navigation.Limits.MAX_CLOSE_HANDLERS] handlers already.

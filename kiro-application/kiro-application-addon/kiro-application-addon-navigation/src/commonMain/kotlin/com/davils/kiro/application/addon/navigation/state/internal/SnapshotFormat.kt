@@ -56,6 +56,11 @@ internal object SnapshotFormat {
     }
 
     fun read(text: String): Outcome<NavigationSnapshot, SnapshotRefusal> {
+        val isTooLarge = text.length > Limits.MAX_SNAPSHOT_BYTES
+        return Outcome.Failure(SnapshotRefusal.TooLarge).takeIf { isTooLarge } ?: bounded(text)
+    }
+
+    private fun bounded(text: String): Outcome<NavigationSnapshot, SnapshotRefusal> {
         val lines = text.split(NEWLINE)
         val focus = focusOf(lines.getOrNull(1))
         val version = versionOf(text.substringBefore(NEWLINE))
@@ -95,8 +100,7 @@ internal object SnapshotFormat {
     private fun framingRefusalOf(text: String, version: Int?): SnapshotRefusal? {
         val isPrintable = text.all { character -> character == NEWLINE || character in FIRST_PRINTABLE..LAST_PRINTABLE }
         val header = text.substringBefore(NEWLINE)
-        return SnapshotRefusal.TooLarge.takeIf { text.length > Limits.MAX_SNAPSHOT_BYTES }
-            ?: SnapshotRefusal.Malformed.takeUnless { isPrintable }
+        return SnapshotRefusal.Malformed.takeUnless { isPrintable }
             ?: SnapshotRefusal.UnsupportedVersion.takeIf { version == null && header.startsWith(MAGIC) }
             ?: SnapshotRefusal.Malformed.takeIf { version == null }
     }

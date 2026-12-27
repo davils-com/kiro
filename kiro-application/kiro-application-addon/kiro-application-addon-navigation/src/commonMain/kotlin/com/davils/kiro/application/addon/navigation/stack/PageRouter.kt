@@ -19,7 +19,10 @@ package com.davils.kiro.application.addon.navigation.stack
 import com.davils.kiro.application.addon.navigation.guard.LeaveConfirmation
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+
+private val UNHELD: StateFlow<PageHold?> = MutableStateFlow(null)
 
 /**
  * The stack of pages, dialogs and sheets of one window or one section.
@@ -31,7 +34,11 @@ import kotlinx.coroutines.flow.StateFlow
  * entries it replaces closed and the stack published, so a failure leaves the stack as it was.
  *
  * Going back closes the entry on top for good. Going forward opens its route anew, with every route guard asked
- * again; any other change of the stack clears what going forward would open.
+ * again; any other change of the stack clears what going forward would open, and so does another person at the
+ * principal of the navigation. A request of the person before is then answered with [NavigationResult.Cancelled].
+ *
+ * Once its window or the entry around its section closed, a router opens nothing any more and answers every request
+ * with [NavigationResult.Cancelled].
  *
  * Thread-safe.
  *
@@ -51,6 +58,14 @@ public interface PageRouter {
      * @since 1.0.0
      */
     public val confirmation: LeaveConfirmation
+
+    /**
+     * What a reactive redirect with `isHolding` leaves open while its condition is true, and `null` while none holds
+     * the window. The routers of the sections show the hold of their window.
+     *
+     * @since 1.0.0
+     */
+    public val hold: StateFlow<PageHold?> get() = UNHELD
 
     /**
      * Opens [route] of [destination] as [options] say.

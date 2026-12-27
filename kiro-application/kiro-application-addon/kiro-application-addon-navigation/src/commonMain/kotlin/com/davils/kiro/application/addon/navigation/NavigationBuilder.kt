@@ -128,6 +128,11 @@ public class NavigationBuilder internal constructor() : ValidatingBuilder<Naviga
      * Checks the roles of the navigation against [principal]; a navigation without one knows no principal, so only
      * destinations without roles open.
      *
+     * When another person signs in, or nobody is signed in anymore, what belonged to the person before ends: the pages
+     * kept for a step forward, the navigation that runs and those that wait. The pages that are open stay as long as
+     * the roles allow them. To begin anew for the next person, describe a [redirectWhen] with `isForced` and
+     * `Launch.Reset`, or set the stack.
+     *
      * @param principal the principal, `null` while nobody is signed in.
      * @since 1.0.0
      */

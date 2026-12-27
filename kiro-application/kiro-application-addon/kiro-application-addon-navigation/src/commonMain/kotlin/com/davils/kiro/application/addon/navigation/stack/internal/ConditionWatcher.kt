@@ -16,22 +16,15 @@
 
 package com.davils.kiro.application.addon.navigation.stack.internal
 
-import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
-import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.BackStack
-import com.davils.kiro.application.addon.navigation.stack.Entry
-import com.davils.kiro.application.addon.navigation.stack.EntryId
-import com.davils.kiro.application.addon.navigation.stack.NavigationOptions
-import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
 internal class ConditionWatcher(
@@ -39,18 +32,25 @@ internal class ConditionWatcher(
     private val environment: RouterEnvironment,
     private val fixed: List<RedirectCondition>,
 ) {
-    private val values: MutableStateFlow<Map<RedirectCondition, Boolean>> = MutableStateFlow(emptyMap())
+    private val holding: Holding get() = environment.holding
     private val watched: MutableStateFlow<Set<RedirectCondition>> = MutableStateFlow(emptySet())
-    private val chain: MutableStateFlow<List<Engaged>> = MutableStateFlow(emptyList())
-    private val start: MutableStateFlow<EntryId?> = MutableStateFlow(null)
     private val attempt: MutableStateFlow<Attempt?> = MutableStateFlow(null)
     private val wake: Channel<Unit> = Channel(Channel.CONFLATED)
 
-    val origin: EntryId? get() = start.value.takeIf { chain.value.isNotEmpty() }
+    val base: Engaged? get() = holding.engaged.firstOrNull()
+
+    fun watch() {
+        fixed.forEach(::watch)
+    }
+
+    suspend fun settle() {
+        router.stack.value.page
+            ?.run { destination.conditions.forEach(::watch) }
+        reconcile()
+    }
 
     fun start() {
         val scope = environment.scope
-        fixed.forEach(::watch)
         scope.launch { wake.receiveAsFlow().collect { _ -> reconcile() } }
         scope.launch { router.stack.collect(::followed) }
         scope.launch { router.settles.collect { _ -> wakeUp() } }
@@ -58,6 +58,7 @@ internal class ConditionWatcher(
 
     private fun followed(stack: BackStack) {
         stack.page?.run { destination.conditions.forEach(::watch) }
+        holding.refresh()
         wakeUp()
     }
 
@@ -67,14 +68,18 @@ internal class ConditionWatcher(
         val flow: Flow<Boolean> = condition.condition
         val contained = flow.catch { cause ->
             environment.observer.conditionFailed(cause)
+            holding.fail(condition)
             emit(false)
         }
-        environment.scope.launch {
-            contained.collect { value ->
-                values.update { found -> found + (condition to value) }
-                wakeUp()
-            }
+        environment.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            contained.collect { value -> changed(condition = condition, value = value) }
         }
+    }
+
+    private fun changed(condition: RedirectCondition, value: Boolean) {
+        holding.refresh()
+        if (value && condition.isHolding) router.interrupt()
+        wakeUp()
     }
 
     private fun wakeUp() {
@@ -83,135 +88,76 @@ internal class ConditionWatcher(
 
     private suspend fun reconcile() {
         dropLost()
-        val desired = desired()
-        val engaged = chain.value
-        val kept = engaged.dropLastWhile { found -> found.condition !== desired && !isActive(found.condition) }
-        val isShown = desired != null && desired === kept.lastOrNull()?.condition
+        val desired = holding.desired
+        val engaged = holding.engaged
+        val kept = engaged.dropLastWhile { found ->
+            found.condition !== desired && !holding.isActive(found.condition)
+        }
+        val isShown = desired === kept.lastOrNull()?.condition
         if (desired == null) attempt.value = null
         when {
-            kept.isEmpty() -> {
-                released(engaged)
-                desired?.let { found -> entered(found) }
-            }
-
-            kept.size < engaged.size -> {
-                handedBack(kept = kept, engaged = engaged)
-            }
-
-            !isShown -> {
-                desired?.let { found -> entered(found) }
-            }
+            kept.size < engaged.size -> ended(active = kept, engaged = engaged)
+            desired != null && !isShown -> entered(desired)
         }
     }
 
     private fun dropLost() {
+        val engaged = holding.engaged
+        val kept = engaged.dropLastWhile(::isLost)
+        if (kept.size == engaged.size) return
+        holding.keep(kept)
+        left(engaged.drop(kept.size))
+    }
+
+    private fun isLost(engaged: Engaged): Boolean {
         val stack = router.stack.value
-        val lost = chain.value.filter { found ->
-            val isGone = stack.entries.none { entry -> entry.id == found.entry }
-            val isOutside = holdOf(found)?.let { allowed -> stack.page?.destination !in allowed } == true
-            isGone && isOutside
-        }
-        if (lost.isEmpty()) return
-        val kept = chain.updateAndGet { found -> found - lost.toSet() }
-        router.hold(kept.lastOrNull()?.let(::holdOf))
-        left(lost)
+        val page = stack.page
+        val isGone = stack.entries.none { entry -> entry === engaged.entry }
+        val isOutside = holding.current?.let { hold -> page == null || !hold.allows(page.destination) } == true
+        return isGone && isOutside
     }
 
-    private fun isActive(condition: RedirectCondition): Boolean = values.value[condition] == true
-
-    private fun desired(): RedirectCondition? {
-        val engaged = chain.value.map { found -> found.condition }
-        val page = router.stack.value.page
-            ?.destination
-        val scoped = page?.conditions.orEmpty()
-        val candidates = fixed + engaged + scoped
-        return candidates.firstOrNull(::isActive)
+    private suspend fun ended(active: List<Engaged>, engaged: List<Engaged>) {
+        val entries = router.stack.value.entries
+        val kept = active.dropLastWhile { found -> entries.none { entry -> entry === found.entry } }
+        val lower = kept.lastOrNull()
+        val isReturning = lower != null || engaged.last().condition.isReturning
+        val over = engaged.drop(kept.size)
+        val comeback = Comeback(
+            covered = over.first().covered,
+            anchor = lower?.run { entry.id } ?: over.first().origin,
+            covers = over.map { found -> found.entry.id }.toSet(),
+        )
+        val isEnded = !isReturning || router.comeBack(comeback)
+        if (isEnded) finished(kept = kept, engaged = engaged)
     }
 
-    private suspend fun released(engaged: List<Engaged>) {
-        if (engaged.isEmpty()) return
-        router.hold(null)
-        chain.value = emptyList()
-        val origin = start.getAndUpdate { _ -> null }
-        val isReturning = engaged.last().condition.isReturning
-        if (isReturning && origin != null) {
-            val _ = router.returnTo(origin)
-        }
-        left(engaged)
-    }
-
-    private suspend fun handedBack(kept: List<Engaged>, engaged: List<Engaged>) {
-        val shown = kept.last()
-        val result = router.returnTo(shown.entry)
-        when (result.isSuccess) {
-            true -> {
-                chain.value = kept
-                router.hold(holdOf(shown))
-                left(engaged.drop(kept.size))
-            }
-
-            false -> {
-                released(engaged)
-            }
-        }
+    private fun finished(kept: List<Engaged>, engaged: List<Engaged>) {
+        holding.keep(kept)
+        left(engaged.drop(kept.size))
         wakeUp()
     }
 
     private fun left(engaged: List<Engaged>) {
-        engaged.asReversed().forEach { found -> environment.observer.conditionLeft(found.destination) }
+        engaged.asReversed().forEach { found ->
+            targetOf(found.condition)?.run { environment.observer.conditionLeft(destination) }
+        }
     }
+
+    private fun targetOf(condition: RedirectCondition): Target? = environment.destinations.targetOf(condition.to)
 
     private suspend fun entered(desired: RedirectCondition) {
         val last = attempt.value
-        val isWaiting = last != null && last.condition === desired && last.settles == router.settles.value
-        val target = environment.destinations.targetOf(desired.to)
+        val settles = router.settles.value
+        val isWaiting = last != null && last.condition === desired && last.settles == settles
+        val target = targetOf(desired)
         if (isWaiting || target == null) return
-        if (chain.value.isEmpty()) {
-            start.value = router.stack.value.page
-                ?.id
-        }
-        val options = NavigationOptions(launch = desired.launch)
-        val result = when (desired.isForced) {
-            true -> router.forceTo(target = target, options = options)
-            false -> router.navigateTo(target = target, options = options, kind = NavigationKind.Condition)
-        }
-        val entry = entryOf(result)
-        attempt.value = Attempt(condition = desired, settles = router.settles.value).takeIf { entry == null }
-        entry?.let { found -> engage(condition = desired, entry = found, destination = target.destination) }
+        val result = router.enter(target = target, condition = desired)
+        attempt.value = Attempt(condition = desired, settles = settles).takeUnless { result.isSuccess }
+        if (result.isSuccess) environment.observer.conditionEntered(target.destination)
     }
 
-    private fun engage(condition: RedirectCondition, entry: Entry, destination: Destination<*, *>) {
-        val engaged = Engaged(condition = condition, entry = entry.id, destination = destination, shown = entry)
-        chain.update { found -> found + engaged }
-        router.hold(holdOf(engaged))
-        environment.observer.conditionEntered(destination)
-    }
-
-    private fun holdOf(engaged: Engaged): Set<Destination<*, *>>? {
-        val condition = engaged.condition
-        val allowed = condition.allowed + engaged.destination + engaged.shown.destination
-        return allowed.takeIf { condition.isHolding }
-    }
-
-    private fun entryOf(result: NavigationResult): Entry? = when (result) {
-        is NavigationResult.Navigated -> result.entry
-
-        is NavigationResult.Redirected -> result.entry
-
-        is NavigationResult.Denied, is NavigationResult.Blocked, NavigationResult.NotFound,
-        is NavigationResult.TimedOut, is NavigationResult.Failed, NavigationResult.Busy, NavigationResult.NoHistory,
-        NavigationResult.Cancelled,
-        -> null
-    }
-
-    override fun toString(): String = "ConditionWatcher(conditions=${fixed.size}, engaged=${chain.value.size})"
-
-    private class Engaged(
-        val condition: RedirectCondition,
-        val entry: EntryId,
-        val destination: Destination<*, *>,
-        val shown: Entry,
-    )
+    override fun toString(): String = "ConditionWatcher(conditions=${fixed.size}, engaged=${holding.engaged.size})"
 
     private class Attempt(val condition: RedirectCondition, val settles: Long)
 }

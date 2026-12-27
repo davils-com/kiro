@@ -29,4 +29,5 @@ internal class Change(
     val waiter: Waiter<*>? = null,
     val overflowed: List<Entry> = emptyList(),
     val waited: Entry? = null,
+    val onCommit: () -> Unit = {},
 )

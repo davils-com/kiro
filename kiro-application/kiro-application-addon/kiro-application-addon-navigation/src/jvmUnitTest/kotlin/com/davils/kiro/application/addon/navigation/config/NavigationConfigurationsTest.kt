@@ -33,6 +33,7 @@ import com.davils.kiro.application.addon.config.ConfigBuilder
 import com.davils.kiro.application.addon.filesystem.ChangeablePolicy
 import com.davils.kiro.application.addon.filesystem.FileSystem
 import com.davils.kiro.application.addon.filesystem.directories
+import com.davils.kiro.application.addon.navigation.Limits
 import com.davils.kiro.application.addon.navigation.Navigation
 import com.davils.kiro.application.addon.navigation.Router
 import com.davils.kiro.application.addon.navigation.appearance.Appearance
@@ -60,7 +61,11 @@ import kotlinx.coroutines.flow.single
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
+private const val DARK_MODE: String = "mode: dark"
+
 private const val TEXT: String = "appearance.yaml"
+
+private const val SNAPSHOT: String = "windows.snapshot"
 
 private const val BROKEN: String = "mode: [\n"
 
@@ -123,7 +128,7 @@ class NavigationConfigurationsTest : FunSpec({
                 first.appearance.change { shown -> shown.copy(mode = ColorMode.Dark) } shouldBe true
                 eventually(5.seconds) { first.appearance.value.value.mode shouldBe ColorMode.Dark }
                 val _ = first.stop()
-                root.text(TEXT).readText() shouldContain "mode: dark"
+                root.text(TEXT).readText() shouldContain DARK_MODE
                 val second = started(scope, root) { appearance() }
                 eventually(5.seconds) { second.appearance.value.value.mode shouldBe ColorMode.Dark }
                 root.text(TEXT).write("mode: light\ncontrast: high\nmotion: reduced")
@@ -171,6 +176,28 @@ class NavigationConfigurationsTest : FunSpec({
             }
         }
 
+        test("tells a policy that comes or goes with the value of the user, and keeps it without the settings") {
+            val shared = folder().directory("studio")
+            val policy = shared.directory("policy").file(TEXT)
+            policy.write(DARK_MODE) { createParents() }
+            scoped { scope ->
+                val application = started(scope, folder(), shared) { appearance() }
+                application.appearance.change { shown -> shown.copy(contrast = ContrastMode.High) } shouldBe true
+                eventually(20.seconds) { application.appearance.value.value.contrast shouldBe ContrastMode.High }
+                policy.write("mode: dark\ncontrast: high")
+                val both = AppearanceEnforcement(isModeEnforced = true, isContrastEnforced = true)
+                eventually(20.seconds) { application.appearance.enforcement.value shouldBe both }
+                policy.write(DARK_MODE)
+                val one = AppearanceEnforcement(isModeEnforced = true)
+                eventually(20.seconds) { application.appearance.enforcement.value shouldBe one }
+                application.host.unload(Config.id).failureOrNull() shouldBe null
+                application.appearance.change { shown -> shown.copy(mode = ColorMode.Light) } shouldBe false
+                application.appearance.value.value.mode shouldBe ColorMode.Dark
+                application.appearance.enforcement.value shouldBe one
+                val _ = application.stop()
+            }
+        }
+
         test("is forgotten without the block, and the router keeps it until then") {
             scoped { scope ->
                 val application = started(scope, folder()) {}
@@ -191,11 +218,28 @@ class NavigationConfigurationsTest : FunSpec({
                 val opened = first.router.windows.open(Main)
                 opened.isSuccess shouldBe true
                 val _ = first.stop()
-                root.text("windows.snapshot").readText() shouldContain "main"
+                root.text(SNAPSHOT).readText() shouldContain "main"
                 val second = started(scope, root) { windows() }
                 eventually(5.seconds) { second.router.windows.windows.value shouldHaveSize 2 }
                 val _ = second.stop()
             }
+        }
+
+        test("open as at the first start when the file is longer than a snapshot may be") {
+            val root = folder()
+            val padding = "\n".repeat(Limits.MAX_SNAPSHOT_BYTES)
+            scoped { scope ->
+                val preparing = started(scope, root) { windows() }
+                val opened = preparing.router.windows.open(Main)
+                opened.isSuccess shouldBe true
+                val _ = preparing.stop()
+                val text = root.text(SNAPSHOT)
+                text.write(text.readText() + padding)
+                val application = started(scope, root) { windows() }
+                eventually(5.seconds) { application.router.windows.windows.value shouldHaveSize 1 }
+                val _ = application.stop()
+            }
+            root.text(SNAPSHOT).readText() shouldContain "main"
         }
     }
 

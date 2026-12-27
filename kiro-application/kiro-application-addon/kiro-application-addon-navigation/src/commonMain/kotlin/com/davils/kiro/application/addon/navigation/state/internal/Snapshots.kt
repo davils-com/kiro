@@ -64,8 +64,8 @@ internal class Snapshots(
 
     private fun windowOf(handle: WindowHandleImpl): WindowSnapshot? {
         val entries = handle.router.stack.value.entries
-        val origin = entries.indexOfFirst { entry -> entry.id == handle.watcher.origin }
-        val kept = entries.take(origin + 1).takeIf { origin >= 0 } ?: entries
+        val covered = handle.watcher.base?.covered
+        val kept = entries.takeWhile { entry -> covered == null || entry.id in covered }.ifEmpty { entries }
         val links = kept.map { entry -> entry.target.linkOf() }.takeWhileNotNull()
         return links.takeIf { found -> found.isNotEmpty() }?.let { found ->
             WindowSnapshot(

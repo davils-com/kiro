@@ -21,6 +21,10 @@ internal sealed interface HistoryEvent {
         override fun toString(): String = "Changed"
     }
 
+    object Retried : HistoryEvent {
+        override fun toString(): String = "Retried"
+    }
+
     object Stalled : HistoryEvent {
         override fun toString(): String = "Stalled"
     }

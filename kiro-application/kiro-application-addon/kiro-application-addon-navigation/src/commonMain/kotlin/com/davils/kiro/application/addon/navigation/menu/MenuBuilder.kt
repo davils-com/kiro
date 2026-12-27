@@ -212,7 +212,10 @@ public class MenuBuilder internal constructor() {
      * @param icon the icon.
      * @param shortcut the keyboard shortcut.
      * @param roles the roles a principal needs to see the action.
-     * @param onSelect runs when the action is selected, with the page router of the window; a failure is contained.
+     * @param onSelect runs when the action is selected, with the page router of the window; a failure is contained. It
+     *   runs on the dispatcher of the host and ends by itself, also when its entry disappears or the window closes, and
+     *   once at a time in a window. When the application stops, it has a second to end before it is cancelled, which
+     *   the log tells.
      * @since 1.0.0
      */
     public fun action(
@@ -243,7 +246,10 @@ public class MenuBuilder internal constructor() {
      * @param icon the icon.
      * @param shortcut the keyboard shortcut.
      * @param roles the roles a principal needs to see the action.
-     * @param onSelect runs when the action is selected, with the page router of the window; a failure is contained.
+     * @param onSelect runs when the action is selected, with the page router of the window; a failure is contained. It
+     *   runs on the dispatcher of the host and ends by itself, also when its entry disappears or the window closes, and
+     *   once at a time in a window. When the application stops, it has a second to end before it is cancelled, which
+     *   the log tells.
      * @since 1.0.0
      */
     public fun action(
@@ -271,7 +277,7 @@ public class MenuBuilder internal constructor() {
      * @param action the action of the whole application.
      * @param icon the icon.
      * @param onSelect runs when the entry is selected or its keys are pressed, with the page router of the window; a
-     *   failure is contained.
+     *   failure is contained. It runs as the action of an entry with an id does.
      * @since 1.0.0
      */
     public fun action(action: ShortcutAction, icon: IconKey? = null, onSelect: suspend (PageRouter) -> Unit) {
