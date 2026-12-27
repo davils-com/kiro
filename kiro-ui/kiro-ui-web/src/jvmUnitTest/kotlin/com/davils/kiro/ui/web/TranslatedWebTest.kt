@@ -50,7 +50,13 @@ private fun textsOf(formats: Formats): List<String> {
     val asking = listOf(dialog.title, dialog.titleOf(origin = ORIGIN), dialog.titleUnknown, dialog.answer)
     val choices = listOf(dialog.accept, dialog.cancel, dialog.silence, failure.retry)
     val refusals = listOf(WebTexts.page.label, failure.title, failure.notAllowed, failure.notTrusted)
-    val mishaps = listOf(failure.crashed, failure.tooLarge, failure.engineMissing, failure.notLoaded)
+    val mishaps = listOf(
+        failure.crashed,
+        failure.tooLarge,
+        failure.engineMissing,
+        failure.unsupported,
+        failure.notLoaded,
+    )
     val messages = listOf(asking, choices, refusals, mishaps).flatten()
     return messages.map { message -> message.text(formats) }
 }

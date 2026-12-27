@@ -49,5 +49,7 @@ failure:
   tooLarge: 'The page is too large.'
   # Why no page is shown: there is no web engine on this device or the application may not use it.
   engineMissing: 'There is no web engine on this device that this application can use.'
+  # Why no page is shown: the engine cannot open it the way it was asked for, mostly because another window uses its data.
+  unsupported: 'This page cannot be opened here. If the application already runs in another window, close that one first.'
   # Why a page is not shown: the server did not answer or the address does not exist.
   notLoaded: 'The page did not load. Check the connection and try again.'

@@ -28,6 +28,8 @@ internal fun composed(event: AwtKeyEvent): KeyEvent = KeyEvent(
     key = Key(event.keyCode),
     type = KeyEventType.KeyDown.takeIf { event.id == AwtKeyEvent.KEY_PRESSED } ?: KeyEventType.KeyUp,
     isCtrlPressed = event.isControlDown,
+    isMetaPressed = event.isMetaDown,
+    isAltPressed = event.isAltDown,
     isShiftPressed = event.isShiftDown,
     nativeEvent = event,
 )

@@ -28,6 +28,7 @@ import java.lang.foreign.MemorySegment
 import java.lang.foreign.ValueLayout
 
 internal class FakePaintedView : PaintedView {
+    private var isEmpty: Boolean = true
     private val memory: MemorySegment = Arena.ofAuto().allocate(SIDE * SIDE * PIXEL, PIXEL)
 
     override val paints: MutableStateFlow<Long> = MutableStateFlow(0L)
@@ -45,12 +46,19 @@ internal class FakePaintedView : PaintedView {
     val calls: MutableList<String> = mutableListOf()
 
     fun paint(color: Int) {
+        isEmpty = false
         for (offset in 0 until memory.byteSize() step PIXEL) memory.set(ValueLayout.JAVA_INT, offset, color)
         paints.value += 1
     }
 
+    fun clear() {
+        isEmpty = true
+        paints.value += 1
+    }
+
     override fun read(reader: (ViewPixels) -> Unit) {
-        if (paints.value == 0L) return
+        if (isEmpty) return
+        calls += "read"
         reader(
             ViewPixels(
                 address = memory.address(),

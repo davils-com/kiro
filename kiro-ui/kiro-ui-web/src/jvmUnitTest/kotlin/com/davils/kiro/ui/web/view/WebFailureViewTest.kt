@@ -46,12 +46,14 @@ import io.kotest.matchers.shouldBe
 
 private const val RETRY: String = "Try again"
 private const val MISSING: String = "There is no web engine on this device that this application can use."
+private const val UNSUPPORTED: String =
+    "This page cannot be opened here. If the application already runs in another window, close that one first."
 private const val LOST: String = "The page did not load. Check the connection and try again."
 
 private val reasons: Map<WebFailureReason, String> = mapOf(
     WebFailureReason.EngineMissing to MISSING,
     WebFailureReason.NativeAccessDenied to MISSING,
-    WebFailureReason.Unsupported to MISSING,
+    WebFailureReason.Unsupported to UNSUPPORTED,
     WebFailureReason.NotAllowed to "This application does not open this address.",
     WebFailureReason.TooLarge to "The page is too large.",
     WebFailureReason.NotLoaded to LOST,
@@ -65,7 +67,6 @@ private val reasons: Map<WebFailureReason, String> = mapOf(
 private val final: Set<WebFailureReason> = setOf(
     WebFailureReason.EngineMissing,
     WebFailureReason.NativeAccessDenied,
-    WebFailureReason.Unsupported,
     WebFailureReason.NotAllowed,
     WebFailureReason.TooLarge,
 )

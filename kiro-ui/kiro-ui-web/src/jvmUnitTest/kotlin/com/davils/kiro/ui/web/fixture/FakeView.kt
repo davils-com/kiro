@@ -18,12 +18,14 @@ package com.davils.kiro.ui.web.fixture
 
 import com.davils.kiro.platform.web.view.NativeView
 import com.davils.kiro.platform.web.view.ViewBounds
+import com.davils.kiro.platform.web.view.ViewCommand
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class FakeView : NativeView {
     val calls: MutableList<String> = mutableListOf()
     val places: MutableList<List<ViewBounds>> = mutableListOf()
+    val presses: MutableList<Long> = mutableListOf()
 
     override val focus: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
@@ -41,8 +43,13 @@ internal class FakeView : NativeView {
         calls += "reach $isOpen"
     }
 
-    override fun replay() {
+    override fun replay(at: Long) {
         calls += "replay"
+        presses += at
+    }
+
+    override fun edit(command: ViewCommand) {
+        calls += "edit $command"
     }
 
     override fun focus(isFocused: Boolean) {

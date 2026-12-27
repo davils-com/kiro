@@ -34,4 +34,5 @@ failure:
   crashed: 'De pagina werkt niet meer.'
   tooLarge: 'De pagina is te groot.'
   engineMissing: 'Op dit apparaat is geen webengine die deze toepassing kan gebruiken.'
+  unsupported: 'Deze pagina kan hier niet worden geopend. Als de toepassing al in een ander venster draait, sluit u dat eerst.'
   notLoaded: 'De pagina is niet geladen. Controleer de verbinding en probeer het opnieuw.'

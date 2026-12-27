@@ -52,46 +52,51 @@ private val icons: Map<ViewPointer, PointerIcon> = mapOf(
 internal fun PaintedSurface(view: PaintedView, look: PageLook, modifier: Modifier) {
     val requester = remember { FocusRequester() }
     val manager = LocalFocusManager.current
-    val picture = pictureOf(view = view, isHidden = look.isHidden)
+    val hasPage = look.places.hasPageHere(onEmpty = { view.show(false) })
+    val picture = pictureOf(view = view, hasPage = hasPage, isHidden = look.isHidden)
     val pointer by view.pointer.collectAsState()
     val writing by view.writing.collectAsState()
     val menu by view.menu.collectAsState()
     var isFocused by remember { mutableStateOf(false) }
-    val hasKeyboard = isFocused || menu != null
-    LaunchedEffect(view, hasKeyboard) { view.input.focus(hasKeyboard) }
+    val hasKeyboard = (isFocused && !look.isResting) || menu != null
+    LaunchedEffect(key1 = view, key2 = hasPage, key3 = hasKeyboard) { if (hasPage) view.input.focus(hasKeyboard) }
     LaunchedEffect(view, manager) {
         view.exits.collect { isBackward -> manager.moveFocus(directionOf(isBackward)) }
     }
-    val painted = modifier.sizing(view).clipToBounds()
-    val drawn = painted.drawBehind { picture.draw(this) }
+    val painted = modifier.sizing(view, hasPage).clipToBounds()
+    val drawn = painted.drawBehind { if (!look.isHidden) picture.draw(this) }
     val pointed = drawn.pointerHoverIcon(icons[pointer] ?: PointerIcon.Default).pointing(view, requester)
-    val typed = pointed.onKeyEvent { event -> PageKeys.handle(event = event, input = view.input, manager = manager) }
+    val typed = pointed.onKeyEvent { event ->
+        !look.isResting && PageKeys.handle(event = event, input = view.input, manager = manager)
+    }
+    val isWriting = isFocused && !look.isResting && writing != null
     val focused = typed.focusRequester(requester).onFocusChanged { focus -> isFocused = focus.isFocused }
-    val written = focused.then(WritingElement(view = view, isWriting = isFocused && writing != null))
-    Box(modifier = written.focusable(enabled = !look.isHidden, interactionSource = look.source)) {
-        PageMenu(menu = menu, onChoose = view::choose, onClosed = requester::requestFocus)
+    val written = focused.then(WritingElement(view = view, isWriting = isWriting))
+    Box(modifier = written.focusable(enabled = look.isFocusable(isFocused), interactionSource = look.source)) {
+        PageMenu(menu = menu.takeIf { hasPage }, onChoose = view::choose, onClosed = requester::requestFocus)
     }
 }
 
 @Composable
-private fun pictureOf(view: PaintedView, isHidden: Boolean): PagePicture {
+private fun pictureOf(view: PaintedView, hasPage: Boolean, isHidden: Boolean): PagePicture {
     val picture = remember(view) { PagePicture(view) }
     DisposableEffect(picture) { onDispose(picture::close) }
-    DisposableEffect(view, isHidden) {
-        view.show(!isHidden)
-        onDispose { view.show(false) }
+    DisposableEffect(key1 = view, key2 = hasPage, key3 = isHidden) {
+        if (hasPage) view.show(!isHidden)
+        onDispose {}
     }
-    LaunchedEffect(picture) { view.paints.collect { picture.refresh() } }
+    LaunchedEffect(picture, hasPage) { if (hasPage) view.paints.collect { picture.refresh() } }
     return picture
 }
 
 @Composable
-private fun Modifier.sizing(view: PaintedView): Modifier {
+private fun Modifier.sizing(view: PaintedView, hasPage: Boolean): Modifier {
     val scale = LocalDensity.current.density.toDouble()
     var size by remember { mutableStateOf(IntSize.Zero) }
-    LaunchedEffect(view, size, scale) {
-        val isVisible = size.width > 0 && size.height > 0
-        if (isVisible) view.resize(width = size.width, height = size.height, scale = scale)
+    val shown = size.takeIf { hasPage } ?: IntSize.Zero
+    LaunchedEffect(view, shown, scale) {
+        val isVisible = shown.width > 0 && shown.height > 0
+        if (isVisible) view.resize(width = shown.width, height = shown.height, scale = scale)
     }
     return onSizeChanged { measured -> size = measured }
 }

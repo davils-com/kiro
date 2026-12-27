@@ -34,4 +34,5 @@ failure:
   crashed: 'La pagina ha smesso di funzionare.'
   tooLarge: 'La pagina è troppo grande.'
   engineMissing: 'Su questo dispositivo non è presente alcun motore web utilizzabile da questa applicazione.'
+  unsupported: 'Impossibile aprire questa pagina qui. Se l’applicazione è già aperta in un’altra finestra, chiuderla prima.'
   notLoaded: 'La pagina non è stata caricata. Controllare la connessione e riprovare.'

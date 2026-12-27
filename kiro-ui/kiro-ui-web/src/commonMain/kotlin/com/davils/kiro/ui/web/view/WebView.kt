@@ -37,6 +37,7 @@ import com.davils.kiro.platform.web.page.WebDialog
 import com.davils.kiro.platform.web.page.WebFailure
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.progress.Progress
+import com.davils.kiro.ui.core.layer.LocalOpenLayers
 import com.davils.kiro.ui.web.surface.internal.PageLook
 import com.davils.kiro.ui.web.surface.internal.PageSurface
 import com.davils.kiro.ui.web.surface.internal.canDrawOver
@@ -50,15 +51,24 @@ import com.davils.kiro.ui.web.theme
  * Give it a size, for a page has none of its own. The page is the work of the system and lies in the window beside what
  * the application draws. Where [isLayered][com.davils.kiro.platform.web.engine.WebCapabilities.isLayered] is true and
  * the application prepared for it, menus, dialogs and other content can lie over the page; elsewhere the page lies on
- * top of everything, so set [isCovered] while something should be seen over it. The page is not part of a picture of
- * the application, does not follow [graphicsLayer][androidx.compose.ui.graphics.graphicsLayer] and cannot be dimmed.
+ * top of everything, so it steps back while a dialog, a sheet or a menu of Kiro is open in its window. Set [isCovered]
+ * while something else should be seen over it, such as a toast or a layer of your own. The page is not part of a
+ * picture of the application, does not follow [graphicsLayer][androidx.compose.ui.graphics.graphicsLayer] and cannot be
+ * dimmed.
  *
- * Tab goes into the page, through it and out again.
+ * Tab goes into the page, through it and out again. While the page has the keyboard, its keys are its own, and
+ * only a shortcut that comes before everything else runs in the application. While it asks something and while
+ * something lies over it, it has no keyboard and gets it back afterwards. A layer of your own that takes the focus
+ * needs [isCovered] for that: on macOS the page would otherwise go on reading what is typed.
+ *
+ * A [state] can be shown in two places for a moment, such as while one content fades into another. The page is where it
+ * came last, and goes back when that place goes.
  *
  * @param state the page.
  * @param modifier the modifier of the view.
  * @param label the name a screen reader says for the view, or `null` for the title of the page.
- * @param isCovered whether the page steps back, because something lies over it. It goes on meanwhile.
+ * @param isCovered whether the page steps back and gives up the keyboard, because something lies over it. It goes on
+ *   meanwhile.
  * @param style the look around the page.
  * @param dialog shows what the page asks. Whatever it is, it has to answer the dialog.
  * @param failure shows why there is no page.
@@ -87,11 +97,12 @@ public fun WebView(
     Box(modifier = modifier.semantics { contentDescription = name }.surface(shape, style.container, border)) {
         val inside = Modifier.fillMaxSize().padding(edge).clip(shape)
         state.opened?.let { opened ->
-            val isHidden = !isLayered && (isCovered || page.dialog != null)
             val look = PageLook(
                 name = name,
                 isLayered = isLayered,
-                isHidden = isHidden || page.failure != null,
+                isFailed = page.failure != null,
+                isCovered = isCovered || page.dialog != null || LocalOpenLayers.current?.isCovered == true,
+                places = state.places,
                 source = source,
             )
             PageSurface(page = opened, look = look, modifier = inside)

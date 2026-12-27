@@ -21,6 +21,14 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 internal class PageLook(
     val name: String,
     val isLayered: Boolean,
-    val isHidden: Boolean,
+    isFailed: Boolean,
+    isCovered: Boolean,
+    val places: PagePlaces,
     val source: MutableInteractionSource,
-)
+) {
+    val isHidden: Boolean = isFailed || (isCovered && !isLayered)
+
+    val isResting: Boolean = isCovered && !isFailed
+
+    fun isFocusable(isFocused: Boolean): Boolean = !isHidden || (isResting && isFocused)
+}

@@ -45,7 +45,6 @@ import com.davils.kiro.ui.web.theme
 private val final: Set<WebFailureReason> = setOf(
     WebFailureReason.EngineMissing,
     WebFailureReason.NativeAccessDenied,
-    WebFailureReason.Unsupported,
     WebFailureReason.NotAllowed,
     WebFailureReason.TooLarge,
 )
@@ -99,9 +98,10 @@ private fun reasonOf(failure: WebFailure): Message {
 
         WebFailureReason.TooLarge -> texts.tooLarge
 
+        WebFailureReason.Unsupported -> texts.unsupported
+
         WebFailureReason.EngineMissing,
         WebFailureReason.NativeAccessDenied,
-        WebFailureReason.Unsupported,
         -> texts.engineMissing
 
         WebFailureReason.NotLoaded,

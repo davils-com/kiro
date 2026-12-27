@@ -18,10 +18,15 @@
 
 package com.davils.kiro.ui.web.surface.internal
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -47,6 +52,8 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
+import com.davils.kiro.platform.web.page.WebDialog
+import com.davils.kiro.platform.web.page.WebDialogKind
 import com.davils.kiro.platform.web.page.WebFailure
 import com.davils.kiro.platform.web.page.WebFailureReason
 import com.davils.kiro.platform.web.page.WebPageState
@@ -64,6 +71,7 @@ import com.davils.kiro.ui.web.fixture.TAG
 import com.davils.kiro.ui.web.fixture.Themed
 import com.davils.kiro.ui.web.fixture.composed
 import com.davils.kiro.ui.web.view.WebView
+import com.davils.kiro.ui.web.view.WebViewState
 import com.davils.kiro.ui.web.view.rememberWebViewState
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
@@ -76,6 +84,9 @@ import java.awt.event.KeyEvent as AwtKeyEvent
 
 private const val BEFORE: String = "Before"
 private const val FOCUS: String = "focus"
+private const val SHOW: String = "show"
+private const val SHOWN: String = "show true"
+private const val HIDDEN: String = "show false"
 private const val CARET: Double = 16.0
 private const val INSIDE: Int = 40
 private const val KEYBOARD_IN: String = "focus true"
@@ -144,8 +155,8 @@ class PaintedSurfaceTest : FunSpec({
             }
         }
 
-        view.calls.first { call -> call.startsWith("show") } shouldBe "show true"
-        view.calls.last() shouldBe "show false"
+        view.calls.first { call -> call.startsWith(SHOW) } shouldBe SHOWN
+        view.calls.last() shouldBe HIDDEN
     }
 
     test("a page that failed is not shown and does not paint") {
@@ -155,7 +166,32 @@ class PaintedSurfaceTest : FunSpec({
         showing(view = view, page = page) {
             page.state.value = WebPageState(failure = WebFailure(WebFailureReason.Crashed))
             waitForIdle()
-            view.calls.last() shouldBe "show false"
+            view.calls.last() shouldBe HIDDEN
+        }
+    }
+
+    test("nothing of a page that failed is left to see, and nothing comes back before it paints again") {
+        val view = FakePaintedView()
+        val page = FakePage(view)
+        val isRed: ComposeUiTest.() -> Boolean = {
+            val picture = onNodeWithTag(TAG).captureToImage()
+            picture.toPixelMap()[INSIDE, INSIDE] == Color.Red
+        }
+
+        showing(view = view, page = page) {
+            view.paint(Color.Red.toArgb())
+            waitForIdle()
+            isRed() shouldBe true
+            page.state.value = WebPageState(failure = WebFailure(WebFailureReason.Crashed))
+            waitForIdle()
+            isRed() shouldBe false
+            view.clear()
+            page.state.value = WebPageState()
+            waitForIdle()
+            isRed() shouldBe false
+            view.paint(Color.Red.toArgb())
+            waitForIdle()
+            isRed() shouldBe true
         }
     }
 
@@ -228,6 +264,67 @@ class PaintedSurfaceTest : FunSpec({
             enter()
             press(code = AwtKeyEvent.VK_TAB, modifiers = InputEvent.CTRL_DOWN_MASK or InputEvent.SHIFT_DOWN_MASK)
             focusOf(view) shouldBe KEYBOARD_OUT
+        }
+    }
+
+    test("a covered page and one that asks something get no keys") {
+        val view = FakePaintedView()
+        val page = FakePage(view)
+        val question = WebDialog(kind = WebDialogKind.Input, origin = null, text = "Name?", suggestion = "") {}
+        showing(view = view, page = page) {
+            enter()
+            page.state.value = WebPageState(dialog = question)
+            waitForIdle()
+            focusOf(view) shouldBe KEYBOARD_OUT
+            page.state.value = WebPageState()
+            waitForIdle()
+            focusOf(view) shouldBe KEYBOARD_IN
+        }
+    }
+
+    test("a page that moves to another place is shown there, and every picture is read once in each") {
+        val view = FakePaintedView()
+        val state = WebViewState(FakeEngine(FakePage(view)))
+        var isLarge by mutableStateOf(false)
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    LaunchedEffect(state) { state.keep() }
+                    Crossfade(isLarge) { isWide ->
+                        WebView(state = state, modifier = Modifier.size(200.dp.takeIf { isWide } ?: 100.dp))
+                    }
+                }
+            }
+            waitForIdle()
+            listOf(true, false).forEach { isWide ->
+                isLarge = isWide
+                waitForIdle()
+                view.calls.last { call -> call.startsWith(SHOW) } shouldBe SHOWN
+                view.calls.clear()
+                view.paint(Color.Red.toArgb())
+                waitForIdle()
+                view.calls shouldBe listOf("read")
+                view.calls += SHOWN
+            }
+        }
+        view.calls.last() shouldBe HIDDEN
+    }
+
+    test("two places that show one page read every picture once") {
+        val view = FakePaintedView()
+        val state = WebViewState(FakeEngine(FakePage(view)))
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    LaunchedEffect(state) { state.keep() }
+                    Column { repeat(2) { WebView(state = state, modifier = Modifier.size(50.dp)) } }
+                }
+            }
+            waitForIdle()
+            view.calls.clear()
+            view.paint(Color.Red.toArgb())
+            waitForIdle()
+            view.calls shouldBe listOf("read")
         }
     }
 

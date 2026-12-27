@@ -31,6 +31,13 @@ internal class NativePlacement(private val view: NativeView, private val window:
 
     val requester: FocusRequester = FocusRequester()
 
+    var hasPage: Boolean = true
+        set(value) {
+            val isNew = value && !field
+            field = value
+            if (isNew) place()
+        }
+
     var isHidden: Boolean = false
         set(value) {
             val isChanged = field != value
@@ -58,6 +65,7 @@ internal class NativePlacement(private val view: NativeView, private val window:
     }
 
     private fun place() {
+        if (!hasPage) return
         val shown = clip.takeUnless { isHidden } ?: Rect(offset = clip.topLeft, size = Rect.Zero.size)
         view.place(bounds = boundsOf(bounds), clip = boundsOf(shown))
     }

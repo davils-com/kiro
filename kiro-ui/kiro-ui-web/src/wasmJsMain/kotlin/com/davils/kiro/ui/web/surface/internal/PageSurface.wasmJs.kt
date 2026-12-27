@@ -26,7 +26,9 @@ import org.w3c.dom.HTMLElement
 
 @Composable
 internal actual fun PageSurface(page: WebPage, look: PageLook, modifier: Modifier) {
-    val element = (page as? WebSurface)?.surface as? HTMLElement ?: return Spacer(modifier)
+    val hasPage = look.places.hasPageHere(onEmpty = {})
+    val shown = (page as? WebSurface)?.surface as? HTMLElement
+    val element = shown.takeIf { hasPage } ?: return Spacer(modifier)
     HtmlElementView(
         factory = { element },
         modifier = modifier,

@@ -31,6 +31,7 @@ import com.davils.kiro.platform.web.page.WebFailureReason
 import com.davils.kiro.platform.web.page.WebNavigation
 import com.davils.kiro.platform.web.page.WebPage
 import com.davils.kiro.platform.web.page.WebPageState
+import com.davils.kiro.ui.web.surface.internal.PagePlaces
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.fold
 import kotlinx.coroutines.NonCancellable
@@ -73,6 +74,9 @@ public class WebViewState(
     internal var opened: WebPage? by mutableStateOf(null)
         private set
 
+    internal var places: PagePlaces by mutableStateOf(PagePlaces())
+        private set
+
     /**
      * What the engine can do here.
      *
@@ -105,7 +109,7 @@ public class WebViewState(
         attempts.collectLatest {
             engine.open(options).fold(
                 onSuccess = { created -> follow(created) },
-                onFailure = { failure -> page = page.copy(isLoading = false, failure = failure) },
+                onFailure = { failure -> page = left(failure) },
             )
         }
     }
@@ -194,6 +198,7 @@ public class WebViewState(
         opened?.find(text = text, isBackward = isBackward) == true
 
     private suspend fun follow(created: WebPage) {
+        places = PagePlaces()
         opened = created
         try {
             coroutineScope {
@@ -203,9 +208,13 @@ public class WebViewState(
             }
         } finally {
             opened = null
+            page = left(page.failure)
             withContext(NonCancellable) { created.close() }
         }
     }
+
+    private fun left(failure: WebFailure?): WebPageState =
+        WebPageState(address = page.address, title = page.title, zoom = page.zoom, failure = failure)
 
     private companion object {
         const val EVENTS: Int = 64

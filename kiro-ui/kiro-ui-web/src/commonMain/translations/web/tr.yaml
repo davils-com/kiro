@@ -34,4 +34,5 @@ failure:
   crashed: 'Sayfa çalışmayı durdurdu.'
   tooLarge: 'Sayfa çok büyük.'
   engineMissing: 'Bu cihazda bu uygulamanın kullanabileceği bir web motoru yok.'
+  unsupported: 'Bu sayfa burada açılamıyor. Uygulama başka bir pencerede çalışıyorsa önce onu kapatın.'
   notLoaded: 'Sayfa yüklenmedi. Bağlantıyı denetleyip yeniden deneyin.'

@@ -34,4 +34,5 @@ failure:
   crashed: 'La page a cessé de fonctionner.'
   tooLarge: 'La page est trop volumineuse.'
   engineMissing: 'Aucun moteur web utilisable par cette application n’est disponible sur cet appareil.'
+  unsupported: 'Impossible d’ouvrir cette page ici. Si l’application est déjà ouverte dans une autre fenêtre, fermez-la d’abord.'
   notLoaded: 'La page ne s’est pas chargée. Vérifiez la connexion et réessayez.'

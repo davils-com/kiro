@@ -34,4 +34,5 @@ failure:
   crashed: 'Strona przestała działać.'
   tooLarge: 'Strona jest zbyt duża.'
   engineMissing: 'Na tym urządzeniu nie ma silnika internetowego, z którego może korzystać ta aplikacja.'
+  unsupported: 'Tej strony nie można tu otworzyć. Jeśli aplikacja działa już w innym oknie, najpierw je zamknij.'
   notLoaded: 'Strona nie została wczytana. Sprawdź połączenie i spróbuj ponownie.'

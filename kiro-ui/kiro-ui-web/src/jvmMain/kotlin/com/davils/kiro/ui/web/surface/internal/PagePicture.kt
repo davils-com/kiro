@@ -36,7 +36,12 @@ internal class PagePicture(private val view: PaintedView) {
     private var image: ImageBitmap? by mutableStateOf(null)
 
     fun refresh() {
-        view.read { pixels -> replace(copyOf(pixels)) }
+        var isPainted = false
+        view.read { pixels ->
+            replace(copyOf(pixels))
+            isPainted = true
+        }
+        if (!isPainted) replace(null)
     }
 
     fun draw(scope: DrawScope) {

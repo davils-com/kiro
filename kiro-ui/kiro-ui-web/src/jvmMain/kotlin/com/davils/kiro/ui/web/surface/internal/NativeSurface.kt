@@ -24,7 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.LocalAwtWindow
@@ -37,34 +41,51 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import com.davils.kiro.platform.web.view.NativeView
+import kotlinx.coroutines.flow.filter
 
 @Composable
 internal fun NativeSurface(view: NativeView, look: PageLook, modifier: Modifier) {
     val window = LocalAwtWindow.current
     val placement = remember(view, window) { NativePlacement(view = view, window = AwtPageWindow(window)) }
-    DisposableEffect(placement, look.isLayered) {
-        placement.attach(look.isLayered)
-        onDispose(view::detach)
+    val hasPage = look.places.hasPageHere(onEmpty = view::detach)
+    var isFocused by remember { mutableStateOf(false) }
+    val hasKeyboard = isFocused && !look.isResting
+    DisposableEffect(key1 = placement, key2 = look.isLayered, key3 = hasPage) {
+        if (hasPage) placement.attach(look.isLayered)
+        onDispose {}
     }
-    SideEffect { placement.isHidden = look.isHidden }
-    KeyboardEffect(view = view, requester = placement.requester)
+    SideEffect {
+        placement.isHidden = look.isHidden
+        placement.hasPage = hasPage
+    }
+    if (hasPage) KeyboardEffect(view = view, requester = placement.requester, hasKeyboard = hasKeyboard, look = look)
+    PageHostKeys(view)
     val hole = Color.Transparent.takeIf { look.isLayered && !look.isHidden } ?: Color.Unspecified
     val placed = modifier.drawBehind { cut(hole) }.onGloballyPositioned(placement::move)
-    val focused = placed.reaching(view).focusRequester(placement.requester)
-    val watched = focused.onFocusChanged { focus -> view.focus(focus.isFocused) }
-    Spacer(modifier = watched.focusable(enabled = !look.isHidden, interactionSource = look.source))
+    val typed = placed.reaching(view).onKeyEvent { event -> hasKeyboard && NativeKeys.handle(event, view) }
+    val focused = typed.focusRequester(placement.requester).onFocusChanged { focus -> isFocused = focus.isFocused }
+    Spacer(modifier = focused.focusable(enabled = look.isFocusable(isFocused), interactionSource = look.source))
 }
 
 @Composable
-private fun KeyboardEffect(view: NativeView, requester: FocusRequester) {
+private fun KeyboardEffect(view: NativeView, requester: FocusRequester, hasKeyboard: Boolean, look: PageLook) {
     val manager = LocalFocusManager.current
+    val isResting by rememberUpdatedState(look.isResting)
+    DisposableEffect(view, hasKeyboard) {
+        view.focus(hasKeyboard)
+        onDispose {}
+    }
     LaunchedEffect(view, requester) {
-        view.focus.collect { isFocused -> if (isFocused) requester.requestFocus() }
+        view.focus.filter { isFocused -> isFocused }.collect {
+            if (isResting) view.focus(false)
+            if (!isResting) requester.requestFocus()
+        }
     }
     LaunchedEffect(view, manager) {
         view.exits.collect { isBackward ->

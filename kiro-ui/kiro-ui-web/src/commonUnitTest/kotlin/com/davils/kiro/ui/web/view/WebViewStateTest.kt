@@ -21,6 +21,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import com.davils.kiro.platform.web.address.WebAddress
 import com.davils.kiro.platform.web.address.WebOrigin
 import com.davils.kiro.platform.web.page.WebContent
+import com.davils.kiro.platform.web.page.WebDialog
+import com.davils.kiro.platform.web.page.WebDialogKind
 import com.davils.kiro.platform.web.page.WebEvent
 import com.davils.kiro.platform.web.page.WebFailure
 import com.davils.kiro.platform.web.page.WebFailureReason
@@ -47,6 +49,7 @@ private const val FOUND: String = "found"
 private val first = WebContent.Resource("first.html")
 private val second = WebContent.Resource("second.html")
 private val loadsFirst = "load $first"
+private val question = WebDialog(kind = WebDialogKind.Message, origin = null, text = "Hello", suggestion = "") {}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WebViewStateTest : FunSpec({
@@ -155,6 +158,32 @@ class WebViewStateTest : FunSpec({
         }
 
         page.calls shouldContainExactly listOf(loadsFirst, CLOSE)
+    }
+
+    test("a page that is gone asks nothing and loads nothing any more") {
+        val page = FakePage()
+        val state = WebViewState(FakeEngine(page))
+        runTest(UnconfinedTestDispatcher()) {
+            val kept = launch { state.keep() }
+            page.state.value = WebPageState(title = TITLE, isLoading = true, dialog = question)
+            state.page.dialog shouldBe question
+            kept.cancel()
+        }
+        state.page shouldBe WebPageState(title = TITLE)
+    }
+
+    test("a question of the last page is gone when the next one cannot be opened") {
+        val missing = WebFailure(WebFailureReason.EngineMissing)
+        val engine = FakeEngine(mutableListOf(Outcome.Success(FakePage()), Outcome.Failure(missing)))
+        val state = WebViewState(engine)
+        runTest(UnconfinedTestDispatcher()) {
+            val first = launch { state.keep() }
+            (state.opened as? FakePage).shouldNotBeNull().state.value = WebPageState(dialog = question)
+            first.cancel()
+            val second = launch { state.keep() }
+            state.page shouldBe WebPageState(failure = missing)
+            second.cancel()
+        }
     }
 
     test("what shows the page follows it") {
