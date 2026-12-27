@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.filesystem
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.katalog.core.file.getOrNull
+import com.davils.katalog.core.fileSystem
 import com.davils.katalog.core.path.Path
 import com.davils.katalog.core.path.Scheme
 import com.davils.katalog.core.readText
@@ -31,6 +32,7 @@ import com.davils.katalog.files.find
 import com.davils.katalog.files.info
 import com.davils.katalog.files.list
 import com.davils.katalog.files.permissions
+import com.davils.katalog.files.readText
 import com.davils.katalog.files.setPermissions
 import com.davils.katalog.files.write
 import com.davils.kiro.application.addon.filesystem.fixture.APPLICATION
@@ -48,6 +50,7 @@ import com.davils.kiro.application.addon.filesystem.fixture.studio
 import com.davils.kiro.application.addon.filesystem.fixture.unprotect
 import com.davils.kiro.application.addon.filesystem.internal.Administrators
 import com.davils.kiro.application.addon.filesystem.internal.DirectorySource
+import com.davils.kiro.application.addon.filesystem.internal.DiskStorage
 import com.davils.kiro.application.addon.filesystem.internal.PolicyState
 import com.davils.kiro.application.addon.filesystem.internal.SharedDirectory
 import com.davils.knot.environment.Environment
@@ -65,6 +68,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.single
+import com.davils.katalog.directories.directories as storageDirectories
 
 private const val PRIVATE_FILE: String = "rw-------"
 
@@ -129,6 +133,25 @@ class DiskStorageTest : FunSpec({
                 }
                 application.stop().isClean shouldBe true
             }
+        }
+
+        test("mounts the autostart directory it is given on every system, for its user only") {
+            val root = folder()
+            val place = root.host()
+            val described = storageDirectories {
+                application = APPLICATION
+                portableRoot = place
+            }
+            val storage = DiskStorage(directories = described, autostart = place.resolve(AUTOSTART))
+            storage.optional.map { scheme -> scheme.value } shouldContain AUTOSTART
+            scoped { scope ->
+                val files = fileSystem(scope) { storage.mount(this) }
+                files.writeText(Path.parse("autostart://studio.desktop"), TEXT).getOrNull() shouldNotBe null
+                files.close()
+            }
+            val written = root.file("autostart/studio.desktop")
+            written.readText() shouldBe TEXT
+            written.info().permissions?.let { granted -> granted shouldBe permissions(PRIVATE_FILE) }
         }
 
         test("does not need the autostart directory of the user and creates it only when it is used") {
