@@ -21,15 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import com.davils.kiro.platform.video.caption.Caption
-import com.davils.kiro.platform.video.caption.CaptionAlign
-import com.davils.kiro.platform.video.caption.CaptionPlace
-
-private val anchors: Map<CaptionAlign, Float> = mapOf(
-    CaptionAlign.Start to 0f,
-    CaptionAlign.Center to 0.5f,
-    CaptionAlign.End to 1f,
-)
 
 @Composable
 internal fun CaptionLayout(captions: List<Caption>, gap: Dp, caption: @Composable (Caption) -> Unit) {
@@ -40,25 +33,13 @@ internal fun CaptionLayout(captions: List<Caption>, gap: Dp, caption: @Composabl
         val space = constraints.copy(minWidth = 0, minHeight = 0)
         val boxes = measurables.map { measurable -> measurable.measure(space) }
         val between = gap.roundToPx()
-        layout(width = constraints.maxWidth, height = constraints.maxHeight) {
-            var bottom = constraints.maxHeight
-            val shownBoxes = boxes.zip(captions)
-            shownBoxes.asReversed().forEach { [box, shown] ->
-                val lowest = bottom - box.height
-                val wanted = shown.place.top?.let { share -> (share * constraints.maxHeight).toInt() }
-                val top = wanted ?: lowest
-                if (wanted == null) bottom = top - between
-                box.place(
-                    x = startOf(place = shown.place, width = box.width, space = constraints.maxWidth),
-                    y = minOf(a = top, b = constraints.maxHeight - box.height).coerceAtLeast(0),
-                )
-            }
+        val size = IntSize(width = constraints.maxWidth, height = constraints.maxHeight)
+        val sizes = boxes.map { box -> IntSize(width = box.width, height = box.height) }
+        val wanted = captions.map(Caption::place).zip(sizes)
+        val places = CaptionPlaces.placesOf(captions = wanted, space = size, gap = maxOf(a = between, b = 0))
+        layout(width = size.width, height = size.height) {
+            val placed = boxes.zip(places)
+            placed.asReversed().forEach { [box, place] -> box.place(place) }
         }
     }
-}
-
-private fun startOf(place: CaptionPlace, width: Int, space: Int): Int {
-    val anchor = anchors.getValue(place.align)
-    val at = (place.start ?: anchor) * space - anchor * width
-    return at.toInt().coerceIn(minimumValue = 0, maximumValue = maxOf(a = space - width, b = 0))
 }

@@ -17,8 +17,6 @@
 package com.davils.kiro.ui.media.comparison
 
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -58,7 +56,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
+import com.davils.kiro.ui.components.Orientation
+import com.davils.kiro.ui.components.primitive.interaction.detectGrips
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.isChord
+import com.davils.kiro.ui.components.primitive.number.fraction
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.focus.collectIsFocusVisibleAsState
@@ -106,7 +108,7 @@ public fun Comparison(
     handle: @Composable (isActive: Boolean) -> Unit = { isActive -> ComparisonHandle(isActive, style = style) },
 ) {
     val latest by rememberUpdatedState(onValueChange)
-    val position = value.coerceIn(minimumValue = 0f, maximumValue = 1f)
+    val position = value.fraction()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val source = remember { MutableInteractionSource() }
     val isHovered by source.collectIsHoveredAsState()
@@ -116,9 +118,9 @@ public fun Comparison(
         DividerSteps(step = style.step, largeStep = style.largeStep)
     }
     val keys = Modifier.onKeyEvent { event ->
-        val target = steps.next(value = position, key = event.key, isShifted = event.isShiftPressed, isRtl = isRtl)
-        val isTaken = target != null && event.type == KeyEventType.KeyDown
-        if (isTaken) latest(target)
+        val next = steps.next(value = position, key = event.key, isShifted = event.isShiftPressed, isRtl = isRtl)
+        val target = next?.takeUnless { event.isChord }
+        target?.takeIf { event.type == KeyEventType.KeyDown }?.let(latest)
         target != null
     }
     val described = Modifier.semantics {
@@ -126,7 +128,7 @@ public fun Comparison(
         stateDescription = style.valueText((position * PERCENT).roundToInt())
         progressBarRangeInfo = ProgressBarRangeInfo(current = position, range = 0f..1f)
         setProgress { target ->
-            latest(target.coerceIn(minimumValue = 0f, maximumValue = 1f))
+            latest(target.fraction())
             true
         }
     }
@@ -167,16 +169,8 @@ private fun pointingOf(
     onMove: (Float) -> Unit,
 ): Modifier {
     fun PointerInputScope.moveTo(x: Float) = onMove(fractionOf(x = x, width = size.width.toFloat(), isRtl = isRtl))
-    val pressing = Modifier.pointerInput(isRtl) { detectTapGestures(onPress = { offset -> moveTo(offset.x) }) }
-    val dragging = Modifier.pointerInput(isRtl) {
-        detectHorizontalDragGestures(
-            onDragStart = { onDragging(true) },
-            onDragEnd = { onDragging(false) },
-            onDragCancel = { onDragging(false) },
-        ) { change, _ ->
-            change.consume()
-            moveTo(change.position.x)
-        }
+    val gripping = Modifier.pointerInput(isRtl) {
+        detectGrips(orientation = Orientation.Horizontal, onGrip = onDragging) { place -> moveTo(place.x) }
     }
     val hovering = Modifier.pointerInput(isRtl) {
         awaitPointerEventScope {
@@ -188,7 +182,7 @@ private fun pointingOf(
         }
     }
     val hover = hovering.takeIf { mode == ComparisonMode.Hover } ?: Modifier
-    return pressing.then(dragging).then(hover)
+    return gripping.then(hover)
 }
 
 private fun startOf(position: Float, width: Float, isRtl: Boolean): Float =

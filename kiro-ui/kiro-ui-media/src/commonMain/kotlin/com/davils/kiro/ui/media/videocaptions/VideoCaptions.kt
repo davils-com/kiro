@@ -45,13 +45,14 @@ private const val HEIGHT_SHARE: Float = 0.05f
 /**
  * Shows the captions of the moment where their file wants them, such as in the captions of the
  * [VideoPlayer][com.davils.kiro.ui.media.videoplayer.VideoPlayer]. The text grows with the video, but never falls below
- * the size of the style.
+ * the size of the style. When two captions want the same place, one moves by as many lines as it takes for both to be
+ * read; one that is alone stays exactly where its file wants it.
  *
  * @param captions the captions of the video.
  * @param state says where the video is.
  * @param modifier the modifier of the space the captions lie in, which is as large as it can be.
  * @param style the look of the captions.
- * @param caption shows one caption.
+ * @param caption shows one caption, or `null` for its text, of which at most 2000 letters are shown.
  * @since 1.0.0
  */
 @Composable

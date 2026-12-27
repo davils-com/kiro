@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -55,6 +56,11 @@ private const val CENTER_SIZE: Float = 0.22f
  * covers the modules below it and draws in the color of the modules; give such a code [QrErrorCorrection.High] so
  * that it can still be read.
  *
+ * Every module covers the same number of whole pixels. A long text needs more modules, at most 185 in a row with a
+ * quiet zone of four, and the code grows beyond the size of the style before a module falls below one pixel. In a place
+ * that is smaller than that, the code stays within the place and can no longer be read. A camera needs several pixels
+ * for a module, so give a long text more room or keep it short.
+ *
  * @param text the text the code holds, encoded as UTF-8.
  * @param modifier the modifier of the code; a size here replaces the size of the style.
  * @param errorCorrection how much of the code may be lost while it can still be read.
@@ -75,8 +81,9 @@ public fun QrCode(
         QrEncoder.encode(text = text, level = errorCorrection)
     }
     val label = style.label(text)
+    val smallest = with(LocalDensity.current) { matrix.widthIn(style).toDp() }
     val code = Modifier
-        .size(style.size)
+        .size(maxOf(a = style.size, b = smallest))
         .surface(shape = style.shape, color = style.container, border = style.border)
         .then(modulesOf(matrix = matrix, style = style))
         .clearAndSetSemantics {
@@ -96,11 +103,14 @@ public fun QrCode(
     }
 }
 
+private fun QrMatrix.widthIn(style: QrCodeStyle): Int = size + style.quietZone * 2
+
 private fun modulesOf(matrix: QrMatrix, style: QrCodeStyle): Modifier = Modifier.drawWithCache {
-    val count = matrix.size + style.quietZone * 2
-    val module = floor(size.minDimension / count).coerceAtLeast(1f)
-    val left = (size.width - module * count) / 2f + module * style.quietZone
-    val top = (size.height - module * count) / 2f + module * style.quietZone
+    val count = matrix.widthIn(style)
+    val share = size.minDimension / count
+    val module = floor(share).takeIf { whole -> whole >= 1f } ?: share
+    val left = floor((size.width - module * count) / 2f) + module * style.quietZone
+    val top = floor((size.height - module * count) / 2f) + module * style.quietZone
     val radius = CornerRadius(module * style.moduleRadius)
     val path = Path()
     for (y in 0 until matrix.size) {

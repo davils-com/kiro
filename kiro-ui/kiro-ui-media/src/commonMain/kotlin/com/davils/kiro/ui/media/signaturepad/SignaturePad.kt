@@ -243,12 +243,15 @@ private suspend fun PointerInputScope.awaitStrokes(builder: StrokeBuilder, onStr
     awaitEachGesture {
         val down = awaitFirstDown()
         down.consume()
-        builder.start(point = down.position, size = size.toSize())
-        val isDone = drag(down.id) { pointer ->
-            pointer.consume()
-            builder.add(point = pointer.position, size = size.toSize())
+        try {
+            builder.start(point = down.position, size = size.toSize())
+            val isDone = drag(down.id) { pointer ->
+                pointer.consume()
+                builder.add(point = pointer.position, size = size.toSize())
+            }
+            if (isDone) builder.finish(size = size.toSize())?.let(onStroke)
+        } finally {
+            builder.cancel()
         }
-        if (isDone) builder.finish(size = size.toSize())?.let(onStroke)
-        if (!isDone) builder.cancel()
     }
 }

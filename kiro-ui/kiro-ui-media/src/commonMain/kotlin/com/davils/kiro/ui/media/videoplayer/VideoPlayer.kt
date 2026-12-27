@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.davils.kiro.translation.core.number.Decimal
 import com.davils.kiro.ui.components.primitive.interaction.focusOutline
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.focus.focusAnchor
@@ -106,7 +107,7 @@ public fun VideoPlayer(
         val source = remember { MutableInteractionSource() }
         val toggle = VideoAction.Pause.takeIf { state.isPlaying } ?: VideoAction.Play
         val seeking = Modifier.onKeyEvent { event ->
-            val isPressed = event.type == KeyEventType.KeyDown
+            val isPressed = event.type == KeyEventType.KeyDown && !event.isChord
             val direction = seekKeys[event.key]?.takeIf { isPressed }
             direction?.let { sign -> onAction(VideoAction.Seek(state.position + style.seekStep * sign)) }
             direction != null

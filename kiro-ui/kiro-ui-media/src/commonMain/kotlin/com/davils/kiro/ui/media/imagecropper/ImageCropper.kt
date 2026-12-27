@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.toSize
+import com.davils.kiro.ui.components.primitive.interaction.isChord
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.disabledAlpha
@@ -161,7 +162,7 @@ private fun controls(
     onValueChange: (Rect) -> Unit,
 ): Modifier {
     val keyboard = Modifier.onKeyEvent { event ->
-        val isPressed = enabled && event.type == KeyEventType.KeyDown
+        val isPressed = enabled && event.type == KeyEventType.KeyDown && !event.isChord
         val next = keys.next(rect = rect, key = event.key, isShifted = event.isShiftPressed)?.takeIf { isPressed }
         next?.let(onValueChange)
         next != null

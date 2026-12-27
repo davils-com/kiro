@@ -26,8 +26,21 @@ import androidx.compose.ui.text.withStyle
 import com.davils.kiro.platform.video.caption.Caption
 import com.davils.kiro.platform.video.caption.CaptionSpan
 
+private const val LETTERS: Int = 2_000
+
 internal fun styledTextOf(caption: Caption): AnnotatedString = buildAnnotatedString {
-    caption.spans.forEach { span -> withStyle(styleOf(span)) { append(span.text) } }
+    var left = LETTERS
+    caption.spans.forEach { span ->
+        val shown = beginningOf(text = span.text, letters = left)
+        left -= minOf(a = span.text.length, b = left)
+        if (shown.isNotEmpty()) withStyle(styleOf(span)) { append(shown) }
+    }
+}
+
+private fun beginningOf(text: String, letters: Int): String {
+    val beginning = text.take(letters)
+    val isCut = letters < text.length && beginning.lastOrNull()?.isHighSurrogate() == true
+    return beginning.dropLast(1).takeIf { isCut } ?: beginning
 }
 
 private fun styleOf(span: CaptionSpan): SpanStyle = SpanStyle(

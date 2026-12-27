@@ -57,6 +57,7 @@ import com.davils.kiro.ui.core.focus.focusAnchor
 import com.davils.kiro.ui.core.focus.focusScope
 import com.davils.kiro.ui.core.focus.layerInput
 import com.davils.kiro.ui.core.focus.rememberFocusScopeState
+import com.davils.kiro.ui.core.layer.openLayer
 import kotlin.math.roundToInt
 
 @Composable
@@ -77,6 +78,7 @@ internal fun ZoomLayer(
         isShown = isOpen
     }
     if (!isShown) return
+    val _ = openLayer(isModal = true)
     val escape = Modifier.onKeyEvent { event ->
         val isEscape = event.key == Key.Escape && event.type == KeyEventType.KeyDown
         if (isEscape) close()

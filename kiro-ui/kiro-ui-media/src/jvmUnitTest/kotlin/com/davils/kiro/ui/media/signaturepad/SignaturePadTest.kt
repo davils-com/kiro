@@ -119,6 +119,37 @@ class SignaturePadTest : FunSpec({
         points.all { point -> point.x in 0f..1f && point.y in 0f..1f } shouldBe true
     }
 
+    test("forgets the stroke that is being drawn when it is switched off") {
+        var isEnabled by mutableStateOf(true)
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    SignaturePad(
+                        value = Signature(),
+                        onValueChange = {},
+                        modifier = Modifier.width(300.dp),
+                        enabled = isEnabled,
+                        hint = {},
+                    )
+                }
+            }
+
+            val pad = onNodeWithContentDescription(PAD)
+            val empty = pad.captureToImage().toPixelMap()
+            pad.performTouchInput {
+                down(centerLeft)
+                moveTo(center)
+            }
+            waitForIdle()
+            (pad.captureToImage().toPixelMap().buffer contentEquals empty.buffer) shouldBe false
+            isEnabled = false
+            waitForIdle()
+            isEnabled = true
+            waitForIdle()
+            (pad.captureToImage().toPixelMap().buffer contentEquals empty.buffer) shouldBe true
+        }
+    }
+
     test("takes a tap as a dot, such as the one of an i") {
         val values = runLoggingComposeUiTest<Signature> { log ->
             setContent {

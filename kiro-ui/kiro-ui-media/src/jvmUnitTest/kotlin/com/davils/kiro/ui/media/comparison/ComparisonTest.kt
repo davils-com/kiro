@@ -18,7 +18,10 @@ package com.davils.kiro.ui.media.comparison
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -49,6 +52,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Dp
@@ -60,6 +64,7 @@ import com.davils.kiro.ui.media.fixture.TAG
 import com.davils.kiro.ui.media.fixture.Themed
 import com.davils.kiro.ui.media.fixture.runLoggingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlin.math.roundToInt
 
@@ -70,6 +75,7 @@ private const val HALF: Float = 0.5f
 private const val THREE_QUARTERS: Float = 0.75f
 private const val FORTY: Int = 40
 private const val MIDDLE: Float = 50f
+private const val SCROLLED: Float = 30f
 private const val BEFORE_X: Int = 20
 private const val AFTER_X: Int = 150
 private const val LINE_X: Int = 50
@@ -150,6 +156,51 @@ class ComparisonTest : FunSpec({
             val pixels = image.toPixelMap()
             pixels[pixels.width - BEFORE_X, ROW] shouldBe Color.Red
             pixels[BEFORE_X, ROW] shouldBe Color.Blue
+        }
+    }
+
+    test("stays where it is under a finger that scrolls, and follows one that slides") {
+        val moves = mutableListOf<Int>()
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    Box(modifier = Modifier.height(100.dp).verticalScroll(rememberScrollState())) {
+                        Comparison(
+                            value = HALF,
+                            onValueChange = { next -> moves += percentOf(next) },
+                            before = { Box(Modifier.size(width = 200.dp, height = 200.dp)) },
+                            after = { Box(Modifier.size(width = 200.dp, height = 200.dp)) },
+                            modifier = Modifier.testTag(TAG),
+                        )
+                    }
+                }
+            }
+
+            val node = onNodeWithTag(TAG)
+            node.performTouchInput { swipeUp(startY = MIDDLE + SCROLLED, endY = MIDDLE - SCROLLED) }
+            waitForIdle()
+            moves.shouldBeEmpty()
+            node.performTouchInput { swipeRight(startX = centerX, endX = right) }
+        }
+
+        moves.last() shouldBe PERCENT.roundToInt()
+    }
+
+    test("shows a value that is no number at the start") {
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    Comparison(
+                        value = Float.NaN,
+                        onValueChange = {},
+                        before = { Box(Modifier.size(50.dp)) },
+                        after = { Box(Modifier.size(50.dp)) },
+                        modifier = Modifier.testTag(TAG),
+                    )
+                }
+            }
+
+            onNodeWithTag(TAG).assert(spoken("Before: 0 %"))
         }
     }
 

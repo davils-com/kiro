@@ -52,6 +52,32 @@ private const val QUIET_ZONE: Int = 4
 private const val CODE_WIDTH: Int = 200
 private const val CENTER_EDGE: Int = 20
 
+private const val EVEN_WIDTH: Int = 160
+private const val SHORT: Int = 20
+private const val MIDDLE: Int = 150
+private const val LONG: Int = 400
+private const val LONGEST: Int = 2_331
+private const val LARGEST_WIDTH: Int = 185
+private const val SMALL_WIDTH: Int = 100
+
+private fun textOf(letters: Int): String = "a".repeat(letters)
+
+@OptIn(ExperimentalTestApi::class)
+private fun colorsOf(letters: Int, modifier: Modifier): Set<Color> {
+    val colors = mutableSetOf<Color>()
+    runComposeUiTest {
+        setContent {
+            Themed { QrCode(text = textOf(letters), modifier = modifier.testTag(TAG), style = flat(qrCodeStyle())) }
+        }
+        val image = onNodeWithTag(TAG).captureToImage()
+        val pixels = image.toPixelMap()
+        for (y in 0 until pixels.height) {
+            for (x in 0 until pixels.width) colors += pixels[x, y]
+        }
+    }
+    return colors
+}
+
 private fun flat(style: QrCodeStyle): QrCodeStyle = style.copy(
     shape = RectangleShape,
     border = Border(width = Dp.Hairline, color = Color.Transparent),
@@ -110,6 +136,50 @@ class QrCodeTest : FunSpec({
             pixels.width shouldBe CODE_WIDTH
             pixels[FINDER, FINDER] shouldBe Color.Blue
             pixels[QUIET, QUIET] shouldBe Color.Yellow
+        }
+    }
+
+    test("draws every module on whole pixels, whether the width is even or odd") {
+        listOf(EVEN_WIDTH, EVEN_WIDTH + 1).forEach { width ->
+            listOf(SHORT, MIDDLE, LONG).forEach { letters ->
+                val colors = colorsOf(letters = letters, modifier = Modifier.size(width.dp))
+                colors shouldBe setOf(Color.Yellow, Color.Blue)
+            }
+        }
+    }
+
+    test("grows when its text needs more modules than the size of the style has pixels") {
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    val text = textOf(LONGEST)
+                    QrCode(text = text, modifier = Modifier.testTag(TAG), style = flat(qrCodeStyle()))
+                }
+            }
+
+            val image = onNodeWithTag(TAG).captureToImage()
+            val pixels = image.toPixelMap()
+            pixels.width shouldBe LARGEST_WIDTH
+            pixels[QUIET_ZONE, QUIET_ZONE] shouldBe Color.Blue
+            pixels[QUIET_ZONE - 1, QUIET_ZONE - 1] shouldBe Color.Yellow
+        }
+    }
+
+    test("stays within a place that is too small for it") {
+        runComposeUiTest {
+            setContent {
+                Themed {
+                    Box(Modifier.size(CODE_WIDTH.dp).background(Color.Red).testTag(TAG)) {
+                        val text = textOf(LONGEST)
+                        QrCode(text = text, modifier = Modifier.size(SMALL_WIDTH.dp), style = flat(qrCodeStyle()))
+                    }
+                }
+            }
+
+            val image = onNodeWithTag(TAG).captureToImage()
+            val pixels = image.toPixelMap()
+            val beside = (0 until CODE_WIDTH).map { y -> pixels[SMALL_WIDTH + 1, y] }
+            beside.toSet() shouldBe setOf(Color.Red)
         }
     }
 

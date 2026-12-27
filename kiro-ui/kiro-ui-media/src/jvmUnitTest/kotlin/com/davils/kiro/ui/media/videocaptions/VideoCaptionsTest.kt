@@ -45,7 +45,9 @@ import com.davils.kiro.ui.media.videoplayer.VideoAction
 import com.davils.kiro.ui.media.videoplayer.VideoPlayerState
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
+import io.kotest.matchers.comparables.shouldBeGreaterThanOrEqualTo
 import io.kotest.matchers.comparables.shouldBeLessThan
+import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.minutes
@@ -107,6 +109,57 @@ class VideoCaptionsTest : FunSpec({
         }
     }
 
+    listOf(0f, MIDDLE, LOW).forEach { share ->
+        test("two captions that want to be at $share of the height are both to be read, in their order") {
+            val place = CaptionPlace(top = share)
+            val both = Captions(listOf(captionOf(text = FIRST, place = place), captionOf(text = SECOND, place = place)))
+            runComposeUiTest {
+                setContent { Shown(captions = both, state = stateAt(2)) }
+
+                placeOf(FIRST).bottom shouldBeLessThan placeOf(SECOND).top
+                placeOf(FIRST).top shouldBeGreaterThanOrEqualTo PADDING
+                placeOf(SECOND).bottom shouldBeLessThanOrEqualTo HEIGHT - PADDING
+            }
+        }
+    }
+
+    test("a caption without a place moves above one that wants to be at the bottom") {
+        val place = CaptionPlace(top = LOW)
+        val alone = Captions(listOf(captionOf(text = FIRST, place = place)))
+        val both = Captions(listOf(captionOf(text = FIRST, place = place), captionOf(SECOND)))
+        val tops = listOf(alone, both).map { shown ->
+            val found = mutableListOf<Float>()
+            runComposeUiTest {
+                setContent { Shown(captions = shown, state = stateAt(2)) }
+                found += placeOf(FIRST).top
+                if (shown == both) placeOf(SECOND).bottom shouldBeLessThan placeOf(FIRST).top
+            }
+            found.single()
+        }
+        tops.first() shouldBe tops.last()
+    }
+
+    test("two captions beside each other stay on their line") {
+        val left = CaptionPlace(top = 0f, start = 0f, align = CaptionAlign.Start)
+        val right = CaptionPlace(top = 0f, start = 1f, align = CaptionAlign.End)
+        val both = Captions(listOf(captionOf(text = FIRST, place = left), captionOf(text = SECOND, place = right)))
+        runComposeUiTest {
+            setContent { Shown(captions = both, state = stateAt(2)) }
+
+            placeOf(FIRST).top shouldBe PADDING
+            placeOf(SECOND).top shouldBe PADDING
+        }
+    }
+
+    test("lays out only the beginning of an endless caption, and no half of a letter") {
+        val endless = Captions(listOf(captionOf("a".repeat(LETTERS - 1) + "\uD83D\uDE00".repeat(LETTERS))))
+        runComposeUiTest {
+            setContent { Shown(captions = endless, state = stateAt(2)) }
+
+            onNodeWithText("a".repeat(LETTERS - 1)).assertExists()
+        }
+    }
+
     test("the text grows with the video up to the size of the style") {
         val heights = listOf(100.dp, 500.dp, 2_000.dp, 4_000.dp).map { height ->
             val found = mutableListOf<Float>()
@@ -147,6 +200,9 @@ class VideoCaptionsTest : FunSpec({
         const val WIDTH: Float = 400f
         const val HEIGHT: Float = 200f
         const val PADDING: Float = 4f
+        const val MIDDLE: Float = 0.5f
+        const val LOW: Float = 0.85f
+        const val LETTERS: Int = 2_000
 
         @Composable
         fun Shown(
