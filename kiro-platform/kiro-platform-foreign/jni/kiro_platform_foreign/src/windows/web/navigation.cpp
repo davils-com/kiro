@@ -79,7 +79,7 @@ void Navigation::connect(ICoreWebView2* page) {
         [this](ICoreWebView2*, ICoreWebView2ContentLoadingEventArgs*) { onContent(); });
     listen<ICoreWebView2DOMContentLoadedEventHandler>(
         as<ICoreWebView2_2>(view).Get(), &ICoreWebView2_2::add_DOMContentLoaded,
-        [this](ICoreWebView2*, ICoreWebView2DOMContentLoadedEventArgs*) { tellProgress(true, READ); });
+        [this](ICoreWebView2*, ICoreWebView2DOMContentLoadedEventArgs*) { onRead(); });
     listen<ICoreWebView2SourceChangedEventHandler>(
         page, &ICoreWebView2::add_SourceChanged,
         [this](ICoreWebView2*, ICoreWebView2SourceChangedEventArgs* args) { onSource(args); });
@@ -128,6 +128,7 @@ void Navigation::onStart(ICoreWebView2NavigationStartingEventArgs* args, Stage s
     }
     must(args->put_Cancel(FALSE));
     if (stage == Stage::Page) {
+        must(args->get_NavigationId(&current));
         isOffered = false;
         isMoved = false;
         tellProgress(true, STARTED);
@@ -135,6 +136,12 @@ void Navigation::onStart(ICoreWebView2NavigationStartingEventArgs* args, Stage s
 }
 
 void Navigation::onEnd(ICoreWebView2NavigationCompletedEventArgs* args) {
+    std::uint64_t ended = 0;
+    must(args->get_NavigationId(&ended));
+    if (ended != current) {
+        return;
+    }
+    tellTitle();
     tellProgress(false, 1);
     tellHistory();
     bool const isDone = isSet(args, &ICoreWebView2NavigationCompletedEventArgs::get_IsSuccess);
@@ -200,9 +207,13 @@ void Navigation::onContent() {
     tellProgress(true, SHOWN);
 }
 
+void Navigation::onRead() {
+    tellTitle();
+    tellProgress(true, READ);
+}
+
 void Navigation::tellPlace(Event event) {
     line.tell(Writer(event).words(narrowOf(view.Get(), &ICoreWebView2::get_Source)));
-    tellTitle();
     tellHistory();
 }
 

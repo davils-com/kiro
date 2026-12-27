@@ -20,6 +20,7 @@
 #include "line.h"
 
 #include <WebView2.h>
+#include <cstdint>
 
 namespace kiro::web {
 
@@ -39,6 +40,7 @@ private:
     void connectGuards(ICoreWebView2* page);
     void onSource(ICoreWebView2SourceChangedEventArgs* args);
     void onContent();
+    void onRead();
     void tellPlace(Event event);
     void tellTitle();
     void tellHistory();
@@ -46,6 +48,7 @@ private:
 
     Line& line;
     ComPtr<ICoreWebView2> view;
+    std::uint64_t current = 0;
     bool isOffered = false;
     bool isMoved = false;
 };
