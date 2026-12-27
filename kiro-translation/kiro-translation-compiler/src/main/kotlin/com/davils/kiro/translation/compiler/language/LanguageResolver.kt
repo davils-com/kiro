@@ -32,6 +32,8 @@ internal class LanguageResolver(
 ) {
     private val check: TagCheck = TagCheck(registry = SubtagRegistry.bundled(), diagnostics = diagnostics)
 
+    private val scripts: Scripts = Scripts(database)
+
     private val requests: Map<String, LanguageRequest> =
         (listOf(LanguageRequest(request.source)) + request.languages).associateBy(LanguageRequest::tag)
 
@@ -64,33 +66,50 @@ internal class LanguageResolver(
     }
 
     private fun fallbackOf(request: LanguageRequest, tag: LanguageTag, path: List<String>): TargetLanguage? {
+        if (request.tag == this.request.source) return null
         val explicit = request.fallback
         val isLost = explicit != null && explicit !in requests
         if (isLost) reportFallback(tag = request.tag, reason = "its fallback is not declared")
-        val derived = explicit ?: wider(tag.toString()) ?: understood(tag.language)
-        val source = this.request.source.takeIf { source -> !request.isDialect && request.tag != source }
-        return (derived ?: source)?.let { found -> languageOf(tag = found, path = path) }
+        val source = this.request.source.takeUnless { request.isDialect }
+        val fitting = (related(tag) + listOfNotNull(source)).firstOrNull { found -> !leadsTo(found, path) }
+        return (explicit ?: fitting)?.let { found -> languageOf(tag = found, path = path) }
     }
 
-    private fun wider(tag: String): String? {
-        val parents = generateSequence(database.parentOf(tag) ?: shorter(tag)) { found ->
-            database.parentOf(found) ?: shorter(found)
-        }
-        return parents.firstOrNull { parent -> parent in requests }
+    private fun related(tag: LanguageTag): List<String> {
+        val found = (wider(tag) + understood(tag)).filter { other -> scripts.isSame(tag, other) }
+        return found.filter { other -> other in requests && other != tag.toString() }
+    }
+
+    private fun leadsTo(tag: String, path: List<String>): Boolean {
+        val chosen = generateSequence(tag) { found -> requests[found]?.fallback }
+        return chosen.take(requests.size).any { found -> found in path }
+    }
+
+    private fun wider(tag: LanguageTag): List<String> {
+        val parents = generateSequence(scripts.written(tag)) { found -> database.parentOf(found) ?: shorter(found) }
+        return parents.toList()
     }
 
     private fun shorter(tag: String): String? = tag
         .substringBeforeLast(delimiter = '-', missingDelimiterValue = "")
         .ifEmpty { null }
 
-    private fun understood(language: String): String? {
-        val matches = database.matches.filter { (desired, _) -> desired == language }
-        return matches.map { (_, supported) -> supported }.firstOrNull { supported -> supported in requests }
+    private fun understood(tag: LanguageTag): List<String> {
+        val matches = database.matches.filter { (desired, _) -> desired == tag.language }
+        val script = scripts.scriptOf(tag)
+        return matches.flatMap { (_, other) -> listOfNotNull(other, script?.let { found -> "$other-$found" }) }
+    }
+
+    private fun localeOf(tag: LanguageTag, fallback: TargetLanguage?): String {
+        val written = generateSequence(scripts.written(tag), ::shorter).filter { found -> scripts.isSame(tag, found) }
+        val plain = generateSequence(tag.withoutExtensions().toString(), ::shorter)
+        val own = (written + plain).firstOrNull { found -> found in database.locales }
+        val near = related(tag).firstOrNull { found -> found in database.locales }
+        return own ?: fallback?.locale ?: near ?: ROOT
     }
 
     private fun targetOf(request: LanguageRequest, tag: LanguageTag, fallback: TargetLanguage?): TargetLanguage {
-        val own = generateSequence(tag.withoutExtensions().toString(), ::shorter)
-        val locale = own.firstOrNull { found -> found in database.locales } ?: fallback?.locale ?: ROOT
+        val locale = localeOf(tag = tag, fallback = fallback)
         return TargetLanguage(
             tag = tag,
             fallback = fallback,

@@ -25,6 +25,8 @@ import io.kotest.matchers.string.shouldContain
 
 private const val SELECTED: String = "'.input {\$c :kiro:select values=|one two|} .match \$c * {{a}}'"
 
+private const val MENU: String = "menu:"
+
 private const val OTHER: String = "  title: B"
 
 private const val TITLED: String = "  title: A"
@@ -35,13 +37,47 @@ private val COLLIDING: List<String> = listOf(
     textOf("open-file: A", "openFile:", OTHER),
     textOf("open-file:", TITLED, "openFile:", "  text: B"),
     textOf("open-file:", TITLED, "openfile:", "  text: B"),
-    textOf("menu:", "  my-item: A", "  myItem: B"),
+    textOf(MENU, "  my-item: A", "  myItem: B"),
     textOf("file: $SELECTED", "file-c:", OTHER),
+)
+
+private val RESERVED: List<String> = listOf(
+    "export: '{\$formats} exported'",
+    "export: '{\$shop-catalogs} exported'",
+    "list-of: 'Hello {\$name}'",
+    textOf(MENU, "  list-of: '{\$a} and {\$b}'"),
+    "shop-catalogs: Catalogs",
+    textOf("shop-catalogs:", OTHER),
+    textOf(MENU, "  shop_catalogs: Catalogs"),
+)
+
+private val COMPILING: List<String> = listOf(
+    "list-of: Goods",
+    "formats: Formats",
+    "shop-catalogs: '{\$name}'",
+    "catalogs: '{\$catalogs} {\$list-of}'",
 )
 
 class NameCheckTest : FunSpec({
     test("a message and a group with one name in Kotlin are refused") {
         COLLIDING.forEach { text -> compiled(text).codes() shouldBe listOf("key.collision") }
+    }
+
+    test("a name that the generated code uses itself is refused where it stands") {
+        RESERVED.forEach { text ->
+            val compiled = compiled(text)
+            compiled.codes() shouldBe listOf("key.reserved")
+            val place = compiled.diagnostics.single().place
+            place?.file shouldBe "translations/shop/en.yaml"
+        }
+        COMPILING.forEach { text -> compiled(text).codes() shouldBe emptyList() }
+    }
+
+    test("values of a choice that become one name are refused") {
+        listOf("male Male", "north-east north_east", "one one").forEach { values ->
+            val text = "a: '.input {\$c :kiro:select values=|$values|} .match \$c * {{a}}'"
+            compiled(text).codes() shouldBe listOf("message.option-value")
+        }
     }
 
     test("one name in two groups is fine") {

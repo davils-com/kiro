@@ -28,6 +28,8 @@ internal class BundleNames(val bundle: String) {
 
     val catalogs: String = "${KotlinNames.camel(bundle)}Catalogs"
 
+    val reserved: Set<String> = setOf("formats", catalogs)
+
     fun catalogOf(tag: String): String = catalog + suffixOf(tag)
 
     fun method(path: List<String>): String = KotlinNames.escaped(path.joinToString("_", transform = KotlinNames::camel))

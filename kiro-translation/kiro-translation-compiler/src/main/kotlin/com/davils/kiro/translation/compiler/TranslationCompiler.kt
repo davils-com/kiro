@@ -21,6 +21,7 @@ import com.davils.katalog.files.FileType
 import com.davils.katalog.files.readText
 import com.davils.kiro.translation.compiler.diagnostic.DiagnosticCode
 import com.davils.kiro.translation.compiler.diagnostic.Diagnostics
+import com.davils.kiro.translation.compiler.emit.BundleNames
 import com.davils.kiro.translation.compiler.emit.CatalogEmitter
 import com.davils.kiro.translation.compiler.emit.LanguagesEmitter
 import com.davils.kiro.translation.compiler.emit.TextsEmitter
@@ -29,6 +30,7 @@ import com.davils.kiro.translation.compiler.language.LocaleText
 import com.davils.kiro.translation.compiler.language.TargetLanguage
 import com.davils.kiro.translation.compiler.review.ReviewKey
 import com.davils.kiro.translation.compiler.review.ReviewLock
+import com.davils.kiro.translation.compiler.type.KotlinNames
 import com.davils.kiro.translation.data.LocaleDatabase
 
 internal class TranslationCompiler(private val request: CompileRequest) {
@@ -46,11 +48,13 @@ internal class TranslationCompiler(private val request: CompileRequest) {
         val languages = resolver().resolve()
         val source = languages.firstOrNull(TargetLanguage::isSource)
         val lock = reviewed()
-        val readers = request.bundles.map { bundle -> readerOf(bundle = bundle, languages = languages, lock = lock) }
+        checkNames()
+        val names = request.bundles.distinct()
+        val readers = names.map { bundle -> readerOf(bundle = bundle, languages = languages, lock = lock) }
         val bundles = readers.mapNotNull { reader -> source?.let { found -> reader.read(found) } }
-        val isComplete = source != null && bundles.size == request.bundles.size && !diagnostics.hasErrors
-        val written = source?.let { found -> filesOf(found, languages, bundles).takeIf { isComplete } }
-        val files = written.orEmpty()
+        val isComplete = source != null && bundles.size == names.size && !diagnostics.hasErrors
+        val written = source?.takeIf { isComplete }?.let { found -> filesOf(found, languages, bundles) }
+        val files = written?.takeIf(::isDistinct).orEmpty()
         val sources = sourcesOf(bundles)
         val reviewed = lock.with(sources)
         return Compilation(
@@ -59,6 +63,25 @@ internal class TranslationCompiler(private val request: CompileRequest) {
             sizes = sizesOf(files),
             reviewed = reviewed.only(sources.keys),
         )
+    }
+
+    private fun checkNames() {
+        val isPackage = KotlinNames.isPackage(request.packageName)
+        if (!isPackage) diagnostics.report(DiagnosticCode.NameInvalid, null, "the package ${request.packageName}")
+        val languages = request.languagesName
+        val isNamed = languages.isEmpty() || KotlinNames.isIdentifier(languages)
+        if (!isNamed) diagnostics.report(DiagnosticCode.NameInvalid, null, "the languages $languages")
+        val bundles = request.bundles.distinct().filter(KotlinNames::isKey)
+        val same = bundles.groupBy { bundle -> BundleNames(bundle).texts.lowercase() }
+        same.values.filter { group -> group.size > 1 }.forEach { group ->
+            diagnostics.report(DiagnosticCode.BundleCollision, null, group.joinToString())
+        }
+    }
+
+    private fun isDistinct(files: List<GeneratedFile>): Boolean {
+        val same = files.groupBy { file -> file.path.lowercase() }.filterValues { group -> group.size > 1 }
+        same.keys.forEach { path -> diagnostics.report(DiagnosticCode.BundleCollision, null, path) }
+        return same.isEmpty()
     }
 
     private fun resolver(): LanguageResolver =

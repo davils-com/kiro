@@ -17,6 +17,7 @@
 package com.davils.kiro.translation.compiler.emit
 
 import com.davils.kiro.translation.compiler.language.LocaleText
+import com.davils.kiro.translation.compiler.language.Scripts
 import com.davils.kiro.translation.compiler.language.TargetLanguage
 import com.davils.kiro.translation.core.tag.LanguageTag
 import com.davils.kiro.translation.data.LocaleDatabase
@@ -25,12 +26,16 @@ import com.davils.kiro.translation.data.SubtagRegistry
 
 private const val REGION_LENGTH: Int = 2
 
+private const val SCRIPT_LENGTH: Int = 4
+
 internal class LanguageData(
     private val languages: List<TargetLanguage>,
     private val database: LocaleDatabase,
     private val locales: LocaleText,
 ) {
     private val registry: SubtagRegistry = SubtagRegistry.bundled()
+
+    private val scripts: Scripts = Scripts(database)
 
     private val codes: Set<String> = languages.map { language -> language.tag.language }.toSet()
 
@@ -41,12 +46,13 @@ internal class LanguageData(
             val chosen = other.displayName?.takeIf { isOwn } ?: nameOf(other.tag, names)
             chosen?.let { name -> "name.$other=$name\n" }
         }
-        return named.joinToString("")
+        val script = scripts.unusualOf(language.tag)?.let { found -> "script=$found\n" }
+        return script.orEmpty() + named.joinToString("")
     }
 
     fun regionsOf(language: TargetLanguage): List<RegionText> {
         val parts = language.locale.split('-')
-        val own = parts.take(1 + listOfNotNull(language.tag.script).size).joinToString("-")
+        val own = parts.take(1 + parts.drop(1).count { part -> part.length == SCRIPT_LENGTH }).joinToString("-")
         val regional = database.locales.filter { locale -> isRegional(locale = locale, language = own) }
         val known = mutableMapOf<String, RegionText>()
         regional.sorted().forEach { locale -> regionOf(locale = locale, base = language.locale, known = known) }
@@ -75,12 +81,14 @@ internal class LanguageData(
     }
 
     fun matching(): Map<String, String> {
-        val likely = database.likely.filterKeys { tag -> isLikely(tag) }
+        val matches = database.matches.filter { (desired, supported) -> supported in codes && desired !in codes }
+        val foreign = matches.filter { (desired, supported) -> isWrittenDifferently(desired, supported) }
+        val known = codes + foreign.map { (desired, _) -> desired }
+        val likely = database.likely.filterKeys { tag -> isLikely(tag, known) }
         val scripts = likely.mapValues { (_, full) -> full.substringAfter('-') }
         val regional = languages.filter { language -> language.tag.region != null }
         val divided = regional.map { language -> language.tag.language }.toSet()
         val regions = database.regions.filterKeys { tag -> tag.substringBefore('-') in divided }
-        val matches = database.matches.filter { (desired, supported) -> supported in codes && desired !in codes }
         return mapOf(
             "likely" to rendered(scripts.toList()),
             "aliases" to rendered(database.aliases.filterValues(codes::contains).toList()),
@@ -89,10 +97,16 @@ internal class LanguageData(
         )
     }
 
-    private fun isLikely(tag: String): Boolean {
+    private fun isWrittenDifferently(desired: String, supported: String): Boolean {
+        val usual = scripts.scriptOf(LanguageTag.of(supported))
+        val likely = database.likely.filterKeys { tag -> isLikely(tag, setOf(desired)) }
+        return likely.values.any { full -> scripts.scriptOf(LanguageTag.of(full)) != usual }
+    }
+
+    private fun isLikely(tag: String, known: Set<String>): Boolean {
         val parts = tag.split('-')
         val isRegional = parts.size == 2 && parts.last().length <= REGION_LENGTH + 1
-        return parts.first() in codes && (parts.size == 1 || isRegional)
+        return parts.first() in known && (parts.size == 1 || isRegional)
     }
 
     private fun isRegional(locale: String, language: String): Boolean {

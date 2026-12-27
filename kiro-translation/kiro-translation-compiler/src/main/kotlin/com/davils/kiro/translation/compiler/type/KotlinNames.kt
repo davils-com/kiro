@@ -31,6 +31,14 @@ internal object KotlinNames {
         return isLetter && isWord && key.last() !in "-_"
     }
 
+    fun isPackage(name: String): Boolean = name.split('.').all(::isIdentifier)
+
+    fun isIdentifier(name: String): Boolean {
+        val isWord = name.all { character -> character.isLetterOrDigit() || character == '_' }
+        val isNamed = name.any(Char::isLetterOrDigit) && !name.first().isDigit()
+        return isWord && isNamed && name !in KEYWORDS
+    }
+
     fun camel(key: String): String {
         val parts = key.split('-', '_').filter(String::isNotEmpty)
         val rest = parts.drop(1).joinToString("") { part -> part.replaceFirstChar(Char::uppercaseChar) }

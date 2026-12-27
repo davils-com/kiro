@@ -40,7 +40,7 @@ private val CODE: (String) -> Boolean = { value -> value.length == 3 && value.al
 
 private val NAMES: (String) -> Boolean = { value ->
     val names = TypedFunction.valuesOf(value)
-    names.size in 2..32 && names.distinct().size == names.size && names.all(KotlinNames::isKey)
+    names.size in 2..32 && names.all(KotlinNames::isKey) && names.distinctBy(KotlinNames::pascal).size == names.size
 }
 
 private fun oneOf(vararg values: String): (String) -> Boolean = values.toSet()::contains

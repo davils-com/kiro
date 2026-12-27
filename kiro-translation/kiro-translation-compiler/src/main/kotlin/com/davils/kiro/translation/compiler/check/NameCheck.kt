@@ -25,6 +25,8 @@ import com.davils.kiro.translation.compiler.type.KotlinNames
 import com.davils.kiro.translation.compiler.type.ParameterType
 import com.davils.kiro.translation.compiler.type.TypedMessage
 
+private const val LIST: String = "listOf"
+
 internal class NameCheck(private val diagnostics: Diagnostics) {
     fun checkMembers(texts: List<SourceText>) {
         val members = texts.flatMap { text ->
@@ -47,6 +49,28 @@ internal class NameCheck(private val diagnostics: Diagnostics) {
         val choices = messages.flatMap { message -> choicesOf(names, message) }
         val used = choices.map(Name::identity).toSet()
         report(choices + groups.filter { group -> group.identity in used })
+    }
+
+    fun checkReserved(names: BundleNames, messages: List<TypedMessage>) {
+        val reserved = messages.flatMap { message ->
+            val variables = message.parameters.filter { parameter -> parameter.kotlinName in names.reserved }
+            val keys = hidingOf(names, message).map { path -> path.joinToString(".") }
+            (keys + variables.map { parameter -> "${message.source.key}: \$${parameter.name}" }).map { key ->
+                key to message.source.keyPlace
+            }
+        }
+        reserved.distinctBy { (key, _) -> key }.forEach { (key, place) ->
+            diagnostics.report(DiagnosticCode.KeyReserved, place, key)
+        }
+    }
+
+    private fun hidingOf(names: BundleNames, message: TypedMessage): List<List<String>> {
+        val path = message.source.path
+        val isFunction = message.parameters.isNotEmpty()
+        val properties = path.indices.toList().dropLast(1.takeIf { isFunction } ?: 0)
+        val hiding = properties.filter { index -> KotlinNames.camel(path[index]) == names.catalogs }
+        val isList = isFunction && KotlinNames.camel(path.last()) == LIST
+        return hiding.map { index -> path.take(index + 1) } + listOf(path).filter { isList }
     }
 
     private fun choicesOf(names: BundleNames, message: TypedMessage): List<Name> {

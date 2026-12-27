@@ -33,6 +33,11 @@ private const val ENGLISH_FILE: String = "en.yaml"
 
 private const val GERMAN_FILE: String = "de.yaml"
 
+private const val NAME_INVALID: String = "name.invalid"
+
+private val UNNAMED_PACKAGES: List<String> =
+    listOf("in.acme.app", "com.acme.object", "com..acme", "com.acme.", "com.1acme", "com.ac-me", "")
+
 private const val OUTDATED: String = "text.outdated"
 
 private val DE: LanguageRequest = LanguageRequest("de")
@@ -85,6 +90,38 @@ class TranslationCompilerTest : FunSpec({
         first.files shouldBe second.files
         first.files.map { file -> file.path } shouldContain "com/acme/shop/ShopTexts.kt"
         first.sizes.getValue("ShopTexts.kt") shouldBe first.file("ShopTexts").toByteArray().size
+    }
+
+    test("two bundles that become one name in Kotlin or one file are refused with both names") {
+        listOf("my-shop" to "my_shop", "my-shop" to "myShop", "shop-x" to "shopx").forEach { (first, second) ->
+            val workspace = Workspace.create(first).write(file = ENGLISH_FILE, text = SOURCE)
+            workspace.write(file = ENGLISH_FILE, text = GERMAN, bundle = second)
+            val compiled = workspace.compile(bundles = listOf(first, second))
+            compiled.codes() shouldBe listOf("bundle.collision")
+            compiled.diagnostics.single().detail shouldBe "$first, $second"
+            compiled.isAccepted shouldBe false
+        }
+        val workspace = shop().write(file = ENGLISH_FILE, text = SOURCE, bundle = "cart")
+        val paths = workspace.compile(bundles = listOf("shop", "cart")).files.map { file -> file.path.lowercase() }
+        paths.toSet().size shouldBe paths.size
+    }
+
+    test("the languages never take the file of a bundle") {
+        val compiled = shop().compile(languages = listOf(DE), languagesName = "ShopTexts")
+        compiled.codes() shouldBe listOf("bundle.collision")
+        compiled.isAccepted shouldBe false
+    }
+
+    test("the package and the name of the languages are names of Kotlin") {
+        val workspace = shop()
+        UNNAMED_PACKAGES.forEach { name ->
+            val compiled = workspace.compile(languages = listOf(DE), packageName = name)
+            compiled.codes() shouldBe listOf(NAME_INVALID)
+        }
+        val unnamed = workspace.compile(languages = listOf(DE), languagesName = "Shop-Languages")
+        unnamed.codes() shouldBe listOf(NAME_INVALID)
+        val named = workspace.compile(languages = listOf(DE), packageName = "com.acme_2.shop")
+        named.codes() shouldBe emptyList()
     }
 
     test("a build has a bounded number of languages") {

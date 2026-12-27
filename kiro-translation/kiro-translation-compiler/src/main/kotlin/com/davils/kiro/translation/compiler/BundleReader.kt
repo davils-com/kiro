@@ -55,7 +55,9 @@ internal class BundleReader(
         val texts = textsOf(source)
         checkKeys(texts)
         val messages = texts.mapNotNull { text -> typed(text = text, language = source, original = null) }
-        NameCheck(diagnostics).checkTypes(names = BundleNames(bundle), messages = messages)
+        val names = NameCheck(diagnostics)
+        names.checkTypes(names = BundleNames(bundle), messages = messages)
+        names.checkReserved(names = BundleNames(bundle), messages = messages)
         val originals = messages.associateBy { message -> message.source.key }
         val keys = texts.map(SourceText::key).toSet()
         val others = languages.filterNot(TargetLanguage::isSource)

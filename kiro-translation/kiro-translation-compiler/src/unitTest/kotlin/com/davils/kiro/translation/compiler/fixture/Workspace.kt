@@ -34,7 +34,9 @@ internal class Workspace private constructor(val root: DiskDirectory, private va
 
     private val folder: DiskDirectory = directory.directory(bundle)
 
-    suspend fun write(file: String, text: String): Workspace {
+    suspend fun write(file: String, text: String, bundle: String = this.bundle): Workspace {
+        val folder = directory.directory(bundle)
+        folder.ensureExists()
         folder.file(file).write(text)
         return this
     }
@@ -48,13 +50,15 @@ internal class Workspace private constructor(val root: DiskDirectory, private va
         source: String = "en",
         outdated: OutdatedPolicy = OutdatedPolicy.Ignore,
         languagesName: String = "ShopLanguages",
+        packageName: String = "com.acme.shop",
+        bundles: List<String> = listOf(bundle),
     ): Compilation = TranslationCompiler(
         CompileRequest(
             directory = directory,
-            packageName = "com.acme.shop",
+            packageName = packageName,
             source = source,
             languages = languages,
-            bundles = listOf(bundle),
+            bundles = bundles,
             languagesName = languagesName,
             isPublic = true,
             outdated = outdated,
