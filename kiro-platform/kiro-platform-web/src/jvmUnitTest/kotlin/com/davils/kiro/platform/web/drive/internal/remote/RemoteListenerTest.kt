@@ -30,13 +30,16 @@ import com.davils.kiro.platform.web.page.WebFailure
 import com.davils.kiro.platform.web.page.WebFailureReason
 import com.davils.kiro.platform.web.policy.WebPermission
 import com.davils.kiro.platform.web.resource.WebResource
+import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.io.bytestring.encodeToByteString
 import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.time.Duration.Companion.seconds
 
 private const val PLACE: String = "https://good.example.com"
 private const val PAGE: String = "$PLACE/a"
@@ -252,6 +255,7 @@ class RemoteListenerTest : FunSpec({
         gtk.link.ends()
         gtk.hears<DriverEvent.Failed>()
         gtk.driver.reload()
+        eventually(5.seconds) { gtk.links shouldHaveSize 2 }
         gtk.sends(command(RemoteCommand.Load) { val _ = text(PAGE) })
 
         gtk.decides(id = 1, stage = 0, flags = 0, address = PAGE).isReturning shouldBe true
