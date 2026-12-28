@@ -142,7 +142,7 @@ internal class RouterImpl(
         observer = telemetry,
     )
 
-    fun follow(destinations: Extensions<Destination<*, *>>, kinds: Extensions<WindowKind>, menus: Extensions<Menu>) {
+    fun follow(destinations: Extensions<Destination<*, *>>, kinds: Extensions<WindowKind<*>>, menus: Extensions<Menu>) {
         updated(
             destinations = destinations.values.value.map { found -> found.value },
             kinds = kinds.values.value.map { found -> found.value },
@@ -237,7 +237,7 @@ internal class RouterImpl(
 
     override fun toString(): String = "Router(windows=${router.handles.size})"
 
-    private fun updated(destinations: List<Destination<*, *>>, kinds: List<WindowKind>, menus: List<Menu>) {
+    private fun updated(destinations: List<Destination<*, *>>, kinds: List<WindowKind<*>>, menus: List<Menu>) {
         catalog.update(destinations = destinations, kinds = kinds, menus = menus)
     }
 
@@ -286,7 +286,7 @@ internal class RouterImpl(
 
     private class Contribution(
         val destinations: List<Destination<*, *>>,
-        val kinds: List<WindowKind>,
+        val kinds: List<WindowKind<*>>,
         val menus: List<Menu>,
     )
 

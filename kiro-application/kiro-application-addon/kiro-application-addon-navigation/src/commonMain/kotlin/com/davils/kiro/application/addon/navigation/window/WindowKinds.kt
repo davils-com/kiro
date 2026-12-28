@@ -16,9 +16,21 @@
 
 package com.davils.kiro.application.addon.navigation.window
 
+import com.davils.kiro.application.core.controller.Controller
+import kotlin.reflect.KClass
+
 /**
- * Describes a [WindowKind], a top-level value such as `val MainWindow = windowKind(id = "main") { start(Home) }`.
+ * Describes a [WindowKind], a top-level value.
  *
+ * ```kotlin
+ * val MainWindow: WindowKind<MainWindowController> = windowKind(id = "main") {
+ *     start(Home)
+ *     controller { context -> MainWindowController(window = context.window, scope = context.scope) }
+ * }
+ * ```
+ *
+ * @param C the class of the controller of a window; [com.davils.kiro.application.core.controller.NoController] for a
+ *   kind without one.
  * @param id the id of the kind, a dotted name in lower case of at most
  *   [com.davils.kiro.application.addon.navigation.Limits.MAX_ID_LENGTH] characters.
  * @param block describes the kind.
@@ -27,8 +39,18 @@ package com.davils.kiro.application.addon.navigation.window
  *   names its code of [com.davils.kiro.application.addon.navigation.ViolationCodes].
  * @since 1.0.0
  */
-public fun windowKind(id: String, block: WindowKindBuilder.() -> Unit): WindowKind {
-    val builder = WindowKindBuilder(id)
+public inline fun <reified C : Controller<*>> windowKind(
+    id: String,
+    noinline block: WindowKindBuilder<C>.() -> Unit,
+): WindowKind<C> = windowKindOf(id = id, controllerClass = C::class, block = block)
+
+@PublishedApi
+internal fun <C : Controller<*>> windowKindOf(
+    id: String,
+    controllerClass: KClass<C>,
+    block: WindowKindBuilder<C>.() -> Unit,
+): WindowKind<C> {
+    val builder = WindowKindBuilder(id = id, controllerClass = controllerClass)
     builder.block()
     return builder.build()
 }

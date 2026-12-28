@@ -32,7 +32,7 @@ import com.davils.kiro.application.addon.navigation.window.internal.WindowRouter
 internal class Snapshots(
     private val windows: WindowRouterImpl,
     private val resolver: () -> LinkResolver,
-    private val kinds: () -> List<WindowKind>,
+    private val kinds: () -> List<WindowKind<*>>,
     private val fallback: Target?,
 ) {
     fun capture(): NavigationSnapshot {
@@ -87,7 +87,7 @@ internal class Snapshots(
             .firstNotNullOfOrNull { attempt -> opened(kind = kind, targets = attempt, geometry = window.geometry) }
     }
 
-    private suspend fun opened(kind: WindowKind, targets: List<Target>, geometry: WindowGeometry?): WindowHandle? {
+    private suspend fun opened(kind: WindowKind<*>, targets: List<Target>, geometry: WindowGeometry?): WindowHandle? {
         val result = windows.openWith(
             kind = kind,
             targets = targets,

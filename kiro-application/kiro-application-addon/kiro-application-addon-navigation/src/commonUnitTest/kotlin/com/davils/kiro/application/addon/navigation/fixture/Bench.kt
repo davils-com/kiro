@@ -30,6 +30,7 @@ import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImp
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
 import com.davils.kiro.application.addon.navigation.stack.internal.Timing
 import com.davils.kiro.application.addon.navigation.stack.internal.rootRouterOf
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kore.core.principal.principal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -54,7 +55,8 @@ internal class Bench(val scope: CoroutineScope, val environment: RouterEnvironme
 
     fun routes(): List<Route> = stack.entries.map { entry -> entry.route }
 
-    fun <C : Any> controllerOf(destination: Destination<*, C>): C = checkNotNull(top.controllerOf(destination))
+    fun <C : Controller<*>> controllerOf(destination: Destination<*, C>): C =
+        checkNotNull(top.controllerOf(destination))
 
     suspend fun asked(): LeaveRequest {
         val questions = router.confirmation.pending

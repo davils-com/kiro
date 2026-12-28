@@ -43,6 +43,7 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.NavigationStage
 import com.davils.kiro.application.addon.navigation.window.internal.KindLookup
 import com.davils.kiro.application.addon.navigation.window.internal.WindowPipeline
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -143,7 +144,7 @@ class WindowRouterTest : FunSpec({
 
         test("refuses a route the kind does not allow and one a guard denies, and opens no window") {
             val gate = Gate(GuardDecision.Deny(LOCKED))
-            val locked = screen<ProjectRoute, Unit>(id = "locked", sample = PROJECT) { guard(gate) }
+            val locked = screen<ProjectRoute, NoController>(id = "locked", sample = PROJECT) { guard(gate) }
             val main = kindOf { destinations(Home, locked) }
             desk(locked) {
                 val unknown = router.open(main, ServerRoute(id = 1)).shouldBeInstanceOf<WindowOpenResult.Refused>()
@@ -389,7 +390,7 @@ class WindowRouterTest : FunSpec({
                 opened.value = router.open(main)
                 GuardDecision.Allow
             }
-            val projects = screen<ProjectRoute, Unit>(id = "projects", sample = PROJECT) { guard(closing) }
+            val projects = screen<ProjectRoute, NoController>(id = "projects", sample = PROJECT) { guard(closing) }
             desk(projects) {
                 routers.value = router
                 router.open(main).isSuccess shouldBe true
@@ -402,7 +403,7 @@ class WindowRouterTest : FunSpec({
 
         test("closes the entries of a window whose opening was cancelled") {
             val gate = Gate()
-            val locked = screen<ProjectRoute, Unit>(id = "locked", sample = PROJECT) { guard(gate) }
+            val locked = screen<ProjectRoute, NoController>(id = "locked", sample = PROJECT) { guard(gate) }
             gate.pause.value = 1.seconds
             desk(locked) {
                 val children = scope.coroutineContext.job.children
@@ -567,7 +568,7 @@ class WindowRouterTest : FunSpec({
                     .window
                 window.pages.navigate(ServerPage, ServerRoute(id = 1)) shouldBe NavigationResult.NotFound
                 window.pages.navigate(ServerRoute(id = 1)) shouldBe NavigationResult.NotFound
-                val unknown = screen<ProjectRoute, Unit>(id = "unknown", sample = PROJECT)
+                val unknown = screen<ProjectRoute, NoController>(id = "unknown", sample = PROJECT)
                 val all = router
                     .open(kindOf())
                     .shouldBeInstanceOf<WindowOpenResult.Opened>()

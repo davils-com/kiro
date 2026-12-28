@@ -16,33 +16,38 @@
 
 package com.davils.kiro.gallery.navigation
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.menu.menuKey
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.ParameterTypes
 import com.davils.kiro.application.addon.navigation.route.destination
-import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.gallery.demo.demos
+import com.davils.kiro.gallery.page.DemoController
 import com.davils.kiro.gallery.page.DemoScreen
 import com.davils.kiro.gallery.page.GalleryCategory
 import com.davils.kiro.gallery.page.GalleryDemo
+import com.davils.kiro.gallery.page.MissingController
 import com.davils.kiro.gallery.page.MissingScreen
+import com.davils.kiro.gallery.page.OverviewController
 import com.davils.kiro.gallery.page.OverviewScreen
 import com.davils.kiro.gallery.texts.GalleryTexts
 
 internal val DemoMenu: MenuKey = menuKey(id = "demos")
 
-internal val Home: Destination<HomeRoute, PageRouter> = destination(id = "home", path = "") {
+internal val Home: Destination<HomeRoute, OverviewController> = destination(id = "home", path = "") {
     decode { HomeRoute }
     title { _ -> GalleryTexts.page.overview }
-    controller { context -> context.pages }
-    content { pages -> OverviewScreen(pages) }
+    controller { context -> OverviewController(pages = context.pages, scope = context.scope) }
+    content { controller -> OverviewScreen(controller) }
 }
 
-internal val Demo: Destination<DemoRoute, GalleryDemo> = destination(id = "demo", path = "{category}/{demo}") {
+internal val Demo: Destination<DemoRoute, DemoController> = destination(id = "demo", path = "{category}/{demo}") {
     val category = parameter(name = "category", type = ParameterTypes.Text)
     val demo = parameter(name = "demo", type = ParameterTypes.Text)
     encode { route ->
@@ -51,18 +56,23 @@ internal val Demo: Destination<DemoRoute, GalleryDemo> = destination(id = "demo"
     }
     decode { routeOf(demoAt(category = get(category), slug = get(demo))) }
     title { route -> demoOrNull(route)?.name ?: route.slug }
-    controller { context -> demoAt(category = context.route.category, slug = context.route.slug) }
-    content { found -> DemoScreen(found) }
+    controller { context ->
+        DemoController(demo = demoAt(category = context.route.category, slug = context.route.slug))
+    }
+    content { controller ->
+        val demo by controller.state.collectAsState()
+        DemoScreen(demo)
+    }
 }
 
-internal val Missing: Destination<MissingRoute, PageRouter> = destination(id = "missing", path = "missing") {
+internal val Missing: Destination<MissingRoute, MissingController> = destination(id = "missing", path = "missing") {
     decode { MissingRoute }
     title { _ -> GalleryTexts.page.missing }
-    controller { context -> context.pages }
-    content { pages -> MissingScreen(pages) }
+    controller { context -> MissingController(pages = context.pages, scope = context.scope) }
+    content { controller -> MissingScreen(controller) }
 }
 
-internal val MainWindow: WindowKind = windowKind(id = "main") {
+internal val MainWindow: WindowKind<NoController> = windowKind(id = "main") {
     start(Home)
     instances = WindowInstances.Multiple
     menus(DemoMenu)

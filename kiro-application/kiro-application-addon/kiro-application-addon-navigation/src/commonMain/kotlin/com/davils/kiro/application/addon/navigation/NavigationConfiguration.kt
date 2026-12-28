@@ -55,7 +55,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 @OptIn(DavilsInternal::class)
 public class NavigationConfiguration internal constructor(
-    kinds: List<WindowKind>,
+    kinds: List<WindowKind<*>>,
     destinations: List<Destination<*, *>>,
     menus: List<Menu>,
     rules: RedirectRules,
@@ -71,7 +71,7 @@ public class NavigationConfiguration internal constructor(
      *
      * @since 1.0.0
      */
-    public val kinds: List<WindowKind> = kinds.immutableList()
+    public val kinds: List<WindowKind<*>> = kinds.immutableList()
 
     /**
      * The destinations.

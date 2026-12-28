@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.core.controller.NoController
 
 internal class Workspace(val door: Door = Door(), val closers: Closers = Closers()) {
     val overview: Destination<OverviewRoute, Editor> = screen(id = "overview", sample = OverviewRoute) {
@@ -30,7 +31,7 @@ internal class Workspace(val door: Door = Door(), val closers: Closers = Closers
         }
     }
 
-    val tabs: Destination<TabsRoute, Unit> = screen(id = "tabs", sample = TabsRoute) {
+    val tabs: Destination<TabsRoute, NoController> = screen(id = "tabs", sample = TabsRoute) {
         sections {
             section(overview, OverviewRoute)
             section(files, FilesRoute)

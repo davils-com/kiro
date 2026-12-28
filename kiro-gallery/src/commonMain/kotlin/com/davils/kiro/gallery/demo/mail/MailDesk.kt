@@ -32,7 +32,7 @@ import com.davils.kiro.gallery.navigation.rememberRouter
 
 @Composable
 internal fun MailDesk(
-    kind: WindowKind = MailWindow,
+    kind: WindowKind<*> = MailWindow,
     content: @Composable (router: Router, window: WindowHandle) -> Unit,
 ) {
     val router = rememberRouter { mail(kind) } ?: return
@@ -41,7 +41,7 @@ internal fun MailDesk(
     Box(modifier = Modifier.size(width = 720.dp, height = 400.dp)) { content(router, window) }
 }
 
-private fun NavigationBuilder.mail(kind: WindowKind) {
+private fun NavigationBuilder.mail(kind: WindowKind<*>) {
     windows(kind)
     destinations(Inbox, Archive, Message, Compose, Draft, Mailbox)
     menu(MailMenu) {

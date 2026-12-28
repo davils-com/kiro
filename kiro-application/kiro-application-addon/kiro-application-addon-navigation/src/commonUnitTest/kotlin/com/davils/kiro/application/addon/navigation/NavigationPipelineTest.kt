@@ -36,6 +36,7 @@ import com.davils.kiro.application.addon.navigation.stack.NavigationStage
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -49,12 +50,12 @@ private const val SERVERS: String = "servers.detail"
 
 private const val SPARE: String = "spare"
 
-private val Main = windowKind(id = "main") {
+private val Main = windowKind<NoController>(id = "main") {
     start(Home)
     onLastClosed = LastWindowPolicy.KeepRunning
 }
 
-private val Spare = windowKind(id = SPARE) { start(Home) }
+private val Spare = windowKind<NoController>(id = SPARE) { start(Home) }
 
 class NavigationPipelineTest : FunSpec({
     context("the pipelines of the navigation") {

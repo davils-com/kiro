@@ -18,6 +18,8 @@ package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
+import com.davils.kiro.application.core.controller.Controller
 import kotlinx.coroutines.DisposableHandle
 
-internal class Panel(val context: EntryContext<Route>, val handle: DisposableHandle? = null)
+internal class Panel(val context: EntryContext<Route>, val handle: DisposableHandle? = null) :
+    Controller<Unit>(initial = Unit)

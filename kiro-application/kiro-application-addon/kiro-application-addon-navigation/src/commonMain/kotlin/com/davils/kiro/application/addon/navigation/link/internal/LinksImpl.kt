@@ -31,7 +31,7 @@ import com.davils.kore.core.outcome.fold
 internal class LinksImpl(
     private val resolver: () -> LinkResolver,
     private val windows: WindowRouterImpl,
-    private val kinds: () -> List<WindowKind>,
+    private val kinds: () -> List<WindowKind<*>>,
     private val fallback: Target?,
     private val observer: LinkObserver = LinkObserver.NONE,
 ) : Links {
@@ -100,7 +100,7 @@ internal class LinksImpl(
     private fun handleOf(target: LinkTarget.Window): WindowHandleImpl? =
         windows.handles.firstOrNull { found -> found.id == target.id }
 
-    private fun stackFor(kind: WindowKind, targets: List<Target>): List<Target> {
+    private fun stackFor(kind: WindowKind<*>, targets: List<Target>): List<Target> {
         val allowed = targets.filter { target -> kind.allows(target.destination) }
         val isStart = allowed.first().destination === kind.start
         val started = listOfNotNull(kind.startTarget()) + allowed

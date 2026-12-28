@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.fixture.bench
 import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -94,7 +95,7 @@ class SectionTest : FunSpec({
             val broken = screen<FilesRoute, Panel>(id = "broken", sample = FilesRoute) {
                 controller { _ -> error("broken") }
             }
-            val tabs = screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+            val tabs = screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                 sections {
                     section(fixture.overview, OverviewRoute)
                     section(broken, FilesRoute)

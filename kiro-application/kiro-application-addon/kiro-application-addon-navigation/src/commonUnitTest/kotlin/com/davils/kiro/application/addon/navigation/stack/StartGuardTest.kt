@@ -36,6 +36,7 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
@@ -49,7 +50,7 @@ private const val ADMIN: String = "servers.admin"
 
 private val CLOSED: Denial = Denial("servers.closed")
 
-private val ADMINS: Destination<ProjectRoute, Unit> = screen(id = "admin", sample = PROJECT) { requires(ADMIN) }
+private val ADMINS: Destination<ProjectRoute, NoController> = screen(id = "admin", sample = PROJECT) { requires(ADMIN) }
 
 private fun PageRouter.routes(): List<Route> = stack.value.entries.map { entry -> entry.route }
 
@@ -124,8 +125,8 @@ class StartGuardTest : FunSpec({
 
         test("lead to another page") {
             val gate = Gate(GuardDecision.Redirect(ServerRoute(id = 1)))
-            val home = screen<HomeRoute, Unit>(id = "start", sample = HomeRoute) { guard(gate) }
-            val kind = windowKind(id = "main") { start(home) }
+            val home = screen<HomeRoute, NoController>(id = "start", sample = HomeRoute) { guard(gate) }
+            val kind = windowKind<NoController>(id = "main") { start(home) }
             val access = Access(principal = principal(ALICE, ADMIN))
             desk(home, ADMINS, options = DeskOptions(access = access)) {
                 gate.decision.value = GuardDecision.Allow
@@ -140,8 +141,8 @@ class StartGuardTest : FunSpec({
 
         test("leave the stack empty when they throw, until somebody signs in") {
             val gate = Gate()
-            val home = screen<HomeRoute, Unit>(id = "start", sample = HomeRoute) { guard(gate) }
-            val kind = windowKind(id = "main") { start(home) }
+            val home = screen<HomeRoute, NoController>(id = "start", sample = HomeRoute) { guard(gate) }
+            val kind = windowKind<NoController>(id = "main") { start(home) }
             val access = Access(principal = principal(ALICE, ADMIN))
             desk(home, ADMINS, options = DeskOptions(access = access)) {
                 val window = router.open(kind).shouldBeInstanceOf<WindowOpenResult.Opened>().window

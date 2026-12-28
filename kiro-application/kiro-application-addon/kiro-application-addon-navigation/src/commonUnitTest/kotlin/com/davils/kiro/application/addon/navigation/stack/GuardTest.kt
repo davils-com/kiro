@@ -36,6 +36,7 @@ import com.davils.kiro.application.addon.navigation.guard.GuardDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -71,7 +72,7 @@ class GuardTest : FunSpec({
         test("are asked in order until one does not allow") {
             val first = Gate(GuardDecision.Deny(LOCKED))
             val second = Gate()
-            val projects = screen<ProjectRoute, Unit>(id = "projects", sample = PROJECT) {
+            val projects = screen<ProjectRoute, NoController>(id = "projects", sample = PROJECT) {
                 guard(first)
                 guard(second)
             }
@@ -85,7 +86,7 @@ class GuardTest : FunSpec({
             val target = Gate()
             val gate = Gate(GuardDecision.Redirect(ServerRoute(id = 1)))
             val projects = projectsGuardedBy(gate)
-            val files = screen<FilesRoute, Unit>(id = "files", sample = FilesRoute) { guard(target) }
+            val files = screen<FilesRoute, NoController>(id = "files", sample = FilesRoute) { guard(target) }
             bench(projects, files) {
                 val result = router.navigate(projects, PROJECT).shouldBeInstanceOf<NavigationResult.Redirected>()
                 result.from shouldBeSameInstanceAs projects

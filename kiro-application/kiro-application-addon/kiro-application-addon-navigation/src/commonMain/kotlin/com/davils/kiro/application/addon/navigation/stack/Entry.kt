@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.stack.internal.EntryContextI
 import com.davils.kiro.application.addon.navigation.stack.internal.EntryState
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.CoroutineScope
@@ -107,7 +108,7 @@ public class Entry internal constructor(
      * @return the controller, or `null` if [destination] is not the destination of this entry.
      * @since 1.0.0
      */
-    public fun <C : Any> controllerOf(destination: Destination<*, C>): C? {
+    public fun <C : Controller<*>> controllerOf(destination: Destination<*, C>): C? {
         val controller = destination.controllerClass.safeCast(state.controller.value)
         return controller.takeIf { destination === target.destination }
     }

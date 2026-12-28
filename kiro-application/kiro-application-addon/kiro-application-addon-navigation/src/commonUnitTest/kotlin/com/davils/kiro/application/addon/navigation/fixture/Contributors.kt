@@ -32,15 +32,16 @@ import com.davils.kiro.application.addon.navigation.menu.menuKey
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
 internal val Sidebar: MenuKey = menuKey("sidebar")
 
-internal val Reports: Destination<ReportsRoute, Unit> = screen(id = "reports", sample = ReportsRoute)
+internal val Reports: Destination<ReportsRoute, NoController> = screen(id = "reports", sample = ReportsRoute)
 
-internal val ReportsKind: WindowKind = windowKind(id = "reports") { start(Reports) }
+internal val ReportsKind: WindowKind<NoController> = windowKind(id = "reports") { start(Reports) }
 
 internal val Contributor: Addon<UnconfiguredBuilder, Unconfigured, Unit> = createAddon(id = "test.reports") {
     extend(Destinations, Reports)

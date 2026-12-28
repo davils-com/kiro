@@ -63,7 +63,7 @@ public class RecordingWindowRouter(private val delegate: WindowRouter = IdleWind
 
     override val focused: StateFlow<WindowHandle?> get() = delegate.focused
 
-    override suspend fun open(kind: WindowKind, route: Route?): WindowOpenResult {
+    override suspend fun open(kind: WindowKind<*>, route: Route?): WindowOpenResult {
         log.add(WindowCall.Open(kind = kind, route = route))
         return delegate.open(kind = kind, route = route)
     }

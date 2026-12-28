@@ -53,6 +53,7 @@ import com.davils.kiro.application.addon.navigation.stack.Launch
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.internal.ConditionTargets
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationIndex
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.principal.principal
 import com.davils.kore.core.validation.validateOrThrow
 import io.kotest.core.spec.style.FunSpec
@@ -70,7 +71,7 @@ private const val PAUSE: String = "pause"
 
 private const val SUBJECT: String = "navigation"
 
-private val ADMINS: Destination<ProjectRoute, Unit> =
+private val ADMINS: Destination<ProjectRoute, NoController> =
     screen(id = "admin", sample = PROJECT) { requires("servers.admin") }
 
 private const val SECRET: String = "s3cr3t"
@@ -265,7 +266,7 @@ class ConditionTest : FunSpec({
 
         test("of a destination applies only while that destination is the top page") {
             val locked = MutableStateFlow(true)
-            val guarded = screen<TabsRoute, Unit>(id = "guarded", sample = TabsRoute) {
+            val guarded = screen<TabsRoute, NoController>(id = "guarded", sample = TabsRoute) {
                 redirectWhen(locked, FilesRoute)
             }
             desk(Lock, guarded) {
@@ -351,7 +352,7 @@ class ConditionTest : FunSpec({
 
         test("is refused when it leads to no public page of the navigation") {
             val flag = MutableStateFlow(false)
-            val dialogs = screen<DialogRoute, Unit>(id = "dialogs", sample = DialogRoute) {
+            val dialogs = screen<DialogRoute, NoController>(id = "dialogs", sample = DialogRoute) {
                 presentation = Presentation.Dialog
             }
             val index = DestinationIndex(listOf(Home, Lock, dialogs, ADMINS))
@@ -374,7 +375,7 @@ class ConditionTest : FunSpec({
                 kindOf { repeat(Limits.MAX_CONDITIONS + 1) { redirectWhen(flag, FilesRoute) } }
             } shouldBe setOf(ViolationCodes.TOO_MANY_CONDITIONS)
             codesOf {
-                screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+                screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                     repeat(Limits.MAX_CONDITIONS + 1) { redirectWhen(flag, FilesRoute) }
                 }
             } shouldBe setOf(ViolationCodes.TOO_MANY_CONDITIONS)

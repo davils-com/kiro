@@ -61,6 +61,7 @@ import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
@@ -214,7 +215,7 @@ class OutletTest : FunSpec({
 
         test("gives a dialog that is leaving no key and no click") {
             val clicks = MutableStateFlow(0)
-            val panel = destination<PanelRoute, Unit>(id = "panel", path = "panel") {
+            val panel = destination<PanelRoute, NoController>(id = "panel", path = "panel") {
                 content { _ -> Button(onClick = { clicks.value += 1 }) { Text(PANEL) } }
                 decode { PanelRoute }
                 presentation = Presentation.Dialog

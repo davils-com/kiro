@@ -41,6 +41,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.WindowState
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.knot.shutdown.ShutdownState
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
@@ -48,7 +49,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.MutableStateFlow
 
-private val Main = windowKind(id = "main") {
+private val Main = windowKind<NoController>(id = "main") {
     start(Home)
     onLastClosed = LastWindowPolicy.KeepRunning
 }
@@ -84,7 +85,7 @@ class NavigationAddonTest : FunSpec({
 
         test("shuts the host down when the last window of a kind that exits closes") {
             hosted { scope ->
-                val exiting = windowKind(id = "main") { start(Home) }
+                val exiting = windowKind<NoController>(id = "main") { start(Home) }
                 val host = testHost(scope) {
                     install(Navigation) {
                         windows(exiting)
@@ -144,7 +145,7 @@ class NavigationAddonTest : FunSpec({
 
         test("is down while a window kind refers to a destination that is not there") {
             hosted { scope ->
-                val lost = windowKind(id = "lost") {
+                val lost = windowKind<NoController>(id = "lost") {
                     start(Home)
                     destinations(Home, Reports)
                 }
@@ -163,7 +164,7 @@ class NavigationAddonTest : FunSpec({
         test("gives no menu for a window that is closed or whose kind does not show it") {
             hosted { scope ->
                 val other = menuKey("other")
-                val limited = windowKind(id = "main") {
+                val limited = windowKind<NoController>(id = "main") {
                     start(Home)
                     menus(Sidebar)
                     onLastClosed = LastWindowPolicy.KeepRunning

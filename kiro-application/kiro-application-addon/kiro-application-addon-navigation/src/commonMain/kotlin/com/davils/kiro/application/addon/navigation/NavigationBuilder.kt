@@ -47,7 +47,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 @DavilsDsl
 public class NavigationBuilder internal constructor() : ValidatingBuilder<NavigationConfiguration>() {
-    private val kinds: MutableList<WindowKind> = mutableListOf()
+    private val kinds: MutableList<WindowKind<*>> = mutableListOf()
     private val destinations: MutableList<Destination<*, *>> = mutableListOf()
     private val menus: MutableList<Menu> = mutableListOf()
     private val conditions: MutableList<RedirectCondition> = mutableListOf()
@@ -94,7 +94,7 @@ public class NavigationBuilder internal constructor() : ValidatingBuilder<Naviga
      * @param kinds the kinds.
      * @since 1.0.0
      */
-    public fun windows(vararg kinds: WindowKind) {
+    public fun windows(vararg kinds: WindowKind<*>) {
         checkOpen()
         this.kinds += kinds
     }

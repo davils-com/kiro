@@ -41,6 +41,7 @@ import com.davils.kiro.application.addon.navigation.bench.waitFor
 import com.davils.kiro.application.addon.navigation.bench.waitForGone
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.application.testing.FakeWindowHandle
 import com.davils.kiro.application.testing.RecordingPageRouter
 import com.davils.kiro.ui.components.text.Text
@@ -56,7 +57,7 @@ private const val SERVER_SIX: String = "Server 6"
 
 private const val PAGES: Long = 6L
 
-private val LockPage: Destination<LockRoute, Unit> = destination(id = "lock", path = "lock") {
+private val LockPage: Destination<LockRoute, NoController> = destination(id = "lock", path = "lock") {
     content { _ -> Text("Lock page") }
     decode { LockRoute }
     title { _ -> LOCKED }

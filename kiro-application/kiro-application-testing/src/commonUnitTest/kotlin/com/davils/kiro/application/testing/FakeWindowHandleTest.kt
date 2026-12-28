@@ -21,8 +21,10 @@ import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kiro.application.addon.navigation.window.WindowState
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.application.testing.fixture.Home
 import com.davils.kiro.application.testing.fixture.MainWindow
+import com.davils.kiro.application.testing.fixture.ServerWindow
 import com.davils.kiro.application.testing.fixture.hosted
 import com.davils.kore.core.identity.UuidV7
 import io.kotest.core.spec.style.FunSpec
@@ -70,6 +72,14 @@ class FakeWindowHandleTest : FunSpec({
             window.geometry.value?.mode shouldBe WindowMode.Maximized
             window.updateGeometry(null)
             window.geometry.value shouldBe null
+        }
+
+        test("has the controller the test gives it, found by its kind only") {
+            val window = FakeWindowHandle(kind = MainWindow, controller = NoController)
+
+            window.controllerOf(MainWindow) shouldBe NoController
+            window.controllerOf(ServerWindow) shouldBe null
+            FakeWindowHandle(kind = MainWindow).controllerOf(MainWindow) shouldBe null
         }
 
         test("passes a focus request to those who collect them") {

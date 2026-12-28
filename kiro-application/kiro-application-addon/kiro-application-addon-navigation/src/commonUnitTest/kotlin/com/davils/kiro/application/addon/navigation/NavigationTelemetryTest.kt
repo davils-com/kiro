@@ -43,6 +43,7 @@ import com.davils.kiro.application.addon.navigation.route.LinkRefusal
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.konfetti.testing.EventRecorder
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.principal.principal
@@ -75,14 +76,14 @@ class NavigationTelemetryTest : FunSpec({
                 val logger = RecordingLogger()
                 val locked = MutableStateFlow(false)
                 val principal = MutableStateFlow(principal("alice", "admin"))
-                val denied = screen<ProjectRoute, Unit>(id = "denied", sample = PROJECT) {
+                val denied = screen<ProjectRoute, NoController>(id = "denied", sample = PROJECT) {
                     guard { _ -> GuardDecision.Deny(LOCKED) }
                 }
-                val admins = screen<TabsRoute, Unit>(
+                val admins = screen<TabsRoute, NoController>(
                     id = "admins",
                     sample = TabsRoute,
                 ) { requires("admin") }
-                val main = windowKind(id = "main") {
+                val main = windowKind<NoController>(id = "main") {
                     start(Home)
                     onLastClosed = LastWindowPolicy.KeepRunning
                 }
@@ -168,7 +169,7 @@ class NavigationTelemetryTest : FunSpec({
                 val logger = RecordingLogger()
                 val panels = panelsOf { panel -> panel.context.onClose { _ -> error(SECRET) } }
                 val broken = BrokenCondition(SECRET)
-                val main = windowKind(id = "main") {
+                val main = windowKind<NoController>(id = "main") {
                     start(Home)
                     onLastClosed = LastWindowPolicy.KeepRunning
                 }
@@ -201,11 +202,13 @@ class NavigationTelemetryTest : FunSpec({
         test("names how a request ended that opened something else or nothing") {
             hosted { scope ->
                 val tracer = RecordingTracer()
-                val moved = screen<ProjectRoute, Unit>(id = "moved", sample = PROJECT) {
+                val moved = screen<ProjectRoute, NoController>(id = "moved", sample = PROJECT) {
                     guard { _ -> GuardDecision.Redirect(SearchRoute(text = SECRET, page = null)) }
                 }
-                val broken = screen<TabsRoute, Unit>(id = "broken", sample = TabsRoute) { guard { _ -> error(SECRET) } }
-                val main = windowKind(id = "main") { start(Home) }
+                val broken = screen<TabsRoute, NoController>(id = "broken", sample = TabsRoute) {
+                    guard { _ -> error(SECRET) }
+                }
+                val main = windowKind<NoController>(id = "main") { start(Home) }
                 val host = testHost(scope) {
                     telemetry { this.tracer = tracer }
                     install(Navigation) {
@@ -234,10 +237,10 @@ class NavigationTelemetryTest : FunSpec({
         test("logs that the application runs without a window when the first one is refused") {
             hosted { scope ->
                 val logger = RecordingLogger()
-                val closed = screen<ProjectRoute, Unit>(id = "closed", sample = PROJECT) {
+                val closed = screen<ProjectRoute, NoController>(id = "closed", sample = PROJECT) {
                     guard { _ -> GuardDecision.Deny(LOCKED) }
                 }
-                val main = windowKind(id = "main") { start(closed, PROJECT) }
+                val main = windowKind<NoController>(id = "main") { start(closed, PROJECT) }
                 val host = testHost(scope) {
                     this.logger = logger
                     install(Navigation) {

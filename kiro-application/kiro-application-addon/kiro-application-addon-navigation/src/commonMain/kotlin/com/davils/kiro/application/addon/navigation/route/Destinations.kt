@@ -16,6 +16,7 @@
 
 package com.davils.kiro.application.addon.navigation.route
 
+import com.davils.kiro.application.core.controller.Controller
 import kotlin.reflect.KClass
 
 /**
@@ -26,13 +27,16 @@ import kotlin.reflect.KClass
  *     val id = parameter(name = "id", type = ParameterTypes.Long)
  *     encode { server -> set(id, server.id) }
  *     decode { Server(id = get(id)) }
+ *     controller { context -> ServerController(id = context.route.id, scope = context.scope) }
+ *     content { controller -> ServerPage(controller) }
  * }
  * ```
  *
  * The block runs once, at once, on the calling thread.
  *
  * @param R the class of the routes of the destination; a route is looked up by its exact class.
- * @param C the class of the controller of an entry; [Unit] for a destination without one.
+ * @param C the class of the controller of an entry; [com.davils.kiro.application.core.controller.NoController] for a
+ *   destination without one.
  * @param id the id, a dotted name in lower case such as `servers.detail`; the stable key in links and snapshots.
  * @param path the path template, such as `servers/{id}`, as [PathTemplate] describes it.
  * @param block describes the destination.
@@ -41,7 +45,7 @@ import kotlin.reflect.KClass
  *   names every problem with a code of [com.davils.kiro.application.addon.navigation.ViolationCodes].
  * @since 1.0.0
  */
-public inline fun <reified R : Route, reified C : Any> destination(
+public inline fun <reified R : Route, reified C : Controller<*>> destination(
     id: String,
     path: String,
     noinline block: DestinationBuilder<R, C>.() -> Unit,
@@ -54,7 +58,7 @@ public inline fun <reified R : Route, reified C : Any> destination(
 )
 
 @PublishedApi
-internal fun <R : Route, C : Any> destinationOf(
+internal fun <R : Route, C : Controller<*>> destinationOf(
     id: String,
     path: String,
     routeClass: KClass<R>,

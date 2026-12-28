@@ -18,11 +18,8 @@ package com.davils.kiro.gallery.page
 
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.application.addon.navigation.stack.PageRouter
-import com.davils.kiro.gallery.navigation.openHome
 import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.empty.Empty
@@ -37,11 +34,9 @@ import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.SearchX
-import kotlinx.coroutines.launch
 
 @Composable
-internal fun MissingScreen(pages: PageRouter) {
-    val scope = rememberCoroutineScope()
+internal fun MissingScreen(controller: MissingController) {
     ScreenFrame {
         Empty(modifier = Modifier.widthIn(max = 480.dp)) {
             EmptyHeader {
@@ -50,7 +45,7 @@ internal fun MissingScreen(pages: PageRouter) {
                 EmptyDescription(text = GalleryTexts.missing.description.text())
             }
             EmptyContent {
-                Button(onClick = { val _ = scope.launch { val _ = pages.openHome() } }) {
+                Button(onClick = controller::openHome) {
                     Text(GalleryTexts.missing.action.text())
                 }
             }

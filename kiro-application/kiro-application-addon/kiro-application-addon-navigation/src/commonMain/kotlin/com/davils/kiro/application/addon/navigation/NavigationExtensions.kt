@@ -41,7 +41,7 @@ public val Destinations: ExtensionPoint<Destination<*, *>> =
  *
  * @since 1.0.0
  */
-public val WindowKinds: ExtensionPoint<WindowKind> =
+public val WindowKinds: ExtensionPoint<WindowKind<*>> =
     extensionPoint(name = "kiro.navigation.window-kinds") { key { kind -> kind.id } }
 
 /**

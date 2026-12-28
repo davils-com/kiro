@@ -26,12 +26,13 @@ import com.davils.kiro.application.addon.navigation.fixture.Panel
 import com.davils.kiro.application.addon.navigation.fixture.TabsRoute
 import com.davils.kiro.application.addon.navigation.fixture.codesOf
 import com.davils.kiro.application.addon.navigation.fixture.screen
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
-private val OVERVIEW: Destination<OverviewRoute, Unit> = screen(id = "overview", sample = OverviewRoute)
+private val OVERVIEW: Destination<OverviewRoute, NoController> = screen(id = "overview", sample = OverviewRoute)
 
-private val FILES: Destination<FilesRoute, Unit> = screen(id = "files", sample = FilesRoute)
+private val FILES: Destination<FilesRoute, NoController> = screen(id = "files", sample = FilesRoute)
 
 class SectionsTest : FunSpec({
     context("controllers and guards") {
@@ -42,7 +43,7 @@ class SectionsTest : FunSpec({
 
         test("allow at most the limit of guards") {
             codesOf {
-                screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+                screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                     repeat(Limits.MAX_GUARDS + 1) { guard(Gate()) }
                 }
             } shouldBe setOf(ViolationCodes.TOO_MANY)
@@ -51,7 +52,7 @@ class SectionsTest : FunSpec({
 
     context("sections") {
         test("keep their order and destinations") {
-            val tabs = screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+            val tabs = screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                 sections {
                     section(OVERVIEW, OverviewRoute)
                     section(FILES, FilesRoute)
@@ -62,21 +63,21 @@ class SectionsTest : FunSpec({
 
         test("allow at most the limit of sections, each a different destination") {
             codesOf {
-                screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+                screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                     sections { repeat(Limits.MAX_SECTIONS + 1) { section(OVERVIEW, OverviewRoute) } }
                 }
             } shouldBe setOf(ViolationCodes.TOO_MANY, ViolationCodes.DUPLICATE_SECTION)
         }
 
         test("refuse nested sections and sections that are not pages") {
-            val tabs = screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+            val tabs = screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                 sections { section(OVERVIEW, OverviewRoute) }
             }
-            val dialogs = screen<DialogRoute, Unit>(id = "dialogs", sample = DialogRoute) {
+            val dialogs = screen<DialogRoute, NoController>(id = "dialogs", sample = DialogRoute) {
                 presentation = Presentation.Dialog
             }
             codesOf {
-                screen<FilesRoute, Unit>(id = "outer", sample = FilesRoute) {
+                screen<FilesRoute, NoController>(id = "outer", sample = FilesRoute) {
                     presentation = Presentation.Dialog
                     sections {
                         section(tabs, TabsRoute)

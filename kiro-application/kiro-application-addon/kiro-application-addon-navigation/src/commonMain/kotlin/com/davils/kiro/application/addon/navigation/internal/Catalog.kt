@@ -49,11 +49,11 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
 
     val shortcuts: StateFlow<MenuShortcuts> = keyed.asStateFlow()
 
-    val kinds: List<WindowKind> get() = contents.value.kinds
+    val kinds: List<WindowKind<*>> get() = contents.value.kinds
 
     val resolver: LinkResolver get() = contents.value.resolver
 
-    fun update(destinations: List<Destination<*, *>>, kinds: List<WindowKind>, menus: List<Menu>) {
+    fun update(destinations: List<Destination<*, *>>, kinds: List<WindowKind<*>>, menus: List<Menu>) {
         val ids = configuration.destinations.map { destination -> destination.id }.toSet()
         val kindIds = configuration.kinds.map { kind -> kind.id }.toSet()
         val added = destinations.filterNot { destination -> destination.id in ids }
@@ -74,7 +74,7 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
 
     override fun isKnown(destination: Destination<*, *>): Boolean = contents.value.index.isKnown(destination)
 
-    override fun isKnown(kind: WindowKind): Boolean = contents.value.kinds.any { found -> found === kind }
+    override fun isKnown(kind: WindowKind<*>): Boolean = contents.value.kinds.any { found -> found === kind }
 
     fun isComplete(): Boolean {
         val found = contents.value
@@ -93,7 +93,7 @@ internal class Catalog(private val configuration: NavigationConfiguration) : Des
 
     private class Contents(
         val destinations: List<Destination<*, *>>,
-        val kinds: List<WindowKind>,
+        val kinds: List<WindowKind<*>>,
         linked: List<Destination<*, *>> = destinations,
     ) {
         val index: DestinationIndex = DestinationIndex(destinations)

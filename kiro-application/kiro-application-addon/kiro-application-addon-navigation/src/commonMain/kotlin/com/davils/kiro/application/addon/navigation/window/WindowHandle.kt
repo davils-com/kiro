@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.navigation.window
 
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,7 +48,7 @@ public interface WindowHandle {
      *
      * @since 1.0.0
      */
-    public val kind: WindowKind
+    public val kind: WindowKind<*>
 
     /**
      * The page router of the window, with its own back stack.
@@ -85,4 +86,14 @@ public interface WindowHandle {
      * @since 1.0.0
      */
     public val focusRequests: SharedFlow<Unit>
+
+    /**
+     * Returns the controller of the window, checked against the controller class of [kind].
+     *
+     * @param C the class of the controller.
+     * @param kind the kind of the window.
+     * @return the controller, or `null` if [kind] is not the kind of this window or its controller is not created yet.
+     * @since 1.0.0
+     */
+    public fun <C : Controller<*>> controllerOf(kind: WindowKind<C>): C?
 }

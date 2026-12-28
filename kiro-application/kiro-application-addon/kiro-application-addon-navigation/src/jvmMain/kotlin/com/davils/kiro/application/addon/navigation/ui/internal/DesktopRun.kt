@@ -81,7 +81,7 @@ internal class DesktopRun(
     private val application: Application,
     private val configuration: InterfaceConfiguration,
     private val desktop: DesktopInterfaceConfiguration,
-    private val main: WindowKind,
+    private val main: WindowKind<*>,
     private val screen: StartScreen?,
     private val parts: Extensions<ApplicationPart>,
     private val dialogs: Extensions<ApplicationDialog>,

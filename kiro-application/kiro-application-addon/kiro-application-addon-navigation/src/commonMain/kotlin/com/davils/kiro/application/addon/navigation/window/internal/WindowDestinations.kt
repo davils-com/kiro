@@ -24,7 +24,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowKind
 
 internal class WindowDestinations(
     private val base: DestinationLookup,
-    private val kind: WindowKind,
+    private val kind: WindowKind<*>,
     private val redirects: List<RedirectCondition> = emptyList(),
 ) : DestinationLookup {
     override fun destinationOf(route: Route): Destination<*, *>? = base.destinationOf(route)?.takeIf(::isAllowed)

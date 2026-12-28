@@ -34,7 +34,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal suspend fun failureScene(
-    kind: WindowKind,
+    kind: WindowKind<*>,
     configure: NavigationBuilder.() -> Unit,
     block: suspend FailureScene.() -> Unit,
 ) {

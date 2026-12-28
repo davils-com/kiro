@@ -52,6 +52,7 @@ import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.SheetSide
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
 import com.davils.kiro.application.addon.navigation.stack.setStack
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
@@ -77,7 +78,7 @@ private val PAUSE: Duration = 20.milliseconds
 
 private val SETTLED: Duration = 1.seconds
 
-private val ADMINS: Destination<ProjectRoute, Unit> =
+private val ADMINS: Destination<ProjectRoute, NoController> =
     screen(id = "admin", sample = PROJECT) { requires("servers.admin") }
 
 private fun WindowHandle.routes(): List<Route> = pages.stack.value.entries
@@ -89,7 +90,7 @@ private suspend fun Desk.shown(route: Route? = null): WindowHandle =
 private fun optionsOf(condition: RedirectCondition, access: Access = Access()): DeskOptions =
     DeskOptions(conditions = listOf(condition), access = access)
 
-private fun lockedBy(gate: Gate): Destination<FilesRoute, Unit> =
+private fun lockedBy(gate: Gate): Destination<FilesRoute, NoController> =
     screen(id = "lock", sample = FilesRoute) { guard(gate) }
 
 private fun dialogsWith(
@@ -204,7 +205,7 @@ class HoldTest : FunSpec({
 
         test("denies what the guard of an allowed page leads to") {
             val gate = Gate()
-            val login = screen<TabsRoute, Unit>(id = "login", sample = TabsRoute) { guard(gate) }
+            val login = screen<TabsRoute, NoController>(id = "login", sample = TabsRoute) { guard(gate) }
             val locked = MutableStateFlow(true)
             desk(Lock, login, options = optionsOf(conditionOf(locked) { allow(login) })) {
                 val window = shown()
@@ -223,7 +224,7 @@ class HoldTest : FunSpec({
         }
 
         test("holds the sections of the pages it allows") {
-            val tabs = screen<TabsRoute, Unit>(id = SECTION_ID, sample = TabsRoute) {
+            val tabs = screen<TabsRoute, NoController>(id = SECTION_ID, sample = TabsRoute) {
                 sections { section(Pause, OverviewRoute) }
             }
             val locked = MutableStateFlow(true)

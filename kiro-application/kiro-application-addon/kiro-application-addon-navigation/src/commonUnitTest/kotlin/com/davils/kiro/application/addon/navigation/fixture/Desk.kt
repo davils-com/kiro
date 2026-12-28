@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.window.internal.WindowEnviro
 import com.davils.kiro.application.addon.navigation.window.internal.WindowHandleImpl
 import com.davils.kiro.application.addon.navigation.window.internal.WindowRouterImpl
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.principal.principal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -101,7 +102,10 @@ internal suspend fun desk(
     }
 }
 
-internal fun kindOf(id: String = "main", block: WindowKindBuilder.() -> Unit = {}): WindowKind = windowKind(id = id) {
+internal fun kindOf(
+    id: String = "main",
+    block: WindowKindBuilder<NoController>.() -> Unit = {},
+): WindowKind<NoController> = windowKind(id = id) {
     start(Home)
     block()
 }

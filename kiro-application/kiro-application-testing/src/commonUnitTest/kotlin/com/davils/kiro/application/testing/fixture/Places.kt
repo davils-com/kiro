@@ -27,32 +27,35 @@ import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.windowKind
-import kotlinx.coroutines.DisposableHandle
+import com.davils.kiro.application.core.controller.NoController
 
-internal val Home: Destination<HomeRoute, Unit> = destination(id = "home", path = "") {
+internal val Home: Destination<HomeRoute, NoController> = destination(id = "home", path = "") {
     content { _ -> }
     decode { HomeRoute }
 }
 
-internal val ServerPage: Destination<ServerRoute, Unit> = destination(id = "servers.detail", path = "servers/{id}") {
-    content { _ -> }
-    val id = parameter(name = "id", type = ParameterTypes.Long)
-    encode { server -> set(id, server.id) }
-    decode { ServerRoute(id = get(id)) }
-    title { server -> "Server ${server.id}" }
-}
+internal val ServerPage: Destination<ServerRoute, NoController> =
+    destination(id = "servers.detail", path = "servers/{id}") {
+        content { _ -> }
+        val id = parameter(name = "id", type = ParameterTypes.Long)
+        encode { server -> set(id, server.id) }
+        decode { ServerRoute(id = get(id)) }
+        title { server -> "Server ${server.id}" }
+    }
 
-internal val Picker: Destination<PickerRoute, Unit> = destination(id = "picker", path = "picker") {
+internal val Picker: Destination<PickerRoute, NoController> = destination(id = "picker", path = "picker") {
     content { _ -> }
     decode { PickerRoute }
     presentation = Presentation.Dialog
 }
 
-internal val MainWindow: WindowKind = windowKind(id = "main") { start(Home) }
+internal val MainWindow: WindowKind<NoController> = windowKind(id = "main") { start(Home) }
 
-internal val ServerWindow: WindowKind = windowKind(id = "server") { start(ServerPage, ServerRoute(id = 1)) }
+internal val ServerWindow: WindowKind<NoController> = windowKind(id = "server") {
+    start(ServerPage, ServerRoute(id = 1))
+}
 
-internal fun guardedServers(guard: RouteGuard): Destination<ServerRoute, Unit> =
+internal fun guardedServers(guard: RouteGuard): Destination<ServerRoute, NoController> =
     destination(id = "servers.detail", path = "servers/{id}") {
         content { _ -> }
         val id = parameter(name = "id", type = ParameterTypes.Long)
@@ -61,12 +64,11 @@ internal fun guardedServers(guard: RouteGuard): Destination<ServerRoute, Unit> =
         guard(guard)
     }
 
-internal fun editor(guard: LeaveGuard): Destination<EditorRoute, DisposableHandle> =
-    destination(id = "editor", path = "editor") {
-        content { _ -> }
-        decode { EditorRoute }
-        controller { context -> context.leaveGuard(guard) }
-    }
+internal fun editor(guard: LeaveGuard): Destination<EditorRoute, Editor> = destination(id = "editor", path = "editor") {
+    content { _ -> }
+    decode { EditorRoute }
+    controller { context -> Editor(handle = context.leaveGuard(guard)) }
+}
 
 internal fun PageRouter.routes(): List<Route> {
     val entries = stack.value.entries

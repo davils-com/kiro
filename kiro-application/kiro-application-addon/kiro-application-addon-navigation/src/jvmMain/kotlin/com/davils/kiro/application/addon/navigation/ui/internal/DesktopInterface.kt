@@ -36,7 +36,7 @@ import com.davils.kore.core.validation.validateOrThrow
 internal class DesktopInterface(
     private val configuration: InterfaceConfiguration,
     private val desktop: DesktopInterfaceConfiguration,
-    private val main: WindowKind,
+    private val main: WindowKind<*>,
     private val screens: Extensions<StartScreen>,
     private val parts: Extensions<ApplicationPart>,
     private val dialogs: Extensions<ApplicationDialog>,

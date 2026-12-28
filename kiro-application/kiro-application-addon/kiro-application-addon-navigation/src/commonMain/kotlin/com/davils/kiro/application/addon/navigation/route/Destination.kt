@@ -28,6 +28,8 @@ import com.davils.kiro.application.addon.navigation.route.internal.DestinationSp
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
 import com.davils.kiro.application.addon.navigation.stack.internal.ContextSource
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
+import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
@@ -54,10 +56,10 @@ private const val PAGE_MESSAGE: String = "must be shown as a page when it has se
  * destination is compared by identity and is immutable and thread-safe. Its `toString` shows its id only.
  *
  * @param R the class of the routes of this destination; looked up exactly, never by a supertype.
- * @param C the class of the controller of an entry; [Unit] for a destination without one.
+ * @param C the class of the controller of an entry; [NoController] for a destination without one.
  * @since 1.0.0
  */
-public class Destination<R : Route, C : Any> internal constructor(spec: DestinationSpec<R, C>) : Validatable {
+public class Destination<R : Route, C : Controller<*>> internal constructor(spec: DestinationSpec<R, C>) : Validatable {
     /**
      * The id, a dotted name in lower case of at most [Limits.MAX_ID_LENGTH] characters, such as
      * `servers.detail`.
@@ -93,8 +95,8 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
     private val decoder: ParameterReader.() -> R =
         spec.codec.decoder ?: { throw NoSuchElementException(MISSING_DECODER) }
     private val title: ((R) -> Message)? = spec.title
-    private val hasController: Boolean = spec.entry.controller != null || controllerClass == Unit::class
-    private val controller: (EntryContext<R>) -> C = spec.entry.controller ?: unitController()
+    private val hasController: Boolean = spec.entry.controller != null || controllerClass == NoController::class
+    private val controller: (EntryContext<R>) -> C = spec.entry.controller ?: noController()
     private val hasContent: Boolean = spec.entry.content != null
 
     /**
@@ -266,9 +268,10 @@ public class Destination<R : Route, C : Any> internal constructor(spec: Destinat
         if (!areValid) fail(::roles, "must be roles without whitespace", ViolationCodes.INVALID_ROLE)
     }
 
-    private fun unitController(): (EntryContext<R>) -> C {
-        val unit = controllerClass.safeCast(Unit) ?: return { _ -> throw IllegalStateException(MISSING_CONTROLLER) }
-        return { _ -> unit }
+    private fun noController(): (EntryContext<R>) -> C {
+        val none = controllerClass.safeCast(NoController)
+            ?: return { _ -> throw IllegalStateException(MISSING_CONTROLLER) }
+        return { _ -> none }
     }
 
     private fun valuesOf(values: Map<Parameter<*>, String>, kind: ParameterKind): Map<String, String> =

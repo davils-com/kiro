@@ -33,7 +33,7 @@ internal object IdleWindowRouter : WindowRouter {
 
     override val focused: StateFlow<WindowHandle?> = MutableStateFlow<WindowHandle?>(null).asStateFlow()
 
-    override suspend fun open(kind: WindowKind, route: Route?): WindowOpenResult = WindowOpenResult.Unsupported
+    override suspend fun open(kind: WindowKind<*>, route: Route?): WindowOpenResult = WindowOpenResult.Unsupported
 
     override suspend fun close(window: WindowHandle): WindowCloseResult = WindowCloseResult.NotOpen
 

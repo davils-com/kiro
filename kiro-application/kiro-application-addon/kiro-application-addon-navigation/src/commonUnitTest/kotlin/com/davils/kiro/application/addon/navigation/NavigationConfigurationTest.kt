@@ -33,6 +33,7 @@ import com.davils.kiro.application.addon.navigation.route.ParameterTypes
 import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.stack.StackOverflow
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,7 +41,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val MAIN: String = "main"
 
-private val Main = windowKind(id = MAIN) { start(Home) }
+private val Main = windowKind<NoController>(id = MAIN) { start(Home) }
 
 private fun configured(block: NavigationBuilder.() -> Unit): NavigationConfiguration {
     val builder = NavigationBuilder()
@@ -80,14 +81,14 @@ class NavigationConfigurationTest : FunSpec({
             codesOf { configured { destinations(Home) } } shouldBe setOf(ViolationCodes.MISSING_WINDOW_KIND)
             codesOf {
                 configured {
-                    windows(Main, windowKind(id = MAIN) { start(Home) })
+                    windows(Main, windowKind<NoController>(id = MAIN) { start(Home) })
                     destinations(Home)
                 }
             } shouldBe setOf(ViolationCodes.DUPLICATE_KIND)
         }
 
         test("declares every destination, route class and path shape once") {
-            val named = destination<ProjectRoute, Unit>(id = "servers.named", path = "servers/{name}") {
+            val named = destination<ProjectRoute, NoController>(id = "servers.named", path = "servers/{name}") {
                 content { _ -> }
                 val name = parameter(name = "name", type = ParameterTypes.Text)
                 encode { project -> set(name, project.name) }
@@ -108,7 +109,7 @@ class NavigationConfigurationTest : FunSpec({
         }
 
         test("checks its fallback, its redirects and its menus") {
-            val admins = screen<TabsRoute, Unit>(id = "admins", sample = TabsRoute) { requires("admin") }
+            val admins = screen<TabsRoute, NoController>(id = "admins", sample = TabsRoute) { requires("admin") }
             codesOf {
                 configured {
                     windows(Main)

@@ -41,6 +41,7 @@ import com.davils.kiro.application.addon.navigation.link.LinkResult
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.application.testing.FakeWindowHandle
 import com.davils.kiro.ui.window.application.LocalDesktopHandlers
 import com.davils.kiro.ui.window.testing.DesktopMock
@@ -69,7 +70,7 @@ class ApplicationMenuTest : FunSpec({
 
     context("the last window") {
         test("ends the application only when the last kind exits on its last window") {
-            val tray = windowKind(id = "tray") {
+            val tray = windowKind<NoController>(id = "tray") {
                 start(Home)
                 onLastClosed = LastWindowPolicy.KeepRunning
             }

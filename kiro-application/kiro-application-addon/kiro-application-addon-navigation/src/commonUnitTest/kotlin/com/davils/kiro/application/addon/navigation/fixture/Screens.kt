@@ -21,10 +21,12 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.DestinationBuilder
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.NoController
 
 internal val PROJECT: ProjectRoute = ProjectRoute(name = "a")
 
-internal fun projectsGuardedBy(vararg guards: RouteGuard): Destination<ProjectRoute, Unit> =
+internal fun projectsGuardedBy(vararg guards: RouteGuard): Destination<ProjectRoute, NoController> =
     screen(id = "projects", sample = PROJECT) { guards.forEach { found -> guard(found) } }
 
 internal fun editorsWith(door: Door): Destination<ProjectRoute, Editor> =
@@ -33,7 +35,7 @@ internal fun editorsWith(door: Door): Destination<ProjectRoute, Editor> =
 internal fun panelsOf(block: (Panel) -> Unit = {}): Destination<ProjectRoute, Panel> =
     screen(id = "panels", sample = PROJECT) { controller { context -> Panel(context).also(block) } }
 
-internal inline fun <reified R : Route, reified C : Any> screen(
+internal inline fun <reified R : Route, reified C : Controller<*>> screen(
     id: String,
     sample: R,
     noinline block: DestinationBuilder<R, C>.() -> Unit = {},

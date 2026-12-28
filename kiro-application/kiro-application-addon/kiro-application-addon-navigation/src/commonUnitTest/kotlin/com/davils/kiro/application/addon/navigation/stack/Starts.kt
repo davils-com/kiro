@@ -23,6 +23,7 @@ import com.davils.kiro.application.addon.navigation.fixture.OverviewRoute
 import com.davils.kiro.application.addon.navigation.fixture.TabsRoute
 import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.core.controller.NoController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -37,7 +38,7 @@ internal class Starts(val gate: Gate = Gate()) {
         }
     }
 
-    val tabs: Destination<TabsRoute, Unit> = screen(id = "tabs", sample = TabsRoute) {
+    val tabs: Destination<TabsRoute, NoController> = screen(id = "tabs", sample = TabsRoute) {
         sections { section(overview, OverviewRoute) }
     }
 }

@@ -1157,7 +1157,7 @@ public final class com/davils/kiro/application/addon/navigation/stack/BackStack$
 
 public final class com/davils/kiro/application/addon/navigation/stack/Entry {
 	public static final field $stable I
-	public final fun controllerOf (Lcom/davils/kiro/application/addon/navigation/route/Destination;)Ljava/lang/Object;
+	public final fun controllerOf (Lcom/davils/kiro/application/addon/navigation/route/Destination;)Lcom/davils/kiro/application/core/controller/Controller;
 	public final fun getContext ()Lcom/davils/kiro/application/addon/navigation/stack/EntryContext;
 	public final fun getDestination ()Lcom/davils/kiro/application/addon/navigation/route/Destination;
 	public final fun getId-9WRx93A ()Lcom/davils/kore/core/identity/UuidV7;
@@ -1748,6 +1748,11 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowClo
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class com/davils/kiro/application/addon/navigation/window/WindowContext {
+	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public abstract fun getWindow ()Lcom/davils/kiro/application/addon/navigation/window/WindowHandle;
+}
+
 public final class com/davils/kiro/application/addon/navigation/window/WindowExchange {
 	public static final field $stable I
 	public final fun deny (Lcom/davils/kiro/application/addon/navigation/guard/Denial;)V
@@ -1773,6 +1778,7 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowGeo
 }
 
 public abstract interface class com/davils/kiro/application/addon/navigation/window/WindowHandle {
+	public abstract fun controllerOf (Lcom/davils/kiro/application/addon/navigation/window/WindowKind;)Lcom/davils/kiro/application/core/controller/Controller;
 	public abstract fun getFocusRequests ()Lkotlinx/coroutines/flow/SharedFlow;
 	public abstract fun getGeometry ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getId-TZZ35Mo ()Lcom/davils/kore/core/identity/UuidV7;
@@ -1806,6 +1812,7 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowIns
 
 public final class com/davils/kiro/application/addon/navigation/window/WindowKind : com/davils/kore/core/validation/Validatable {
 	public static final field $stable I
+	public final fun getControllerClass ()Lkotlin/reflect/KClass;
 	public final fun getDestinations ()Ljava/util/Set;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getInstances ()Lcom/davils/kiro/application/addon/navigation/window/WindowInstances;
@@ -1819,6 +1826,7 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowKin
 public final class com/davils/kiro/application/addon/navigation/window/WindowKindBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public static final field $stable I
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun controller (Lkotlin/jvm/functions/Function1;)V
 	public final fun destinations ([Lcom/davils/kiro/application/addon/navigation/route/Destination;)V
 	public final fun getInstances ()Lcom/davils/kiro/application/addon/navigation/window/WindowInstances;
 	public final fun getOnLastClosed ()Lcom/davils/kiro/application/addon/navigation/window/LastWindowPolicy;
@@ -1832,7 +1840,7 @@ public final class com/davils/kiro/application/addon/navigation/window/WindowKin
 }
 
 public final class com/davils/kiro/application/addon/navigation/window/WindowKindsKt {
-	public static final fun windowKind (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/navigation/window/WindowKind;
+	public static final fun windowKindOf (Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Lcom/davils/kiro/application/addon/navigation/window/WindowKind;
 }
 
 public final class com/davils/kiro/application/addon/navigation/window/WindowMode : java/lang/Enum {

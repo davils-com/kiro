@@ -19,5 +19,5 @@ package com.davils.kiro.application.addon.navigation.window.internal
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 
 internal fun interface KindLookup {
-    fun isKnown(kind: WindowKind): Boolean
+    fun isKnown(kind: WindowKind<*>): Boolean
 }

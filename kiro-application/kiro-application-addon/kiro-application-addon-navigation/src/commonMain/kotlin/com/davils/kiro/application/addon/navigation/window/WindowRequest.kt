@@ -31,7 +31,7 @@ import com.davils.kiro.application.addon.navigation.route.Destination
  * @since 1.0.0
  */
 public class WindowRequest internal constructor(
-    public val kind: WindowKind,
+    public val kind: WindowKind<*>,
     public val destination: Destination<*, *>,
     public val navigation: NavigationKind,
 ) {

@@ -80,7 +80,7 @@ internal val standardNavigation: NavigationBuilder.() -> Unit = {
 internal suspend fun <T> benched(
     navigation: NavigationBuilder.() -> Unit = standardNavigation,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    kind: WindowKind = MainWindow,
+    kind: WindowKind<*> = MainWindow,
     test: suspend (Bench) -> T,
 ): T {
     val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -101,7 +101,7 @@ internal suspend fun <T> benched(
 @OptIn(ExperimentalTestApi::class)
 internal fun benchUiTest(
     navigation: NavigationBuilder.() -> Unit = standardNavigation,
-    kind: WindowKind = MainWindow,
+    kind: WindowKind<*> = MainWindow,
     test: suspend ComposeUiTest.(Bench) -> Unit,
 ) {
     runComposeUiTest {

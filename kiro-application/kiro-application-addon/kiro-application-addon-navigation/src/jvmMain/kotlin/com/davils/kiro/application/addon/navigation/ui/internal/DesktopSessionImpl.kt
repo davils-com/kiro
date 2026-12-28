@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 internal class DesktopSessionImpl(
     override val application: Application,
     override val router: Router,
-    private val main: WindowKind,
+    private val main: WindowKind<*>,
     private val scope: CoroutineScope,
 ) : DesktopSession {
     override fun show() {

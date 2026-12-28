@@ -30,6 +30,7 @@ import com.davils.kiro.application.addon.navigation.fixture.projectsGuardedBy
 import com.davils.kiro.application.addon.navigation.fixture.router
 import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
@@ -50,7 +51,9 @@ private val PAUSE: Duration = 20.milliseconds
 
 private val STEP: Duration = 1.milliseconds
 
-private val READERS: Destination<ProjectRoute, Unit> = screen(id = "readers", sample = PROJECT) { requires(READ) }
+private val READERS: Destination<ProjectRoute, NoController> = screen(id = "readers", sample = PROJECT) {
+    requires(READ)
+}
 
 class HandoverTest : FunSpec({
     coroutineTestScope = true
@@ -79,8 +82,8 @@ class HandoverTest : FunSpec({
         }
 
         test("clears it in the sections as well") {
-            val overview = screen<OverviewRoute, Unit>(id = "overview", sample = OverviewRoute)
-            val tabs = screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+            val overview = screen<OverviewRoute, NoController>(id = "overview", sample = OverviewRoute)
+            val tabs = screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                 sections { section(overview, OverviewRoute) }
             }
             val access = Access(principal(ALICE, READ))

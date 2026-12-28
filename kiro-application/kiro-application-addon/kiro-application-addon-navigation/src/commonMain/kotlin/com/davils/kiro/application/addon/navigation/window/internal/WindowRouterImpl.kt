@@ -61,10 +61,10 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     val handles: List<WindowHandleImpl> get() = opened.value
 
-    override suspend fun open(kind: WindowKind, route: Route?): WindowOpenResult =
+    override suspend fun open(kind: WindowKind<*>, route: Route?): WindowOpenResult =
         open(kind = kind, route = route, navigation = NavigationKind.Navigate)
 
-    suspend fun open(kind: WindowKind, route: Route?, navigation: NavigationKind): WindowOpenResult {
+    suspend fun open(kind: WindowKind<*>, route: Route?, navigation: NavigationKind): WindowOpenResult {
         if (!environment.kinds.isKnown(kind)) return WindowOpenResult.Denied(Denial.UNKNOWN_WINDOW)
         return opening.run(kind) {
             val single = singleOf(kind)
@@ -74,7 +74,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
     }
 
     suspend fun openWith(
-        kind: WindowKind,
+        kind: WindowKind<*>,
         targets: List<Target>,
         navigation: NavigationKind,
         geometry: WindowGeometry? = null,
@@ -172,13 +172,13 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         return window.router.navigateTo(target = target, options = SINGLE_TOP, kind = navigation)
     }
 
-    private suspend fun fresh(kind: WindowKind, route: Route?, navigation: NavigationKind): WindowOpenResult {
+    private suspend fun fresh(kind: WindowKind<*>, route: Route?, navigation: NavigationKind): WindowOpenResult {
         val targets = targetsOf(kind = kind, route = route)
         if (targets.isEmpty()) return WindowOpenResult.Refused(NavigationResult.NotFound)
         return pipelined(Opening(kind = kind, targets = targets, navigation = navigation))
     }
 
-    private fun targetsOf(kind: WindowKind, route: Route?): List<Target> {
+    private fun targetsOf(kind: WindowKind<*>, route: Route?): List<Target> {
         val start = kind.startTarget()
         val top = route?.let { found -> targetOf(kind = kind, route = found) }
             ?: return listOfNotNull(start.takeIf { route == null })
@@ -225,8 +225,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         val window = WindowHandleImpl(kind = opening.kind, environment = environment, geometry = opening.geometry)
         var isKept = false
         try {
-            window.watcher.watch()
-            val result = window.router.replace(kind = opening.navigation, wishes = opening.wishes)
+            val result = window.begin(navigation = opening.navigation, wishes = opening.wishes)
             isKept = result.isSuccess
             if (!isKept) return WindowOpenResult.Refused(result)
             isKept = false
@@ -269,7 +268,7 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
         if (isExit) environment.exit()
     }
 
-    private suspend fun singleOf(kind: WindowKind): WindowHandleImpl? {
+    private suspend fun singleOf(kind: WindowKind<*>): WindowHandleImpl? {
         val isSingle = kind.instances == WindowInstances.Single
         val found = opened.value.firstOrNull { window -> window.kind === kind && isSingle } ?: return null
         if (found.isClosing) {
@@ -281,13 +280,13 @@ internal class WindowRouterImpl(private val environment: WindowEnvironment) : Wi
 
     fun handleOf(window: WindowHandle): WindowHandleImpl? = opened.value.firstOrNull { found -> found === window }
 
-    private fun targetOf(kind: WindowKind, route: Route): Target? {
+    private fun targetOf(kind: WindowKind<*>, route: Route): Target? {
         val lookup = WindowDestinations(base = environment.pages.destinations, kind = kind)
         return lookup.targetOf(route)
     }
 
     private class Opening(
-        val kind: WindowKind,
+        val kind: WindowKind<*>,
         val targets: List<Target>,
         val navigation: NavigationKind,
         val geometry: WindowGeometry? = null,

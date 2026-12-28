@@ -23,21 +23,28 @@ import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.internal.routeWithoutParameters
 import com.davils.kiro.application.addon.navigation.window.internal.WindowKindSpec
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.reflect.KClass
 
 /**
  * Describes a [WindowKind]; [windowKind] makes one.
  *
  * Not thread-safe; it lives for one description.
  *
+ * @param C the class of the controller of a window.
  * @since 1.0.0
  */
 @DavilsDsl
-public class WindowKindBuilder internal constructor(private val id: String) : ValidatingBuilder<WindowKind>() {
+public class WindowKindBuilder<C : Controller<*>> internal constructor(
+    private val id: String,
+    private val controllerClass: KClass<C>,
+) : ValidatingBuilder<WindowKind<C>>() {
     private var start: Destination<*, *>? = null
     private var startRoute: Route? = null
+    private var controller: ((WindowContext) -> C)? = null
     private val destinations: MutableSet<Destination<*, *>> = linkedSetOf()
     private val conditions: MutableList<RedirectCondition> = mutableListOf()
     private val menus: MutableSet<MenuKey> = linkedSetOf()
@@ -96,6 +103,24 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
     }
 
     /**
+     * Declares how the controller of a window is created, replacing a factory declared before. Required unless the
+     * controller class is [com.davils.kiro.application.core.controller.NoController].
+     *
+     * The factory runs contained when a window opens, before its first entry is created, so that the controllers of its
+     * pages find it through [WindowHandle.controllerOf]: an exception refuses the window with `Failed`. The controller
+     * lives as long as the window. It is asked nothing when the window closes; that is up to the leave guards of the
+     * pages.
+     *
+     * @param factory creates the controller from the context of the window.
+     * @throws IllegalStateException if the kind was built already.
+     * @since 1.0.0
+     */
+    public fun controller(factory: (context: WindowContext) -> C) {
+        checkOpen()
+        controller = factory
+    }
+
+    /**
      * Limits the windows of the kind to [destinations] and the destinations of their sections; a window may show
      * every destination of the navigation when this is never called.
      *
@@ -134,7 +159,7 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
         menus += keys
     }
 
-    override fun assemble(): WindowKind = WindowKind(
+    override fun assemble(): WindowKind<C> = WindowKind(
         WindowKindSpec(
             id = id,
             start = start,
@@ -144,6 +169,8 @@ public class WindowKindBuilder internal constructor(private val id: String) : Va
             onLastClosed = onLastClosed,
             conditions = conditions.toList(),
             menus = menus.toSet(),
+            controllerClass = controllerClass,
+            controller = controller,
         ),
     )
 }

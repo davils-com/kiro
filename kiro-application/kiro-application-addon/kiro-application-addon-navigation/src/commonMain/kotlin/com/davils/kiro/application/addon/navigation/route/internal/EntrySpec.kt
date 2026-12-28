@@ -19,8 +19,9 @@ package com.davils.kiro.application.addon.navigation.route.internal
 import androidx.compose.runtime.Composable
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
+import com.davils.kiro.application.core.controller.Controller
 
-internal class EntrySpec<R : Route, C : Any>(
+internal class EntrySpec<R : Route, C : Controller<*>>(
     val controller: ((EntryContext<R>) -> C)?,
     val content: (@Composable (C) -> Unit)?,
 )

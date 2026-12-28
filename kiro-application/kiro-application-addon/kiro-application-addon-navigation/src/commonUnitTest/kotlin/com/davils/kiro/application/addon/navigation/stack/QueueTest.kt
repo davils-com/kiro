@@ -29,6 +29,7 @@ import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.guard.GuardDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.RouteGuard
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -109,7 +110,7 @@ class QueueTest : FunSpec({
                 inner.value = routers.value?.navigate(HomeRoute)
                 GuardDecision.Allow
             }
-            val projects = screen<ProjectRoute, Unit>(id = "projects", sample = PROJECT) { guard(guard) }
+            val projects = screen<ProjectRoute, NoController>(id = "projects", sample = PROJECT) { guard(guard) }
             bench(projects) {
                 routers.value = router
                 router.navigate(projects, PROJECT).isSuccess shouldBe true

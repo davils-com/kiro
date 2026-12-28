@@ -25,6 +25,7 @@ import com.davils.kiro.application.addon.navigation.route.internal.CodecSpec
 import com.davils.kiro.application.addon.navigation.route.internal.DestinationSpec
 import com.davils.kiro.application.addon.navigation.route.internal.EntrySpec
 import com.davils.kiro.application.addon.navigation.stack.EntryContext
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
@@ -44,7 +45,7 @@ import kotlin.reflect.KClass
  * @since 1.0.0
  */
 @DavilsDsl
-public class DestinationBuilder<R : Route, C : Any> internal constructor(
+public class DestinationBuilder<R : Route, C : Controller<*>> internal constructor(
     private val id: String,
     private val path: String,
     private val routeClass: KClass<R>,
@@ -166,7 +167,7 @@ public class DestinationBuilder<R : Route, C : Any> internal constructor(
 
     /**
      * Declares how the controller of an entry is created, replacing a factory declared before. Required unless the
-     * controller class is [Unit].
+     * controller class is [com.davils.kiro.application.core.controller.NoController].
      *
      * The factory runs contained when the entry is created, before the stack changes: an exception fails the
      * navigation with `Failed` and leaves the stack as it was. The controller lives as long as the entry; when it is

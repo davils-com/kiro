@@ -17,21 +17,27 @@
 package com.davils.kiro.application.addon.navigation.window.internal
 
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
+import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.guard.internal.PendingConfirmation
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.addon.navigation.stack.BackStack
+import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.addon.navigation.stack.NavigationStage
 import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.application.addon.navigation.stack.internal.ConditionWatcher
 import com.davils.kiro.application.addon.navigation.stack.internal.DestinationLookup
+import com.davils.kiro.application.addon.navigation.stack.internal.ForeignCall
 import com.davils.kiro.application.addon.navigation.stack.internal.Holding
 import com.davils.kiro.application.addon.navigation.stack.internal.PageRouterImpl
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterEnvironment
+import com.davils.kiro.application.addon.navigation.stack.internal.Wish
 import com.davils.kiro.application.addon.navigation.stack.internal.rootRouterOf
 import com.davils.kiro.application.addon.navigation.window.WindowGeometry
 import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowState
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.CoroutineScope
@@ -47,17 +53,19 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlin.reflect.safeCast
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 internal class WindowHandleImpl(
-    override val kind: WindowKind,
+    override val kind: WindowKind<*>,
     environment: WindowEnvironment,
     geometry: WindowGeometry? = null,
 ) : WindowHandle {
     private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
     private val geometries: MutableStateFlow<WindowGeometry?> = MutableStateFlow(geometry)
     private val titles: MutableStateFlow<Message> = MutableStateFlow(Untitled)
+    private val controller: MutableStateFlow<Controller<*>?> = MutableStateFlow(null)
     private val requests: MutableSharedFlow<Unit> =
         MutableSharedFlow(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -108,6 +116,23 @@ internal class WindowHandleImpl(
 
     init {
         scope.launch { router.stack.collectLatest(::follow) }
+    }
+
+    override fun <C : Controller<*>> controllerOf(kind: WindowKind<C>): C? {
+        val made = kind.controllerClass.safeCast(controller.value)
+        return made.takeIf { kind === this.kind }
+    }
+
+    suspend fun begin(navigation: NavigationKind, wishes: List<Wish>): NavigationResult {
+        val opened = kind.open(WindowContextImpl(window = this, scope = scope))
+        val cause = opened.exceptionOrNull()
+        if (cause != null) {
+            routing.observer.contained(call = ForeignCall.Controller, destination = null, cause = cause)
+            return NavigationResult.Failed(stage = NavigationStage.Controller, cause = cause)
+        }
+        controller.value = opened.getOrNull()
+        watcher.watch()
+        return router.replace(kind = navigation, wishes = wishes)
     }
 
     fun requestFocus() {

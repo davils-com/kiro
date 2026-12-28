@@ -30,6 +30,7 @@ import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.RouteLink
 import com.davils.kiro.application.addon.navigation.stack.NavigationResult
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -43,7 +44,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private val HOLDING: Duration = 1.seconds
 
-private val Tray: WindowKind = kindOf(id = "tray") {
+private val Tray: WindowKind<NoController> = kindOf(id = "tray") {
     instances = WindowInstances.Single
     onLastClosed = LastWindowPolicy.KeepRunning
 }
@@ -54,11 +55,11 @@ private val Single: WindowPlatform = object : WindowPlatform {
     override suspend fun openExternal(link: RouteLink): Boolean = false
 }
 
-private fun slowBehind(gate: Gate): Destination<FilesRoute, Unit> =
+private fun slowBehind(gate: Gate): Destination<FilesRoute, NoController> =
     screen(id = "slow", sample = FilesRoute) { guard(gate) }
 
-private fun kindFrom(id: String, start: Destination<FilesRoute, Unit>): WindowKind =
-    windowKind(id = id) { start(start) }
+private fun kindFrom(id: String, start: Destination<FilesRoute, NoController>): WindowKind<*> =
+    windowKind<NoController>(id = id) { start(start) }
 
 private suspend fun Desk.asking(door: Door): Deferred<WindowCloseResult> {
     val window = router.open(Tray, PROJECT).shouldBeInstanceOf<WindowOpenResult.Opened>().window
@@ -158,7 +159,7 @@ class ParallelOpeningTest : FunSpec({
     }
 })
 
-private fun Desk.window(kind: WindowKind): WindowHandle = windows.single { window -> window.kind == kind }
+private fun Desk.window(kind: WindowKind<*>): WindowHandle = windows.single { window -> window.kind == kind }
 
 private infix fun WindowOpenResult.shouldBeBusy(isBusy: Boolean) {
     val refused = this as? WindowOpenResult.Refused

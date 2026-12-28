@@ -21,14 +21,15 @@ import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.destination
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 
 internal object HomeRoute : Route {
     override fun toString(): String = "HomeRoute"
 }
 
-internal val Home: Destination<HomeRoute, Unit> = destination(id = "home", path = "") {
+internal val Home: Destination<HomeRoute, NoController> = destination(id = "home", path = "") {
     content { _ -> }
     decode { HomeRoute }
 }
 
-internal val Main: WindowKind = windowKind(id = "main") { start(Home, HomeRoute) }
+internal val Main: WindowKind<NoController> = windowKind(id = "main") { start(Home, HomeRoute) }

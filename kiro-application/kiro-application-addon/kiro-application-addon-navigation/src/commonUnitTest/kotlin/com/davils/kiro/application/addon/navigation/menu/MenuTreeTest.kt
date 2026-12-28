@@ -37,6 +37,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.shortcut.key.KeyModifier
 import com.davils.kiro.application.addon.shortcut.key.sequence
 import com.davils.kiro.application.addon.shortcut.key.shortcut
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
@@ -59,7 +60,7 @@ private const val SECRET: String = "s3cr3t"
 
 private val Sidebar: MenuKey = menuKey("sidebar")
 
-private val Admins: Destination<ProjectRoute, Unit> = screen(id = "admin", sample = PROJECT) { requires(ADMIN) }
+private val Admins: Destination<ProjectRoute, NoController> = screen(id = "admin", sample = PROJECT) { requires(ADMIN) }
 
 private fun WindowHandle.depth(): Int = pages.stack.value.entries.size
 

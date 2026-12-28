@@ -40,6 +40,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.outcome.failureOrNull
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -53,7 +54,7 @@ private const val SECRET: String = "s3cr3t"
 
 private const val HOSTILE_COUNT: Int = 9
 
-private val Main = windowKind(id = "main") {
+private val Main = windowKind<NoController>(id = "main") {
     start(Home)
     instances = WindowInstances.Single
     onLastClosed = LastWindowPolicy.KeepRunning
@@ -71,7 +72,7 @@ private val HOSTILE: List<String> = listOf(
     "/servers/1?x=1&x=2",
 )
 
-private fun serversGuardedBy(guard: RouteGuard): Destination<ServerRoute, Unit> =
+private fun serversGuardedBy(guard: RouteGuard): Destination<ServerRoute, NoController> =
     destination(id = "servers.detail", path = "servers/{id}") {
         content { _ -> }
         val id = parameter(name = "id", type = ParameterTypes.Long)
@@ -85,7 +86,7 @@ private fun WindowHandle.depth(): Int = pages.stack.value.entries.size
 private suspend fun started(
     scope: CoroutineScope,
     store: MemoryStore,
-    servers: Destination<ServerRoute, Unit> = ServerPage,
+    servers: Destination<ServerRoute, NoController> = ServerPage,
     logger: RecordingLogger = RecordingLogger(),
 ): Host {
     val host = testHost(scope) {

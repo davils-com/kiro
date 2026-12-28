@@ -19,10 +19,11 @@ package com.davils.kiro.application.addon.navigation.route.internal
 import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.route.Section
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import kotlin.reflect.KClass
 
-internal class DestinationSpec<R : Route, C : Any>(
+internal class DestinationSpec<R : Route, C : Controller<*>>(
     val id: String,
     val path: String,
     val routeClass: KClass<R>,

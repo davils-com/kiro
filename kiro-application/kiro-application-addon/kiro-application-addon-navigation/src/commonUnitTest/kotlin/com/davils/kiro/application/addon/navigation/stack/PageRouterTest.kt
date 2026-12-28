@@ -39,6 +39,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.guard.NavigationKind
 import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.route.SheetSide
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.identity.UuidV7
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -121,7 +122,7 @@ class PageRouterTest : FunSpec({
         }
 
         test("bring to front takes the dialog of a page along, and a dialog never ends up below every page") {
-            val dialogs = screen<DialogRoute, Unit>(id = "dialogs", sample = DialogRoute) {
+            val dialogs = screen<DialogRoute, NoController>(id = "dialogs", sample = DialogRoute) {
                 presentation = Presentation.Dialog
             }
             bench(dialogs) {
@@ -178,7 +179,7 @@ class PageRouterTest : FunSpec({
 
     context("presentations") {
         test("refuse a dialog or a sheet as the first entry") {
-            val dialogs = screen<DialogRoute, Unit>(id = "dialog", sample = DialogRoute) {
+            val dialogs = screen<DialogRoute, NoController>(id = "dialog", sample = DialogRoute) {
                 presentation = Presentation.Dialog
             }
             bench(dialogs) {
@@ -189,10 +190,10 @@ class PageRouterTest : FunSpec({
         }
 
         test("show dialogs and sheets above the page that they cover") {
-            val dialogs = screen<DialogRoute, Unit>(id = "dialog", sample = DialogRoute) {
+            val dialogs = screen<DialogRoute, NoController>(id = "dialog", sample = DialogRoute) {
                 presentation = Presentation.Dialog
             }
-            val sheets = screen<SheetRoute, Unit>(id = "sheet", sample = SheetRoute) {
+            val sheets = screen<SheetRoute, NoController>(id = "sheet", sample = SheetRoute) {
                 presentation = Presentation.Sheet(SheetSide.End)
             }
             bench(dialogs, sheets) {

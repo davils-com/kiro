@@ -53,6 +53,7 @@ import com.davils.kiro.application.addon.shortcut.key.sequence
 import com.davils.kiro.application.addon.shortcut.key.shortcut
 import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 import com.davils.kiro.application.addon.shortcut.keymap.RebindResult
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.application.testing.TestNavigation
 import com.davils.kiro.application.testing.testNavigation
 import com.davils.kiro.ui.components.text.Text
@@ -75,7 +76,7 @@ private val Bar = Shell {
     Outlet(modifier = Modifier)
 }
 
-private val HoldPage: Destination<HoldRoute, Unit> = destination(id = "hold", path = "hold") {
+private val HoldPage: Destination<HoldRoute, NoController> = destination(id = "hold", path = "hold") {
     content { _ -> Text("Held") }
     decode { HoldRoute }
 }

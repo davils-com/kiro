@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.fixture.BrokenBadge
 import com.davils.kiro.application.addon.navigation.fixture.BrokenCondition
 import com.davils.kiro.application.addon.navigation.fixture.BrokenPlatform
 import com.davils.kiro.application.addon.navigation.fixture.Door
+import com.davils.kiro.application.addon.navigation.fixture.Editor
 import com.davils.kiro.application.addon.navigation.fixture.FilesRoute
 import com.davils.kiro.application.addon.navigation.fixture.Home
 import com.davils.kiro.application.addon.navigation.fixture.Lock
@@ -44,6 +45,7 @@ import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.knot.failure.failures
 import com.davils.knot.shutdown.ShutdownReason
 import com.davils.knot.shutdown.shutdown
@@ -66,7 +68,7 @@ private const val FAILING_ACTION: String = "app.fail"
 
 private val Sidebar: MenuKey = menuKey("sidebar")
 
-private val Main: WindowKind = windowKind(id = "main") {
+private val Main: WindowKind<NoController> = windowKind(id = "main") {
     start(Home)
     menus(Sidebar)
     onLastClosed = LastWindowPolicy.KeepRunning
@@ -113,8 +115,25 @@ class NavigationFailureTest : FunSpec({
             }
         }
 
+        test("is logged and reported when the controller of a window throws") {
+            val broken = windowKind<Editor>(id = BROKEN_ID) {
+                start(Home)
+                controller { _ -> error(SECRET) }
+            }
+            val configure: NavigationBuilder.() -> Unit = {
+                windows(broken)
+                destinations(Home)
+            }
+            failureScene(Main, configure) {
+                val windows = host.router.windows
+                windows.open(broken).shouldBeInstanceOf<WindowOpenResult.Refused>()
+                awaitReport("navigation \"controller\"")
+                calls() shouldContain "controller"
+            }
+        }
+
         test("is logged and reported when a controller throws") {
-            val broken = screen<ProjectRoute, Unit>(id = BROKEN_ID, sample = PROJECT) {
+            val broken = screen<ProjectRoute, NoController>(id = BROKEN_ID, sample = PROJECT) {
                 controller { _ -> error(SECRET) }
             }
             failureScene(Main, { destinations(Home, broken) }) {
@@ -125,7 +144,7 @@ class NavigationFailureTest : FunSpec({
         }
 
         test("is reported without a record when a title throws, and the id of the destination is shown") {
-            val untitled: Destination<ProjectRoute, Unit> =
+            val untitled: Destination<ProjectRoute, NoController> =
                 screen(id = UNTITLED_ID, sample = PROJECT) { title { _ -> error(SECRET) } }
             failureScene(Main, {
                 destinations(Home, untitled)

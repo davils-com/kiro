@@ -20,11 +20,12 @@ import com.davils.kiro.application.addon.navigation.guard.ConditionBuilder
 import com.davils.kiro.application.addon.navigation.guard.internal.RedirectCondition
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
+import com.davils.kiro.application.core.controller.NoController
 import kotlinx.coroutines.flow.StateFlow
 
-internal val Lock: Destination<FilesRoute, Unit> = screen(id = "lock", sample = FilesRoute)
+internal val Lock: Destination<FilesRoute, NoController> = screen(id = "lock", sample = FilesRoute)
 
-internal val Pause: Destination<OverviewRoute, Unit> = screen(id = "pause", sample = OverviewRoute)
+internal val Pause: Destination<OverviewRoute, NoController> = screen(id = "pause", sample = OverviewRoute)
 
 internal fun conditionOf(
     condition: StateFlow<Boolean>,

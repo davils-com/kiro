@@ -28,27 +28,37 @@ import com.davils.kiro.application.addon.navigation.route.Presentation
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.window.internal.WindowKindSpec
+import com.davils.kiro.application.core.controller.Controller
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.collection.immutableSet
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
+import kotlin.reflect.KClass
+import kotlin.reflect.safeCast
 
 /**
  * A kind of window, a top-level value made with [windowKind]: the destination it starts with, the destinations it
- * may show, how many of it may be open and what closing the last window does.
+ * may show, how many of it may be open, what closing the last window does and the controller each window gets.
  *
  * A kind is its own key: the navigation finds it by identity, and its [id] names it in snapshots and telemetry.
  * Immutable and thread-safe.
  *
+ * @param C the class of the controller of a window; [NoController] for a kind without one.
  * @since 1.0.0
  */
-public class WindowKind internal constructor(spec: WindowKindSpec) : Validatable {
+public class WindowKind<C : Controller<*>> internal constructor(spec: WindowKindSpec<C>) : Validatable {
     private val startOrNull: Destination<*, *>? = spec.start
 
     internal val startRoute: Route? = spec.startRoute
 
     internal val conditions: List<RedirectCondition> = spec.conditions.immutableList()
+
+    private val hasController: Boolean = spec.controller != null || spec.controllerClass == NoController::class
+
+    private val controller: (WindowContext) -> C = spec.controller ?: noController(spec.controllerClass)
 
     private val allowed: Set<Destination<*, *>> = allowedOf(spec.destinations)
 
@@ -58,6 +68,13 @@ public class WindowKind internal constructor(spec: WindowKindSpec) : Validatable
      * @since 1.0.0
      */
     public val id: String = spec.id
+
+    /**
+     * The class every controller of a window of this kind is checked against.
+     *
+     * @since 1.0.0
+     */
+    public val controllerClass: KClass<C> = spec.controllerClass
 
     /**
      * The destination a window of this kind starts with, which must be a page that needs no role.
@@ -104,8 +121,11 @@ public class WindowKind internal constructor(spec: WindowKindSpec) : Validatable
         return startOrNull?.targetOf(route)
     }
 
+    internal fun open(context: WindowContext): Result<C> = isolated { controller(context) }
+
     override fun ValidationScope.validate() {
         if (!Names.DESTINATION.matches(id)) fail(::id, "must be a dotted name in lower case", ViolationCodes.INVALID_ID)
+        if (!hasController) fail("must declare a controller", ViolationCodes.MISSING_CONTROLLER)
         val first = startOrNull
         if (first == null) {
             fail(::start, "must be declared", ViolationCodes.MISSING_START)
@@ -135,6 +155,14 @@ public class WindowKind internal constructor(spec: WindowKindSpec) : Validatable
     override fun toString(): String = "WindowKind($id)"
 
     private companion object {
+        const val MISSING_CONTROLLER: String = "The window kind has no controller"
+
+        fun <C : Controller<*>> noController(controllerClass: KClass<C>): (WindowContext) -> C {
+            val none = controllerClass.safeCast(NoController)
+                ?: return { _ -> throw IllegalStateException(MISSING_CONTROLLER) }
+            return { _ -> none }
+        }
+
         fun allowedOf(destinations: Set<Destination<*, *>>): Set<Destination<*, *>> {
             val sections = destinations.flatMap { destination -> destination.sections }
             return destinations + sections.map { section -> section.destination }

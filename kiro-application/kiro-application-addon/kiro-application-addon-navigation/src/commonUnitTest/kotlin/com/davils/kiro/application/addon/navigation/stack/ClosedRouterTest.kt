@@ -41,6 +41,7 @@ import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.window.WindowCloseResult
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -88,7 +89,7 @@ class ClosedRouterTest : FunSpec({
         test("does not open the page of a condition") {
             val gate = Gate()
             gate.pause.value = PAUSE
-            val lock = screen<FilesRoute, Unit>(id = "lock", sample = FilesRoute) { guard(gate) }
+            val lock = screen<FilesRoute, NoController>(id = "lock", sample = FilesRoute) { guard(gate) }
             val locked = MutableStateFlow(false)
             val condition = conditionOf(locked) { isForced = true }
             desk(lock, options = DeskOptions(conditions = listOf(condition))) {
@@ -161,7 +162,7 @@ class ClosedRouterTest : FunSpec({
                     answers.update { found -> found + listOfNotNull(answer) }
                 }
             }
-            val tabs = screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+            val tabs = screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                 sections { section(panels, PROJECT) }
             }
             bench(tabs) {

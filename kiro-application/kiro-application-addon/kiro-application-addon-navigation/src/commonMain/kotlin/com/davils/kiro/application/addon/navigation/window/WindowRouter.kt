@@ -62,7 +62,7 @@ public interface WindowRouter {
      * @return how it ended.
      * @since 1.0.0
      */
-    public suspend fun open(kind: WindowKind, route: Route? = null): WindowOpenResult
+    public suspend fun open(kind: WindowKind<*>, route: Route? = null): WindowOpenResult
 
     /**
      * Closes [window] once the leave guards of its entries allow it, closing every entry with

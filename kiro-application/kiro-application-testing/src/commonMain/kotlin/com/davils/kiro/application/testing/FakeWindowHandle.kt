@@ -22,6 +22,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.WindowState
+import com.davils.kiro.application.core.controller.Controller
 import com.davils.kiro.translation.core.message.Message
 import com.davils.kore.core.identity.UuidV7
 import kotlinx.coroutines.channels.BufferOverflow
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.reflect.safeCast
 
 /**
  * A [WindowHandle] that no router opened, so that a shell or a window renders without a router.
@@ -51,14 +53,16 @@ import kotlinx.coroutines.flow.asStateFlow
  * @param title the title at first.
  * @property id the id of the window, a new one by default, which no router knows.
  * @param geometry the geometry at first, `null` by default.
+ * @param controller the controller of the window, `null` by default.
  * @since 1.0.0
  */
 public class FakeWindowHandle(
-    override val kind: WindowKind,
+    override val kind: WindowKind<*>,
     override val pages: PageRouter = RecordingPageRouter(),
     title: String = "",
     override val id: WindowId = WindowId(UuidV7.random()),
     geometry: WindowGeometry? = null,
+    private val controller: Controller<*>? = null,
 ) : WindowHandle {
     private val titles: MutableStateFlow<Message> = MutableStateFlow(Message.of(title))
     private val states: MutableStateFlow<WindowState> = MutableStateFlow(WindowState.Open)
@@ -73,6 +77,11 @@ public class FakeWindowHandle(
     override val focusRequests: SharedFlow<Unit> = requests.asSharedFlow()
 
     override val geometry: StateFlow<WindowGeometry?> = geometries.asStateFlow()
+
+    override fun <C : Controller<*>> controllerOf(kind: WindowKind<C>): C? {
+        val found = kind.controllerClass.safeCast(controller)
+        return found.takeIf { kind === this.kind }
+    }
 
     /**
      * Changes the title of the window.

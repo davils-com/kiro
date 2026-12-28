@@ -45,6 +45,7 @@ import com.davils.kiro.application.addon.navigation.shell.WindowContent
 import com.davils.kiro.application.addon.navigation.stack.navigate
 import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.focus.initialFocus
@@ -59,7 +60,7 @@ private const val CHOSEN: String = "chosen"
 
 private val Side = menuKey("side")
 
-private val List: Destination<HomeRoute, Unit> = destination(id = "list", path = "") {
+private val List: Destination<HomeRoute, NoController> = destination(id = "list", path = "") {
     content { _ ->
         Column {
             Button(onClick = {}, Modifier.testTag(FIRST)) { Text("First") }
@@ -70,7 +71,7 @@ private val List: Destination<HomeRoute, Unit> = destination(id = "list", path =
     title { _ -> "List" }
 }
 
-private val Detail: Destination<ServerRoute, Unit> = destination(id = "detail", path = "detail/{id}") {
+private val Detail: Destination<ServerRoute, NoController> = destination(id = "detail", path = "detail/{id}") {
     content { _ ->
         Column {
             Button(onClick = {}) { Text("Other") }
@@ -83,7 +84,7 @@ private val Detail: Destination<ServerRoute, Unit> = destination(id = "detail", 
     title { _ -> "Detail" }
 }
 
-private val Focused: WindowKind = windowKind(id = "focused") {
+private val Focused: WindowKind<NoController> = windowKind(id = "focused") {
     start(List)
     menus(Side)
 }

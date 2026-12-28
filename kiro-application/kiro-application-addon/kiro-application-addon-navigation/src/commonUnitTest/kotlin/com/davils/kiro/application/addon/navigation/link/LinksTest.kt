@@ -46,6 +46,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowId
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.identity.UuidV7
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
@@ -177,7 +178,7 @@ class LinksTest : FunSpec({
 
         test("runs the route guards with the kind of a link") {
             val gate = Gate()
-            val guarded = screen<OverviewRoute, Unit>(id = "servers", sample = OverviewRoute) { guard(gate) }
+            val guarded = screen<OverviewRoute, NoController>(id = "servers", sample = OverviewRoute) { guard(gate) }
             desk(guarded) {
                 val window = router.open(kindOf()).shouldBeInstanceOf<WindowOpenResult.Opened>().window
                 val links = linksOf(kindOf())

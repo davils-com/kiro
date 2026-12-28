@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -31,9 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.application.addon.navigation.stack.PageRouter
 import com.davils.kiro.gallery.demo.demos
-import com.davils.kiro.gallery.navigation.openDemo
 import com.davils.kiro.gallery.texts.GalleryTexts
 import com.davils.kiro.gallery.theme
 import com.davils.kiro.ui.components.item.Item
@@ -44,13 +41,11 @@ import com.davils.kiro.ui.components.item.ItemVariant
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.translation.text
 import com.davils.kiro.ui.icons.Icon
-import kotlinx.coroutines.launch
 
 private const val SEPARATOR: String = " · "
 
 @Composable
-internal fun OverviewScreen(pages: PageRouter) {
-    val scope = rememberCoroutineScope()
+internal fun OverviewScreen(controller: OverviewController) {
     val byCategory = demos.groupBy { demo -> demo.category }
     val typography = theme.typography
     val title = TextStyle(
@@ -79,9 +74,12 @@ internal fun OverviewScreen(pages: PageRouter) {
             }
             GalleryCategory.entries.forEach { category ->
                 byCategory[category]?.let { found ->
-                    CategoryLinks(category = category, demos = found, style = heading) { demo ->
-                        val _ = scope.launch { val _ = pages.openDemo(demo) }
-                    }
+                    CategoryLinks(
+                        category = category,
+                        demos = found,
+                        style = heading,
+                        onOpen = controller::open,
+                    )
                 }
             }
         }

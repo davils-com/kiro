@@ -19,9 +19,10 @@ package com.davils.kiro.application.addon.navigation.outlet.internal
 import androidx.compose.runtime.Composable
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.stack.Entry
+import com.davils.kiro.application.core.controller.Controller
 
 @Composable
-internal fun <C : Any> Destination<*, C>.Shown(entry: Entry) {
+internal fun <C : Controller<*>> Destination<*, C>.Shown(entry: Entry) {
     val controller = entry.controllerOf(this) ?: return
     content(controller)
 }

@@ -21,9 +21,12 @@ import com.davils.kiro.application.addon.navigation.menu.MenuKey
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Route
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
+import com.davils.kiro.application.addon.navigation.window.WindowContext
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
+import com.davils.kiro.application.core.controller.Controller
+import kotlin.reflect.KClass
 
-internal class WindowKindSpec(
+internal class WindowKindSpec<C : Controller<*>>(
     val id: String,
     val start: Destination<*, *>?,
     val startRoute: Route?,
@@ -32,4 +35,6 @@ internal class WindowKindSpec(
     val onLastClosed: LastWindowPolicy,
     val conditions: List<RedirectCondition>,
     val menus: Set<MenuKey>,
+    val controllerClass: KClass<C>,
+    val controller: ((WindowContext) -> C)?,
 )

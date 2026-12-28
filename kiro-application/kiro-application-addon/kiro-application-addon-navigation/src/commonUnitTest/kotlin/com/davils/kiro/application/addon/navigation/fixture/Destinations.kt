@@ -19,21 +19,23 @@ package com.davils.kiro.application.addon.navigation.fixture
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.ParameterTypes
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.core.controller.NoController
 
-internal val Home: Destination<HomeRoute, Unit> = destination(id = "home", path = "") {
+internal val Home: Destination<HomeRoute, NoController> = destination(id = "home", path = "") {
     content { _ -> }
     decode { HomeRoute }
 }
 
-internal val ServerPage: Destination<ServerRoute, Unit> = destination(id = "servers.detail", path = "servers/{id}") {
-    content { _ -> }
-    val id = parameter(name = "id", type = ParameterTypes.Long)
-    encode { server -> set(id, server.id) }
-    decode { ServerRoute(id = get(id)) }
-    title { server -> "Server ${server.id}" }
-}
+internal val ServerPage: Destination<ServerRoute, NoController> =
+    destination(id = "servers.detail", path = "servers/{id}") {
+        content { _ -> }
+        val id = parameter(name = "id", type = ParameterTypes.Long)
+        encode { server -> set(id, server.id) }
+        decode { ServerRoute(id = get(id)) }
+        title { server -> "Server ${server.id}" }
+    }
 
-internal val Search: Destination<SearchRoute, Unit> = destination(id = "search", path = "search/{text}") {
+internal val Search: Destination<SearchRoute, NoController> = destination(id = "search", path = "search/{text}") {
     content { _ -> }
     val text = parameter(name = "text", type = ParameterTypes.Text)
     val page = query(name = "page", type = ParameterTypes.Int)
@@ -44,7 +46,7 @@ internal val Search: Destination<SearchRoute, Unit> = destination(id = "search",
     decode { SearchRoute(text = get(text), page = getOrNull(page)) }
 }
 
-internal val Modes: Destination<ModeRoute, Unit> = destination(id = "modes", path = "modes/{mode}") {
+internal val Modes: Destination<ModeRoute, NoController> = destination(id = "modes", path = "modes/{mode}") {
     content { _ -> }
     val mode = parameter(name = "mode", type = ParameterTypes.enum<Mode>())
     encode { route -> set(mode, route.mode) }

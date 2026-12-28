@@ -48,6 +48,7 @@ import com.davils.kiro.application.addon.navigation.stack.internal.NavigationPip
 import com.davils.kiro.application.addon.navigation.stack.internal.RouterSettings
 import com.davils.kiro.application.addon.navigation.stack.internal.Target
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.principal.principal
 import com.davils.kore.core.validation.validateOrThrow
 import io.kotest.core.spec.style.FunSpec
@@ -66,9 +67,11 @@ private const val SUBJECT: String = "navigation"
 
 private val DENIED: NavigationResult = NavigationResult.Denied(Denial.ROLE_REQUIRED)
 
-private val ADMINS: Destination<ProjectRoute, Unit> = screen(id = "admin", sample = PROJECT) { requires(READ, ADMIN) }
+private val ADMINS: Destination<ProjectRoute, NoController> = screen(id = "admin", sample = PROJECT) {
+    requires(READ, ADMIN)
+}
 
-private val FALLBACK: Destination<FilesRoute, Unit> = screen(id = "fallback", sample = FilesRoute)
+private val FALLBACK: Destination<FilesRoute, NoController> = screen(id = "fallback", sample = FilesRoute)
 
 private fun fallback(): Target = checkNotNull(FALLBACK.targetOf(FilesRoute))
 
@@ -78,7 +81,7 @@ class AccessTest : FunSpec({
     context("required roles") {
         test("deny a route without a principal or a role before any guard") {
             val gate = Gate()
-            val guarded = screen<DialogRoute, Unit>(id = "guarded", sample = DialogRoute) {
+            val guarded = screen<DialogRoute, NoController>(id = "guarded", sample = DialogRoute) {
                 requires(READ)
                 guard(gate)
             }
@@ -97,7 +100,9 @@ class AccessTest : FunSpec({
 
         test("deny a redirect to a route that requires a role") {
             val gate = Gate(GuardDecision.Redirect(PROJECT))
-            val redirecting = screen<DialogRoute, Unit>(id = "redirecting", sample = DialogRoute) { guard(gate) }
+            val redirecting = screen<DialogRoute, NoController>(id = "redirecting", sample = DialogRoute) {
+                guard(gate)
+            }
             bench(ADMINS, redirecting, access = Access(principal(ALICE, READ))) {
                 router.setStack(HomeRoute)
                 router.navigate(redirecting, DialogRoute) shouldBe DENIED
@@ -110,7 +115,7 @@ class AccessTest : FunSpec({
                 access.principal.value = null
                 GuardDecision.Allow
             }
-            val admins = screen<ProjectRoute, Unit>(id = "admin", sample = PROJECT) {
+            val admins = screen<ProjectRoute, NoController>(id = "admin", sample = PROJECT) {
                 requires(ADMIN)
                 guard(revoking)
             }
@@ -166,8 +171,8 @@ class AccessTest : FunSpec({
         }
 
         test("closes the entry whose section holds a revoked entry") {
-            val overview = screen<OverviewRoute, Unit>(id = "overview", sample = OverviewRoute)
-            val tabs = screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+            val overview = screen<OverviewRoute, NoController>(id = "overview", sample = OverviewRoute)
+            val tabs = screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                 sections { section(overview, OverviewRoute) }
             }
             val access = Access(principal = principal(ALICE, READ, ADMIN), fallback = fallback())
@@ -220,10 +225,11 @@ class AccessTest : FunSpec({
 
     context("validation") {
         test("refuses invalid roles and too many of them") {
-            codesOf { screen<HomeRoute, Unit>(id = "home", sample = HomeRoute) { requires("", "a b") } } shouldBe
-                setOf(ViolationCodes.INVALID_ROLE)
             codesOf {
-                screen<HomeRoute, Unit>(id = "home", sample = HomeRoute) {
+                screen<HomeRoute, NoController>(id = "home", sample = HomeRoute) { requires("", "a b") }
+            } shouldBe setOf(ViolationCodes.INVALID_ROLE)
+            codesOf {
+                screen<HomeRoute, NoController>(id = "home", sample = HomeRoute) {
                     requires(*Array(Limits.MAX_ROLES + 1) { index -> "role$index" })
                     requires("x".repeat(Limits.MAX_ROLE_LENGTH + 1))
                 }
@@ -232,12 +238,14 @@ class AccessTest : FunSpec({
 
         test("refuses a section that starts with a role") {
             codesOf {
-                screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) { sections { section(ADMINS, PROJECT) } }
+                screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
+                    sections { section(ADMINS, PROJECT) }
+                }
             } shouldBe setOf(ViolationCodes.START_REQUIRES_ROLE)
         }
 
         test("refuses a fallback or a start that needs a role and a fallback that is no page") {
-            val dialogs = screen<DialogRoute, Unit>(id = "dialogs", sample = DialogRoute) {
+            val dialogs = screen<DialogRoute, NoController>(id = "dialogs", sample = DialogRoute) {
                 presentation = Presentation.Dialog
             }
             val admin = checkNotNull(ADMINS.targetOf(PROJECT))

@@ -78,7 +78,7 @@ public class TestNavigation internal constructor(public val host: Host, public v
      * @throws kotlinx.coroutines.TimeoutCancellationException if [timeout] passes first.
      * @since 1.0.0
      */
-    public suspend fun awaitWindow(kind: WindowKind, timeout: Duration = DEFAULT_TIMEOUT): WindowHandle {
+    public suspend fun awaitWindow(kind: WindowKind<*>, timeout: Duration = DEFAULT_TIMEOUT): WindowHandle {
         val open = router.windows.windows
         val found = withTimeout(timeout) { open.first { windows -> windows.any { window -> window.kind == kind } } }
         return found.first { window -> window.kind == kind }

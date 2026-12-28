@@ -42,6 +42,7 @@ import com.davils.kiro.application.addon.navigation.window.WindowHandle
 import com.davils.kiro.application.addon.navigation.window.WindowInstances
 import com.davils.kiro.application.addon.navigation.window.WindowMode
 import com.davils.kiro.application.addon.navigation.window.WindowOpenResult
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kore.core.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
@@ -164,7 +165,7 @@ class SnapshotsTest : FunSpec({
 
         test("runs every guard again and cuts the stack where one refuses") {
             val gate = Gate()
-            val guarded = screen<OverviewRoute, Unit>(id = SERVERS_ID, sample = OverviewRoute) { guard(gate) }
+            val guarded = screen<OverviewRoute, NoController>(id = SERVERS_ID, sample = OverviewRoute) { guard(gate) }
             val snapshot = parsed(textOf(HEADER, FOCUS, MAIN, ROOT, SERVERS, SERVER))
             desk(guarded) {
                 gate.decision.value = GuardDecision.Deny(Denial.ROLE_REQUIRED)
@@ -176,14 +177,14 @@ class SnapshotsTest : FunSpec({
 
         test("opens the start, then the fallback, when the first entry is refused") {
             val gate = Gate(GuardDecision.Deny(Denial.ROLE_REQUIRED))
-            val guarded = screen<OverviewRoute, Unit>(id = SERVERS_ID, sample = OverviewRoute) { guard(gate) }
+            val guarded = screen<OverviewRoute, NoController>(id = SERVERS_ID, sample = OverviewRoute) { guard(gate) }
             val snapshot = parsed(textOf(HEADER, FOCUS, MAIN, SERVERS))
             desk(guarded) {
                 val restored = snapshotsOf(kindOf()).restore(snapshot)
                 restored.single().routes() shouldBe listOf(HomeRoute)
             }
             val fallback = checkNotNull(Lock.targetOf(FilesRoute))
-            val start = screen<OverviewRoute, Unit>(id = SERVERS_ID, sample = OverviewRoute) { guard(gate) }
+            val start = screen<OverviewRoute, NoController>(id = SERVERS_ID, sample = OverviewRoute) { guard(gate) }
             desk(start, Lock, options = DeskOptions(access = Access(fallback = fallback))) {
                 val kind = kindOf(id = "servers") { start(start) }
                 val restored = snapshotsOf(kind).restore(

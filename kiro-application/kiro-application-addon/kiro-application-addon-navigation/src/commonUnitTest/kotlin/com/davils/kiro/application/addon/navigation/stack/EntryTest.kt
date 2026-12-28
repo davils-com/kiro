@@ -35,6 +35,7 @@ import com.davils.kiro.application.addon.navigation.guard.GuardDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveDecision
 import com.davils.kiro.application.addon.navigation.guard.LeaveReason
 import com.davils.kiro.application.addon.navigation.route.Destination
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
@@ -72,7 +73,7 @@ class EntryTest : FunSpec({
                 panel.context.pages shouldBeSameInstanceAs router
                 panel.context.toString() shouldBe "EntryContext(panels)"
                 entry.controllerOf(Home) shouldBe null
-                stack.entries.first().controllerOf(Home) shouldBe Unit
+                stack.entries.first().controllerOf(Home) shouldBe NoController
             }
         }
 

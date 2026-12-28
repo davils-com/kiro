@@ -40,6 +40,7 @@ import com.davils.kiro.application.addon.navigation.ui.fixture.partAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.stageUiTest
 import com.davils.kiro.application.addon.navigation.window.LastWindowPolicy
 import com.davils.kiro.application.addon.navigation.window.windowKind
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.components.text.Text
 import com.davils.knot.failure.FailureOrigin
 import com.davils.knot.failure.UnexpectedFailure
@@ -58,7 +59,7 @@ private const val TRAY: String = "A tray"
 
 private const val MENU_CALLS: Int = 3
 
-private val Staying = windowKind(id = "staying") {
+private val Staying = windowKind<NoController>(id = "staying") {
     start(Home)
     onLastClosed = LastWindowPolicy.KeepRunning
 }

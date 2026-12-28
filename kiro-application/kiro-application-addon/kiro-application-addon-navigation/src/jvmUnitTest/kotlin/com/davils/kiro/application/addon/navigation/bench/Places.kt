@@ -37,13 +37,14 @@ import com.davils.kiro.application.addon.navigation.window.WindowKind
 import com.davils.kiro.application.addon.navigation.window.windowKind
 import com.davils.kiro.application.addon.shortcut.key.KeyModifier
 import com.davils.kiro.application.addon.shortcut.key.shortcut
+import com.davils.kiro.application.core.controller.NoController
 import com.davils.kiro.ui.components.text.Text
 
 internal val Primary: MenuKey = menuKey("primary")
 
 internal val Secondary: MenuKey = menuKey("secondary")
 
-internal val Home: Destination<HomeRoute, Unit> = destination(id = "home", path = "") {
+internal val Home: Destination<HomeRoute, NoController> = destination(id = "home", path = "") {
     content { _ ->
         var count by rememberSaveable { mutableIntStateOf(0) }
         Text(text = "Count $count", modifier = Modifier.clickable { count += 1 })
@@ -61,21 +62,21 @@ internal val ServerPage: Destination<ServerRoute, Server> = destination(id = "se
     controller { context -> Server(id = context.route.id) }
 }
 
-internal val Picker: Destination<PickerRoute, Unit> = destination(id = "picker", path = "picker") {
+internal val Picker: Destination<PickerRoute, NoController> = destination(id = "picker", path = "picker") {
     content { _ -> Text(PICKER_PAGE) }
     decode { PickerRoute }
     title { _ -> "Picker" }
     presentation = Presentation.Dialog
 }
 
-internal val Drawer: Destination<DrawerRoute, Unit> = destination(id = "drawer", path = "drawer") {
+internal val Drawer: Destination<DrawerRoute, NoController> = destination(id = "drawer", path = "drawer") {
     content { _ -> Text("Drawer page") }
     decode { DrawerRoute }
     title { _ -> "Drawer" }
     presentation = Presentation.Sheet(side = SheetSide.End)
 }
 
-internal val Editor: Destination<EditorRoute, Unit> = destination(id = "editor", path = "editor") {
+internal val Editor: Destination<EditorRoute, NoController> = destination(id = "editor", path = "editor") {
     content { _ ->
         LeaveGuard()
         Text(EDITOR_PAGE)
@@ -84,19 +85,21 @@ internal val Editor: Destination<EditorRoute, Unit> = destination(id = "editor",
     title { _ -> "Editor" }
 }
 
-internal val Charts: Destination<ChartsRoute, Unit> = destination(id = "reports.charts", path = "reports/charts") {
-    content { _ -> Text("Charts page") }
-    decode { ChartsRoute }
-    title { _ -> "Charts" }
-}
+internal val Charts: Destination<ChartsRoute, NoController> =
+    destination(id = "reports.charts", path = "reports/charts") {
+        content { _ -> Text("Charts page") }
+        decode { ChartsRoute }
+        title { _ -> "Charts" }
+    }
 
-internal val Tables: Destination<TablesRoute, Unit> = destination(id = "reports.tables", path = "reports/tables") {
-    content { _ -> Text("Tables page") }
-    decode { TablesRoute }
-    title { _ -> "Tables" }
-}
+internal val Tables: Destination<TablesRoute, NoController> =
+    destination(id = "reports.tables", path = "reports/tables") {
+        content { _ -> Text("Tables page") }
+        decode { TablesRoute }
+        title { _ -> "Tables" }
+    }
 
-internal val Reports: Destination<ReportsRoute, Unit> = destination(id = "reports", path = "reports") {
+internal val Reports: Destination<ReportsRoute, NoController> = destination(id = "reports", path = "reports") {
     content { _ ->
         val sections = checkNotNull(currentEntry().sections)
         SectionTabs(sections = sections)
@@ -109,7 +112,7 @@ internal val Reports: Destination<ReportsRoute, Unit> = destination(id = "report
     }
 }
 
-internal val MainWindow: WindowKind = windowKind(id = "main") {
+internal val MainWindow: WindowKind<NoController> = windowKind(id = "main") {
     start(Home)
     menus(Primary, Secondary)
 }

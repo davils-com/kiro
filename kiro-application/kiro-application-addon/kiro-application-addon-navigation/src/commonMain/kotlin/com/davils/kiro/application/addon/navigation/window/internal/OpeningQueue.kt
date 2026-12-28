@@ -31,9 +31,9 @@ import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 
 internal class OpeningQueue(private val isSerial: () -> Boolean) {
-    private val lanes: MutableStateFlow<Map<WindowKind?, OpeningLane>> = MutableStateFlow(emptyMap())
+    private val lanes: MutableStateFlow<Map<WindowKind<*>?, OpeningLane>> = MutableStateFlow(emptyMap())
 
-    suspend fun run(kind: WindowKind, open: suspend () -> WindowOpenResult): WindowOpenResult {
+    suspend fun run(kind: WindowKind<*>, open: suspend () -> WindowOpenResult): WindowOpenResult {
         val isReentrant = currentCoroutineContext()[Marker]?.queue === this
         val key = kind.takeUnless { isSerial() }
         val lane = joined(key = key, isReentrant = isReentrant)
@@ -47,7 +47,7 @@ internal class OpeningQueue(private val isSerial: () -> Boolean) {
 
     override fun toString(): String = "OpeningQueue(lanes=${lanes.value.size})"
 
-    private fun joined(key: WindowKind?, isReentrant: Boolean): OpeningLane? {
+    private fun joined(key: WindowKind<*>?, isReentrant: Boolean): OpeningLane? {
         val fresh = OpeningLane()
         val before = lanes.getAndUpdate { found ->
             val joined = (found[key] ?: fresh).joined()
@@ -57,15 +57,15 @@ internal class OpeningQueue(private val isSerial: () -> Boolean) {
         return lane.takeUnless { isReentrant || isFull(found = before, key = key) }
     }
 
-    private fun isFull(found: Map<WindowKind?, OpeningLane>, key: WindowKind?): Boolean {
+    private fun isFull(found: Map<WindowKind<*>?, OpeningLane>, key: WindowKind<*>?): Boolean {
         val waiting = found.values.sumOf { lane -> lane.waiting }
         return key in found && waiting >= Limits.MAX_WAITING_OPENINGS
     }
 
-    private fun Map<WindowKind?, OpeningLane>.changed(
-        key: WindowKind?,
+    private fun Map<WindowKind<*>?, OpeningLane>.changed(
+        key: WindowKind<*>?,
         lane: OpeningLane?,
-    ): Map<WindowKind?, OpeningLane> = lane?.let { found -> this + (key to found) } ?: (this - key)
+    ): Map<WindowKind<*>?, OpeningLane> = lane?.let { found -> this + (key to found) } ?: (this - key)
 
     private class Marker(val queue: OpeningQueue) :
         AbstractCoroutineContextElement(Marker),

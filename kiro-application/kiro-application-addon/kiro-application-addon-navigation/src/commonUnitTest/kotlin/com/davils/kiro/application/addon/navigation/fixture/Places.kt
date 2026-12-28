@@ -18,10 +18,11 @@ package com.davils.kiro.application.addon.navigation.fixture
 
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.destination
+import com.davils.kiro.application.core.controller.NoController
 
-internal val Servers: Destination<OverviewRoute, Unit> = screen(id = "servers", sample = OverviewRoute)
+internal val Servers: Destination<OverviewRoute, NoController> = screen(id = "servers", sample = OverviewRoute)
 
-internal val Help: Destination<FilesRoute, Unit> = destination(id = "help", path = "search/help") {
+internal val Help: Destination<FilesRoute, NoController> = destination(id = "help", path = "search/help") {
     content { _ -> }
     decode { FilesRoute }
 }

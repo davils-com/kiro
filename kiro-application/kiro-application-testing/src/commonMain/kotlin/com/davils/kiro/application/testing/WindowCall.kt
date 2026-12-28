@@ -38,7 +38,7 @@ public sealed interface WindowCall {
      * @property route the route the window was to show, or `null` for the start of its kind.
      * @since 1.0.0
      */
-    public class Open(public val kind: WindowKind, public val route: Route?) : WindowCall {
+    public class Open(public val kind: WindowKind<*>, public val route: Route?) : WindowCall {
         override fun equals(other: Any?): Boolean = other is Open && other.kind == kind && other.route == route
 
         override fun hashCode(): Int = listOf(kind, route).hashCode()

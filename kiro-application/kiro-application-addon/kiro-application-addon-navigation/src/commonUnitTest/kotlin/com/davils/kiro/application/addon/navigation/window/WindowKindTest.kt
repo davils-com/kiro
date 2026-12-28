@@ -30,22 +30,23 @@ import com.davils.kiro.application.addon.navigation.fixture.codesOf
 import com.davils.kiro.application.addon.navigation.fixture.screen
 import com.davils.kiro.application.addon.navigation.route.Destination
 import com.davils.kiro.application.addon.navigation.route.Presentation
+import com.davils.kiro.application.core.controller.NoController
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 
-private val DIALOG: Destination<DialogRoute, Unit> = screen(id = "dialog", sample = DialogRoute) {
+private val DIALOG: Destination<DialogRoute, NoController> = screen(id = "dialog", sample = DialogRoute) {
     presentation = Presentation.Dialog
 }
 
 class WindowKindTest : FunSpec({
     context("a window kind") {
         test("keeps its description") {
-            val overview = screen<OverviewRoute, Unit>(id = "overview", sample = OverviewRoute)
-            val tabs = screen<TabsRoute, Unit>(id = "tabs", sample = TabsRoute) {
+            val overview = screen<OverviewRoute, NoController>(id = "overview", sample = OverviewRoute)
+            val tabs = screen<TabsRoute, NoController>(id = "tabs", sample = TabsRoute) {
                 sections { section(overview, OverviewRoute) }
             }
-            val kind = windowKind(id = "projects.window") {
+            val kind = windowKind<NoController>(id = "projects.window") {
                 start(Home)
                 destinations(Home, tabs)
                 instances = WindowInstances.Single
@@ -63,37 +64,43 @@ class WindowKindTest : FunSpec({
         }
 
         test("starts with a route of its own or none for a destination with parameters") {
-            windowKind(id = "servers") { start(ServerPage, ServerRoute(id = 2)) }.startTarget()?.route shouldBe
-                ServerRoute(id = 2)
-            windowKind(id = "servers") { start(ServerPage) }.startTarget() shouldBe null
-            val defaults = windowKind(id = "main") { start(Home) }
+            val second = windowKind<NoController>(id = "servers") { start(ServerPage, ServerRoute(id = 2)) }
+            second.startTarget()?.route shouldBe ServerRoute(id = 2)
+            windowKind<NoController>(id = "servers") { start(ServerPage) }.startTarget() shouldBe null
+            val defaults = windowKind<NoController>(id = "main") { start(Home) }
             defaults.instances shouldBe WindowInstances.Multiple
             defaults.onLastClosed shouldBe LastWindowPolicy.Exit
             defaults.allows(ServerPage) shouldBe true
         }
 
         test("starts without a route when its destination cannot make one without parameters") {
-            val broken = screen<FilesRoute, Unit>(id = "files", sample = FilesRoute) { decode { error("broken") } }
-            windowKind(id = "files") { start(broken) }.startTarget() shouldBe null
+            val broken = screen<FilesRoute, NoController>(id = "files", sample = FilesRoute) {
+                decode { error("broken") }
+            }
+            windowKind<NoController>(id = "files") { start(broken) }.startTarget() shouldBe null
         }
 
         test("is refused when it breaks a rule") {
-            codesOf { windowKind(id = "Main") { start(Home) } } shouldBe setOf(ViolationCodes.INVALID_ID)
-            codesOf { windowKind(id = "main") {} } shouldBe setOf(ViolationCodes.MISSING_START)
-            codesOf { windowKind(id = "main") { start(DIALOG) } } shouldBe setOf(ViolationCodes.INVALID_PRESENTATION)
-            val locked = screen<FilesRoute, Unit>(id = "locked", sample = FilesRoute) { requires("admin") }
-            codesOf { windowKind(id = "main") { start(locked) } } shouldBe setOf(ViolationCodes.START_REQUIRES_ROLE)
+            codesOf { windowKind<NoController>(id = "Main") { start(Home) } } shouldBe setOf(ViolationCodes.INVALID_ID)
+            codesOf { windowKind<NoController>(id = "main") {} } shouldBe setOf(ViolationCodes.MISSING_START)
             codesOf {
-                windowKind(id = "main") {
+                windowKind<NoController>(id = "main") { start(DIALOG) }
+            } shouldBe setOf(ViolationCodes.INVALID_PRESENTATION)
+            val locked = screen<FilesRoute, NoController>(id = "locked", sample = FilesRoute) { requires("admin") }
+            codesOf {
+                windowKind<NoController>(id = "main") { start(locked) }
+            } shouldBe setOf(ViolationCodes.START_REQUIRES_ROLE)
+            codesOf {
+                windowKind<NoController>(id = "main") {
                     start(Home)
                     destinations(ServerPage)
                 }
             } shouldBe setOf(ViolationCodes.START_NOT_ALLOWED)
             val many = (0..Limits.MAX_DESTINATIONS).map { index ->
-                screen<FilesRoute, Unit>(id = "files.n$index", sample = FilesRoute)
+                screen<FilesRoute, NoController>(id = "files.n$index", sample = FilesRoute)
             }
             codesOf {
-                windowKind(id = "main") {
+                windowKind<NoController>(id = "main") {
                     start(Home)
                     destinations(Home)
                     many.forEach { found -> destinations(found) }
