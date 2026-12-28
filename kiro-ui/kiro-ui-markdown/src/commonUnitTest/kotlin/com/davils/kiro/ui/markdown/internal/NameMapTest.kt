@@ -16,24 +16,49 @@
 
 package com.davils.kiro.ui.markdown.internal
 
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeUnique
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 
 private const val ONE: String = "Aa"
 private const val OTHER: String = "BB"
 private const val PAIRS: Int = 8
+private const val DOUBLINGS: Int = 10
+private const val FACTORS: Int = 500
+private const val STRIDE: Long = 4_294_967
+
+private val factors: List<Long> = List(FACTORS) { index -> (index + 1) * STRIDE }
 
 private fun wordsOf(pairs: Int): List<String> = (1..pairs).fold(listOf("")) { words, _ ->
     words.flatMap { word -> listOf(word + ONE, word + OTHER) }
 }
 
+private fun mirroredNames(doublings: Int): Pair<String, String> =
+    (1..doublings).fold("a" to "b") { [name, mirrored], _ -> name + mirrored to mirrored + name }
+
 class NameMapTest : FunSpec({
-    test("names of the same hash code have hash codes of their own") {
+    test("names of the same hash code have hash codes of their own, whatever the factor is") {
         val words = wordsOf(PAIRS)
 
         words.map(String::hashCode).distinct().size shouldBe 1
-        words.map { word -> Name(word).hashCode() }.shouldBeUnique()
+        factors.forEach { factor ->
+            withClue(factor) { words.map { word -> hashOf(text = word, factor = factor) }.shouldBeUnique() }
+        }
+    }
+
+    test("long names that mirror each other have hash codes of their own, whatever the factor is") {
+        val [name, mirrored] = mirroredNames(doublings = DOUBLINGS)
+
+        factors.forEach { factor ->
+            withClue(factor) { hashOf(name, factor) shouldNotBe hashOf(mirrored, factor) }
+        }
+    }
+
+    test("a name keeps its hash code") {
+        Name(ONE).hashCode() shouldBe Name(ONE).hashCode()
+        Name(ONE).hashCode() shouldNotBe Name(OTHER).hashCode()
     }
 
     test("keeps the first value that is added and the last that is set") {

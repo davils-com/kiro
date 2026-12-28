@@ -18,12 +18,18 @@ package com.davils.kiro.ui.markdown.internal
 
 import kotlin.uuid.Uuid
 
-private val factor: Int = Uuid.random().hashCode() or 1
+private const val PRIME: Long = 2_147_483_647
+
+private val seed: Int = Uuid.random().hashCode()
+private val factor: Long = seed.mod(PRIME - 1) + 1
 
 internal class Name(val text: String) {
     override fun equals(other: Any?): Boolean = other is Name && text == other.text
 
-    override fun hashCode(): Int = text.fold(1) { sum, character -> sum * factor + character.code }
+    override fun hashCode(): Int = hashOf(text = text, factor = factor)
 
     override fun toString(): String = text
 }
+
+internal fun hashOf(text: String, factor: Long): Int =
+    text.fold(1L) { sum, character -> (sum + character.code) * factor % PRIME }.toInt()
