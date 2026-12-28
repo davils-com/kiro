@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.core.style.Border
 
 /**
- * How an [AudioPlayerMini] looks: a small pill with a round cover, the title, the visualizer and a play button
+ * How an [AudioPlayerMini] looks: a small pill with a round cover, the title and a play button
  * ringed by the progress.
  *
  * @property height the height of the pill.

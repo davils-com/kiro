@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.gallery.demo.signal.DemoConversion
 import com.davils.kiro.platform.audio.convert.SampleDepth
-import com.davils.kiro.ui.audio.waveform.Waveform
 import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.progress.Progress
 import com.davils.kiro.ui.components.segmentgroup.SegmentGroup
@@ -49,6 +48,5 @@ internal fun AudioConverterDemo() {
         }
         Progress(value = conversion.progress, label = "Converted", isValueShown = true)
         Text(conversion.summary)
-        conversion.peaks?.let { peaks -> Waveform(peaks = peaks) }
     }
 }

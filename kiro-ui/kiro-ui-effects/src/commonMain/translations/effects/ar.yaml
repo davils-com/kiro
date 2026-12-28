@@ -14,9 +14,6 @@
 # limitations under the License.
 #
 
-animatedTooltip:
-  person: '{$name}، {$description}'
-
 hello:
   label: مرحبا
 

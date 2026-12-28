@@ -498,76 +498,6 @@ public final class com/davils/kiro/ui/motion/art/geometry/OrbitArtStylesKt {
 	public static final fun orbitArtStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/motion/art/geometry/OrbitArtStyle;
 }
 
-public final class com/davils/kiro/ui/motion/art/geometry/WireframeArt : com/davils/kiro/ui/motion/art/Art {
-	public static final field $stable I
-	public fun <init> ()V
-	public fun <init> (Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;)V
-	public synthetic fun <init> (Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy (Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;)Lcom/davils/kiro/ui/motion/art/geometry/WireframeArt;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/motion/art/geometry/WireframeArt;Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/motion/art/geometry/WireframeArt;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;
-	public fun hashCode ()I
-	public fun isStatic ()Z
-	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/davils/kiro/ui/motion/art/geometry/WireframeArtStyle {
-	public static final field $stable I
-	public synthetic fun <init> (Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;FFFFFFFFFFFFLcom/davils/kiro/ui/motion/quality/QualityLevel;FJJILandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy--8DYP7o (Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;FFFFFFFFFFFFLcom/davils/kiro/ui/motion/quality/QualityLevel;FJJILandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;)Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;
-	public static synthetic fun copy--8DYP7o$default (Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;FFFFFFFFFFFFLcom/davils/kiro/ui/motion/quality/QualityLevel;FJJILandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ILjava/lang/Object;)Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getAccent-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
-	public final fun getBackground-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
-	public final fun getCenterX ()F
-	public final fun getCenterY ()F
-	public final fun getDot-D9Ej5fM ()F
-	public final fun getDotAlpha ()F
-	public final fun getDotQuality ()Lcom/davils/kiro/ui/motion/quality/QualityLevel;
-	public final fun getFarAlpha ()F
-	public final fun getFarDot ()F
-	public final fun getGuideAlpha ()F
-	public final fun getLine-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
-	public final fun getLineWidth-D9Ej5fM ()F
-	public final fun getNearAlpha ()F
-	public final fun getPeriod-UwyO8pc ()J
-	public final fun getPerspective ()F
-	public final fun getSalt ()I
-	public final fun getSize ()F
-	public final fun getSolid ()Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;
-	public final fun getTilt ()F
-	public final fun getWobble ()F
-	public final fun getWobblePeriod-UwyO8pc ()J
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public abstract interface class com/davils/kiro/ui/motion/art/geometry/WireframeArtStyles {
-	public static final field Companion Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyles$Companion;
-	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;
-}
-
-public final class com/davils/kiro/ui/motion/art/geometry/WireframeArtStyles$Companion {
-	public final fun getDefault ()Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyles;
-}
-
-public final class com/davils/kiro/ui/motion/art/geometry/WireframeArtStylesKt {
-	public static final fun getWireframeArtStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
-	public static final fun wireframeArtStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/motion/art/geometry/WireframeArtStyle;
-}
-
-public final class com/davils/kiro/ui/motion/art/geometry/WireframeSolid : java/lang/Enum {
-	public static final field Cube Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;
-	public static final field Dodecahedron Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;
-	public static final field Icosahedron Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;
-	public static final field Octahedron Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;
-	public static fun values ()[Lcom/davils/kiro/ui/motion/art/geometry/WireframeSolid;
-}
-
 public final class com/davils/kiro/ui/motion/art/gradient/GradientArt : com/davils/kiro/ui/motion/art/Art {
 	public static final field $stable I
 	public fun <init> ()V
@@ -803,65 +733,6 @@ public final class com/davils/kiro/ui/motion/art/grid/MatrixArtStylesKt {
 	public static final fun matrixArtStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/motion/art/grid/MatrixArtStyle;
 }
 
-public final class com/davils/kiro/ui/motion/art/grid/RetroGridArt : com/davils/kiro/ui/motion/art/Art {
-	public static final field $stable I
-	public fun <init> ()V
-	public fun <init> (Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;)V
-	public synthetic fun <init> (Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy (Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;)Lcom/davils/kiro/ui/motion/art/grid/RetroGridArt;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/motion/art/grid/RetroGridArt;Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/motion/art/grid/RetroGridArt;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;
-	public fun hashCode ()I
-	public fun isStatic ()Z
-	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/davils/kiro/ui/motion/art/grid/RetroGridArtStyle {
-	public static final field $stable I
-	public synthetic fun <init> (FFFFFFIJFFIFFFJILandroidx/compose/ui/graphics/Color;Ljava/util/List;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-Rm6kLIY (FFFFFFIJFFIFFFJILandroidx/compose/ui/graphics/Color;Ljava/util/List;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;)Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;
-	public static synthetic fun copy-Rm6kLIY$default (Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;FFFFFFIJFFIFFFJILandroidx/compose/ui/graphics/Color;Ljava/util/List;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ILjava/lang/Object;)Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBackground-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
-	public final fun getCell-D9Ej5fM ()F
-	public final fun getColors ()Ljava/util/List;
-	public final fun getDepth ()F
-	public final fun getFade ()F
-	public final fun getGlow-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
-	public final fun getGlowAlpha ()F
-	public final fun getGlowHeight ()F
-	public final fun getHorizon ()F
-	public final fun getLine-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
-	public final fun getLineAlpha ()F
-	public final fun getLineWidth-D9Ej5fM ()F
-	public final fun getMaxRows ()I
-	public final fun getPeriod-UwyO8pc ()J
-	public final fun getPulseAlpha ()F
-	public final fun getPulseLength ()F
-	public final fun getPulsePeriod-UwyO8pc ()J
-	public final fun getPulseWidth-D9Ej5fM ()F
-	public final fun getPulses ()I
-	public final fun getSalt ()I
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public abstract interface class com/davils/kiro/ui/motion/art/grid/RetroGridArtStyles {
-	public static final field Companion Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyles$Companion;
-	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;
-}
-
-public final class com/davils/kiro/ui/motion/art/grid/RetroGridArtStyles$Companion {
-	public final fun getDefault ()Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyles;
-}
-
-public final class com/davils/kiro/ui/motion/art/grid/RetroGridArtStylesKt {
-	public static final fun getRetroGridArtStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
-	public static final fun retroGridArtStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/motion/art/grid/RetroGridArtStyle;
-}
-
 public final class com/davils/kiro/ui/motion/art/line/BeamsArt : com/davils/kiro/ui/motion/art/Art {
 	public static final field $stable I
 	public fun <init> ()V
@@ -915,58 +786,6 @@ public final class com/davils/kiro/ui/motion/art/line/BeamsArtStyles$Companion {
 public final class com/davils/kiro/ui/motion/art/line/BeamsArtStylesKt {
 	public static final fun beamsArtStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/motion/art/line/BeamsArtStyle;
 	public static final fun getBeamsArtStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
-}
-
-public final class com/davils/kiro/ui/motion/art/particle/BokehArt : com/davils/kiro/ui/motion/art/Art {
-	public static final field $stable I
-	public fun <init> ()V
-	public fun <init> (Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;)V
-	public synthetic fun <init> (Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy (Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;)Lcom/davils/kiro/ui/motion/art/particle/BokehArt;
-	public static synthetic fun copy$default (Lcom/davils/kiro/ui/motion/art/particle/BokehArt;Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;ILjava/lang/Object;)Lcom/davils/kiro/ui/motion/art/particle/BokehArt;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getStyle ()Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;
-	public fun hashCode ()I
-	public fun isStatic ()Z
-	public fun prepare (Lcom/davils/kiro/ui/motion/art/ArtContext;)Lcom/davils/kiro/ui/motion/art/ArtRenderer;
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/davils/kiro/ui/motion/art/particle/BokehArtStyle {
-	public static final field $stable I
-	public synthetic fun <init> (IFFFJFJFFFFFLjava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-KhhqiaY (IFFFJFJFFFFFLjava/util/List;)Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;
-	public static synthetic fun copy-KhhqiaY$default (Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;IFFFJFJFFFFFLjava/util/List;ILjava/lang/Object;)Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getAlpha ()F
-	public final fun getAlphaFloor ()F
-	public final fun getBreathe ()F
-	public final fun getBreathePeriod-UwyO8pc ()J
-	public final fun getColors ()Ljava/util/List;
-	public final fun getCount ()I
-	public final fun getMaxRadius-D9Ej5fM ()F
-	public final fun getMinRadius-D9Ej5fM ()F
-	public final fun getPeriod-UwyO8pc ()J
-	public final fun getRimAlpha ()F
-	public final fun getRimWidth-D9Ej5fM ()F
-	public final fun getSoftness ()F
-	public final fun getWander-D9Ej5fM ()F
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public abstract interface class com/davils/kiro/ui/motion/art/particle/BokehArtStyles {
-	public static final field Companion Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyles$Companion;
-	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;
-}
-
-public final class com/davils/kiro/ui/motion/art/particle/BokehArtStyles$Companion {
-	public final fun getDefault ()Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyles;
-}
-
-public final class com/davils/kiro/ui/motion/art/particle/BokehArtStylesKt {
-	public static final fun bokehArtStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/motion/art/particle/BokehArtStyle;
-	public static final fun getBokehArtStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
 }
 
 public final class com/davils/kiro/ui/motion/art/particle/FlowColorMode : java/lang/Enum {
@@ -1960,7 +1779,6 @@ public final class com/davils/kiro/ui/motion/scene/ScenePresets {
 	public final fun getOrbits ()Lcom/davils/kiro/ui/motion/scene/Scene;
 	public final fun getSignal ()Lcom/davils/kiro/ui/motion/scene/Scene;
 	public final fun getSkyline ()Lcom/davils/kiro/ui/motion/scene/Scene;
-	public final fun getTopography ()Lcom/davils/kiro/ui/motion/scene/Scene;
 }
 
 public abstract interface class com/davils/kiro/ui/motion/scene/SceneScope {

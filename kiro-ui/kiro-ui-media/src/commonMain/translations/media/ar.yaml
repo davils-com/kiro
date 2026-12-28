@@ -14,10 +14,6 @@
 # limitations under the License.
 #
 
-comparison:
-  label: الفاصل بين قبل وبعد
-  value: 'قبل: {$percent :integer} %'
-
 imageCropper:
   label: منطقة الاقتصاص
   value: 'اليسار {$left :integer} %، الأعلى {$top :integer} %، العرض {$width :integer} %، الارتفاع {$height :integer} %'

@@ -22,20 +22,6 @@ import com.davils.kiro.translation.core.format.Formats
 import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.translation.core.locale.LocaleData
 import com.davils.kiro.translation.core.tag.LanguageTag
-import com.davils.kiro.ui.audio.ambient.defaultRadialSpectrumStyle
-import com.davils.kiro.ui.audio.ambient.defaultSpectrumBarsStyle
-import com.davils.kiro.ui.audio.ambient.defaultSpectrumWaveStyle
-import com.davils.kiro.ui.audio.meter.defaultCorrelationMeterStyle
-import com.davils.kiro.ui.audio.meter.defaultLevelMeterStyle
-import com.davils.kiro.ui.audio.scope.defaultGoniometerStyle
-import com.davils.kiro.ui.audio.scope.defaultOscilloscopeStyle
-import com.davils.kiro.ui.audio.spectrum.defaultSpectrogramStyle
-import com.davils.kiro.ui.audio.spectrum.defaultSpectrumAnalyzerStyle
-import com.davils.kiro.ui.audio.timeline.defaultAudioClipStyle
-import com.davils.kiro.ui.audio.timeline.defaultClipTimelineStyle
-import com.davils.kiro.ui.audio.timeline.defaultClipTrackStyle
-import com.davils.kiro.ui.audio.timeline.defaultTimeRulerStyle
-import com.davils.kiro.ui.audio.waveform.defaultWaveformStyle
 import com.davils.kiro.ui.core.Theme
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
@@ -56,41 +42,21 @@ private fun formatsOf(tag: String, isDraftAllowed: Boolean = false): Formats = F
     isDraftAllowed = isDraftAllowed,
 )
 
-private fun descriptionsOf(theme: Theme): List<String> = listOf(
-    defaultRadialSpectrumStyle(theme).description,
-    defaultSpectrumBarsStyle(theme).description,
-    defaultSpectrumWaveStyle(theme).description,
-    defaultCorrelationMeterStyle(theme).description,
-    defaultLevelMeterStyle(theme).description,
-    defaultLevelMeterStyle(theme).resetClip,
-    defaultGoniometerStyle(theme).description,
-    defaultOscilloscopeStyle(theme).description,
-    defaultSpectrogramStyle(theme).description,
-    defaultSpectrumAnalyzerStyle(theme).description,
-    defaultClipTimelineStyle(theme).description,
-    defaultTimeRulerStyle(theme).description,
-    defaultWaveformStyle(theme).description,
-)
-
 private fun labelsOf(theme: Theme): List<String> {
     val labels = defaultAudioControlsStyle(theme).labels
-    val clip = defaultAudioClipStyle(theme)
-    val track = defaultClipTrackStyle(theme)
     return listOf(labels.play, labels.pause, labels.previous, labels.next, labels.shuffle, labels.repeat) +
-        listOf(labels.mute, labels.queue, labels.seek, labels.nothingPlaying) +
-        listOf(clip.selectedLabel, clip.mutedLabel, clip.lockedLabel) +
-        listOf(track.muteLabel, track.soloLabel, track.armLabel)
+        listOf(labels.mute, labels.queue, labels.seek, labels.nothingPlaying)
 }
 
 private fun textsOf(formats: Formats): List<String> {
     val theme = Theme.light().copy(formats = formats)
-    return descriptionsOf(theme) + labelsOf(theme)
+    return labelsOf(theme)
 }
 
 class TranslatedAudioTest : FunSpec({
     test("the components speak the language of their theme") {
         val german = textsOf(formatsOf("de"))
-        listOf("Wiedergabe", "Pegelanzeige", "Spur stummschalten", "Zeitleiste").forEach { text ->
+        listOf("Wiedergabe", "Warteschlange").forEach { text ->
             german shouldContain text
         }
         textsOf(Theme.light().formats) shouldContain "Play"
@@ -101,10 +67,5 @@ class TranslatedAudioTest : FunSpec({
         val spoken = TAGS.map { tag -> textsOf(formatsOf(tag = tag, isDraftAllowed = true)) }
         spoken.distinct().size shouldBe TAGS.size
         spoken.flatten().all(String::isNotBlank) shouldBe true
-    }
-
-    test("the scale of the correlation is written with the signs of the language") {
-        val style = defaultCorrelationMeterStyle(Theme.light())
-        listOf(style.negative, style.center, style.positive) shouldContainExactly listOf("-1", "0", "+1")
     }
 })

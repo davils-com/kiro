@@ -14,10 +14,6 @@
 # limitations under the License.
 #
 
-comparison:
-  label: Séparateur entre avant et après
-  value: 'Avant : {$percent :integer} %'
-
 imageCropper:
   label: Zone de recadrage
   value: 'Gauche {$left :integer} %, haut {$top :integer} %, largeur {$width :integer} %, hauteur {$height :integer} %'

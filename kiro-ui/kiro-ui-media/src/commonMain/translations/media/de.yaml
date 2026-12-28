@@ -14,10 +14,6 @@
 # limitations under the License.
 #
 
-comparison:
-  label: Trenner zwischen Vorher und Nachher
-  value: 'Vorher: {$percent :integer} %'
-
 imageCropper:
   label: Zuschnittbereich
   value: 'Links {$left :integer} %, oben {$top :integer} %, Breite {$width :integer} %, Höhe {$height :integer} %'

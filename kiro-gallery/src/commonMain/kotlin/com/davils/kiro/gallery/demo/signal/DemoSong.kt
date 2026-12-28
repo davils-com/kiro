@@ -16,10 +16,10 @@
 
 package com.davils.kiro.gallery.demo.signal
 
-import com.davils.kiro.ui.audio.signal.WaveformPeaks
+import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.tanh
-import kotlin.time.Duration.Companion.seconds
 
 internal const val SAMPLE_RATE: Int = 32_000
 
@@ -27,7 +27,6 @@ private const val BEAT: Float = 0.5f
 private const val EIGHTH: Float = 0.25f
 private const val BEATS_PER_BAR: Int = 4
 private const val BARS: Int = 8
-private const val BUCKETS: Int = 1_600
 private const val HEADROOM: Float = 0.97f
 private const val DRIVE: Float = 2.2f
 private const val DRUMS_FROM: Int = 2
@@ -60,9 +59,6 @@ internal class DemoSong {
     private val total: Int = (bar * BARS * SAMPLE_RATE).toInt()
     private val left = FloatArray(total)
     private val right = FloatArray(total)
-    private val drums = OutlineBuilder(buckets = BUCKETS, total = total)
-    private val bass = OutlineBuilder(buckets = BUCKETS, total = total)
-    private val keys = OutlineBuilder(buckets = BUCKETS, total = total)
 
     fun render(): DemoRecording {
         for (index in 0 until total) {
@@ -70,36 +66,21 @@ internal class DemoSong {
             left[index] = tanh(left[index] * DRIVE)
             right[index] = tanh(right[index] * DRIVE)
         }
-        val loudest = OutlineBuilder.loudestOf(left = left, right = right)
+        val loudest = loudest()
         val scale = HEADROOM / loudest.coerceAtLeast(minimumValue = HEADROOM)
-        val mixLeft = OutlineBuilder(buckets = BUCKETS, total = total)
-        val mixRight = OutlineBuilder(buckets = BUCKETS, total = total)
         for (index in 0 until total) {
             left[index] *= scale
             right[index] *= scale
-            mixLeft.add(index = index, value = left[index])
-            mixRight.add(index = index, value = right[index])
         }
-        val duration = (bar * BARS).toDouble().seconds
-        val stems = listOf(
-            DemoStem(
-                name = "Drums",
-                peaks = WaveformPeaks(channels = listOf(drums.build(scale * DRIVE)), duration = duration),
-            ),
-            DemoStem(
-                name = "Bass",
-                peaks = WaveformPeaks(channels = listOf(bass.build(scale * DRIVE)), duration = duration),
-            ),
-            DemoStem(
-                name = "Keys",
-                peaks = WaveformPeaks(channels = listOf(keys.build(scale * DRIVE)), duration = duration),
-            ),
-        )
-        val mix = WaveformPeaks(
-            channels = listOf(mixLeft.build(scale = 1f), mixRight.build(scale = 1f)),
-            duration = duration,
-        )
-        return DemoRecording(left = left, right = right, sampleRate = SAMPLE_RATE, mix = mix, stems = stems)
+        return DemoRecording(left = left, right = right, sampleRate = SAMPLE_RATE)
+    }
+
+    private fun loudest(): Float {
+        var loudest = 0f
+        for (index in 0 until total) {
+            loudest = max(a = loudest, b = max(a = abs(left[index]), b = abs(right[index])))
+        }
+        return loudest
     }
 
     private fun renderSample(index: Int) {
@@ -130,8 +111,5 @@ internal class DemoSong {
         val center = kick + snare + low
         left[index] = center + hat * HAT_LEFT + padLeft + melodic
         right[index] = center + hat + padRight + melodic * LEAD_RIGHT
-        drums.add(index = index, value = kick + snare + hat)
-        bass.add(index = index, value = low)
-        keys.add(index = index, value = (padLeft + padRight) / 2f + melodic)
     }
 }

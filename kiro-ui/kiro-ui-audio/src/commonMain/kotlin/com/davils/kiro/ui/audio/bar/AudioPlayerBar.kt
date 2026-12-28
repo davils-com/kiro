@@ -35,7 +35,6 @@ import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.audioControlsStyle
 import com.davils.kiro.ui.audio.controls.AudioCover
 import com.davils.kiro.ui.audio.controls.AudioTimeline
-import com.davils.kiro.ui.audio.controls.AudioVisualizer
 import com.davils.kiro.ui.audio.controls.IconAction
 import com.davils.kiro.ui.audio.controls.TrackInfo
 import com.davils.kiro.ui.audio.controls.TransportControls
@@ -46,7 +45,7 @@ import com.davils.kiro.ui.core.accessibility.ZoomedWithText
 import com.davils.kiro.ui.core.content.LocalContentColor
 
 /**
- * A full-width player bar, as at the bottom of a music application: the cover, the track and a visualizer on the
+ * A full-width player bar, as at the bottom of a music application: the cover and the track on the
  * start, the playback and the timeline in the center, the queue button and the volume on the end. The bar and its
  * accent take the colors of the cover.
  *
@@ -104,7 +103,6 @@ public fun AudioPlayerBar(
                 ) {
                     cover(Modifier.size(style.coverSize))
                     TrackInfo(state = state, modifier = Modifier.weight(1f, fill = false), style = controlsStyle)
-                    AudioVisualizer(isPlaying = state.isPlaying, color = palette.vibrant, style = controlsStyle)
                 }
                 Column(
                     modifier = Modifier.weight(style.centerWeight),

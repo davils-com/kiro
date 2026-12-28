@@ -22,7 +22,6 @@ import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import com.davils.kiro.ui.motion.time.Easings
@@ -72,15 +71,6 @@ internal val easingChoices: List<Choice<Easing>> = listOf(
     Choice(label = "Elastic out", code = "Easings.elasticOut") { _ -> Easings.elasticOut },
     Choice(label = "Bounce out", code = "Easings.bounceOut") { _ -> Easings.bounceOut },
 )
-
-internal val blendChoices: List<Choice<BlendMode>> = listOf(
-    BlendMode.SrcOver to "SrcOver",
-    BlendMode.Plus to "Plus",
-    BlendMode.Screen to "Screen",
-    BlendMode.Multiply to "Multiply",
-    BlendMode.Overlay to "Overlay",
-    BlendMode.Softlight to "Softlight",
-).map { (mode, name) -> Choice(label = name, code = "BlendMode.$name") { _ -> mode } }
 
 internal val capChoices: List<Choice<StrokeCap>> = listOf(
     StrokeCap.Butt to "Butt",

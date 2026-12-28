@@ -22,9 +22,6 @@ import com.davils.kiro.ui.motion.art.geometry.IsometricCityArtStyles
 import com.davils.kiro.ui.motion.art.geometry.OrbitArt
 import com.davils.kiro.ui.motion.art.geometry.OrbitArtStyle
 import com.davils.kiro.ui.motion.art.geometry.OrbitArtStyles
-import com.davils.kiro.ui.motion.art.geometry.WireframeArt
-import com.davils.kiro.ui.motion.art.geometry.WireframeArtStyle
-import com.davils.kiro.ui.motion.art.geometry.WireframeArtStyles
 
 internal val geometrySpecs: List<ArtSpec<*>> = listOf(
     artSpec(name = "Isometric City", defaults = IsometricCityArtStyles.Default::resolve, create = ::IsometricCityArt) {
@@ -91,28 +88,5 @@ internal val geometrySpecs: List<ArtSpec<*>> = listOf(
         pick(OrbitArtStyle::ring, choices = colorChoices) { copy(ring = it) }
         pick(OrbitArtStyle::highlight, choices = colorChoices) { copy(highlight = it) }
         pick(OrbitArtStyle::background, choices = colorChoices) { copy(background = it) }
-    },
-    artSpec(name = "Wireframe", defaults = WireframeArtStyles.Default::resolve, create = ::WireframeArt) {
-        choice(WireframeArtStyle::solid) { copy(solid = it) }
-        float(WireframeArtStyle::size, range = 0.1f..0.5f) { copy(size = it) }
-        float(WireframeArtStyle::centerX, range = 0f..1f) { copy(centerX = it) }
-        float(WireframeArtStyle::centerY, range = 0f..1f) { copy(centerY = it) }
-        float(WireframeArtStyle::perspective, range = 1.5f..8f) { copy(perspective = it) }
-        float(WireframeArtStyle::tilt, range = 0f..90f) { copy(tilt = it) }
-        float(WireframeArtStyle::wobble, range = 0f..45f) { copy(wobble = it) }
-        dp(WireframeArtStyle::lineWidth, range = 0f..4f) { copy(lineWidth = it) }
-        float(WireframeArtStyle::nearAlpha, range = 0f..1f) { copy(nearAlpha = it) }
-        float(WireframeArtStyle::farAlpha, range = 0f..1f) { copy(farAlpha = it) }
-        dp(WireframeArtStyle::dot, range = 0f..15f) { copy(dot = it) }
-        float(WireframeArtStyle::farDot, range = 0f..1f) { copy(farDot = it) }
-        float(WireframeArtStyle::dotAlpha, range = 0f..1f) { copy(dotAlpha = it) }
-        choice(WireframeArtStyle::dotQuality) { copy(dotQuality = it) }
-        float(WireframeArtStyle::guideAlpha, range = 0f..1f) { copy(guideAlpha = it) }
-        duration(WireframeArtStyle::period, range = 6f..100f) { copy(period = it) }
-        duration(WireframeArtStyle::wobblePeriod, range = 10f..200f) { copy(wobblePeriod = it) }
-        int(WireframeArtStyle::salt, range = 0..99) { copy(salt = it) }
-        pick(WireframeArtStyle::line, choices = colorChoices) { copy(line = it) }
-        pick(WireframeArtStyle::accent, choices = colorChoices) { copy(accent = it) }
-        pick(WireframeArtStyle::background, choices = colorChoices) { copy(background = it) }
     },
 )

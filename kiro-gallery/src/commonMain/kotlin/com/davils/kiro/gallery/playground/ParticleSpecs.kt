@@ -16,9 +16,6 @@
 
 package com.davils.kiro.gallery.playground
 
-import com.davils.kiro.ui.motion.art.particle.BokehArt
-import com.davils.kiro.ui.motion.art.particle.BokehArtStyle
-import com.davils.kiro.ui.motion.art.particle.BokehArtStyles
 import com.davils.kiro.ui.motion.art.particle.FlowFieldArt
 import com.davils.kiro.ui.motion.art.particle.FlowFieldArtStyle
 import com.davils.kiro.ui.motion.art.particle.FlowFieldArtStyles
@@ -33,21 +30,6 @@ import com.davils.kiro.ui.motion.art.particle.StarfieldArtStyle
 import com.davils.kiro.ui.motion.art.particle.StarfieldArtStyles
 
 internal val particleSpecs: List<ArtSpec<*>> = listOf(
-    artSpec(name = "Bokeh", defaults = BokehArtStyles.Default::resolve, create = ::BokehArt) {
-        int(BokehArtStyle::count, range = 1..24) { copy(count = it) }
-        dp(BokehArtStyle::minRadius, range = 0f..120f) { copy(minRadius = it) }
-        dp(BokehArtStyle::maxRadius, range = 120f..250f) { copy(maxRadius = it) }
-        dp(BokehArtStyle::wander, range = 0f..200f) { copy(wander = it) }
-        duration(BokehArtStyle::period, range = 10f..150f) { copy(period = it) }
-        float(BokehArtStyle::breathe, range = 0f..1f) { copy(breathe = it) }
-        duration(BokehArtStyle::breathePeriod, range = 2f..30f) { copy(breathePeriod = it) }
-        float(BokehArtStyle::alpha, range = 0f..1f) { copy(alpha = it) }
-        float(BokehArtStyle::alphaFloor, range = 0f..1f) { copy(alphaFloor = it) }
-        float(BokehArtStyle::softness, range = 0f..1f) { copy(softness = it) }
-        dp(BokehArtStyle::rimWidth, range = 0f..4f) { copy(rimWidth = it) }
-        float(BokehArtStyle::rimAlpha, range = 0f..1f) { copy(rimAlpha = it) }
-        pick(BokehArtStyle::colors, choices = colorListChoices) { copy(colors = it) }
-    },
     artSpec(name = "Flow Field", defaults = FlowFieldArtStyles.Default::resolve, create = ::FlowFieldArt) {
         pick(FlowFieldArtStyle::colors, choices = colorListChoices) { copy(colors = it) }
         int(FlowFieldArtStyle::lines, range = 40..600) { copy(lines = it) }

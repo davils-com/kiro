@@ -14,10 +14,6 @@
 # limitations under the License.
 #
 
-comparison:
-  label: Önce ve sonra arasındaki ayırıcı
-  value: 'Önce: %{$percent :integer}'
-
 imageCropper:
   label: Kırpma alanı
   value: 'Sol %{$left :integer}, üst %{$top :integer}, genişlik %{$width :integer}, yükseklik %{$height :integer}'

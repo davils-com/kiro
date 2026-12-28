@@ -21,8 +21,8 @@ plugins {
 
 kreate {
     project {
-        description = "The media views of Kiro: device and browser frames, the before and after comparison, " +
-            "the image cropper and zoom, the QR code, the signature pad and the video player with its pictures and captions."
+        description = "The media views of Kiro: device and browser frames, the image cropper and zoom, " +
+            "the QR code, the signature pad and the video player with its pictures and captions."
     }
 }
 

@@ -28,8 +28,6 @@ internal actual fun platformDemos(): List<GalleryDemo> = listOf(
         sections = listOf(
             DemoSection(name = "Split Splash") { SplitSplashDemo() },
             DemoSection(name = "Centered Splash") { CenteredSplashDemo() },
-            DemoSection(name = "Checklist Splash") { ChecklistSplashDemo() },
-            DemoSection(name = "Minimal Splash") { MinimalSplashDemo() },
             DemoSection(name = "Hero Splash") { HeroSplashDemo() },
         ),
     ),

@@ -30,31 +30,21 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.Track
 import com.davils.kiro.ui.audio.fixture.Themed
-import com.davils.kiro.ui.audio.fixture.clipOf
-import com.davils.kiro.ui.audio.fixture.lanesOf
 import com.davils.kiro.ui.audio.fixture.tracks
 import com.davils.kiro.ui.audio.full.AudioPlayerFull
-import com.davils.kiro.ui.audio.timeline.AudioClip
-import com.davils.kiro.ui.audio.timeline.ClipTrack
-import com.davils.kiro.ui.audio.timeline.TimelineState
-import com.davils.kiro.ui.audio.timeline.TrackLane
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withTests
 import io.kotest.matchers.shouldBe
 
-private const val ZOOM: Float = 100f
 private val long: String = "a".repeat(10_000)
 private val beginning: String = "a".repeat(2_000)
 private val track: Track = tracks.first().copy(title = long, artist = long)
-private val lane: TrackLane = lanesOf().first()
 private val state: AudioPlayerState get() = AudioPlayerState(queue = listOf(track))
 
 private val named: Map<String, @Composable () -> Unit> = mapOf(
     "track information" to { TrackInfo(state = state) },
     "cover" to { AudioCover(track = track, isPlaying = true) },
     "queue" to { AudioPlayerFull(state = state, onAction = {}, isQueueInitiallyShown = true) },
-    "clip" to { AudioClip(clip = clipOf().copy(name = long), zoom = ZOOM, onAction = {}) },
-    "lane" to { ClipTrack(lane = lane.copy(name = long), state = TimelineState(listOf(lane)), onAction = {}) },
 )
 
 private fun textsOf(node: SemanticsNode): List<String> {

@@ -19,7 +19,6 @@ package com.davils.kiro.ui.media.fixture
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
-import com.davils.kiro.ui.media.comparison.ComparisonStyles
 import com.davils.kiro.ui.media.imagecropper.ImageCropperStyles
 import com.davils.kiro.ui.media.imagezoom.ImageZoomStyles
 import com.davils.kiro.ui.media.qrcode.QrCodeStyles
@@ -32,7 +31,6 @@ import kotlin.time.Duration.Companion.seconds
 
 internal fun mediaSamples(): List<ValueSample> {
     val theme = Theme.light()
-    val comparison = ComparisonStyles.Default.resolve(theme)
     val qrCode = QrCodeStyles.Default.resolve(theme)
     val zoom = ImageZoomStyles.Default.resolve(theme)
     val pad = SignaturePadStyles.Default.resolve(theme)
@@ -41,12 +39,6 @@ internal fun mediaSamples(): List<ValueSample> {
     val stroke = SignatureStroke(points = listOf(Offset.Zero))
     val signature = Signature(strokes = listOf(stroke))
     return listOf(
-        ValueSample(
-            name = "ComparisonStyle",
-            value = comparison,
-            copy = comparison.copy(),
-            changed = comparison.copy(handleSize = 1.dp),
-        ),
         ValueSample(name = "QrCodeStyle", value = qrCode, copy = qrCode.copy(), changed = qrCode.copy(size = 1.dp)),
         ValueSample(name = "ImageZoomStyle", value = zoom, copy = zoom.copy(), changed = zoom.copy(margin = 1.dp)),
         ValueSample(name = "SignaturePadStyle", value = pad, copy = pad.copy(), changed = pad.copy(gap = 1.dp)),

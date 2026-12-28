@@ -20,7 +20,6 @@ import com.davils.kiro.gallery.accessibility.fixture.checkDemos
 import com.davils.kiro.ui.core.Theme
 import io.kotest.core.spec.style.FunSpec
 
-private val splashes: Set<String> =
-    setOf("Centered Splash", "Checklist Splash", "Hero Splash", "Minimal Splash", "Split Splash")
+private val splashes: Set<String> = setOf("Centered Splash", "Hero Splash", "Split Splash")
 
 class LargeTextAccessibilityTest : FunSpec({ checkDemos(theme = Theme.light(), textScale = 2f, leftOut = splashes) })

@@ -14,10 +14,6 @@
 # limitations under the License.
 #
 
-animatedTooltip:
-  # The spoken label of a picture in an animated tooltip: a name and what is said about it.
-  person: '{$name}, {$description}'
-
 hello:
   # The spoken description of the default drawing of the hello effect, a handwritten greeting.
   label: Hello

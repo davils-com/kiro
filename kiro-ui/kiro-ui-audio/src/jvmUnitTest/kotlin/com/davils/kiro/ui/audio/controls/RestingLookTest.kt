@@ -39,12 +39,8 @@ import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.bar.AudioPlayerBar
 import com.davils.kiro.ui.audio.fixture.TAG
 import com.davils.kiro.ui.audio.fixture.Themed
-import com.davils.kiro.ui.audio.fixture.clipOf
-import com.davils.kiro.ui.audio.fixture.peaks
 import com.davils.kiro.ui.audio.fixture.reducedMotion
 import com.davils.kiro.ui.audio.fixture.tracks
-import com.davils.kiro.ui.audio.timeline.AudioClip
-import com.davils.kiro.ui.audio.waveform.Waveform
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.testing.AccessibilityRule
 import com.davils.kiro.ui.core.testing.accessibilityFindingsOf
@@ -54,7 +50,6 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
-private const val ZOOM: Float = 100f
 private const val SECOND: Long = 1_000L
 private const val WIDE: Float = 2_240f
 
@@ -71,8 +66,6 @@ private fun ComposeUiTest.shown(): List<Int> {
 
 private val touched: Map<String, @Composable () -> Unit> = mapOf(
     "scrubber" to { AudioScrubber(state = AudioPlayerState(queue = tracks), onAction = {}) },
-    "waveform" to { Waveform(peaks = peaks) },
-    "clip" to { AudioClip(clip = clipOf(), zoom = ZOOM, onAction = {}) },
 )
 
 @OptIn(ExperimentalTestApi::class)

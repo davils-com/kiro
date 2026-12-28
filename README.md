@@ -10,18 +10,18 @@ applications on [Kaddon](https://github.com/davils-com/kaddon). It is published 
 | `kiro-ui-core` | `com.davils:kiro-ui-core` | The theme: colors, typography and the bundled fonts, radii, spacing, the sizes of controls, borders, elevation, motion, focus and the registry of component styles |
 | `kiro-ui-icons` | `com.davils:kiro-ui-icons` | The `Icon` composable and every icon of Lucide, generated from its SVGs |
 | `kiro-ui-components` | `com.davils:kiro-ui-components` | Buttons, inputs, menus, dialogs, sheets, tables, calendars, charts and more |
-| `kiro-ui-audio` | `com.davils:kiro-ui-audio` | Audio players as a bar, a card, a full view and a mini player, tinted by their cover, and audio visualizers: level meters, goniometer, oscilloscope, spectrum analyzer, spectrogram, desktop visualizers, waveform and timeline clips |
+| `kiro-ui-audio` | `com.davils:kiro-ui-audio` | Audio players as a bar, a card, a full view and a mini player, tinted by their cover, and the playback and the media keys behind them |
 | `kiro-ui-ai` | `com.davils:kiro-ui-ai` | Assistant views: chat and composer, reasoning, plans, tasks, tool calls and approvals, sources and inline citations, artifacts, canvas, context meter, persona and pickers of models, voices and microphones |
 | `kiro-ui-code` | `com.davils:kiro-ui-code` | Developer views: a code editor, a terminal with ANSI colors, stack traces, test results, commits, package changes, masked environment variables, endpoint schemas, sandboxes with their runs, a web preview frame and the highlighter of code in nineteen languages and in those you describe; they show what you report and run nothing themselves |
 | `kiro-ui-data` | `com.davils:kiro-ui-data` | Data views: the data list of one record, trees of files and of nodes, the kanban board, the gantt chart and reference tables of shortcuts and of types |
-| `kiro-ui-media` | `com.davils:kiro-ui-media` | Media views: phone and browser frames, a frame for media and panels, a before and after comparison, an image cropper, an image zoom, a QR code, a signature pad, and a video player with its pictures and captions |
-| `kiro-ui-effects` | `com.davils:kiro-ui-effects` | Animated effects made of motion and geometry alone: marquees, a ticker with rolling digits, a moving highlight, animated tooltips, cursors, a beam between two elements, a path drawn stroke by stroke, a pixel reveal, testimonials and a tilting card, pin and marquee |
+| `kiro-ui-media` | `com.davils:kiro-ui-media` | Media views: phone and browser frames, a frame for media and panels, an image cropper, an image zoom, a QR code, a signature pad, and a video player with its pictures and captions |
+| `kiro-ui-effects` | `com.davils:kiro-ui-effects` | Animated effects made of motion and geometry alone: marquees, a ticker with rolling digits, cursors, a beam between two elements, a path drawn stroke by stroke, testimonials and a tilting card, pin and marquee |
 | `kiro-ui-map` | `com.davils:kiro-ui-map` | An interactive map that pans and zooms by pointer, touch and keyboard, with markers, popups, routes and controls; tiles come from a source the application supplies, a flat grid by default |
 | `kiro-ui-markdown` | `com.davils:kiro-ui-markdown` | Markdown: CommonMark and the additions of GitHub with footnotes, callouts and highlighted code, for texts that stay, long texts and texts that arrive in pieces, an editor with a live preview, and a seam for syntax and views of your own; it runs no HTML and loads nothing itself |
 | `kiro-ui-math` | `com.davils:kiro-ui-math` | Formulas in the notation of LaTeX, typeset in STIX Two Math without a web view, spoken in words by a screen reader, on their own and in Markdown |
 | `kiro-ui-diagram` | `com.davils:kiro-ui-diagram` | Flowcharts, states, sequences and pies in the notation of Mermaid, drawn by Compose without a web view in the colors of the theme, spoken in words by a screen reader, on their own and in Markdown |
 | `kiro-ui-web` | `com.davils:kiro-ui-web` | Web pages with CSS and JavaScript in a composable, shown by the web engine of the system, with their dialogs and failures in the look of the application |
-| `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-four themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
+| `kiro-ui-motion` | `com.davils:kiro-ui-motion` | Generative, animated art in layered scenes: twenty-one themeable arts, shader layers, presets, playback, power and quality policies, export and the typewriter |
 | `kiro-ui-transfer` | `com.davils:kiro-ui-transfer` | The clipboard, drag and drop, and the file dialog, for texts, links, images, files and objects of the application, within a window, between windows and with other programs |
 | `kiro-ui-window` | `com.davils:kiro-ui-window` | The desktop shell (JVM only): windows with a themed title bar that still behave natively, the tray, the native application menu and splash screens |
 | `kiro-platform-audio` | `com.davils:kiro-platform-audio` | Sound without a user interface: WAV, AIFF, MP3, FLAC and Ogg Vorbis in Kotlin, AAC, ALAC and, except on Windows, Opus through the operating system, conversion to WAV, a gapless player with an equalizer, analysis, tags and media keys |
@@ -222,10 +222,8 @@ application are not kept on the clipboard.
 ```kotlin
 val state = rememberAudioPlayerState(queue = tracks)
 val playback = rememberAudioPlayback(state) { track -> disk.file(paths.getValue(track.id)).mediaSource() }
-val levels = rememberHeldAudioLevels(playback)
 
 AudioPlayerCard(state = state, onAction = playback::onAction)
-LevelMeter(levels = levels.value, onResetClip = levels::resetClip)
 AudioSessionEffect(playback = playback, app = SessionApp(id = "console", name = "Console"))
 ```
 
@@ -387,9 +385,10 @@ fun main() {
 ```
 
 The window keeps the native frame where the JetBrains Runtime offers it and draws its own frame elsewhere; its title
-stays in the middle of the window. `SplitSplash`, `CenteredSplash`, `ChecklistSplash`, `MinimalSplash` and
-`HeroSplash` show the start of an application in a `SplashWindow`. An application described with `kiro { }` gets all of
-it from the addons `Navigation` and `Desktop` below, without a composition of its own.
+stays in the middle of the window. A `WindowMenubar` with `MenubarVariant.Plain` lies in the title bar without a border.
+`SplitSplash`, `CenteredSplash` and `HeroSplash` show the start of an application in a `SplashWindow`. An application
+described with `kiro { }` gets all of it from the addons `Navigation` and `Desktop` below, without a composition of its
+own.
 
 ## Application framework
 
@@ -1133,7 +1132,7 @@ install(Desktop) {
         vendor = "Acme"
         step(Billing, "Opening the ledger")
         step(Navigation, "Arranging the pages")
-        content { start -> ChecklistSplash(splash = start.splash, onClose = start.onClose) }
+        content { start -> SplitSplash(splash = start.splash, onClose = start.onClose) }
     }
     tray {
         icon { TrayIcon(light = painterResource(Res.drawable.tray)) }

@@ -20,24 +20,16 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.davils.kiro.platform.audio.analyze.SoundOutline
-import com.davils.kiro.platform.audio.analyze.outline
 import com.davils.kiro.platform.audio.convert.AudioConversion
 import com.davils.kiro.platform.audio.convert.AudioConverter
 import com.davils.kiro.platform.audio.convert.MemorySink
 import com.davils.kiro.platform.audio.convert.SampleDepth
-import com.davils.kiro.platform.audio.decode.AudioDecoders
-import com.davils.kiro.platform.audio.source.mediaSourceOf
-import com.davils.kiro.ui.audio.playback.toWaveformPeaks
-import com.davils.kiro.ui.audio.signal.WaveformPeaks
 import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.io.bytestring.ByteString
 import kotlin.time.Duration.Companion.seconds
 
-private const val PIECES: Int = 800
 private const val KILOBYTE: Int = 1_024
 
 @Stable
@@ -50,8 +42,6 @@ internal class DemoConversion(private val dispatcher: CoroutineDispatcher = Disp
         private set
     var summary: String by mutableStateOf("Nothing converted yet")
         private set
-    var peaks: WaveformPeaks? by mutableStateOf(null)
-        private set
 
     suspend fun convert() {
         val sink = MemorySink()
@@ -63,12 +53,5 @@ internal class DemoConversion(private val dispatcher: CoroutineDispatcher = Disp
         val size = file.size / KILOBYTE
         val format = converted.getOrNull()?.format
         summary = format?.run { "WAV as $depth with $sampleRate Hz, $size KiB" } ?: "The sound could not be converted"
-        peaks = withContext(dispatcher) { outlineOf(file)?.toWaveformPeaks() }
-    }
-
-    private suspend fun outlineOf(file: ByteString): SoundOutline? {
-        val opened = AudioDecoders(isAskingSystem = false).open(mediaSourceOf(file))
-        val outline = opened.getOrNull()?.use { decoder -> decoder.outline(PIECES) }
-        return outline?.getOrNull()
     }
 }

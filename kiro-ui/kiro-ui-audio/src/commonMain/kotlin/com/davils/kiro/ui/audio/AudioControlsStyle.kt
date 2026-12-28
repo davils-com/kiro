@@ -25,7 +25,7 @@ import kotlin.time.Duration
 
 /**
  * How the controls of the audio players look and move: the cover, the track information, the transport buttons,
- * the scrubber, the volume, the visualizer and the backdrop tinted by the cover. Every player shares this style; its
+ * the scrubber, the volume and the backdrop tinted by the cover. Every player shares this style; its
  * own layout comes from the style of the player.
  *
  * @property gap the space between the controls.
@@ -59,13 +59,6 @@ import kotlin.time.Duration
  * @property backdropBottomAlpha the alpha of the muted color at the bottom of the shade of a backdrop.
  * @property breathScale the smallest scale of the slowly breathing cover behind a backdrop.
  * @property breathDuration the duration of one breath of the cover behind a backdrop.
- * @property visualizerSize the size of the visualizer.
- * @property visualizerBars the number of bars of the visualizer.
- * @property visualizerRest the height of a bar of the visualizer at rest, as a fraction of its size.
- * @property visualizerSpeed the speed of the waves of the visualizer per millisecond.
- * @property visualizerSpread the phase between two bars of the visualizer.
- * @property visualizerWave how much faster each further bar of the visualizer moves.
- * @property visualizerGap the gap between two bars of the visualizer, as a share of the width of a bar.
  * @property volumeWidth the width of the volume slider.
  * @property volumeWheelStep how much one step of the mouse wheel changes the volume.
  * @property volumeQuiet the volume up to which the quiet icon shows.
@@ -114,13 +107,6 @@ public class AudioControlsStyle(
     public val backdropBottomAlpha: Float,
     public val breathScale: Float,
     public val breathDuration: Duration,
-    public val visualizerSize: Dp,
-    public val visualizerBars: Int,
-    public val visualizerRest: Float,
-    public val visualizerSpeed: Float,
-    public val visualizerSpread: Float,
-    public val visualizerWave: Float,
-    public val visualizerGap: Float,
     public val volumeWidth: Dp,
     public val volumeWheelStep: Float,
     public val volumeQuiet: Float,
@@ -169,13 +155,6 @@ public class AudioControlsStyle(
      * @param backdropBottomAlpha the new value of [backdropBottomAlpha].
      * @param breathScale the new value of [breathScale].
      * @param breathDuration the new value of [breathDuration].
-     * @param visualizerSize the new value of [visualizerSize].
-     * @param visualizerBars the new value of [visualizerBars].
-     * @param visualizerRest the new value of [visualizerRest].
-     * @param visualizerSpeed the new value of [visualizerSpeed].
-     * @param visualizerSpread the new value of [visualizerSpread].
-     * @param visualizerWave the new value of [visualizerWave].
-     * @param visualizerGap the new value of [visualizerGap].
      * @param volumeWidth the new value of [volumeWidth].
      * @param volumeWheelStep the new value of [volumeWheelStep].
      * @param volumeQuiet the new value of [volumeQuiet].
@@ -224,13 +203,6 @@ public class AudioControlsStyle(
         backdropBottomAlpha: Float = this.backdropBottomAlpha,
         breathScale: Float = this.breathScale,
         breathDuration: Duration = this.breathDuration,
-        visualizerSize: Dp = this.visualizerSize,
-        visualizerBars: Int = this.visualizerBars,
-        visualizerRest: Float = this.visualizerRest,
-        visualizerSpeed: Float = this.visualizerSpeed,
-        visualizerSpread: Float = this.visualizerSpread,
-        visualizerWave: Float = this.visualizerWave,
-        visualizerGap: Float = this.visualizerGap,
         volumeWidth: Dp = this.volumeWidth,
         volumeWheelStep: Float = this.volumeWheelStep,
         volumeQuiet: Float = this.volumeQuiet,
@@ -276,13 +248,6 @@ public class AudioControlsStyle(
         backdropBottomAlpha = backdropBottomAlpha,
         breathScale = breathScale,
         breathDuration = breathDuration,
-        visualizerSize = visualizerSize,
-        visualizerBars = visualizerBars,
-        visualizerRest = visualizerRest,
-        visualizerSpeed = visualizerSpeed,
-        visualizerSpread = visualizerSpread,
-        visualizerWave = visualizerWave,
-        visualizerGap = visualizerGap,
         volumeWidth = volumeWidth,
         volumeWheelStep = volumeWheelStep,
         volumeQuiet = volumeQuiet,
@@ -334,13 +299,6 @@ public class AudioControlsStyle(
         "backdropBottomAlpha=$backdropBottomAlpha, " +
         "breathScale=$breathScale, " +
         "breathDuration=$breathDuration, " +
-        "visualizerSize=$visualizerSize, " +
-        "visualizerBars=$visualizerBars, " +
-        "visualizerRest=$visualizerRest, " +
-        "visualizerSpeed=$visualizerSpeed, " +
-        "visualizerSpread=$visualizerSpread, " +
-        "visualizerWave=$visualizerWave, " +
-        "visualizerGap=$visualizerGap, " +
         "volumeWidth=$volumeWidth, " +
         "volumeWheelStep=$volumeWheelStep, " +
         "volumeQuiet=$volumeQuiet, " +
@@ -387,13 +345,6 @@ public class AudioControlsStyle(
         backdropBottomAlpha,
         breathScale,
         breathDuration,
-        visualizerSize,
-        visualizerBars,
-        visualizerRest,
-        visualizerSpeed,
-        visualizerSpread,
-        visualizerWave,
-        visualizerGap,
         volumeWidth,
         volumeWheelStep,
         volumeQuiet,

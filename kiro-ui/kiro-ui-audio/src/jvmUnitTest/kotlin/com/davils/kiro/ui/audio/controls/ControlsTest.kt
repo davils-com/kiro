@@ -235,7 +235,6 @@ class ControlsTest : FunSpec({
                         Column {
                             AudioCover(track = state.track, isPlaying = true, modifier = Modifier.size(40.dp))
                             AudioCover(track = tracks[1], isPlaying = false, modifier = Modifier.size(40.dp))
-                            AudioVisualizer(isPlaying = true)
                             PlayPauseButton(isPlaying = false, onToggle = {})
                             CoverBackdrop(track = state.track, modifier = Modifier.size(80.dp)) {}
                             CoverBackdrop(track = null, modifier = Modifier.size(80.dp), isBreathing = false) {}

@@ -238,8 +238,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`WebView` in `kiro-ui-web`**, which shows a page in a window of Compose, with the keyboard, the content of the
   application over it, and its dialogs and failures in the look of the application.
 - **Real sound for the players in `kiro-ui-audio`**: `rememberAudioPlayback` lets an `AudioPlayer` play what an
-  `AudioPlayerState` shows, `rememberAudioLevels`, `rememberAudioSpectrum` and `rememberAudioScope` feed the
-  visualizers, and `AudioSessionEffect` brings the media keys.
+  `AudioPlayerState` shows, and `AudioSessionEffect` brings the media keys.
 - **The data views of Kiro in `kiro-ui-data`**, around values the caller supplies:
   - `DataList`, the label and value pairs of one record, labels beside or above their values.
   - `KeyboardTable`, a table of shortcuts and what they do, with keys drawn as `Kbd`.
@@ -258,8 +257,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Safari`, a neutral browser window with an address and tabs around a content slot.
   - `IPhone` and `Android`, neutral phone frames drawn from flat shapes, without logos, around a content slot or a
     `Painter`, with `AndroidStatusBar` and the side buttons as `PhoneButton`.
-  - `Comparison` with `ComparisonHandle`, a before and after view whose divider follows a drag, a click, the pointer
-    in `ComparisonMode.Hover` and the arrow, page, home and end keys.
   - `QrCode`, a QR code of any text in byte mode at the four `QrErrorCorrection` levels, encoded in the module, with
     rounded modules and a slot for a mark in its centre.
   - `ImageZoom`, a picture that opens enlarged over the page from its place on a click or a key and closes on a click,
@@ -281,8 +278,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     the focus is inside. `EffectPlayback` stops it.
   - `Ticker`: symbol, price and change, formatted for the locale and coloured by the status role. The digits roll
     when the price changes, and a screen reader hears one sentence.
-  - `MotionHighlight`: a highlight that moves and resizes between items on hover, focus or selection, with a keyboard
-    focus ring.
   - `AnimatedBeam`: a short segment of flat colour that travels along a curve between two `BeamAnchor`s.
   - `AnimatedCursor`: a drawn pointer that follows scripted `CursorStop`s, clicks and shows labels, for product tours.
   - `Cursor`: a custom pointer inside an area, with an optional name tag and message. It fades in and out at the edge
@@ -292,7 +287,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     and the words appear one after another. The change is announced only when a person presses a button.
   - `HelloEffect`: a `HelloDrawing` written stroke by stroke, with an `onFinish` callback. By default it draws a
     handwritten "hello".
-  - `PixelImage`: a picture revealed block by block in a grid, in random (seeded), row or column `PixelOrder`.
   - `TiltCard`: a card that tilts towards the pointer. `TiltCardScope.lift` makes parts float above it.
   - `TiltPin`: content that tilts back while a pin with a line and a label rises, on hover or on focus inside.
   - `TiltMarquee`: tiles in a tilted plane whose columns scroll in alternating directions on one clock.
@@ -306,20 +300,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The audio players of Kiro in `kiro-ui-audio`**, migrated from the media components of Kide: `AudioPlayerBar`,
   `AudioPlayerCard`, `AudioPlayerFull` and `AudioPlayerMini` as separate components with a style each, sharing the
   `AudioPlayerState`, the controls and their `AudioControlsStyle`, tinted by the cover of the track.
-- **The audio visualizers of Kiro in `kiro-ui-audio`**, modeled on the panels of editing programs and on the
-  visualizers of desktops. They only show values: the caller measures, smooths and holds them, and Kiro decodes, plays
-  and analyzes nothing. The values arrive as `AudioLevels`, `AudioSpectrum`, `AudioScope` and `WaveformPeaks` over
-  `Samples`, `Decibels`, `DecibelRange` and `FrequencyRange`.
-  - Meters: `LevelMeter` with zones, peak hold, clip indicators, a scale and readouts, upright or lying, continuous or
-    segmented, and `CorrelationMeter`.
-  - Scopes: `Goniometer` with dots or lines on a round or square grid, and `Oscilloscope`, overlaid or split.
-  - Analyzers: `SpectrumAnalyzer` with a logarithmic grid, smooth, linear or stepped curves, held peaks and a
-    crosshair, and `Spectrogram`, a scrolling heat map over a `SpectrogramState`.
-  - Desktop visualizers: `SpectrumBars` with peak caps, blocks, a reflection and a centered baseline,
-    `RadialSpectrum` around a content of its own that pulses with the lowest band, and `SpectrumWave` in layers.
-  - Timeline: `Waveform` that seeks, and the clips of an editing program, `AudioClip`, `ClipTrack`, `TimeRuler` and
-    `ClipTimeline`, which ask through `TimelineAction` to select, move, trim, fade, change the gain of a clip, seek,
-    scroll, zoom and switch mute, solo and record of a track, carried out by `TimelineState`.
 - **The clipboard and drag and drop in `kiro-ui-transfer`**, on the JVM and on WebAssembly:
   - `TransferContent` holds one content as text, HTML, links, an image, files and objects of the application under a
     typed `TransferKey`, which never leave the application.
@@ -451,17 +431,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `CodeBlockCopyButton` claims a copy only when the clipboard took it.
 - **The gallery of Kiro in `kiro-gallery`**, which shows every component in the light and the dark theme with the
   source of its demo, as a desktop application and in the browser. A demo can show several sections, each with its own
-  box and its own code, as the Audio Player page does for the four players. The Audio Visualizer and Audio Timeline
-  pages feed the visualizers with a song the gallery synthesizes and analyzes itself. The gallery runs on Kaddon with
+  box and its own code, and each of the four audio players has a page of its own. The gallery runs on Kaddon with
   the navigation addon: every demo has a deep link, several windows on the desktop, an address in the browser, a
   sidebar of `MenuSidebar` with a search, demos of the navigation and a log on standard error.
 - **The motion engine of Kiro in `kiro-ui-motion`**, generative art for the JVM and WebAssembly:
   - Scenes of layers with opacity, blend mode, transform, parallax, mask and their own time, drawn by `MotionCanvas`,
     which records the still parts of every art once, pauses while the window is unfocused or hidden, caps its frame
     rate, steps its quality down when frames run late and shows a still frame under reduced motion.
-  - Twenty-four arts, every value of them themeable: Truchet, Bauhaus, hex flip, Kumiko weave and checker morph;
-    isometric city, orbits and wireframe solids; ridge lines, contours, halftone, Voronoi and low poly; flow field,
-    particles, starfield, meteors and bokeh; gradients; grid pattern, flickering grid, retro grid and digital rain;
+  - Twenty-one arts, every value of them themeable: Truchet, Bauhaus, hex flip, Kumiko weave and checker morph;
+    isometric city and orbits; ridge lines, contours, halftone, Voronoi and low poly; flow field,
+    particles, starfield and meteors; gradients; grid pattern, flickering grid and digital rain;
     and beams.
   - A shader art for film grain with typed uniforms and a canvas fallback.
   - Palettes derived from the theme (`Refined` by default, `Expressive`, `Monochrome`, `Vivid`, `Pastel`, `Duotone`,
@@ -481,10 +460,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `ApplicationMenu` and `Dock` for the native application menu of macOS, with a `QuitRequest` an application can
     cancel, and `applicationMenu` for the same entries in the menubar of a window on Windows and Linux.
     `DesktopEnvironment.prepare` names the application before AWT starts.
-  - Five splash screens on scenes of `kiro-ui-motion`, `SplitSplash` (an isometric city), `CenteredSplash` (orbits
-    around the logo with a progress ring), `ChecklistSplash` (ridge lines beside the steps), `MinimalSplash` (a card
-    over contour lines) and `HeroSplash` (Bauhaus tiles), over a shared `Splash` with steps, progress and failure,
-    shown in a `SplashWindow` that closes the native splash of the JVM once it draws.
+  - Three splash screens on scenes of `kiro-ui-motion`, `SplitSplash` (an isometric city), `CenteredSplash` (orbits
+    around the logo with a progress ring) and `HeroSplash` (Bauhaus tiles), over a shared `Splash` with steps, progress
+    and failure, shown in a `SplashWindow` that closes the native splash of the JVM once it draws.
 - **A convention for plain JVM modules.** `kiro.desktop-library` applies the conventions of `kiro.ui-library` without
   Kotlin Multiplatform; `kiro.platform`, `kiro.api-validation` and `kiro.compose` configure their multiplatform parts
   only where the multiplatform plugin is applied.
@@ -695,7 +673,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   copy, cut, paste, select, undo and redo in the page that has the keyboard.
 - `AudioLine.isHeld` and `PlayerState.isHeld` tell that the system holds a sound back until a person allows it, as a
   browser does until the page is touched.
-- `rememberHeldAudioLevels` keeps the clip indicators of a `LevelMeter` lit until `HeldAudioLevels.resetClip`.
 - `ClipboardFailure.Kept` says that `hold` put a content on the clipboard and could not take it off again.
 - `WindowFrameApi.screens()` and `WindowFrameMock.screens` tell which screens are attached.
 - `GStreamerPipeline.capsOf` tells the format an element of a pipeline agreed on.
@@ -891,11 +868,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Runtime the window moved itself, and on every runtime it resized itself, so it never snapped, tiled or wobbled.
 - **A session bus that never answers no longer holds up the start** of an application on Linux.
 - **The focus shows from the first Tab on**, on the buttons of the audio players, links of a breadcrumb, window buttons,
-  the waveform, the carousel and the grips between panels as well.
+  the carousel and the grips between panels as well.
 - **A tooltip stays open while the pointer is on it** and closes with Escape.
 - **The assurance gate aggregates every published module.** `kiro-ui-audio` was missing from it.
-- **The `Spectrogram` draws its frequency marks when it is lower than a label.** Placing a label threw an
-  `IllegalArgumentException`, which broke the gallery.
 - **The scopes of the components carry their public names.** The public interfaces of the scopes, such as
   `MenubarScope` and `CardScope`, had been named after their internal implementations.
 - **The connection to D-Bus survives a message that nobody can read.** A signal without its values ended every
@@ -998,22 +973,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI data: Renaming a node of a `TreeView` leaves the focus where the user moved it.
 - UI media: `ImageCropper` no longer fails for a picture smaller than the least size of the selection.
 - UI media: `SignaturePad` takes a tap as a dot, such as the one of an i.
-- UI audio: Fading a clip no longer fails when another clip has fades longer than itself.
 - UI audio: `AudioPlayerState.play` starts the last track again after its end, and going back from the first track goes
   to its start.
-- UI audio: The arrow keys of `Waveform` stay within the clip, and the wheel over `VolumeControl` no longer scrolls the
-  page around it.
+- UI audio: The wheel over `VolumeControl` no longer scrolls the page around it.
 - UI map: A route over the date line goes the short way and shows on every copy of the world.
 - UI map: Zoom steps in quick succession add up instead of replacing each other.
 - UI map: Escape closes the popup of a marker from an element inside it as well, and the marker takes the focus back.
 - UI AI: The arrow and zoom keys of `NodeCanvas` leave the keys to a field inside a node.
 - UI code: `Terminal` no longer shows window titles, links and character set codes as text.
-- UI audio: A clip on a `ClipTrack` keeps its length on the screen when it is wider than its lane, so that its edges
-  and its waveform stay where they belong, and a clip of any length no longer fails at a high zoom.
-- UI audio: Time runs from left to right in a `ClipTimeline` in a layout from right to left as well, instead of the
-  clips, the ruler and the playhead disagreeing.
-- UI audio: The clips and the ruler of a `ClipTimeline` work by the keyboard. Arrow keys move, trim and fade a clip and
-  change its gain, and move the playhead; `AudioClipStyle` and `TimeRulerStyle` got the sizes of their steps.
 - UI components: The focus ring shows in dialogs, sheets, drawers, popovers, menus and the enlarged picture of an
   `ImageZoom` as soon as someone uses the keyboard there, also when the mouse opened them.
 - UI components: The keyboard reaches the buttons of a toast. The stack of a `Toaster` is a focus region, by default
@@ -1048,13 +1015,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Commit` wrap instead of squeezing what follows, and initials keep emoji whole.
 - UI components, UI code: Code is highlighted again only where it changed.
 - UI core: In a browser `announced` says its text even where the element does not show it.
-- UI audio: An empty spectrum no longer crashes a `Spectrogram`, a cleared one forgets its picture, the reflection of
-  `SpectrumBars` fades and stays inside, and `AudioVisualizer` runs smoothly after days without a restart.
-- UI effects: `HelloEffect` and `PixelImage` draw a new drawing or picture from the start, stay complete when the motion
-  is no longer reduced, and `onFinish` runs once.
-- UI effects: `TiltCard`, `Cursor` and `SpectrumAnalyzer` let go when a finger is lifted; `MotionHighlight` and
-  `AnimatedTooltip` forget an item that is removed.
-- UI effects: `Cursor`, `AnimatedCursor`, `PixelImage` and `AnimatedTestimonials` follow the layout direction.
+- UI effects: `HelloEffect` draws a new drawing from the start, stays complete when the motion is no longer reduced, and
+  `onFinish` runs once.
+- UI effects: `TiltCard` and `Cursor` let go when a finger is lifted.
+- UI effects: `Cursor`, `AnimatedCursor` and `AnimatedTestimonials` follow the layout direction.
 - UI window: A window inside another one keeps its own focus regions and tells its own keyboard from its own pointer,
   and the line of a splash panel is at its end from right to left.
 - UI components: `Drawer`, `Sheet`, `ContextMenu`, `Trace` and the crossing grip of resizable panels lie on the right
@@ -1244,17 +1208,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Audio: macOS plays an MP4 recording that broke off to its end instead of only its first part.
 - UI audio: `AudioPlayback` plays the chosen track when `load` gets a queue and its place together.
 - UI audio: Long queues no longer keep a processor busy.
-- UI audio: Meters show short peaks between two frames, light the clip indicator at full scale, and take a new number of
-  bands at once.
-- UI audio: Under reduced motion a long title stands still and goes on in further lines, and the needles of the meters
-  jump.
-- UI audio: The preview of the time leaves the scrubber, the waveform and the clips when a finger is lifted.
-- UI audio: The frequency axis of a `SpectrumAnalyzer` meets its bands at both ends.
+- UI audio: Under reduced motion a long title stands still and goes on in further lines.
+- UI audio: The preview of the time leaves the scrubber when a finger is lifted.
 - Audio: `AudioPlayer` ends in `Failed` when there is no memory for the output device, and plays on when asked again.
 - Audio: A second seek behind the end is held to the length of the sound as well.
 - Audio: Under Linux a sound that begins later than its file is found at the right place after a seek, and its length no
   longer counts the silence before it.
-- UI audio: Titles, artists and names of clips and lanes show their first 2000 letters at most.
+- UI audio: Titles and artists show their first 2000 letters at most.
 - A film in fragments plays to its end on Linux, and a film larger than a player shows needs less memory there.
 - A film on Windows keeps its own rate and no longer shows the rows its codec adds.
 - Mirrored films are shown the right way round.
@@ -1370,8 +1330,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Controls that show one thing at several places, such as the title of an alert, of a field or of a dialog, keep the one
   that is still there when another one goes.
 - A drag that is called off, because the control goes or is disabled, ends for the application too: sliders, dials,
-  colors, panels, dividers, lists, timelines, signatures and comparisons.
-- A finger that scrolls over a card, a scrubber, a comparison or a node of a canvas scrolls and changes nothing.
+  colors, panels, dividers, lists, timelines and signatures.
+- A finger that scrolls over a card, a scrubber or a node of a canvas scrolls and changes nothing.
 - Chords with Control, Alt or Meta pass through menus, charts, lists, trees, maps, canvases, players and croppers to the
   shortcuts of the application.
 - Ranges and values that are not finite or upside down no longer break timelines, canvases, scrubbers and the splash.

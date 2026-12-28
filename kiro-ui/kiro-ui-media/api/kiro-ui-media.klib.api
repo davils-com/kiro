@@ -6,17 +6,6 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kiro-ui-media>
-final enum class com.davils.kiro.ui.media.comparison/ComparisonMode : kotlin/Enum<com.davils.kiro.ui.media.comparison/ComparisonMode> { // com.davils.kiro.ui.media.comparison/ComparisonMode|null[0]
-    enum entry Drag // com.davils.kiro.ui.media.comparison/ComparisonMode.Drag|null[0]
-    enum entry Hover // com.davils.kiro.ui.media.comparison/ComparisonMode.Hover|null[0]
-
-    final val entries // com.davils.kiro.ui.media.comparison/ComparisonMode.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.media.comparison/ComparisonMode> // com.davils.kiro.ui.media.comparison/ComparisonMode.entries.<get-entries>|<get-entries>#static(){}[0]
-
-    final fun valueOf(kotlin/String): com.davils.kiro.ui.media.comparison/ComparisonMode // com.davils.kiro.ui.media.comparison/ComparisonMode.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<com.davils.kiro.ui.media.comparison/ComparisonMode> // com.davils.kiro.ui.media.comparison/ComparisonMode.values|values#static(){}[0]
-}
-
 final enum class com.davils.kiro.ui.media.device/PhoneEdge : kotlin/Enum<com.davils.kiro.ui.media.device/PhoneEdge> { // com.davils.kiro.ui.media.device/PhoneEdge|null[0]
     enum entry Left // com.davils.kiro.ui.media.device/PhoneEdge.Left|null[0]
     enum entry Right // com.davils.kiro.ui.media.device/PhoneEdge.Right|null[0]
@@ -47,15 +36,6 @@ abstract fun interface com.davils.kiro.ui.media.android/AndroidStyles { // com.d
     final object Companion { // com.davils.kiro.ui.media.android/AndroidStyles.Companion|null[0]
         final val Default // com.davils.kiro.ui.media.android/AndroidStyles.Companion.Default|{}Default[0]
             final fun <get-Default>(): com.davils.kiro.ui.media.android/AndroidStyles // com.davils.kiro.ui.media.android/AndroidStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
-    }
-}
-
-abstract fun interface com.davils.kiro.ui.media.comparison/ComparisonStyles { // com.davils.kiro.ui.media.comparison/ComparisonStyles|null[0]
-    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.media.comparison/ComparisonStyle // com.davils.kiro.ui.media.comparison/ComparisonStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
-
-    final object Companion { // com.davils.kiro.ui.media.comparison/ComparisonStyles.Companion|null[0]
-        final val Default // com.davils.kiro.ui.media.comparison/ComparisonStyles.Companion.Default|{}Default[0]
-            final fun <get-Default>(): com.davils.kiro.ui.media.comparison/ComparisonStyles // com.davils.kiro.ui.media.comparison/ComparisonStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
     }
 }
 
@@ -285,54 +265,6 @@ final class com.davils.kiro.ui.media.android/AndroidStyle { // com.davils.kiro.u
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.media.android/AndroidStyle.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.media.android/AndroidStyle.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.media.android/AndroidStyle.toString|toString(){}[0]
-}
-
-final class com.davils.kiro.ui.media.comparison/ComparisonStyle { // com.davils.kiro.ui.media.comparison/ComparisonStyle|null[0]
-    constructor <init>(androidx.compose.ui.graphics/Shape, com.davils.kiro.ui.core.style/Border, androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Shape, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, com.davils.kiro.ui.core.style/Border, com.davils.kiro.ui.icons/IconGraphic, androidx.compose.ui.unit/Dp, com.davils.kiro.ui.core.style/Border, androidx.compose.animation.core/AnimationSpec<androidx.compose.ui.graphics/Color>, kotlin/Float, kotlin/Float, kotlin/String, kotlin/Function1<kotlin/Int, kotlin/String>) // com.davils.kiro.ui.media.comparison/ComparisonStyle.<init>|<init>(androidx.compose.ui.graphics.Shape;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Shape;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.core.style.Border;androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.graphics.Color>;kotlin.Float;kotlin.Float;kotlin.String;kotlin.Function1<kotlin.Int,kotlin.String>){}[0]
-
-    final val border // com.davils.kiro.ui.media.comparison/ComparisonStyle.border|{}border[0]
-        final fun <get-border>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.media.comparison/ComparisonStyle.border.<get-border>|<get-border>(){}[0]
-    final val colorAnimation // com.davils.kiro.ui.media.comparison/ComparisonStyle.colorAnimation|{}colorAnimation[0]
-        final fun <get-colorAnimation>(): androidx.compose.animation.core/AnimationSpec<androidx.compose.ui.graphics/Color> // com.davils.kiro.ui.media.comparison/ComparisonStyle.colorAnimation.<get-colorAnimation>|<get-colorAnimation>(){}[0]
-    final val dividerColor // com.davils.kiro.ui.media.comparison/ComparisonStyle.dividerColor|{}dividerColor[0]
-        final fun <get-dividerColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.media.comparison/ComparisonStyle.dividerColor.<get-dividerColor>|<get-dividerColor>(){}[0]
-    final val dividerWidth // com.davils.kiro.ui.media.comparison/ComparisonStyle.dividerWidth|{}dividerWidth[0]
-        final fun <get-dividerWidth>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.media.comparison/ComparisonStyle.dividerWidth.<get-dividerWidth>|<get-dividerWidth>(){}[0]
-    final val focusRing // com.davils.kiro.ui.media.comparison/ComparisonStyle.focusRing|{}focusRing[0]
-        final fun <get-focusRing>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.media.comparison/ComparisonStyle.focusRing.<get-focusRing>|<get-focusRing>(){}[0]
-    final val handleActiveContainer // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleActiveContainer|{}handleActiveContainer[0]
-        final fun <get-handleActiveContainer>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleActiveContainer.<get-handleActiveContainer>|<get-handleActiveContainer>(){}[0]
-    final val handleActiveContent // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleActiveContent|{}handleActiveContent[0]
-        final fun <get-handleActiveContent>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleActiveContent.<get-handleActiveContent>|<get-handleActiveContent>(){}[0]
-    final val handleBorder // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleBorder|{}handleBorder[0]
-        final fun <get-handleBorder>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleBorder.<get-handleBorder>|<get-handleBorder>(){}[0]
-    final val handleContainer // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleContainer|{}handleContainer[0]
-        final fun <get-handleContainer>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleContainer.<get-handleContainer>|<get-handleContainer>(){}[0]
-    final val handleContent // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleContent|{}handleContent[0]
-        final fun <get-handleContent>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleContent.<get-handleContent>|<get-handleContent>(){}[0]
-    final val handleIcon // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleIcon|{}handleIcon[0]
-        final fun <get-handleIcon>(): com.davils.kiro.ui.icons/IconGraphic // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleIcon.<get-handleIcon>|<get-handleIcon>(){}[0]
-    final val handleShape // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleShape|{}handleShape[0]
-        final fun <get-handleShape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleShape.<get-handleShape>|<get-handleShape>(){}[0]
-    final val handleSize // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleSize|{}handleSize[0]
-        final fun <get-handleSize>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.media.comparison/ComparisonStyle.handleSize.<get-handleSize>|<get-handleSize>(){}[0]
-    final val iconSize // com.davils.kiro.ui.media.comparison/ComparisonStyle.iconSize|{}iconSize[0]
-        final fun <get-iconSize>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.media.comparison/ComparisonStyle.iconSize.<get-iconSize>|<get-iconSize>(){}[0]
-    final val label // com.davils.kiro.ui.media.comparison/ComparisonStyle.label|{}label[0]
-        final fun <get-label>(): kotlin/String // com.davils.kiro.ui.media.comparison/ComparisonStyle.label.<get-label>|<get-label>(){}[0]
-    final val largeStep // com.davils.kiro.ui.media.comparison/ComparisonStyle.largeStep|{}largeStep[0]
-        final fun <get-largeStep>(): kotlin/Float // com.davils.kiro.ui.media.comparison/ComparisonStyle.largeStep.<get-largeStep>|<get-largeStep>(){}[0]
-    final val shape // com.davils.kiro.ui.media.comparison/ComparisonStyle.shape|{}shape[0]
-        final fun <get-shape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.media.comparison/ComparisonStyle.shape.<get-shape>|<get-shape>(){}[0]
-    final val step // com.davils.kiro.ui.media.comparison/ComparisonStyle.step|{}step[0]
-        final fun <get-step>(): kotlin/Float // com.davils.kiro.ui.media.comparison/ComparisonStyle.step.<get-step>|<get-step>(){}[0]
-    final val valueText // com.davils.kiro.ui.media.comparison/ComparisonStyle.valueText|{}valueText[0]
-        final fun <get-valueText>(): kotlin/Function1<kotlin/Int, kotlin/String> // com.davils.kiro.ui.media.comparison/ComparisonStyle.valueText.<get-valueText>|<get-valueText>(){}[0]
-
-    final fun copy(androidx.compose.ui.graphics/Shape = ..., com.davils.kiro.ui.core.style/Border = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Shape = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., com.davils.kiro.ui.core.style/Border = ..., com.davils.kiro.ui.icons/IconGraphic = ..., androidx.compose.ui.unit/Dp = ..., com.davils.kiro.ui.core.style/Border = ..., androidx.compose.animation.core/AnimationSpec<androidx.compose.ui.graphics/Color> = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/String = ..., kotlin/Function1<kotlin/Int, kotlin/String> = ...): com.davils.kiro.ui.media.comparison/ComparisonStyle // com.davils.kiro.ui.media.comparison/ComparisonStyle.copy|copy(androidx.compose.ui.graphics.Shape;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Shape;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;com.davils.kiro.ui.core.style.Border;com.davils.kiro.ui.icons.IconGraphic;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.core.style.Border;androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.graphics.Color>;kotlin.Float;kotlin.Float;kotlin.String;kotlin.Function1<kotlin.Int,kotlin.String>){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.media.comparison/ComparisonStyle.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.media.comparison/ComparisonStyle.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // com.davils.kiro.ui.media.comparison/ComparisonStyle.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.ui.media.device/PhoneButton { // com.davils.kiro.ui.media.device/PhoneButton|null[0]
@@ -904,9 +836,6 @@ final class com.davils.kiro.ui.media.videosurface/VideoSurfaceStyle { // com.dav
 final val com.davils.kiro.ui.media.android/AndroidStyleKey // com.davils.kiro.ui.media.android/AndroidStyleKey|{}AndroidStyleKey[0]
     final fun <get-AndroidStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.media.android/AndroidStyles> // com.davils.kiro.ui.media.android/AndroidStyleKey.<get-AndroidStyleKey>|<get-AndroidStyleKey>(){}[0]
 final val com.davils.kiro.ui.media.android/com_davils_kiro_ui_media_android_AndroidStyle$stableprop // com.davils.kiro.ui.media.android/com_davils_kiro_ui_media_android_AndroidStyle$stableprop|#static{}com_davils_kiro_ui_media_android_AndroidStyle$stableprop[0]
-final val com.davils.kiro.ui.media.comparison/ComparisonStyleKey // com.davils.kiro.ui.media.comparison/ComparisonStyleKey|{}ComparisonStyleKey[0]
-    final fun <get-ComparisonStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.media.comparison/ComparisonStyles> // com.davils.kiro.ui.media.comparison/ComparisonStyleKey.<get-ComparisonStyleKey>|<get-ComparisonStyleKey>(){}[0]
-final val com.davils.kiro.ui.media.comparison/com_davils_kiro_ui_media_comparison_ComparisonStyle$stableprop // com.davils.kiro.ui.media.comparison/com_davils_kiro_ui_media_comparison_ComparisonStyle$stableprop|#static{}com_davils_kiro_ui_media_comparison_ComparisonStyle$stableprop[0]
 final val com.davils.kiro.ui.media.device/com_davils_kiro_ui_media_device_PhoneButton$stableprop // com.davils.kiro.ui.media.device/com_davils_kiro_ui_media_device_PhoneButton$stableprop|#static{}com_davils_kiro_ui_media_device_PhoneButton$stableprop[0]
 final val com.davils.kiro.ui.media.frame/FrameStyleKey // com.davils.kiro.ui.media.frame/FrameStyleKey|{}FrameStyleKey[0]
     final fun <get-FrameStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.media.frame/FrameStyles> // com.davils.kiro.ui.media.frame/FrameStyleKey.<get-FrameStyleKey>|<get-FrameStyleKey>(){}[0]
@@ -934,7 +863,6 @@ final val com.davils.kiro.ui.media.signaturepad/SignaturePadStyleKey // com.davi
 final val com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_Signature$stableprop // com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_Signature$stableprop|#static{}com_davils_kiro_ui_media_signaturepad_Signature$stableprop[0]
 final val com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_SignaturePadStyle$stableprop // com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_SignaturePadStyle$stableprop|#static{}com_davils_kiro_ui_media_signaturepad_SignaturePadStyle$stableprop[0]
 final val com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_SignatureStroke$stableprop // com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_SignatureStroke$stableprop|#static{}com_davils_kiro_ui_media_signaturepad_SignatureStroke$stableprop[0]
-final val com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_Comparison$stableprop // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_Comparison$stableprop|#static{}com_davils_kiro_ui_media_texts_MediaTexts_Comparison$stableprop[0]
 final val com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_ImageCropper$stableprop // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_ImageCropper$stableprop|#static{}com_davils_kiro_ui_media_texts_MediaTexts_ImageCropper$stableprop[0]
 final val com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_ImageZoom$stableprop // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_ImageZoom$stableprop|#static{}com_davils_kiro_ui_media_texts_MediaTexts_ImageZoom$stableprop[0]
 final val com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop|#static{}com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop[0]
@@ -967,10 +895,6 @@ final fun com.davils.kiro.ui.media.android/Android(androidx.compose.ui/Modifier?
 final fun com.davils.kiro.ui.media.android/AndroidStatusBar(androidx.compose.ui/Modifier?, kotlin/String?, com.davils.kiro.ui.media.android/AndroidStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.android/AndroidStatusBar|AndroidStatusBar(androidx.compose.ui.Modifier?;kotlin.String?;com.davils.kiro.ui.media.android.AndroidStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.android/androidStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.media.android/AndroidStyle // com.davils.kiro.ui.media.android/androidStyle|androidStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.android/com_davils_kiro_ui_media_android_AndroidStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.android/com_davils_kiro_ui_media_android_AndroidStyle$stableprop_getter|com_davils_kiro_ui_media_android_AndroidStyle$stableprop_getter(){}[0]
-final fun com.davils.kiro.ui.media.comparison/Comparison(kotlin/Float, kotlin/Function1<kotlin/Float, kotlin/Unit>, kotlin/Function3<androidx.compose.foundation.layout/BoxScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, kotlin/Function3<androidx.compose.foundation.layout/BoxScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.media.comparison/ComparisonMode?, com.davils.kiro.ui.media.comparison/ComparisonStyle?, kotlin/Function3<kotlin/Boolean, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.comparison/Comparison|Comparison(kotlin.Float;kotlin.Function1<kotlin.Float,kotlin.Unit>;kotlin.Function3<androidx.compose.foundation.layout.BoxScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;kotlin.Function3<androidx.compose.foundation.layout.BoxScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.media.comparison.ComparisonMode?;com.davils.kiro.ui.media.comparison.ComparisonStyle?;kotlin.Function3<kotlin.Boolean,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.media.comparison/ComparisonHandle(kotlin/Boolean, androidx.compose.ui/Modifier?, com.davils.kiro.ui.media.comparison/ComparisonStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.comparison/ComparisonHandle|ComparisonHandle(kotlin.Boolean;androidx.compose.ui.Modifier?;com.davils.kiro.ui.media.comparison.ComparisonStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.media.comparison/com_davils_kiro_ui_media_comparison_ComparisonStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.comparison/com_davils_kiro_ui_media_comparison_ComparisonStyle$stableprop_getter|com_davils_kiro_ui_media_comparison_ComparisonStyle$stableprop_getter(){}[0]
-final fun com.davils.kiro.ui.media.comparison/comparisonStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.media.comparison/ComparisonStyle // com.davils.kiro.ui.media.comparison/comparisonStyle|comparisonStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.device/com_davils_kiro_ui_media_device_PhoneButton$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.device/com_davils_kiro_ui_media_device_PhoneButton$stableprop_getter|com_davils_kiro_ui_media_device_PhoneButton$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.frame/Frame(androidx.compose.ui/Modifier?, com.davils.kiro.ui.media.frame/FrameVariant?, com.davils.kiro.ui.media.frame/FrameStyle?, kotlin/Function3<com.davils.kiro.ui.media.frame/FrameScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.media.frame/Frame|Frame(androidx.compose.ui.Modifier?;com.davils.kiro.ui.media.frame.FrameVariant?;com.davils.kiro.ui.media.frame.FrameStyle?;kotlin.Function3<com.davils.kiro.ui.media.frame.FrameScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.media.frame/com_davils_kiro_ui_media_frame_FrameStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.frame/com_davils_kiro_ui_media_frame_FrameStyle$stableprop_getter|com_davils_kiro_ui_media_frame_FrameStyle$stableprop_getter(){}[0]
@@ -1000,7 +924,6 @@ final fun com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signatu
 final fun com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_SignaturePadStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_SignaturePadStyle$stableprop_getter|com_davils_kiro_ui_media_signaturepad_SignaturePadStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_SignatureStroke$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.signaturepad/com_davils_kiro_ui_media_signaturepad_SignatureStroke$stableprop_getter|com_davils_kiro_ui_media_signaturepad_SignatureStroke$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.signaturepad/signaturePadStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.media.signaturepad/SignaturePadStyle // com.davils.kiro.ui.media.signaturepad/signaturePadStyle|signaturePadStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_Comparison$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_Comparison$stableprop_getter|com_davils_kiro_ui_media_texts_MediaTexts_Comparison$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_ImageCropper$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_ImageCropper$stableprop_getter|com_davils_kiro_ui_media_texts_MediaTexts_ImageCropper$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_ImageZoom$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_ImageZoom$stableprop_getter|com_davils_kiro_ui_media_texts_MediaTexts_ImageZoom$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.media.texts/com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop_getter|com_davils_kiro_ui_media_texts_MediaTexts_QrCode$stableprop_getter(){}[0]

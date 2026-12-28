@@ -40,7 +40,6 @@ import com.davils.kiro.ui.audio.AudioControlsStyle
 import com.davils.kiro.ui.audio.AudioPlayerState
 import com.davils.kiro.ui.audio.audioControlsStyle
 import com.davils.kiro.ui.audio.controls.AudioCover
-import com.davils.kiro.ui.audio.controls.AudioVisualizer
 import com.davils.kiro.ui.audio.controls.PlayPauseButton
 import com.davils.kiro.ui.audio.controls.TrackInfo
 import com.davils.kiro.ui.audio.palette.rememberCoverPalette
@@ -51,7 +50,7 @@ import com.davils.kiro.ui.core.content.LocalContentColor
 private const val FULL_TURN: Float = 360f
 
 /**
- * A small pill player: a round cover, the title, a visualizer and a play button ringed by the progress of the track.
+ * A small pill player: a round cover, the title and a play button ringed by the progress of the track.
  * The pill and the ring take the colors of the cover.
  *
  * @param state the state of the player.
@@ -103,7 +102,6 @@ public fun AudioPlayerMini(
             ) {
                 cover(Modifier.size(inner))
                 TrackInfo(state = state, modifier = Modifier.weight(1f), isArtistShown = false, style = controlsStyle)
-                AudioVisualizer(isPlaying = state.isPlaying, color = palette.vibrant, style = controlsStyle)
                 PlayWithProgress(
                     state = state,
                     onAction = onAction,

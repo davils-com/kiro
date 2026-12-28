@@ -17,7 +17,6 @@
 package com.davils.kiro.ui.motion.scene
 
 import androidx.compose.ui.geometry.Offset
-import com.davils.kiro.ui.motion.art.field.ContourArt
 import com.davils.kiro.ui.motion.art.field.HalftoneArt
 import com.davils.kiro.ui.motion.art.field.RidgeArt
 import com.davils.kiro.ui.motion.art.geometry.IsometricCityArt
@@ -84,13 +83,6 @@ public object ScenePresets {
     public val Signal: Scene = scene { layer(RidgeArt()) }
 
     /**
-     * The quiet contour lines of a slowly drifting landscape.
-     *
-     * @since 1.0.0
-     */
-    public val Topography: Scene = scene { layer(ContourArt()) { mask = softEdges } }
-
-    /**
      * A field of tiles whose arcs join into winding paths that keep rearranging.
      *
      * @since 1.0.0
@@ -127,5 +119,5 @@ public object ScenePresets {
      * @since 1.0.0
      */
     public val all: List<Scene>
-        get() = listOf(Skyline, Orbits, Signal, Topography, Maze, Composition, Halftone, Flow)
+        get() = listOf(Skyline, Orbits, Signal, Maze, Composition, Halftone, Flow)
 }

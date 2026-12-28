@@ -21,8 +21,8 @@ plugins {
 
 kreate {
     project {
-        description = "The animated effects of Kiro: marquees, tickers, moving highlights, beams, cursors, tilting " +
-            "cards and reveals, made of motion and geometry alone."
+        description = "The animated effects of Kiro: marquees, tickers, beams, cursors, tilting cards " +
+            "and drawn paths, made of motion and geometry alone."
     }
 }
 

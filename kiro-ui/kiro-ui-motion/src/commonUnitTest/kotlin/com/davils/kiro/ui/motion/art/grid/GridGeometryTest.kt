@@ -37,8 +37,6 @@ private const val EVERY: Int = 4
 private const val HALF: Float = 0.5f
 private const val QUARTER: Double = 0.25
 private const val SPAN: Int = 10
-private const val LANES: Int = 25
-private const val MAX_LANES: Int = 256
 
 class GridGeometryTest : FunSpec({
     test("centers the cells on the middle of the area") {
@@ -87,32 +85,6 @@ class GridGeometryTest : FunSpec({
         alphaOf(level = 0, levels = LEVELS, from = FAINT, to = STRONG) shouldBe FAINT
         alphaOf(level = LEVELS - 1, levels = LEVELS, from = FAINT, to = STRONG) shouldBe (STRONG plusOrMinus TOLERANCE)
         alphaOf(level = 0, levels = 1, from = FAINT, to = STRONG) shouldBe STRONG
-    }
-
-    test("moves the rows of the floor closer over a period") {
-        retroDepthOf(row = 0, phase = 0.0, depth = 1f) shouldBe 1f
-        retroDepthOf(row = 1, phase = QUARTER, depth = 1f) shouldBe (2f - QUARTER.toFloat() plusOrMinus TOLERANCE)
-        retroShareOf(depth = 2f) shouldBe HALF
-        retroShareOf(depth = 0f) shouldBe Float.POSITIVE_INFINITY
-    }
-
-    test("fades the floor in below the horizon") {
-        retroFadeOf(share = 0f, fade = HALF) shouldBe 0f
-        retroFadeOf(share = 1f, fade = HALF) shouldBe 1f
-        retroFadeOf(share = 0f, fade = 0f) shouldBe 1f
-    }
-
-    test("draws enough lanes to reach the sides") {
-        retroLanesOf(halfWidth = WIDTH, cell = PITCH, fade = 1f) shouldBe LANES
-        retroLanesOf(halfWidth = WIDTH, cell = 0f, fade = 1f) shouldBe 0
-        retroLanesOf(halfWidth = WIDTH, cell = FAINT, fade = 0f) shouldBe MAX_LANES
-    }
-
-    test("grows a pulse from the horizon towards the viewer") {
-        retroPulseOf(progress = 0f, length = HALF) shouldBe 0f..0f
-        val late = retroPulseOf(progress = 1f, length = HALF)
-        late.endInclusive shouldBe 1f + HALF
-        late.start shouldBe (1f + HALF) * HALF
     }
 
     test("lets the drops fall at different speeds") {

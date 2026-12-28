@@ -14,15 +14,16 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.gallery.demo
+package com.davils.kiro.ui.effects.testimonials
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import com.davils.kiro.gallery.theme
-import com.davils.kiro.ui.motion.host.MotionCanvas
-import com.davils.kiro.ui.motion.scene.ScenePresets
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
 
-@Composable
-internal fun TopographyDemo() {
-    MotionCanvas(scene = ScenePresets.Topography, modifier = Modifier.artFrame(theme))
-}
+class InitialsTest : FunSpec({
+    test("the initials are the first letters of the first two words of a name") {
+        initialsOf("Mara Lindqvist") shouldBe "ML"
+        initialsOf("  ada  ") shouldBe "A"
+        initialsOf("Jean Paul Sartre") shouldBe "JP"
+        initialsOf("") shouldBe ""
+    }
+})

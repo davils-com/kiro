@@ -57,12 +57,6 @@ private const val TOP_ALPHA: Float = 0.55f
 private const val BOTTOM_ALPHA: Float = 0.9f
 private const val BREATH: Float = 1.06f
 private const val BREATH_SECONDS: Int = 9
-private const val BARS: Int = 4
-private const val REST: Float = 0.18f
-private const val SPEED: Float = 0.0045f
-private const val SPREAD: Float = 1.7f
-private const val WAVE: Float = 0.6f
-private const val BAR_GAP: Float = 0.5f
 private const val WHEEL_STEP: Float = 0.05f
 private const val QUIET: Float = 0.34f
 private const val MEDIUM: Float = 0.67f
@@ -162,13 +156,6 @@ internal fun defaultAudioControlsStyle(theme: Theme): AudioControlsStyle {
         backdropBottomAlpha = BOTTOM_ALPHA,
         breathScale = BREATH,
         breathDuration = BREATH_SECONDS.seconds,
-        visualizerSize = spacing(steps = 4f),
-        visualizerBars = BARS,
-        visualizerRest = REST,
-        visualizerSpeed = SPEED,
-        visualizerSpread = SPREAD,
-        visualizerWave = WAVE,
-        visualizerGap = BAR_GAP,
         volumeWidth = spacing(steps = 28f),
         volumeWheelStep = WHEEL_STEP,
         volumeQuiet = QUIET,

@@ -25,9 +25,6 @@ import com.davils.kiro.ui.motion.art.grid.GridPatternArtStyles
 import com.davils.kiro.ui.motion.art.grid.MatrixArt
 import com.davils.kiro.ui.motion.art.grid.MatrixArtStyle
 import com.davils.kiro.ui.motion.art.grid.MatrixArtStyles
-import com.davils.kiro.ui.motion.art.grid.RetroGridArt
-import com.davils.kiro.ui.motion.art.grid.RetroGridArtStyle
-import com.davils.kiro.ui.motion.art.grid.RetroGridArtStyles
 
 internal val gridSpecs: List<ArtSpec<*>> = listOf(
     artSpec(
@@ -91,27 +88,5 @@ internal val gridSpecs: List<ArtSpec<*>> = listOf(
         pick(MatrixArtStyle::colors, choices = colorListChoices) { copy(colors = it) }
         pick(MatrixArtStyle::head, choices = colorChoices) { copy(head = it) }
         pick(MatrixArtStyle::background, choices = colorChoices) { copy(background = it) }
-    },
-    artSpec(name = "Retro Grid", defaults = RetroGridArtStyles.Default::resolve, create = ::RetroGridArt) {
-        float(RetroGridArtStyle::horizon, range = 0.1f..0.8f) { copy(horizon = it) }
-        dp(RetroGridArtStyle::cell, range = 40f..250f) { copy(cell = it) }
-        float(RetroGridArtStyle::depth, range = 0f..1f) { copy(depth = it) }
-        dp(RetroGridArtStyle::lineWidth, range = 0f..4f) { copy(lineWidth = it) }
-        float(RetroGridArtStyle::lineAlpha, range = 0f..1f) { copy(lineAlpha = it) }
-        float(RetroGridArtStyle::fade, range = 0f..1f) { copy(fade = it) }
-        int(RetroGridArtStyle::maxRows, range = 8..96) { copy(maxRows = it) }
-        duration(RetroGridArtStyle::period, range = 0.8f..15f) { copy(period = it) }
-        float(RetroGridArtStyle::glowHeight, range = 0f..1f) { copy(glowHeight = it) }
-        float(RetroGridArtStyle::glowAlpha, range = 0f..1f) { copy(glowAlpha = it) }
-        int(RetroGridArtStyle::pulses, range = 0..8) { copy(pulses = it) }
-        float(RetroGridArtStyle::pulseLength, range = 0f..1f) { copy(pulseLength = it) }
-        dp(RetroGridArtStyle::pulseWidth, range = 0f..6f) { copy(pulseWidth = it) }
-        float(RetroGridArtStyle::pulseAlpha, range = 0f..1f) { copy(pulseAlpha = it) }
-        duration(RetroGridArtStyle::pulsePeriod, range = 1.5f..20f) { copy(pulsePeriod = it) }
-        int(RetroGridArtStyle::salt, range = 0..99) { copy(salt = it) }
-        pick(RetroGridArtStyle::line, choices = colorChoices) { copy(line = it) }
-        pick(RetroGridArtStyle::colors, choices = colorListChoices) { copy(colors = it) }
-        pick(RetroGridArtStyle::glow, choices = colorChoices) { copy(glow = it) }
-        pick(RetroGridArtStyle::background, choices = colorChoices) { copy(background = it) }
     },
 )

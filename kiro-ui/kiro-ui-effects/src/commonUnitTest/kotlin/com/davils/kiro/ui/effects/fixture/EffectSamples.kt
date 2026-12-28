@@ -20,12 +20,9 @@ import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.effects.animatedbeam.AnimatedBeamStyles
 import com.davils.kiro.ui.effects.animatedcursor.AnimatedCursorStyles
-import com.davils.kiro.ui.effects.animatedtooltip.AnimatedTooltipStyles
 import com.davils.kiro.ui.effects.cursor.CursorStyles
 import com.davils.kiro.ui.effects.hello.HelloEffectStyles
 import com.davils.kiro.ui.effects.marquee.MarqueeStyles
-import com.davils.kiro.ui.effects.motionhighlight.MotionHighlightStyles
-import com.davils.kiro.ui.effects.pixelimage.PixelImageStyles
 import com.davils.kiro.ui.effects.testimonials.AnimatedTestimonialsStyles
 import com.davils.kiro.ui.effects.ticker.TickerStyles
 import com.davils.kiro.ui.effects.tiltcard.TiltCardStyles
@@ -47,18 +44,10 @@ private fun scrollingSamples(theme: Theme): List<ValueSample> {
 }
 
 private fun pointingSamples(theme: Theme): List<ValueSample> {
-    val highlight = MotionHighlightStyles.Default.resolve(theme)
     val beam = AnimatedBeamStyles.Default.resolve(theme)
     val cursor = AnimatedCursorStyles.Default.resolve(theme)
     val pointer = CursorStyles.Default.resolve(theme)
-    val tooltip = AnimatedTooltipStyles.Default.resolve(theme)
     return listOf(
-        ValueSample(
-            name = "MotionHighlightStyle",
-            value = highlight,
-            copy = highlight.copy(),
-            changed = highlight.copy(radius = 1.dp),
-        ),
         ValueSample(name = "AnimatedBeamStyle", value = beam, copy = beam.copy(), changed = beam.copy(length = 1f)),
         ValueSample(
             name = "AnimatedCursorStyle",
@@ -67,19 +56,12 @@ private fun pointingSamples(theme: Theme): List<ValueSample> {
             changed = cursor.copy(pointerSize = 1.dp),
         ),
         ValueSample(name = "CursorStyle", value = pointer, copy = pointer.copy(), changed = pointer.copy(gap = 1.dp)),
-        ValueSample(
-            name = "AnimatedTooltipStyle",
-            value = tooltip,
-            copy = tooltip.copy(),
-            changed = tooltip.copy(lean = 1f),
-        ),
     )
 }
 
 private fun revealingSamples(theme: Theme): List<ValueSample> {
     val testimonials = AnimatedTestimonialsStyles.Default.resolve(theme)
     val hello = HelloEffectStyles.Default.resolve(theme)
-    val pixels = PixelImageStyles.Default.resolve(theme)
     return listOf(
         ValueSample(
             name = "AnimatedTestimonialsStyle",
@@ -88,7 +70,6 @@ private fun revealingSamples(theme: Theme): List<ValueSample> {
             changed = testimonials.copy(gap = 1.dp),
         ),
         ValueSample(name = "HelloEffectStyle", value = hello, copy = hello.copy(), changed = hello.copy(height = 1.dp)),
-        ValueSample(name = "PixelImageStyle", value = pixels, copy = pixels.copy(), changed = pixels.copy(rows = 1)),
     )
 }
 

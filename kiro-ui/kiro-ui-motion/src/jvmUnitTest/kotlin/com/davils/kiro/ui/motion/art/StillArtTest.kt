@@ -29,12 +29,10 @@ import com.davils.kiro.ui.motion.art.field.defaultRidgeArtStyle
 import com.davils.kiro.ui.motion.art.field.defaultVoronoiArtStyle
 import com.davils.kiro.ui.motion.art.gradient.GradientArt
 import com.davils.kiro.ui.motion.art.gradient.defaultGradientArtStyle
-import com.davils.kiro.ui.motion.art.particle.BokehArt
 import com.davils.kiro.ui.motion.art.particle.FlowFieldArt
 import com.davils.kiro.ui.motion.art.particle.MeteorsArt
 import com.davils.kiro.ui.motion.art.particle.ParticlesArt
 import com.davils.kiro.ui.motion.art.particle.StarfieldArt
-import com.davils.kiro.ui.motion.art.particle.defaultBokehArtStyle
 import com.davils.kiro.ui.motion.art.particle.defaultFlowFieldArtStyle
 import com.davils.kiro.ui.motion.art.particle.defaultMeteorsArtStyle
 import com.davils.kiro.ui.motion.art.particle.defaultParticlesArtStyle
@@ -55,7 +53,6 @@ private val still: List<Art> = listOf(
     RidgeArt(defaultRidgeArtStyle(theme).copy(period = never, evolution = never)),
     VoronoiArt(defaultVoronoiArtStyle(theme).copy(period = never)),
     GradientArt(defaultGradientArtStyle(theme).copy(rotation = never, orbitPeriod = never)),
-    BokehArt(defaultBokehArtStyle(theme).copy(period = never, breathePeriod = never)),
     FlowFieldArt(defaultFlowFieldArtStyle(theme).copy(evolution = never, life = never)),
     MeteorsArt(defaultMeteorsArtStyle(theme).copy(period = never)),
     ParticlesArt(defaultParticlesArtStyle(theme).copy(period = never, twinklePeriod = never)),
@@ -71,11 +68,9 @@ class StillArtTest : FunSpec({
         }
     }
 
-    test("draws no meteor and no light when none is asked for") {
+    test("draws no meteor when none is asked for") {
         val stars = defaultMeteorsArtStyle(theme).copy(count = 0)
-        val lights = defaultBokehArtStyle(theme).copy(count = 0)
 
         MeteorsArt(stars).print(Render(time = later)) shouldBe MeteorsArt(stars).print()
-        BokehArt(lights).print(Render(time = later)) shouldBe BokehArt(lights).print()
     }
 })

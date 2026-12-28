@@ -14,12 +14,6 @@
 # limitations under the License.
 #
 
-comparison:
-  # The spoken label of the divider between the two contents of a comparison.
-  label: Divider between before and after
-  # The spoken position of the divider: how much of the width shows the first content.
-  value: 'Before: {$percent :integer} %'
-
 imageCropper:
   # The spoken label of the crop rectangle of an image cropper.
   label: Crop area

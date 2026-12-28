@@ -6,18 +6,6 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kiro-ui-effects>
-final enum class com.davils.kiro.ui.effects.pixelimage/PixelOrder : kotlin/Enum<com.davils.kiro.ui.effects.pixelimage/PixelOrder> { // com.davils.kiro.ui.effects.pixelimage/PixelOrder|null[0]
-    enum entry Columns // com.davils.kiro.ui.effects.pixelimage/PixelOrder.Columns|null[0]
-    enum entry Random // com.davils.kiro.ui.effects.pixelimage/PixelOrder.Random|null[0]
-    enum entry Rows // com.davils.kiro.ui.effects.pixelimage/PixelOrder.Rows|null[0]
-
-    final val entries // com.davils.kiro.ui.effects.pixelimage/PixelOrder.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kiro.ui.effects.pixelimage/PixelOrder> // com.davils.kiro.ui.effects.pixelimage/PixelOrder.entries.<get-entries>|<get-entries>#static(){}[0]
-
-    final fun valueOf(kotlin/String): com.davils.kiro.ui.effects.pixelimage/PixelOrder // com.davils.kiro.ui.effects.pixelimage/PixelOrder.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<com.davils.kiro.ui.effects.pixelimage/PixelOrder> // com.davils.kiro.ui.effects.pixelimage/PixelOrder.values|values#static(){}[0]
-}
-
 final enum class com.davils.kiro.ui.effects.ticker/TickerTrend : kotlin/Enum<com.davils.kiro.ui.effects.ticker/TickerTrend> { // com.davils.kiro.ui.effects.ticker/TickerTrend|null[0]
     enum entry Falling // com.davils.kiro.ui.effects.ticker/TickerTrend.Falling|null[0]
     enum entry Rising // com.davils.kiro.ui.effects.ticker/TickerTrend.Rising|null[0]
@@ -48,15 +36,6 @@ abstract fun interface com.davils.kiro.ui.effects.animatedcursor/AnimatedCursorS
     }
 }
 
-abstract fun interface com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyles { // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyles|null[0]
-    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
-
-    final object Companion { // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyles.Companion|null[0]
-        final val Default // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyles.Companion.Default|{}Default[0]
-            final fun <get-Default>(): com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyles // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
-    }
-}
-
 abstract fun interface com.davils.kiro.ui.effects.cursor/CursorStyles { // com.davils.kiro.ui.effects.cursor/CursorStyles|null[0]
     abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.effects.cursor/CursorStyle // com.davils.kiro.ui.effects.cursor/CursorStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
 
@@ -81,24 +60,6 @@ abstract fun interface com.davils.kiro.ui.effects.marquee/MarqueeStyles { // com
     final object Companion { // com.davils.kiro.ui.effects.marquee/MarqueeStyles.Companion|null[0]
         final val Default // com.davils.kiro.ui.effects.marquee/MarqueeStyles.Companion.Default|{}Default[0]
             final fun <get-Default>(): com.davils.kiro.ui.effects.marquee/MarqueeStyles // com.davils.kiro.ui.effects.marquee/MarqueeStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
-    }
-}
-
-abstract fun interface com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyles { // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyles|null[0]
-    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
-
-    final object Companion { // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyles.Companion|null[0]
-        final val Default // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyles.Companion.Default|{}Default[0]
-            final fun <get-Default>(): com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyles // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
-    }
-}
-
-abstract fun interface com.davils.kiro.ui.effects.pixelimage/PixelImageStyles { // com.davils.kiro.ui.effects.pixelimage/PixelImageStyles|null[0]
-    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.effects.pixelimage/PixelImageStyle // com.davils.kiro.ui.effects.pixelimage/PixelImageStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
-
-    final object Companion { // com.davils.kiro.ui.effects.pixelimage/PixelImageStyles.Companion|null[0]
-        final val Default // com.davils.kiro.ui.effects.pixelimage/PixelImageStyles.Companion.Default|{}Default[0]
-            final fun <get-Default>(): com.davils.kiro.ui.effects.pixelimage/PixelImageStyles // com.davils.kiro.ui.effects.pixelimage/PixelImageStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
     }
 }
 
@@ -145,10 +106,6 @@ abstract fun interface com.davils.kiro.ui.effects.tiltpin/TiltPinStyles { // com
         final val Default // com.davils.kiro.ui.effects.tiltpin/TiltPinStyles.Companion.Default|{}Default[0]
             final fun <get-Default>(): com.davils.kiro.ui.effects.tiltpin/TiltPinStyles // com.davils.kiro.ui.effects.tiltpin/TiltPinStyles.Companion.Default.<get-Default>|<get-Default>(){}[0]
     }
-}
-
-abstract interface com.davils.kiro.ui.effects.motionhighlight/MotionHighlightScope { // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightScope|null[0]
-    abstract fun (androidx.compose.ui/Modifier).highlightItem(kotlin/Int): androidx.compose.ui/Modifier // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightScope.highlightItem|highlightItem@androidx.compose.ui.Modifier(kotlin.Int){}[0]
 }
 
 abstract interface com.davils.kiro.ui.effects.tiltcard/TiltCardScope : com.davils.kiro.ui.components.card/CardScope { // com.davils.kiro.ui.effects.tiltcard/TiltCardScope|null[0]
@@ -241,56 +198,6 @@ final class com.davils.kiro.ui.effects.animatedcursor/CursorStop { // com.davils
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.animatedcursor/CursorStop.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.animatedcursor/CursorStop.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.effects.animatedcursor/CursorStop.toString|toString(){}[0]
-}
-
-final class com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle { // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle|null[0]
-    constructor <init>(androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Shape, androidx.compose.foundation.layout/PaddingValues, androidx.compose.ui.text/TextStyle, androidx.compose.ui.text/TextStyle, kotlin/Float, kotlin/Float, androidx.compose.ui.unit/Dp, androidx.compose.animation.core/AnimationSpec<kotlin/Float>, kotlin/Function2<kotlin/String, kotlin/String, kotlin/String>) // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.<init>|<init>(androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Shape;androidx.compose.foundation.layout.PaddingValues;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;kotlin.Float;kotlin.Float;androidx.compose.ui.unit.Dp;androidx.compose.animation.core.AnimationSpec<kotlin.Float>;kotlin.Function2<kotlin.String,kotlin.String,kotlin.String>){}[0]
-
-    final val descriptionStyle // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.descriptionStyle|{}descriptionStyle[0]
-        final fun <get-descriptionStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.descriptionStyle.<get-descriptionStyle>|<get-descriptionStyle>(){}[0]
-    final val entrance // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.entrance|{}entrance[0]
-        final fun <get-entrance>(): androidx.compose.animation.core/AnimationSpec<kotlin/Float> // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.entrance.<get-entrance>|<get-entrance>(){}[0]
-    final val gap // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.gap|{}gap[0]
-        final fun <get-gap>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.gap.<get-gap>|<get-gap>(){}[0]
-    final val initialScale // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.initialScale|{}initialScale[0]
-        final fun <get-initialScale>(): kotlin/Float // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.initialScale.<get-initialScale>|<get-initialScale>(){}[0]
-    final val lean // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.lean|{}lean[0]
-        final fun <get-lean>(): kotlin/Float // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.lean.<get-lean>|<get-lean>(){}[0]
-    final val nameStyle // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.nameStyle|{}nameStyle[0]
-        final fun <get-nameStyle>(): androidx.compose.ui.text/TextStyle // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.nameStyle.<get-nameStyle>|<get-nameStyle>(){}[0]
-    final val person // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.person|{}person[0]
-        final fun <get-person>(): kotlin/Function2<kotlin/String, kotlin/String, kotlin/String> // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.person.<get-person>|<get-person>(){}[0]
-    final val rise // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.rise|{}rise[0]
-        final fun <get-rise>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.rise.<get-rise>|<get-rise>(){}[0]
-    final val tagColor // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.tagColor|{}tagColor[0]
-        final fun <get-tagColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.tagColor.<get-tagColor>|<get-tagColor>(){}[0]
-    final val tagContentColor // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.tagContentColor|{}tagContentColor[0]
-        final fun <get-tagContentColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.tagContentColor.<get-tagContentColor>|<get-tagContentColor>(){}[0]
-    final val tagPadding // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.tagPadding|{}tagPadding[0]
-        final fun <get-tagPadding>(): androidx.compose.foundation.layout/PaddingValues // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.tagPadding.<get-tagPadding>|<get-tagPadding>(){}[0]
-    final val tagShape // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.tagShape|{}tagShape[0]
-        final fun <get-tagShape>(): androidx.compose.ui.graphics/Shape // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.tagShape.<get-tagShape>|<get-tagShape>(){}[0]
-
-    final fun copy(androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Shape = ..., androidx.compose.foundation.layout/PaddingValues = ..., androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.text/TextStyle = ..., kotlin/Float = ..., kotlin/Float = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.animation.core/AnimationSpec<kotlin/Float> = ..., kotlin/Function2<kotlin/String, kotlin/String, kotlin/String> = ...): com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.copy|copy(androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Shape;androidx.compose.foundation.layout.PaddingValues;androidx.compose.ui.text.TextStyle;androidx.compose.ui.text.TextStyle;kotlin.Float;kotlin.Float;androidx.compose.ui.unit.Dp;androidx.compose.animation.core.AnimationSpec<kotlin.Float>;kotlin.Function2<kotlin.String,kotlin.String,kotlin.String>){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle.toString|toString(){}[0]
-}
-
-final class com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson { // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson|null[0]
-    constructor <init>(kotlin/String, kotlin/String, androidx.compose.ui.graphics.painter/Painter? = ...) // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.<init>|<init>(kotlin.String;kotlin.String;androidx.compose.ui.graphics.painter.Painter?){}[0]
-
-    final val description // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.description|{}description[0]
-        final fun <get-description>(): kotlin/String // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.description.<get-description>|<get-description>(){}[0]
-    final val name // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.name|{}name[0]
-        final fun <get-name>(): kotlin/String // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.name.<get-name>|<get-name>(){}[0]
-    final val picture // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.picture|{}picture[0]
-        final fun <get-picture>(): androidx.compose.ui.graphics.painter/Painter? // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.picture.<get-picture>|<get-picture>(){}[0]
-
-    final fun copy(kotlin/String = ..., kotlin/String = ..., androidx.compose.ui.graphics.painter/Painter? = ...): com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.copy|copy(kotlin.String;kotlin.String;androidx.compose.ui.graphics.painter.Painter?){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.ui.effects.cursor/CursorStyle { // com.davils.kiro.ui.effects.cursor/CursorStyle|null[0]
@@ -404,52 +311,6 @@ final class com.davils.kiro.ui.effects.marquee/MarqueeStyle { // com.davils.kiro
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.marquee/MarqueeStyle.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.marquee/MarqueeStyle.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.effects.marquee/MarqueeStyle.toString|toString(){}[0]
-}
-
-final class com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle { // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle|null[0]
-    constructor <init>(androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, com.davils.kiro.ui.core.style/Border, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, androidx.compose.animation.core/AnimationSpec<androidx.compose.ui.geometry/Rect>) // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.geometry.Rect>){}[0]
-
-    final val border // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.border|{}border[0]
-        final fun <get-border>(): com.davils.kiro.ui.core.style/Border // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.border.<get-border>|<get-border>(){}[0]
-    final val color // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.color|{}color[0]
-        final fun <get-color>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.color.<get-color>|<get-color>(){}[0]
-    final val movement // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.movement|{}movement[0]
-        final fun <get-movement>(): androidx.compose.animation.core/AnimationSpec<androidx.compose.ui.geometry/Rect> // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.movement.<get-movement>|<get-movement>(){}[0]
-    final val radius // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.radius|{}radius[0]
-        final fun <get-radius>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.radius.<get-radius>|<get-radius>(){}[0]
-    final val ringColor // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.ringColor|{}ringColor[0]
-        final fun <get-ringColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.ringColor.<get-ringColor>|<get-ringColor>(){}[0]
-    final val ringWidth // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.ringWidth|{}ringWidth[0]
-        final fun <get-ringWidth>(): androidx.compose.ui.unit/Dp // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.ringWidth.<get-ringWidth>|<get-ringWidth>(){}[0]
-
-    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., com.davils.kiro.ui.core.style/Border = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.animation.core/AnimationSpec<androidx.compose.ui.geometry/Rect> = ...): com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;com.davils.kiro.ui.core.style.Border;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.geometry.Rect>){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle.toString|toString(){}[0]
-}
-
-final class com.davils.kiro.ui.effects.pixelimage/PixelImageStyle { // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle|null[0]
-    constructor <init>(kotlin/Int, kotlin/Int, com.davils.kiro.ui.effects.pixelimage/PixelOrder, kotlin/Int, androidx.compose.ui.graphics/Color, kotlin.time/Duration, androidx.compose.animation.core/Easing) // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.<init>|<init>(kotlin.Int;kotlin.Int;com.davils.kiro.ui.effects.pixelimage.PixelOrder;kotlin.Int;androidx.compose.ui.graphics.Color;kotlin.time.Duration;androidx.compose.animation.core.Easing){}[0]
-
-    final val columns // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.columns|{}columns[0]
-        final fun <get-columns>(): kotlin/Int // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.columns.<get-columns>|<get-columns>(){}[0]
-    final val coverColor // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.coverColor|{}coverColor[0]
-        final fun <get-coverColor>(): androidx.compose.ui.graphics/Color // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.coverColor.<get-coverColor>|<get-coverColor>(){}[0]
-    final val duration // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.duration|{}duration[0]
-        final fun <get-duration>(): kotlin.time/Duration // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.duration.<get-duration>|<get-duration>(){}[0]
-    final val easing // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.easing|{}easing[0]
-        final fun <get-easing>(): androidx.compose.animation.core/Easing // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.easing.<get-easing>|<get-easing>(){}[0]
-    final val order // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.order|{}order[0]
-        final fun <get-order>(): com.davils.kiro.ui.effects.pixelimage/PixelOrder // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.order.<get-order>|<get-order>(){}[0]
-    final val rows // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.rows|{}rows[0]
-        final fun <get-rows>(): kotlin/Int // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.rows.<get-rows>|<get-rows>(){}[0]
-    final val seed // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.seed|{}seed[0]
-        final fun <get-seed>(): kotlin/Int // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.seed.<get-seed>|<get-seed>(){}[0]
-
-    final fun copy(kotlin/Int = ..., kotlin/Int = ..., com.davils.kiro.ui.effects.pixelimage/PixelOrder = ..., kotlin/Int = ..., androidx.compose.ui.graphics/Color = ..., kotlin.time/Duration = ..., androidx.compose.animation.core/Easing = ...): com.davils.kiro.ui.effects.pixelimage/PixelImageStyle // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.copy|copy(kotlin.Int;kotlin.Int;com.davils.kiro.ui.effects.pixelimage.PixelOrder;kotlin.Int;androidx.compose.ui.graphics.Color;kotlin.time.Duration;androidx.compose.animation.core.Easing){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // com.davils.kiro.ui.effects.pixelimage/PixelImageStyle.toString|toString(){}[0]
 }
 
 final class com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyle { // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyle|null[0]
@@ -671,10 +532,6 @@ final val com.davils.kiro.ui.effects.animatedcursor/AnimatedCursorStyleKey // co
     final fun <get-AnimatedCursorStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.animatedcursor/AnimatedCursorStyles> // com.davils.kiro.ui.effects.animatedcursor/AnimatedCursorStyleKey.<get-AnimatedCursorStyleKey>|<get-AnimatedCursorStyleKey>(){}[0]
 final val com.davils.kiro.ui.effects.animatedcursor/com_davils_kiro_ui_effects_animatedcursor_AnimatedCursorStyle$stableprop // com.davils.kiro.ui.effects.animatedcursor/com_davils_kiro_ui_effects_animatedcursor_AnimatedCursorStyle$stableprop|#static{}com_davils_kiro_ui_effects_animatedcursor_AnimatedCursorStyle$stableprop[0]
 final val com.davils.kiro.ui.effects.animatedcursor/com_davils_kiro_ui_effects_animatedcursor_CursorStop$stableprop // com.davils.kiro.ui.effects.animatedcursor/com_davils_kiro_ui_effects_animatedcursor_CursorStop$stableprop|#static{}com_davils_kiro_ui_effects_animatedcursor_CursorStop$stableprop[0]
-final val com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyleKey // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyleKey|{}AnimatedTooltipStyleKey[0]
-    final fun <get-AnimatedTooltipStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyles> // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyleKey.<get-AnimatedTooltipStyleKey>|<get-AnimatedTooltipStyleKey>(){}[0]
-final val com.davils.kiro.ui.effects.animatedtooltip/com_davils_kiro_ui_effects_animatedtooltip_AnimatedTooltipStyle$stableprop // com.davils.kiro.ui.effects.animatedtooltip/com_davils_kiro_ui_effects_animatedtooltip_AnimatedTooltipStyle$stableprop|#static{}com_davils_kiro_ui_effects_animatedtooltip_AnimatedTooltipStyle$stableprop[0]
-final val com.davils.kiro.ui.effects.animatedtooltip/com_davils_kiro_ui_effects_animatedtooltip_TooltipPerson$stableprop // com.davils.kiro.ui.effects.animatedtooltip/com_davils_kiro_ui_effects_animatedtooltip_TooltipPerson$stableprop|#static{}com_davils_kiro_ui_effects_animatedtooltip_TooltipPerson$stableprop[0]
 final val com.davils.kiro.ui.effects.cursor/CursorStyleKey // com.davils.kiro.ui.effects.cursor/CursorStyleKey|{}CursorStyleKey[0]
     final fun <get-CursorStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.cursor/CursorStyles> // com.davils.kiro.ui.effects.cursor/CursorStyleKey.<get-CursorStyleKey>|<get-CursorStyleKey>(){}[0]
 final val com.davils.kiro.ui.effects.cursor/com_davils_kiro_ui_effects_cursor_CursorStyle$stableprop // com.davils.kiro.ui.effects.cursor/com_davils_kiro_ui_effects_cursor_CursorStyle$stableprop|#static{}com_davils_kiro_ui_effects_cursor_CursorStyle$stableprop[0]
@@ -685,17 +542,10 @@ final val com.davils.kiro.ui.effects.hello/com_davils_kiro_ui_effects_hello_Hell
 final val com.davils.kiro.ui.effects.marquee/MarqueeStyleKey // com.davils.kiro.ui.effects.marquee/MarqueeStyleKey|{}MarqueeStyleKey[0]
     final fun <get-MarqueeStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.marquee/MarqueeStyles> // com.davils.kiro.ui.effects.marquee/MarqueeStyleKey.<get-MarqueeStyleKey>|<get-MarqueeStyleKey>(){}[0]
 final val com.davils.kiro.ui.effects.marquee/com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop // com.davils.kiro.ui.effects.marquee/com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop|#static{}com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop[0]
-final val com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyleKey // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyleKey|{}MotionHighlightStyleKey[0]
-    final fun <get-MotionHighlightStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyles> // com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyleKey.<get-MotionHighlightStyleKey>|<get-MotionHighlightStyleKey>(){}[0]
-final val com.davils.kiro.ui.effects.motionhighlight/com_davils_kiro_ui_effects_motionhighlight_MotionHighlightStyle$stableprop // com.davils.kiro.ui.effects.motionhighlight/com_davils_kiro_ui_effects_motionhighlight_MotionHighlightStyle$stableprop|#static{}com_davils_kiro_ui_effects_motionhighlight_MotionHighlightStyle$stableprop[0]
-final val com.davils.kiro.ui.effects.pixelimage/PixelImageStyleKey // com.davils.kiro.ui.effects.pixelimage/PixelImageStyleKey|{}PixelImageStyleKey[0]
-    final fun <get-PixelImageStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.pixelimage/PixelImageStyles> // com.davils.kiro.ui.effects.pixelimage/PixelImageStyleKey.<get-PixelImageStyleKey>|<get-PixelImageStyleKey>(){}[0]
-final val com.davils.kiro.ui.effects.pixelimage/com_davils_kiro_ui_effects_pixelimage_PixelImageStyle$stableprop // com.davils.kiro.ui.effects.pixelimage/com_davils_kiro_ui_effects_pixelimage_PixelImageStyle$stableprop|#static{}com_davils_kiro_ui_effects_pixelimage_PixelImageStyle$stableprop[0]
 final val com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyleKey // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyleKey|{}AnimatedTestimonialsStyleKey[0]
     final fun <get-AnimatedTestimonialsStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyles> // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyleKey.<get-AnimatedTestimonialsStyleKey>|<get-AnimatedTestimonialsStyleKey>(){}[0]
 final val com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop // com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop|#static{}com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop[0]
 final val com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_Testimonial$stableprop // com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_Testimonial$stableprop|#static{}com_davils_kiro_ui_effects_testimonials_Testimonial$stableprop[0]
-final val com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_AnimatedTooltip$stableprop // com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_AnimatedTooltip$stableprop|#static{}com_davils_kiro_ui_effects_texts_EffectsTexts_AnimatedTooltip$stableprop[0]
 final val com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Hello$stableprop // com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Hello$stableprop|#static{}com_davils_kiro_ui_effects_texts_EffectsTexts_Hello$stableprop[0]
 final val com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Testimonials$stableprop // com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Testimonials$stableprop|#static{}com_davils_kiro_ui_effects_texts_EffectsTexts_Testimonials$stableprop[0]
 final val com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Ticker$stableprop // com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Ticker$stableprop|#static{}com_davils_kiro_ui_effects_texts_EffectsTexts_Ticker$stableprop[0]
@@ -723,10 +573,6 @@ final fun com.davils.kiro.ui.effects.animatedcursor/AnimatedCursor(kotlin.collec
 final fun com.davils.kiro.ui.effects.animatedcursor/animatedCursorStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.animatedcursor/AnimatedCursorStyle // com.davils.kiro.ui.effects.animatedcursor/animatedCursorStyle|animatedCursorStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.animatedcursor/com_davils_kiro_ui_effects_animatedcursor_AnimatedCursorStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.animatedcursor/com_davils_kiro_ui_effects_animatedcursor_AnimatedCursorStyle$stableprop_getter|com_davils_kiro_ui_effects_animatedcursor_AnimatedCursorStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.effects.animatedcursor/com_davils_kiro_ui_effects_animatedcursor_CursorStop$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.animatedcursor/com_davils_kiro_ui_effects_animatedcursor_CursorStop$stableprop_getter|com_davils_kiro_ui_effects_animatedcursor_CursorStop$stableprop_getter(){}[0]
-final fun com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltip(kotlin.collections/List<com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.avatar/AvatarSize?, com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle?, kotlin/Function3<com.davils.kiro.ui.effects.animatedtooltip/TooltipPerson, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltip|AnimatedTooltip(kotlin.collections.List<com.davils.kiro.ui.effects.animatedtooltip.TooltipPerson>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.avatar.AvatarSize?;com.davils.kiro.ui.effects.animatedtooltip.AnimatedTooltipStyle?;kotlin.Function3<com.davils.kiro.ui.effects.animatedtooltip.TooltipPerson,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.effects.animatedtooltip/animatedTooltipStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.animatedtooltip/AnimatedTooltipStyle // com.davils.kiro.ui.effects.animatedtooltip/animatedTooltipStyle|animatedTooltipStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.effects.animatedtooltip/com_davils_kiro_ui_effects_animatedtooltip_AnimatedTooltipStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.animatedtooltip/com_davils_kiro_ui_effects_animatedtooltip_AnimatedTooltipStyle$stableprop_getter|com_davils_kiro_ui_effects_animatedtooltip_AnimatedTooltipStyle$stableprop_getter(){}[0]
-final fun com.davils.kiro.ui.effects.animatedtooltip/com_davils_kiro_ui_effects_animatedtooltip_TooltipPerson$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.animatedtooltip/com_davils_kiro_ui_effects_animatedtooltip_TooltipPerson$stableprop_getter|com_davils_kiro_ui_effects_animatedtooltip_TooltipPerson$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.effects.cursor/Cursor(androidx.compose.ui/Modifier?, kotlin/String?, kotlin/String?, kotlin/Boolean, com.davils.kiro.ui.effects.cursor/CursorStyle?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.effects.cursor/Cursor|Cursor(androidx.compose.ui.Modifier?;kotlin.String?;kotlin.String?;kotlin.Boolean;com.davils.kiro.ui.effects.cursor.CursorStyle?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.cursor/com_davils_kiro_ui_effects_cursor_CursorStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.cursor/com_davils_kiro_ui_effects_cursor_CursorStyle$stableprop_getter|com_davils_kiro_ui_effects_cursor_CursorStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.effects.cursor/cursorStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.cursor/CursorStyle // com.davils.kiro.ui.effects.cursor/cursorStyle|cursorStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
@@ -737,17 +583,10 @@ final fun com.davils.kiro.ui.effects.hello/helloEffectStyle(androidx.compose.run
 final fun com.davils.kiro.ui.effects.marquee/Marquee(androidx.compose.ui/Modifier?, com.davils.kiro.ui.components/Orientation?, kotlin/Boolean, com.davils.kiro.ui.effects/EffectPlayback?, com.davils.kiro.ui.effects.marquee/MarqueeStyle?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.effects.marquee/Marquee|Marquee(androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.Orientation?;kotlin.Boolean;com.davils.kiro.ui.effects.EffectPlayback?;com.davils.kiro.ui.effects.marquee.MarqueeStyle?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.marquee/com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.marquee/com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop_getter|com_davils_kiro_ui_effects_marquee_MarqueeStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.effects.marquee/marqueeStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.marquee/MarqueeStyle // com.davils.kiro.ui.effects.marquee/marqueeStyle|marqueeStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.effects.motionhighlight/MotionHighlight(androidx.compose.ui/Modifier?, kotlin/Int?, com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle?, kotlin/Function3<com.davils.kiro.ui.effects.motionhighlight/MotionHighlightScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.effects.motionhighlight/MotionHighlight|MotionHighlight(androidx.compose.ui.Modifier?;kotlin.Int?;com.davils.kiro.ui.effects.motionhighlight.MotionHighlightStyle?;kotlin.Function3<com.davils.kiro.ui.effects.motionhighlight.MotionHighlightScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.effects.motionhighlight/com_davils_kiro_ui_effects_motionhighlight_MotionHighlightStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.motionhighlight/com_davils_kiro_ui_effects_motionhighlight_MotionHighlightStyle$stableprop_getter|com_davils_kiro_ui_effects_motionhighlight_MotionHighlightStyle$stableprop_getter(){}[0]
-final fun com.davils.kiro.ui.effects.motionhighlight/motionHighlightStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.motionhighlight/MotionHighlightStyle // com.davils.kiro.ui.effects.motionhighlight/motionHighlightStyle|motionHighlightStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.effects.pixelimage/PixelImage(androidx.compose.ui.graphics.painter/Painter, kotlin/String?, androidx.compose.ui/Modifier?, androidx.compose.ui.layout/ContentScale?, com.davils.kiro.ui.effects/EffectPlayback?, com.davils.kiro.ui.effects.pixelimage/PixelImageStyle?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.effects.pixelimage/PixelImage|PixelImage(androidx.compose.ui.graphics.painter.Painter;kotlin.String?;androidx.compose.ui.Modifier?;androidx.compose.ui.layout.ContentScale?;com.davils.kiro.ui.effects.EffectPlayback?;com.davils.kiro.ui.effects.pixelimage.PixelImageStyle?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.effects.pixelimage/com_davils_kiro_ui_effects_pixelimage_PixelImageStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.pixelimage/com_davils_kiro_ui_effects_pixelimage_PixelImageStyle$stableprop_getter|com_davils_kiro_ui_effects_pixelimage_PixelImageStyle$stableprop_getter(){}[0]
-final fun com.davils.kiro.ui.effects.pixelimage/pixelImageStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.pixelimage/PixelImageStyle // com.davils.kiro.ui.effects.pixelimage/pixelImageStyle|pixelImageStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.testimonials/AnimatedTestimonials(kotlin.collections/List<com.davils.kiro.ui.effects.testimonials/Testimonial>, androidx.compose.ui/Modifier?, com.davils.kiro.ui.effects/EffectPlayback?, com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyle?, kotlin/Function3<com.davils.kiro.ui.effects.testimonials/Testimonial, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.effects.testimonials/AnimatedTestimonials|AnimatedTestimonials(kotlin.collections.List<com.davils.kiro.ui.effects.testimonials.Testimonial>;androidx.compose.ui.Modifier?;com.davils.kiro.ui.effects.EffectPlayback?;com.davils.kiro.ui.effects.testimonials.AnimatedTestimonialsStyle?;kotlin.Function3<com.davils.kiro.ui.effects.testimonials.Testimonial,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.testimonials/animatedTestimonialsStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.effects.testimonials/AnimatedTestimonialsStyle // com.davils.kiro.ui.effects.testimonials/animatedTestimonialsStyle|animatedTestimonialsStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop_getter|com_davils_kiro_ui_effects_testimonials_AnimatedTestimonialsStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_Testimonial$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.testimonials/com_davils_kiro_ui_effects_testimonials_Testimonial$stableprop_getter|com_davils_kiro_ui_effects_testimonials_Testimonial$stableprop_getter(){}[0]
-final fun com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_AnimatedTooltip$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_AnimatedTooltip$stableprop_getter|com_davils_kiro_ui_effects_texts_EffectsTexts_AnimatedTooltip$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Hello$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Hello$stableprop_getter|com_davils_kiro_ui_effects_texts_EffectsTexts_Hello$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Testimonials$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Testimonials$stableprop_getter|com_davils_kiro_ui_effects_texts_EffectsTexts_Testimonials$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Ticker$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.effects.texts/com_davils_kiro_ui_effects_texts_EffectsTexts_Ticker$stableprop_getter|com_davils_kiro_ui_effects_texts_EffectsTexts_Ticker$stableprop_getter(){}[0]

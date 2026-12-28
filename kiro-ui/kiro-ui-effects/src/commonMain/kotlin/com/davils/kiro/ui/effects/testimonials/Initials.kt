@@ -14,15 +14,11 @@
  * limitations under the License.
  */
 
-package com.davils.kiro.ui.audio.timeline
+package com.davils.kiro.ui.effects.testimonials
 
-import kotlin.jvm.JvmInline
+private const val WORDS: Int = 2
 
-/**
- * Identifies a [TrackLane] within a [TimelineState].
- *
- * @property value the identifier, unique within one timeline.
- * @since 1.0.0
- */
-@JvmInline
-public value class TrackLaneId(public val value: String)
+internal fun initialsOf(name: String): String {
+    val words = name.split(' ').filter(String::isNotBlank)
+    return words.take(WORDS).joinToString(separator = "") { word -> word.first().uppercase() }
+}

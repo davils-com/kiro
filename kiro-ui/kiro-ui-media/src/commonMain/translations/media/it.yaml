@@ -14,10 +14,6 @@
 # limitations under the License.
 #
 
-comparison:
-  label: Divisore tra prima e dopo
-  value: 'Prima: {$percent :integer} %'
-
 imageCropper:
   label: Area di ritaglio
   value: 'Sinistra {$left :integer} %, alto {$top :integer} %, larghezza {$width :integer} %, altezza {$height :integer} %'

@@ -14,10 +14,6 @@
 # limitations under the License.
 #
 
-comparison:
-  label: Scheidslijn tussen voor en na
-  value: 'Voor: {$percent :integer} %'
-
 imageCropper:
   label: Bijsnijgebied
   value: 'Links {$left :integer} %, boven {$top :integer} %, breedte {$width :integer} %, hoogte {$height :integer} %'

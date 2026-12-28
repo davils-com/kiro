@@ -36,9 +36,7 @@ import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.davils.kiro.ui.audio.controls.AudioScrubber
 import com.davils.kiro.ui.audio.fixture.Themed
-import com.davils.kiro.ui.audio.fixture.peaks
 import com.davils.kiro.ui.audio.fixture.tracks
-import com.davils.kiro.ui.audio.waveform.Waveform
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -46,7 +44,6 @@ import io.kotest.matchers.collections.shouldContainExactly
 private val arrows: List<Key> = listOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
 
 private val controls: Map<String, @Composable (log: (Any) -> Unit) -> Unit> = mapOf(
-    "a waveform" to { log -> Waveform(peaks = peaks, onSeek = log) },
     "a scrubber" to { log -> AudioScrubber(state = AudioPlayerState(queue = tracks), onAction = log) },
 )
 

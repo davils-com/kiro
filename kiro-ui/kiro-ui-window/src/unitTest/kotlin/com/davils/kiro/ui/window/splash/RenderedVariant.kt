@@ -22,12 +22,8 @@ import androidx.compose.ui.unit.DpSize
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.splash.centered.CenteredSplash
 import com.davils.kiro.ui.window.splash.centered.CenteredSplashStyles
-import com.davils.kiro.ui.window.splash.checklist.ChecklistSplash
-import com.davils.kiro.ui.window.splash.checklist.ChecklistSplashStyles
 import com.davils.kiro.ui.window.splash.hero.HeroSplash
 import com.davils.kiro.ui.window.splash.hero.HeroSplashStyles
-import com.davils.kiro.ui.window.splash.minimal.MinimalSplash
-import com.davils.kiro.ui.window.splash.minimal.MinimalSplashStyles
 import com.davils.kiro.ui.window.splash.split.SplitSplash
 import com.davils.kiro.ui.window.splash.split.SplitSplashStyles
 
@@ -47,16 +43,6 @@ internal class RenderedVariant(
                 name = "centered",
                 size = { theme -> CenteredSplashStyles.Default.resolve(theme).size },
                 content = { splash, modifier -> CenteredSplash(splash = splash, modifier = modifier, onRetry = {}) },
-            ),
-            RenderedVariant(
-                name = "checklist",
-                size = { theme -> ChecklistSplashStyles.Default.resolve(theme).size },
-                content = { splash, modifier -> ChecklistSplash(splash = splash, modifier = modifier, onRetry = {}) },
-            ),
-            RenderedVariant(
-                name = "minimal",
-                size = { theme -> MinimalSplashStyles.Default.resolve(theme).size },
-                content = { splash, modifier -> MinimalSplash(splash = splash, modifier = modifier, onRetry = {}) },
             ),
             RenderedVariant(
                 name = "hero",

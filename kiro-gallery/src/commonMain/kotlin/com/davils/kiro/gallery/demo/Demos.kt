@@ -89,41 +89,12 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Aspect Ratio Media", title = "Media with caption") { AspectRatioMediaDemo() },
         ),
     ),
-    GalleryDemo(
-        name = "Audio Player",
-        category = GalleryCategory.Audio,
-        sections = listOf(
-            DemoSection(name = "Audio Player Bar", title = "Bar") { AudioPlayerBarDemo() },
-            DemoSection(name = "Audio Player Card", title = "Card") { AudioPlayerCardDemo() },
-            DemoSection(name = "Audio Player Full", title = "Full view") { AudioPlayerFullDemo() },
-            DemoSection(name = "Audio Player Mini", title = "Mini player") { AudioPlayerMiniDemo() },
-            DemoSection(name = "Audio Playback", title = "With real sound") { AudioPlaybackDemo() },
-            DemoSection(name = "Audio Converter", title = "Conversion to WAV") { AudioConverterDemo() },
-        ),
-    ),
-    GalleryDemo(
-        name = "Audio Timeline",
-        category = GalleryCategory.Audio,
-        sections = listOf(
-            DemoSection(name = "Waveform") { WaveformDemo() },
-            DemoSection(name = "Audio Clip") { AudioClipDemo() },
-            DemoSection(name = "Clip Timeline") { ClipTimelineDemo() },
-        ),
-    ),
-    GalleryDemo(
-        name = "Audio Visualizer",
-        category = GalleryCategory.Audio,
-        sections = listOf(
-            DemoSection(name = "Level Meter") { LevelMeterDemo() },
-            DemoSection(name = "Goniometer") { GoniometerDemo() },
-            DemoSection(name = "Oscilloscope") { OscilloscopeDemo() },
-            DemoSection(name = "Spectrum Analyzer") { SpectrumAnalyzerDemo() },
-            DemoSection(name = "Spectrogram") { SpectrogramDemo() },
-            DemoSection(name = "Spectrum Bars") { SpectrumBarsDemo() },
-            DemoSection(name = "Radial Spectrum") { RadialSpectrumDemo() },
-            DemoSection(name = "Spectrum Wave") { SpectrumWaveDemo() },
-        ),
-    ),
+    GalleryDemo(name = "Audio Player Bar", category = GalleryCategory.Audio) { AudioPlayerBarDemo() },
+    GalleryDemo(name = "Audio Player Card", category = GalleryCategory.Audio) { AudioPlayerCardDemo() },
+    GalleryDemo(name = "Audio Player Full", category = GalleryCategory.Audio) { AudioPlayerFullDemo() },
+    GalleryDemo(name = "Audio Player Mini", category = GalleryCategory.Audio) { AudioPlayerMiniDemo() },
+    GalleryDemo(name = "Audio Playback", category = GalleryCategory.Audio) { AudioPlaybackDemo() },
+    GalleryDemo(name = "Audio Converter", category = GalleryCategory.Audio) { AudioConverterDemo() },
     GalleryDemo(
         name = "Avatar",
         category = GalleryCategory.Data,
@@ -317,15 +288,6 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "IPhone Picture", title = "iPhone with a picture") { IPhonePictureDemo() },
             DemoSection(name = "Android") { AndroidDemo() },
             DemoSection(name = "Android Picture", title = "Android with a picture") { AndroidPictureDemo() },
-        ),
-    ),
-    GalleryDemo(
-        name = "Comparison",
-        category = GalleryCategory.Media,
-        sections = listOf(
-            DemoSection(name = "Comparison", title = "Before and after") { ComparisonDemo() },
-            DemoSection(name = "Comparison Hover", title = "Follows the pointer") { ComparisonHoverDemo() },
-            DemoSection(name = "Comparison Handle", title = "Own handle") { ComparisonHandleDemo() },
         ),
     ),
     GalleryDemo(
@@ -573,7 +535,6 @@ internal val demos: List<GalleryDemo> = listOf(
         sections = listOf(
             DemoSection(name = "Isometric City Art") { IsometricCityArtDemo() },
             DemoSection(name = "Orbit Art") { OrbitArtDemo() },
-            DemoSection(name = "Wireframe Art") { WireframeArtDemo() },
         ),
     ),
     GalleryDemo(
@@ -590,7 +551,6 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Flickering Grid Art") { FlickeringGridArtDemo() },
             DemoSection(name = "Grid Pattern Art") { GridPatternArtDemo() },
             DemoSection(name = "Matrix Art") { MatrixArtDemo() },
-            DemoSection(name = "Retro Grid Art") { RetroGridArtDemo() },
         ),
     ),
     GalleryDemo(
@@ -822,14 +782,6 @@ internal val demos: List<GalleryDemo> = listOf(
         ),
     ),
     GalleryDemo(
-        name = "Motion Highlight",
-        category = GalleryCategory.Effects,
-        sections = listOf(
-            DemoSection(name = "Motion Highlight") { MotionHighlightDemo() },
-            DemoSection(name = "Motion Highlight List", title = "In a list") { MotionHighlightListDemo() },
-        ),
-    ),
-    GalleryDemo(
         name = "Animated Beam",
         category = GalleryCategory.Effects,
         sections = listOf(
@@ -854,14 +806,6 @@ internal val demos: List<GalleryDemo> = listOf(
         ),
     ),
     GalleryDemo(
-        name = "Animated Tooltip",
-        category = GalleryCategory.Effects,
-        sections = listOf(
-            DemoSection(name = "Animated Tooltip") { AnimatedTooltipDemo() },
-            DemoSection(name = "Animated Tooltip Sizes", title = "Sizes") { AnimatedTooltipSizesDemo() },
-        ),
-    ),
-    GalleryDemo(
         name = "Animated Testimonials",
         category = GalleryCategory.Effects,
         sections = listOf(
@@ -878,14 +822,6 @@ internal val demos: List<GalleryDemo> = listOf(
         sections = listOf(
             DemoSection(name = "Hello Effect") { HelloEffectDemo() },
             DemoSection(name = "Hello Effect Welcome", title = "On a welcome page") { HelloEffectWelcomeDemo() },
-        ),
-    ),
-    GalleryDemo(
-        name = "Pixel Image",
-        category = GalleryCategory.Effects,
-        sections = listOf(
-            DemoSection(name = "Pixel Image") { PixelImageDemo() },
-            DemoSection(name = "Pixel Image Order", title = "Orders") { PixelImageOrderDemo() },
         ),
     ),
     GalleryDemo(
@@ -1049,7 +985,6 @@ internal val demos: List<GalleryDemo> = listOf(
         name = "Particles",
         category = GalleryCategory.Motion,
         sections = listOf(
-            DemoSection(name = "Bokeh Art") { BokehArtDemo() },
             DemoSection(name = "Flow Field Art") { FlowFieldArtDemo() },
             DemoSection(name = "Meteors Art") { MeteorsArtDemo() },
             DemoSection(name = "Particles Art") { ParticlesArtDemo() },
@@ -1191,7 +1126,6 @@ internal val demos: List<GalleryDemo> = listOf(
             DemoSection(name = "Skyline") { SkylineDemo() },
             DemoSection(name = "Orbits") { OrbitsDemo() },
             DemoSection(name = "Signal") { SignalDemo() },
-            DemoSection(name = "Topography") { TopographyDemo() },
             DemoSection(name = "Maze") { MazeDemo() },
             DemoSection(name = "Composition") { CompositionDemo() },
             DemoSection(name = "Halftone") { HalftoneDemo() },

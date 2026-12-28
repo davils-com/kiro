@@ -23,9 +23,7 @@ import com.davils.kiro.translation.core.locale.Language
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.window.fixture.ValueSample
 import com.davils.kiro.ui.window.splash.centered.CenteredSplashStyles
-import com.davils.kiro.ui.window.splash.checklist.ChecklistSplashStyles
 import com.davils.kiro.ui.window.splash.hero.HeroSplashStyles
-import com.davils.kiro.ui.window.splash.minimal.MinimalSplashStyles
 import com.davils.kiro.ui.window.splash.split.SplitSplashStyles
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -42,8 +40,6 @@ private fun samples(): List<ValueSample> {
     val failure = defaultSplashFailureStyle(theme)
     val split = SplitSplashStyles.Default.resolve(theme)
     val centered = CenteredSplashStyles.Default.resolve(theme)
-    val checklist = ChecklistSplashStyles.Default.resolve(theme)
-    val minimal = MinimalSplashStyles.Default.resolve(theme)
     val hero = HeroSplashStyles.Default.resolve(theme)
     return listOf(
         ValueSample(name = "Splash", value = sample, copy = sample.copy(), changed = sample.copy(progress = 1f)),
@@ -67,18 +63,6 @@ private fun samples(): List<ValueSample> {
             value = centered,
             copy = centered.copy(),
             changed = centered.copy(size = small),
-        ),
-        ValueSample(
-            name = "ChecklistSplashStyle",
-            value = checklist,
-            copy = checklist.copy(),
-            changed = checklist.copy(size = small),
-        ),
-        ValueSample(
-            name = "MinimalSplashStyle",
-            value = minimal,
-            copy = minimal.copy(),
-            changed = minimal.copy(size = small),
         ),
         ValueSample(name = "HeroSplashStyle", value = hero, copy = hero.copy(), changed = hero.copy(size = small)),
     )
@@ -111,7 +95,6 @@ class SplashValueTypesTest : FunSpec({
 
             SplitSplashStyles.Default.resolve(theme).size shouldBe DpSize(width = 880.dp, height = 520.dp)
             SplashWindowStyles.Default.resolve(theme).size shouldBe DpSize(width = 880.dp, height = 520.dp)
-            MinimalSplashStyles.Default.resolve(theme).size shouldBe DpSize(width = 320.dp, height = 320.dp)
         }
     }
 })

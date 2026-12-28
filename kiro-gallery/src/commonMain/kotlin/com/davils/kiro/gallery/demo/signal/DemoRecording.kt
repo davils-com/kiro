@@ -16,12 +16,8 @@
 
 package com.davils.kiro.gallery.demo.signal
 
-import com.davils.kiro.ui.audio.signal.WaveformPeaks
-
 internal class DemoRecording(
     val left: FloatArray,
     val right: FloatArray,
     val sampleRate: Int,
-    val mix: WaveformPeaks,
-    val stems: List<DemoStem>,
 )

@@ -39,15 +39,9 @@ import com.davils.kiro.ui.window.host.LocalWindowHost
 import com.davils.kiro.ui.window.splash.centered.CenteredSplash
 import com.davils.kiro.ui.window.splash.centered.CenteredSplashStyleKey
 import com.davils.kiro.ui.window.splash.centered.CenteredSplashStyles
-import com.davils.kiro.ui.window.splash.checklist.ChecklistSplash
-import com.davils.kiro.ui.window.splash.checklist.ChecklistSplashStyleKey
-import com.davils.kiro.ui.window.splash.checklist.ChecklistSplashStyles
 import com.davils.kiro.ui.window.splash.hero.HeroSplash
 import com.davils.kiro.ui.window.splash.hero.HeroSplashStyleKey
 import com.davils.kiro.ui.window.splash.hero.HeroSplashStyles
-import com.davils.kiro.ui.window.splash.minimal.MinimalSplash
-import com.davils.kiro.ui.window.splash.minimal.MinimalSplashStyleKey
-import com.davils.kiro.ui.window.splash.minimal.MinimalSplashStyles
 import com.davils.kiro.ui.window.splash.split.SplitSplash
 import com.davils.kiro.ui.window.splash.split.SplitSplashStyleKey
 import com.davils.kiro.ui.window.splash.split.SplitSplashStyles
@@ -71,13 +65,7 @@ private fun overridden(): Theme {
     val centered = split.with(CenteredSplashStyleKey) { _, styles ->
         CenteredSplashStyles { current -> styles.resolve(current).copy(size = small) }
     }
-    val checklist = centered.with(ChecklistSplashStyleKey) { _, styles ->
-        ChecklistSplashStyles { current -> styles.resolve(current).copy(size = small) }
-    }
-    val minimal = checklist.with(MinimalSplashStyleKey) { _, styles ->
-        MinimalSplashStyles { current -> styles.resolve(current).copy(size = small) }
-    }
-    val hero = minimal.with(HeroSplashStyleKey) { _, styles ->
+    val hero = centered.with(HeroSplashStyleKey) { _, styles ->
         HeroSplashStyles { current -> styles.resolve(current).copy(size = small) }
     }
     return theme.copy(components = hero)
@@ -96,14 +84,6 @@ private val variants: Map<String, @Composable (Int) -> Unit> = mapOf(
     "centered" to { tick ->
         Ticker(tick)
         CenteredSplash(splash = sample, modifier = bounds)
-    },
-    "checklist" to { tick ->
-        Ticker(tick)
-        ChecklistSplash(splash = sample, modifier = bounds)
-    },
-    "minimal" to { tick ->
-        Ticker(tick)
-        MinimalSplash(splash = sample, modifier = bounds)
     },
     "hero" to { tick ->
         Ticker(tick)
@@ -125,8 +105,6 @@ class SplashThemeTest : FunSpec({
             components.resolve(SplashWindowStyleKey, theme).resolve(theme).size shouldBe small
             components.resolve(SplitSplashStyleKey, theme).resolve(theme).size shouldBe small
             components.resolve(CenteredSplashStyleKey, theme).resolve(theme).size shouldBe small
-            components.resolve(ChecklistSplashStyleKey, theme).resolve(theme).size shouldBe small
-            components.resolve(MinimalSplashStyleKey, theme).resolve(theme).size shouldBe small
             components.resolve(HeroSplashStyleKey, theme).resolve(theme).size shouldBe small
         }
     }

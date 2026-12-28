@@ -36,7 +36,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.zIndex
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.core.accessibility.scaledWithText
-import com.davils.kiro.ui.effects.animatedtooltip.initialsOf
 
 @Composable
 internal fun TestimonialPictures(

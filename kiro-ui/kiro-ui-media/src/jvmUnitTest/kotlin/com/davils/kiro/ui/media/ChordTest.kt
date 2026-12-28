@@ -37,7 +37,6 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import com.davils.kiro.ui.media.comparison.Comparison
 import com.davils.kiro.ui.media.fixture.Themed
 import com.davils.kiro.ui.media.fixture.picture
 import com.davils.kiro.ui.media.imagecropper.ImageCropper
@@ -55,14 +54,6 @@ private val part: Rect = Rect(left = 0f, top = 0f, right = HALF, bottom = HALF)
 private val arrows: List<Key> = listOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
 
 private val controls: Map<String, @Composable (log: (Any) -> Unit) -> Unit> = mapOf(
-    "a comparison" to { log ->
-        Comparison(
-            value = HALF,
-            onValueChange = log,
-            before = { Box(Modifier.size(100.dp)) },
-            after = { Box(Modifier.size(100.dp)) },
-        )
-    },
     "an image cropper" to { log ->
         ImageCropper(painter = picture(), value = part, onValueChange = log, modifier = Modifier.size(200.dp))
     },
