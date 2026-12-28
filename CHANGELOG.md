@@ -873,6 +873,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A selected day of the previous or next month can be read in a `Calendar`.** Its number was gray on the accent of the
+  selection, also at an end of a selected range, with a contrast of about 1 to 1 in the light theme.
 - **The Tab key no longer stops at a text that can be selected**, where nobody saw it, in code blocks, consoles,
   terminals and anatomies.
 - **The outline of the focus lies over its element.** It was drawn behind it, so that the line a `Transcription` plays

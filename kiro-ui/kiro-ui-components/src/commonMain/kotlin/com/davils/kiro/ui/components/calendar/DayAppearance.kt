@@ -26,6 +26,7 @@ import com.davils.kiro.ui.core.state.StateValue
 import com.davils.kiro.ui.core.style.StateColors
 
 private val spans: Set<DayRole> = setOf(DayRole.RangeStart, DayRole.RangeMiddle, DayRole.RangeEnd)
+private val quiet: Set<DayRole> = setOf(DayRole.None, DayRole.RangeMiddle)
 
 internal fun dayColorsOf(cell: DayCell, style: CalendarDayStyle): StateColors = StateColors(
     container = containerOf(cell = cell, style = style),
@@ -69,7 +70,7 @@ private fun idleOf(isToday: Boolean, style: CalendarDayStyle): StateValue<Color>
 }
 
 private fun contentOf(cell: DayCell, style: CalendarDayStyle): Color {
-    if (cell.isOutside) return style.outsideContent
+    if (cell.isOutside && cell.role in quiet) return style.outsideContent
     return roleContentOf(role = cell.role, style = style)
 }
 

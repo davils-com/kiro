@@ -32,7 +32,8 @@ import com.davils.kiro.ui.core.state.StateValue
  * @property todayContainer the container color of today while it is not selected.
  * @property rangeContainer the color of the band behind a selected range and the container color of the days inside it.
  * @property rangeContent the color of the number of a day inside a selected range.
- * @property outsideContent the color of the number of a day of the previous or next month.
+ * @property outsideContent the color of the number of a day of the previous or next month that is neither selected nor
+ * an end of a selected range.
  * @property focusBorder the color of the focus border of a day; the calendar currently draws only the focus ring.
  * @property focusRing the color of the ring around a day while its focus is visible.
  * @property disabledAlpha the opacity of a disabled day.
