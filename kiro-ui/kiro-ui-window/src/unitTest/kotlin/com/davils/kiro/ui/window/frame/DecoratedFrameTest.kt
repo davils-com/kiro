@@ -34,6 +34,8 @@ import com.davils.kiro.ui.components.button.Button
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
+import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
 import com.davils.kiro.ui.window.ChromeWindow
 import com.davils.kiro.ui.window.ChromeWindowState
 import com.davils.kiro.ui.window.fixture.Themed
@@ -41,7 +43,9 @@ import com.davils.kiro.ui.window.fixture.runCountingComposeUiTest
 import com.davils.kiro.ui.window.host.LocalWindowHost
 import com.davils.kiro.ui.window.testing.DetachedWindowHost
 import com.davils.kiro.ui.window.testing.WindowFrameMock
+import com.davils.kiro.ui.window.titlebar.TitleBarChrome
 import com.davils.kiro.ui.window.titlebar.WindowTitle
+import com.davils.kiro.ui.window.titlebar.scaledBy
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
@@ -81,6 +85,33 @@ class DecoratedFrameTest : FunSpec({
             spec.isTransparent shouldBe false
             api.decoratedHeight shouldBe 36.dp
             api.isDecoratedDark shouldBe true
+        }
+
+        test("hands the system the height of a scaled title bar and keeps its buttons at their size") {
+            val api = WindowFrameMock()
+            val host = DetachedWindowHost(api = api, isDecorationSupported = true)
+
+            runComposeUiTest {
+                setContent {
+                    val wish = AccessibilityPreferences(interfaceScale = 2f)
+                    Themed {
+                        CompositionLocalProvider(
+                            LocalWindowHost provides host,
+                            LocalAccessibilityPreferences provides wish,
+                        ) {
+                            ChromeWindow(onCloseRequest = {}, title = TITLE, platform = DesktopPlatform.Windows) {}
+                        }
+                    }
+                }
+                waitForIdle()
+            }
+
+            api.decoratedHeight shouldBe 72.dp
+            val chrome = TitleBarChrome(
+                insets = CaptionInsets(left = 0.dp, right = 138.dp),
+                isSystemControlled = true,
+            )
+            chrome.scaledBy(2f).insets shouldBe CaptionInsets(left = 0.dp, right = 69.dp)
         }
 
         test("tells the system which pointer events a control of the bar handles") {

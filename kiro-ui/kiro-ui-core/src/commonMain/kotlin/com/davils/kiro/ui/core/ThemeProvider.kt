@@ -123,8 +123,11 @@ private fun withFormats(theme: Theme): Theme {
 @Composable
 @ReadOnlyComposable
 private fun scaled(density: Density): Density {
-    val scale = LocalAccessibilityPreferences.current.textScale
-    return Density(density = density.density, fontScale = density.fontScale * scale)
+    val preferences = LocalAccessibilityPreferences.current
+    return Density(
+        density = density.density * preferences.interfaceScale,
+        fontScale = density.fontScale * preferences.textScale,
+    )
 }
 
 @Composable

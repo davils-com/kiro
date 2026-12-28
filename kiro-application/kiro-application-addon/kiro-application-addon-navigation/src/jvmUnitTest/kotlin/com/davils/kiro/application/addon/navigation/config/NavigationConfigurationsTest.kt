@@ -65,6 +65,15 @@ private const val DARK_MODE: String = "mode: dark"
 
 private const val TEXT: String = "appearance.yaml"
 
+private const val CHANGED: String = """
+mode: light
+interfaceScale: 1.25
+contrast: high
+motion: reduced
+"""
+
+private const val ENFORCED_SCALE: Float = 1.5f
+
 private const val SNAPSHOT: String = "windows.snapshot"
 
 private const val BROKEN: String = "mode: [\n"
@@ -131,10 +140,11 @@ class NavigationConfigurationsTest : FunSpec({
                 root.text(TEXT).readText() shouldContain DARK_MODE
                 val second = started(scope, root) { appearance() }
                 eventually(5.seconds) { second.appearance.value.value.mode shouldBe ColorMode.Dark }
-                root.text(TEXT).write("mode: light\ncontrast: high\nmotion: reduced")
+                root.text(TEXT).write(CHANGED)
                 eventually(20.seconds) {
                     second.appearance.value.value shouldBe Appearance(
                         mode = ColorMode.Light,
+                        interfaceScale = 1.25f,
                         contrast = ContrastMode.High,
                         motion = MotionMode.Reduced,
                     )
@@ -149,7 +159,7 @@ class NavigationConfigurationsTest : FunSpec({
                 val preparing = started(scope, root) {}
                 val _ = preparing.stop()
                 val text = root.config().file(TEXT)
-                listOf(BROKEN, "textScale: 9").forEach { content ->
+                listOf(BROKEN, "textScale: 9", "interfaceScale: 9").forEach { content ->
                     text.write(content)
                     val application = started(scope, root) { appearance() }
                     application.appearance.value.value shouldBe Appearance()
@@ -164,13 +174,19 @@ class NavigationConfigurationsTest : FunSpec({
         test("cannot be changed where an administrator enforces it") {
             val shared = folder().directory("studio")
             val policy = shared.directory("policy")
-            policy.file(TEXT).write("mode: dark\ncontrast: high") { createParents() }
+            policy.file(TEXT).write("mode: dark\ninterfaceScale: 1.5\ncontrast: high") { createParents() }
             scoped { scope ->
                 val application = started(scope, folder(), shared) { appearance() }
-                val enforced = AppearanceEnforcement(isModeEnforced = true, isContrastEnforced = true)
+                val enforced = AppearanceEnforcement(
+                    isModeEnforced = true,
+                    isInterfaceScaleEnforced = true,
+                    isContrastEnforced = true,
+                )
                 eventually(5.seconds) { application.appearance.enforcement.value shouldBe enforced }
                 application.appearance.value.value.mode shouldBe ColorMode.Dark
                 application.appearance.change { shown -> shown.copy(mode = ColorMode.Light) } shouldBe false
+                application.appearance.change { shown -> shown.copy(interfaceScale = 1f) } shouldBe false
+                application.appearance.value.value.interfaceScale shouldBe ENFORCED_SCALE
                 application.appearance.change { shown -> shown.copy(motion = MotionMode.Reduced) } shouldBe true
                 val _ = application.stop()
             }
@@ -247,6 +263,7 @@ class NavigationConfigurationsTest : FunSpec({
         val settings = AppearanceSettings(mode = AppearanceSettings.Mode.Dark)
         settings shouldBe AppearanceSettings(mode = AppearanceSettings.Mode.Dark)
         settings.hashCode() shouldBe AppearanceSettings(mode = AppearanceSettings.Mode.Dark).hashCode()
-        "$settings" shouldBe "AppearanceSettings(mode=Dark, textScale=1.0, contrast=System, motion=System)"
+        "$settings" shouldBe
+            "AppearanceSettings(mode=Dark, textScale=1.0, interfaceScale=1.0, contrast=System, motion=System)"
     }
 })

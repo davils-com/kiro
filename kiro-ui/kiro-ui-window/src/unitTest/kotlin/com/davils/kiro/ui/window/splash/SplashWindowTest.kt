@@ -41,6 +41,8 @@ import androidx.compose.ui.window.WindowPosition
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
+import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
 import com.davils.kiro.ui.window.ChromeWindow
 import com.davils.kiro.ui.window.fixture.Themed
 import com.davils.kiro.ui.window.fixture.runCountingComposeUiTest
@@ -157,6 +159,27 @@ class SplashWindowTest : FunSpec({
             val state = host.opened.last().state
             state.size shouldBe DpSize(width = 1_320.dp, height = 780.dp)
             state.position shouldBe WindowPosition(Alignment.Center)
+        }
+
+        test("grows with the scale of the interface, on top of that of the texts") {
+            val host = DetachedWindowHost()
+            val wish = AccessibilityPreferences(textScale = LARGE, interfaceScale = 2f)
+
+            runComposeUiTest {
+                setContent {
+                    Themed {
+                        CompositionLocalProvider(
+                            LocalWindowHost provides host,
+                            LocalNativeSplash provides silent,
+                            LocalAccessibilityPreferences provides wish,
+                        ) { SplashWindow(onCloseRequest = {}, title = TITLE) { Text(LOADING) } }
+                    }
+                }
+                waitForIdle()
+            }
+
+            val state = host.opened.last().state
+            state.size shouldBe DpSize(width = 2_640.dp, height = 1_560.dp)
         }
 
         test("hands the close request to the window") {

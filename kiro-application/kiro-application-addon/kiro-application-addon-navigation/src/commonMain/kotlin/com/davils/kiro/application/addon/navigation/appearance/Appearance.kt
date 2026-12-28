@@ -26,20 +26,27 @@ import com.davils.kiro.ui.core.accessibility.Contrast
  * @property mode light, dark or as the system.
  * @property textScale the size of every text in the windows as a multiple of the size the system asks for, within
  *   [TEXT_SCALES].
+ * @property interfaceScale the size of everything in the windows, the texts among it, as a multiple of its normal size,
+ *   within [INTERFACE_SCALES].
  * @property contrast how strongly the colors are set apart.
  * @property motion how much moves.
- * @throws IllegalArgumentException if [textScale] lies outside of [TEXT_SCALES].
+ * @throws IllegalArgumentException if [textScale] lies outside of [TEXT_SCALES] or [interfaceScale] outside of
+ *   [INTERFACE_SCALES].
  * @since 1.0.0
  */
 @Immutable
 public class Appearance(
     public val mode: ColorMode = ColorMode.System,
     public val textScale: Float = 1f,
+    public val interfaceScale: Float = 1f,
     public val contrast: ContrastMode = ContrastMode.System,
     public val motion: MotionMode = MotionMode.System,
 ) {
     init {
         require(textScale in TEXT_SCALES) { "The scale of the texts must lie within $TEXT_SCALES" }
+        require(interfaceScale in INTERFACE_SCALES) {
+            "The scale of the interface must lie within $INTERFACE_SCALES"
+        }
     }
 
     /**
@@ -47,6 +54,7 @@ public class Appearance(
      *
      * @param mode the new value of [mode].
      * @param textScale the new value of [textScale].
+     * @param interfaceScale the new value of [interfaceScale].
      * @param contrast the new value of [contrast].
      * @param motion the new value of [motion].
      * @return the copy.
@@ -55,9 +63,16 @@ public class Appearance(
     public fun copy(
         mode: ColorMode = this.mode,
         textScale: Float = this.textScale,
+        interfaceScale: Float = this.interfaceScale,
         contrast: ContrastMode = this.contrast,
         motion: MotionMode = this.motion,
-    ): Appearance = Appearance(mode = mode, textScale = textScale, contrast = contrast, motion = motion)
+    ): Appearance = Appearance(
+        mode = mode,
+        textScale = textScale,
+        interfaceScale = interfaceScale,
+        contrast = contrast,
+        motion = motion,
+    )
 
     /**
      * Returns whether the application shows itself dark.
@@ -73,8 +88,8 @@ public class Appearance(
     }
 
     /**
-     * Returns what the person gets: what the system asks for, with what this appearance says put over it. The scales of
-     * the texts are multiplied and kept within [TEXT_SCALES].
+     * Returns what the person gets: what the system asks for, with what this appearance says put over it. The scales
+     * are multiplied and kept within [TEXT_SCALES] and [INTERFACE_SCALES].
      *
      * @param system what the person asked the system for.
      * @return the preferences the application follows.
@@ -92,6 +107,7 @@ public class Appearance(
             MotionMode.Full -> false
         },
         textScale = (system.textScale * textScale).coerceIn(TEXT_SCALES),
+        interfaceScale = (system.interfaceScale * interfaceScale).coerceIn(INTERFACE_SCALES),
         palette = system.palette.takeIf { contrast != ContrastMode.Standard },
     )
 
@@ -99,9 +115,14 @@ public class Appearance(
 
     override fun hashCode(): Int = values().hashCode()
 
-    override fun toString(): String = "Appearance(mode=$mode, textScale=$textScale, contrast=$contrast, motion=$motion)"
+    override fun toString(): String = "Appearance(" +
+        "mode=$mode, " +
+        "textScale=$textScale, " +
+        "interfaceScale=$interfaceScale, " +
+        "contrast=$contrast, " +
+        "motion=$motion)"
 
-    private fun values(): List<Any> = listOf(mode, textScale, contrast, motion)
+    private fun values(): List<Any> = listOf(mode, textScale, interfaceScale, contrast, motion)
 
     /**
      * Holds the bounds.
@@ -115,5 +136,12 @@ public class Appearance(
          * @since 1.0.0
          */
         public val TEXT_SCALES: ClosedFloatingPointRange<Float> = 0.5f..3f
+
+        /**
+         * The scales of the interface an application can be used with.
+         *
+         * @since 1.0.0
+         */
+        public val INTERFACE_SCALES: ClosedFloatingPointRange<Float> = 0.5f..3f
     }
 }

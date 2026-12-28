@@ -102,10 +102,12 @@ final class <#A: out kotlin/Any?> com.davils.kiro.ui.core.state/StateValue { // 
 }
 
 final class com.davils.kiro.ui.core.accessibility/AccessibilityPreferences { // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences|null[0]
-    constructor <init>(com.davils.kiro.ui.core.accessibility/Contrast = ..., kotlin/Boolean = ..., kotlin/Float = ..., com.davils.kiro.ui.core.accessibility/SystemPalette? = ...) // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.<init>|<init>(com.davils.kiro.ui.core.accessibility.Contrast;kotlin.Boolean;kotlin.Float;com.davils.kiro.ui.core.accessibility.SystemPalette?){}[0]
+    constructor <init>(com.davils.kiro.ui.core.accessibility/Contrast = ..., kotlin/Boolean = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.ui.core.accessibility/SystemPalette? = ...) // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.<init>|<init>(com.davils.kiro.ui.core.accessibility.Contrast;kotlin.Boolean;kotlin.Float;kotlin.Float;com.davils.kiro.ui.core.accessibility.SystemPalette?){}[0]
 
     final val contrast // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.contrast|{}contrast[0]
         final fun <get-contrast>(): com.davils.kiro.ui.core.accessibility/Contrast // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.contrast.<get-contrast>|<get-contrast>(){}[0]
+    final val interfaceScale // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.interfaceScale|{}interfaceScale[0]
+        final fun <get-interfaceScale>(): kotlin/Float // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.interfaceScale.<get-interfaceScale>|<get-interfaceScale>(){}[0]
     final val isMotionReduced // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.isMotionReduced|{}isMotionReduced[0]
         final fun <get-isMotionReduced>(): kotlin/Boolean // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.isMotionReduced.<get-isMotionReduced>|<get-isMotionReduced>(){}[0]
     final val palette // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.palette|{}palette[0]
@@ -113,7 +115,7 @@ final class com.davils.kiro.ui.core.accessibility/AccessibilityPreferences { // 
     final val textScale // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.textScale|{}textScale[0]
         final fun <get-textScale>(): kotlin/Float // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.textScale.<get-textScale>|<get-textScale>(){}[0]
 
-    final fun copy(com.davils.kiro.ui.core.accessibility/Contrast = ..., kotlin/Boolean = ..., kotlin/Float = ..., com.davils.kiro.ui.core.accessibility/SystemPalette? = ...): com.davils.kiro.ui.core.accessibility/AccessibilityPreferences // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.copy|copy(com.davils.kiro.ui.core.accessibility.Contrast;kotlin.Boolean;kotlin.Float;com.davils.kiro.ui.core.accessibility.SystemPalette?){}[0]
+    final fun copy(com.davils.kiro.ui.core.accessibility/Contrast = ..., kotlin/Boolean = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.ui.core.accessibility/SystemPalette? = ...): com.davils.kiro.ui.core.accessibility/AccessibilityPreferences // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.copy|copy(com.davils.kiro.ui.core.accessibility.Contrast;kotlin.Boolean;kotlin.Float;kotlin.Float;com.davils.kiro.ui.core.accessibility.SystemPalette?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kiro.ui.core.accessibility/AccessibilityPreferences.toString|toString(){}[0]

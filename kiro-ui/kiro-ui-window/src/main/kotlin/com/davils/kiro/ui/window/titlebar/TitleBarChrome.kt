@@ -23,3 +23,6 @@ internal data class TitleBarChrome(val insets: CaptionInsets, val isSystemContro
         val Drawn: TitleBarChrome = TitleBarChrome(insets = CaptionInsets.None, isSystemControlled = false)
     }
 }
+
+internal fun TitleBarChrome.scaledBy(scale: Float): TitleBarChrome =
+    copy(insets = CaptionInsets(left = insets.left / scale, right = insets.right / scale))

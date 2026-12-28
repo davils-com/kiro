@@ -1017,10 +1017,12 @@ final class <#A: kotlin/Any> com.davils.kiro.application.addon.navigation.stack/
 }
 
 final class com.davils.kiro.application.addon.navigation.appearance/Appearance { // com.davils.kiro.application.addon.navigation.appearance/Appearance|null[0]
-    constructor <init>(com.davils.kiro.application.addon.navigation.appearance/ColorMode = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.appearance/ContrastMode = ..., com.davils.kiro.application.addon.navigation.appearance/MotionMode = ...) // com.davils.kiro.application.addon.navigation.appearance/Appearance.<init>|<init>(com.davils.kiro.application.addon.navigation.appearance.ColorMode;kotlin.Float;com.davils.kiro.application.addon.navigation.appearance.ContrastMode;com.davils.kiro.application.addon.navigation.appearance.MotionMode){}[0]
+    constructor <init>(com.davils.kiro.application.addon.navigation.appearance/ColorMode = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.appearance/ContrastMode = ..., com.davils.kiro.application.addon.navigation.appearance/MotionMode = ...) // com.davils.kiro.application.addon.navigation.appearance/Appearance.<init>|<init>(com.davils.kiro.application.addon.navigation.appearance.ColorMode;kotlin.Float;kotlin.Float;com.davils.kiro.application.addon.navigation.appearance.ContrastMode;com.davils.kiro.application.addon.navigation.appearance.MotionMode){}[0]
 
     final val contrast // com.davils.kiro.application.addon.navigation.appearance/Appearance.contrast|{}contrast[0]
         final fun <get-contrast>(): com.davils.kiro.application.addon.navigation.appearance/ContrastMode // com.davils.kiro.application.addon.navigation.appearance/Appearance.contrast.<get-contrast>|<get-contrast>(){}[0]
+    final val interfaceScale // com.davils.kiro.application.addon.navigation.appearance/Appearance.interfaceScale|{}interfaceScale[0]
+        final fun <get-interfaceScale>(): kotlin/Float // com.davils.kiro.application.addon.navigation.appearance/Appearance.interfaceScale.<get-interfaceScale>|<get-interfaceScale>(){}[0]
     final val mode // com.davils.kiro.application.addon.navigation.appearance/Appearance.mode|{}mode[0]
         final fun <get-mode>(): com.davils.kiro.application.addon.navigation.appearance/ColorMode // com.davils.kiro.application.addon.navigation.appearance/Appearance.mode.<get-mode>|<get-mode>(){}[0]
     final val motion // com.davils.kiro.application.addon.navigation.appearance/Appearance.motion|{}motion[0]
@@ -1028,7 +1030,7 @@ final class com.davils.kiro.application.addon.navigation.appearance/Appearance {
     final val textScale // com.davils.kiro.application.addon.navigation.appearance/Appearance.textScale|{}textScale[0]
         final fun <get-textScale>(): kotlin/Float // com.davils.kiro.application.addon.navigation.appearance/Appearance.textScale.<get-textScale>|<get-textScale>(){}[0]
 
-    final fun copy(com.davils.kiro.application.addon.navigation.appearance/ColorMode = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.appearance/ContrastMode = ..., com.davils.kiro.application.addon.navigation.appearance/MotionMode = ...): com.davils.kiro.application.addon.navigation.appearance/Appearance // com.davils.kiro.application.addon.navigation.appearance/Appearance.copy|copy(com.davils.kiro.application.addon.navigation.appearance.ColorMode;kotlin.Float;com.davils.kiro.application.addon.navigation.appearance.ContrastMode;com.davils.kiro.application.addon.navigation.appearance.MotionMode){}[0]
+    final fun copy(com.davils.kiro.application.addon.navigation.appearance/ColorMode = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.appearance/ContrastMode = ..., com.davils.kiro.application.addon.navigation.appearance/MotionMode = ...): com.davils.kiro.application.addon.navigation.appearance/Appearance // com.davils.kiro.application.addon.navigation.appearance/Appearance.copy|copy(com.davils.kiro.application.addon.navigation.appearance.ColorMode;kotlin.Float;kotlin.Float;com.davils.kiro.application.addon.navigation.appearance.ContrastMode;com.davils.kiro.application.addon.navigation.appearance.MotionMode){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/Appearance.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kiro.application.addon.navigation.appearance/Appearance.hashCode|hashCode(){}[0]
     final fun isDark(kotlin/Boolean): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/Appearance.isDark|isDark(kotlin.Boolean){}[0]
@@ -1036,16 +1038,20 @@ final class com.davils.kiro.application.addon.navigation.appearance/Appearance {
     final fun toString(): kotlin/String // com.davils.kiro.application.addon.navigation.appearance/Appearance.toString|toString(){}[0]
 
     final object Companion { // com.davils.kiro.application.addon.navigation.appearance/Appearance.Companion|null[0]
+        final val INTERFACE_SCALES // com.davils.kiro.application.addon.navigation.appearance/Appearance.Companion.INTERFACE_SCALES|{}INTERFACE_SCALES[0]
+            final fun <get-INTERFACE_SCALES>(): kotlin.ranges/ClosedFloatingPointRange<kotlin/Float> // com.davils.kiro.application.addon.navigation.appearance/Appearance.Companion.INTERFACE_SCALES.<get-INTERFACE_SCALES>|<get-INTERFACE_SCALES>(){}[0]
         final val TEXT_SCALES // com.davils.kiro.application.addon.navigation.appearance/Appearance.Companion.TEXT_SCALES|{}TEXT_SCALES[0]
             final fun <get-TEXT_SCALES>(): kotlin.ranges/ClosedFloatingPointRange<kotlin/Float> // com.davils.kiro.application.addon.navigation.appearance/Appearance.Companion.TEXT_SCALES.<get-TEXT_SCALES>|<get-TEXT_SCALES>(){}[0]
     }
 }
 
 final class com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement { // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement|null[0]
-    constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
 
     final val isContrastEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isContrastEnforced|{}isContrastEnforced[0]
         final fun <get-isContrastEnforced>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isContrastEnforced.<get-isContrastEnforced>|<get-isContrastEnforced>(){}[0]
+    final val isInterfaceScaleEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isInterfaceScaleEnforced|{}isInterfaceScaleEnforced[0]
+        final fun <get-isInterfaceScaleEnforced>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isInterfaceScaleEnforced.<get-isInterfaceScaleEnforced>|<get-isInterfaceScaleEnforced>(){}[0]
     final val isModeEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isModeEnforced|{}isModeEnforced[0]
         final fun <get-isModeEnforced>(): kotlin/Boolean // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isModeEnforced.<get-isModeEnforced>|<get-isModeEnforced>(){}[0]
     final val isMotionEnforced // com.davils.kiro.application.addon.navigation.appearance/AppearanceEnforcement.isMotionEnforced|{}isMotionEnforced[0]
@@ -1059,10 +1065,12 @@ final class com.davils.kiro.application.addon.navigation.appearance/AppearanceEn
 }
 
 final class com.davils.kiro.application.addon.navigation.config/AppearanceSettings { // com.davils.kiro.application.addon.navigation.config/AppearanceSettings|null[0]
-    constructor <init>(com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Mode = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Contrast = ..., com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Motion = ...) // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.<init>|<init>(com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Mode;kotlin.Float;com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Contrast;com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Motion){}[0]
+    constructor <init>(com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Mode = ..., kotlin/Float = ..., kotlin/Float = ..., com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Contrast = ..., com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Motion = ...) // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.<init>|<init>(com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Mode;kotlin.Float;kotlin.Float;com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Contrast;com.davils.kiro.application.addon.navigation.config.AppearanceSettings.Motion){}[0]
 
     final val contrast // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.contrast|{}contrast[0]
         final fun <get-contrast>(): com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Contrast // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.contrast.<get-contrast>|<get-contrast>(){}[0]
+    final val interfaceScale // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.interfaceScale|{}interfaceScale[0]
+        final fun <get-interfaceScale>(): kotlin/Float // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.interfaceScale.<get-interfaceScale>|<get-interfaceScale>(){}[0]
     final val mode // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.mode|{}mode[0]
         final fun <get-mode>(): com.davils.kiro.application.addon.navigation.config/AppearanceSettings.Mode // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.mode.<get-mode>|<get-mode>(){}[0]
     final val motion // com.davils.kiro.application.addon.navigation.config/AppearanceSettings.motion|{}motion[0]

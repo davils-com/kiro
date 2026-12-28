@@ -67,6 +67,7 @@ class CoalescingAnnouncerTest : FunSpec({
             preferences.palette shouldBe null
             listOf(0f, -1f, Float.NaN, Float.POSITIVE_INFINITY).forEach { scale ->
                 shouldThrow<IllegalArgumentException> { AccessibilityPreferences(textScale = scale) }
+                shouldThrow<IllegalArgumentException> { AccessibilityPreferences(interfaceScale = scale) }
             }
         }
     }

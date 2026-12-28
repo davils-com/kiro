@@ -37,6 +37,9 @@ public val appearanceConfiguration: ConfigDefinition<AppearanceSettings> = confi
         if (settings.textScale !in Appearance.TEXT_SCALES) {
             fail(settings::textScale, "must lie within ${Appearance.TEXT_SCALES}")
         }
+        if (settings.interfaceScale !in Appearance.INTERFACE_SCALES) {
+            fail(settings::interfaceScale, "must lie within ${Appearance.INTERFACE_SCALES}")
+        }
     }
 }
 
@@ -45,6 +48,7 @@ public val appearanceConfiguration: ConfigDefinition<AppearanceSettings> = confi
  *
  * @property mode `system`, `light` or `dark`.
  * @property textScale the size of the texts as a multiple of the size the system asks for.
+ * @property interfaceScale the size of everything, the texts among it, as a multiple of its normal size.
  * @property contrast `system`, `standard` or `high`.
  * @property motion `system`, `reduced` or `full`.
  * @since 1.0.0
@@ -53,6 +57,7 @@ public val appearanceConfiguration: ConfigDefinition<AppearanceSettings> = confi
 public class AppearanceSettings(
     public val mode: Mode = Mode.System,
     public val textScale: Float = 1f,
+    public val interfaceScale: Float = 1f,
     public val contrast: Contrast = Contrast.System,
     public val motion: Motion = Motion.System,
 ) {
@@ -60,13 +65,22 @@ public class AppearanceSettings(
 
     override fun hashCode(): Int = values().hashCode()
 
-    override fun toString(): String =
-        "AppearanceSettings(mode=$mode, textScale=$textScale, contrast=$contrast, motion=$motion)"
+    override fun toString(): String = "AppearanceSettings(" +
+        "mode=$mode, " +
+        "textScale=$textScale, " +
+        "interfaceScale=$interfaceScale, " +
+        "contrast=$contrast, " +
+        "motion=$motion)"
 
-    internal fun appearance(): Appearance =
-        Appearance(mode = mode.color, textScale = textScale, contrast = contrast.mode, motion = motion.mode)
+    internal fun appearance(): Appearance = Appearance(
+        mode = mode.color,
+        textScale = textScale,
+        interfaceScale = interfaceScale,
+        contrast = contrast.mode,
+        motion = motion.mode,
+    )
 
-    private fun values(): List<Any> = listOf(mode, textScale, contrast, motion)
+    private fun values(): List<Any> = listOf(mode, textScale, interfaceScale, contrast, motion)
 
     /**
      * The colour mode as a text holds it.
@@ -171,6 +185,7 @@ public class AppearanceSettings(
         fun of(appearance: Appearance): AppearanceSettings = AppearanceSettings(
             mode = Mode.entries.first { mode -> mode.color == appearance.mode },
             textScale = appearance.textScale,
+            interfaceScale = appearance.interfaceScale,
             contrast = Contrast.entries.first { contrast -> contrast.mode == appearance.contrast },
             motion = Motion.entries.first { motion -> motion.mode == appearance.motion },
         )

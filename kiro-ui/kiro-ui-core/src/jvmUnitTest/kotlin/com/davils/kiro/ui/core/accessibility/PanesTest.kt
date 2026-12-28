@@ -120,14 +120,17 @@ class PanesTest : FunSpec({
         }
 
         test("follows the wish of the person once, at the root") {
-            val found = mutableListOf<Float>()
-            val wish = AccessibilityPreferences(textScale = WISH)
+            val found = mutableListOf<Density>()
+            val wish = AccessibilityPreferences(textScale = WISH, interfaceScale = 2f)
             runComposeUiTest {
                 setContent {
-                    CompositionLocalProvider(LocalAccessibilityPreferences provides wish) {
+                    CompositionLocalProvider(
+                        LocalAccessibilityPreferences provides wish,
+                        LocalDensity provides Density(density = 1f),
+                    ) {
                         ThemeProvider(theme = Theme.light()) {
                             ThemeProvider(theme = Theme.dark()) {
-                                found += LocalDensity.current.fontScale
+                                found += LocalDensity.current
                                 BasicText("text")
                             }
                         }
@@ -135,7 +138,8 @@ class PanesTest : FunSpec({
                 }
                 waitForIdle()
             }
-            found.distinct() shouldBe listOf(WISH)
+            val scales = found.map { density -> density.density to density.fontScale }
+            scales.distinct() shouldBe listOf(2f to WISH)
         }
     }
 })

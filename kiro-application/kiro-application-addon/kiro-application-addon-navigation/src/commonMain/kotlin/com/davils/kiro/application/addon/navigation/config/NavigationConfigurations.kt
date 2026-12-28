@@ -22,9 +22,9 @@ import com.davils.kiro.application.addon.navigation.config.internal.AppearanceCo
 import com.davils.kiro.application.addon.navigation.config.internal.WindowsConnector
 
 /**
- * Keeps the appearance of the application, at most once, in `appearance.yaml`: light, dark or as the system, the scale
- * of the texts and reduced motion. A change in the application is written to the text, and a change of the text shows
- * at once.
+ * Keeps the appearance of the application, at most once, in `appearance.yaml`: light, dark or as the system, the scales
+ * of the texts and of the whole interface, the contrast and reduced motion. A change in the application is written to
+ * the text, and a change of the text shows at once.
  *
  * The application installs the addon `Navigation` with a `ui`. The text has no profiles and lies at the root of
  * `config://`. One that is not valid never keeps the application from starting: the defaults apply, the health is

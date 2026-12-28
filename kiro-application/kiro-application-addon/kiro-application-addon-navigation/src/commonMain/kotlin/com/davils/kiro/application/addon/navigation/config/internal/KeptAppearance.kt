@@ -39,6 +39,7 @@ private fun enforcementOf(config: Config<AppearanceSettings>): AppearanceEnforce
     return AppearanceEnforcement(
         isModeEnforced = isEnforced("mode"),
         isTextScaleEnforced = isEnforced("textScale"),
+        isInterfaceScaleEnforced = isEnforced("interfaceScale"),
         isContrastEnforced = isEnforced("contrast"),
         isMotionEnforced = isEnforced("motion"),
     )

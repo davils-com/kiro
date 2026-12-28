@@ -31,12 +31,14 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.window.FrameWindowScope
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.accessibility.LocalAccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.scaledWithText
 import com.davils.kiro.ui.window.ChromeWindowStyle
 import com.davils.kiro.ui.window.titlebar.TitleBarLayout
 import com.davils.kiro.ui.window.titlebar.TitleBarStyle
 import com.davils.kiro.ui.window.titlebar.WindowTitleBarScope
 import com.davils.kiro.ui.window.titlebar.WindowTitleBarScopeImpl
+import com.davils.kiro.ui.window.titlebar.scaledBy
 
 @Composable
 internal fun FrameWindowScope.ChromeFrameLayout(
@@ -47,7 +49,8 @@ internal fun FrameWindowScope.ChromeFrameLayout(
     content: @Composable FrameWindowScope.() -> Unit,
 ) {
     val isDark = Theme.current.isDark
-    val height = titleBarStyle.height.scaledWithText()
+    val scale = LocalAccessibilityPreferences.current.interfaceScale
+    val height = titleBarStyle.height.scaledWithText() * scale
     LaunchedEffect(
         frame,
         height,
@@ -70,7 +73,7 @@ internal fun FrameWindowScope.ChromeFrameLayout(
                         actions = frame,
                         style = titleBarStyle,
                         modifier = Modifier.titleBarGestures(frame),
-                        chrome = frame.titleBarChrome,
+                        chrome = frame.titleBarChrome.scaledBy(scale),
                     )
                 }
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) { content() }

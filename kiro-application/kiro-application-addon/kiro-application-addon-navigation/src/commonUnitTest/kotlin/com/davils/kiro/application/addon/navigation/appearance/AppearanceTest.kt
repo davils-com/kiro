@@ -22,6 +22,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.accessibility.AccessibilityPreferences
 import com.davils.kiro.ui.core.accessibility.Contrast
 import com.davils.kiro.ui.core.accessibility.SystemPalette
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -61,16 +62,25 @@ class AppearanceTest : FunSpec({
             Appearance(textScale = SMALL).over(AccessibilityPreferences(textScale = SMALL)).textScale shouldBe SMALL
         }
 
+        test("scales the interface on its own and keeps it within what can be used") {
+            val scaled = Appearance(interfaceScale = 2f).over(AccessibilityPreferences(textScale = 2f))
+            scaled shouldBe AccessibilityPreferences(textScale = 2f, interfaceScale = 2f)
+            val largest = Appearance(interfaceScale = 2f).over(AccessibilityPreferences(interfaceScale = 2f))
+            largest.interfaceScale shouldBe Appearance.INTERFACE_SCALES.endInclusive
+            shouldThrow<IllegalArgumentException> { Appearance(interfaceScale = 4f) }
+        }
+
         test("is equal by what it says") {
             val appearance = Appearance(mode = ColorMode.Dark, contrast = ContrastMode.High)
             appearance shouldBe Appearance().copy(mode = ColorMode.Dark, contrast = ContrastMode.High)
             appearance.hashCode() shouldBe Appearance(ColorMode.Dark, contrast = ContrastMode.High).hashCode()
-            "$appearance" shouldBe "Appearance(mode=Dark, textScale=1.0, contrast=High, motion=System)"
+            "$appearance" shouldBe
+                "Appearance(mode=Dark, textScale=1.0, interfaceScale=1.0, contrast=High, motion=System)"
             val enforced = AppearanceEnforcement(isMotionEnforced = true)
             enforced shouldNotBe AppearanceEnforcement()
             enforced.hashCode() shouldBe AppearanceEnforcement(isMotionEnforced = true).hashCode()
             "$enforced" shouldBe "AppearanceEnforcement(isModeEnforced=false, isTextScaleEnforced=false, " +
-                "isContrastEnforced=false, isMotionEnforced=true)"
+                "isInterfaceScaleEnforced=false, isContrastEnforced=false, isMotionEnforced=true)"
         }
     }
 

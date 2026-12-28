@@ -59,7 +59,8 @@ private const val MAX_ZOOM: Float = 2f
  * @param title the title of the window, which the task bar shows.
  * @param icon the icon of the window, or `null` for the icon of the application.
  * @param style how the window looks.
- * @param size the size the window opens with, which grows with its content while the texts are scaled, up to twice.
+ * @param size the size the window opens with, which grows with its content while the texts are scaled, up to twice, and
+ *   with the scale of the interface.
  * @param content the splash screen, such as a [com.davils.kiro.ui.window.splash.split.SplitSplash].
  * @since 1.0.0
  */
@@ -74,9 +75,10 @@ public fun SplashWindow(
 ) {
     val current = theme
     val native = LocalNativeSplash.current
-    val scale = LocalDensity.current.fontScale * LocalAccessibilityPreferences.current.textScale
+    val preferences = LocalAccessibilityPreferences.current
+    val scale = LocalDensity.current.fontScale * preferences.textScale
     val zoom = scale.coerceIn(minimumValue = 1f, maximumValue = MAX_ZOOM)
-    val zoomed = size * zoom
+    val zoomed = size * (zoom * preferences.interfaceScale)
     val state = rememberWindowState(position = WindowPosition(Alignment.Center), size = zoomed)
     LaunchedEffect(state, zoomed) {
         if (state.size != zoomed) {
