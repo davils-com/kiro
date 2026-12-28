@@ -18,6 +18,7 @@ package com.davils.kiro.application.core
 
 import com.davils.kaddon.core.Host
 import com.davils.kaddon.core.HostOutcome
+import com.davils.kaddon.core.HostState
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kiro.application.core.internal.Launch
@@ -89,7 +90,8 @@ public class Application internal constructor(
     public val failures: FailureHandler get() = host.failures
 
     /**
-     * The tie of the application to its process, or `null` while no addon brings one.
+     * The tie of the application to its process, or `null` while no addon brings one. Once the shutdown ended the
+     * process has been given back, but the tie is still found here, such as to end the process.
      *
      * @since 1.0.0
      */
@@ -159,11 +161,20 @@ public class Application internal constructor(
      * An addon whose stop fails or runs out of time makes the report unclean, with the exit code of a failure, and
      * reaches [failures] with its id. A report of a failure that could not be written in time does so as well.
      *
+     * After a start that failed the shutdown has the exit code of a failure, unless [reason] names one.
+     *
      * @param reason why the application stops.
      * @return the report of the shutdown.
      * @since 1.0.0
      */
-    public suspend fun stop(reason: ShutdownReason = ShutdownReason.Requested()): ShutdownReport = host.stop(reason)
+    public suspend fun stop(reason: ShutdownReason = ShutdownReason.Requested()): ShutdownReport =
+        host.stop(failedOf(reason) ?: reason)
+
+    private fun failedOf(reason: ShutdownReason): ShutdownReason? {
+        val requested = reason as? ShutdownReason.Requested ?: return null
+        val isFailed = host.state.value == HostState.Failed && requested.exitCode == null
+        return ShutdownReason.Requested(source = requested.source, exitCode = ExitCode.FAILURE).takeIf { isFailed }
+    }
 
     private suspend fun unseen(): Outcome<ShutdownReport, StartFailure> {
         val outcome = start()

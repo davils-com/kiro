@@ -33,6 +33,7 @@ import com.davils.kiro.application.addon.navigation.ui.fixture.handoffAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.splashAddon
 import com.davils.kiro.application.addon.navigation.ui.fixture.stageUiTest
 import com.davils.kiro.ui.window.WindowOptions
+import com.davils.knot.shutdown.exit.ExitCode
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
@@ -187,6 +188,7 @@ class DesktopRunTest : FunSpec({
             stageUiTest(describe = { addons = { install(gateAddon(gate)) } }) { stage ->
                 waitUntil(timeoutMillis = WAIT) { stage.hasExited }
                 stage.outcome shouldContain "AddonFailed"
+                stage.application.stop().exitCode shouldBe ExitCode.FAILURE
             }
         }
 

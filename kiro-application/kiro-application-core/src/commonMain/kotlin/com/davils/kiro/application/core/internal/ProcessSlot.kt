@@ -53,8 +53,15 @@ internal class ProcessSlot(
         ended.onFailure(log::processFailed)
     }
 
+    fun close() {
+        current.value?.let(::giveBack)
+    }
+
     fun release() {
-        val bound = current.getAndUpdate { null } ?: return
+        current.getAndUpdate { null }?.let(::giveBack)
+    }
+
+    private fun giveBack(bound: Bound) {
         val released = isolated { bound.process.release() }
         released.onFailure(log::processFailed)
     }

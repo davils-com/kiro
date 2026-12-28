@@ -17,6 +17,7 @@
 package com.davils.kiro.application.addon.process
 
 import com.davils.kaddon.core.HostState
+import com.davils.kaddon.core.addon.createAddon
 import com.davils.kiro.application.addon.process.fixture.named
 import com.davils.kiro.application.addon.process.fixture.originOf
 import com.davils.kiro.application.addon.process.fixture.withScope
@@ -218,6 +219,50 @@ class InstalledApplicationsTest : FunSpec({
                 }
                 shouldThrow<ProcessExit> { application.exit() }
                 runtime.exits shouldBe listOf(ExitCode.SUCCESS)
+            }
+        }
+
+        test("ends the process after the shutdown ended and gave it back") {
+            withScope { scope ->
+                val runtime = RecordingShutdownRuntime()
+                val application = kiro(scope) {
+                    named()
+                    kaddon { install(Process) { jvm(runtime) } }
+                }
+                val _ = application.stop(ShutdownReason.Requested(exitCode = ExitCode.SOFTWARE))
+                val own = application.host.scope.coroutineContext.job
+                own.join()
+                shouldThrow<ProcessExit> { application.exit() }
+                runtime.exits shouldBe listOf(ExitCode.SOFTWARE)
+                runtime.uncaughtHandler() shouldBe null
+            }
+        }
+
+        test("ends the process with a failure after a start that failed") {
+            withScope { scope ->
+                val broken = createAddon<Unit>(id = "com.acme.broken") { start { error(BROKEN) } }
+                val started = RecordingShutdownRuntime()
+                val ran = RecordingShutdownRuntime()
+                val first = kiro(scope) {
+                    named()
+                    kaddon {
+                        install(Process) { jvm(started) }
+                        install(broken)
+                    }
+                }
+                val _ = first.start()
+                shouldThrow<ProcessExit> { first.exit() }
+                started.exits shouldBe listOf(ExitCode.FAILURE)
+                val second = kiro(scope) {
+                    named()
+                    kaddon {
+                        install(Process) { jvm(ran) }
+                        install(broken)
+                    }
+                }
+                val _ = second.run()
+                shouldThrow<ProcessExit> { second.exit() }
+                ran.exits shouldBe listOf(ExitCode.FAILURE)
             }
         }
 

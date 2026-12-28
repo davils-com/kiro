@@ -50,6 +50,7 @@ import com.davils.kiro.ui.core.ApplicationThemeProvider
 import com.davils.kiro.ui.core.translation.FormatsProvider
 import com.davils.kiro.ui.window.application.QuitRequest
 import com.davils.knot.shutdown.ShutdownReason
+import com.davils.knot.shutdown.exit.ExitCode
 import com.davils.knot.shutdown.report.ShutdownReport
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
@@ -196,7 +197,7 @@ internal class DesktopRun(
             failure = refusal
             dismissed.await()
         }
-        val _ = application.stop(ShutdownReason.Requested(source = START_SCREEN))
+        val _ = application.stop(ShutdownReason.Requested(source = START_SCREEN, exitCode = ExitCode.FAILURE))
         return Outcome.Failure(refusal)
     }
 

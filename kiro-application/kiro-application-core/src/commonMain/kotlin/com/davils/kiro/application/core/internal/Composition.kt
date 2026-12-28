@@ -180,7 +180,7 @@ internal class Composition(
             val report = after.awaitTermination()
             process?.ended(report)
         } finally {
-            process?.release()
+            process?.close()
             scope.cancel()
         }
     }

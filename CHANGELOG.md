@@ -873,6 +873,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`Application.exit()` ends the process after `run()` or `stop()` as well**, with the exit code of that shutdown. It
+  threw an `IllegalStateException`, although `Process` was installed. After a start that failed the exit code is that of
+  a failure, with and without a user interface.
 - **A `Combobox` and an `Autocomplete` open with more options than fit.** Below a field that is narrower than its window
   the scrollbar of the list was measured without a limit, which threw an `IllegalStateException` and ended the
   application. The scrollbars of a `ScrollArea` no longer take part in its natural size.

@@ -74,7 +74,7 @@ class ApplicationProcessTest : FunSpec({
                 own.join()
                 process.steps.value shouldBe listOf(BIND, REPORT, "last", "ended", RELEASE)
                 process.report shouldBeSameInstanceAs report
-                application.process shouldBe null
+                application.process shouldBeSameInstanceAs process
             }
         }
 
