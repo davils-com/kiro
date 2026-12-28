@@ -30,4 +30,15 @@ class PointerTrackTest : FunSpec({
         track.follow(position = Offset.Zero, isLeaving = true)
         "${track.x} ${track.y} ${track.isInside}" shouldBe "30.0 40.0 false"
     }
+
+    test("the track counts every visit and is pressed only while the pointer is inside") {
+        val track = PointerTrack()
+        track.follow(position = Offset.Zero, isLeaving = false, isPressed = true)
+        track.follow(position = Offset.Zero, isLeaving = false, isPressed = true)
+        "${track.visits} ${track.isPressed}" shouldBe "1 true"
+        track.follow(position = Offset.Zero, isLeaving = true, isPressed = true)
+        track.isPressed shouldBe false
+        track.follow(position = Offset.Zero, isLeaving = false)
+        "${track.visits} ${track.isPressed}" shouldBe "2 false"
+    }
 })

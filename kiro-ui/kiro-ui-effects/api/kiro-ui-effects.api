@@ -177,13 +177,16 @@ public final class com/davils/kiro/ui/effects/cursor/CursorKt {
 
 public final class com/davils/kiro/ui/effects/cursor/CursorStyle {
 	public static final field $stable I
-	public synthetic fun <init> (FJJFFJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/graphics/Shape;JJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy-27yGMuE (FJJFFJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/graphics/Shape;JJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;F)Lcom/davils/kiro/ui/effects/cursor/CursorStyle;
-	public static synthetic fun copy-27yGMuE$default (Lcom/davils/kiro/ui/effects/cursor/CursorStyle;FJJFFJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/graphics/Shape;JJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FILjava/lang/Object;)Lcom/davils/kiro/ui/effects/cursor/CursorStyle;
+	public synthetic fun <init> (FJJFFFLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;FFJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/graphics/Shape;JJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-A_GRLGg (FJJFFFLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;FFJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/graphics/Shape;JJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;F)Lcom/davils/kiro/ui/effects/cursor/CursorStyle;
+	public static synthetic fun copy-A_GRLGg$default (Lcom/davils/kiro/ui/effects/cursor/CursorStyle;FJJFFFLandroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;Landroidx/compose/animation/core/AnimationSpec;FFJJLandroidx/compose/ui/text/TextStyle;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/graphics/Shape;JJLandroidx/compose/ui/text/TextStyle;Lcom/davils/kiro/ui/core/style/Border;Landroidx/compose/ui/graphics/Shape;FILjava/lang/Object;)Lcom/davils/kiro/ui/effects/cursor/CursorStyle;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppearance ()Landroidx/compose/animation/core/AnimationSpec;
 	public final fun getGap-D9Ej5fM ()F
+	public final fun getHiddenScale ()F
 	public final fun getLabelColor-0d7_KjU ()J
 	public final fun getLabelContentColor-0d7_KjU ()J
+	public final fun getLabelDistance-D9Ej5fM ()F
 	public final fun getLabelPadding ()Landroidx/compose/foundation/layout/PaddingValues;
 	public final fun getLabelShape ()Landroidx/compose/ui/graphics/Shape;
 	public final fun getLabelTextStyle ()Landroidx/compose/ui/text/TextStyle;
@@ -197,6 +200,9 @@ public final class com/davils/kiro/ui/effects/cursor/CursorStyle {
 	public final fun getOutlineWidth-D9Ej5fM ()F
 	public final fun getPointerColor-0d7_KjU ()J
 	public final fun getPointerSize-D9Ej5fM ()F
+	public final fun getPress ()Landroidx/compose/animation/core/AnimationSpec;
+	public final fun getPressedScale ()F
+	public final fun getTrail ()Landroidx/compose/animation/core/AnimationSpec;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

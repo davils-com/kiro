@@ -18,4 +18,6 @@ package com.davils.kiro.ui.effects.cursor
 
 import androidx.compose.ui.input.pointer.PointerIcon
 
-internal actual fun hiddenPointer(): PointerIcon? = null
+private const val KEYWORD: String = "none"
+
+internal actual fun hiddenPointer(): PointerIcon? = PointerIcon(KEYWORD)

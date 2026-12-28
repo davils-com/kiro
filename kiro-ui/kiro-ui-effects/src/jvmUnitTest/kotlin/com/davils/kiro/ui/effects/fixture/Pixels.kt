@@ -35,3 +35,10 @@ internal fun SemanticsNodeInteraction.countOf(color: Color): Int {
     val pixels = image.toPixelMap()
     return (0 until pixels.width).sumOf { x -> (0 until pixels.height).count { y -> pixels[x, y] == color } }
 }
+
+@OptIn(ExperimentalTestApi::class)
+internal fun SemanticsNodeInteraction.leftOf(color: Color): Int {
+    val image = captureToImage()
+    val pixels = image.toPixelMap()
+    return (0 until pixels.width).first { x -> (0 until pixels.height).any { y -> pixels[x, y] == color } }
+}

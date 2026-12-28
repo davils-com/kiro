@@ -285,10 +285,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     focus ring.
   - `AnimatedBeam`: a short segment of flat colour that travels along a curve between two `BeamAnchor`s.
   - `AnimatedCursor`: a drawn pointer that follows scripted `CursorStop`s, clicks and shows labels, for product tours.
-  - `Cursor`: a custom pointer inside an area, with an optional name tag and message. It hides the system pointer on
-    the desktop.
-  - `AnimatedTooltip`: overlapping avatars. The one under the pointer or focus shows a name tag that springs in and
-    leans with the pointer.
+  - `Cursor`: a custom pointer inside an area, with an optional name tag and message. It fades in and out at the edge
+    of the area, shrinks while a button is held, and its labels trail behind it and change sides before they leave the
+    area. It hides the system pointer on the desktop and in the browser.
   - `AnimatedTestimonials`: quotes that change by themselves and by previous/next buttons. The pictures form a stack
     and the words appear one after another. The change is announced only when a person presses a button.
   - `HelloEffect`: a `HelloDrawing` written stroke by stroke, with an `onFinish` callback. By default it draws a

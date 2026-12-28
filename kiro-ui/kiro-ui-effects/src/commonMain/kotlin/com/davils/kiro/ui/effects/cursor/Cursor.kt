@@ -18,23 +18,31 @@
 
 package com.davils.kiro.ui.effects.cursor
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
@@ -42,6 +50,8 @@ import com.davils.kiro.ui.components.primitive.interaction.isLeaving
 import com.davils.kiro.ui.components.primitive.surface.surface
 import com.davils.kiro.ui.components.text.Text
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.motion.springOf
+import com.davils.kiro.ui.core.motion.tweenOf
 import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.core.style.Border
 import com.davils.kiro.ui.core.typography.textStyleOf
@@ -50,6 +60,10 @@ import com.davils.kore.core.annotation.DavilsInternal
 
 private const val LABEL_PADDING_STEPS: Float = 2f
 private const val LABEL_PADDING_VERTICAL_STEPS: Float = 0.5f
+private const val POINTER_STEPS: Float = 5f
+private const val DISTANCE_STEPS: Float = 4f
+private const val HIDDEN_SCALE: Float = 0.6f
+private const val PRESSED_SCALE: Float = 0.86f
 private const val GAP_STEPS: Float = 1f
 private const val MESSAGE_WIDTH_STEPS: Float = 60f
 
@@ -57,10 +71,12 @@ private const val MESSAGE_WIDTH_STEPS: Float = 60f
  * An area with a pointer of its own that follows the pointer of the system while it is over the area, with a name tag
  * and a message beside it, such as the cursor of a person who works in the same document.
  *
- * While [isReplacing] is true the drawn pointer takes the place of the pointer of the system, which the area hides
- * where the platform allows it, on the desktop; otherwise only the name tag and the message follow the pointer of the
- * system. The content stays as it is: it receives the pointer and the keyboard as without the cursor, and the cursor is
- * a picture only, hidden from a screen reader.
+ * While [isReplacing] is true the drawn pointer takes the place of the pointer of the system, which the area hides;
+ * otherwise only the name tag and the message follow the pointer of the system. The drawn pointer stays exactly where
+ * the pointer of the system is and gives way while a button is pressed; the name tag and the message trail behind it
+ * and change to the other side before they leave the area. With reduced motion nothing trails, fades or scales. The
+ * content stays as it is: it receives the pointer and the keyboard as without the cursor, and the cursor is a picture
+ * only, hidden from a screen reader.
  *
  * @param modifier the modifier of the area.
  * @param name the name on the tag beside the pointer, or `null` for no tag.
@@ -89,6 +105,18 @@ public fun Cursor(
     content: @Composable () -> Unit,
 ) {
     val track = remember { PointerTrack() }
+    val trail = remember(track) { LabelTrail(track) }
+    val presence = animateFloatAsState(
+        targetValue = 1f.takeIf { track.isInside } ?: 0f,
+        animationSpec = style.appearance,
+    )
+    val press = animateFloatAsState(
+        targetValue = style.pressedScale.takeIf { track.isPressed } ?: 1f,
+        animationSpec = style.press,
+    )
+    val isShown by remember(track, presence) { derivedStateOf { track.isInside || presence.value > 0f } }
+    trail.distance = with(LocalDensity.current) { style.labelDistance.toPx() }
+    LaunchedEffect(trail, style.trail) { trail.follow(style.trail) }
     val hidden = remember(isReplacing) { hiddenPointer().takeIf { isReplacing } }
     val hiding = hidden?.let { icon -> Modifier.pointerHoverIcon(icon = icon, overrideDescendants = true) } ?: Modifier
     val area = Modifier
@@ -96,17 +124,43 @@ public fun Cursor(
         .then(hiding)
     Box(modifier = modifier.then(area), propagateMinConstraints = true) {
         content()
-        val figure: @Composable () -> Unit = {
-            CursorFigure(name = name, message = message, isReplacing = isReplacing, style = style, pointer = pointer)
-        }
-        if (track.isInside) {
-            Layout(
-                content = figure,
-                modifier = Modifier.matchParentSize().clearAndSetSemantics {},
-                measurePolicy = remember(track) { followingPolicy(track) },
-            )
+        if (isShown) {
+            CursorLayer(track = track, trail = trail, presence = presence, press = press, style = style) {
+                Box { if (isReplacing) pointer() }
+                CursorLabels(
+                    name = name,
+                    message = message,
+                    style = style,
+                    modifier = Modifier.onSizeChanged { size -> trail.label = size },
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun BoxScope.CursorLayer(
+    track: PointerTrack,
+    trail: LabelTrail,
+    presence: State<Float>,
+    press: State<Float>,
+    style: CursorStyle,
+    content: @Composable () -> Unit,
+) {
+    val policy = remember(track, trail, presence, press, style.hiddenScale) {
+        followingPolicy(
+            track = track,
+            trail = trail,
+            presence = presence,
+            press = press,
+            hiddenScale = style.hiddenScale,
+        )
+    }
+    val layer = Modifier
+        .matchParentSize()
+        .onSizeChanged { size -> trail.area = size }
+        .clearAndSetSemantics {}
+    Layout(content = content, modifier = layer, measurePolicy = policy)
 }
 
 private suspend fun PointerInputScope.watchPointer(track: PointerTrack) {
@@ -114,28 +168,20 @@ private suspend fun PointerInputScope.watchPointer(track: PointerTrack) {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             val change = event.changes.firstOrNull() ?: continue
-            track.follow(position = change.position, isLeaving = event.isLeaving())
+            track.follow(
+                position = change.position,
+                isLeaving = event.isLeaving(),
+                isPressed = change.pressed,
+            )
         }
     }
 }
 
 @Composable
-private fun CursorFigure(
-    name: String?,
-    message: String?,
-    isReplacing: Boolean,
-    style: CursorStyle,
-    pointer: @Composable () -> Unit,
-) {
-    Box(contentAlignment = AbsoluteAlignment.TopLeft) {
-        if (isReplacing) pointer()
-        Column(
-            modifier = Modifier.absolutePadding(left = style.pointerSize, top = style.pointerSize),
-            verticalArrangement = Arrangement.spacedBy(style.gap),
-        ) {
-            if (name != null) CursorTag(text = name, style = style)
-            if (message != null) CursorMessage(text = message, style = style)
-        }
+private fun CursorLabels(name: String?, message: String?, style: CursorStyle, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(style.gap)) {
+        if (name != null) CursorTag(text = name, style = style)
+        if (message != null) CursorMessage(text = message, style = style)
     }
 }
 
@@ -156,26 +202,53 @@ private fun CursorMessage(text: String, style: CursorStyle) {
     Box(modifier = bubble) { Text(text = text, style = style.messageTextStyle, color = style.messageContentColor) }
 }
 
-private fun followingPolicy(track: PointerTrack): MeasurePolicy = MeasurePolicy { measurables, constraints ->
-    val figure = measurables.map { measurable -> measurable.measure(Constraints()) }
+private fun followingPolicy(
+    track: PointerTrack,
+    trail: LabelTrail,
+    presence: State<Float>,
+    press: State<Float>,
+    hiddenScale: Float,
+): MeasurePolicy = MeasurePolicy { measurables, constraints ->
+    val shownScale = { hiddenScale + (1f - hiddenScale) * presence.value }
+    val pointer = measurables.first().measure(Constraints())
+    val labels = measurables.last().measure(Constraints())
     layout(width = constraints.minWidth, height = constraints.minHeight) {
-        figure.forEach { placeable ->
-            placeable.placeWithLayer(x = 0, y = 0) {
+        if (presence.value > 0f) {
+            labels.placeWithLayer(x = 0, y = 0) {
+                translationX = trail.x
+                translationY = trail.y
+                appear(presence = presence.value, scale = shownScale())
+            }
+            pointer.placeWithLayer(x = 0, y = 0) {
                 translationX = track.x
                 translationY = track.y
+                appear(presence = presence.value, scale = shownScale() * press.value)
             }
         }
     }
+}
+
+private fun GraphicsLayerScope.appear(presence: Float, scale: Float) {
+    transformOrigin = TransformOrigin(pivotFractionX = 0f, pivotFractionY = 0f)
+    alpha = presence
+    scaleX = scale
+    scaleY = scale
 }
 
 internal fun defaultCursorStyle(theme: Theme): CursorStyle {
     val colors = theme.colors
     val scale = theme.typography.scale
     return CursorStyle(
-        pointerSize = theme.sizes.md.icon,
+        pointerSize = theme.spacing(steps = POINTER_STEPS),
         pointerColor = colors.accent.solid,
         outlineColor = colors.surface.raised,
         outlineWidth = theme.borders.thin,
+        hiddenScale = HIDDEN_SCALE,
+        pressedScale = PRESSED_SCALE,
+        appearance = theme.tweenOf(duration = theme.motion.durations.short),
+        press = theme.springOf(theme.motion.press.spring),
+        trail = theme.springOf(theme.motion.indicator.leading),
+        labelDistance = theme.spacing(steps = DISTANCE_STEPS),
         gap = theme.spacing(steps = GAP_STEPS),
         labelColor = colors.accent.solid,
         labelContentColor = colors.accent.onSolid,

@@ -19,6 +19,7 @@ package com.davils.kiro.ui.effects.cursor
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -34,13 +35,21 @@ internal class PointerTrack {
     var isInside: Boolean by mutableStateOf(false)
         private set
 
-    fun follow(position: Offset, isLeaving: Boolean) {
+    var isPressed: Boolean by mutableStateOf(false)
+        private set
+
+    var visits: Int by mutableIntStateOf(0)
+        private set
+
+    fun follow(position: Offset, isLeaving: Boolean, isPressed: Boolean = false) {
+        this.isPressed = isPressed && !isLeaving
         if (isLeaving) {
             isInside = false
             return
         }
         x = position.x
         y = position.y
+        if (!isInside) visits += 1
         isInside = true
     }
 }

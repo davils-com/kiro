@@ -16,8 +16,10 @@
 
 package com.davils.kiro.ui.effects.cursor
 
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
@@ -31,6 +33,12 @@ import com.davils.kiro.ui.core.style.Border
  * @property pointerColor the color of the drawn pointer.
  * @property outlineColor the color of the outline of the drawn pointer.
  * @property outlineWidth the width of the outline of the drawn pointer.
+ * @property hiddenScale the scale the cursor grows from when the pointer comes and shrinks to when it leaves.
+ * @property pressedScale the scale of the drawn pointer while a button is pressed.
+ * @property appearance the animation of the cursor when the pointer comes or leaves.
+ * @property press the animation of the drawn pointer to and from its pressed scale.
+ * @property trail the animation of the name tag and the message behind the pointer.
+ * @property labelDistance the distance of the name tag from the tip of the pointer, to the right and down.
  * @property gap the space between the name tag and the message.
  * @property labelColor the color of the name tag.
  * @property labelContentColor the color of the text of the name tag.
@@ -51,6 +59,12 @@ public class CursorStyle(
     public val pointerColor: Color,
     public val outlineColor: Color,
     public val outlineWidth: Dp,
+    public val hiddenScale: Float,
+    public val pressedScale: Float,
+    public val appearance: AnimationSpec<Float>,
+    public val press: AnimationSpec<Float>,
+    public val trail: AnimationSpec<Offset>,
+    public val labelDistance: Dp,
     public val gap: Dp,
     public val labelColor: Color,
     public val labelContentColor: Color,
@@ -74,6 +88,12 @@ public class CursorStyle(
         pointerColor: Color = this.pointerColor,
         outlineColor: Color = this.outlineColor,
         outlineWidth: Dp = this.outlineWidth,
+        hiddenScale: Float = this.hiddenScale,
+        pressedScale: Float = this.pressedScale,
+        appearance: AnimationSpec<Float> = this.appearance,
+        press: AnimationSpec<Float> = this.press,
+        trail: AnimationSpec<Offset> = this.trail,
+        labelDistance: Dp = this.labelDistance,
         gap: Dp = this.gap,
         labelColor: Color = this.labelColor,
         labelContentColor: Color = this.labelContentColor,
@@ -91,6 +111,12 @@ public class CursorStyle(
         pointerColor = pointerColor,
         outlineColor = outlineColor,
         outlineWidth = outlineWidth,
+        hiddenScale = hiddenScale,
+        pressedScale = pressedScale,
+        appearance = appearance,
+        press = press,
+        trail = trail,
+        labelDistance = labelDistance,
         gap = gap,
         labelColor = labelColor,
         labelContentColor = labelContentColor,
@@ -114,6 +140,12 @@ public class CursorStyle(
         "pointerColor=$pointerColor, " +
         "outlineColor=$outlineColor, " +
         "outlineWidth=$outlineWidth, " +
+        "hiddenScale=$hiddenScale, " +
+        "pressedScale=$pressedScale, " +
+        "appearance=$appearance, " +
+        "press=$press, " +
+        "trail=$trail, " +
+        "labelDistance=$labelDistance, " +
         "gap=$gap, " +
         "labelColor=$labelColor, " +
         "labelContentColor=$labelContentColor, " +
@@ -132,6 +164,12 @@ public class CursorStyle(
         pointerColor,
         outlineColor,
         outlineWidth,
+        hiddenScale,
+        pressedScale,
+        appearance,
+        press,
+        trail,
+        labelDistance,
         gap,
         labelColor,
         labelContentColor,

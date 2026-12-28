@@ -47,8 +47,8 @@ public fun interface CursorStyles {
      */
     public companion object {
         /**
-         * The default cursor styles: a pointer in the solid accent color with a raised outline, a name tag in the
-         * colors of the solid accent and a message on a raised surface with a hairline.
+         * The default cursor styles: a rounded pointer in the solid accent color with a raised outline, a name tag in
+         * the colors of the solid accent that trails on a spring and a message on a raised surface with a hairline.
          *
          * @since 1.0.0
          */

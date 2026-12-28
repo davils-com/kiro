@@ -37,13 +37,18 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.core.Theme
+import com.davils.kiro.ui.core.spacing.invoke
 import com.davils.kiro.ui.effects.fixture.TAG
 import com.davils.kiro.ui.effects.fixture.Themed
+import com.davils.kiro.ui.effects.fixture.animated
 import com.davils.kiro.ui.effects.fixture.colorAt
 import com.davils.kiro.ui.effects.fixture.countOf
+import com.davils.kiro.ui.effects.fixture.leftOf
+import com.davils.kiro.ui.effects.fixture.reducedMotion
 import com.davils.kiro.ui.effects.fixture.runCountingComposeUiTest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import java.awt.GraphicsEnvironment
 
@@ -52,6 +57,10 @@ private const val MESSAGE: String = "Looks good"
 private const val CONTENT: String = "content"
 private const val PLACE: Float = 60f
 private const val TIP: Int = 62
+private const val HALF: Float = 0.5f
+private const val FAR: Float = 100f
+private const val FAR_TIP: Int = 102
+private const val SETTLED: Long = 2_000L
 
 private val tokens: Theme = Theme.light()
 
@@ -60,11 +69,17 @@ private fun ComposeUiTest.showCursor(
     isReplacing: Boolean = true,
     message: String? = MESSAGE,
     direction: LayoutDirection = LayoutDirection.Ltr,
+    theme: Theme = reducedMotion,
+    pressedScale: Float = 1f,
     onClick: () -> Unit = {},
 ) {
     setContent {
-        Themed {
-            val looks = cursorStyle().copy(labelColor = Color.Blue, messageColor = Color.Green)
+        Themed(theme = theme) {
+            val looks = cursorStyle().copy(
+                labelColor = Color.Blue,
+                messageColor = Color.Green,
+                pressedScale = pressedScale,
+            )
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
                 Cursor(
                     modifier = Modifier.size(200.dp).testTag(TAG),
@@ -91,7 +106,8 @@ private fun ComposeUiTest.hover() {
 class CursorTest : FunSpec({
     test("the default style takes its sizes, its colors and its texts from the theme") {
         val style = defaultCursorStyle(tokens)
-        style.pointerSize shouldBe tokens.sizes.md.icon
+        style.pointerSize shouldBe tokens.spacing(steps = 5f)
+        style.labelDistance shouldBe tokens.spacing(steps = 4f)
         style.labelColor shouldBe tokens.colors.accent.solid
         style.labelContentColor shouldBe tokens.colors.accent.onSolid
         style.messageColor shouldBe tokens.colors.surface.raised
@@ -143,6 +159,35 @@ class CursorTest : FunSpec({
             onAllNodesWithText(NAME).fetchSemanticsNodes().size shouldBe 0
         }
         clicks shouldBe 1
+    }
+
+    test("the pointer gives way while a button is pressed") {
+        runComposeUiTest {
+            showCursor(pressedScale = HALF)
+            hover()
+            val released = onNodeWithTag(TAG).countOf(Color.Red)
+            onNodeWithTag(TAG).performMouseInput { press() }
+            waitForIdle()
+            onNodeWithTag(TAG).countOf(Color.Red) shouldBeLessThan released
+            onNodeWithTag(TAG).performMouseInput { release() }
+            waitForIdle()
+            onNodeWithTag(TAG).countOf(Color.Red) shouldBe released
+        }
+    }
+
+    test("the name trails behind the pointer, which stays where the pointer of the system is") {
+        runComposeUiTest {
+            showCursor(message = null, theme = animated)
+            hover()
+            mainClock.autoAdvance = false
+            onNodeWithTag(TAG).performMouseInput { moveTo(Offset(x = FAR, y = PLACE)) }
+            mainClock.advanceTimeByFrame()
+            mainClock.advanceTimeByFrame()
+            onNodeWithTag(TAG).colorAt(x = FAR_TIP, y = TIP) shouldBe Color.Red
+            val trailing = onNodeWithTag(TAG).leftOf(Color.Blue)
+            mainClock.advanceTimeBy(SETTLED)
+            onNodeWithTag(TAG).leftOf(Color.Blue) shouldBeGreaterThan trailing
+        }
     }
 
     test("hides the pointer of the system where the platform allows it") {
