@@ -38,6 +38,7 @@ import com.davils.kiro.application.addon.shortcut.action.ShortcutAction
 import com.davils.kiro.application.addon.shortcut.dispatch.LocalKeyClaims
 import com.davils.kiro.application.addon.shortcut.key.KeySequence
 import com.davils.kiro.application.addon.shortcut.key.shortcutText
+import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.core.layer.LocalOpenLayers
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.core.translation.text
@@ -62,6 +63,7 @@ import com.davils.kore.core.annotation.DavilsInternal
  * @param icons turns the icon keys of the nodes into graphics.
  * @param shortcut the text of a shortcut where the menubar is drawn in the window.
  * @param looseLabel the name of the menu of the items and actions outside any group.
+ * @param variant the variant of the menubar, such as [MenubarVariant.Plain] in a title bar.
  * @param style the look of the menubar where it is drawn in the window.
  * @since 1.0.0
  */
@@ -72,7 +74,8 @@ public fun MenuBar(
     icons: IconResolver = IconResolver.Lucide,
     shortcut: (binding: KeySequence) -> String = { binding -> shortcutText(binding) },
     looseLabel: String = NavigationTexts.menu.loose.text(),
-    style: MenuBarStyle = menuBarStyle(),
+    variant: MenubarVariant = MenubarVariant.Default,
+    style: MenuBarStyle = menuBarStyle(variant),
 ) {
     val nodes by menu.nodes.collectAsState()
     val scope = rememberCoroutineScope()

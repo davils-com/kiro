@@ -53,6 +53,7 @@ import com.davils.kiro.ui.components.button.ButtonStyleKey
 import com.davils.kiro.ui.components.button.ButtonVariant
 import com.davils.kiro.ui.components.dialog.DialogStyleKey
 import com.davils.kiro.ui.components.menubar.MenubarStyleKey
+import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.components.sheet.SheetStyleKey
 import com.davils.kiro.ui.components.sidebar.SidebarStyleKey
 import com.davils.kiro.ui.components.tabs.TabsStyleKey
@@ -135,12 +136,15 @@ class StylesTest : FunSpec({
             val wider = sidebar.copy(sidebar = sidebar.sidebar.copy(width = sidebar.sidebar.iconWidth))
             valueChecks(style = sidebar, changed = wider, name = "MenuSidebarStyle")
             readThrough(MenuSidebarStyleKey, MenuSidebarStyles { _ -> wider }) { menuSidebarStyle() } shouldBe wider
-            val bar = MenuBarStyles.Default.resolve(light)
-            bar.menubar shouldBe light.components.resolve(key = MenubarStyleKey, theme = light).resolve(light)
-            val dark = MenuBarStyles.Default.resolve(Theme.dark())
+            val bar = MenuBarStyles.Default.resolve(light, MenubarVariant.Default)
+            val menubars = light.components.resolve(key = MenubarStyleKey, theme = light)
+            bar.menubar shouldBe menubars.resolve(light, MenubarVariant.Default)
+            val plain = MenuBarStyles.Default.resolve(light, MenubarVariant.Plain)
+            plain.menubar shouldBe menubars.resolve(light, MenubarVariant.Plain)
+            val dark = MenuBarStyles.Default.resolve(Theme.dark(), MenubarVariant.Default)
             valueChecks(style = bar, changed = dark, name = "MenuBarStyle")
             bar.copy() shouldBe bar
-            readThrough(MenuBarStyleKey, MenuBarStyles { _ -> dark }) { menuBarStyle() } shouldBe dark
+            readThrough(MenuBarStyleKey, MenuBarStyles { _, _ -> dark }) { menuBarStyle() } shouldBe dark
         }
     }
 

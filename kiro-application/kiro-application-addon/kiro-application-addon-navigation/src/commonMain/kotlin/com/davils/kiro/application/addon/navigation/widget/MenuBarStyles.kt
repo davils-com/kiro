@@ -19,6 +19,7 @@ package com.davils.kiro.application.addon.navigation.widget
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import com.davils.kiro.ui.components.menubar.MenubarStyleKey
+import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.style.StyleKey
 import com.davils.kiro.ui.core.style.current
@@ -35,10 +36,11 @@ public fun interface MenuBarStyles {
      * Returns the style for [theme].
      *
      * @param theme the theme whose tokens the style follows.
+     * @param variant the variant of the menubar, which decides whether a border surrounds it.
      * @return the style.
      * @since 1.0.0
      */
-    public fun resolve(theme: Theme): MenuBarStyle
+    public fun resolve(theme: Theme, variant: MenubarVariant): MenuBarStyle
 
     /**
      * Holds the default styles.
@@ -47,7 +49,7 @@ public fun interface MenuBarStyles {
      */
     public companion object {
         /**
-         * The default styles: the menubar style of the theme.
+         * The default styles: the menubar style of the theme in the given variant.
          *
          * @since 1.0.0
          */
@@ -58,16 +60,18 @@ public fun interface MenuBarStyles {
 /**
  * Returns the style of the current theme.
  *
+ * @param variant the variant of the menubar, which decides whether a border surrounds it.
  * @return the style that the [MenuBarStyles] registered under [MenuBarStyleKey] resolve.
  * @since 1.0.0
  */
 @Composable
 @ReadOnlyComposable
-public fun menuBarStyle(): MenuBarStyle = MenuBarStyleKey.current.resolve(Theme.current)
+public fun menuBarStyle(variant: MenubarVariant = MenubarVariant.Default): MenuBarStyle =
+    MenuBarStyleKey.current.resolve(Theme.current, variant)
 
-internal fun defaultMenuBarStyle(theme: Theme): MenuBarStyle {
+internal fun defaultMenuBarStyle(theme: Theme, variant: MenubarVariant): MenuBarStyle {
     val menubars = theme.components.resolve(key = MenubarStyleKey, theme = theme)
-    return MenuBarStyle(menubar = menubars.resolve(theme))
+    return MenuBarStyle(menubar = menubars.resolve(theme, variant))
 }
 
 /**

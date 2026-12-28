@@ -1038,7 +1038,7 @@ abstract fun interface com.davils.kiro.ui.components.menu/MenuStyles { // com.da
 }
 
 abstract fun interface com.davils.kiro.ui.components.menubar/MenubarStyles { // com.davils.kiro.ui.components.menubar/MenubarStyles|null[0]
-    abstract fun resolve(com.davils.kiro.ui.core/Theme): com.davils.kiro.ui.components.menubar/MenubarStyle // com.davils.kiro.ui.components.menubar/MenubarStyles.resolve|resolve(com.davils.kiro.ui.core.Theme){}[0]
+    abstract fun resolve(com.davils.kiro.ui.core/Theme, com.davils.kiro.ui.components.menubar/MenubarVariant): com.davils.kiro.ui.components.menubar/MenubarStyle // com.davils.kiro.ui.components.menubar/MenubarStyles.resolve|resolve(com.davils.kiro.ui.core.Theme;com.davils.kiro.ui.components.menubar.MenubarVariant){}[0]
 
     final object Companion { // com.davils.kiro.ui.components.menubar/MenubarStyles.Companion|null[0]
         final val Default // com.davils.kiro.ui.components.menubar/MenubarStyles.Companion.Default|{}Default[0]
@@ -2131,6 +2131,20 @@ abstract interface com.davils.kiro.ui.components.menu/MenuScope { // com.davils.
 
 abstract interface com.davils.kiro.ui.components.menubar/MenubarScope { // com.davils.kiro.ui.components.menubar/MenubarScope|null[0]
     abstract fun menu(kotlin/String, kotlin/Boolean = ..., kotlin/Any? = ..., kotlin/Function1<com.davils.kiro.ui.components.menu/MenuScope, kotlin/Unit>) // com.davils.kiro.ui.components.menubar/MenubarScope.menu|menu(kotlin.String;kotlin.Boolean;kotlin.Any?;kotlin.Function1<com.davils.kiro.ui.components.menu.MenuScope,kotlin.Unit>){}[0]
+}
+
+abstract interface com.davils.kiro.ui.components.menubar/MenubarVariant { // com.davils.kiro.ui.components.menubar/MenubarVariant|null[0]
+    final object Default : com.davils.kiro.ui.components.menubar/MenubarVariant { // com.davils.kiro.ui.components.menubar/MenubarVariant.Default|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.menubar/MenubarVariant.Default.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.menubar/MenubarVariant.Default.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.ui.components.menubar/MenubarVariant.Default.toString|toString(){}[0]
+    }
+
+    final object Plain : com.davils.kiro.ui.components.menubar/MenubarVariant { // com.davils.kiro.ui.components.menubar/MenubarVariant.Plain|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kiro.ui.components.menubar/MenubarVariant.Plain.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kiro.ui.components.menubar/MenubarVariant.Plain.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kiro.ui.components.menubar/MenubarVariant.Plain.toString|toString(){}[0]
+    }
 }
 
 abstract interface com.davils.kiro.ui.components.menudock/MenuDockSize { // com.davils.kiro.ui.components.menudock/MenuDockSize|null[0]
@@ -8682,6 +8696,8 @@ final val com.davils.kiro.ui.components.menu/com_davils_kiro_ui_components_menu_
 final val com.davils.kiro.ui.components.menubar/MenubarStyleKey // com.davils.kiro.ui.components.menubar/MenubarStyleKey|{}MenubarStyleKey[0]
     final fun <get-MenubarStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.components.menubar/MenubarStyles> // com.davils.kiro.ui.components.menubar/MenubarStyleKey.<get-MenubarStyleKey>|<get-MenubarStyleKey>(){}[0]
 final val com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarStyle$stableprop // com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarStyle$stableprop|#static{}com_davils_kiro_ui_components_menubar_MenubarStyle$stableprop[0]
+final val com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarVariant_Default$stableprop // com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarVariant_Default$stableprop|#static{}com_davils_kiro_ui_components_menubar_MenubarVariant_Default$stableprop[0]
+final val com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarVariant_Plain$stableprop // com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarVariant_Plain$stableprop|#static{}com_davils_kiro_ui_components_menubar_MenubarVariant_Plain$stableprop[0]
 final val com.davils.kiro.ui.components.menudock/MenuDockStyleKey // com.davils.kiro.ui.components.menudock/MenuDockStyleKey|{}MenuDockStyleKey[0]
     final fun <get-MenuDockStyleKey>(): com.davils.kiro.ui.core.style/StyleKey<com.davils.kiro.ui.components.menudock/MenuDockStyles> // com.davils.kiro.ui.components.menudock/MenuDockStyleKey.<get-MenuDockStyleKey>|<get-MenuDockStyleKey>(){}[0]
 final val com.davils.kiro.ui.components.menudock/com_davils_kiro_ui_components_menudock_MenuDockSize_Default$stableprop // com.davils.kiro.ui.components.menudock/com_davils_kiro_ui_components_menudock_MenuDockSize_Default$stableprop|#static{}com_davils_kiro_ui_components_menudock_MenuDockSize_Default$stableprop[0]
@@ -9425,9 +9441,11 @@ final fun com.davils.kiro.ui.components.menu/com_davils_kiro_ui_components_menu_
 final fun com.davils.kiro.ui.components.menu/com_davils_kiro_ui_components_menu_MenuItemVariant_Destructive$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.menu/com_davils_kiro_ui_components_menu_MenuItemVariant_Destructive$stableprop_getter|com_davils_kiro_ui_components_menu_MenuItemVariant_Destructive$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.menu/com_davils_kiro_ui_components_menu_MenuStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.menu/com_davils_kiro_ui_components_menu_MenuStyle$stableprop_getter|com_davils_kiro_ui_components_menu_MenuStyle$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.menu/menuStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.components.menu/MenuStyle // com.davils.kiro.ui.components.menu/menuStyle|menuStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
-final fun com.davils.kiro.ui.components.menubar/Menubar(androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.menubar/MenubarStyle?, kotlin/Function1<com.davils.kiro.ui.components.menubar/MenubarScope, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.menubar/Menubar|Menubar(androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.menubar.MenubarStyle?;kotlin.Function1<com.davils.kiro.ui.components.menubar.MenubarScope,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.components.menubar/Menubar(androidx.compose.ui/Modifier?, com.davils.kiro.ui.components.menubar/MenubarVariant?, com.davils.kiro.ui.components.menubar/MenubarStyle?, kotlin/Function1<com.davils.kiro.ui.components.menubar/MenubarScope, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.davils.kiro.ui.components.menubar/Menubar|Menubar(androidx.compose.ui.Modifier?;com.davils.kiro.ui.components.menubar.MenubarVariant?;com.davils.kiro.ui.components.menubar.MenubarStyle?;kotlin.Function1<com.davils.kiro.ui.components.menubar.MenubarScope,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarStyle$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarStyle$stableprop_getter|com_davils_kiro_ui_components_menubar_MenubarStyle$stableprop_getter(){}[0]
-final fun com.davils.kiro.ui.components.menubar/menubarStyle(androidx.compose.runtime/Composer?, kotlin/Int): com.davils.kiro.ui.components.menubar/MenubarStyle // com.davils.kiro.ui.components.menubar/menubarStyle|menubarStyle(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarVariant_Default$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarVariant_Default$stableprop_getter|com_davils_kiro_ui_components_menubar_MenubarVariant_Default$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarVariant_Plain$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.menubar/com_davils_kiro_ui_components_menubar_MenubarVariant_Plain$stableprop_getter|com_davils_kiro_ui_components_menubar_MenubarVariant_Plain$stableprop_getter(){}[0]
+final fun com.davils.kiro.ui.components.menubar/menubarStyle(com.davils.kiro.ui.components.menubar/MenubarVariant?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): com.davils.kiro.ui.components.menubar/MenubarStyle // com.davils.kiro.ui.components.menubar/menubarStyle|menubarStyle(com.davils.kiro.ui.components.menubar.MenubarVariant?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.davils.kiro.ui.components.menudock/com_davils_kiro_ui_components_menudock_MenuDockSize_Default$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.menudock/com_davils_kiro_ui_components_menudock_MenuDockSize_Default$stableprop_getter|com_davils_kiro_ui_components_menudock_MenuDockSize_Default$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.menudock/com_davils_kiro_ui_components_menudock_MenuDockSize_Lg$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.menudock/com_davils_kiro_ui_components_menudock_MenuDockSize_Lg$stableprop_getter|com_davils_kiro_ui_components_menudock_MenuDockSize_Lg$stableprop_getter(){}[0]
 final fun com.davils.kiro.ui.components.menudock/com_davils_kiro_ui_components_menudock_MenuDockSize_Sm$stableprop_getter(): kotlin/Int // com.davils.kiro.ui.components.menudock/com_davils_kiro_ui_components_menudock_MenuDockSize_Sm$stableprop_getter|com_davils_kiro_ui_components_menudock_MenuDockSize_Sm$stableprop_getter(){}[0]

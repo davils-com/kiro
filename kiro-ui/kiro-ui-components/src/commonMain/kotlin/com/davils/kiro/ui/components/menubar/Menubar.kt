@@ -65,6 +65,7 @@ import com.davils.kiro.ui.core.state.pressableCursor
  * triggers and the open menus, following the layout direction.
  *
  * @param modifier the modifier of the menubar.
+ * @param variant the variant, which decides whether a border surrounds the triggers.
  * @param style the look of the menubar, its triggers and its menus.
  * @param content declares the menus of the menubar with [MenubarScope.menu].
  * @since 1.0.0
@@ -72,7 +73,8 @@ import com.davils.kiro.ui.core.state.pressableCursor
 @Composable
 public fun Menubar(
     modifier: Modifier = Modifier,
-    style: MenubarStyle = menubarStyle(),
+    variant: MenubarVariant = MenubarVariant.Default,
+    style: MenubarStyle = menubarStyle(variant),
     content: MenubarScope.() -> Unit,
 ) {
     val menus = MenubarScopeImpl().apply(content).menus

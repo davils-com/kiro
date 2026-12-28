@@ -19,7 +19,9 @@ package com.davils.kiro.ui.components.menubar
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
 import com.davils.kiro.ui.components.theme
 import com.davils.kiro.ui.core.Theme
@@ -41,10 +43,11 @@ public fun interface MenubarStyles {
      * Returns the style of a menubar.
      *
      * @param theme the theme whose tokens the style follows.
+     * @param variant the variant, which decides whether a border surrounds the triggers.
      * @return the style of a menubar.
      * @since 1.0.0
      */
-    public fun resolve(theme: Theme): MenubarStyle
+    public fun resolve(theme: Theme, variant: MenubarVariant): MenubarStyle
 
     /**
      * Holds the default menubar styles.
@@ -54,7 +57,7 @@ public fun interface MenubarStyles {
     public companion object {
         /**
          * The default menubar styles, derived from the colors, radii and typography of the theme, with the default menu
-         * style for the menus.
+         * style for the menus; the plain variant has neither a border nor the padding inside it.
          *
          * @since 1.0.0
          */
@@ -72,14 +75,22 @@ public val MenubarStyleKey: StyleKey<MenubarStyles> = StyleKey(name = "menubar")
 /**
  * Returns the menubar style of the current theme.
  *
+ * @param variant the variant, which decides whether a border surrounds the triggers.
  * @return the style that the [MenubarStyles] registered under [MenubarStyleKey] resolve.
  * @since 1.0.0
  */
 @Composable
 @ReadOnlyComposable
-public fun menubarStyle(): MenubarStyle = MenubarStyleKey.current.resolve(theme)
+public fun menubarStyle(variant: MenubarVariant = MenubarVariant.Default): MenubarStyle =
+    MenubarStyleKey.current.resolve(theme, variant)
 
-internal fun defaultMenubarStyle(theme: Theme): MenubarStyle = MenubarStyle(
+internal fun defaultMenubarStyle(theme: Theme, variant: MenubarVariant): MenubarStyle {
+    val framed = framedMenubarStyle(theme)
+    if (variant != MenubarVariant.Plain) return framed
+    return framed.copy(padding = Dp.Hairline, border = Border(width = Dp.Hairline, color = Color.Transparent))
+}
+
+private fun framedMenubarStyle(theme: Theme): MenubarStyle = MenubarStyle(
     height = theme.sizes.md.height,
     padding = theme.spacing(steps = 0.5f),
     gap = theme.spacing(steps = 0.5f),

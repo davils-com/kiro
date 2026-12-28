@@ -633,7 +633,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every order and language.
 - UI components: `ToggleGroupScope.item` takes a `modifier` and a `label`, and `InlineScope.Icon` a
   `contentDescription`, so a toggle with only an icon has a name.
-- UI effects: `MotionHighlightStyle.border` draws a line around the highlight, on by default for a strong contrast.
+- UI components: `MenubarVariant.Plain` shows a `Menubar`, a `WindowMenubar` in the title bar and the `MenuBar` of the
+  navigation without a border around it.
 - UI components: The title of a `FloatingPanel` opens a menu that moves it to a corner or the center and makes it larger
   or smaller, and `FloatingPanelState.moveTo` takes a `FloatPlacement` (#28).
 - UI components: `RelativeTimeZone` takes a `TimeZone` and follows daylight saving time, `RelativeTimeZone.of` falls

@@ -31,6 +31,7 @@ import com.davils.kore.core.annotation.DavilsInternal
  *
  * @param modifier the modifier of the [Menubar]; not used on macOS.
  * @param platform the platform the application runs on, which decides where the menus go.
+ * @param variant the variant of the [Menubar], such as [MenubarVariant.Plain] in a title bar; not used on macOS.
  * @param style the look of the [Menubar]; not used on macOS.
  * @param content declares the menus with [MenubarScope.menu].
  * @since 1.0.0
@@ -39,7 +40,8 @@ import com.davils.kore.core.annotation.DavilsInternal
 public fun FrameWindowScope.WindowMenubar(
     modifier: Modifier = Modifier,
     platform: DesktopPlatform = DesktopPlatform.current(),
-    style: MenubarStyle = menubarStyle(),
+    variant: MenubarVariant = MenubarVariant.Default,
+    style: MenubarStyle = menubarStyle(variant),
     content: MenubarScope.() -> Unit,
 ) {
     if (platform == DesktopPlatform.MacOs) {

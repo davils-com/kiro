@@ -944,6 +944,7 @@ internal val demos: List<GalleryDemo> = listOf(
             ) { ContextMenuCheckableDemo() },
             DemoSection(name = "Context Menu List", title = "Context Menu · On list rows") { ContextMenuListDemo() },
             DemoSection(name = "Menubar") { MenubarDemo() },
+            DemoSection(name = "Menubar Plain", title = "Menubar · Without a border") { MenubarPlainDemo() },
             DemoSection(name = "Menubar Shortcuts", title = "Menubar · Shortcuts and icons") { MenubarShortcutsDemo() },
             DemoSection(
                 name = "Menubar Checkable",

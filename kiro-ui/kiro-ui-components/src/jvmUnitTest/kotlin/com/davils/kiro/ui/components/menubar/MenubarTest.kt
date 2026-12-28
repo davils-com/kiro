@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import com.davils.kiro.ui.components.fixture.Themed
 import com.davils.kiro.ui.components.fixture.pressChord
 import com.davils.kiro.ui.components.fixture.reducedMotion
@@ -38,6 +40,7 @@ import com.davils.kiro.ui.core.Theme
 import com.davils.kiro.ui.core.spacing.ControlDensity
 import com.davils.kiro.ui.core.spacing.ControlSizes
 import com.davils.kiro.ui.core.spacing.invoke
+import com.davils.kiro.ui.core.style.Border
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -54,7 +57,7 @@ class MenubarTest : FunSpec({
     context("styles") {
         test("are bordered bars of the medium control size with small rounded triggers") {
             val light = Theme.light()
-            val style = MenubarStyles.Default.resolve(light)
+            val style = MenubarStyles.Default.resolve(light, MenubarVariant.Default)
 
             style.height shouldBe light.sizes.md.height
             style.border.color shouldBe light.colors.stroke.default
@@ -64,11 +67,20 @@ class MenubarTest : FunSpec({
             style.alignOffset shouldBe -light.spacing(steps = 1f)
         }
 
+        test("have neither a border nor the padding inside it as a plain bar") {
+            val light = Theme.light()
+            val framed = MenubarStyles.Default.resolve(light, MenubarVariant.Default)
+            val plain = MenubarStyles.Default.resolve(light, MenubarVariant.Plain)
+
+            plain.border shouldBe Border(width = Dp.Hairline, color = Color.Transparent)
+            plain shouldBe framed.copy(padding = Dp.Hairline, border = plain.border)
+        }
+
         test("follow the density of the theme") {
             val light = Theme.light()
             val compact = light.copy(sizes = ControlSizes.from(density = ControlDensity.Compact))
 
-            MenubarStyles.Default.resolve(compact).height shouldBe compact.sizes.md.height
+            MenubarStyles.Default.resolve(compact, MenubarVariant.Default).height shouldBe compact.sizes.md.height
         }
     }
 

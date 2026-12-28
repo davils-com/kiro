@@ -1624,7 +1624,7 @@ public final class com/davils/kiro/application/addon/navigation/widget/IconResol
 }
 
 public final class com/davils/kiro/application/addon/navigation/widget/MenuBarKt {
-	public static final fun MenuBar (Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/navigation/widget/IconResolver;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun MenuBar (Lcom/davils/kiro/application/addon/navigation/menu/MenuTree;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/application/addon/navigation/widget/IconResolver;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lcom/davils/kiro/ui/components/menubar/MenubarVariant;Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/application/addon/navigation/widget/MenuBarStyle {
@@ -1640,7 +1640,7 @@ public final class com/davils/kiro/application/addon/navigation/widget/MenuBarSt
 
 public abstract interface class com/davils/kiro/application/addon/navigation/widget/MenuBarStyles {
 	public static final field Companion Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyles$Companion;
-	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/components/menubar/MenubarVariant;)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
 }
 
 public final class com/davils/kiro/application/addon/navigation/widget/MenuBarStyles$Companion {
@@ -1649,7 +1649,7 @@ public final class com/davils/kiro/application/addon/navigation/widget/MenuBarSt
 
 public final class com/davils/kiro/application/addon/navigation/widget/MenuBarStylesKt {
 	public static final fun getMenuBarStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
-	public static final fun menuBarStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
+	public static final fun menuBarStyle (Lcom/davils/kiro/ui/components/menubar/MenubarVariant;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/application/addon/navigation/widget/MenuBarStyle;
 }
 
 public final class com/davils/kiro/application/addon/navigation/widget/MenuSidebarGroups : java/lang/Enum {

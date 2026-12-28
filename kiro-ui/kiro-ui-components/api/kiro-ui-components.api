@@ -4443,7 +4443,7 @@ public final class com/davils/kiro/ui/components/menubar/DesktopPlatform$Compani
 }
 
 public final class com/davils/kiro/ui/components/menubar/MenubarKt {
-	public static final fun Menubar (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/menubar/MenubarStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Menubar (Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/menubar/MenubarVariant;Lcom/davils/kiro/ui/components/menubar/MenubarStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public abstract interface class com/davils/kiro/ui/components/menubar/MenubarScope {
@@ -4477,7 +4477,7 @@ public final class com/davils/kiro/ui/components/menubar/MenubarStyle {
 
 public abstract interface class com/davils/kiro/ui/components/menubar/MenubarStyles {
 	public static final field Companion Lcom/davils/kiro/ui/components/menubar/MenubarStyles$Companion;
-	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;)Lcom/davils/kiro/ui/components/menubar/MenubarStyle;
+	public abstract fun resolve (Lcom/davils/kiro/ui/core/Theme;Lcom/davils/kiro/ui/components/menubar/MenubarVariant;)Lcom/davils/kiro/ui/components/menubar/MenubarStyle;
 }
 
 public final class com/davils/kiro/ui/components/menubar/MenubarStyles$Companion {
@@ -4486,11 +4486,30 @@ public final class com/davils/kiro/ui/components/menubar/MenubarStyles$Companion
 
 public final class com/davils/kiro/ui/components/menubar/MenubarStylesKt {
 	public static final fun getMenubarStyleKey ()Lcom/davils/kiro/ui/core/style/StyleKey;
-	public static final fun menubarStyle (Landroidx/compose/runtime/Composer;I)Lcom/davils/kiro/ui/components/menubar/MenubarStyle;
+	public static final fun menubarStyle (Lcom/davils/kiro/ui/components/menubar/MenubarVariant;Landroidx/compose/runtime/Composer;II)Lcom/davils/kiro/ui/components/menubar/MenubarStyle;
+}
+
+public abstract interface class com/davils/kiro/ui/components/menubar/MenubarVariant {
+}
+
+public final class com/davils/kiro/ui/components/menubar/MenubarVariant$Default : com/davils/kiro/ui/components/menubar/MenubarVariant {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/ui/components/menubar/MenubarVariant$Default;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kiro/ui/components/menubar/MenubarVariant$Plain : com/davils/kiro/ui/components/menubar/MenubarVariant {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/davils/kiro/ui/components/menubar/MenubarVariant$Plain;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kiro/ui/components/menubar/WindowMenubarKt {
-	public static final fun WindowMenubar (Landroidx/compose/ui/window/FrameWindowScope;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/components/menubar/MenubarStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun WindowMenubar (Landroidx/compose/ui/window/FrameWindowScope;Landroidx/compose/ui/Modifier;Lcom/davils/kiro/ui/components/menubar/DesktopPlatform;Lcom/davils/kiro/ui/components/menubar/MenubarVariant;Lcom/davils/kiro/ui/components/menubar/MenubarStyle;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/davils/kiro/ui/components/menubar/native/NativeEntriesKt {

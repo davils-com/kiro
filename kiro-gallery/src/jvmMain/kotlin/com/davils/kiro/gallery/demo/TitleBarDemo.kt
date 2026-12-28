@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.davils.kiro.ui.components.menubar.DesktopPlatform
 import com.davils.kiro.ui.components.menubar.Menubar
+import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.icons.lucide.Lucide
 import com.davils.kiro.ui.icons.lucide.Search
 import com.davils.kiro.ui.window.action.NotificationBell
@@ -44,7 +45,7 @@ internal fun TitleBarDemo() {
         DesktopPlatform.entries.filter { platform -> platform != DesktopPlatform.Other }.forEach { platform ->
             TitleBar(actions = actions, style = titleBarStyle(platform)) {
                 start {
-                    Menubar {
+                    Menubar(variant = MenubarVariant.Plain) {
                         menu("File") { item("New", onClick = {}) }
                         menu("Edit") { item("Undo", onClick = {}) }
                         menu("View") { item("Zoom", onClick = {}) }

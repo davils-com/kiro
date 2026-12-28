@@ -23,6 +23,7 @@ import com.davils.kiro.ui.components.kbd.defaultKbdStyle
 import com.davils.kiro.ui.components.label.defaultLabelStyle
 import com.davils.kiro.ui.components.marker.defaultMarkerStyle
 import com.davils.kiro.ui.components.menu.defaultMenuStyle
+import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.components.menubar.defaultMenubarStyle
 import com.davils.kiro.ui.components.message.defaultMessageStyle
 import com.davils.kiro.ui.components.messagescroller.defaultMessageScrollerStyle
@@ -59,7 +60,7 @@ private fun kbdToMenuSamples(): List<ValueSample> {
     val kbd = defaultKbdStyle(theme)
     val label = defaultLabelStyle(theme)
     val marker = defaultMarkerStyle(theme)
-    val menubar = defaultMenubarStyle(theme)
+    val menubar = defaultMenubarStyle(theme, MenubarVariant.Default)
     val menu = defaultMenuStyle(theme)
     return listOf(
         ValueSample(

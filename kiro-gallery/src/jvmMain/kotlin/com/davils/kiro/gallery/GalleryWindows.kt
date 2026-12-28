@@ -35,6 +35,7 @@ import com.davils.kiro.application.addon.shortcut.keymap.Keymap
 import com.davils.kiro.gallery.navigation.GALLERY_TITLE
 import com.davils.kiro.gallery.navigation.MainWindow
 import com.davils.kiro.gallery.texts.GalleryTexts
+import com.davils.kiro.ui.components.menubar.MenubarVariant
 import com.davils.kiro.ui.components.menubar.WindowMenubar
 import com.davils.kiro.ui.core.translation.LocalFormats
 import com.davils.kiro.ui.window.rememberChromeWindowState
@@ -69,7 +70,7 @@ private fun FrameWindowScope.GalleryMenubar(session: DesktopSession, window: Win
     }
     val formats = LocalFormats.current
     key(revision) {
-        WindowMenubar {
+        WindowMenubar(variant = MenubarVariant.Plain) {
             menus.describe(
                 scope = this,
                 formats = formats,
